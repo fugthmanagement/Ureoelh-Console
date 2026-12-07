@@ -1,0 +1,1 @@
+(function(){const adapters=new Map();window.ConsoleView={register(id,adapter){adapters.set(id,adapter)},supports(id){return adapters.has(id)},render(id,state,mode,canvas){return adapters.get(id)?.(state,mode,canvas)||false},modes(id){return id==='blocks'?['2D','3D table','3D overhead']:['2D','3D chase','3D cockpit','3D aerial']}}})();
