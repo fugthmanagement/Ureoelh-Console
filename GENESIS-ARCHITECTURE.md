@@ -1,0 +1,2 @@
+# Cardinal / Genesis V53
+Shared branch registry and persistent per-game Cardinal data. Starland branch runs deterministic utility-style goal selection once per second and movement/combat each tick, independent of rendering. Village economy every 15 seconds. NPC identity, family links, goals, memory, raid teams and camp resources saved in world state. Other console games can register branches; none migrated yet. No LLM, no full GOAP planner, births or off-island simulation yet.
