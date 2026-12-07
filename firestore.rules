@@ -1,6 +1,14 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
+  match /players/{uid}/kids/{kid} {
+   allow read, delete: if request.auth != null && request.auth.uid == uid;
+   allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['nickname','age','avatar'])
+    && request.resource.data.nickname is string && request.resource.data.nickname.size() > 0 && request.resource.data.nickname.size() <= 24
+    && request.resource.data.age in ['1-2','3-4','5+','unspecified']
+    && request.resource.data.avatar in ['🐻','🐱','🐰','🦊'];
+  }
   match /players/{uid}/records/{game} {
    allow read, delete: if request.auth != null && request.auth.uid == uid;
    allow create, update: if request.auth != null && request.auth.uid == uid
