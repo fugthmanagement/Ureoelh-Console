@@ -1,6 +1,54 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
+  match /players/{uid}/kidSettings/lock {
+   allow read, delete: if request.auth != null && request.auth.uid == uid;
+   allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['salt','hash'])
+    && request.resource.data.salt is string && request.resource.data.salt.matches('^[0-9a-f]{32}
+   allow read, delete: if request.auth != null && request.auth.uid == uid;
+   allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['nickname','age','avatar','prefs'])
+    && request.resource.data.nickname is string && request.resource.data.nickname.size() > 0 && request.resource.data.nickname.size() <= 24
+    && request.resource.data.age in ['1-2','3-4','5+','unspecified']
+    && request.resource.data.avatar in ['🐻','🐱','🐰','🦊']
+    && (!('prefs' in request.resource.data) || (
+      request.resource.data.prefs is map
+      && request.resource.data.prefs.keys().hasOnly(['lang','voice','sound','track','volume'])
+      && request.resource.data.prefs.lang in ['en-US','es-US']
+      && request.resource.data.prefs.voice is bool && request.resource.data.prefs.sound is bool
+      && request.resource.data.prefs.track is int && request.resource.data.prefs.track >= -1 && request.resource.data.prefs.track <= 5
+      && request.resource.data.prefs.volume is int && request.resource.data.prefs.volume >= 0 && request.resource.data.prefs.volume <= 100));
+  }
+  match /players/{uid}/records/{game} {
+   allow read, delete: if request.auth != null && request.auth.uid == uid;
+   allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['best','plays','favorite'])
+    && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 100000000
+    && request.resource.data.plays is int && request.resource.data.plays >= 0 && request.resource.data.plays <= 100000000
+    && request.resource.data.favorite is bool;
+  }
+ }
+})
+    && request.resource.data.hash is string && request.resource.data.hash.matches('^[0-9a-f]{64}
+   allow read, delete: if request.auth != null && request.auth.uid == uid;
+   allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['nickname','age','avatar'])
+    && request.resource.data.nickname is string && request.resource.data.nickname.size() > 0 && request.resource.data.nickname.size() <= 24
+    && request.resource.data.age in ['1-2','3-4','5+','unspecified']
+    && request.resource.data.avatar in ['🐻','🐱','🐰','🦊'];
+  }
+  match /players/{uid}/records/{game} {
+   allow read, delete: if request.auth != null && request.auth.uid == uid;
+   allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['best','plays','favorite'])
+    && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 100000000
+    && request.resource.data.plays is int && request.resource.data.plays >= 0 && request.resource.data.plays <= 100000000
+    && request.resource.data.favorite is bool;
+  }
+ }
+});
+  }
   match /players/{uid}/kids/{kid} {
    allow read, delete: if request.auth != null && request.auth.uid == uid;
    allow create, update: if request.auth != null && request.auth.uid == uid
