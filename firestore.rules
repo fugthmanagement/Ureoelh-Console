@@ -17,7 +17,7 @@ service cloud.firestore {
       && request.resource.data.prefs.keys().hasOnly(['lang','voice','sound','track','volume'])
       && request.resource.data.prefs.lang in ['en-US','es-US']
       && request.resource.data.prefs.voice is bool && request.resource.data.prefs.sound is bool
-      && request.resource.data.prefs.track is int && request.resource.data.prefs.track >= -1 && request.resource.data.prefs.track <= 5
+      && request.resource.data.prefs.track is int && request.resource.data.prefs.track >= -2 && request.resource.data.prefs.track <= 5
       && request.resource.data.prefs.volume is int && request.resource.data.prefs.volume >= 0 && request.resource.data.prefs.volume <= 100));
   }
   match /players/{uid}/records/{game} {
