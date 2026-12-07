@@ -31,6 +31,21 @@ words='zero one two three four five six seven eight nine ten eleven twelve thirt
 for l in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
     if not record('En-us-'+l+'.ogg','en-US|letter-'+l.lower(),'voice'): record('En-us-'+l.lower()+'.ogg','en-US|letter-'+l.lower(),'voice')
 for w in words: record('En-us-'+w.replace(' ','_')+'.ogg','en-US|'+w,'voice')
+# Kenney's official CC0 pack, retain all 85 original sound files.
+try:
+    import zipfile, io
+    url='https://kenney.nl/media/pages/assets/music-jingles/f37e530b9e-1677590399/kenney_music-jingles.zip'
+    with zipfile.ZipFile(io.BytesIO(get(url))) as z:
+        for entry in z.namelist():
+            if not entry.lower().endswith('.ogg'): continue
+            name='fx-'+pathlib.Path(entry).name
+            (P/name).write_bytes(z.read(entry))
+            manifest['credits'].append({'file':name,'artist':'Kenney','license':'CC0','licenseUrl':'https://creativecommons.org/publicdomain/zero/1.0/','source':'https://kenney.nl/assets/music-jingles','changes':'None'})
+        for event, suffix in [('tap','PIZZI00.ogg'),('score','STEEL07.ogg'),('end','PIZZI07.ogg'),('fire','NES01.ogg')]:
+            match=next((x['file'] for x in manifest['credits'] if x['file'].endswith(suffix)),None)
+            if match: manifest['fx'][event]=match
+except Exception as e: print('Kenney pack skipped:',e)
+
 (P/'manifest.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
 print('Imported',len(manifest['music']),'music and',len(manifest['voice']),'voice files')
 if not manifest['music'] or not manifest['voice']: raise SystemExit('No usable recordings in one or more required categories')

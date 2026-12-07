@@ -1,6 +1,9 @@
 name: Import licensed kids audio
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/import-kid-audio.py', '.github/workflows/import-kid-audio.yml']
 permissions:
   contents: write
 jobs:
