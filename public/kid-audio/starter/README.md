@@ -1,0 +1,1 @@
+Four newly synthesized instrumental recordings of traditional public-domain melodies. No third-party recordings used. Starter tracks are bundled to avoid silence before external imports.
