@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /players/{uid}/records/{game} {
+   allow read, delete: if request.auth != null && request.auth.uid == uid;
+   allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['best','plays','favorite'])
+    && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 100000000
+    && request.resource.data.plays is int && request.resource.data.plays >= 0 && request.resource.data.plays <= 100000000
+    && request.resource.data.favorite is bool;
+  }
+ }
+}
