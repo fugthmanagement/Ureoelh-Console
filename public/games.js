@@ -3,11 +3,13 @@
 const catalog=[
 ['circuit','Neon Circuit','Racing','#02c9ff','Dodge traffic on a midnight speedway.','Steer left/right. Survive and pass traffic.','car'],
 ['snake','Viper Grid','Arcade','#b2ff54','Grow a neon serpent without crashing.','Use arrows or D-pad to steer.','snake'],
-['soccer','Striker Arena','Sports','#3eea8d','Outscore the rival striker in 60 seconds.','Move with arrows; A/Space shoots near the ball.','ball'],
+['soccer','Striker Arena','Sports','#3eea8d','Eleven-a-side soccer, leagues and international knockout cups.','Move, pass, shoot, tackle and switch players.','ball'],
 ['fps','Vector Strike','Action','#ff5c68','First-person maze target practice.','Up/down move, left/right turn, A/Space fires.','target'],
 ['rpg','Ashen Realms','RPG','#a788ff','Explore a dungeon, collect relics and escape.','Move with arrows. A attacks adjacent monsters.','sword'],
 ['rush','Kitchen Rush','Simulation','#ff9c49','Cook and serve before patience runs out.','Tap matching ingredient buttons in order, then Serve.','food'],
-['hoops','Skyline Hoops','Sports','#ffb04b','Time your shots in a 45-second challenge.','A/Space or tap canvas when marker is in green.','hoop'],
+['hoops','Skyline Hoops','Sports','#ffb04b','Five-on-five basketball with league and cup modes.','Move, pass, shoot and steal.','hoop'],
+['football','Gridiron Football','Sports','#e7a55b','American football with downs and team play.','Move, pass, tackle and sprint.','ball'],
+['tennis','Baseline Tennis','Sports','#a5e45b','Singles tennis with games and sets.','Move and charge your stroke.','ball'],
 ['blocks','Prism Break','Arcade','#5e8bff','Break the entire wall with your bouncing ball.','Move paddle left/right or drag on the canvas.','blocks'],
 ['match','Crystal Cascade','Puzzle','#ff70d6','Swap adjacent gems to create lines of three.','Tap two adjacent gems to swap.','gem']
 ].map(([id,title,genre,color,description,controls,art])=>({id,title,genre,color,description,controls,art}));
