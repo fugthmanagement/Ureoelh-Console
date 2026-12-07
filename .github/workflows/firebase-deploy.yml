@@ -1,0 +1,23 @@
+name: Deploy Ureoelh to Firebase
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/smoke.cjs
+      - name: Firebase hosting and security rules
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_UREOELH_CONSOLE }}
+        run: |
+          test -n "$FIREBASE_CREDENTIALS" || { echo "Configure FIREBASE_SERVICE_ACCOUNT_UREOELH_CONSOLE first"; exit 1; }
+          umask 077
+          printf '%s' "$FIREBASE_CREDENTIALS" > "$RUNNER_TEMP/firebase.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json"
+          npx --yes firebase-tools@14 deploy --project ureoelh-console --only hosting,firestore:rules,database --non-interactive
