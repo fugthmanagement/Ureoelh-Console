@@ -1,0 +1,2 @@
+# Micah audio library
+Run the Import licensed kids audio workflow to download recordings with explicit reusable licenses. The manifest stores original author, source and license. Private Drive archive: https://drive.google.com/drive/folders/1sJHGa5uBHF7SzE5xdXz1nhGoWbZGzjWl . Upload the workflow artifact there manually; no Drive credentials are embedded. Browser uses same-origin files, not private Drive URLs. Missing voice clips fall back to browser speech; music remains silent until imported. No child data is sent to external audio providers.

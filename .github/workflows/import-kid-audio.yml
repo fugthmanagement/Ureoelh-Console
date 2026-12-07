@@ -1,0 +1,21 @@
+name: Import licensed kids audio
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/import-kid-audio.py
+      - run: |
+          git config user.name "ureoelh-audio[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/kid-audio
+          git diff --cached --quiet || git commit -m "Import licensed educational audio and attribution"
+          git push
+      - uses: actions/upload-artifact@v4
+        with:
+          name: micah-audio-library
+          path: public/kid-audio
