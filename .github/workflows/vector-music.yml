@@ -1,0 +1,23 @@
+name: Import licensed Vector soundtrack
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/vector-music.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p public/vector-music
+          for track in 'Five Armies' 'The Descent' 'Prelude and Action'; do
+            url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/${track// /%20}.mp3"
+            curl -fL --retry 2 "$url" -o "public/vector-music/$track.mp3"
+            ffprobe -v error -show_entries format=duration "public/vector-music/$track.mp3"
+          done
+          git config user.name 'Vector audio importer'
+          git config user.email 'actions@users.noreply.github.com'
+          git add public/vector-music
+          git diff --cached --quiet || (git commit -m 'Import licensed soundtrack recordings' && git push)
