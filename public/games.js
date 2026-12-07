@@ -1,6 +1,7 @@
 /* Original game engines — logical canvas: 800 x 450. */
 (()=>{const W=800,H=450,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),rand=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const catalog=[
+['murim','Starland Wuxia: QiStones','RPG','#e2bb72','A living Murim cultivation world: sects, martial arts, spiritual roots and territory.','Explore, cultivate, fight, recruit and build your sect.','sword'],
 ['circuit','Neon Circuit','Racing','#02c9ff','Dodge traffic on a midnight speedway.','Steer left/right. Survive and pass traffic.','car'],
 ['snake','Viper Grid','Arcade','#b2ff54','Grow a neon serpent without crashing.','Use arrows or D-pad to steer.','snake'],
 ['soccer','Striker Arena','Sports','#3eea8d','Eleven-a-side soccer, leagues and international knockout cups.','Move, pass, shoot, tackle and switch players.','ball'],
