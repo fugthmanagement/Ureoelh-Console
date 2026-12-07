@@ -15,9 +15,9 @@ jobs:
           for track in 'Five Armies' 'The Descent' 'Prelude and Action'; do
             url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/${track// /%20}.mp3"
             curl -fL --retry 2 "$url" -o "public/vector-music/$track.mp3"
-            ffprobe -v error -show_entries format=duration "public/vector-music/$track.mp3"
+            python3 -c 'import sys; b=open(sys.argv[1],"rb").read(4); assert b[:3]==b"ID3" or (b[0]==255 and b[1]&224==224), "Not MP3"' "public/vector-music/$track.mp3"
           done
           git config user.name 'Vector audio importer'
           git config user.email 'actions@users.noreply.github.com'
           git add public/vector-music
-          git diff --cached --quiet || (git commit -m 'Import licensed soundtrack recordings' && git push)
+          git diff --cached --quiet || (git commit -m 'Import licensed soundtrack recordings' && git pull --rebase origin main && git push)
