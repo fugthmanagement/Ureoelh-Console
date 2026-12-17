@@ -17,7 +17,7 @@ for(const n of s.npcs){if(n.kind!=='bandit'&&n.kind!=='monster')continue;if(!n.d
 if(n.downAt===undefined){n.downAt=q.time;const boss=n.id===q.warlord;if(n.playerHit&&((k.type==='hunt'&&n.kind==='bandit')||(k.type==='beast'&&n.kind==='monster')||(k.type==='warlord'&&boss)))k.have++;if(boss){dethrone(s,q);if(!n.playerHit)done='lost'}}
 else if(q.time-n.downAt>=RESPAWN&&C.dist(s,n)>30)revive(n)}
 if(done==='lost')crown(s,q);
-if(k.type==='raid')raid(s,q,dt);const g=gathered(s);if(k.type==='gather'&&g>q.seen)k.have+=g-q.seen;q.seen=g;if(k.type==='cultivate'&&s.realm*4+s.stage>q.rank)k.have=1;
+for(const n of s.npcs)if(n.interrogated&&!n.questDone){n.questDone=true;if((k.type==='hunt'&&n.kind==='bandit')||(k.type==='warlord'&&n.id===q.warlord))k.have++}if(k.type==='raid')raid(s,q,dt);const g=gathered(s);if(k.type==='gather'&&g>q.seen)k.have+=g-q.seen;q.seen=g;if(k.type==='cultivate'&&s.realm*4+s.stage>q.rank)k.have=1;
 for(const id in s.gathered){if(q.regrow[id]===undefined)q.regrow[id]=q.time+REGROW;else if(q.time>=q.regrow[id]){delete s.gathered[id];delete q.regrow[id]}}
 return k.have>=k.goal?complete(s,q):null}
 function claimBoon(s,key){const q=init(s);if(!q.boons||!boons[key])return false;q.boons--;boons[key].apply(s);return true}
