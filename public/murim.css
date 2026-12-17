@@ -82,3 +82,61 @@ body{font-family:system-ui,sans-serif}header{background:linear-gradient(90deg,#1
   #hotbar{bottom:110px;max-width:52vw}
   #notice{bottom:180px;max-width:55vw}
 }
+
+/* V75 corrective mobile layout: isolate touch zones and preserve an always-labelled Interact control */
+#hud{position:fixed!important;left:auto!important;right:10px!important;top:54px!important;width:min(198px,25vw)!important;max-width:198px!important;padding:7px 9px!important;z-index:6!important}
+#hud #name{font-size:11px!important;line-height:1.2!important}
+#hud .meter{height:6px!important;margin:4px 0!important}
+#hud #info,#hud #saveStatus{font-size:9px!important;line-height:1.2!important}
+#quest{top:104px!important;left:48px!important;right:auto!important;max-width:min(250px,38vw)!important;width:auto!important;z-index:4!important;padding:7px 9px!important;font-size:11px!important}
+#powerBox{position:fixed!important;left:6px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:34px!important;height:126px!important;max-width:34px!important;padding:6px 3px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;gap:3px!important;z-index:7!important;border-radius:18px!important}
+#powerBox>span{writing-mode:vertical-rl!important;transform:rotate(180deg)!important;max-height:26px!important;font-size:8px!important;overflow:hidden!important}
+#powerBox>b{font-size:9px!important}
+#powerBox input{appearance:slider-vertical!important;-webkit-appearance:slider-vertical!important;writing-mode:vertical-rl!important;direction:rtl!important;width:20px!important;height:78px!important;min-height:78px!important;padding:0!important;margin:0!important;touch-action:none!important;accent-color:#e3bd65!important}
+#gfx{top:48px!important;left:8px!important;right:auto!important;z-index:8!important}
+#leftActions{position:fixed!important;left:48px!important;right:auto!important;bottom:112px!important;top:auto!important;display:flex!important;flex-direction:column!important;gap:5px!important;z-index:6!important}
+#leftActions button{min-height:32px!important;padding:5px 8px!important;font-size:9px!important;white-space:nowrap!important}
+#stick{left:10px!important;bottom:10px!important;width:88px!important;height:88px!important;z-index:6!important}
+#stick i{width:36px!important;height:36px!important}
+#actions{position:fixed!important;right:8px!important;left:auto!important;top:auto!important;bottom:8px!important;width:140px!important;height:140px!important;display:grid!important;grid-template-columns:repeat(3,44px)!important;grid-template-rows:repeat(3,44px)!important;gap:2px!important;align-content:center!important;justify-content:center!important;z-index:9!important}
+#actions button{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;margin:0!important;padding:2px!important;border-radius:50%!important;font-size:8px!important;line-height:1.05!important;white-space:normal!important;touch-action:manipulation!important}
+#actions button:nth-child(1){grid-area:2/1!important}
+#actions button:nth-child(2){grid-area:2/2!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;max-width:46px!important;max-height:46px!important;transform:none!important;background:linear-gradient(145deg,#876b37,#45351e)!important;border:2px solid #f0d18b!important;font-size:9px!important;font-weight:800!important}
+#actions button:nth-child(3){grid-area:2/3!important}
+#actions button:nth-child(4){grid-area:1/1!important}
+#actions button:nth-child(5){grid-area:1/2!important}
+#actions button:nth-child(6){grid-area:1/3!important}
+#actions button:nth-child(7){grid-area:3/1!important}
+#actions button:nth-child(8){grid-area:3/2!important}
+#actions button:nth-child(9){grid-area:3/3!important}
+#hotbar{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:8px!important;transform:translateX(-50%)!important;max-width:min(34vw,250px)!important;width:auto!important;gap:4px!important;z-index:7!important}
+#hotbar>div{width:clamp(48px,7vw,68px)!important;min-width:0!important}
+#hotbar button{padding:6px 2px!important;font-size:9px!important}
+#hotbar select{padding:3px 1px!important;font-size:8px!important}
+#notice{top:auto!important;bottom:156px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:38vw!important;font-size:10px!important;padding:5px 8px!important;z-index:3!important}
+@media(max-width:700px){
+ #hud{right:6px!important;top:46px!important;width:min(174px,29vw)!important}
+ #quest{left:44px!important;top:98px!important;max-width:35vw!important;font-size:10px!important}
+ #powerBox{left:5px!important;width:30px!important;height:116px!important}
+ #powerBox input{height:70px!important}
+ #leftActions{left:42px!important;bottom:104px!important}
+ #stick{left:8px!important;bottom:8px!important;width:82px!important;height:82px!important}
+ #actions{right:5px!important;bottom:5px!important;width:128px!important;height:128px!important;grid-template-columns:repeat(3,40px)!important;grid-template-rows:repeat(3,40px)!important}
+ #actions button{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;font-size:7px!important}
+ #actions button:nth-child(2){width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;font-size:8px!important}
+ #hotbar{max-width:34vw!important;bottom:5px!important}
+ #notice{bottom:142px!important}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #hud{top:42px!important;width:178px!important}
+ #quest{top:92px!important;left:44px!important}
+ #powerBox{top:52%!important;height:108px!important}
+ #powerBox input{height:64px!important}
+ #leftActions{bottom:98px!important}
+ #stick{width:76px!important;height:76px!important;bottom:6px!important}
+ #actions{width:122px!important;height:122px!important;bottom:4px!important;grid-template-columns:repeat(3,38px)!important;grid-template-rows:repeat(3,38px)!important}
+ #actions button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important}
+ #actions button:nth-child(2){width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important}
+ #hotbar{bottom:4px!important}
+ #notice{bottom:132px!important}
+}
