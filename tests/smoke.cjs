@@ -22,3 +22,7 @@ const tiles=[0,1,2,3,4,5].map(f=>W.count(s.war,f));assert.ok(camps>0,'raiders ca
 
 {const w={};for(const f of ['murim-core.js','murim-solid.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w}));w.MurimSolid.set([{x0:0,x1:4,z0:0,z1:4}]);const p={x:.2,z:2};assert.ok(w.MurimSolid.push(p));assert.equal(p.x,-.5);
 const C=w.MurimCore,s=C.create(),mk=(id,school,x)=>({id,school,kind:'local',x,z:0,hp:100,arrived:true,genesis:{}});s.npcs=[mk(1,7,0),mk(2,7,5),mk(3,8,5),mk(4,7,90)];C.rally(s,s.npcs[0],null);assert.equal(s.npcs[1].genesis.threat,12);assert.ok(!s.npcs[2].genesis.threat&&!s.npcs[3].genesis.threat);C.rally(s,s.npcs[0],s.npcs[2],1);assert.equal(s.npcs[1].genesis.rally.id,3);console.log('PASS solid and faction rally')}
+
+{const w={};for(const f of ['murim-core.js','murim-story.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w}));const S=w.MurimStory,C=w.MurimCore,s=C.create();S.setLore(JSON.parse(fs.readFileSync('public/murim-lore.json')));S.assign(s);assert.ok(s.npcs.filter(n=>n.kind==='invader').every(n=>n.clan&&n.bloc));
+for(let i=0;i<5;i++)S.parry();const n={hp:20,maxHp:100,name:'x'};S.hit(s,n);assert.equal(n.hp,1);
+s.npcs=[{id:1,x:6,z:0,hp:5,hostile:true,arrived:true}];s.x=0;s.z=0;assert.ok(S.flow(s)!==null);assert.ok(Math.abs(s.x-4)<.01);console.log('PASS story, clans, combat flow')}

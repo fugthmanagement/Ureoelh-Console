@@ -1,0 +1,17 @@
+{
+ "intro": [
+  ["Darkness", "You are a hollow soul, drifting with no body and no name."],
+  ["The Dark Heavenly Mother", "I tore you out of the void with raw power and brought you here."],
+  ["Her island", "This island and the peninsula beside it are mine. The peninsula still clings to the great continent, where the sects and clans rule."],
+  ["The Imperial Decree", "The Emperor heard that my champion would be reborn. He has ordered the clans to take everything before you can stand."],
+  ["Save my people", "My power is weak now. Find a body in Ash Village. Protect them. Please."]
+ ],
+ "geography": {"island": "Land of the Dark Heavenly Mother", "peninsula": "Her peninsula, joined to the continent", "continent": "Central Plains: home of the sects and clans"},
+ "decree": "Seize the Dark Mother's lands and kill her reborn champion.",
+ "alliances": [
+  {"name": "Orthodox Alliance", "members": ["Shaolin Temple", "Wudang Sect", "Mount Hua Sect", "Namgung Clan", "Zhuge Clan"]},
+  {"name": "Unorthodox Union", "members": ["Beggar Union", "Black Water Fortress", "Hao Gate"]},
+  {"name": "Demonic Cult", "members": ["Sword Clan", "Blade Clan", "Poison Clan"]},
+  {"name": "Independent", "members": ["Sichuan Tang Clan"]}
+ ]
+}
