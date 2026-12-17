@@ -8,9 +8,9 @@ for(const kind of ['soccer','hoops','football','tennis']){const nodes={},ctx=new
 
 {const w={};vm.runInNewContext(fs.readFileSync('public/murim-core.js','utf8'),{window:w});const C=w.MurimCore,s=C.create();assert.equal(s.npcs.length,87);assert.equal(s.npcs.filter(n=>n.kind==='local').length,33);s.meditate=true;for(let i=0;i<1000;i++)C.tick(s,.05);assert.ok(s.breakReady);C.breakthrough(s,.5);assert.equal(s.stage,1);let n=s.npcs.find(n=>n.hostile&&n.arrived&&n.region===0);n.x=0;n.z=0;assert.ok(C.strike(s,0,[n]).hits);assert.ok(JSON.parse(JSON.stringify(s)).npcs.length===87);console.log('PASS Murim core')}
 
-{const w={};for(const f of ['murim-core.js','murim-quests.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w}));const C=w.MurimCore,Q=w.MurimQuests,s=C.create();s.soul=false;Q.init(s);
-const kill=n=>{n.playerHit=true;C.kill(s,n)};let guard=0;while(s.loop.cycle===1&&guard++<100){const k=s.loop.contract;if(k.type==='gather')s.herbs+=k.goal;else if(k.type==='cultivate')s.stage++;else kill(Q.target(s));Q.tick(s,.1)}
-assert.equal(s.loop.cycle,2);assert.equal(s.loop.completed,5);assert.equal(s.loop.boons,1);assert.ok(!s.npcs.some(n=>n.boss));assert.ok(Q.claimBoon(s,'might'));assert.equal(s.strength,12);assert.ok(!Q.claimBoon(s,'might'));
+{const w={};for(const f of ['murim-core.js','murim-war.js','murim-quests.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w}));const C=w.MurimCore,Q=w.MurimQuests,s=C.create();s.soul=false;Q.init(s);
+const kill=n=>{n.playerHit=true;C.kill(s,n)};let guard=0;while(s.loop.cycle===1&&guard++<100){const k=s.loop.contract;if(k.type==='gather')s.herbs+=k.goal;else if(k.type==='cultivate')s.stage++;else if(k.type==='raid'){Q.tick(s,.1);const c=Q.target(s);s.x=c.x;s.z=c.z;Q.tick(s,3)}else kill(Q.target(s));Q.tick(s,.1)}
+assert.equal(s.loop.cycle,2);assert.equal(s.loop.completed,6);assert.equal(s.loop.boons,1);assert.ok(!s.npcs.some(n=>n.boss));assert.ok(Q.claimBoon(s,'might'));assert.equal(s.strength,12);assert.ok(!Q.claimBoon(s,'might'));
 s.x=150;s.z=150;Q.tick(s,Q.RESPAWN+1);assert.ok(s.npcs.filter(n=>n.kind==='bandit').every(C.living));console.log('PASS wuxia contract loop')}
 
 {const w={};for(const f of ['murim-core.js','murim-society.js','murim-life.js','genesis.js','genesis-tools.js','genesis-expansion.js','genesis-civilization.js','genesis-starland.js','murim-war.js']){const src=fs.readFileSync('public/'+f,'utf8');vm.runInContext(src,w.ctx||(w.ctx=vm.createContext(Object.assign(w,{window:w,console}))))}
