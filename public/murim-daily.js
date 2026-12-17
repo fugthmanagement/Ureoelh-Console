@@ -1,0 +1,20 @@
+/* Village life, art power, begging for mercy, and realm-tiered aura. */
+(function(root){const C=()=>root.MurimCore,PYRE={x:-28,z:14},BEG=['Spare me!','Please... have mercy!','I yield! Do not kill me!','I will tell you everything!'];
+/* Damage multiplier: the art sets the range, realm and spirit root decide where you land in it. */
+function multiplier(s,artId){const style=root.MurimLife?.style(s),[lo,hi]=[3,5,7].includes(artId)?[10,30]:style?.name==='Foundational Sword Intent'?[2,5]:style?.realm>0?[5,15]:[2,8];return lo+(hi-lo)*Math.min(1,s.realm/7*.75+Math.min(4,s.talent||0)/4*.25)}
+const output=s=>Math.max(5,Math.min(100,s.output??40))/100;
+/* Called after damage. A badly hurt human begs instead of dying unless the blow was critical. */
+function mercy(s,n){if(n.yielded||n.boss||n.kind==='monster'||n.hp>n.maxHp*.25)return false;if(Math.random()<.04+(output(s)>.8?.35:0))return false;n.yielded=true;n.begTime=0;n.hp=Math.max(1,Math.round(n.maxHp*.2));n.hostile=false;n.plea=BEG[n.id%BEG.length];if(n.genesis){n.genesis.target=null;n.genesis.threat=0;n.genesis.windup=0}return true}
+const free=(s,n)=>C().living(n)&&n.genesis&&!n.companion&&!s.followers.includes(n.id)&&!n.hold&&!n.yielded&&n.genesis.target==null&&!(n.genesis.threat>0);
+const head=(n,p,goal)=>{n.stationary=false;n.genesis.dest={x:p.x,z:p.z};n.genesis.goal=goal};
+/* Ash Village: survivors and helpers drag the dead to a pyre, burn them, then rebuild. */
+function cleanup(s,w,dt){const crew=s.npcs.filter(n=>n.kind==='local'&&(n.homeSite===0||n.survivor)&&free(s,n)).slice(0,4);for(const n of crew){let body=s.npcs.find(q=>q.id===w.carry[n.id]);if(!body){const taken=Object.values(w.carry);body=s.npcs.filter(q=>q.kind==='local'&&q.arrived&&!q.possessed&&(q.dead||q.spawnCorpse)&&Math.hypot(q.x,q.z)<60&&!taken.includes(q.id)).sort((a,b)=>C().dist(n,a)-C().dist(n,b))[0];if(!body){head(n,{x:(n.id%5)*5-10,z:-14},'Rebuilding Ash Village');continue}w.carry[n.id]=body.id;body.held=false}
+const at=body.corpsePosition||(body.corpsePosition={x:body.x,z:body.z});if(!body.held){head(n,at,'Recovering the fallen');if(C().dist(n,at)<2.5)body.held=true}else{head(n,PYRE,'Carrying the fallen to the pyre');body.x=at.x=n.x+1;body.z=at.z=n.z;if(C().dist(n,PYRE)<4){body.arrived=false;delete w.carry[n.id];w.burned++;w.fire=8}}}w.fire=Math.max(0,w.fire-dt);w.built=Math.min(6,Math.floor(w.burned/3))}
+function tick(s,dt){const w=s.work||(s.work={burned:0,built:0,fire:0,carry:{},roam:{}});for(const n of s.npcs){if(n.yielded&&!n.interrogated&&C().living(n)){n.begTime=(n.begTime||0)+dt;if(n.begTime>60){n.yielded=false;n.begTime=0}}
+if(n.kind==='local'&&n.homeSite>0&&!n.lord&&!n.guard&&free(s,n)){let r=w.roam[n.id];if(!r||(r.t-=dt)<=0){const c=root.MurimWar?.CENTERS[n.homeSite]||[n.x,n.z],a=Math.random()*7,d=4+Math.random()*16;r=w.roam[n.id]={x:c[0]+Math.cos(a)*d,z:c[1]+Math.sin(a)*d,t:6+Math.random()*10}}head(n,r,'Going about the day')}}if(!s.soul)cleanup(s,w,dt)}
+/* Third Rate: hand. Second: hand and sword. First: whole body. Higher realms: wider, with rings. */
+let key='',parts=[],owner=null;
+function aura(T,hero,s,time){if(!hero)return;const tier=s.auraOn&&!s.soul?s.realm+1:0,k=tier+s.aura+s.weapon;if(k!==key||hero!==owner){parts.forEach(p=>p.parent?.remove(p));parts=[];key=k;owner=hero;const arm=hero.userData.arms?.[1];if(!tier||!arm)return;const glow=(parent,geo,y,z,alpha)=>{const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:s.aura,transparent:true,opacity:alpha,depthWrite:false,blending:T.AdditiveBlending}));m.position.set(0,y,z);parent.add(m);parts.push(m);return m};
+glow(arm,new T.SphereGeometry(.24,12,8),-.7,0,.65);if(tier>=2&&s.weapon!=='Unarmed')glow(arm,new T.BoxGeometry(.22,1.55,.2),-1.5,.06,.5);if(tier>=3){const g=.75+(tier-3)*.22;glow(hero,new T.SphereGeometry(g,16,12),1.3,0,.2).scale.y=1.8}for(let i=0;i<Math.max(0,tier-3);i++)glow(hero,new T.TorusGeometry(1+i*.35,.04,6,32),.25+i*.45,0,.55).rotation.x=Math.PI/2}
+parts.forEach((p,i)=>p.material.opacity=Math.max(.12,(i===2?.22:.55)+Math.sin(time*2+i)*.1))}
+root.MurimDaily={multiplier,output,mercy,tick,aura,PYRE}})(typeof window==='undefined'?globalThis:window);
