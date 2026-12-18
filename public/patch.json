@@ -1,7 +1,7 @@
 {
   "patch": 12,
   "updated": "2026-12-18T12:00:00-05:00",
-  "branch": "wuxia-camps",
+  "branch": "main",
   "notes": [
     "Wuxia: flag siege works with any skill; flag health 600 scaled by realm",
     "Wuxia: NPCs path around walls and mountains; fleeing uses the same route",
