@@ -40,177 +40,67 @@
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     },
     "snake": {
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     },
     "soccer": {
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     },
     "fps": {
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     },
     "rpg": {
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     },
     "rush": {
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     },
     "hoops": {
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     },
     "football": {
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     },
     "tennis": {
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     },
     "blocks": {
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     },
     "match": {
       "version": "ureoelh-v96",
       "cacheTag": "ureoelh-v96",
       "lastUpdated": "2026-12-18T13:38:31Z",
-      "patchNotes": [
-        {
-          "date": "2026-12-18",
-          "version": "ureoelh-v96",
-          "bullets": [
-            "Added per-game version and last-updated badges with a readable patch history.",
-            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
-            "Included release metadata and the console shell in the offline cache."
-          ]
-        }
-      ]
+      "patchNotes": []
     }
   }
 }
