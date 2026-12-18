@@ -220,3 +220,12 @@ Tests and CI:
 - `tests/smoke.cjs`
 - `tests/starland-browser.cjs`
 - `.github/workflows/checks.yml`
+
+
+## December 18 mobile stability and navigation patch
+
+- The Living World navigation panel no longer pauses the simulation just because the player opens it. Movement input is cleared when opening the panel; NPC/camp interaction panels and explicit pause controls can still pause the world.
+- Genesis Diagnostics now reports simulation tick count and the age of the last simulation tick. A watchdog records an orphaned pause and automatically resumes only when no pause-capable UI is visible. The player can explicitly pause or resume from Diagnostics.
+- Martial arts is pinned as the first navigation tab. The tab list and content receive independent scroll areas on mobile so the feature cannot be pushed off-screen by a long tab row.
+- Beast resources are named Low-, Mid-, and High-grade Qi Stones. Existing saves migrate legacy `*Keystone` inventory keys to `*QiStone` keys without losing quantities. Farm animals can be caught without a calming item; the capture radius and wild-animal stamina threshold are more forgiving.
+- The new `murim-command.js` shown in a Codex screenshot was not present in the remote branch at the time of inspection. It is not treated as integrated or tested.
