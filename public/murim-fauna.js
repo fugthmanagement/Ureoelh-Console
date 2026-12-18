@@ -40,13 +40,14 @@
    if(a.caught)continue;
    a.stamina=clamp(a.stamina+(a.state==='graze'?8:3)*dt,0,100);a.thinkAt-=dt;a.attackAt=Math.max(0,a.attackAt-dt);
    if(a.thinkAt<=0){a.thinkAt=.35+rand(s.seed,Number(String(a.id).replace(/\D/g,'')),Math.floor(f.clock))*1.2;
-    const near=dist(a,s),pred=f.animals.filter(q=>living(q)&&q!==a&&(q.species==='wolf'||q.species==='tiger'||q.species==='bear')&&dist(a,q)<15).sort((x,y)=>dist(a,x)-dist(a,y))[0];
-    if(a.beast&&near<15){a.state='hunt';a.target='player'}else if(pred&&a.species!=='wolf'&&a.species!=='tiger'&&a.species!=='bear'){a.state='flee';a.target=pred.id}else if(a.wild&&near<11){a.state='flee';a.target='player'}else if(a.beast&&near<20&&s.hp<s.maxHp*.75){a.state='hunt';a.target='player'}else{a.state=dist(a,{x:a.homeX,z:a.homeZ})>16?'return':'graze';a.target=null}
+    const near=dist(a,s),pred=f.animals.filter(q=>living(q)&&q!==a&&(q.species==='wolf'||q.species==='tiger'||q.species==='bear')&&dist(a,q)<15).sort((x,y)=>dist(a,x)-dist(a,y))[0],prey=f.animals.filter(q=>living(q)&&q!==a&&(q.species==='deer'||q.species==='boar'||q.farm)&&dist(a,q)<13).sort((x,y)=>dist(a,x)-dist(a,y))[0];
+    if((a.species==='wolf'||a.species==='tiger'||a.species==='bear')&&prey){a.state='hunt';a.target=prey.id}else if((a.species==='tiger'||a.species==='bear')&&near<15){a.state='hunt';a.target='player'}else if(a.species==='boar'&&near<7){a.state='hunt';a.target='player'}else if(pred&&a.species!=='wolf'&&a.species!=='tiger'&&a.species!=='bear'){a.state='flee';a.target=pred.id}else if(a.wild&&near<11){a.state='flee';a.target='player'}else if(a.beast&&near<20&&s.hp<s.maxHp*.75&&a.species!=='fox'){a.state='hunt';a.target='player'}else{a.state=dist(a,{x:a.homeX,z:a.homeZ})>16?'return':'graze';a.target=null}
    }
    if(a.state==='flee'||a.state==='hunt'){
-    let p;if(a.target==='player')p=a.state==='flee'?{x:a.x+(a.x-s.x)*2,z:a.z+(a.z-s.z)*2}:s;
-    else{const q=f.animals.find(q=>q.id===a.target);p=q||{x:a.homeX,z:a.homeZ}}
+    let p,q=null;if(a.target==='player')p=a.state==='flee'?{x:a.x+(a.x-s.x)*2,z:a.z+(a.z-s.z)*2}:s;
+    else{q=f.animals.find(q=>q.id===a.target);p=q||{x:a.homeX,z:a.homeZ}}
     if(a.state==='hunt'&&a.target==='player'&&dist(a,s)<2.4){if(a.attackAt<=0){a.attackAt=1.7;s.hp=Math.max(1,s.hp-(4+a.realm*2));s.combatEvent='Struck by '+a.name}}
+    else if(a.state==='hunt'&&q&&living(q)&&dist(a,q)<2.4){if(a.attackAt<=0){a.attackAt=1.5;q.hp=Math.max(0,q.hp-(5+a.realm*3));if(q.hp<=0){q.dead=true;q.respawn=q.farm?100:180;f.resources.meat+=q.loot.meat;f.resources.hide+=q.loot.hide}}}
     else move(a,p,dt,a.speed*(a.state==='flee'?1.12:1));
     a.stamina=Math.max(0,a.stamina-5*dt);
    }else if(a.state==='return')move(a,{x:a.homeX,z:a.homeZ},dt,a.speed*.7);
