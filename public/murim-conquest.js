@@ -3,6 +3,7 @@
  const C=root.MurimCore,BASE={id:'mainland-forward-camp',name:'Mainland Raiders Camp',x:132,z:87,radius:25,originalOwner:'Mainland Raiders',flagMax:1200};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  function init(s){const q=s.conquest||(s.conquest={version:1,camps:[],seq:0,waveClock:0,waveCount:0});q.camps=q.camps||[];let c=q.camps.find(c=>c.id===BASE.id);if(!c){c={...BASE,owner:'Mainland Raiders',ownerFactionId:null,flagHp:BASE.flagMax,flagMax:BASE.flagMax,flagDestroyed:false,burned:false,lootClaimed:false,loot:{silver:180,wood:35,herbs:22,stones:12},members:[],leaderId:null,patrolRadius:32,history:[]};q.camps.push(c)}for(const c of q.camps){c.members=c.members||[];c.history=c.history||[];c.loot=c.loot||{silver:0,wood:0,herbs:0,stones:0};c.flagMax=c.flagMax||BASE.flagMax;c.flagHp=clamp(c.flagHp??c.flagMax,0,c.flagMax);c.flagDestroyed=!!c.flagDestroyed;c.burned=!!c.burned}return q}
+ function active(c){return !!c&&!c.burned}
  function campAt(s,p=s){return init(s).camps.filter(c=>!c.burned&&dist(c,p)<=c.radius+8).sort((a,b)=>dist(a,p)-dist(b,p))[0]||null}
  function owned(s,c){return !!s.faction&&c.ownerFactionId===s.faction.id}
  function record(s,c,m){c.history.unshift({day:s.day||1,message:m});c.history=c.history.slice(0,20);C.log(s,m)}
