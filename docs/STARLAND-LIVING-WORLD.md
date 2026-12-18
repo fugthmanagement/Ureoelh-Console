@@ -8,7 +8,7 @@
 
 The game remains a browser-based Three.js experience. New systems are modular browser scripts loaded before `murim.js`:
 
-- `murim-fauna.js` — farm animals, wildlife, wild beasts, AI, capture, harvest, keystones, and market sales.
+- `murim-fauna.js` — farm animals, wildlife, wild beasts, AI, capture, harvest, Qi Stones, and market sales.
 - `murim-survival.js` — hunger, cooking, meal distribution, and food stocks.
 - `murim-mainland.js` — mainland factions, diplomatic relations, discoveries, and lore.
 - `murim-camp.js` — shared camp records, tents, guards, flags, morale, camp founding, and faction orders.
@@ -53,11 +53,11 @@ Each animal stores health, maximum health, speed, realm, stamina, species, habit
 - Wild beasts must be subdued before capture.
 - Captured animals are added to the player's animal roster.
 - Defeated animals yield meat and hide.
-- Beast keystones are rolled by beast realm.
+- Beast Qi Stones are rolled by beast realm.
 
-### Keystone grades
+### Qi Stone grades
 
-| Beast realm | Keystone grade | Drop behavior |
+| Beast realm | Qi Stone grade | Drop behavior |
 |---|---|---|
 | First Rate and below (realm index 0–2) | Low | Common relative to higher grades |
 | First Rate through three realms above (3–5) | Mid | Less common |
@@ -71,9 +71,9 @@ Animal goods can be sold for silver. Market sales also add meat to the nearest s
 
 - Meat
 - Hide
-- Low-grade keystones
-- Mid-grade keystones
-- High-grade keystones
+- Low-grade Qi Stones
+- Mid-grade Qi Stones
+- High-grade Qi Stones
 
 The fauna inventory, captured-animal roster, market values, and resources are saved with the game state.
 
@@ -171,7 +171,7 @@ The existing zone-audio system remains responsible for ambient region sounds and
 
 New panels are available from the in-game menu:
 
-- **Animals** — nearby species, health, speed, realm, behavior, keystones, captured roster, harvested goods, and market sale.
+- **Animals** — nearby species, health, speed, realm, behavior, Qi Stones, captured roster, harvested goods, and market sale.
 - **Survival** — player hunger, cooked meals, cooking state, village food, camp food, cooking, serving, and eating.
 - **Camp** — registered camps, flag health, morale, tent capacities, controlled commanders, and faction orders.
 - **Mainland** — known factions, sealed records, leadership, lore, and diplomatic relations.
