@@ -1,12 +1,21 @@
 {
-  "latestCacheTag": "ureoelh-v97",
-  "lastUpdated": "2026-12-18T16:30:00Z",
+  "latestCacheTag": "ureoelh-v99",
+  "lastUpdated": "2026-12-18T17:28:53.381Z",
   "games": {
     "murim": {
-      "version": "ureoelh-v97",
+      "version": "ureoelh-v99",
       "cacheTag": "ureoelh-v97",
-      "lastUpdated": "2026-12-18T16:30:00Z",
+      "lastUpdated": "2026-12-18T17:28:53.381Z",
       "patchNotes": [
+        {
+          "version": "ureoelh-v99",
+          "date": "2026-12-18",
+          "bullets": [
+            "World simulation pauses only while the main in-game menu is open; closing it resumes the world.",
+            "NPC, camp, and animal interactions remain live without pausing world time.",
+            "Genesis diagnostics retain frame stalls, simulation subsystem errors, and pause transitions."
+          ]
+        },
         {
           "date": "2026-12-18",
           "version": "ureoelh-v97",
