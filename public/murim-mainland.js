@@ -17,6 +17,7 @@
  function roster(s){const m=init(s);return DATA.map(f=>({...f,known:m.known.includes(f.id),relations:m.relations[f.id]||f.relations}))}
  function relation(s,id,site){const f=roster(s).find(x=>x.id===id);return f?.relations?.[site]??50}
  function discover(s,id,source='scouting'){const m=init(s),f=DATA.find(x=>x.id===id);if(!f)return false;if(!m.known.includes(id))m.known.push(id);m.history.unshift({day:s.day||1,message:'Faction record uncovered: '+f.name+' · '+source});m.history=m.history.slice(0,50);return true}
+ function between(s,from,to){init(s);if(from===to)return 100;const table={'new-empire':{'dark-mother-remnants':8,'imperial-murim-alliance':62},'dark-mother-remnants':{'new-empire':5,'imperial-murim-alliance':12},'imperial-murim-alliance':{'new-empire':68,'dark-mother-remnants':7}};return table[from]?.[to]??50}function conquer(s,id){const m=init(s),f=DATA.find(x=>x.id===id);if(!f)return false;m.conquered=m.conquered||[];if(!m.conquered.includes(id))m.conquered.push(id);m.history.unshift({day:s.day||1,message:f.name+' was subjugated by a captured commander'});return true}
  function setRelation(s,id,site,value){const m=init(s);if(!m.relations[id])return false;m.relations[id][site]=Math.max(0,Math.min(100,value));return true}
- root.MurimMainland={data:DATA,init,roster,relation,discover,setRelation};
+ root.MurimMainland={data:DATA,init,roster,relation,between,conquer,discover,setRelation};
 })(typeof window==='undefined'?globalThis:window);
