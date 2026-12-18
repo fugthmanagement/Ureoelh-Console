@@ -22,3 +22,4 @@ body{font-family:system-ui,sans-serif}header{background:linear-gradient(90deg,#1
 #hotbar{position:fixed;left:auto;right:6px;top:150px;bottom:auto;transform:none;display:flex;flex-direction:column;gap:3px;opacity:.85}#hotbar select{font-size:9px;max-width:92px;padding:1px}
 #powerBox{left:6px;top:auto;bottom:190px;width:34px;padding:6px 2px;text-align:center;border-radius:17px;font-size:10px}#powerBox #artName{display:none}
 #powerBox input{writing-mode:vertical-lr;direction:rtl;width:24px;height:120px;margin:4px auto 0}
+#ward{position:fixed;top:136px;left:12px;width:min(190px,42vw);height:6px;background:#0008;border-radius:3px;overflow:hidden;z-index:2}#ward[hidden]{display:none}#ward i{display:block;height:100%;background:linear-gradient(90deg,#4fd1ff,#b8f0ff)}body::after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,#0007 100%);z-index:0}
