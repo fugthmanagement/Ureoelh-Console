@@ -27,7 +27,7 @@
   const leader=s.npcs.find(n=>n.id===leaderId);if(!leader?.commandedByPlayer)return{ok:false,reason:'Control the faction leader first'};
   const site=clamp(+targetSite,0,4),relation=clamp(s.factionRelations?.[site]??50,0,100),q=state(s),id=++q.seq;
   const order={id,leaderId,targetSite:site,targetName:names[site],mode,relation,status:'Active',issuedDay:s.day||1,obeyed:[],refused:[]};q.orders.push(order);q.orders=q.orders.slice(-30);leader.factionOrder={id,leader:true,targetSite:site,mode};
-  const group=s.npcs.filter(n=>n.id!==leader.id&&((leader.commandFactionId==='mainland-raiders'&&n.kind==='invader')||(leader.commandFactionId?.startsWith('site-')&&n.kind==='local'&&(n.homeSite??0)===site)));
+  const group=s.npcs.filter(n=>n.id!==leader.id&&((leader.commandFactionId==='mainland-raiders'&&n.kind==='invader')||(leader.commandFactionId?.startsWith('site-')&&n.kind==='local'&&(n.homeSite??0)===+(leader.commandFactionId.split('-')[1]||0))));
   for(const n of group){n.leaderLoyalty=n.leaderLoyalty??(42+(n.id%7)*8);const obedience=relation<35?1:relation<60?.65:clamp(n.leaderLoyalty/100,.08,.9);const roll=((n.id*97+id*43+(s.day||1)*13)%100)/100;if(roll<obedience){n.factionOrder={id,leaderId,targetSite:site,mode};order.obeyed.push(n.id)}else{n.factionOrder=null;order.refused.push(n.id)}}
   record(s,{id:'order:'+id},leader.name+' ordered '+order.obeyed.length+' troops to '+(mode==='conquer'?'conquer ':'attack ')+names[site]+'. '+order.refused.length+' refused.');
   return{ok:true,order,message:'Orders issued · '+order.obeyed.length+' obey · '+order.refused.length+' refuse'}
