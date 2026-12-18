@@ -184,6 +184,12 @@ The branch uses two layers of validation:
 1. `node tests/smoke.cjs` — module, economy, capture, cooking, camp, faction-order, and regression tests. Captured enemy stores must survive flag planting and remain claimable exactly once.
 2. `node tests/starland-browser.cjs` — headless Chromium mobile-layout test that loads the game, opens the new panels, moves the joystick, checks that the animation-frame counter continues advancing after input, verifies the player's world position changes while the joystick is held, and fails on uncaught browser page errors.
 
+### Runtime diagnostics and performance
+
+Genesis now has an Overview and Diagnostics sub-tab. Diagnostics records JavaScript exceptions, rejected promises, visibility changes, intentional menu pauses/resumes, long render-frame gaps, slow simulation steps, simulation exceptions, joystick engagement/release, and sustained joystick input without player movement. The full report includes the current world/player state and can be copied from the in-game panel. Diagnostic events are kept in the active save with a bounded history.
+
+The heavy world/AI simulation now advances on a 10 Hz accumulator while player movement and visual rendering remain frame-driven. This reduces repeated NPC, fauna, settlement, and faction scans on every animation frame. Full joystick deflection now enters continuous sprint after a short ramp rather than relying only on a brief dash burst. Enemy flag damage is accepted throughout the camp perimeter and recorded in the game log.
+
 ### Freeze investigation
 
 The render loop schedules its next `requestAnimationFrame` before running simulation updates, so a single simulation exception should not permanently cancel future frames; the browser test now records uncaught page errors and checks that frames continue advancing. The previous CI run did not reach this browser test because the smoke suite stopped first. Its failure was traced to `MurimCamp.plant`: planting the player's flag replaced the captured camp's loot with an empty object and marked it already claimed. The fix preserves unclaimed stores during occupation. The actual player-reported freeze remains unconfirmed until the new browser test completes and the game is manually checked on the target phone.
