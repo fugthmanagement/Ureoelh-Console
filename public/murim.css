@@ -178,3 +178,10 @@ body{font-family:system-ui,sans-serif}header{background:linear-gradient(90deg,#1
  .ma-tech-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}
  .ma-card-actions button{flex:1}
 }
+
+.ma-sub{display:flex;gap:6px;margin:6px 0 10px;position:sticky;top:0;z-index:2}.ma-sub button{flex:1;padding:10px 4px;border-radius:12px;font-size:15px}.ma-sub button.on{background:#e1c078;color:#1b1710;font-weight:700}
+.ma-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}.ma-item{display:block;text-align:left;padding:11px;border-radius:13px;border:1px solid #71877d88;background:#1c2a2d}.ma-item small{display:block;opacity:.8}.ma-item.sel{border-color:#e1c078;box-shadow:0 0 0 2px #e1c07866}.ma-item.eq b{color:#9cf0c8}
+.ma-detail{padding:12px;border:1px solid #e1c07888;border-radius:14px;background:#17222a;margin-bottom:12px}.ma-detail h3{margin:0 0 2px}.ma-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ma-row button{flex:1;min-width:92px;padding:11px 8px}
+.ma-skills{display:grid;gap:6px}.ma-skill{padding:8px 10px;border-radius:10px;background:#0f1a1f;border:1px solid #2e4a4a}.ma-skill small{display:block;opacity:.8}.ma-skill.off{opacity:.5}
+.ma-pick{max-height:38vh;overflow:auto;display:grid;gap:4px;margin:8px 0}.ma-pickrow{display:flex;gap:8px;align-items:center;padding:8px;border-radius:9px;background:#13202a}
+body:has(#panel:not([hidden])) :is(#actions,#hotbar,#leftActions,#stick,#powerBox,#hud,#ward,#combo,#plates),body:has(#npcPanel:not([hidden])) :is(#actions,#hotbar,#leftActions,#stick,#powerBox,#hud,#plates){display:none!important}
