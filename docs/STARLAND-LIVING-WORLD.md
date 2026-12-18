@@ -149,7 +149,7 @@ Troop obedience depends on two values:
 
 Very hostile target relations make troops obey automatically. Neutral relations produce mixed obedience. Friendly relations make troops hesitate; highly loyal troops may still follow the leader's command. Refusing troops are recorded in the order history.
 
-Genesis AI moves the leader and obedient troops toward the selected target, engages defenders, and records arrival. Mainland faction conquest updates the faction dossier and transfers its registered camps.
+Genesis AI moves the leader and obedient troops toward the selected target, engages defenders, and records arrival. Orders can target island settlements or another known mainland faction. Mainland faction conquest updates the faction dossier and transfers its registered camps; the source faction's inter-faction relationship and each troop's loyalty to its leader influence obedience.
 
 ## 8. Mainland faction roster and lore
 
@@ -164,7 +164,7 @@ Faction records include leadership, home region, current stance, lore, and diplo
 
 ## 9. Audio and zones
 
-The existing zone-audio system remains responsible for ambient region sounds and intensity changes. The living-world expansion does not bundle or claim rights to commercial music. Roaming ambience and combat intensity remain separate from the user's external music choices.
+The existing zone-audio system remains responsible for ambient region sounds and intensity changes. Whispering Fang Isle has a wind, birds and shoreline-water soundscape; Jade Spirit Isle has a quieter water ambience with soft chime tones. Nearby hostile beasts can raise the combat soundtrack intensity as well as hostile NPCs. The living-world expansion does not bundle or claim rights to commercial music. Roaming ambience and combat intensity remain separate from the user's external music choices.
 
 ## 10. UI additions
 
