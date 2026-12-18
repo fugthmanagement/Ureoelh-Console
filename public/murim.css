@@ -13,3 +13,12 @@ body{font-family:system-ui,sans-serif}header{background:linear-gradient(90deg,#1
 #plates{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}.plate{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000}.plate[hidden]{display:none}.plate i{display:block;width:56px;height:5px;margin:2px auto 0;background:#000a;border-radius:3px;overflow:hidden}.plate b{display:block;height:100%}
 #bloom{position:fixed;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.45;pointer-events:none}#bloom[hidden]{display:none}#gfx summary{list-style:none}#gfx summary::-webkit-details-marker{display:none}#gfx{position:fixed;top:112px;right:14px;z-index:4;background:#102023e6;border-radius:10px;padding:4px 10px;font-size:13px}#gfx label{display:block;padding:6px 0}
 #powerBox{position:fixed;left:12px;top:274px;width:min(220px,56vw);z-index:3;background:#102023d9;border-radius:10px;padding:3px 10px;font-size:11px;text-align:center}#powerBox input{width:100%;margin:0;display:block}
+/* HUD v74 */
+#hud{top:58px;width:min(190px,42vw);padding:6px 8px;font-size:11px;line-height:1.25}#hud h2,#hud h3,#hud b{font-size:12px}
+#quest{top:150px;font-size:11px;padding:4px 8px;max-width:min(210px,50vw)}
+#actions{display:block;position:fixed;right:2px;bottom:2px;width:290px;height:290px;touch-action:none;gap:0}
+#actions button{position:absolute;margin:0;padding:0;border-radius:50%;font-size:9px;overflow:hidden;line-height:1.1;touch-action:none;background:#14272bd9;border:1px solid #c9b27a88}
+#actions [data-act=interact]{background:#2c5560;border-color:#f0d394;font-weight:700;font-size:12px}#actions [data-act=attack]{background:#5a2a2a}
+#hotbar{position:fixed;left:auto;right:6px;top:150px;bottom:auto;transform:none;display:flex;flex-direction:column;gap:3px;opacity:.85}#hotbar select{font-size:9px;max-width:92px;padding:1px}
+#powerBox{left:6px;top:auto;bottom:190px;width:34px;padding:6px 2px;text-align:center;border-radius:17px;font-size:10px}#powerBox #artName{display:none}
+#powerBox input{writing-mode:vertical-lr;direction:rtl;width:24px;height:120px;margin:4px auto 0}
