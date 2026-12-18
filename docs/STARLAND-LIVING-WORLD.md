@@ -248,3 +248,8 @@ Tests and CI:
 - Martial arts is pinned as the first navigation tab. The tab list and content receive independent scroll areas on mobile so the feature cannot be pushed off-screen by a long tab row.
 - Beast resources are named Low-, Mid-, and High-grade Qi Stones. Existing saves migrate legacy `*Keystone` inventory keys to `*QiStone` keys without losing quantities. Farm animals can be caught without a calming item; the capture radius and wild-animal stamina threshold are more forgiving.
 - The new `murim-command.js` shown in a Codex screenshot was not present in the remote branch at the time of inspection. It is not treated as integrated or tested.
+
+
+## 12. Console game version and patch tracker
+
+The Ureoelh Console game-detail dialog reads `public/patches.json` for each game's release version, cache tag, last-updated timestamp, and newest-first patch notes. The active service worker answers a version handshake using its own `CACHE` value. When the live metadata advertises a higher cache tag than the active worker, the game page shows an **Update available — Tap to Refresh** action that requests a service-worker update, activates the new worker, and reloads the page. The metadata request uses `cache: 'no-store'` while online; `patches.json`, the console shell, and the versioned game-library assets are also included in the offline precache. **Every future release must update `public/patches.json`, the `CACHE` tag and relevant `?v=` asset URLs in `public/sw.js`, then verify the detail-page version badge and update flow in the headless browser test.**
