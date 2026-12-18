@@ -141,3 +141,40 @@ body{font-family:system-ui,sans-serif}header{background:linear-gradient(90deg,#1
  #notice{bottom:132px!important}
 }
 #ward{position:fixed;top:136px;left:12px;width:min(190px,42vw);height:6px;background:#0008;border-radius:3px;overflow:hidden;z-index:2}#ward[hidden]{display:none}#ward i{display:block;height:100%;background:linear-gradient(90deg,#4fd1ff,#b8f0ff)}body::after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,#0007 100%);z-index:0}
+
+/* Martial Arts / Cultivation workshop refresh */
+#panel{width:min(720px,96vw);max-height:min(88dvh,900px);padding:16px;scrollbar-gutter:stable}
+#tabs{gap:6px;position:sticky;top:-16px;z-index:2;padding:8px 0;background:#14272af5}
+#tabs button{font-size:12px;padding:9px 11px}
+#tabs button:focus-visible,#content button:focus-visible,#content input:focus-visible,#content select:focus-visible{outline:2px solid #e5c477;outline-offset:2px}
+#content{display:flex;flex-direction:column;gap:9px}
+#content .entry{width:100%;padding:8px 2px;margin:0;color:#e9e5d8}
+.ma-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+.ma-card,.ma-detail{min-width:0;padding:12px;border:1px solid #71877d88;border-radius:13px;background:linear-gradient(145deg,#20383a,#14282c)}
+.ma-card.is-active{border-color:#e1c078;box-shadow:inset 0 0 0 1px #e1c07855}
+.ma-card.is-selected,.ma-tech.is-selected{border-color:#e7c477;background:#304b46}
+.ma-card small{display:block;margin:6px 0;color:#bdc9c0;font-size:12px}
+.ma-card-head,.ma-card-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.ma-card-actions{margin-top:9px}
+.ma-card-actions button,.ma-filters button{font-size:12px;padding:8px 10px}
+.ma-progress{height:8px;margin:8px 0;border-radius:20px;background:#ffffff20;overflow:hidden}
+.ma-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#5da9bd,#e4c477)}
+.ma-filters{display:flex;gap:6px;overflow-x:auto;padding:3px 0 7px;scrollbar-width:thin}
+.ma-filters button.is-active{border-color:#e7c477;background:#725d37;color:#fff3d2}
+.ma-tech-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;max-height:260px;overflow:auto;padding:2px}
+.ma-tech{text-align:left;font-size:12px;padding:10px;min-width:0}
+.ma-detail h3{margin:0 0 6px;color:#f0d394;font:600 19px Georgia}
+.ma-detail p{margin:6px 0;font-size:13px;color:#d6e0d8}
+.ma-pick-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:5px;max-height:180px;overflow:auto;padding:8px;border:1px solid #71877d66;border-radius:10px}
+.ma-pick{display:flex;justify-content:flex-start!important;gap:8px!important;margin:0!important;padding:5px;font-size:12px}
+.ma-pick input{width:17px;height:17px;accent-color:#dfbd72}
+.ma-break-slider{width:100%;accent-color:#e1bd70}
+#content>input,#content>select{width:100%;min-height:43px}
+#content>button{align-self:flex-start;max-width:100%}
+@media(max-width:600px){
+ #panel{width:96vw;max-height:88dvh;padding:12px}
+ #tabs{top:-12px}
+ .ma-grid{grid-template-columns:1fr}
+ .ma-tech-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}
+ .ma-card-actions button{flex:1}
+}
