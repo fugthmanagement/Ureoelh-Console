@@ -14,7 +14,7 @@
   bear:{name:'Ironhide Bear',kind:'beast',hp:240,speed:4.6,realm:4,meat:8,hide:6,price:150,size:1.35,color:'#72533f'},
   fox:{name:'Jade Spirit Fox',kind:'beast',hp:130,speed:8.4,realm:6,meat:3,hide:3,price:220,size:.7,color:'#b85b49'}
  };
- const SPEC=Object.keys(SPECIES),farm=['chicken','pig','goat','ox','horse'],wild=['deer','boar','wolf','tiger','bear','fox'];
+ const SPEC=Object.keys(SPECIES),farm=['chicken','pig','goat','ox','horse'],wild=['deer','boar','wolf','tiger','bear','fox'];const ISLES=[{x:248,z:90},{x:-248,z:-120}],isleAt=(x,z)=>ISLES.find(i=>Math.hypot(x-i.x,z-i.z)<43);
  function rand(seed,i,j=0){let x=Math.sin((seed||1)*91.7+i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)}
  function init(s){
   const f=s.fauna||(s.fauna={version:1,animals:[],seq:0,resources:{meat:0,hide:0,lowKeystone:0,midKeystone:0,highKeystone:0},market:{meat:4,hide:6,lowKeystone:18,midKeystone:95,highKeystone:480},caught:[],clock:0});
@@ -22,7 +22,7 @@
   if(!f.seeded){
    const centers=root.MurimSociety?.centers||[[0,0],[-85,-65],[80,-70],[-75,85],[85,85]];
    for(let v=0;v<5;v++){const [cx,cz]=centers[v];for(let j=0;j<(v===0?3:2);j++){const sp=farm[(v*2+j)%farm.length],a=SPECIES[sp],ang=(v*5+j)*2.4,r=10+j*3;f.animals.push(make(f,sp,cx+Math.cos(ang)*r,cz+Math.sin(ang)*r,false,v))}}
-   for(let i=0;i<26;i++){const ang=rand(s.seed,i)*Math.PI*2,r=42+rand(s.seed,i,1)*112,sp=i<10?'deer':i<16?'boar':i<21?'wolf':i<24?'tiger':i===24?'bear':'fox',a=SPECIES[sp],rank=sp==='fox'?6:sp==='bear'?4:sp==='tiger'?3+(i%2):a.realm;f.animals.push(make(f,sp,Math.cos(ang)*r,Math.sin(ang)*r,true,-1,rank))}
+   for(let i=0;i<26;i++){const ang=rand(s.seed,i)*Math.PI*2,r=42+rand(s.seed,i,1)*112,sp=i<10?'deer':i<16?'boar':i<21?'wolf':i<24?'tiger':i===24?'bear':'fox',a=SPECIES[sp],rank=sp==='fox'?6:sp==='bear'?4:sp==='tiger'?3+(i%2):a.realm;f.animals.push(make(f,sp,Math.cos(ang)*r,Math.sin(ang)*r,true,-1,rank))}for(const [i,p] of ISLES.entries()){const set=i===0?['deer','tiger','fox']:['boar','bear','fox'];set.forEach((sp,j)=>{const ang=j*2.1,r=8+j*8,a=SPECIES[sp],rank=sp==='fox'?6:sp==='bear'?4:a.realm;f.animals.push(make(f,sp,p.x+Math.cos(ang)*r,p.z+Math.sin(ang)*r,true,-1,rank))})}
    f.seeded=true
   }
   return f
@@ -51,7 +51,7 @@
     a.stamina=Math.max(0,a.stamina-5*dt);
    }else if(a.state==='return')move(a,{x:a.homeX,z:a.homeZ},dt,a.speed*.7);
    else{const ang=f.clock*.13+Number(String(a.id).replace(/\D/g,''));move(a,{x:a.homeX+Math.cos(ang)*5,z:a.homeZ+Math.sin(ang)*5},dt,a.speed*.18)}
-   if(!a.farm){const r=Math.hypot(a.x,a.z);if(r>169){a.x*=168/r;a.z*=168/r}}
+   if(!a.farm&&!isleAt(a.x,a.z)){const r=Math.hypot(a.x,a.z);if(r>169){a.x*=168/r;a.z*=168/r}}
   }
  }
  function inspect(a){const g=grade(a),kind=a.beast?'Wild beast':a.farm?'Farm animal':'Wild animal';return{kind,name:a.name,health:Math.ceil(a.hp)+' / '+a.maxHp,speed:a.speed.toFixed(1),realm:(root.MurimCore?.realms?.[a.realm]||'Third Rate'),keystone:a.beast?g.toUpperCase()+' grade':'None',state:a.state}}
