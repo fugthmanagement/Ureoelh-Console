@@ -21,7 +21,7 @@
   const priority=n=>({Emperor:8,'Grand elder':7,Elder:6,Protector:5,'Core disciple':4,'Inner member':3,'Inner Disciple':3,'Outer member':2,'Outer Disciple':2}[n.rank]||1);
   const queue=[...disciples,...locals].sort((a,b)=>priority(b)-priority(a));
   let fed=0;for(const n of queue){if(q.meals<=0)break;const hunger=n.genesis?.hunger??n.hunger??0;if(hunger<20)continue;q.meals--;fed++;if(n.genesis)n.genesis.hunger=Math.max(0,hunger-35);else n.hunger=Math.max(0,hunger-35);n.hp=Math.min(n.maxHp||100,(n.hp||100)+5);if(s.followers.includes(n.id)){n.loyalty=Math.min(100,(n.loyalty||0)+.5);root.MurimSociety?.add(n,'protection',.5)}}
-  const reserve=Math.min(q.meals,12);q.meals-=reserve;if(home)home.food+=reserve;if(d.camp)d.camp.foodStock=(d.camp.foodStock||0)+Math.min(q.meals,8);
+  const camp=root.MurimCamp?.init(s).camps.find(c=>c.owner==='Player Faction'&&!c.burned);const reserve=Math.min(q.meals,12);q.meals-=reserve;if(camp)camp.foodStock=(camp.foodStock||0)+reserve;else if(home)home.food+=reserve;
   q.served+=fed;return{ok:true,fed,reserve,message:'Served '+fed+' people · '+q.meals+' meals remain'}
  }
  function feedPlayer(s){const q=init(s);if(q.meals<1)return{ok:false,reason:'No cooked meal in your pack'};q.meals--;q.playerHunger=Math.max(0,q.playerHunger-38);s.hp=Math.min(s.maxHp,s.hp+8);return{ok:true,message:'A warm meal restores your strength'}}
@@ -35,6 +35,6 @@
  }
  function damageScale(n){const h=n?.genesis?.hunger??n?.hunger??0;return h>85?.58:h>65?.78:h>40?.92:1}
  function speedScale(n){const h=n?.genesis?.hunger??n?.hunger??0;return h>85?.62:h>65?.8:1}
- function status(s,d){const q=init(s,d);return{hunger:Math.round(q.playerHunger),meals:q.meals,cooking:q.cooking.map(c=>({state:c.state,seconds:Math.max(0,Math.ceil(c.duration-c.progress))})),villageFood:d?.villages?.map(v=>Math.floor(v.food||0))||[],campFood:d?.camp?.foodStock||0}}
+ function status(s,d){const q=init(s,d);return{hunger:Math.round(q.playerHunger),meals:q.meals,cooking:q.cooking.map(c=>({state:c.state,seconds:Math.max(0,Math.ceil(c.duration-c.progress))})),villageFood:d?.villages?.map(v=>Math.floor(v.food||0))||[],campFood:root.MurimCamp?.init(s).camps.filter(c=>c.owner==='Player Faction'&&!c.burned).reduce((v,c)=>v+(c.foodStock||0),0)||d?.camp?.foodStock||0}}
  root.MurimSurvival={init,cook,serve,feedPlayer,tick,damageScale,speedScale,status};
 })(typeof window==='undefined'?globalThis:window);
