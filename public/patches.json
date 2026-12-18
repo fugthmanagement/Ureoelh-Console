@@ -1,0 +1,124 @@
+{
+  "latestCacheTag": "ureoelh-v99",
+  "lastUpdated": "2026-12-18T17:28:53.381Z",
+  "games": {
+    "murim": {
+      "version": "ureoelh-v99",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T17:28:53.381Z",
+      "patchNotes": [
+        {
+          "version": "ureoelh-v99",
+          "date": "2026-12-18",
+          "bullets": [
+            "World simulation pauses only while the main in-game menu is open; closing it resumes the world.",
+            "NPC, camp, and animal interactions remain live without pausing world time.",
+            "Genesis diagnostics retain frame stalls, simulation subsystem errors, and pause transitions."
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v97",
+          "bullets": [
+            "Added tap-to-select NPC targeting with a visible in-world target marker; Target cycles through all living NPCs, not only enemies.",
+            "Removed the hostile-only attack filter so player strikes can hit any living NPC, including neutral and friendly characters.",
+            "Added immersive fullscreen launch/toggle support, hid the return-to-console link in-game, and refreshed the Steam-style game detail presentation."
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added Genesis incident diagnostics and regression coverage for simulation ticks during NPC interactions.",
+            "Bound procedural scenery placement retries to prevent a startup infinite loop; added subsystem isolation so one failure cannot stop the world tick.",
+            "Improved Qi-powered subjugation scaling using cultivation, strength and willpower, with aura and faction events recorded."
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v95",
+          "bullets": [
+            "Expanded shared camps, destructible flags, conquest, captured-camp loot and faction territory map overlays.",
+            "Added guards, camp morale and leader/faction command behavior.",
+            "Expanded animal AI, Qi Stone grades, survival, cooking and settlement food systems."
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v94",
+          "bullets": [
+            "Added analog movement magnitude for walking, running and sprinting, plus swimming and outer-island exploration.",
+            "Added farm animals, wild beasts, capture/harvest behavior and realm-based Qi Stone drops.",
+            "Added hold-to-open interaction modes for subjugation, flag planting and faction control."
+          ]
+        }
+      ]
+    },
+    "circuit": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    },
+    "snake": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    },
+    "soccer": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    },
+    "fps": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    },
+    "rpg": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    },
+    "rush": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    },
+    "hoops": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    },
+    "football": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    },
+    "tennis": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    },
+    "blocks": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    },
+    "match": {
+      "version": "ureoelh-v97",
+      "cacheTag": "ureoelh-v97",
+      "lastUpdated": "2026-12-18T16:30:00Z",
+      "patchNotes": []
+    }
+  }
+}

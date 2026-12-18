@@ -178,3 +178,18 @@ body{font-family:system-ui,sans-serif}header{background:linear-gradient(90deg,#1
  .ma-tech-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}
  .ma-card-actions button{flex:1}
 }
+
+.ma-sub{display:flex;gap:6px;margin:6px 0 10px;position:sticky;top:0;z-index:2}.ma-sub button{flex:1;padding:10px 4px;border-radius:12px;font-size:15px}.ma-sub button.on{background:#e1c078;color:#1b1710;font-weight:700}
+.ma-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}.ma-item{display:block;text-align:left;padding:11px;border-radius:13px;border:1px solid #71877d88;background:#1c2a2d}.ma-item small{display:block;opacity:.8}.ma-item.sel{border-color:#e1c078;box-shadow:0 0 0 2px #e1c07866}.ma-item.eq b{color:#9cf0c8}
+.ma-detail{padding:12px;border:1px solid #e1c07888;border-radius:14px;background:#17222a;margin-bottom:12px}.ma-detail h3{margin:0 0 2px}.ma-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ma-row button{flex:1;min-width:92px;padding:11px 8px}
+.ma-skills{display:grid;gap:6px}.ma-skill{padding:8px 10px;border-radius:10px;background:#0f1a1f;border:1px solid #2e4a4a}.ma-skill small{display:block;opacity:.8}.ma-skill.off{opacity:.5}
+.ma-pick{max-height:38vh;overflow:auto;display:grid;gap:4px;margin:8px 0}.ma-pickrow{display:flex;gap:8px;align-items:center;padding:8px;border-radius:9px;background:#13202a}
+body:has(#panel:not([hidden])) :is(#actions,#hotbar,#leftActions,#stick,#powerBox,#hud,#ward,#combo,#plates),body:has(#npcPanel:not([hidden])) :is(#actions,#hotbar,#leftActions,#stick,#powerBox,#hud,#plates){display:none!important}
+
+/* Mobile-safe navigation: keep every game system visible and Martial arts pinned first. */
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:32dvh;overflow-y:auto;overscroll-behavior:contain;padding:4px 2px;position:relative}#tabs button{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:clamp(11px,2.6vw,14px);padding:9px 5px;margin:0}#tabs button:first-child{border-color:#e0c477;background:#3b4e42;color:#ffe5a2;font-weight:700}#content{max-height:42dvh;overflow-y:auto;overscroll-behavior:contain}#panel{display:flex;flex-direction:column}#panel h2{position:sticky;top:-18px;z-index:2;background:#14272a;padding:4px 0}
+@media(min-width:700px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr));max-height:26dvh}#content{max-height:48dvh}}
+
+@keyframes qiSealNeedle{from{left:0}to{left:calc(100% - 4px)}}
+#interactWheel button{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px}#interactWheel p{opacity:.8}
+\n/* Fullscreen Starland controls and explicit target selection. */\nheader a[href^="index.html"],#titleScreen>a[href^="index.html"]{display:none!important}header{padding-top:max(8px,env(safe-area-inset-top));z-index:12}#fullscreenToggle{white-space:nowrap;background:#203b3b;border-color:#c3a96d;color:#f5e3b7;font-weight:700}#hud{z-index:5}#actions{z-index:15}#stick{z-index:14}#targetBadge{position:fixed;top:145px;left:12px;max-width:min(220px,48vw);padding:7px 11px;border:1px solid #e7c477;border-radius:999px;background:#122329df;color:#ffe2a0;font-size:12px;z-index:8;pointer-events:none}#targetBadge[hidden]{display:none}\n:fullscreen{background:#071016} :fullscreen #world{inset:0;width:100vw;height:100dvh} :fullscreen header{padding-top:env(safe-area-inset-top)}\n@media(max-width:600px){header{gap:5px;padding-left:7px;padding-right:7px}header span{font-size:11px;letter-spacing:1px}header button{font-size:11px;padding:7px 8px}#fullscreenToggle{font-size:10px;padding:7px 6px}}\n
