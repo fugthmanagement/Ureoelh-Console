@@ -19,6 +19,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/smoke.cjs
       - run: node tests/starland-browser.cjs
+      - run: node tests/patch-tracker.cjs
       - name: Rebuild Project Bible PDF
         if: github.event_name == 'push'
         run: |
