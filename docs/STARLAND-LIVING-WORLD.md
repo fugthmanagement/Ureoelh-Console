@@ -182,7 +182,7 @@ New panels are available from the in-game menu:
 The branch uses two layers of validation:
 
 1. `node tests/smoke.cjs` — module, economy, capture, cooking, camp, faction-order, and regression tests. Captured enemy stores must survive flag planting and remain claimable exactly once.
-2. `node tests/starland-browser.cjs` — headless Chromium mobile-layout test that loads the game, opens the new panels, moves the joystick, checks that the animation-frame counter continues advancing after input, and fails on uncaught browser page errors.
+2. `node tests/starland-browser.cjs` — headless Chromium mobile-layout test that loads the game, opens the new panels, moves the joystick, checks that the animation-frame counter continues advancing after input, verifies the player's world position changes while the joystick is held, and fails on uncaught browser page errors.
 
 ### Freeze investigation
 
