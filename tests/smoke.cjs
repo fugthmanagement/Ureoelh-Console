@@ -13,7 +13,7 @@ const kill=n=>{n.playerHit=true;C.kill(s,n)};let guard=0;while(s.loop.cycle===1&
 assert.equal(s.loop.cycle,2);assert.equal(s.loop.completed,6);assert.equal(s.loop.boons,1);assert.ok(!s.npcs.some(n=>n.boss));assert.ok(Q.claimBoon(s,'might'));assert.equal(s.strength,12);assert.ok(!Q.claimBoon(s,'might'));
 s.x=150;s.z=150;Q.tick(s,Q.RESPAWN+1);assert.ok(s.npcs.filter(n=>n.kind==='bandit').every(C.living));console.log('PASS wuxia contract loop')}
 
-{const w={};for(const f of ['murim-core.js','murim-society.js','murim-life.js','genesis.js','genesis-tools.js','genesis-expansion.js','genesis-civilization.js','genesis-starland.js','murim-war.js']){const src=fs.readFileSync('public/'+f,'utf8');vm.runInContext(src,w.ctx||(w.ctx=vm.createContext(Object.assign(w,{window:w,console}))))}
+{const w={};for(const f of ['murim-core.js','murim-society.js','murim-life.js','murim-conquest.js','genesis.js','genesis-tools.js','genesis-expansion.js','genesis-civilization.js','genesis-starland.js','murim-war.js']){const src=fs.readFileSync('public/'+f,'utf8');vm.runInContext(src,w.ctx||(w.ctx=vm.createContext(Object.assign(w,{window:w,console}))))}
 const W=w.MurimWar,C=w.MurimCore;assert.equal(W.plan({raider:true},{secure:true}).join(),'muster,march,camp,claim,patrol');assert.equal(W.plan({raider:false},{secure:true}).join(),'muster,march,claim,patrol');
 const q={};W.learn(q,'a','contest',5,'b');assert.ok(q.a.contest>0);
 const s=C.create();s.soul=false;s.x=-170;s.z=-30;w.GenesisExpansion.prepare(s);w.MurimSociety.init(s);w.MurimLife.init(s);const g=w.Genesis.open('starland',s);W.init(s);const before=[0,1,2,3,4].reduce((a,f)=>a+W.count(s.war,f),0);let camps=0;
