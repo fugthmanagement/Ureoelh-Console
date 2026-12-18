@@ -238,8 +238,13 @@ Tests and CI:
 
 ## December 18 mobile stability and navigation patch
 
-- The Living World navigation panel no longer pauses the simulation just because the player opens it. Movement input is cleared when opening the panel; NPC/camp interaction panels and explicit pause controls can still pause the world.
-- Genesis Diagnostics now reports simulation tick count and the age of the last simulation tick. A watchdog records an orphaned pause and automatically resumes only when no pause-capable UI is visible. The player can explicitly pause or resume from Diagnostics.
+- The Living World, save, NPC, camp, animal and nearby-character panels do not pause the simulation. Only title/intro/story states and the explicit Genesis pause control pause gameplay.
+- Root cause of the reported frozen world: `murim.js` invoked `MurimCommand.tick()` but `murim.html` did not load `murim-command.js`. The resulting `ReferenceError` was swallowed by a single shared update catch, skipping every later world system on each tick. The command script is now loaded before `murim.js`.
+- The world update now isolates Core, fauna, survival, Genesis, command/aura, war, society, settlement, conquest, camp and mission ticks. A failure in one system is recorded in Genesis Diagnostics without preventing the other systems from updating. Simulation failure count and last failing subsystem are included in the diagnostic export.
+- Genesis Diagnostics reports tick count and age of the last simulation tick. The watchdog records stalls and recovers stale tick accumulators; it does not claim to prevent operating-system/browser suspension when a mobile tab is backgrounded.
+- The hold-Interact wheel routes Normal interaction, Subjugate, Plant flag and Control. Qi subjugation scales attempts with power difference and allows automatic surrender for a sufficiently weaker target.
+- Faction members defend the leader through Genesis combat targeting. Cult followers periodically perform one of three signature prostration poses. Aura pressure suppresses weaker wills, and high-realm aura users can clash with the player.
+- The browser regression test opens an NPC interaction panel and asserts that world ticks continue behind it with zero subsystem failures.
 - Martial arts is pinned as the first navigation tab. The tab list and content receive independent scroll areas on mobile so the feature cannot be pushed off-screen by a long tab row.
 - Beast resources are named Low-, Mid-, and High-grade Qi Stones. Existing saves migrate legacy `*Keystone` inventory keys to `*QiStone` keys without losing quantities. Farm animals can be caught without a calming item; the capture radius and wild-animal stamina threshold are more forgiving.
 - The new `murim-command.js` shown in a Codex screenshot was not present in the remote branch at the time of inspection. It is not treated as integrated or tested.
