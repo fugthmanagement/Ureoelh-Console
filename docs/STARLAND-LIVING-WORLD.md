@@ -181,8 +181,12 @@ New panels are available from the in-game menu:
 
 The branch uses two layers of validation:
 
-1. `node tests/smoke.cjs` — module, economy, capture, cooking, camp, faction-order, and regression tests.
-2. `node tests/starland-browser.cjs` — headless Chromium mobile-layout test that loads the game, opens the new panels, moves the joystick, and fails on uncaught browser page errors.
+1. `node tests/smoke.cjs` — module, economy, capture, cooking, camp, faction-order, and regression tests. Captured enemy stores must survive flag planting and remain claimable exactly once.
+2. `node tests/starland-browser.cjs` — headless Chromium mobile-layout test that loads the game, opens the new panels, moves the joystick, checks that the animation-frame counter continues advancing after input, and fails on uncaught browser page errors.
+
+### Freeze investigation
+
+The render loop schedules its next `requestAnimationFrame` before running simulation updates, so a single simulation exception should not permanently cancel future frames; the browser test now records uncaught page errors and checks that frames continue advancing. The previous CI run did not reach this browser test because the smoke suite stopped first. Its failure was traced to `MurimCamp.plant`: planting the player's flag replaced the captured camp's loot with an empty object and marked it already claimed. The fix preserves unclaimed stores during occupation. The actual player-reported freeze remains unconfirmed until the new browser test completes and the game is manually checked on the target phone.
 
 The GitHub Actions workflow installs Playwright on Ubuntu 24.04, runs the Node smoke suite, then runs the headless browser test.
 
