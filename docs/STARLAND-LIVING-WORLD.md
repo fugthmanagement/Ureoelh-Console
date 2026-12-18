@@ -11,7 +11,7 @@ The game remains a browser-based Three.js experience. New systems are modular br
 - `murim-fauna.js` — farm animals, wildlife, wild beasts, AI, capture, harvest, Qi Stones, and market sales.
 - `murim-survival.js` — hunger, cooking, meal distribution, and food stocks.
 - `murim-mainland.js` — mainland factions, diplomatic relations, discoveries, and lore.
-- `murim-camp.js` — shared camp records, tents, guards, flags, morale, camp founding, and faction orders.
+- `murim-camp.js` — shared camp records, tents, guards, flags, morale, camp founding, and faction orders.\n- `murim-command.js` — hold-to-open interaction modes, power-scaled Qi subjugation, automatic faction defense, cult prostration poses, aura suppression, and aura clashes.
 
 Genesis remains responsible for NPC behavior and combat. The new modules provide hooks that Genesis calls or consumes. The expansion is additive and does not replace the existing save, cultivation, quest, combat, or world systems.
 
@@ -200,7 +200,21 @@ The GitHub Actions workflow installs Playwright on Ubuntu 24.04, runs the Node s
 
 All work in this expansion is committed to `wuxia-mind`. `main` is not changed by this work. Merge approval should wait until both automated suites pass and the deployed branch is manually checked on a phone.
 
-## 12. Files added or extended
+## 12. December 18 command, control and simulation hardening
+
+- Holding the mobile Interact control opens a four-mode wheel: Normal interaction, Subjugate / recruit, Plant faction flag, and Control faction leader. The selected mode is remembered in the active save.
+- Subjugation uses the player's cultivation/strength against the target's realm, health and willpower. Targets at least 18 power points below the player submit immediately. Stronger targets enter a moving Qi-seal timing trial with 1–100 attempts and a shrinking success window; a successful seal can force-recruit the NPC with low starting loyalty. Loyalty and belief continue to govern long-term retention.
+- Faction members automatically engage nearby hostiles threatening their leader. Mind-bound captains can be controlled from their NPC panel and ordered to attack or conquer a settlement or known mainland faction; troop obedience continues to depend on leader loyalty and target relations.
+- Cult disciples and strongly devoted followers use one of three individual prostration/bowing poses when close to the player. Aura pressure suppresses weaker nearby NPCs when the cultivation-stage gap is at least three stages; willpower and witnessed power determine resistance. Powerful hostile auras can clash with the player's aura, spending Qi and recording the clash.
+- NPC, animal, and camp interaction panels no longer pause the simulation. The Living World panel is also non-pausing. Save/load and title transitions remain explicit pause states.
+- NPC separation now uses a spatial grid rather than comparing every NPC against every other NPC. Separation runs twice per second rather than on every 10 Hz simulation tick. Camp flag visuals, fauna mesh refresh, solid-body pushes, and NPC nameplates are throttled to appropriate update intervals while the camera/render loop remains frame-driven.
+- The legacy Qi Stone migration now fills defaults without overwriting migrated inventory counts. Regression coverage includes old-save low/mid/high Qi Stone counts, hold-to-open mobile interaction, subjugation, member defense, cult poses, aura clashes, and simulation movement while menus are open.
+
+### Freeze investigation update
+
+The earlier menu pause path was broader than intended: opening an NPC, animal, or camp interaction panel set the same global pause flag used by save/load and story transitions. Those interaction panels now remain live and do not pause the world. A stale pause while the ordinary Living World panel is open is also eligible for watchdog recovery. The prior simulation tick performed an all-pairs NPC separation pass (quadratic in the number of NPCs) every 100 ms; this has been replaced with spatial buckets and a lower cadence. Repeated per-frame camp initialization and several visual/collision scans are throttled. JavaScript errors and slow/stalled updates remain visible in Genesis Diagnostics. This materially reduces known main-thread stalls, but no browser-side change can guarantee a device will never hang; the headless mobile run and real-device session are still required before claiming the freeze is eliminated.
+
+## 13. Files added or extended
 
 Added modules:
 - `public/murim-fauna.js`
