@@ -188,7 +188,7 @@ The branch uses two layers of validation:
 
 Genesis now has an Overview and Diagnostics sub-tab. Diagnostics records JavaScript exceptions, rejected promises, visibility changes, intentional menu pauses/resumes, long render-frame gaps, slow simulation steps, simulation exceptions, joystick engagement/release, and sustained joystick input without player movement. The full report includes the current world/player state and can be copied from the in-game panel. Diagnostic events are kept in the active save with a bounded history.
 
-The heavy world/AI simulation now advances on a 10 Hz accumulator while player movement and visual rendering remain frame-driven. This reduces repeated NPC, fauna, settlement, and faction scans on every animation frame. Full joystick deflection now enters continuous sprint after a short ramp rather than relying only on a brief dash burst. Enemy flag damage is accepted throughout the camp perimeter and recorded in the game log.
+The heavy world/AI simulation now advances on a 10 Hz accumulator while player movement and visual rendering remain frame-driven. This reduces repeated NPC, fauna, settlement, and faction scans on every animation frame. Full joystick deflection now enters continuous sprint after a short ramp rather than relying only on a brief dash burst. Coarse-pointer devices disable costly antialiasing, cap device pixel ratio at 1.2, and reduce far-tree draw distance; slow render frames are recorded as warnings and severe frame gaps as errors. Enemy flag damage is accepted throughout the camp perimeter and recorded in the game log.
 
 ### Freeze investigation
 
