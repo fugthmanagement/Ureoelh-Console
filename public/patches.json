@@ -1,0 +1,216 @@
+{
+  "latestCacheTag": "ureoelh-v96",
+  "lastUpdated": "2026-12-18T13:38:31Z",
+  "games": {
+    "murim": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added Genesis incident diagnostics and regression coverage for simulation ticks during NPC interactions.",
+            "Bound procedural scenery placement retries to prevent a startup infinite loop; added subsystem isolation so one failure cannot stop the world tick.",
+            "Improved Qi-powered subjugation scaling using cultivation, strength and willpower, with aura and faction events recorded."
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v95",
+          "bullets": [
+            "Expanded shared camps, destructible flags, conquest, captured-camp loot and faction territory map overlays.",
+            "Added guards, camp morale and leader/faction command behavior.",
+            "Expanded animal AI, Qi Stone grades, survival, cooking and settlement food systems."
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v94",
+          "bullets": [
+            "Added analog movement magnitude for walking, running and sprinting, plus swimming and outer-island exploration.",
+            "Added farm animals, wild beasts, capture/harvest behavior and realm-based Qi Stone drops.",
+            "Added hold-to-open interaction modes for subjugation, flag planting and faction control."
+          ]
+        }
+      ]
+    },
+    "circuit": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    },
+    "snake": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    },
+    "soccer": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    },
+    "fps": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    },
+    "rpg": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    },
+    "rush": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    },
+    "hoops": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    },
+    "football": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    },
+    "tennis": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    },
+    "blocks": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    },
+    "match": {
+      "version": "ureoelh-v96",
+      "cacheTag": "ureoelh-v96",
+      "lastUpdated": "2026-12-18T13:38:31Z",
+      "patchNotes": [
+        {
+          "date": "2026-12-18",
+          "version": "ureoelh-v96",
+          "bullets": [
+            "Added per-game version and last-updated badges with a readable patch history.",
+            "Added a live service-worker version check and one-tap refresh when the device cache is behind.",
+            "Included release metadata and the console shell in the offline cache."
+          ]
+        }
+      ]
+    }
+  }
+}
