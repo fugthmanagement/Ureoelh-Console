@@ -117,7 +117,7 @@ Meals are delivered to higher ranks first, then to other disciples and local res
 
 - Guards are assigned around the commander tent.
 - Guard posts are positioned around the camp and patrolled by Genesis AI.
-- Player-owned camps assign available faction members as guards.
+- Player-owned camps assign available faction members as guards. Members can be assigned to a specific camp, and a territory leader can be appointed for that area.
 - Camp food can feed guards and restore hunger over time.
 
 ### Flags and siege
@@ -126,6 +126,7 @@ Meals are delivered to higher ranks first, then to other disciples and local res
 - The player can attack enemy flags until destroyed, then interact to plant a faction flag.
 - Player-founded camps can be established from the Sect tab for 8 wood and 50 silver.
 - Enemy raiders can assault player-owned flags. When the flag falls, the camp can change hands.
+- Occupied enemy camps expose their complete stores: silver, wood, herbs, stones, pills, and weapons. The player can claim all loot in one action.
 - The player can burn a camp using 5 wood; its flag and tents are removed and its map claim is cleared.
 - Destroying a commander tent sharply reduces morale. Low-morale hostile camps can rout.
 
