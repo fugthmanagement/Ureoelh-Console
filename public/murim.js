@@ -9,7 +9,7 @@ function debugRecord(level,message,details=''){
 function diagnosticText(){
  const events=[...(s?.genesisDiagnostics||diagnosticBuffer)];
  const state=s?{player:s.name,day:s.day,region:C.regions[s.region],position:{x:s.x,z:s.z},paused,joystick:move,simulationTicks,simulationFailures,lastSimulationError,lastSimulationAgeMs:Math.round(performance.now()-lastSimulationAt),realm:C.realms[s.realm],population:s.npcs?.length,active:s.npcs?.filter(C.living).length,animals:s.fauna?.animals?.length,genesisClock:genesis?.data?.clock}:null;
- return ['STARLAND WUXIA DIAGNOSTIC REPORT',new Date().toISOString(),'STATE '+JSON.stringify(state),'RECENT GAME LOG '+JSON.stringify((s?.log||s?.history||[]).slice?.(-80)||[]),...events.map(e=>JSON.stringify(e))].join('\n');
+ return ['STARLAND WUXIA DIAGNOSTIC REPORT',new Date().toISOString(),'STATE '+JSON.stringify(state),'RECENT GAME LOG '+JSON.stringify((s?.events||s?.log||s?.history||[]).slice?.(-80)||[]),...events.map(e=>JSON.stringify(e))].join('\n');
 }
 window.StarlandDiagnostics={record:debugRecord,exportText:diagnosticText,events:()=>[...(s?.genesisDiagnostics||diagnosticBuffer)]};
 window.addEventListener('error',e=>debugRecord('ERROR','JavaScript exception',e.message+' at '+e.filename+':'+e.lineno+'\n'+(e.error?.stack||'')));
@@ -31,7 +31,7 @@ button('Save now',()=>{if(save())tell('World saved')});button('Save to slot / ex
   const events=[...(s.genesisDiagnostics||diagnosticBuffer)].slice().reverse();
   const errors=events.filter(e=>e.level==='ERROR').length;
   line((errors?'🔴':'🟢')+' INCIDENT MONITOR · '+errors+' errors · '+events.length+' recorded events');
-  line('Simulation: '+(paused?'PAUSED':'RUNNING')+' · Last Genesis tick '+Math.floor(genesis?.data?.clock||0)+'s');
+  line('Simulation: '+(paused?'PAUSED':'RUNNING')+' · Last Genesis tick '+Math.floor(genesis?.data?.clock||0)+'s');line((simulationFailures?'🔴':'🟢')+' SUBSYSTEM FAILURES · '+simulationFailures+' · '+(lastSimulationError||'No failing subsystem recorded'));
   line('Player '+s.name+' · '+C.regions[s.region]+' · position '+Number(s.x).toFixed(1)+', '+Number(s.z).toFixed(1));
   line('Population '+s.npcs.filter(C.living).length+' active / '+s.npcs.length+' records · Animals '+(s.fauna?.animals?.length||0));
   button(paused?'RESUME SIMULATION':'PAUSE SIMULATION',()=>{paused=!paused;move={x:0,y:0};keys={};aiTimer=0;debugRecord(paused?'WARN':'INFO',paused?'Simulation manually paused':'Simulation manually resumed','Genesis Diagnostics pause control')});
