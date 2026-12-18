@@ -189,3 +189,6 @@ body:has(#panel:not([hidden])) :is(#actions,#hotbar,#leftActions,#stick,#powerBo
 /* Mobile-safe navigation: keep every game system visible and Martial arts pinned first. */
 #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:32dvh;overflow-y:auto;overscroll-behavior:contain;padding:4px 2px;position:relative}#tabs button{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:clamp(11px,2.6vw,14px);padding:9px 5px;margin:0}#tabs button:first-child{border-color:#e0c477;background:#3b4e42;color:#ffe5a2;font-weight:700}#content{max-height:42dvh;overflow-y:auto;overscroll-behavior:contain}#panel{display:flex;flex-direction:column}#panel h2{position:sticky;top:-18px;z-index:2;background:#14272a;padding:4px 0}
 @media(min-width:700px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr));max-height:26dvh}#content{max-height:48dvh}}
+
+@keyframes qiSealNeedle{from{left:0}to{left:calc(100% - 4px)}}
+#interactWheel button{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px}#interactWheel p{opacity:.8}
