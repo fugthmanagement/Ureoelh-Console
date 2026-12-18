@@ -1,0 +1,211 @@
+# Ureoelh Console — Starland Wuxia Living World Expansion
+
+**Implementation branch:** `wuxia-mind`  
+**Status:** Development branch; not merged into `main`.  
+**Purpose:** Connect exploration, survival, wildlife, faction warfare, settlement control, and mainland lore into one persistent simulation.
+
+## 1. Architecture and safety
+
+The game remains a browser-based Three.js experience. New systems are modular browser scripts loaded before `murim.js`:
+
+- `murim-fauna.js` — farm animals, wildlife, wild beasts, AI, capture, harvest, keystones, and market sales.
+- `murim-survival.js` — hunger, cooking, meal distribution, and food stocks.
+- `murim-mainland.js` — mainland factions, diplomatic relations, discoveries, and lore.
+- `murim-camp.js` — shared camp records, tents, guards, flags, morale, camp founding, and faction orders.
+
+Genesis remains responsible for NPC behavior and combat. The new modules provide hooks that Genesis calls or consumes. The expansion is additive and does not replace the existing save, cultivation, quest, combat, or world systems.
+
+## 2. Player movement and exploration
+
+The joystick now preserves analog magnitude rather than normalizing every input to full speed.
+
+- Light input walks.
+- Mid-range input runs.
+- Full input sprints and periodically triggers a short automatic dash burst.
+- The character leans forward while sprinting and leans into lateral movement.
+- The dash button remains available for manual bursts.
+- Swimming is driven by directional input, has its own movement pace and swim animation, and no longer forces a return after four seconds.
+- The swim boundary is extended to reach two outer islands.
+
+### Outer islands
+
+- **Whispering Fang Isle** — remote wild-beast habitat.
+- **Jade Spirit Isle** — remote wild-beast habitat.
+
+Both islands have raised terrain, shoreline collision/height handling, trees, a small structure, and fauna spawns. The world boundary is extended so the player can swim between the main island and the outer islands.
+
+## 3. Wildlife, livestock, and beast progression
+
+The fauna registry contains farm animals, ordinary wildlife, predators, and rare spirit beasts.
+
+| Category | Species |
+|---|---|
+| Farm / settlement | Chicken, pig, goat, ox, horse |
+| Wild | Deer, wild boar, wolf |
+| Wild beasts | Spirit tiger, ironhide bear, jade spirit fox |
+
+Each animal stores health, maximum health, speed, realm, stamina, species, habitat, and behavior state. Farm animals spawn near settlement pens and coops. Wild animals wander, return to their home range, flee from threats, and hunt prey. Wolves hunt smaller wildlife; tigers and bears can hunt prey and attack the player; boars can charge; prey animals flee.
+
+### Capture and harvest
+
+- Farm animals can be calmed and caught.
+- Ordinary wild animals become catchable after their stamina is depleted.
+- Wild beasts must be subdued before capture.
+- Captured animals are added to the player's animal roster.
+- Defeated animals yield meat and hide.
+- Beast keystones are rolled by beast realm.
+
+### Keystone grades
+
+| Beast realm | Keystone grade | Drop behavior |
+|---|---|---|
+| First Rate and below (realm index 0–2) | Low | Common relative to higher grades |
+| First Rate through three realms above (3–5) | Mid | Less common |
+| Higher realms (6+) | High | Extremely rare |
+
+The high-grade drop chance is deliberately very low. Grade is based on the beast's realm, not the player's realm.
+
+## 4. World economy
+
+Animal goods can be sold for silver. Market sales also add meat to the nearest settlement's food stock and adjust its food price according to supply. The current market values are stored with the fauna save data:
+
+- Meat
+- Hide
+- Low-grade keystones
+- Mid-grade keystones
+- High-grade keystones
+
+The fauna inventory, captured-animal roster, market values, and resources are saved with the game state.
+
+## 5. Hunger, cooking, and meal delivery
+
+The survival system tracks player hunger, cooked meals, cooking queues, settlement food, and player-camp food.
+
+### Cooking cycle
+
+1. **Prepping** — ingredients are consumed and the bonfire starts.
+2. **Almost Done** — the meal is cooking.
+3. **Done** — cooked meals are added to the ready-meal stock.
+
+A stew requires one wood plus either two meat or two herbs and produces three meals.
+
+### Serving priority
+
+Meals are delivered to higher ranks first, then to other disciples and local residents. Serving reduces NPC hunger and can restore a small amount of health and disciple loyalty. Remaining meals are stored at a player-owned camp when one exists, otherwise in the home settlement's food stock.
+
+### Hunger effects
+
+- NPC hunger reduces combat damage and movement speed at high hunger levels.
+- Genesis settlement food stocks continue to feed residents.
+- Camp guards consume camp food stocks over time.
+- Player hunger gradually increases while active; severe hunger drains Qi and health.
+- Eating a cooked meal restores hunger and a small amount of health.
+
+## 6. Camps, tents, flags, and morale
+
+`MurimCamp` creates a shared persistent layer over war camps, conquest camps, lord camps, and player-founded forward camps.
+
+### Tent layout
+
+- Standard camps use tent capacities of 1, 2, and 5.
+- Every camp has a commander tent and support/supply tents.
+- Lord camps use a commander tent sized for 5–15 occupants, plus guard and supply tents.
+- Tent layouts grow as camp population increases.
+- Each camp stores a persistent tent health/destroyed state.
+
+### Guards and patrols
+
+- Guards are assigned around the commander tent.
+- Guard posts are positioned around the camp and patrolled by Genesis AI.
+- Player-owned camps assign available faction members as guards.
+- Camp food can feed guards and restore hunger over time.
+
+### Flags and siege
+
+- War and lord camp flags have health.
+- The player can attack enemy flags until destroyed, then interact to plant a faction flag.
+- Player-founded camps can be established from the Sect tab for 8 wood and 50 silver.
+- Enemy raiders can assault player-owned flags. When the flag falls, the camp can change hands.
+- The player can burn a camp using 5 wood; its flag and tents are removed and its map claim is cleared.
+- Destroying a commander tent sharply reduces morale. Low-morale hostile camps can rout.
+
+### Territory map
+
+Captured camps paint a tile area using the player's aura/faction color. Burned camps clear their map claim. The map shows the current ownership of all registered player-controlled camps.
+
+## 7. Captured leaders and faction warfare
+
+Mind control of a faction captain or leader can bind the commander without automatically recruiting the entire faction.
+
+A controlled leader can issue:
+
+- **Attack** — send loyal troops against an island settlement or rival mainland faction.
+- **Conquer** — send the faction to take the target and mark the target as subjugated after the force arrives.
+
+Troop obedience depends on two values:
+
+1. Their relationship with the target faction.
+2. Their loyalty to their own leader.
+
+Very hostile target relations make troops obey automatically. Neutral relations produce mixed obedience. Friendly relations make troops hesitate; highly loyal troops may still follow the leader's command. Refusing troops are recorded in the order history.
+
+Genesis AI moves the leader and obedient troops toward the selected target, engages defenders, and records arrival. Mainland faction conquest updates the faction dossier and transfers its registered camps.
+
+## 8. Mainland faction roster and lore
+
+The mainland dossier contains three known powers and a sealed record:
+
+- **The New Empire** — a rising imperial dynasty seeking to consolidate the Central Plains and peninsula.
+- **Dark Mother Remnants** — exiled remnants of the Dark Heavenly Mother movement, entrenched in peninsula ruins.
+- **Imperial–Murim Alliance** — a pragmatic treaty between imperial officers and recognized Murim schools.
+- **Uncatalogued Clans · ###** — sealed and unknown records that can be revealed through scouting.
+
+Faction records include leadership, home region, current stance, lore, and diplomatic relations with island settlements. Mainland factions also have inter-faction relationships used when calculating troop obedience.
+
+## 9. Audio and zones
+
+The existing zone-audio system remains responsible for ambient region sounds and intensity changes. The living-world expansion does not bundle or claim rights to commercial music. Roaming ambience and combat intensity remain separate from the user's external music choices.
+
+## 10. UI additions
+
+New panels are available from the in-game menu:
+
+- **Animals** — nearby species, health, speed, realm, behavior, keystones, captured roster, harvested goods, and market sale.
+- **Survival** — player hunger, cooked meals, cooking state, village food, camp food, cooking, serving, and eating.
+- **Camp** — registered camps, flag health, morale, tent capacities, controlled commanders, and faction orders.
+- **Mainland** — known factions, sealed records, leadership, lore, and diplomatic relations.
+- **Sect** — found a forward camp and replant flags at captured outposts.
+
+## 11. Validation and deployment
+
+The branch uses two layers of validation:
+
+1. `node tests/smoke.cjs` — module, economy, capture, cooking, camp, faction-order, and regression tests.
+2. `node tests/starland-browser.cjs` — headless Chromium mobile-layout test that loads the game, opens the new panels, moves the joystick, and fails on uncaught browser page errors.
+
+The GitHub Actions workflow installs Playwright on Ubuntu 24.04, runs the Node smoke suite, then runs the headless browser test.
+
+### Branch discipline
+
+All work in this expansion is committed to `wuxia-mind`. `main` is not changed by this work. Merge approval should wait until both automated suites pass and the deployed branch is manually checked on a phone.
+
+## 12. Files added or extended
+
+Added modules:
+- `public/murim-fauna.js`
+- `public/murim-survival.js`
+- `public/murim-mainland.js`
+- `public/murim-camp.js`
+
+Extended integration:
+- `public/murim.js`
+- `public/murim-war.js`
+- `public/murim-mind.js`
+- `public/genesis-starland.js`
+- `public/murim.html`
+- `public/sw.js`
+
+Tests and CI:
+- `tests/smoke.cjs`
+- `tests/starland-browser.cjs`
+- `.github/workflows/checks.yml`
