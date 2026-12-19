@@ -1,14 +1,10 @@
 {
-  "patch": 17,
-  "updated": "2026-12-19T18:00:00-05:00",
+  "patch": 18,
+  "updated": "2026-12-19T17:00:00-05:00",
   "branch": "main",
   "notes": [
-    "Journal: 3 main missions (Protect the Island and retake the Peninsula, Forge the Strongest Faction, Restore the Dark Mother's Empire), side missions, and random missions the system generates from events (arriving raiders update an existing mission)",
-    "Pick and track any mission; Story / Free play mode; tracker and calendar shown at the top of the screen",
-    "Peninsula gate set at Absolute Master (map and descendant still to come)",
-    "Faction tab replaces Sect; types: Sect, Clan, Cult, Family, Guild, Order, Alliance, Kingdom",
-    "Every faction now has an org tree with ranks, superiors and automatic bodyguards",
-    "Villagers have genders, wed, have children and grow up; calendar with years and seasons; the world moves on while you are away",
-    "Distance culling (LOD) hides far scenery to cut lag"
+    "Respawn is now one button: asks 'Are you sure?', then restarts the world in the beginner village",
+    "Keeps your power, martial arts, missions and faction name; clears settlements, camps, followers and the rest of the world",
+    "Undo last respawn is offered if you change your mind"
   ]
 }
