@@ -1,10 +1,11 @@
 {
-  "patch": 18,
-  "updated": "2026-12-19T17:00:00-05:00",
+  "patch": 19,
+  "updated": "2026-12-19T18:30:00-05:00",
   "branch": "main",
   "notes": [
-    "Respawn is now one button: asks 'Are you sure?', then restarts the world in the beginner village",
-    "Keeps your power, martial arts, missions and faction name; clears settlements, camps, followers and the rest of the world",
-    "Undo last respawn is offered if you change your mind"
+    "Faction tab has an Orders sub-tab: set a target realm (slider up to Absolute Master) for everyone or only selected members, or a personal target per member",
+    "Members who are not fighting or hungry cultivate toward the target",
+    "Share your Qi or give Qi stones to a chosen member to speed them up",
+    "Higher realms get hungry more slowly"
   ]
 }

@@ -12,7 +12,8 @@ function power(n){return P()?P().power(n):(n.realm||0)*4+(n.stage||0)}
 function rank(n){return power(n)*10+(n.commanderOf?300:0)+(n.lord?200:0)+(n.rank==='Grand elder'?120:n.rank==='Elder'?60:0)+(n.id%7)*.01}
 /* ---- hunger -------------------------------------------------------------------------------------------------- */
 const hungerPct=n=>n.genesis?100-n.genesis.hunger:100;
-function drain(n,base){const a=n.genesis;if(!a)return base;if(a.qi===undefined)a.qi=30;if((n.realm||0)>=2&&a.hunger>=40&&a.qi>0){a.qi=Math.max(0,a.qi-2);n.qiHalt=1;return 0}if(n.qiHalt&&a.qi<=0)n.qiSpent=1;if(a.hunger<30){n.qiSpent=0}n.qiHalt=0;a.qi=Math.min(30+(n.realm||0)*25,a.qi+1);return base}
+function drain(n,base){const r=drain0(n,base);return r*Math.max(.35,1-.1*(n.realm||0))}
+function drain0(n,base){const a=n.genesis;if(!a)return base;if(a.qi===undefined)a.qi=30;if((n.realm||0)>=2&&a.hunger>=40&&a.qi>0){a.qi=Math.max(0,a.qi-2);n.qiHalt=1;return 0}if(n.qiHalt&&a.qi<=0)n.qiSpent=1;if(a.hunger<30){n.qiSpent=0}n.qiHalt=0;a.qi=Math.min(30+(n.realm||0)*25,a.qi+1);return base}
 function dmgMul(n){if(!n||!n.genesis)return 1;const p=hungerPct(n);let m=p>=30?1:.5+.5*Math.max(0,p)/30;if(n.qiSpent&&p<30)m*=.65;m*=1-(n.moralePenalty||0)*.012;return clamp(m,.25,1)}
 /* ---- camps ---------------------------------------------------------------------------------------------------- */
 function rec(s,c,m){c.history=c.history||[];c.history.unshift({day:s.day||1,message:m});c.history=c.history.slice(0,20);C().log(s,m)}

@@ -45,6 +45,11 @@ for(const n of s.npcs.filter(n=>n.kind==='local'))O.tag(s,n);const f=s.npcs.filt
 let born=0;for(let d=1;d<=200;d++){s.day=d;O.daily(s)}assert.ok((s.family.births||0)>0,'births happen');assert.ok(s.npcs.some(n=>n.child));
 const cu=O.catchUp(Object.assign(s,{lastSeen:Date.now()-3600e3}));assert.ok(cu&&cu.days>=1);assert.ok(/Year/.test(O.calendar(s)));
 console.log('PASS journal categories, random missions update/complete, org tree and bodyguards, births, offline catch-up')}
+{const w={};for(const f of ['murim-core.js','murim-society.js','murim-orders.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w,console}));const C=w.MurimCore,O=w.MurimOrders;const s=C.create();s.silver=100;w.MurimSociety.createFaction(s,'F','Clan');
+const n={id:1,name:'A',kind:'local',x:1,z:0,hp:100,maxHp:100,realm:0,xp:0,dead:0,arrived:true,region:0,genesis:{hunger:10,qi:30}},b={...n,id:2,name:'B',genesis:{hunger:10,qi:30}};s.npcs=[n,b];s.followers=[1,2];O.init(s).targetRealm=2;O.init(s).scope='selected';O.init(s).selected=[1];
+for(let i=0;i<400;i++){s.npcs.forEach(q=>q.genesis.hunger=10);O.tick(s,5)}assert.equal(n.realm,2,'selected member reaches target');assert.equal(b.realm,0,'unselected untouched');
+s.stones=2;s.qi=100;b.xp=0;assert.ok(O.giveStone(s,b).ok&&b.xp>20);assert.ok(O.shareQi(s,b).ok&&s.qi<100);
+console.log('PASS faction orders: target realm, selection, Qi sharing, keystones')}
 console.log('PASS cloud world sync')})().catch(e=>{console.error(e);process.exitCode=1})}
 
 {const w={};for(const f of ['murim-core.js','murim-daily.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w,Math}));const D=w.MurimDaily,s=w.MurimCore.create();s.soul=false;assert.equal(D.multiplier({...s,realm:0,talent:0},3),10);assert.equal(D.multiplier({...s,realm:7,talent:4},3),30);let spared=0;for(let i=0;i<40;i++)if(D.mercy(s,{id:i,hp:5,maxHp:100,kind:'bandit',genesis:{}}))spared++;assert.ok(spared>25);
@@ -97,7 +102,7 @@ assert.equal(members.find(n=>n.commanderOf===c.id).realm,4);
 // destroy the general tent: morale collapses and members lose willpower
 s.x=c.x+M.GENERAL.x;s.z=c.z+M.GENERAL.z-2;const hit=M.damageTent(s,999);assert.ok(hit.ok&&hit.destroyed&&c.morale<=20);M.tick(s,1,null);assert.ok(members.every(n=>n.moralePenalty>=9));
 // hunger: below 30% fed the damage drops; Qi can hold hunger but running out costs more
-const h=mkNpc(1,'local',0,0,3);h.genesis.hunger=10;assert.equal(M.dmgMul(h),1);h.genesis.hunger=90;assert.ok(M.dmgMul(h)<.7);h.genesis.hunger=50;assert.equal(M.drain(h,3),0);h.genesis.qi=0;h.genesis.hunger=80;assert.equal(M.drain(h,3),3);assert.ok(h.qiSpent&&M.dmgMul(h)<.6);
+const h=mkNpc(1,'local',0,0,3);h.genesis.hunger=10;assert.equal(M.dmgMul(h),1);h.genesis.hunger=90;assert.ok(M.dmgMul(h)<.7);h.genesis.hunger=50;assert.equal(M.drain(h,3),0);h.genesis.qi=0;h.genesis.hunger=80;assert.ok(Math.abs(M.drain(h,3)-2.1)<1e-9);assert.ok(h.qiSpent&&M.dmgMul(h)<.6);
 // kitchen: prep -> almost -> done, higher ranks are served first and by carriers; short food feeds the strongest
 const s2=C.create();s2.soul=false;s2.time=0;s2.x=500;s2.z=500;s2.npcs=[];for(let i=0;i<8;i++){const n=mkNpc(700+i,'local',6+i%3,6+(i>>1),i===7?4:i%3);n.genesis.hunger=70;s2.npcs.push(n)}const d={villages:[{},{food:4}],camp:{supplies:0}};s2.npcs.forEach(n=>n.genesis.home=1);
 let stage=[];for(let i=0;i<120;i++){s2.time+=.5;M.tick(s2,.5,d);const f=s2.settle.vfires[1].stage;if(stage[stage.length-1]!==f)stage.push(f);if(f==='done')break}assert.deepEqual(stage,['prep','almost','done']);
