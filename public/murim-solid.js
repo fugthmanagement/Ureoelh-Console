@@ -18,5 +18,5 @@ function astar(a,b){const s=free(a.x,a.z),g=free(b.x,b.z),si=cx(s.z)*N+cx(s.x),g
 /* Next waypoint for n heading to p. Straight line when clear, otherwise cached A* route. */
 function waypoint(n,p){if(clear(n,p)){n._nav=null;return p}let r=n._nav;const now=(root.performance?performance.now():Date.now());if(!r||Math.hypot(r.gx-p.x,r.gz-p.z)>6||now-r.t>4000){if(budget++>3)return r?(r.pts[0]||p):p;const pts=astar(n,p);r={gx:p.x,gz:p.z,t:now,pts:pts||[]};Object.defineProperty(n,'_nav',{value:r,writable:true,configurable:true,enumerable:false})}while(r.pts.length&&Math.hypot(r.pts[0].x-n.x,r.pts[0].z-n.z)<1.6)r.pts.shift();return r.pts[0]||p}
 const frame=()=>{budget=0};
-const add=c=>boxes.push(c);
-root.MurimSolid={add,build,push,waypoint,free,blocked,clear,frame,set:v=>boxes=v}})(typeof window==='undefined'?globalThis:window);
+const add=c=>{boxes.push(c);gv=-1};const removeTag=tag=>{for(let i=boxes.length-1;i>=0;i--)if(boxes[i].tag===tag)boxes.splice(i,1);gv=-1};
+root.MurimSolid={removeTag,add,build,push,waypoint,free,blocked,clear,frame,set:v=>boxes=v}})(typeof window==='undefined'?globalThis:window);

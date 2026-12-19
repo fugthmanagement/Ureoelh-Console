@@ -1,11 +1,13 @@
 {
-  "patch": 13,
-  "updated": "2026-12-18T20:26:42-05:00",
-  "branch": "main",
+  "patch": 14,
+  "updated": "2026-12-18T23:22:00-05:00",
+  "branch": "wuxia-settle",
   "notes": [
-    "Fix: game freezing after a few minutes (rival fighters spawned without injury data and crashed the game loop every frame)",
-    "Fix: corrupted or NaN saves and NPCs with missing data are repaired automatically on load",
-    "Safety: one game error can no longer freeze the world; the game recovers and keeps rendering",
-    "Pathfinding is capped so it can never stall a frame"
+    "Stick control: light push walks, medium jogs, full push sprints; swimming speeds up the same way",
+    "Raider camps (including ones created by the war) now have destructible flags and real-size tents with capacity 1, 2, 5 and a general tent",
+    "Camps grow tents with their garrison up to a lord limit of 5-15, then enlarge tents or found a new camp; guards ring the general tent",
+    "Break the general tent to crush camp morale; bind a commander with Qi Mind Control to order his faction",
+    "Sect tab: plant a camp where you stand (10 wood); nearby camps link and defend each other",
+    "Hunger and kitchens: bonfire with pot (Prepping, Almost done, Food is ready), serving lines, food carried to higher ranks, hungry fighters hit weaker"
   ]
 }

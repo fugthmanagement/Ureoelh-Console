@@ -1,7 +1,7 @@
 /* Mind, nerve and contact: Qi Mind Control skill (usable by player and strong NPCs), NPC fight assessment and retreat by willpower, aura contact damage. */
 (function(root){const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),P=()=>root.MurimPower,LV=['Low','Mid','High','Peak'],NEED=[0,12,36,80];
 const power=n=>P()?P().power(n):(n.realm||0)*4+(n.stage||0);
-function will(n){if(n.willpower===undefined)n.willpower=6+((n.id||1)*7)%12+(n.realm||0);return n.willpower}
+function will(n){if(n.willpower===undefined)n.willpower=6+((n.id||1)*7)%12+(n.realm||0);return n.willpower-(n.moralePenalty||0)}
 const unlocked=s=>(s.realm||0)>=2&&!s.soul;
 function state(s){const m=s.mind||(s.mind={xp:0});m.lv=NEED.reduce((a,v,i)=>m.xp>=v?i:a,0);return m}
 const pressure=(s,lv=0)=>power(s)*10+lv*18+(s.willpower||10)*2+Math.min(s.qi||0,200)*.1;
@@ -11,7 +11,7 @@ function describe(s,n){const m=state(s);return 'Qi Mind Control · '+LV[m.lv]+' 
 /* Player casts on any person, whatever their sect, clan or rank. */
 function cast(s,n,join){if(!unlocked(s))return {ok:false,reason:'Qi Mind Control unlocks at First Rate'};const m=state(s);if(s.time-(s.mindAt||-99)<6)return {ok:false,reason:'Your Qi is still settling'};if(Math.hypot(n.x-s.x,n.z-s.z)>14)return {ok:false,reason:'Move within 14 m'};const c=cost(n);if(s.qi<c)return {ok:false,reason:'Need '+c+' Qi'};s.qi-=c;s.mindAt=s.time;
  const mine=pressure(s,m.lv),theirs=resist(n);
- if(mine>theirs){m.xp+=Math.max(2,theirs/8);state(s);n.hostile=false;n.yielded=true;if(n.genesis){n.genesis.threat=0;n.genesis.target=null}n.mindBound=true;let joined=false;if(join&&root.MurimSociety)joined=!!root.MurimSociety.join(s,n,true);n.dialogue='My will is not my own... I will follow.';return {ok:true,message:joined?n.name+' bends to your will and joins your faction':n.name+' bends to your will'+(join?' (found a faction to make them join)':''),joined}}
+ if(mine>theirs){m.xp+=Math.max(2,theirs/8);state(s);n.hostile=false;n.yielded=true;if(n.genesis){n.genesis.threat=0;n.genesis.target=null}n.mindBound=true;let joined=false;const camp=root.MurimCamp&&root.MurimCamp.bindCommander(s,n);if(join&&root.MurimSociety)joined=!!root.MurimSociety.join(s,n,true);n.dialogue='My will is not my own... I will follow.';return {ok:true,message:camp?n.name+' bends to your will · the camp now follows your orders':joined?n.name+' bends to your will and joins your faction':n.name+' bends to your will'+(join?' (found a faction to make them join)':''),joined}}
  s.qi=Math.max(0,s.qi-c*.4);m.xp+=1;n.relationship=(n.relationship||0)-15;if(theirs>mine+15){n.hostile=true;if(n.genesis)n.genesis.threat=8}return {ok:true,message:n.name+' resists your Qi'+(theirs>mine+15?' and turns on you':'')+' (you '+Math.round(mine)+' vs '+Math.round(theirs)+')'}}
 /* NPC fight assessment: every 10-30 s a fighter asks "is this winnable?". Willpower decides who bolts. */
 function strength(n){return power(n)*10+clamp(n.hp/n.maxHp,0,1)*40}

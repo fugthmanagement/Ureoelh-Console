@@ -69,3 +69,25 @@ const mk=(w)=>({id:5,name:'T',x:0,z:0,hp:10,maxHp:100,realm:0,willpower:w,hostil
 console.log('PASS pathfinding, 11-skill arts, fusion, Qi Mind Control and willpower retreat')}
 {const w={};for(const f of ['murim-core.js','murim-society.js','murim-life.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w,console}));const s={x:NaN,z:0,hp:NaN,maxHp:100,qi:5,maxQi:50,npcs:[{id:900,kind:'bandit',hp:50,maxHp:null,x:null,z:3,realm:1}]};w.MurimLife.fix(s);const n=s.npcs[0];assert.ok(n.injury&&Array.isArray(n.injury.limbs)&&n.faith&&n.qtable);assert.ok(Number.isFinite(n.x)&&Number.isFinite(n.maxHp)&&Number.isFinite(s.x)&&Number.isFinite(s.hp));w.MurimLife.separate(Object.assign(s,{npcs:[{id:901,kind:'bandit',hp:9,maxHp:9,x:0,z:0,arrived:true,active:true,dead:0,realm:0}]}));
 console.log('PASS freeze regression: NPCs spawned without injury data and NaN saves are repaired')}
+{const w={};for(const f of ['murim-core.js','murim-society.js','murim-life.js','murim-power.js','murim-conquest.js','murim-camp.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w,console}));const C=w.MurimCore,M=w.MurimCamp,K=w.MurimConquest;
+const mkNpc=(id,kind,x,z,realm=1)=>({id,name:'N'+id,kind,x,z,hp:100,maxHp:100,realm,stage:0,arrived:true,dead:0,school:4,genesis:{hunger:60,qi:30,threat:0,target:null,home:1},loyalty:50});
+const s=C.create();s.soul=false;s.time=100;s.realm=3;s.war={seq:1,camps:[{id:1,x:100,z:60}],orders:{}};s.npcs=[];for(let i=0;i<14;i++)s.npcs.push(mkNpc(500+i,'invader',102+(i%5),62+(i%3),i===0?4:1));s.npcs[1].realm=3;
+// war camp becomes a conquest camp with a destructible flag
+M.tick(s,1,null);const q=K.init(s),c=q.camps.find(c=>c.id==='war-1');assert.ok(c&&c.flagMax>=600&&c.tents[0].general);
+// tents grow to hold the garrison, never past the lord's cap, then enlarge, then fork a new camp
+for(let i=0;i<30;i++){s.time+=100;M.tick(s,1,null)}
+const members=M.campMembers(s,c);assert.ok(members.length>=10);assert.ok(c.tentCap>=5&&c.tentCap<=15);assert.ok(c.tents.length-1<=c.tentCap);assert.ok(M.capacity(c)>=members.length||s.war.camps.length>1||c.tents.some(t=>t.cap===5));
+assert.ok(members.some(n=>n.campRole&&n.campRole.role==='guard')&&members.some(n=>n.commanderOf===c.id));
+// the commander of the camp is the strongest person
+assert.equal(members.find(n=>n.commanderOf===c.id).realm,4);
+// destroy the general tent: morale collapses and members lose willpower
+s.x=c.x+M.GENERAL.x;s.z=c.z+M.GENERAL.z-2;const hit=M.damageTent(s,999);assert.ok(hit.ok&&hit.destroyed&&c.morale<=20);M.tick(s,1,null);assert.ok(members.every(n=>n.moralePenalty>=9));
+// hunger: below 30% fed the damage drops; Qi can hold hunger but running out costs more
+const h=mkNpc(1,'local',0,0,3);h.genesis.hunger=10;assert.equal(M.dmgMul(h),1);h.genesis.hunger=90;assert.ok(M.dmgMul(h)<.7);h.genesis.hunger=50;assert.equal(M.drain(h,3),0);h.genesis.qi=0;h.genesis.hunger=80;assert.equal(M.drain(h,3),3);assert.ok(h.qiSpent&&M.dmgMul(h)<.6);
+// kitchen: prep -> almost -> done, higher ranks are served first and by carriers; short food feeds the strongest
+const s2=C.create();s2.soul=false;s2.time=0;s2.x=500;s2.z=500;s2.npcs=[];for(let i=0;i<8;i++){const n=mkNpc(700+i,'local',6+i%3,6+(i>>1),i===7?4:i%3);n.genesis.hunger=70;s2.npcs.push(n)}const d={villages:[{},{food:4}],camp:{supplies:0}};s2.npcs.forEach(n=>n.genesis.home=1);
+let stage=[];for(let i=0;i<120;i++){s2.time+=.5;M.tick(s2,.5,d);const f=s2.settle.vfires[1].stage;if(stage[stage.length-1]!==f)stage.push(f);if(f==='done')break}assert.deepEqual(stage,['prep','almost','done']);
+const f=s2.settle.vfires[1];assert.equal(f.portions,4);const fed=[...f.queue,...f.carriers.map(x=>x.to)];assert.ok(fed.includes(707));assert.equal(fed.length,4);assert.ok(f.carriers.length>=1);assert.ok(fed.every(id=>s2.npcs.find(n=>n.id===id).eatTask));
+// player plants a camp of his own and links it
+const s3=C.create();s3.soul=false;s3.faction={id:'f1',name:'Moon Hall'};s3.wood=30;s3.x=-40;s3.z=40;s3.aura='#62e5ca';s3.npcs=[];s3.war=null;const p1=M.plantHere(s3);assert.ok(p1.ok&&s3.wood===20);s3.x=-40;s3.z=90;const p2=M.plantHere(s3);assert.ok(p2.ok&&p2.camp.links.length===1);assert.equal(M.plantHere(s3).ok,false);
+console.log('PASS camps: tents, caps, guards, morale, hunger, cooking line and rank delivery, planted camps')}
