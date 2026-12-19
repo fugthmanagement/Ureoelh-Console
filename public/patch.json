@@ -1,13 +1,11 @@
 {
-  "patch": 12,
-  "updated": "2026-12-18T12:00:00-05:00",
+  "patch": 13,
+  "updated": "2026-12-18T20:26:42-05:00",
   "branch": "main",
   "notes": [
-    "Wuxia: flag siege works with any skill; flag health 600 scaled by realm",
-    "Wuxia: NPCs path around walls and mountains; fleeing uses the same route",
-    "Wuxia: Qi Mind Control (First Rate+), willpower-based retreat, aura contact damage",
-    "Wuxia: martial arts tab rebuilt with Equip / Learn / Dissect and skill creation (up to 11 skills per art)",
-    "Wuxia: NPCs settle on the ground (gravity); optional licensed music tracks",
-    "Console: Steam-style game pages with patch number and time"
+    "Fix: game freezing after a few minutes (rival fighters spawned without injury data and crashed the game loop every frame)",
+    "Fix: corrupted or NaN saves and NPCs with missing data are repaired automatically on load",
+    "Safety: one game error can no longer freeze the world; the game recovers and keeps rendering",
+    "Pathfinding is capped so it can never stall a frame"
   ]
 }
