@@ -1,13 +1,11 @@
 {
-  "patch": 14,
-  "updated": "2026-12-18T23:22:00-05:00",
-  "branch": "wuxia-settle",
+  "patch": 15,
+  "updated": "2026-12-19T01:10:00-05:00",
+  "branch": "wuxia-recovery",
   "notes": [
-    "Stick control: light push walks, medium jogs, full push sprints; swimming speeds up the same way",
-    "Raider camps (including ones created by the war) now have destructible flags and real-size tents with capacity 1, 2, 5 and a general tent",
-    "Camps grow tents with their garrison up to a lord limit of 5-15, then enlarge tents or found a new camp; guards ring the general tent",
-    "Break the general tent to crush camp morale; bind a commander with Qi Mind Control to order his faction",
-    "Sect tab: plant a camp where you stand (10 wood); nearby camps link and defend each other",
-    "Hunger and kitchens: bonfire with pot (Prepping, Almost done, Food is ready), serving lines, food carried to higher ranks, hungry fighters hit weaker"
+    "Respawn button with Reset Stream (rebuilds the 3D scene, keeps position and progress, frees graphics memory) and Reset Save (restores the slot's last checkpoint and repairs it)",
+    "Undo Reset restores the snapshot taken just before any reset; Hard scrub keeps a backup copy first; Clear game files reloads fresh code",
+    "Recovery menu opens itself if the game keeps erroring",
+    "Every game card in the console menu now shows its patch number"
   ]
 }
