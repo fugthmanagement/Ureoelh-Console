@@ -23,7 +23,7 @@
    if(home&&(home.food||0)>1){const take=Math.min(4,home.food);home.food-=take;g.hunger=Math.max(0,(g.hunger||0)-take*12);g.food=(g.food||0)+take;g.goal='Eat at '+home.name;return true}
    if((g.food||0)>0){g.food--;g.hunger=Math.max(0,(g.hunger||0)-22);g.goal='Eat';return true}
    if((g.silver||0)>3){g.silver-=3;g.hunger=Math.max(0,(g.hunger||0)-28);g.goal='Buy food';return true}
-   if(n.kind==='local'&&!n.memberOf&&g.hunger>86){n.kind='bandit';n.hostile=true;n.native=false;n.banditCause='famine';n.factionType=null;n.factionId=null;n.independentFactionId=null;n.genesis.goal='Rob for food';n.genesis.personality='Desperate';n.genesis.threat=0;n.rank='Outlaw';return true}
+   if(n.kind==='local'&&((n.age||g.age||20)>=55&&g.hunger>75&&(g.silver||0)<5||g.hunger>88&&(g.silver||0)<2)&&Math.random()<.2){n.banditOriginFactionId=n.factionId||null;n.kind='bandit';n.hostile=true;n.native=false;n.banditCause='famine-and-poverty';n.factionType=null;n.factionId=null;n.independentFactionId=null;n.memberOf=null;n.factionName=null;n.genesis.goal='Rob for food and silver';n.genesis.personality='Desperate';n.genesis.threat=0;n.rank='Outlaw';return true}
    g.goal='Search for food';g.dest=home?{x:home.x,z:home.z}:{x:n.x+8,z:n.z+8};return false
   }
   if(q==='heal'){g.goal='Seek the village healer';if(home)g.dest={x:home.x,z:home.z};if(n.injury){n.injury.bleed=Math.max(0,(n.injury.bleed||0)-.1);n.hp=Math.min(n.maxHp,n.hp+.4)}return true}
@@ -51,7 +51,7 @@
  }
  function tick(s,dt){
   const q=init(s);q.clock+=dt;q.t=(q.t||0)+dt;if(q.t<1.25)return;q.t=0;
-  for(const n of s.npcs){if(!C().living(n)||n.kind==='monster'||n.infernalUndead||n.possessed)continue;
+  for(const n of s.npcs){if(!C().living(n)||n.kind==='monster'||n.infernalUndead||n.possessed||s.followers?.includes(n.id)||n.companion||n.missionDuty)continue;
    const g=n.genesis||(n.genesis={goal:'Live',hunger:0,memory:[],plan:[]});g.hunger=clamp((g.hunger||n.hunger||0)+.12,0,100);n.hunger=g.hunger;
    const target=goal(n),spec=GOALS[target];if(!spec)continue;
    if(!g.goap||g.goap.goal!==target||!Array.isArray(g.goap.plan)){g.goap={goal:target,plan:[{action:target,priority:spec.priority}],since:q.clock}}
@@ -62,7 +62,7 @@
    q.nextMission=q.clock+36;const habitats=[...(s.civilization?.cities||[]),...(s.civilization?.villages||[])];if(habitats.length){const h=habitats[Math.floor(Math.random()*habitats.length)];mission(s,['defend','supply','hunt','escort','investigate'][Math.floor(Math.random()*5)],h.id)}
   }
  }
- function complete(s,id){const q=init(s),m=q.missions.find(x=>x.id===id&&x.status==='available');if(!m)return{ok:false,reason:'Mission unavailable'};const nearby=s.npcs.filter(n=>C().living(n)&&n.hostile&&dist(n,m.target)<28);if(m.type==='defend'&&nearby.length)return{ok:false,reason:'Threats remain near '+m.title};if(m.type==='supply'&&(s.food||0)<m.goal)return{ok:false,reason:'Need '+m.goal+' food'};if(m.type==='hunt'&&s.npcs.filter(n=>n.kind==='monster'&&n.dead&&Math.hypot((n.x||0)-m.target.x,(n.z||0)-m.target.z)<40).length<m.goal)return{ok:false,reason:'Hunt more beasts near the marked habitat'};m.status='complete';s.silver=(s.silver||0)+m.reward.silver;s.reputation=(s.reputation||0)+m.reward.renown;s.qi=Math.min(s.maxQi,s.qi+m.reward.qi);return{ok:true,message:'GOAP objective complete: '+m.title}}
+ function complete(s,id){const q=init(s),m=q.missions.find(x=>x.id===id&&x.status==='available');if(!m)return{ok:false,reason:'Mission unavailable'};const nearby=s.npcs.filter(n=>C().living(n)&&n.hostile&&dist(n,m.target)<28);if(m.type==='defend'&&nearby.length)return{ok:false,reason:'Threats remain near '+m.title};if(m.type==='supply'&&(s.food||0)<m.goal)return{ok:false,reason:'Need '+m.goal+' food'};if(m.type==='hunt'&&s.npcs.filter(n=>n.kind==='monster'&&n.dead&&Math.hypot((n.x||0)-m.target.x,(n.z||0)-m.target.z)<40).length<m.goal)return{ok:false,reason:'Hunt more beasts near the marked habitat'};if(m.type==='curse'){const target=s.npcs.filter(n=>C().living(n)&&Math.hypot(n.x-m.target.x,n.z-m.target.z)<28).sort((a,b)=>dist(a,m.target)-dist(b,m.target))[0];if(!target)return{ok:false,reason:'No living target is within the cursed shrine'};target.curse={until:q.clock+90,power:Math.max(1,(s.realm||0)+1),source:'Cursed shrine'};target.maxHp=Math.max(1,Math.floor(target.maxHp*.8));target.hp=Math.min(target.hp,target.maxHp);q.history.unshift({at:q.clock,message:target.name+' was marked by a curse ritual'});q.history=q.history.slice(0,50)}m.status='complete';s.silver=(s.silver||0)+m.reward.silver;s.reputation=(s.reputation||0)+m.reward.renown;s.qi=Math.min(s.maxQi,s.qi+m.reward.qi);return{ok:true,message:'GOAP objective complete: '+m.title}}
  function goals(){return GOALS}
  root.MurimGOAP={init,tick,mission,complete,goals};
 })(typeof window==='undefined'?globalThis:window);
