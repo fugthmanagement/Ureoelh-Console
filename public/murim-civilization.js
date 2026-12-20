@@ -189,6 +189,34 @@
  function biomeColor(b){return b.includes('coastal')?'Coastal marsh':b.includes('mountain')||b.includes('highland')?'Highland':b.includes('bamboo')?'Bamboo forest':b.includes('river')?'River valley':'Temperate forest'}
  function setClass(s,id,value){const n=s.npcs.find(q=>q.id===id);if(!n||!C().living(n))return{ok:false,reason:'Living character not found'};if(!CLASSES.includes(value))return{ok:false,reason:'Unknown class'};if(!n.class)n.class=value;else return{ok:false,reason:'Class already chosen'};return{ok:true,message:n.name+' became '+value}}
  function setJob(s,id,value){const n=s.npcs.find(q=>q.id===id);if(!n||!C().living(n))return{ok:false,reason:'Living character not found'};if(!JOBS.includes(value))return{ok:false,reason:'Unknown job'};if(n.job)return{ok:false,reason:'Job already assigned'};n.job=value;if(n.genesis)n.genesis.occupation=value;return{ok:true,message:n.name+' took the '+value+' job'}}
+ function enroll(s,id){
+  const f=s.faction,n=s.npcs.find(x=>x.id===id);if(!f)return{ok:false,reason:'Found your faction first'};
+  if(!n||!C().living(n))return{ok:false,reason:'Choose a living NPC'};
+  f.members=f.members||[];if(f.members.includes(id))return{ok:false,reason:'Already a faction member'};
+  const index=f.members.length,next=index+1;f.members.push(id);
+  let family=null;
+  if(f.type==='Clan'||f.type==='Family'){
+   f.families=f.families||[];family=f.families.find(x=>x.members.length<6);
+   if(!family&&f.families.length<5){family={id:uid(s,'family'),name:n.family||n.name.split(' ')[0]+' House',headId:id,members:[]};f.families.push(family)}
+   if(family){family.members.push(id);n.familyName=family.name}
+  }
+  n.factionId=f.id;n.factionName=f.name;n.factionType=f.type;n.factionDoctrine=f.doctrine;n.memberOf=f.name;n.independentFactionId=f.id;n.independentFaction=f.name;
+  n.factionRole=rankSet(f.type,index,next,!!family);n.rank=n.factionRole;
+  if(!f.youngLeaderId){f.youngLeaderId=id;n.factionRole=f.type==='Sect'?'Young Sect Leader':f.type==='Clan'?'Young Clan Leader':f.type==='Cult'?'Young Cult Master':'Young Heir';n.rank=n.factionRole}
+  else if(f.elders.length<2&&index>1){f.elders.push(id);n.factionRole=f.type==='Sect'?'Elder':f.type==='Cult'?'High Priest':f.type==='Family'?'Family Elder':'Clan Elder';n.rank=n.factionRole}
+  if(!s.followers.includes(id))s.followers.push(id);
+  return{ok:true,message:n.name+' joined '+f.name+' as '+n.factionRole}
+ }
+ function claimTile(s,habitatId,tileId){
+  const z=init(s),h=[...z.cities,...z.villages].find(x=>x.id===habitatId),tile=h?.tiles.find(t=>t.id===tileId),f=s.faction;
+  if(!h||!tile||!f)return{ok:false,reason:'Choose a habitat tile and found your faction first'};
+  if(tile.controllerFactionId===f.id)return{ok:false,reason:'Your faction already controls this tile'};
+  if((s.silver||0)<20)return{ok:false,reason:'Need 20 silver to claim this tile'};
+  const prior=z.factions.find(x=>x.id===tile.controllerFactionId);if(prior)prior.tiles=prior.tiles.filter(id=>id!==tile.id);
+  s.silver-=20;tile.controllerFactionId=f.id;tile.occupied=true;f.tiles=f.tiles||[];if(!f.tiles.includes(tile.id))f.tiles.push(tile.id);
+  if(!h.factionIds.includes(f.id))h.factionIds.push(f.id);
+  f.history.unshift('Claimed '+tile.district+' in '+h.name);return{ok:true,message:f.name+' took control of '+tile.district+' in '+h.name}
+ }
  function createPlayerFaction(s,name,type){
   const z=init(s);if(!['Sect','Clan','Family','Cult'].includes(type))return{ok:false,reason:'Choose Sect, Clan, Family or Cult'};
   if(!name||!String(name).trim())return{ok:false,reason:'Faction needs a name'};
@@ -261,7 +289,7 @@
  function choosePlayerClass(s,value){if(!CLASSES.includes(value))return{ok:false,reason:'Unknown class'};if(s.class)return{ok:false,reason:'Class already chosen'};s.class=value;return{ok:true,message:'You became '+value}}
  function choosePlayerJob(s,value){if(!JOBS.includes(value))return{ok:false,reason:'Unknown job'};if(s.job)return{ok:false,reason:'Job already chosen'};s.job=value;return{ok:true,message:'You took the '+value+' job'}}
  function harvestIngredient(s,key,amount){const valid=['rice','meat','herbs','mushroom','fish','spice'];if(!valid.includes(key))return{ok:false,reason:'Unknown ingredient'};s.cooking=s.cooking||{ingredients:{},meals:[]};s.cooking.ingredients[key]=(s.cooking.ingredients[key]||0)+Math.max(1,Math.floor(amount||1));return{ok:true,message:'Collected '+key}}
- root.MurimCivilization={init,tick,build,state:null,CITY_DEFS,VILLAGE_POINTS,FACTION_NAMES,CLASSES,JOBS,ROOTS,cityAt,setClass,setJob,createPlayerFaction,deposit,withdraw,darkEligible,harvestCore,giveCore,possess,playerDeath,cook,harvestIngredient,choosePlayerClass,choosePlayerJob};
+ root.MurimCivilization={init,tick,build,state:null,CITY_DEFS,VILLAGE_POINTS,FACTION_NAMES,CLASSES,JOBS,ROOTS,cityAt,setClass,setJob,createPlayerFaction,enroll,claimTile,deposit,withdraw,darkEligible,harvestCore,giveCore,possess,playerDeath,cook,harvestIngredient,choosePlayerClass,choosePlayerJob};
  const oldInit=root.MurimCivilization.init;
  root.MurimCivilization.init=function(s){const z=oldInit(s);root.MurimCivilization.state=z;return z};
 })(typeof window==='undefined'?globalThis:window);
