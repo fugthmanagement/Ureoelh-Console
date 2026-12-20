@@ -30,18 +30,18 @@
  function needType(s){if((s.wood||0)<10)return 'wood';if((s.silver||0)<50)return 'silver';if((s.herbs||0)<10)return 'herb';return 'stone';}
  function nearestUndead(s,r=14){return s.npcs.filter(n=>n.infernalUndead&&C().living(n)&&dist(s,n)<=r).sort((a,b)=>dist(s,a)-dist(s,b))[0]||null}
  function raise(s){
-  const q=init(s),C0=C(),room=3+(s.realm||0)*2,per=18;if(s.qi<per)return {ok:false,reason:'Raise Undead requires '+per+' Qi'};
+  const q=init(s),C0=C(),per=18;if(s.qi<per)return {ok:false,reason:'Raise Undead requires '+per+' Qi'};
   const bodies=s.npcs.filter(n=>!C0.living(n)&&!n.possessed&&n.region===s.region&&dist(n,s)<=18).sort((a,b)=>dist(a,s)-dist(b,s));
   if(!bodies.length)return {ok:false,reason:'No dead bodies within 18 metres (bodies and bones can be raised again and again)'};
   let k=0,first=null;
-  for(const n of bodies){if(k>=room||s.qi<per)break;
+  for(const n of bodies){if(s.qi<per)break;
    const age=n.deadAt!=null?Math.max(0,(s.day*120+s.time)-n.deadAt):0,rot=Math.min(.6,age/500)+(n.bones?.1:0);
    n.spawnCorpse=false;if(!C0.resurrect(s,n))continue;n.deadAt=null;n.vanished=false;
    s.qi-=per;n.infernalUndead=true;n.infernalTemporary=!n.infernalBound;n.hostile=false;n.loyalty=100;n.relationship=100;n.bones=false;n.hp=Math.max(1,Math.round((n.maxHp||100)*(.6-rot)));n.infernalResummonAt=0;
    n.genesis=n.genesis||{};n.genesis.goal='Serve the Infernal Cult';n.genesis.target=null;n.genesis.threat=0;n.genesis.memory=n.genesis.memory||[];
    if(!s.followers.includes(n.id))s.followers.push(n.id);if(!n.infernalBound&&!q.temporaryIds.includes(n.id))q.temporaryIds.push(n.id);first=first||n;k++}
   if(!k)return {ok:false,reason:'Those bodies cannot be raised'};
-  C0.log(s,'The Dark Mother raises '+k+' servant(s).');return {ok:true,message:k+' servant(s) risen. Bodies and bones can be raised again after death.',npc:first};
+  q.totalRaised=(q.totalRaised||0)+k;q.undeadPopulation=(q.undeadPopulation||0)+k;C0.log(s,'The Dark Mother raises '+k+' servant(s).');return {ok:true,message:k+' servant(s) risen. Undead population: '+q.undeadPopulation+'. No faction roster cap applies.',npc:first};
  }
  function frail(n,add){if(!n.frailBase)n.frailBase=n.maxHp||100;n.maxHp=Math.max(1,Math.floor(n.frailBase*.5));n.frailT=Math.min(1800,(n.frailT||0)+add)}
  function cure(n){if(n.frailBase){n.maxHp=n.frailBase;delete n.frailBase;n.frailT=0}}
@@ -101,7 +101,7 @@
  function cast(s,id,targetId){if(+id===100)return raise(s);if(+id===101)return ascend(s);if(+id===102)return trueLife(s);if(+id===103)return summon(s,Math.max(1,init(s).boundIds.length));if(+id===104)return returnAll(s);if(+id===105)return root.MurimVoidBeam?.capture(s,targetId??s.targetId)??{ok:false,reason:'Void Beam module unavailable'};return {ok:false,reason:'Unknown Dark Mother Gift Art technique'}}
  function render(c,env){
   const {s,tell,save,redraw}=env,q=init(s),el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e},btn=(txt,fn)=>{const b=el('button',txt);b.onclick=()=>{const r=fn();tell(r.message||r.reason||txt);save();redraw()};c.append(b);return b};
-  c.append(el('b','DARK MOTHER GIFT ART · INFERNAL CULT'));
+  c.append(el('b','DARK MOTHER GIFT ART · INFERNAL CULT'));c.append(el('p','UNDEAD POPULATION: '+q.boundIds.length+' permanently bound · '+q.temporaryIds.length+' temporary. This is separate from the living faction roster and has no faction-member cap.'));
   c.append(el('p','Raise nearby corpses, strengthen undead by sacrificing their maximum health, bind chosen servants permanently, and command your Domain Plane.'));
   for(const a of ARTS){const row=el('div',a.name+' · '+a.cost+' Qi · '+a.type);row.style.cssText='padding:7px;margin:5px 0;border:1px solid #68436d;border-radius:8px';c.append(row);
    for(let i=0;i<3;i++){const b=el('button','Bind to skill slot '+(i+1));b.onclick=()=>{s.hotkeys=s.hotkeys||[8,9,10];s.hotkeys[i]=a.id;save();redraw();tell(a.name+' bound to slot '+(i+1))};row.append(b)}
@@ -121,6 +121,7 @@
 
  }
  function openDomain(s){
+  if(root.MurimDomain3D?.open){root.MurimDomain3D.open(s);return}
   if(document.getElementById('infernalDomain'))return;
   const q=init(s),overlay=document.createElement('div');overlay.id='infernalDomain';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#020106;color:#eee;overflow:hidden;font:14px system-ui';
   const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;height:100%;display:block';overlay.append(canvas);
