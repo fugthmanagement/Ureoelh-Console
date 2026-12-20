@@ -24,7 +24,7 @@
  function init(s){
   const f=root.MurimFauna.init(s);Object.assign(root.MurimFauna.species,EXTRA);
   s.genesisAnimals=s.genesisAnimals||{seeded:false,clock:0,nextSpawn:9,seq:0,packs:[],biomes:BIOMES.map(b=>({name:b.name,population:0}))};
-  const q=s.genesisAnimals;
+  const q=s.genesisAnimals;q.packs=q.packs||[];q.biomes=q.biomes||BIOMES.map(b=>({name:b.name,population:0,species:[]}));
   if(!q.seeded){for(const b of BIOMES){const count=b.name==='Coastal marsh'||b.name==='Highland meadow'?18:12;
     for(let i=0;i<count;i++){const sp=b.species[Math.floor(hash(s.seed,i,q.seq+13)*b.species.length)];spawn(s,q,sp,b,i)}}
    q.seeded=true}
