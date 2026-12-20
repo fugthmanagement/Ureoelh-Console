@@ -12,11 +12,11 @@ function power(n){return 6+(n.realm||0)*8+(n.maxHp||100)*.04}
 function strike(s,n,q,dt){const g=n.genesis||(n.genesis={});n._cd=(n._cd||0)-dt;if(C.dist(n,q)>2.7)return false;if(n._cd>0)return true;n._cd=1.05;const war=(s.teams||[]).some(t=>t.dept==='War'&&t.members.includes(n.id));const dmg=power(n)*(war?1.5:1)*(.85+Math.random()*.3);if(root.MurimLife&&root.MurimLife.hurt)root.MurimLife.hurt(s,q,dmg);else q.hp-=dmg;if(q.hp<=0&&C.living(q))C.kill&&C.kill(s,q);g.swing=(g.swing||0);return true}
 function engage(s,n,q,dt,label){const g=n.genesis||(n.genesis={});g.target=q.id;g.goal=label;const d=C.dist(n,q);if(d>2.5&&d<140){const k=Math.min(1,4.2*dt/d);n.x+=(q.x-n.x)*k;n.z+=(q.z-n.z)*k}strike(s,n,q,dt)}
 function taskedNpc(s,n){if(n.strikeOrder!=null)return true;if(n.teamId){const t=(s.teams||[]).find(t=>t.id===n.teamId);return !!(t&&t.task&&t.task.type!=='idle'&&t.dept!=='Guards')}return false}
-function followerFrame(s,dt){if(s.soul)return;const list=members(s);if(!list.length)return;const hostiles=s.npcs.filter(q=>C.living(q)&&q.hostile&&q.kind!=='companion'&&!s.followers.includes(q.id));const cult=s.factionType==='Cult',R=cult?40:26;
+function followerFrame(s,dt){if(s.soul)return;const list=members(s);if(!list.length)return;const hostiles=s.npcs.filter(q=>C.living(q)&&q.hostile&&q.kind!=='companion'&&!s.followers.includes(q.id));const R=48;
  for(const n of list){const tasked=taskedNpc(s,n);if(tasked){if(!n._tasked){n._tasked=true;n._stayPrev=!!n.stay}n.stay=true}else if(n._tasked){n._tasked=false;n.stay=!!n._stayPrev}
-  if(tasked||n.injury&&n.injury.down)continue;if((n.loyalty||0)<25&&!cult)continue;const guard=(s.teams||[]).some(t=>t.dept==='Guards'&&t.members.includes(n.id));
+  if(tasked||n.injury&&n.injury.down)continue;const guard=(s.teams||[]).some(t=>t.dept==='Guards'&&t.members.includes(n.id));
   let foe=null,fd=1e9;for(const q of hostiles){const d=C.dist(q,s);if(d<R&&d<fd){fd=d;foe=q}}
-  if(foe&&(cult||guard||(n.loyalty||0)>=40||n.department==='Defense'))engage(s,n,foe,dt,'Defend faction leader');
+  if(foe)engage(s,n,foe,dt,'Automatically defend faction leader');
   else if(guard){const d=C.dist(n,s);if(d>5){const k=Math.min(1,4*dt/d);n.x+=(s.x-n.x)*k;n.z+=(s.z-n.z)*k}}}}
 function assault(s,ids,campId){const c=camps(s).find(c=>c.id===campId);if(!c)return {ok:false,reason:'That camp is not a valid target'};let k=0;for(const n of members(s))if(ids==='all'||ids.includes(n.id)){n.strikeOrder=campId;k++}return k?{ok:true,message:k+' member(s) sent to assault '+c.name}:{ok:false,reason:'No members selected'}}
 function standDown(s){for(const n of members(s))n.strikeOrder=null}

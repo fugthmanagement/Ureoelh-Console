@@ -1,8 +1,9 @@
 {
-  "patch": 23,
-  "updated": "2026-12-20T00:10:00-05:00",
+  "patch": 24,
+  "updated": "2026-12-19T21:30:00-05:00",
   "branch": "main",
   "notes": [
+    "Patch 24: Starland Wuxia conquest and faction update — destroy enemy camp flags, claim captured camps with wood, chop trees, and assign disciples to gather faction resources; automatic follower defense; Dark Mother Gift Art and permanent Infernal Cult servants.",
     "Followers now defend you immediately and actually fight: a new combat layer chases and strikes anyone attacking you (cult members within 40 m)",
     "Tasked members (teams, assaults) are released from the old follow behaviour so they really go where you send them, and fight when they arrive",
     "Teams can build a new camp, expand territory (find the nearest enemy camp, break the flag, claim it) and hold, conquer or recruit",
@@ -11,9 +12,10 @@
   ],
   "games": {
     "murim": {
-      "version": 66,
-      "updated": "2026-12-19T20:12:06-05:00",
+      "version": 67,
+      "updated": "2026-12-19T21:30:00-05:00",
       "notes": [
+        "Patch 24: enemy camp flag siege and capture, tree harvesting for wood, faction disciple gathering (wood, silver, herbs and stone), automatic leader defense, Dark Mother Gift Art, permanent undead binding, summons and Domain Plane.",
         "Patch 21: new realms, auto breakthrough boosts, Qi numbers, faction teams, cap 60",
         "Patch 20: isolated plant-flag claim, fenced camp systems, altitude-aware collision, flight, faction levels, cult loyalty, assault orders",
         "Patch 19: faction Orders (target realm, selection, share Qi, Qi stones), slower hunger at higher realms",
