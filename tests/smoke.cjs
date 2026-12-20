@@ -173,3 +173,5 @@ console.log('PASS undead re-raise, frailty debuff, resummon cooldown, body decay
 for(const f of ['public/murim.js','public/murim-domain3d.js']){execFileSync(process.execPath,['--input-type=module','--check'],{input:fs.readFileSync(f,'utf8')});console.log('PASS module syntax',f)}
 
 {const src=fs.readFileSync('public/murim.js','utf8');assert.ok(src.includes("restore.innerHTML='<b>Restore saved game</b>"),'recovery must offer saved-game restore');assert.ok(src.includes('loadWorld(JSON.parse(JSON.stringify(rec.state)))'),'recovery restores selected saved checkpoint');}
+
+{const js=fs.readFileSync('public/murim.js','utf8');assert.ok(!js.includes('schools[8+i%'),'village banner colour index must stay inside the schools array (save load crashed here)');assert.ok(js.includes("catch(e){console.error('LOADFAIL '"),'load failures are logged');console.log('PASS save-load regression guard')}
