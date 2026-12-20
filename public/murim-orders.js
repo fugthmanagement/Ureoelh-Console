@@ -14,7 +14,7 @@ function engage(s,n,q,dt,label){const g=n.genesis||(n.genesis={});g.target=q.id;
 function taskedNpc(s,n){if(n.strikeOrder!=null)return true;if(n.teamId){const t=(s.teams||[]).find(t=>t.id===n.teamId);return !!(t&&t.task&&t.task.type!=='idle'&&t.dept!=='Guards')}return false}
 function followerFrame(s,dt){if(s.soul)return;const list=members(s);if(!list.length)return;const hostiles=s.npcs.filter(q=>C.living(q)&&q.hostile&&q.kind!=='companion'&&!s.followers.includes(q.id));const R=48;
  for(const n of list){const tasked=taskedNpc(s,n);if(tasked){if(!n._tasked){n._tasked=true;n._stayPrev=!!n.stay}n.stay=true}else if(n._tasked){n._tasked=false;n.stay=!!n._stayPrev}
-  if(tasked||n.injury&&n.injury.down)continue;if((n.loyalty||0)<25&&!cult)continue;const guard=(s.teams||[]).some(t=>t.dept==='Guards'&&t.members.includes(n.id));
+  if(tasked||n.injury&&n.injury.down)continue;const guard=(s.teams||[]).some(t=>t.dept==='Guards'&&t.members.includes(n.id));
   let foe=null,fd=1e9;for(const q of hostiles){const d=C.dist(q,s);if(d<R&&d<fd){fd=d;foe=q}}
   if(foe)engage(s,n,foe,dt,'Automatically defend faction leader');
   else if(guard){const d=C.dist(n,s);if(d>5){const k=Math.min(1,4*dt/d);n.x+=(s.x-n.x)*k;n.z+=(s.z-n.z)*k}}}}
