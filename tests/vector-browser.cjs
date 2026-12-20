@@ -2,12 +2,12 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const root=path.join(__dirname,'..','public'),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/json'};
 function serve(){return new Promise(r=>{const s=http.createServer((q,res)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return}res.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)}).listen(0,()=>r(s))})}
-async function open(browser,port,mode='Frontline'){const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+async function open(browser,port,mode='Frontline',mapName=null){const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());
  await page.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({path:path.join(root,'vendor','three.module.js'),contentType:'text/javascript'}));
  await page.goto('http://127.0.0.1:'+port+'/vector3d.html?debug',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__vs,null,{timeout:30000});
- await page.evaluate(m=>{const sel=document.getElementById('mode');sel.value=m;document.getElementById('deploy').click()},mode);
+ await page.evaluate(([m,mapName])=>{const sel=document.getElementById('mode');sel.value=m;if(mapName)document.getElementById('map').value=mapName;document.getElementById('deploy').click()},[mode,mapName]);
  await page.waitForFunction(()=>window.__vs.stage==='match',null,{timeout:30000});
  await page.evaluate(()=>{window.__vs.update(.05)});return {page,errors}}
 module.exports={serve,open,root};

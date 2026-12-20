@@ -1,0 +1,162 @@
+// Vector Strike III arena module: Nuketown + Crash maps, 20 perks (3 slots), killstreaks (UAV, helicopter, K9, flame), bot loadouts.
+// Pure data + helpers; vector3d.js passes a context object `c` with the pieces it needs.
+export const CUSTOM_MAPS={
+  Nuketown:{limit:40,ground:'#b9a06a',sky:'#d8cfb6',flat:true},
+  Crash:{limit:64,ground:'#c2a86e',sky:'#dcc9a0',flat:true}
+};
+export const PERKS={
+  1:[
+    ['lightweight','Lightweight','Move 8% faster'],
+    ['sleight','Sleight of Hand','Reload 40% faster'],
+    ['hardline','Hardline','Streaks cost 25% less'],
+    ['scavenger','Scavenger','Kills refill 15 reserve rounds'],
+    ['flak','Flak Jacket','Half damage from helicopters and flames'],
+    ['plate','Plate Carrier','Spawn with 80 armor'],
+    ['bandolier','Bandolier','50% more reserve ammo']
+  ],
+  2:[
+    ['stopping','Stopping Power','Deal 15% more damage'],
+    ['steady','Steady Aim','30% less hip spread'],
+    ['marksman','Marksman','Headshots deal 25% more'],
+    ['ghost','Ghost','Invisible to enemy UAV'],
+    ['cold','Cold-Blooded','Enemy helicopters and K9 ignore you'],
+    ['ninja','Ninja','Enemies hear your shots from half as far'],
+    ['hardhat','Hardhat','Take 10% less damage']
+  ],
+  3:[
+    ['tenacity','Tenacity','Your kill streak survives death'],
+    ['cheat','Second Chance','Survive a lethal hit once per life at 22 HP'],
+    ['quickheal','Quick Heal','Health regen starts after 3s'],
+    ['overclock','Overclock','Streak progress builds 40% faster'],
+    ['juggernaut','Juggernaut','Spawn with 130 health'],
+    ['vengeance','Vengeance','Respawn with 40 streak progress']
+  ]
+};
+export const STREAKS={uav:{name:'UAV',cost:40},heli:{name:'Helicopter',cost:120},dog:{name:'K9',cost:60},flame:{name:'Flame',cost:90}};
+const ALL=[...PERKS[1],...PERKS[2],...PERKS[3]].map(p=>p[0]);
+export const perkCount=()=>ALL.length;
+
+export function buildMap(name,c){
+  const {T,scene,box,wall,obstacle,addLoot,V}=c;
+  const slab=(x,z,w,d,h,col)=>{wall(scene,x,h/2,z,w,h,d,col)};
+  const gap=2.6;
+  // house with one 2.6m doorway on `door` side (n,s,e,w); `door==='all'` opens every side
+  const house=(x,z,w,d,h,col,door,roof='#59514a')=>{
+    const sideX=(sgn,open)=>{if(!open)return slab(x+sgn*w/2,z,.4,d,h,col);const seg=(d-gap)/2;slab(x+sgn*w/2,z-(gap+seg)/2,.4,seg,h,col);slab(x+sgn*w/2,z+(gap+seg)/2,.4,seg,h,col)};
+    const sideZ=(sgn,open)=>{if(!open)return slab(x,z+sgn*d/2,w,.4,h,col);const seg=(w-gap)/2;slab(x-(gap+seg)/2,z+sgn*d/2,seg,.4,h,col);slab(x+(gap+seg)/2,z+sgn*d/2,seg,.4,h,col)};
+    sideX(-1,door==='w'||door==='all');sideX(1,door==='e'||door==='all');sideZ(-1,door==='n'||door==='all');sideZ(1,door==='s'||door==='all');
+    box(scene,roof,x,h+.12,z,w+.8,.25,d+.8);box(scene,'#3a3732',x,.1,z,w,.2,d);
+    addLoot(V(x,0,z),(Math.abs(x)+Math.abs(z))%5|0,true)};
+  const car=(x,z,col,along='x')=>{const w=along==='x'?4.2:2.3,d=along==='x'?2.3:4.2;box(scene,col,x,.65,z,w,.9,d);box(scene,'#2f3f46',x,1.3,z,along==='x'?2.2:1.9,.6,along==='x'?1.9:2.2);obstacle(x,z,w,d)};
+  const crate=(x,z,s=1.6,col='#7d6a45')=>{box(scene,col,x,s/2,z,s,s,s);obstacle(x,z,s,s)};
+  const barrier=(x,z,along='x',col='#a7a79b')=>{const w=along==='x'?4:1,d=along==='x'?1:4;box(scene,col,x,.65,z,w,1.3,d);obstacle(x,z,w,d)};
+  const fence=(x0,x1,z,col='#8a7e66')=>{for(let x=x0;x<x1;x+=4){box(scene,col,x+2,.8,z,4,1.6,.2);obstacle(x+2,z,4,.2)}};
+  if(name==='Nuketown'){
+    house(-25,-9,14,10,4.4,'#6f9a62','e');house(25,9,14,10,4.4,'#d8c25a','w');
+    house(-26,13,8,7,3.6,'#a9a28c','e','#4d4b46');house(26,-13,8,7,3.6,'#a9a28c','w','#4d4b46');
+    box(scene,'#d6b23a',0,1.6,0,10,2.8,3);box(scene,'#2b2f31',0,2.4,0,9.4,.9,3.05);obstacle(0,0,10,3);
+    car(-9,14,'#7b3f35');car(9,-14,'#3b5a73');car(-4,-12,'#8d8d6a','z');car(5,12,'#6a7a5e','z');
+    for(const [x,z] of [[-6,-5],[6,5],[-13,2],[13,-2],[0,-8],[0,8]])crate(x,z);
+    fence(-36,-8,-25);fence(8,36,-25);fence(-36,-8,25);fence(8,36,25);
+    for(const [x,z] of [[-30,0],[30,0],[-16,-18],[16,18]])addLoot(V(x,0,z),(x+z)&3,true);
+  }else if(name==='Crash'){
+    // central compound
+    house(0,0,22,15,5.2,'#b3a68a','all','#5b5648');
+    slab(-4,0,.4,7,5.2,'#9e927a');slab(5,3.5,.4,5,5.2,'#9e927a');
+    // crashed helicopter wreck
+    box(scene,'#4b5a4b',0,1.6,-24,3.4,2.8,9);box(scene,'#3a463a',1.4,2.2,-31,.8,.8,8);box(scene,'#2b2f2d',0,3.4,-24,12,.12,.5);obstacle(0,-24,3.6,9.2);
+    for(const [x,z] of [[-42,-20],[-42,20]])house(x,z,12,9,4.6,'#a0836a','e');
+    for(const [x,z] of [[42,-20],[42,20]])house(x,z,12,9,4.6,'#8d9a8a','w');
+    box(scene,'#6d6a5e',0,3,36,5,6,5);obstacle(0,36,5,5);box(scene,'#6d6a5e',0,3,-40,5,6,5);obstacle(0,-40,5,5);
+    for(const z of [-11,11])for(const x of [-30,-24,24,30])barrier(x,z,'x');
+    for(const x of [-16,16])for(const z of [-30,30])barrier(x,z,'z');
+    for(const [x,z,col,a] of [[-18,-4,'#7c5a3f','z'],[18,4,'#44606b','z'],[-30,14,'#8a7d52','x'],[30,-14,'#5b6a49','x'],[10,-14,'#6f6f6a','x'],[-10,15,'#7a4a40','x']])car(x,z,col,a);
+    for(const [x,z] of [[-52,0],[52,0],[-20,40],[20,-44],[-34,-46],[34,46]]){box(scene,'#8d7a59',x,1.5,z,4,3,4);obstacle(x,z,4,4)}
+    for(const [x,z] of [[-8,-14],[8,14],[-24,24],[24,-24],[0,24],[0,-4]])crate(x,z,1.8,'#6d6a45');
+    for(const [x,z] of [[-46,0],[46,0],[0,46],[0,-46]])addLoot(V(x,0,z),(x+z)&3,true);
+  }
+}
+
+// ---- perks, streaks, bot AI helpers ----
+export function createArena(c){
+  const {T,scene,box,V,rand}=c;
+  const key='vector3d-perks';
+  let loadout=['lightweight','stopping','tenacity'];
+  try{const s=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(s)&&s.length===3)loadout=s}catch{}
+  const uav=[0,0],helis=[],dogs=[];let now=0,msgAt=0;
+  const has=(a,id)=>!!a?.perks?.includes(id);
+  const pickBot=()=>{ // each bot has favourite perks it prefers to take
+    const favs=Array.from({length:3},()=>rand(0,1));const out=[];
+    for(let slot=1;slot<=3;slot++){const list=PERKS[slot];const w=list.map((_,i)=>.4+((i*.37+favs[slot-1])%1));let t=w.reduce((a,b)=>a+b,0)*Math.random(),i=0;for(;i<w.length-1&&(t-=w[i])>0;i++);out.push(list[i][0])}return out};
+  const api={
+    PERKS,STREAKS,loadout:()=>loadout.slice(),
+    setLoadout(a){loadout=a.slice(0,3);try{localStorage.setItem(key,JSON.stringify(loadout))}catch{}},
+    has,
+    assign(p,bots){p.perks=loadout.slice();for(const b of bots){b.perks=pickBot();b.sup=rand(0,30);b.plan=['uav','heli','dog','flame'][Math.floor(rand(0,4))]}},
+    reset(){uav[0]=uav[1]=0;for(const h of helis.splice(0))scene.remove(h.g);for(const d of dogs.splice(0))scene.remove(d.g)},
+    speedMul:a=>has(a,'lightweight')?1.08:1,
+    reloadMul:a=>has(a,'sleight')?.6:1,
+    reserveMul:a=>has(a,'bandolier')?1.5:1,
+    spreadMul:a=>has(a,'steady')?.7:1,
+    hearMul:a=>has(a,'ninja')?.25:1,
+    costOf(a,k){return Math.round(STREAKS[k].cost*(has(a,'hardline')?.75:1))},
+    mod(a,n,by,crit){if(by&&by!==a){if(has(by,'stopping'))n*=1.15;if(crit&&has(by,'marksman'))n*=1.25}if(has(a,'hardhat'))n*=.9;a.hitAt=now;return n},
+    flak:a=>has(a,'flak')?.5:1,
+    cheat(a){if(has(a,'cheat')&&!a.usedCheat){a.usedCheat=true;return true}return false},
+    keepStreak:a=>has(a,'tenacity')||a.usedCheat&&false,
+    kill(by){if(!by||by===c.p)return;by.sup=(by.sup||0)+22*(has(by,'overclock')?1.4:1)},
+    spawn(a){a.usedCheat=false;a.hitAt=-99;a.maxHp=has(a,'juggernaut')?130:100;a.hp=a.maxHp;if(has(a,'plate'))a.armor=80;a.baseSpeed??=a.speed;a.speed=a.baseSpeed*api.speedMul(a);
+      if(has(a,'vengeance')){if(a===c.p)c.setSupport(Math.max(c.getSupport(),40));else a.sup=Math.max(a.sup||0,40)}},
+    // streak activation (player or bot)
+    call(kind,team,owner){
+      if(kind==='uav'){uav[team]=25;if(owner===c.p)c.radio('UAV online');return true}
+      if(kind==='heli'){if(helis.some(h=>h.team===team))return false;const g=new T.Group();box(g,team===0?'#44596a':'#6a4a44',0,0,0,2.2,1.6,6);box(g,'#222a2d',0,.2,3.4,.5,.5,3);box(g,'#1c2224',0,1,0,13,.08,.5);box(g,'#1c2224',0,1,0,.5,.08,13);scene.add(g);helis.push({team,owner,g,t:28,hp:300,ang:rand(0,6),fire:1});if(owner===c.p)c.radio('Attack helicopter inbound');return true}
+      if(kind==='dog'){if(dogs.some(d=>d.team===team))return false;const g=new T.Group();box(g,'#78634b',0,.55,0,.45,.45,.9);box(g,'#514638',0,.73,-.55,.32,.34,.38);const legs=[];for(const x of [-.16,.16])for(const z of [-.3,.3])legs.push(box(g,'#66533d',x,.22,z,.12,.42,.14));scene.add(g);g.position.copy(owner.pos);dogs.push({team,owner,g,legs,time:25,hit:0});return true}
+      if(kind==='flame'){owner.flameT=14;return true}
+      return false},
+    heliHit(origin,dir,maxD,dmg,by){for(const h of helis){if(h.team===by.team)continue;const d=h.g.position.clone().sub(origin),t=d.dot(dir);if(t>0&&t<maxD&&d.addScaledVector(dir,-t).length()<3.2){h.hp-=dmg;if(h.hp<=0){h.t=0;if(by===c.p)c.radio('Helicopter down')}return true}}return false},
+    radarDots(ctx2,scale,myTeam){if(uav[myTeam]>0)for(const b of c.bots)if(b.alive&&b.team!==myTeam){ctx2.fillStyle='#ff6b55';ctx2.fillRect(69+b.pos.x*scale,69+b.pos.z*scale,3,3)}},
+    uavTime:t=>uav[t],
+    tick(dt){
+      now+=dt;const p=c.p,bots=c.bots,all=[p,...bots],ms=c.mode!=='Battle Royale';
+      for(let t=0;t<2;t++)if(uav[t]>0)uav[t]-=dt;
+      if(c.stage!=='match'){return}
+      // overclock: boost the player's streak meter
+      const s=c.getSupport();if(api._s!==undefined&&s>api._s&&has(p,'overclock'))c.setSupport(Math.min(150,s+(s-api._s)*.4));api._s=c.getSupport();
+      // health regen (COD style)
+      if(ms)for(const a of all){if(!a.alive)continue;const delay=has(a,'quickheal')?3:6,max=a.maxHp||100;if(now-(a.hitAt??-99)>delay&&a.hp<max)a.hp=Math.min(max,a.hp+dt*(has(a,'quickheal')?15:11))}
+      // enemy UAV pings the player unless Ghost
+      msgAt-=dt;if(uav[1]>0&&!has(p,'ghost')&&p.alive){if(msgAt<=0){msgAt=4;c.msg('ENEMY UAV ACTIVE')}for(const b of bots)if(b.alive&&b.team===1&&b.pos.distanceTo(p.pos)<60&&Math.random()<dt*.5){b.alert=3;b.heard=p.pos.clone()}}
+      if(uav[0]>0)for(const b of bots)if(b.alive&&b.team===0&&Math.random()<dt*.3){const e=bots.find(x=>x.alive&&x.team===1&&!has(x,'ghost')&&x.pos.distanceTo(b.pos)<50);if(e){b.alert=3;b.heard=e.pos.clone()}}
+      // bots earn and use streaks
+      if(ms)for(const b of bots){if(!b.alive||b.team>1)continue;b.sup=(b.sup||0)+dt*.45;const need=api.costOf(b,b.plan);if(b.sup>=need){const team=b.team;if(api.call(b.plan,team,b)){b.sup=0;if(team===1)c.msg('Enemy '+STREAKS[b.plan].name+' called in')}else b.sup=need*.6;b.plan=['uav','heli','dog','flame'][Math.floor(rand(0,4))]}}
+      // flame on bots
+      for(const b of bots){if(!(b.flameT>0)||!b.alive)continue;b.flameT-=dt;for(const e of all){if(!e.alive||e.team===b.team)continue;if(e.pos.distanceTo(b.pos)<6&&c.clearLine(b.pos.clone().add(V(0,1,0)),e.pos.clone().add(V(0,1,0))))c.damage(e,dt*20*api.flak(e),b)}}
+      // helicopters
+      for(let i=helis.length-1;i>=0;i--){const h=helis[i];h.t-=dt;h.ang+=dt*.35*(h.team?-1:1);const R=c.limit*.34;h.g.position.set(Math.cos(h.ang)*R,24+Math.sin(now*.8),Math.sin(h.ang)*R);h.g.rotation.y=-h.ang;h.g.children[2].rotation.y+=dt*30;h.g.children[3].rotation.y+=dt*30;
+        h.fire-=dt;if(h.fire<=0){h.fire=.35;const tgt=all.filter(e=>e.alive&&e.team!==h.team&&e.team<2&&!has(e,'cold')&&e.pos.distanceTo(h.g.position)<48).sort((a,b)=>a.pos.distanceTo(h.g.position)-b.pos.distanceTo(h.g.position))[0];
+          if(tgt&&c.clearLine(h.g.position.clone().setY(1.6),tgt.pos.clone().add(V(0,1.4,0)))&&Math.random()<.7){c.damage(tgt,9*api.flak(tgt),h.owner);c.tracer(h.g.position.clone(),tgt.pos.clone().add(V(0,1.2,0)))}}
+        if(h.t<=0){scene.remove(h.g);helis.splice(i,1)}}
+      // dogs
+      for(let i=dogs.length-1;i>=0;i--){const d=dogs[i];d.time-=dt;d.hit-=dt;const tgt=all.filter(e=>e.alive&&e.team!==d.team&&e.team<2&&!has(e,'cold')&&e.pos.distanceTo(d.g.position)<40).sort((a,b)=>a.pos.distanceToSquared(d.g.position)-b.pos.distanceToSquared(d.g.position))[0],goal=tgt?.pos||d.owner.pos,v=goal.clone().sub(d.g.position);v.y=0;
+        if(v.length()>1.3){v.normalize();const q=d.g.position.clone().addScaledVector(v,dt*8.5);if(c.free(q.x,q.z,.25)){q.y=c.height(q.x,q.z);d.g.position.copy(q)}d.g.rotation.y=Math.atan2(-v.x,-v.z);d.legs.forEach((l,k)=>l.rotation.x=Math.sin(now*15+k*Math.PI)*.5)}else if(tgt&&d.hit<=0){c.damage(tgt,18*api.flak(tgt)*2,d.owner);d.hit=1.1}
+        if(d.time<=0||!d.owner.alive&&d.time>8&&false){scene.remove(d.g);dogs.splice(i,1)}}
+      api.refreshUi()},
+    // ---- UI ----
+    initUi(){
+      if(document.getElementById('streakDock'))return;
+      const st=document.createElement('style');st.textContent='#streakDock{position:fixed;left:8px;top:168px;z-index:6;display:flex;flex-direction:column;gap:4px;width:118px;font:11px system-ui;color:#fff}#streakDock button{padding:5px 6px;border-radius:8px;border:1px solid #fff4;background:#0009;color:#fff;font-size:11px;text-align:left}#streakDock button:disabled{opacity:.45}#streakDock button.ready{border-color:#a7ff54;color:#a7ff54}#streakDock i{display:block;height:5px;border-radius:3px;background:#fff3;overflow:hidden}#streakDock i b{display:block;height:100%;background:#a7ff54}#perkPanel{position:fixed;inset:0;z-index:30;background:#000d;display:flex;align-items:center;justify-content:center}#perkPanel[hidden]{display:none}#perkPanel .box{background:#10161b;border:1px solid #a7ff5455;border-radius:16px;padding:18px;max-width:94vw;width:620px;max-height:92vh;overflow:auto;color:#eef;font:14px system-ui}#perkPanel h2{margin:0 0 4px}#perkPanel .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}#perkPanel .cols>div>b{display:block;margin-bottom:6px;color:#a7ff54}#perkPanel .cols button{display:block;width:100%;text-align:left;margin:0 0 5px;padding:7px 9px;border-radius:8px;border:1px solid #fff3;background:#18222a;color:#fff;font-size:12px}#perkPanel .cols button.on{border-color:#a7ff54;background:#243a1c}#perkPanel .cols small{display:block;opacity:.7;font-size:10px}';document.head.append(st);
+      const dock=document.createElement('div');dock.id='streakDock';dock.hidden=true;dock.innerHTML='<i><b id="sdBar"></b></i>'+Object.entries(STREAKS).map(([k,v])=>'<button data-streak="'+k+'">'+v.name+' <span></span></button>').join('')+'<div id="sdPerks" style="opacity:.7;font-size:10px"></div>';document.body.append(dock);
+      dock.onclick=e=>{const b=e.target.closest('button');if(b)c.useStreak(b.dataset.streak)};
+      const panel=document.createElement('div');panel.id='perkPanel';panel.hidden=true;document.body.append(panel);
+      const draw=()=>{panel.innerHTML='<div class="box"><h2>PERKS</h2><small>Pick one perk in each slot. Bots pick their own.</small><div class="cols">'+[1,2,3].map(s=>'<div><b>SLOT '+s+' · '+['GEAR','COMBAT','SURVIVAL'][s-1]+'</b>'+PERKS[s].map(([id,n,d])=>'<button data-perk="'+id+'" data-slot="'+s+'" class="'+(loadout[s-1]===id?'on':'')+'">'+n+'<small>'+d+'</small></button>').join('')+'</div>').join('')+'</div><button id="perkClose" style="padding:10px 18px;border-radius:10px;border:0;background:#a7ff54;color:#071018;font-weight:800">DONE</button></div>'};
+      panel.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='perkClose'){panel.hidden=true;return}const l=loadout.slice();l[b.dataset.slot-1]=b.dataset.perk;api.setLoadout(l);draw()};
+      api.openPerks=()=>{draw();panel.hidden=false};
+      const lobby=document.querySelector('#lobby .brand');if(lobby){const btn=document.createElement('button');btn.id='perkOpen';btn.textContent='★ PERKS';btn.onclick=api.openPerks;lobby.append(btn)}
+      const pause=document.getElementById('pause');},
+    refreshUi(){const d=document.getElementById('streakDock');if(!d)return;d.hidden=c.stage!=='match';if(d.hidden)return;const s=c.getSupport();document.getElementById('sdBar').style.width=(s/150*100)+'%';
+      for(const b of d.querySelectorAll('button')){const k=b.dataset.streak,cost=api.costOf(c.p,k);const ability=k==='dog'||k==='flame';const locked=ability&&!c.abilityOk(k);b.querySelector('span').textContent=locked?'(loadout)':cost;b.disabled=s<cost||!c.p.alive||locked;b.classList.toggle('ready',!b.disabled)}
+      document.getElementById('sdPerks').textContent=loadout.map(id=>ALL.includes(id)?[...PERKS[1],...PERKS[2],...PERKS[3]].find(x=>x[0]===id)[1]:id).join(' · ')+(uav[0]>0?' · UAV '+Math.ceil(uav[0]):'')}
+  };
+  return api;
+}
