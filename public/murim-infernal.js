@@ -6,7 +6,8 @@
   {id:101,name:'Undead Ascension',cost:24,realm:0,range:14,type:'Necromancy'},
   {id:102,name:'True Life',cost:40,realm:0,range:14,type:'Necromancy'},
   {id:103,name:'Infernal Summons',cost:12,realm:0,range:0,type:'Domain'},
-  {id:104,name:'Recall to Domain',cost:0,realm:0,range:0,type:'Domain'}
+  {id:104,name:'Recall to Domain',cost:0,realm:0,range:0,type:'Domain'},
+  {id:105,name:'Void Beam',cost:55,realm:0,range:55,type:'Domain Prison'}
  ];
  function init(s){
   const q=s.infernal||(s.infernal={version:1,boundIds:[],temporaryIds:[],gather:{},qiLock:0,domain:false});
@@ -80,7 +81,7 @@
   fresh.infernal.boundIds=oldIds.map(id=>mapping.get(id)).filter(id=>id!==undefined);fresh.infernal.temporaryIds=[];return fresh;
  }
  function tick(s,dt,resources=[]){
-  if(!s||s.soul)return;const q=init(s);
+  if(!s||s.soul)return;const q=init(s);root.MurimVoidBeam?.tick(s,dt);
   if(q.qiLock>0){q.qiLock=Math.max(0,q.qiLock-dt);s.qi=Math.min(s.qi,Number.isFinite(q.lastQi)?q.lastQi:s.qi);q.lastQi=s.qi;q.qiLocked=true}else{q.qiLocked=false;q.lastQi=s.qi;}
   /* Frailty recovers over time (3x faster while resting); dead bodies rot to bones at 150 s and vanish at 300 s but the grave stays raisable. */
   q.acc=(q.acc||0)+dt;
@@ -97,7 +98,7 @@
   /* Temporary dead servants stay dead when killed; permanent members remain on the roster. */
   for(const id of q.temporaryIds.slice()){const n=s.npcs.find(x=>x.id===id);if(!n||!C().living(n)){q.temporaryIds=q.temporaryIds.filter(x=>x!==id);s.followers=s.followers.filter(x=>x!==id)}}
  }
- function cast(s,id){if(+id===100)return raise(s);if(+id===101)return ascend(s);if(+id===102)return trueLife(s);if(+id===103)return summon(s,Math.max(1,init(s).boundIds.length));if(+id===104)return returnAll(s);return {ok:false,reason:'Unknown Dark Mother Gift Art technique'}}
+ function cast(s,id,targetId){if(+id===100)return raise(s);if(+id===101)return ascend(s);if(+id===102)return trueLife(s);if(+id===103)return summon(s,Math.max(1,init(s).boundIds.length));if(+id===104)return returnAll(s);if(+id===105)return root.MurimVoidBeam?.capture(s,targetId??s.targetId)??{ok:false,reason:'Void Beam module unavailable'};return {ok:false,reason:'Unknown Dark Mother Gift Art technique'}}
  function render(c,env){
   const {s,tell,save,redraw}=env,q=init(s),el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e},btn=(txt,fn)=>{const b=el('button',txt);b.onclick=()=>{const r=fn();tell(r.message||r.reason||txt);save();redraw()};c.append(b);return b};
   c.append(el('b','DARK MOTHER GIFT ART · INFERNAL CULT'));
@@ -114,6 +115,7 @@
   btn('Summon selected',()=>summon(s,+range.value));
   btn('Return all to Domain Plane',()=>returnAll(s));
   btn('Enter the Domain Plane',()=>{openDomain(s);return {ok:true,message:'Entering the Domain Plane.'}});
+  root.MurimVoidBeam?.render(c,s,tell,save,redraw);
   c.append(el('p','Permanent members: '+q.boundIds.length+' · Temporary raised servants: '+q.temporaryIds.length+' · Qi recovery lock: '+Math.ceil(q.qiLock)+'s'));
   for(const id of q.boundIds){const n=s.npcs.find(x=>x.id===id);if(n)c.append(el('div',n.name+' · '+(C().living(n)?'Bound / alive':'Bound / fallen')+' · '+C().realms[n.realm||0]));}
 
@@ -124,13 +126,13 @@
   const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;height:100%;display:block';overlay.append(canvas);
   const title=document.createElement('div');title.textContent='THE DOMAIN PLANE · INFERNAL CULT';title.style.cssText='position:absolute;top:18px;left:0;right:0;text-align:center;letter-spacing:.18em;color:#c9a4d5;text-shadow:0 0 18px #8a36a5';overlay.append(title);
   const close=document.createElement('button');close.textContent='Return to the Living World';close.style.cssText='position:absolute;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#24152a;color:#fff;border:1px solid #9465a4;border-radius:9px';close.onclick=()=>{overlay.remove();};overlay.append(close);document.body.append(overlay);
-  const ctx=canvas.getContext('2d'),people=[...new Set([...q.boundIds,...q.temporaryIds])].map((id,i)=>({id,x:Math.random(),y:.48+Math.random()*.35,phase:Math.random()*6.28,speed:.004+Math.random()*.008}));let raf=0;
+  const ctx=canvas.getContext('2d'),people=[...new Set([...q.boundIds,...q.temporaryIds])].map((id,i)=>({id,prisoner:false,x:Math.random(),y:.48+Math.random()*.35,phase:Math.random()*6.28,speed:.004+Math.random()*.008})).concat(Object.keys(q.prisoners||{}).map((id,i)=>({id,prisoner:true,x:.15+(i%5)*.16,y:.45+Math.random()*.28,phase:Math.random()*6.28,speed:.002})));let raf=0;
   function draw(t){if(!overlay.isConnected)return;const w=canvas.width=Math.max(1,Math.floor(innerWidth*devicePixelRatio)),h=canvas.height=Math.max(1,Math.floor(innerHeight*devicePixelRatio));ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);const W=innerWidth,H=innerHeight;
    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#020108');g.addColorStop(.52,'#100817');g.addColorStop(1,'#030205');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
    for(let i=0;i<70;i++){const x=(i*97.3+t*.002)%W,y=(i*53.7)%Math.max(1,H*.65);ctx.fillStyle='rgba(173,111,194,.18)';ctx.fillRect(x,y,1.5,1.5)}
    ctx.fillStyle='#130d19';ctx.beginPath();ctx.moveTo(0,H*.78);for(let x=0;x<=W;x+=24)ctx.lineTo(x,H*.72+Math.sin(x*.009+t*.0003)*18+Math.cos(x*.017)*8);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
-   for(let i=0;i<people.length;i++){const p=people[i];p.x+=Math.sin(t*.0003+p.phase)*p.speed*.12;p.y+=Math.cos(t*.0002+p.phase)*.00008;if(p.x<-.05)p.x=1.05;if(p.x>1.05)p.x=-.05;const x=p.x*W,y=p.y*H,scale=.55+(i%7)*.08;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle='#09080c';ctx.shadowColor='#9a4bb5';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(0,-28,9,0,Math.PI*2);ctx.fill();ctx.fillRect(-8,-20,16,36);ctx.fillRect(-13,12,9,25);ctx.fillRect(4,12,9,25);ctx.fillRect(-18,-16,7,28);ctx.fillRect(11,-16,7,28);ctx.restore()}
-   ctx.fillStyle='rgba(208,177,220,.65)';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(people.length+' bound souls roam this plane',W/2,H*.9);raf=requestAnimationFrame(draw);
+   for(let i=0;i<people.length;i++){const p=people[i];p.x+=Math.sin(t*.0003+p.phase)*p.speed*.12;p.y+=Math.cos(t*.0002+p.phase)*.00008;if(p.x<-.05)p.x=1.05;if(p.x>1.05)p.x=-.05;const x=p.x*W,y=p.y*H,scale=.55+(i%7)*.08;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle=p.prisoner?'#4a101b':'#09080c';ctx.shadowColor=p.prisoner?'#ed435b':'#9a4bb5';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(0,-28,9,0,Math.PI*2);ctx.fill();ctx.fillRect(-8,-20,16,36);ctx.fillRect(-13,12,9,25);ctx.fillRect(4,12,9,25);ctx.fillRect(-18,-16,7,28);ctx.fillRect(11,-16,7,28);ctx.restore()}
+   ctx.fillStyle='rgba(208,177,220,.65)';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(people.filter(p=>!p.prisoner).length+' bound souls · '+people.filter(p=>p.prisoner).length+' prisoners fight for escape',W/2,H*.9);raf=requestAnimationFrame(draw);
   }raf=requestAnimationFrame(draw);close.addEventListener('click',()=>cancelAnimationFrame(raf),{once:true});
  }
  root.MurimInfernal={ARTS,art,init,raise,ascend,trueLife,summon,returnAll,preserveRespawn,tick,render,openDomain,cast};
