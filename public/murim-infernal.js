@@ -5,7 +5,8 @@
   {id:100,name:'Raise Undead',cost:18,realm:0,range:14,type:'Necromancy'},
   {id:101,name:'Undead Ascension',cost:24,realm:0,range:14,type:'Necromancy'},
   {id:102,name:'True Life',cost:40,realm:0,range:14,type:'Necromancy'},
-  {id:103,name:'Infernal Summons',cost:12,realm:0,range:0,type:'Domain'}
+  {id:103,name:'Infernal Summons',cost:12,realm:0,range:0,type:'Domain'},
+  {id:104,name:'Recall to Domain',cost:0,realm:0,range:0,type:'Domain'}
  ];
  function init(s){
   const q=s.infernal||(s.infernal={version:1,boundIds:[],temporaryIds:[],gather:{},qiLock:0,domain:false});
@@ -17,6 +18,7 @@
   if(!s.styles.some(x=>x.name==='Dark Mother Gift Art')){
    s.styles.push({name:'Dark Mother Gift Art',color:'#34142f',ids:ARTS.map(a=>a.id),realm:0});
   }
+  {const st=s.styles.find(x=>x.name==='Dark Mother Gift Art');if(st)st.ids=ARTS.map(a=>a.id)}
   for(const id of q.boundIds){
    const n=s.npcs.find(n=>n.id===id);
    if(n){n.infernalBound=true;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.hostile=false;n.loyalty=100;if(!s.followers.includes(id))s.followers.push(id)}
@@ -27,42 +29,48 @@
  function needType(s){if((s.wood||0)<10)return 'wood';if((s.silver||0)<50)return 'silver';if((s.herbs||0)<10)return 'herb';return 'stone';}
  function nearestUndead(s,r=14){return s.npcs.filter(n=>n.infernalUndead&&C().living(n)&&dist(s,n)<=r).sort((a,b)=>dist(s,a)-dist(s,b))[0]||null}
  function raise(s){
-  const q=init(s),C0=C();if(s.qi<18)return {ok:false,reason:'Raise Undead requires 18 Qi'};
-  const bodies=s.npcs.filter(n=>!C0.living(n)&&!n.possessed&&n.region===s.region&&dist(s,n)<=14&&!n.infernalBound&&!n.infernalUndead).sort((a,b)=>dist(s,a)-dist(s,b));
-  if(!bodies.length)return {ok:false,reason:'No eligible dead bodies within 14 metres'};
-  const n=bodies[0];const wasCorpse=!!n.spawnCorpse;n.spawnCorpse=false;if(!C0.resurrect(s,n)){n.spawnCorpse=wasCorpse;return {ok:false,reason:'That body cannot be raised'};}
-  s.qi-=18;n.infernalUndead=true;n.infernalTemporary=true;n.hostile=false;n.loyalty=100;n.relationship=100;n.hp=Math.max(1,Math.round(n.maxHp*.55));n.maxHp=Math.max(1,n.maxHp||100);
-  n.genesis=n.genesis||{};n.genesis.goal='Serve the Infernal Cult';n.genesis.target=null;n.genesis.threat=0;n.genesis.memory=n.genesis.memory||[];
-  if(!s.followers.includes(n.id))s.followers.push(n.id);if(!q.temporaryIds.includes(n.id))q.temporaryIds.push(n.id);
-  C0.log(s,'The Dark Mother raises '+n.name+' as an undead servant.');return {ok:true,message:n.name+' has risen and will fight until destroyed.',npc:n};
+  const q=init(s),C0=C(),room=3+(s.realm||0)*2,per=18;if(s.qi<per)return {ok:false,reason:'Raise Undead requires '+per+' Qi'};
+  const bodies=s.npcs.filter(n=>!C0.living(n)&&!n.possessed&&n.region===s.region&&dist(n,s)<=18).sort((a,b)=>dist(a,s)-dist(b,s));
+  if(!bodies.length)return {ok:false,reason:'No dead bodies within 18 metres (bodies and bones can be raised again and again)'};
+  let k=0,first=null;
+  for(const n of bodies){if(k>=room||s.qi<per)break;
+   const age=n.deadAt!=null?Math.max(0,(s.day*120+s.time)-n.deadAt):0,rot=Math.min(.6,age/500)+(n.bones?.1:0);
+   n.spawnCorpse=false;if(!C0.resurrect(s,n))continue;n.deadAt=null;n.vanished=false;
+   s.qi-=per;n.infernalUndead=true;n.infernalTemporary=!n.infernalBound;n.hostile=false;n.loyalty=100;n.relationship=100;n.bones=false;n.hp=Math.max(1,Math.round((n.maxHp||100)*(.6-rot)));n.infernalResummonAt=0;
+   n.genesis=n.genesis||{};n.genesis.goal='Serve the Infernal Cult';n.genesis.target=null;n.genesis.threat=0;n.genesis.memory=n.genesis.memory||[];
+   if(!s.followers.includes(n.id))s.followers.push(n.id);if(!n.infernalBound&&!q.temporaryIds.includes(n.id))q.temporaryIds.push(n.id);first=first||n;k++}
+  if(!k)return {ok:false,reason:'Those bodies cannot be raised'};
+  C0.log(s,'The Dark Mother raises '+k+' servant(s).');return {ok:true,message:k+' servant(s) risen. Bodies and bones can be raised again after death.',npc:first};
  }
+ function frail(n,add){if(!n.frailBase)n.frailBase=n.maxHp||100;n.maxHp=Math.max(1,Math.floor(n.frailBase*.5));n.frailT=Math.min(1800,(n.frailT||0)+add)}
+ function cure(n){if(n.frailBase){n.maxHp=n.frailBase;delete n.frailBase;n.frailT=0}}
  function ascend(s,n=nearestUndead(s)){
   if(!n||!n.infernalUndead||!C().living(n))return {ok:false,reason:'Choose one of your living raised undead nearby'};
   if(s.qi<24)return {ok:false,reason:'Undead Ascension requires 24 Qi'};
-  s.qi-=24;n.maxHp=Math.max(1,Math.floor((n.maxHp||100)*.5));n.hp=Math.min(n.maxHp,Math.max(1,Math.floor(n.maxHp*.8)));
+  s.qi-=24;frail(n,150);n.hp=Math.min(n.maxHp,Math.max(1,Math.floor(n.maxHp*.8)));
   if((n.stage||0)<3)n.stage=(n.stage||0)+1;else{n.stage=0;n.realm=Math.min(C().realms.length-1,(n.realm||0)+1)}
   n.infernalAscensions=(n.infernalAscensions||0)+1;n.genesis=n.genesis||{};n.genesis.goal='Ascended undead servant';
-  C().log(s,n.name+' ascended; maximum health was sacrificed for a higher tier.');
-  return {ok:true,message:n.name+' ascended to '+C().stages[n.stage]+' '+C().realms[n.realm]+'. Maximum health halved.'};
+  C().log(s,n.name+' ascended; frail for '+Math.round(n.frailT)+' s (stacks, heals faster while resting).');
+  return {ok:true,message:n.name+' ascended to '+C().stages[n.stage]+' '+C().realms[n.realm]+'. Frailty debuff '+Math.round(n.frailT)+' s; rest to recover faster.'};
  }
  function trueLife(s,n=nearestUndead(s)){
   const q=init(s);if(!n||!n.infernalUndead||!C().living(n))return {ok:false,reason:'Choose a living raised undead nearby'};
   if(n.infernalBound||q.boundIds.includes(n.id))return {ok:false,reason:'This servant is already permanently bound'};
   if(s.qi<40)return {ok:false,reason:'True Life requires 40 Qi'};
   s.qi-=40;const lock=30+Math.floor(Math.random()*61);q.qiLock=Math.max(q.qiLock,lock);q.lastQi=s.qi;
-  n.infernalBound=true;n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.hostile=false;n.loyalty=100;
+  cure(n);n.infernalBound=true;n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.hostile=false;n.loyalty=100;
   q.temporaryIds=q.temporaryIds.filter(id=>id!==n.id);if(!q.boundIds.includes(n.id))q.boundIds.push(n.id);if(!s.followers.includes(n.id))s.followers.push(n.id);
   C().log(s,n.name+' has sworn True Life to the Infernal Cult. Qi recovery sealed for '+lock+' seconds.');
   return {ok:true,message:n.name+' is now a permanent Infernal Cult member. Qi recovery sealed for '+lock+' seconds.'};
  }
  function summon(s,count=1){
-  const q=init(s),ids=q.boundIds.slice(0,Math.max(0,count|0));let done=0;const cost=ids.length*12;if(s.qi<cost)return {ok:false,reason:'Summoning '+ids.length+' servant(s) requires '+cost+' Qi'};s.qi-=cost;
+  const q=init(s),ids=q.boundIds.slice(0,Math.max(0,count|0));let done=0,waiting=0;const cost=ids.length*12;if(s.qi<cost)return {ok:false,reason:'Summoning '+ids.length+' servant(s) requires '+cost+' Qi'};s.qi-=cost;
   for(const id of ids){const n=s.npcs.find(n=>n.id===id);if(!n)continue;
-   if(!C().living(n)){n.dead=0;n.active=true;n.hp=Math.max(1,Math.round((n.maxHp||100)*.45));delete n.corpsePosition;n.injury=n.injury||{bleed:0,limbs:[],down:false};n.injury.down=false}
+   if(!C().living(n)){const now=s.day*120+s.time;if((n.infernalResummonAt||0)>now){waiting++;continue}cure(n);n.deadAt=null;n.vanished=false;n.bones=false;n.dead=0;n.active=true;n.hp=n.maxHp;delete n.corpsePosition;n.injury=n.injury||{bleed:0,limbs:[],down:false};n.injury.down=false}
    n.region=s.region;n.x=s.x+Math.cos(done*2.4)* (3+done%3);n.z=s.z+Math.sin(done*2.4)*(3+done%3);n.hostile=false;n.infernalBound=true;n.infernalUndead=true;n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.loyalty=100;
    if(!s.followers.includes(id))s.followers.push(id);n.genesis=n.genesis||{};n.genesis.goal='Protect the Infernal Cult leader';n.genesis.target=null;n.genesis.threat=0;done++;
   }
-  return {ok:done>0,message:done+' bound servant(s) summoned to your side.'};
+  return {ok:done>0,message:done+' bound servant(s) summoned to your side.'+(waiting?' '+waiting+' fallen servant(s) still on resummon cooldown.':'')};
  }
  function returnAll(s){const q=init(s);let n=0;for(const id of q.boundIds){const p=s.npcs.find(x=>x.id===id);if(!p)continue;p.region=-1;p.x=-9999;p.z=-9999;p.stay=true;if(p.genesis){p.genesis.target=null;p.genesis.threat=0;p.genesis.goal='Waiting in the Domain Plane'}s.followers=s.followers.filter(x=>x!==id);n++}return {ok:n>0,message:n+' bound servant(s) returned to the Domain Plane.'}}
  function preserveRespawn(old,fresh){
@@ -91,10 +99,22 @@
    const d=dist(n,node);if(d>2.2){const k=Math.min(1,3.2*dt/Math.max(.01,d));n.x+=(node.x-n.x)*k;n.z+=(node.z-n.z)*k; n.genesis=n.genesis||{};n.genesis.goal='Gathering '+task.type;continue}
    const amount=node.tree?Math.max(3,node.amount||5):1;task.cargo=task.cargo||{};if(task.silverOnly)task.cargo.silver=(task.cargo.silver||0)+amount*3;else{const field=node.type==='wood'?'wood':node.type==='stone'?'stones':'herbs';task.cargo[field]=(task.cargo[field]||0)+amount}s.gathered[node.id]=true;if(node.o)node.o.visible=false;task.phase='return';task.node=null;n.genesis=n.genesis||{};n.genesis.goal='Returning resources to the leader';
   }
+  /* Frailty recovers over time (3x faster while resting); dead bodies rot to bones at 150 s and vanish at 300 s but the grave stays raisable. */
+  q.acc=(q.acc||0)+dt;
+  if(q.acc>=1){const step=q.acc;q.acc=0;const now=s.day*120+s.time;
+   for(const n of s.npcs){
+    if(n.frailBase&&C().living(n)){n.frailT-=step*(n.stay||n.meditate||(n.genesis&&n.genesis.goal==='Hold position')?3:1);if(n.frailT<=0){const r=n.hp/n.maxHp;n.maxHp=n.frailBase;n.hp=Math.min(n.maxHp,Math.round(n.maxHp*r));delete n.frailBase;n.frailT=0}}
+    if(!C().living(n)){if(n.deadAt==null)n.deadAt=now;const age=now-n.deadAt;
+     if(n.infernalBound&&!n.infernalResummonAt)n.infernalResummonAt=now+60;
+     if(age>150)n.bones=true;
+     if(age>300&&!n.vanished&&!n.infernalBound&&!(s.followers||[]).includes(n.id))n.vanished=true;
+    }
+   }
+  }
   /* Temporary dead servants stay dead when killed; permanent members remain on the roster. */
   for(const id of q.temporaryIds.slice()){const n=s.npcs.find(x=>x.id===id);if(!n||!C().living(n)){q.temporaryIds=q.temporaryIds.filter(x=>x!==id);s.followers=s.followers.filter(x=>x!==id)}}
  }
- function cast(s,id){if(+id===100)return raise(s);if(+id===101)return ascend(s);if(+id===102)return trueLife(s);if(+id===103)return summon(s,1);return {ok:false,reason:'Unknown Dark Mother Gift Art technique'}}
+ function cast(s,id){if(+id===100)return raise(s);if(+id===101)return ascend(s);if(+id===102)return trueLife(s);if(+id===103)return summon(s,Math.max(1,init(s).boundIds.length));if(+id===104)return returnAll(s);return {ok:false,reason:'Unknown Dark Mother Gift Art technique'}}
  function render(c,env){
   const {s,tell,save,redraw}=env,q=init(s),el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e},btn=(txt,fn)=>{const b=el('button',txt);b.onclick=()=>{const r=fn();tell(r.message||r.reason||txt);save();redraw()};c.append(b);return b};
   c.append(el('b','DARK MOTHER GIFT ART · INFERNAL CULT'));

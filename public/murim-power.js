@@ -1,6 +1,6 @@
 /* Power system: sub-levels, health by level, auto-heal, aura ward, level-gap damage, NPC cultivation and aura, presence, flight. */
 (function(root){const C=()=>root.MurimCore,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),SUB=['Low','Mid','High','Peak'];
-const power=n=>(n.realm||0)*4+(n.stage||0),maxWard=n=>Math.round(40+power(n)*35+(n.willpower||10)*2),gap=(by,to)=>clamp(1+(power(by)-power(to))*.18,.12,3.5);
+const raw=n=>(n.realm||0)*4+(n.stage||0),power=n=>n.followers&&n.linkRealm&&n.realm>0?Math.round(Math.max(0,((n.output??40)-5)/95)*(n.realm||0))*4+((n.output??40)>=100?(n.stage||0):0):raw(n),maxWard=n=>Math.round(40+raw(n)*35+(n.willpower||10)*2),gap=(by,to)=>clamp(1+(power(by)-power(to))*.18,.12,3.5);
 let by=null;
 /* Ward vs attack: weak blows (under a third of the ward) cost almost nothing; half the ward or more pierces a little; overflow hurts. */
 function ward(s,t,A,aura){if(!aura||t.ward<=0)return A;const D=t.ward,r=A/D;if(r<1/3){t.ward-=A*.2;return 0}t.ward=Math.max(0,D-A);return Math.max(0,A-D)+(r>=.5?A*.25*(r-.4):0)}
