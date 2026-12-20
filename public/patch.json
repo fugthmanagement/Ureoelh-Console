@@ -1,9 +1,10 @@
 {
-  "patch": 25,
-  "updated": "2026-12-20T07:10:00-05:00",
+  "patch": 26,
+  "updated": "2026-12-20T07:25:00-05:00",
   "branch": "main",
   "notes": [
-    "Patch 25: Dark Mother upgrade \u2014 raise any body again and again (bones too), several at once; ascension frailty is now a stacking timed debuff that heals over time (3x faster resting); fallen bound servants can be resummoned after a cooldown at full health; new Recall to Domain art.",
+    "Patch 26: Starland Wuxia tester-readiness integration — destructible island village banners and faction occupation (village flags, not city flags); faction-owned disciple gathering separated from Infernal Cult; contextual NPC conversations and social memory; disciple meditation rotations; Void Beam Domain prison and escape alerts; autoplay; flight camera and water traversal; expanded arrival boats; wildlife, survival and mainland faction systems.",
+    "Patch 25: Dark Mother upgrade — raise any body again and again (bones too), several at once; ascension frailty is now a stacking timed debuff that heals over time (3x faster resting); fallen bound servants can be resummoned after a cooldown at full health; new Recall to Domain art.",
     "Cult and faction members never fight each other; undead are no longer attacked by your disciples.",
     "Bodies rot to bones after 150 s and vanish after 300 s (grave spot kept so they can still be raised).",
     "World map shows you, your followers and a tap-to-set waypoint with distance on the HUD.",
@@ -17,10 +18,11 @@
   ],
   "games": {
     "murim": {
-      "version": 68,
-      "updated": "2026-12-20T07:10:00-05:00",
+      "version": 69,
+      "updated": "2026-12-20T07:25:00-05:00",
       "notes": [
-        "Patch 25: Dark Mother upgrade \u2014 raise any body again and again (bones too), several at once; ascension frailty is now a stacking timed debuff that heals over time (3x faster resting); fallen bound servants can be resummoned after a cooldown at full health; new Recall to Domain art.",
+        "Patch 26: Tester-readiness integration — five destructible village banners, village occupation, faction-only resource gathering, contextual NPC memory and dialogue, shared meditation, Void Beam prison escape loop, autoplay, flying camera, water flight and larger boats.",
+        "Patch 25: Dark Mother upgrade — raise any body again and again (bones too), several at once; ascension frailty is now a stacking timed debuff that heals over time (3x faster resting); fallen bound servants can be resummoned after a cooldown at full health; new Recall to Domain art.",
         "Patch 24: enemy camp flag siege and capture, tree harvesting for wood, faction disciple gathering (wood, silver, herbs and stone), automatic leader defense, Dark Mother Gift Art, permanent undead binding, summons and Domain Plane.",
         "Patch 21: new realms, auto breakthrough boosts, Qi numbers, faction teams, cap 60",
         "Patch 20: isolated plant-flag claim, fenced camp systems, altitude-aware collision, flight, faction levels, cult loyalty, assault orders",
