@@ -14,7 +14,7 @@
   bear:{name:'Ironhide Bear',kind:'beast',hp:240,speed:4.6,realm:4,meat:8,hide:6,price:150,size:1.35,color:'#72533f'},
   fox:{name:'Jade Spirit Fox',kind:'beast',hp:130,speed:8.4,realm:6,meat:3,hide:3,price:220,size:.7,color:'#b85b49'}
  };
- const SPEC=Object.keys(SPECIES),farm=['chicken','pig','goat','ox','horse'],wild=['deer','boar','wolf','tiger','bear','fox'];const ISLES=[{x:248,z:90},{x:-248,z:-120}],isleAt=(x,z)=>ISLES.find(i=>Math.hypot(x-i.x,z-i.z)<43)||(x>322&&x<598&&z>-8&&z<248)?true:false;
+ const SPEC=Object.keys(SPECIES),farm=['chicken','pig','goat','ox','horse'],wild=['deer','boar','wolf','tiger','bear','fox'];const ISLES=[{x:-190,z:-105},{x:150,z:150}],isleAt=(x,z)=>!!ISLES.find(i=>Math.hypot(x-i.x,z-i.z)<43)||(x>322&&x<598&&z>-8&&z<248);
  function rand(seed,i,j=0){let x=Math.sin((seed||1)*91.7+i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)}
  function init(s){
   const f=s.fauna||(s.fauna={version:1,animals:[],seq:0,resources:{meat:0,hide:0,lowKeystone:0,midKeystone:0,highKeystone:0},market:{meat:4,hide:6,lowKeystone:18,midKeystone:95,highKeystone:480},caught:[],clock:0});
