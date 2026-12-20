@@ -27,9 +27,9 @@
  function nearestUndead(s,r=14){return s.npcs.filter(n=>n.infernalUndead&&dist(s,n)<=r).sort((a,b)=>dist(s,a)-dist(s,b))[0]||null}
  function raise(s){
   const q=init(s),C0=C();if(s.qi<18)return {ok:false,reason:'Raise Undead requires 18 Qi'};
-  const bodies=s.npcs.filter(n=>!C0.living(n)&&!n.possessed&&!n.spawnCorpse&&n.region===s.region&&dist(s,n)<=14&&!n.infernalBound&&!n.infernalUndead).sort((a,b)=>dist(s,a)-dist(s,b));
+  const bodies=s.npcs.filter(n=>!C0.living(n)&&!n.possessed&&n.region===s.region&&dist(s,n)<=14&&!n.infernalBound&&!n.infernalUndead).sort((a,b)=>dist(s,a)-dist(s,b));
   if(!bodies.length)return {ok:false,reason:'No eligible dead bodies within 14 metres'};
-  const n=bodies[0];if(!C0.resurrect(s,n))return {ok:false,reason:'That body cannot be raised'};
+  const n=bodies[0];const wasCorpse=!!n.spawnCorpse;n.spawnCorpse=false;if(!C0.resurrect(s,n)){n.spawnCorpse=wasCorpse;return {ok:false,reason:'That body cannot be raised'};}
   s.qi-=18;n.infernalUndead=true;n.infernalTemporary=true;n.hostile=false;n.loyalty=100;n.relationship=100;n.hp=Math.max(1,Math.round(n.maxHp*.55));n.maxHp=Math.max(1,n.maxHp||100);
   n.genesis=n.genesis||{};n.genesis.goal='Serve the Infernal Cult';n.genesis.target=null;n.genesis.threat=0;n.genesis.memory=n.genesis.memory||[];
   if(!s.followers.includes(n.id))s.followers.push(n.id);if(!q.temporaryIds.includes(n.id))q.temporaryIds.push(n.id);
@@ -39,7 +39,7 @@
   if(!n||!n.infernalUndead)return {ok:false,reason:'Choose one of your raised undead nearby'};
   if(s.qi<24)return {ok:false,reason:'Undead Ascension requires 24 Qi'};
   s.qi-=24;n.maxHp=Math.max(1,Math.floor((n.maxHp||100)*.5));n.hp=Math.min(n.maxHp,Math.max(1,Math.floor(n.maxHp*.8)));
-  if((n.stage||0)<3)n.stage=(n.stage||0)+1;else{n.stage=0;n.realm=(n.realm||0)+1}
+  if((n.stage||0)<3)n.stage=(n.stage||0)+1;else{n.stage=0;n.realm=Math.min(C().realms.length-1,(n.realm||0)+1)}
   n.infernalAscensions=(n.infernalAscensions||0)+1;n.genesis=n.genesis||{};n.genesis.goal='Ascended undead servant';
   C().log(s,n.name+' ascended; maximum health was sacrificed for a higher tier.');
   return {ok:true,message:n.name+' ascended to '+C().stages[n.stage]+' '+C().realms[n.realm]+'. Maximum health halved.'};
@@ -48,7 +48,7 @@
   const q=init(s);if(!n||!n.infernalUndead)return {ok:false,reason:'Choose a raised undead nearby'};
   if(n.infernalBound||q.boundIds.includes(n.id))return {ok:false,reason:'This servant is already permanently bound'};
   if(s.qi<40)return {ok:false,reason:'True Life requires 40 Qi'};
-  s.qi-=40;const lock=30+Math.floor(Math.random()*61);q.qiLock=Math.max(q.qiLock,lock);
+  s.qi-=40;const lock=30+Math.floor(Math.random()*61);q.qiLock=Math.max(q.qiLock,lock);q.lastQi=s.qi;
   n.infernalBound=true;n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.hostile=false;n.loyalty=100;
   q.temporaryIds=q.temporaryIds.filter(id=>id!==n.id);if(!q.boundIds.includes(n.id))q.boundIds.push(n.id);if(!s.followers.includes(n.id))s.followers.push(n.id);
   C().log(s,n.name+' has sworn True Life to the Infernal Cult. Qi recovery sealed for '+lock+' seconds.');
@@ -65,13 +65,14 @@
  }
  function returnAll(s){const q=init(s);let n=0;for(const id of q.boundIds){const p=s.npcs.find(x=>x.id===id);if(!p)continue;p.region=-1;p.x=-9999;p.z=-9999;p.stay=true;if(p.genesis){p.genesis.target=null;p.genesis.threat=0;p.genesis.goal='Waiting in the Domain Plane'}s.followers=s.followers.filter(x=>x!==id);n++}return {ok:n>0,message:n+' bound servant(s) returned to the Domain Plane.'}}
  function preserveRespawn(old,fresh){
-  const q=init(old),ids=new Set(q.boundIds);fresh.infernal=JSON.parse(JSON.stringify(q));fresh.npcs=fresh.npcs||[];
-  for(const n of old.npcs.filter(n=>ids.has(n.id))){const copy=JSON.parse(JSON.stringify(n));copy.active=true;copy.dead=0;copy.hp=Math.max(1,Math.round((copy.maxHp||100)*.45));copy.region=0;copy.x=8+fresh.npcs.length%7*2;copy.z=8+fresh.npcs.length%5*2;copy.hostile=false;copy.infernalBound=true;copy.infernalUndead=true;copy.infernalTemporary=false;fresh.npcs.push(copy);fresh.followers.push(copy.id)}
-  fresh.infernal.boundIds=[...ids];fresh.infernal.temporaryIds=[];return fresh;
+  const q=init(old),oldIds=q.boundIds.slice(),mapping=new Map();fresh.infernal=JSON.parse(JSON.stringify(q));fresh.npcs=fresh.npcs||[];fresh.followers=[];
+  let next=Math.max(0,...fresh.npcs.map(n=>Number(n.id)||0))+1;
+  for(const n of old.npcs.filter(n=>oldIds.includes(n.id))){const copy=JSON.parse(JSON.stringify(n));const previous=copy.id;copy.id=next++;mapping.set(previous,copy.id);copy.active=true;copy.dead=0;copy.hp=Math.max(1,Math.round((copy.maxHp||100)*.45));copy.region=0;copy.x=8+fresh.npcs.length%7*2;copy.z=8+fresh.npcs.length%5*2;copy.hostile=false;copy.infernalBound=true;copy.infernalUndead=true;copy.infernalTemporary=false;fresh.npcs.push(copy);fresh.followers.push(copy.id)}
+  fresh.infernal.boundIds=oldIds.map(id=>mapping.get(id)).filter(id=>id!==undefined);fresh.infernal.temporaryIds=[];return fresh;
  }
  function tick(s,dt,resources=[]){
   if(!s||s.soul)return;const q=init(s);
-  if(q.qiLock>0){q.qiLock=Math.max(0,q.qiLock-dt);s.qi=Math.min(s.qi,s.maxQi);q.qiLocked=true}else q.qiLocked=false;
+  if(q.qiLock>0){q.qiLock=Math.max(0,q.qiLock-dt);s.qi=Math.min(s.qi,Number.isFinite(q.lastQi)?q.lastQi:s.qi);q.lastQi=s.qi;q.qiLocked=true}else{q.qiLocked=false;q.lastQi=s.qi;}
   /* Disciples travel to a resource node, harvest it, and return the goods to the leader. */
   for(const [key,task] of Object.entries(q.gather)){
    const n=s.npcs.find(x=>String(x.id)===String(key));
@@ -91,6 +92,7 @@
   /* Temporary dead servants stay dead when killed; permanent members remain on the roster. */
   for(const id of q.temporaryIds.slice()){const n=s.npcs.find(x=>x.id===id);if(!n||!C().living(n)){q.temporaryIds=q.temporaryIds.filter(x=>x!==id);s.followers=s.followers.filter(x=>x!==id)}}
  }
+ function cast(s,id){if(+id===100)return raise(s);if(+id===101)return ascend(s);if(+id===102)return trueLife(s);if(+id===103)return summon(s,1);return {ok:false,reason:'Unknown Dark Mother Gift Art technique'}}
  function render(c,env){
   const {s,tell,save,redraw}=env,q=init(s),el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e},btn=(txt,fn)=>{const b=el('button',txt);b.onclick=()=>{const r=fn();tell(r.message||r.reason||txt);save();redraw()};c.append(b);return b};
   c.append(el('b','DARK MOTHER GIFT ART · INFERNAL CULT'));
@@ -132,5 +134,5 @@
    ctx.fillStyle='rgba(208,177,220,.65)';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(people.length+' bound souls roam this plane',W/2,H*.9);raf=requestAnimationFrame(draw);
   }raf=requestAnimationFrame(draw);close.addEventListener('click',()=>cancelAnimationFrame(raf),{once:true});
  }
- root.MurimInfernal={ARTS,art,init,raise,ascend,trueLife,summon,returnAll,preserveRespawn,tick,render,openDomain};
+ root.MurimInfernal={ARTS,art,init,raise,ascend,trueLife,summon,returnAll,preserveRespawn,tick,render,openDomain,cast};
 })(window);
