@@ -16,7 +16,7 @@
   socialize:{priority:12,desc:'Strengthen family and faction bonds'}
  };
  function init(s){s.goap=s.goap||{version:1,clock:0,next:0,missions:[],seq:0,history:[]};s.goap.missions=s.goap.missions||[];return s.goap}
- function goal(n){const g=n.genesis||{},h=Number(g.hunger??n.hunger??0),hp=(n.hp||0)/(n.maxHp||100);if(n.injury?.down||hp<.22)return'survive';if(h>68)return'hunger';if(hp<.62||n.injury?.bleed>0)return'heal';if(g.threat>0||n.hostile&&n.kind==='local')return n.profession==='Warrior'?'defend':'shelter';if(n.kidnappedTo)return'sacrifice';if(n.factionType==='Cult'&&n.factionDoctrine==='Sacrifice')return Math.random()<.5?'raid':'kidnap';if((n.xp||0)<(n.realm||0)*40+50)return'train';if(n.profession==='Merchant'&&Math.random()<.2)return'trade';return'patrol'}
+ function goal(n){const g=n.genesis||{},h=Number(g.hunger??n.hunger??0),hp=(n.hp||0)/(n.maxHp||100);if(n.injury?.down||hp<.22)return'survive';if(h>68)return'hunger';if(hp<.62||n.injury?.bleed>0)return'heal';if(g.threat>0||n.hostile&&n.kind==='local')return n.profession==='Warrior'?'defend':'shelter';if(n.kidnappedTo)return'sacrifice';if(n.factionType==='Cult'&&/Sacrifice/.test(n.factionDoctrine||''))return Math.random()<.5?'raid':'kidnap';if((n.xp||0)<(n.realm||0)*40+50)return'train';if(n.profession==='Merchant'&&Math.random()<.2)return'trade';return'patrol'}
  function action(n,g,q,s){
   const Cc=C();const home=s.civilization&&[...s.civilization.cities,...s.civilization.villages].find(h=>h.id===n.homeHabitatId);
   if(q==='hunger'){
@@ -37,14 +37,15 @@
    if(target){if(q==='kidnap'){target.kidnappedTo=faction.id;target.kidnapAt=s.goap.clock;faction.ritual.raids++;g.goal='Return captive to altar';g.dest={x:home?.x||n.x,z:home?.z||n.z}}else{target.hp=Math.max(0,target.hp-8);faction.inventory.food=(faction.inventory.food||0)+1;g.goal='Raid for provisions';if(target.hp<=0)Cc.kill(s,target)}return false}
    return false
   }
-  if(q==='sacrifice'){g.goal='Attend the sacrifice altar';return true}
+  if(q==='sacrifice'){g.goal='Attend the sacrifice altar';const f=s.civilization?.factions?.find(x=>x.id===n.kidnappedTo);if(f&&s.goap.clock-(n.kidnapAt||0)>28){const Cc=C();n.kidnappedTo=null;n.hostile=false;Cc.kill(s,n);f.ritual.sacrifices++;f.ritual.lastSacrifice=n.name;f.cultPowerScore=(f.cultPowerScore||0)+Math.max(1,(n.realm||0)+1)*12;f.inventory[(n.realm||0)>=7?'highQiCore':(n.realm||0)>=3?'midQiCore':'lowQiCore']++;f.history.unshift('Sacrificed '+n.name+' · ascension power '+(n.realm||0));g.goal='Sacrifice completed';return true}return false}
+  if(q==='curse'){g.goal='Perform a curse ritual';const f=s.civilization?.factions?.find(x=>x.id===n.factionId);if(f){f.curse={target:n.genesis?.target||null,started:q.clock,power:(f.curse?.power||0)+1};f.history.unshift('A curse ritual was begun');return true}return false}
   if(q==='trade'){g.goal='Carry goods between settlements';if(home)g.dest={x:home.x+18,z:home.z};return false}
   if(q==='socialize'){g.goal='Visit family';return true}
   return false
  }
  function mission(s,type,habitatId){
   const q=init(s),h=[...(s.civilization?.cities||[]),...(s.civilization?.villages||[])].find(x=>x.id===habitatId)||s.civilization?.villages?.[0];
-  if(!h)return null;const templates={defend:['Repel the raiders','defend',3,80],supply:['Deliver provisions','supply',5,55],hunt:['Cull dangerous beasts','hunt',4,65],escort:['Escort a family caravan','escort',1,90],investigate:['Investigate the cursed shrine','curse',1,110]};
+  if(!h)return null;const templates={curse:['Complete a curse rite','curse',1,110],defend:['Repel the raiders','defend',3,80],supply:['Deliver provisions','supply',5,55],hunt:['Cull dangerous beasts','hunt',4,65],escort:['Escort a family caravan','escort',1,90],investigate:['Investigate the cursed shrine','curse',1,110]};
   const t=templates[type]||templates.defend,m={id:'goap-'+(++q.seq),title:t[0]+' · '+h.name,type:t[1],habitatId:h.id,target:{x:h.x,z:h.z},progress:0,goal:t[2],reward:{silver:t[3],renown:8,qi:24},status:'available',created:q.clock,plan:[{action:'gather-intel',preconditions:['habitat-known'],effects:['target-known']},{action:t[1],preconditions:['target-known'],effects:['objective-complete']},{action:'return-report',preconditions:['objective-complete'],effects:['reward-paid']}]};
   q.missions.unshift(m);q.missions=q.missions.slice(0,80);return m
  }
