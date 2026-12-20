@@ -18,7 +18,8 @@
   {name:'River valley',bounds:{x0:25,x1:165,z0:-40,z1:155},species:['deer','crane','turtle','snake','cat']},
   {name:'Coastal marsh',bounds:{x0:320,x1:600,z0:-5,z1:250},species:['crocodile','snake','crane','dog','turtle']},
   {name:'Highland meadow',bounds:{x0:320,x1:600,z0:120,z1:250},species:['yak','eagle','rabbit','deer','wolf']},
-  {name:'Outer isle',bounds:{x0:-225,x1:180,z0:-140,z1:180},species:['fox','tiger','bear','eagle','boar']}
+  {name:'Whispering Fang Isle',bounds:{x0:-222,x1:-158,z0:-137,z1:-73},species:['wolf','fox','bear','eagle','snake']},
+  {name:'Jade Spirit Isle',bounds:{x0:118,x1:182,z0:118,z1:182},species:['tiger','deer','boar','monkey','crane']}
  ];
  function biomeAt(x,z){return BIOMES.find(b=>x>=b.bounds.x0&&x<=b.bounds.x1&&z>=b.bounds.z0&&z<=b.bounds.z1)?.name||'Temperate forest'}
  function init(s){
