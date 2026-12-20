@@ -87,7 +87,7 @@
    if(!node)node=resources.filter(r=>r.type===task.type&&!s.gathered[r.id]).sort((a,b)=>dist(n,a)-dist(n,b))[0];
    if(!node){task.waiting=true;continue}task.waiting=false;task.node=node.id;
    const d=dist(n,node);if(d>2.2){const k=Math.min(1,3.2*dt/Math.max(.01,d));n.x+=(node.x-n.x)*k;n.z+=(node.z-n.z)*k; n.genesis=n.genesis||{};n.genesis.goal='Gathering '+task.type;continue}
-   const amount=node.tree?Math.max(3,node.amount||5):1;task.cargo=task.cargo||{};const field=node.type==='wood'?'wood':node.type==='stone'?'stones':'herbs';task.cargo[field]=(task.cargo[field]||0)+amount;s.gathered[node.id]=true;if(node.o)node.o.visible=false;task.phase='return';task.node=null;n.genesis=n.genesis||{};n.genesis.goal='Returning resources to the leader';
+   const amount=node.tree?Math.max(3,node.amount||5):1;task.cargo=task.cargo||{};if(task.silverOnly)task.cargo.silver=(task.cargo.silver||0)+amount*3;else{const field=node.type==='wood'?'wood':node.type==='stone'?'stones':'herbs';task.cargo[field]=(task.cargo[field]||0)+amount}s.gathered[node.id]=true;if(node.o)node.o.visible=false;task.phase='return';task.node=null;n.genesis=n.genesis||{};n.genesis.goal='Returning resources to the leader';
   }
   /* Temporary dead servants stay dead when killed; permanent members remain on the roster. */
   for(const id of q.temporaryIds.slice()){const n=s.npcs.find(x=>x.id===id);if(!n||!C().living(n)){q.temporaryIds=q.temporaryIds.filter(x=>x!==id);s.followers=s.followers.filter(x=>x!==id)}}
