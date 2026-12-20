@@ -24,6 +24,7 @@
   return q;
  }
  const art=id=>ARTS.find(a=>a.id===+id)||null;
+ function needType(s){if((s.wood||0)<10)return 'wood';if((s.silver||0)<50)return 'silver';if((s.herbs||0)<10)return 'herb';return 'stone';}
  function nearestUndead(s,r=14){return s.npcs.filter(n=>n.infernalUndead&&dist(s,n)<=r).sort((a,b)=>dist(s,a)-dist(s,b))[0]||null}
  function raise(s){
   const q=init(s),C0=C();if(s.qi<18)return {ok:false,reason:'Raise Undead requires 18 Qi'};
@@ -77,6 +78,7 @@
   for(const [key,task] of Object.entries(q.gather)){
    const n=s.npcs.find(x=>String(x.id)===String(key));
    if(!n||!C().living(n)||!s.followers.includes(n.id)){delete q.gather[key];continue}
+   if(task.auto){const want=needType(s);task.type=want==='silver'?'stone':want;task.silverOnly=want==='silver'}
    if(n.genesis&&(n.genesis.target!=null||n.genesis.threat>0)||n.injury&&n.injury.down)continue;
    if(task.phase==='return'){
     const d=dist(n,s);if(d>3){const k=Math.min(1,3.5*dt/Math.max(.01,d));n.x+=(s.x-n.x)*k;n.z+=(s.z-n.z)*k}
@@ -113,10 +115,23 @@
   for(const id of q.boundIds){const n=s.npcs.find(x=>x.id===id);if(n)c.append(el('div',n.name+' · '+(C().living(n)?'Bound / alive':'Bound / fallen')+' · '+C().realms[n.realm||0]));}
   c.append(el('b','DISCIPLE RESOURCE ASSIGNMENTS'));
   const members=s.followers.map(id=>s.npcs.find(n=>n.id===id)).filter(n=>n&&C().living(n));
-  for(const n of members){const row=el('div',n.name+' · '+(q.gather[n.id]?.type||'Idle'));row.style.cssText='border:1px solid #ffffff30;border-radius:8px;padding:6px;margin:5px 0';const sel=el('select');for(const [v,label] of [['wood','Wood'],['silver','Silver'],['herb','Herbs'],['stone','Stone']])sel.add(new Option(label,v));sel.value=q.gather[n.id]?.type||'wood';row.append(sel);
+  for(const n of members){const row=el('div',n.name+' · '+(q.gather[n.id]?.type||'Idle'));row.style.cssText='border:1px solid #ffffff30;border-radius:8px;padding:6px;margin:5px 0';const sel=el('select');for(const [v,label] of [['auto','Faction needs (Auto)'],['wood','Wood'],['silver','Silver'],['herb','Herbs'],['stone','Stone']])sel.add(new Option(label,v));sel.value=q.gather[n.id]?.type||'wood';row.append(sel);
    const go=el('button',q.gather[n.id]?'Change assignment':'Send to gather');go.onclick=()=>{q.gather[n.id]={type:sel.value==='silver'?'silver':sel.value,phase:'gather',cargo:{},node:null};if(sel.value==='silver'){q.gather[n.id].type='stone';q.gather[n.id].silverOnly=true}save();redraw();tell(n.name+' assigned to gather '+sel.options[sel.selectedIndex].text)};row.append(go);
    if(q.gather[n.id]){const stop=el('button','Recall');stop.onclick=()=>{delete q.gather[n.id];save();redraw()};row.append(stop)}
    c.append(row)
+  }
+ }
+ function renderGathering(c,env){
+  const {s,tell,save,redraw}=env,q=init(s),el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e};
+  c.append(el('b','DISCIPLE RESOURCE ASSIGNMENTS'));
+  c.append(el('p','Send followers to gather and return resources to your inventory. Auto mode prioritizes whichever resource your faction is short on.'));
+  const members=s.followers.map(id=>s.npcs.find(n=>n.id===id)).filter(n=>n&&C().living(n));
+  if(!members.length)c.append(el('p','Recruit disciples first, then assign them here.'));
+  for(const n of members){const task=q.gather[n.id],row=el('div',n.name+' · '+(task?(task.auto?'Faction needs (Auto)':task.silverOnly?'Silver':task.type):'Idle'));row.style.cssText='border:1px solid #ffffff30;border-radius:8px;padding:7px;margin:5px 0';
+   const sel=el('select');for(const [v,label] of [['auto','Faction needs (Auto)'],['wood','Wood'],['silver','Silver'],['herb','Herbs'],['stone','Stone']])sel.add(new Option(label,v));sel.value=task?(task.auto?'auto':task.silverOnly?'silver':task.type):'auto';row.append(sel);
+   const go=el('button',task?'Change assignment':'Send to gather');go.onclick=()=>{q.gather[n.id]={type:sel.value==='silver'?'stone':sel.value==='auto'?'auto':sel.value,phase:'gather',cargo:{},node:null,silverOnly:sel.value==='silver',auto:sel.value==='auto'};save();redraw();tell(n.name+' assigned to '+sel.options[sel.selectedIndex].text)};row.append(go);
+   if(task){const status=el('small',task.phase==='return'?'Returning cargo to you':task.waiting?'Waiting for a matching resource':'Gathering '+(task.auto?'faction needs':task.silverOnly?'silver':task.type));row.append(status);const stop=el('button','Recall');stop.onclick=()=>{delete q.gather[n.id];save();redraw();tell(n.name+' recalled')};row.append(stop)}
+   c.append(row);
   }
  }
  function openDomain(s){
@@ -134,5 +149,5 @@
    ctx.fillStyle='rgba(208,177,220,.65)';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(people.length+' bound souls roam this plane',W/2,H*.9);raf=requestAnimationFrame(draw);
   }raf=requestAnimationFrame(draw);close.addEventListener('click',()=>cancelAnimationFrame(raf),{once:true});
  }
- root.MurimInfernal={ARTS,art,init,raise,ascend,trueLife,summon,returnAll,preserveRespawn,tick,render,openDomain,cast};
+ root.MurimInfernal={ARTS,art,init,raise,ascend,trueLife,summon,returnAll,preserveRespawn,tick,render,renderGathering,openDomain,cast};
 })(window);
