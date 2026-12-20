@@ -13,7 +13,7 @@
   if((s.qi||0)<55)return{ok:false,reason:'Void Beam requires 55 Qi'};
   s.qi-=55;n.infernalPrisoned=true;n.hostile=false;n.arrived=false;n.region=-99;n.genesis=n.genesis||{};n.genesis.target=null;n.genesis.threat=0;n.genesis.walk=false;n.genesis.goal='Trapped in the Domain Plane';
   const servants=[...new Set([...(q.boundIds||[]),...(q.temporaryIds||[])])].map(uid=>s.npcs.find(x=>x.id===uid)).filter(x=>x&&x.infernalUndead);
-  q.prisoners[n.id]={id:n.id,hp:n.hp,maxHp:n.maxHp||100,nextBattle:(s.time||0)+2,nextAttempt:(s.time||0)+30,escapeAt:0,escapePoint:null,defenders:servants.map(x=>({id:x.id,hp:Math.max(1,x.hp||x.maxHp||100),maxHp:Math.max(1,x.maxHp||100),power:power(x)})),wins:0,attempts:0};
+  const now=(s.day||1)*120+(s.time||0);q.prisoners[n.id]={id:n.id,hp:n.hp,maxHp:n.maxHp||100,nextBattle:now+2,nextAttempt:now+30,escapeAt:0,escapePoint:null,defenders:servants.map(x=>({id:x.id,hp:Math.max(1,x.hp||x.maxHp||100),maxHp:Math.max(1,x.maxHp||100),power:power(x)})),wins:0,attempts:0};
   root.MurimDialogue?.remember(n,'Was taken by the Void Beam','Imprisoned in the Infernal Domain');
   C()?.log(s,n.name+' was pulled into the Infernal Domain by the Void Beam.');
   return{ok:true,message:n.name+' was dragged into the Domain Plane. Their escape attempt will be reported.',npc:n};
