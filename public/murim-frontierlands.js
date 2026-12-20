@@ -1,0 +1,17 @@
+/* Outer islands (Face-Eating monsters) and the peninsula (Dark Mother descendant). Seeds NPCs once per save. */
+(function(root){
+function seed(s){if(s.frontierSeeded)return;s.frontierSeeded=true;const tpl=s.npcs.find(n=>n.kind==='monster')||s.npcs[0];if(!tpl)return;let id=Math.max(0,...s.npcs.map(n=>Number(n.id)||0))+1;
+ const mk=(o)=>{const n=JSON.parse(JSON.stringify(tpl));delete n.genesis;delete n.corpsePosition;delete n.lootItems;Object.assign(n,{id:id++,region:0,arrived:true,active:true,dead:0,looted:false,injury:{bleed:0,limbs:[],down:false},playerHit:false},o);n.hp=n.maxHp;s.npcs.push(n);return n};
+ const isles=[{x:-190,z:-105},{x:150,z:150}];
+ isles.forEach((c,ii)=>{for(let k=0;k<5;k++){const a=k*1.26+ii;mk({name:'Face-Eating '+['Stalker','Maw','Crawler','Howler','Ghoul'][k],kind:'monster',realm:2+ii+(k===4?2:0),stage:k%4,maxHp:260+k*60+ii*80,hostile:true,x:c.x+Math.cos(a)*12,z:c.z+Math.sin(a)*12,leash:{x:c.x,z:c.z,r:24},outer:'isle'+ii,school:4})}});
+ mk({name:'Descendant of the Dark Mother',kind:'local',profession:'Matriarch',realm:5,stage:1,maxHp:3000,hostile:false,x:465,z:120,stationary:true,homeX:465,homeZ:120,native:false,relationship:0,relation:0,school:6,leash:{x:465,z:120,r:10},outer:'peninsula',descendant:true});
+ for(let k=0;k<6;k++)mk({name:'Peninsula Ghoul '+(k+1),kind:'monster',realm:4+(k%2),stage:k%4,maxHp:700,hostile:true,x:530+k*8,z:60+(k%3)*40,leash:{x:530+k*8,z:60+(k%3)*40,r:45},outer:'peninsula',school:4})}
+
+/* Wandering masters: Absolute Master is the normal ceiling; beyond it is vanishingly rare */
+const WEIGHTS=[[3,40],[4,30],[5,20],[6,9]];
+function rollRealm(s){const r=Math.random()*100;if(r>=99){return Math.min(12,Math.max(7,(s.realm||0)+Math.floor(Math.random()*3)))}let a=0;const roll=Math.random()*99;for(const [re,w] of WEIGHTS){a+=w;if(roll<a)return re}return 3}
+function tick(s,dt){if(s.soul||(s.realm||0)<2)return;s.masterT=(s.masterT||0)+dt;if(s.masterT<150)return;s.masterT=0;const C=root.MurimCore,alive=s.npcs.filter(n=>n.rareMaster&&C.living(n));if(alive.length>=3||Math.random()>.55)return;
+ const tpl=s.npcs.find(n=>n.kind==='bandit')||s.npcs.find(n=>n.kind==='invader');if(!tpl)return;const realm=rollRealm(s),rare=realm>6;const n=JSON.parse(JSON.stringify(tpl));delete n.corpsePosition;delete n.lootItems;
+ const ang=Math.random()*6.28,d=70+Math.random()*30;Object.assign(n,{id:Math.max(0,...s.npcs.map(q=>Number(q.id)||0))+1,name:(rare?'Transcendent ':'Wandering ')+['Sword Saint','Blood Monk','Jade Matron','Iron Hermit','Storm Elder','Ghost Blade'][Math.floor(Math.random()*6)],kind:'bandit',realm,stage:Math.floor(Math.random()*4),maxHp:Math.round(120*Math.pow(1+realm*1.1,1.35)),hostile:true,arrived:true,active:true,dead:0,looted:false,rareMaster:true,strength:20+realm*14,willpower:15+realm*8,x:s.x+Math.cos(ang)*d,z:s.z+Math.sin(ang)*d,region:s.region||0,injury:{bleed:0,limbs:[],down:false}});n.genesis=Object.assign(n.genesis||{},{target:null,threat:0,hunger:0,memory:[],kills:0,team:null,goal:'Hunt',walk:false,dest:null,silver:20+realm*10});n.hp=n.maxHp;n.x=Math.max(-150,Math.min(150,n.x));n.z=Math.max(-150,Math.min(150,n.z));s.npcs.push(n);
+ if(root.MurimNotice)root.MurimNotice(rare?'A presence beyond Absolute Master stirs on the island...':'A wandering master ('+C.realms[realm]+') has arrived on the island.');C.log(s,'Wandering master '+n.name+' · '+C.realms[realm]);return n}
+root.MurimFrontierLands={seed,tick,rollRealm}})(window);

@@ -1,8 +1,11 @@
 {
-  "patch": 28,
-  "updated": "2026-12-20T13:00:00-05:00",
+  "patch": "28.1",
+  "updated": "2026-12-20T14:30:00-05:00",
   "branch": "main",
   "notes": [
+    "Patch 28.1: two outer islands (Whispering Fang and Jade Spirit) with Face-Eating monsters, and the Peninsula (reachable from Absolute Master) with the Dark Mother's descendant and ghouls; the Dark Mother pull-back still applies to everyone below Absolute Master.",
+    "Rare wandering masters: Absolute Master is the normal ceiling; masters beyond it are ~1% and scale near your realm; NPCs of Ascended Immortal and above fly (faster, ignore obstacles); NPCs of Zenith and above can roam over water.",
+    "Decapitation: heavy killing blows can behead; the head vanishes from the corpse. Mainland camp can grow to a fortified micro-city (level 6).",
     "Patch 28: robust audit patch (Dec 20 to 28 requests). Boats are bigger, grow with the days and can be destroyed; sunk boats make raiders drown or swim ashore.",
     "Dark Mother: Void Beam hotkey now uses your locked target; defeated prisoners rise as your undead; escape spots are real places (island villages, peninsula only from Absolute Master); True Life Qi lock truly blocks Qi gain.",
     "Forced and voluntary recruits now get proper trust (no more hostile reputation after joining); followers can never be hostile.",
@@ -29,9 +32,11 @@
   ],
   "games": {
     "murim": {
-      "version": 72,
-      "updated": "2026-12-20T13:00:00-05:00",
+      "version": 73,
+      "updated": "2026-12-20T14:30:00-05:00",
       "notes": [
+        "Patch 28.1: two outer islands (Whispering Fang and Jade Spirit) with Face-Eating monsters, and the Peninsula (reachable from Absolute Master) with the Dark Mother's descendant and ghouls; the Dark Mother pull-back still applies to everyone below Absolute Master.",
+        "Rare wandering masters: Absolute Master is the normal ceiling; masters beyond it are ~1% and scale near your realm; NPCs of Ascended Immortal and above fly (faster, ignore obstacles); NPCs of Zenith and above can roam over water.",
         "Patch 28: robust audit patch (Dec 20 to 28 requests). Boats are bigger, grow with the days and can be destroyed; sunk boats make raiders drown or swim ashore.",
         "Dark Mother: Void Beam hotkey now uses your locked target; defeated prisoners rise as your undead; escape spots are real places (island villages, peninsula only from Absolute Master); True Life Qi lock truly blocks Qi gain.",
         "Forced and voluntary recruits now get proper trust (no more hostile reputation after joining); followers can never be hostile.",
