@@ -16,7 +16,7 @@ if(s.ward===undefined||s.ward>maxWard(s))s.ward=Math.min(s.ward??maxWard(s),maxW
 if(s.auraOn){s.qi=clamp(s.qi+dt*(1+s.realm*.5)-dt*(.6+s.realm*.25)*(calm?1:1.8),0,s.maxQi);const fill=Math.min(maxWard(s)-s.ward,maxWard(s)*.06*dt,s.qi*5);if(fill>0){s.ward+=fill;s.qi-=fill*.2}if(s.qi<=0){s.auraOn=false;if(root.document)root.dispatchEvent?.(new Event('aura-off'))}}
 else s.ward=Math.min(maxWard(s),s.ward+maxWard(s)*.01*dt);
 const bar=root.document?.getElementById('ward');if(bar){bar.hidden=!s.auraOn;bar.firstChild.style.width=Math.round(s.ward/maxWard(s)*100)+'%'}
-if(s.flying){s.qi=Math.max(0,s.qi-dt*1.5);if(s.qi<=0)s.flying=false;const r=Math.hypot(s.x,s.z);if(r>168){s.x*=168/r;s.z*=168/r;if(s.time-(s.sigAt||-9)>4){s.sigAt=s.time;root.MurimNotice?.('The Heavenly Mother’s signal fades over the sea.')}}}
+if(s.flying){s.qi=Math.max(0,s.qi-dt*1.5);if(s.qi<=0){s.flying=false;root.MurimNotice?.('Your Qi is exhausted. Flight is ending; find safe ground or water.')}const r=Math.hypot(s.x,s.z);if(r>168&&s.time-(s.sigAt||-9)>4){s.sigAt=s.time;root.MurimNotice?.('You are beyond the mainland shore. Keep enough Qi to return or descend safely.')}}
 for(const n of s.npcs){if(!C().living(n))continue;n.slow=1;const q=60+power(n)*18;if(n.maxHp<q){n.hp+=q-n.maxHp;n.maxHp=q}const g=n.genesis;if(!g||n.kind==='monster')continue;
 if(!(g.threat>0)&&s.time-(n.lastHit||-9)>5)n.hp=Math.min(n.maxHp,n.hp+n.maxHp*.005*(1+(n.realm||0)*.3)*dt);if(n.ward!==undefined)n.ward=Math.min(maxWard(n),n.ward+maxWard(n)*(n.auraOn?.02:.05)*dt);
 const d=p-power(n);if(s.auraOn&&d>=3&&(n.hostile||g.threat>0)&&Math.hypot(n.x-s.x,n.z-s.z)<14){n.slow=clamp(1-d*.07,.3,.8);if(n.hp>n.maxHp*.22)n.hp-=n.maxHp*.004*Math.min(d,10)*dt}
