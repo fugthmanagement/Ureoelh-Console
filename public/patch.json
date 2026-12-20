@@ -8,5 +8,121 @@
     "Qi pools now match your stage (about 1.75x per stage step) and regenerate faster; skills and aura cost far less at high realms",
     "Faction Teams: create teams, add members, and send them to recruit, hold a spot you tap on the map, conquer a camp, or handle a mission",
     "Faction member limit now starts at 60"
-  ]
+  ],
+  "games": {
+    "murim": {
+      "version": 66,
+      "updated": "2026-12-19T20:12:06-05:00",
+      "notes": [
+        "Patch 21: new realms, auto breakthrough boosts, Qi numbers, faction teams, cap 60",
+        "Patch 20: isolated plant-flag claim, fenced camp systems, altitude-aware collision, flight, faction levels, cult loyalty, assault orders",
+        "Patch 19: faction Orders (target realm, selection, share Qi, Qi stones), slower hunger at higher realms",
+        "Patch 18: single confirm Respawn keeping power, arts, missions, faction name; clears settlements"
+      ]
+    },
+    "fps": {
+      "version": 18,
+      "updated": "2026-12-19T22:26:05-05:00",
+      "notes": [
+        "Vector Strike v18: Nuketown and Crash maps, 20 perks in 3 slots, UAV/helicopter/K9/flame streaks (bots use them), faster COD-style movement, health regen",
+        "Vector Strike: bots need line of sight, FOV, reaction and aim-in; cars block shots; flame respects walls",
+        "Upgrade Ureoelh offline game engine support",
+        "V40 visible supply markers, touch-scrollable panels and reduced combat HUD clutter"
+      ]
+    },
+    "circuit": {
+      "version": 8,
+      "updated": "2026-12-07T16:14:02-05:00",
+      "notes": [
+        "V62 shared camera adapters, WebGL racing and Prism, sports possession and match saves",
+        "V49 Starland Wuxia full WebGL cultivation RPG, sects and living world prototype",
+        "V43 Sports series: team soccer, league and cup, basketball, gridiron and tennis",
+        "V42 dimensional casual art, soccer players and confirmed soundtrack mapping"
+      ]
+    },
+    "snake": {
+      "version": 8,
+      "updated": "2026-12-07T16:14:02-05:00",
+      "notes": [
+        "V62 shared camera adapters, WebGL racing and Prism, sports possession and match saves",
+        "V49 Starland Wuxia full WebGL cultivation RPG, sects and living world prototype",
+        "V43 Sports series: team soccer, league and cup, basketball, gridiron and tennis",
+        "V42 dimensional casual art, soccer players and confirmed soundtrack mapping"
+      ]
+    },
+    "soccer": {
+      "version": 13,
+      "updated": "2026-12-16T12:34:40-05:00",
+      "notes": [
+        "Upgrade Ureoelh offline game engine support",
+        "V64 restore V62 soccer stadium proportions and classic camera, retain orbit and career, refine contact shadows and ball texture",
+        "V63 guard club dashboard DOM initialization in headless simulation",
+        "V63 align keyboard orbit controls, preserve 2D preference, clear cancelled pressure"
+      ]
+    },
+    "hoops": {
+      "version": 12,
+      "updated": "2026-12-07T16:27:49-05:00",
+      "notes": [
+        "V64 restore V62 soccer stadium proportions and classic camera, retain orbit and career, refine contact shadows and ball texture",
+        "V63 guard club dashboard DOM initialization in headless simulation",
+        "V63 align keyboard orbit controls, preserve 2D preference, clear cancelled pressure",
+        "V63 Striker Arena club hub, career economy, transfers, ABC touch controls, orbit camera and stadium detail"
+      ]
+    },
+    "football": {
+      "version": 12,
+      "updated": "2026-12-07T16:27:49-05:00",
+      "notes": [
+        "V64 restore V62 soccer stadium proportions and classic camera, retain orbit and career, refine contact shadows and ball texture",
+        "V63 guard club dashboard DOM initialization in headless simulation",
+        "V63 align keyboard orbit controls, preserve 2D preference, clear cancelled pressure",
+        "V63 Striker Arena club hub, career economy, transfers, ABC touch controls, orbit camera and stadium detail"
+      ]
+    },
+    "tennis": {
+      "version": 12,
+      "updated": "2026-12-07T16:27:49-05:00",
+      "notes": [
+        "V64 restore V62 soccer stadium proportions and classic camera, retain orbit and career, refine contact shadows and ball texture",
+        "V63 guard club dashboard DOM initialization in headless simulation",
+        "V63 align keyboard orbit controls, preserve 2D preference, clear cancelled pressure",
+        "V63 Striker Arena club hub, career economy, transfers, ABC touch controls, orbit camera and stadium detail"
+      ]
+    },
+    "rpg": {
+      "version": 1,
+      "updated": "2026-12-07T01:50:37-05:00",
+      "notes": [
+        "Open world RPG and Hollow Crown necromancer with party commands and account saves"
+      ]
+    },
+    "rush": {
+      "version": 3,
+      "updated": "2026-12-07T01:45:12-05:00",
+      "notes": [
+        "Enrich racing scenery and collision response, add food sprites and game soundtrack controls",
+        "Dedicated game pages with real new-tab links, pause shop, local saves and avatar customization",
+        "Launch GitHub Pages entrypoint and four top-down business tycoon games"
+      ]
+    },
+    "blocks": {
+      "version": 3,
+      "updated": "2026-12-07T03:57:46-05:00",
+      "notes": [
+        "V42 dimensional casual art, soccer players and confirmed soundtrack mapping",
+        "Start new games immediately, request fullscreen on first touch and repair bus touch targets",
+        "Add ten casual touch games and optional round handheld controller for iPhone"
+      ]
+    },
+    "match": {
+      "version": 3,
+      "updated": "2026-12-07T03:57:46-05:00",
+      "notes": [
+        "V42 dimensional casual art, soccer players and confirmed soundtrack mapping",
+        "Start new games immediately, request fullscreen on first touch and repair bus touch targets",
+        "Add ten casual touch games and optional round handheld controller for iPhone"
+      ]
+    }
+  }
 }
