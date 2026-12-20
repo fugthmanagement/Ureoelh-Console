@@ -72,6 +72,14 @@ s.realm=2;const c0=O.shareCost(s,n).cost;s.realm=6;const c1=O.shareCost(s,n);ass
 s.qi=s.maxQi=300;O.init(s).targetRealm=5;const r=O.raiseAll(s);assert.ok(n.realm>=4,'one Absolute Master can raise a member several tiers: '+n.realm+' '+r.message);
 const g=fs.readFileSync('public/genesis-starland.js','utf8');assert.ok(g.includes('function tick(s,d,dt){const live=s.npcs.filter(alive)'),'live defined in tick (crash after planting a flag)');
 console.log('PASS tier-gap Qi discount, bulk raise, tick scope regression')}
+{const w={};for(const f of ['murim-core.js','murim-society.js','murim-life.js','murim-orders.js','murim-teams.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w,console}));const C=w.MurimCore,O=w.MurimOrders,T=w.MurimTeams,S=w.MurimSociety;const s=C.create();s.soul=false;s.silver=5000;S.createFaction(s,'Inferno','Cult');
+const mk=(id,k,x,r=2)=>({id,name:'N'+id,kind:k,x,z:0,hp:100,maxHp:100,realm:r,dead:0,arrived:true,region:s.region,relationship:50,loyalty:70,injury:{bleed:0,limbs:[],down:false},genesis:{hunger:0,qi:30}});
+s.npcs=[mk(1,'local',3),mk(2,'local',4),mk(3,'local',5),Object.assign(mk(50,'invader',s.x+6),{hostile:true,hp:200,maxHp:200})];s.npcs[3].x=s.x+6;s.npcs.slice(0,3).forEach((n,i)=>{n.x=s.x+2+i;s.followers.push(n.id)});
+for(let i=0;i<400&&C.living(s.npcs[3]);i++)O.tick(s,.1);assert.ok(!C.living(s.npcs[3]),'followers kill an attacker on their own');
+const tm=T.create(s,'Alpha').team;for(const n of s.npcs.slice(0,3))T.assign(s,tm,n);assert.equal(T.title(tm),'Team');
+assert.ok(!T.upgrade(s,tm).ok,'needs 80% of 6 members');for(let i=0;i<3;i++){const n=mk(10+i,'local',0);s.npcs.push(n);s.followers.push(n.id);T.assign(s,tm,n)}assert.ok(T.upgrade(s,tm).ok);assert.equal(T.title(tm),'Group');tm.level=4;assert.ok(T.setDept(s,tm,'Treasury').ok);const sv=s.silver;tm.acc=29.9;T.frame(s,.2);assert.ok(s.silver>sv,'treasury department pays');
+tm.level=1;assert.ok(!T.setDept(s,tm,'War').ok,'departments need level 4');
+console.log('PASS followers defend, team levels and departments')}
 console.log('PASS cloud world sync')})().catch(e=>{console.error(e);process.exitCode=1})}
 
 {const w={};for(const f of ['murim-core.js','murim-daily.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w,Math}));const D=w.MurimDaily,s=w.MurimCore.create();s.soul=false;assert.equal(D.multiplier({...s,realm:0,talent:0},3),10);assert.equal(D.multiplier({...s,realm:7,talent:4},3),30);let spared=0;for(let i=0;i<40;i++)if(D.mercy(s,{id:i,hp:5,maxHp:100,kind:'bandit',genesis:{}}))spared++;assert.ok(spared>25);

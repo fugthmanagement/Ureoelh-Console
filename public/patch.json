@@ -1,12 +1,13 @@
 {
-  "patch": 22,
-  "updated": "2026-12-19T23:30:00-05:00",
+  "patch": 23,
+  "updated": "2026-12-20T00:10:00-05:00",
   "branch": "main",
   "notes": [
-    "FOUND AND FIXED the freeze after planting a flag: guards stationed at your camp crashed the game every frame (a missing variable in the NPC brain)",
-    "Raising members costs far less Qi the higher you are above them: about 2.5x cheaper at 1 tier up, 7x at 2, 14x at 3, 25x at 4, up to 55x at 6",
-    "New button: Raise members to target with my Qi",
-    "Share Qi shows its exact cost on the button"
+    "Followers now defend you immediately and actually fight: a new combat layer chases and strikes anyone attacking you (cult members within 40 m)",
+    "Tasked members (teams, assaults) are released from the old follow behaviour so they really go where you send them, and fight when they arrive",
+    "Teams can build a new camp, expand territory (find the nearest enemy camp, break the flag, claim it) and hold, conquer or recruit",
+    "Team levels: Team, Group, Division, Department, Pavilion, with growing member limits and silver upgrades",
+    "Departments at level 4: Discipline, Guards, Treasury, Provisions, Recruitment, War"
   ],
   "games": {
     "murim": {
