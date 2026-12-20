@@ -20,8 +20,8 @@ function flee(s,n,d,dt,move){const a=n.genesis;if(s.factionType==='Cult'&&s.foll
  if(!(a.threat>0||a.target!=null)||n.yielded||d.clock<m.next)return false;m.next=d.clock+10+Math.random()*20;
  const foes=[];if(n.hostile&&a.threat>0)foes.push(s);for(const q of s.npcs)if(q!==n&&root.MurimCore.living(q)&&(q.id===a.target||(q.genesis&&q.genesis.target===n.id))&&Math.hypot(q.x-n.x,q.z-n.z)<20)foes.push(q);if(!foes.length)return false;
  const mine=strength(n),theirs=foes.reduce((t,q)=>t+(q===s?power(s)*10+40:strength(q)),0),top=Math.max(...foes.map(power));
- const hpf=n.hp/n.maxHp,w=will(n);if(w>=20||power(n)>=top+3)return false;
- const chance=clamp((22-w)/18,0,1)*(n.missionDuty?.4:1)*(n.boss?.5:1);if(hpf<.3&&mine<theirs*.85&&Math.random()<chance){let ox=0,oz=0;for(const q of foes){ox+=n.x-q.x;oz+=n.z-q.z}const l=Math.max(1,Math.hypot(ox,oz));m.dest=root.MurimSolid.free(n.x+ox/l*30,n.z+oz/l*30);m.until=d.clock+25;a.target=null;a.threat=0;if(n.hostile&&Math.hypot(n.x-s.x,n.z-s.z)<30)root.MurimCore.log(s,n.name+' loses nerve and runs');return true}return false}
+ const hpf=n.hp/n.maxHp,w=will(n),oath=n.martyr||n.deathOath||n.lastStand||n.imperialSoldier||n.guardCaptain||n.boss||n.missionDuty?.role==='lastStand';if(oath||w>=15||power(n)>=top+2)return false;
+ const chance=clamp((18-w)/20,0,.65)*(n.missionDuty?.4:1);if(hpf<.16&&mine<theirs*.72&&Math.random()<chance){let ox=0,oz=0;for(const q of foes){ox+=n.x-q.x;oz+=n.z-q.z}const l=Math.max(1,Math.hypot(ox,oz));m.dest=root.MurimSolid.free(n.x+ox/l*30,n.z+oz/l*30);m.until=d.clock+25;a.target=null;a.threat=0;if(n.hostile&&Math.hypot(n.x-s.x,n.z-s.z)<30)root.MurimCore.log(s,n.name+' loses nerve and runs');return true}return false}
 /* Contact: a whole-body aura burns anyone who touches it, both ways. */
 function tick(s,dt){if(s.soul)return;s.contactAt=(s.contactAt||0)-dt;const Pw=P();if(!Pw)return;
  if(s.contactAt<=0){s.contactAt=.6;for(const n of s.npcs){if(!root.MurimCore.living(n)||n.kind==='monster'&&false)continue;const near=Math.hypot(n.x-s.x,n.z-s.z);if(near>1.9)continue;const g=n.genesis,fight=n.hostile&&g&&g.threat>0;

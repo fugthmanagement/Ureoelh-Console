@@ -6,7 +6,8 @@
   {id:101,name:'Undead Ascension',cost:24,realm:0,range:14,type:'Necromancy'},
   {id:102,name:'True Life',cost:40,realm:0,range:14,type:'Necromancy'},
   {id:103,name:'Infernal Summons',cost:12,realm:0,range:0,type:'Domain'},
-  {id:104,name:'Recall to Domain',cost:0,realm:0,range:0,type:'Domain'}
+  {id:104,name:'Recall to Domain',cost:0,realm:0,range:0,type:'Domain'},
+  {id:105,name:'Void Beam',cost:55,realm:0,range:55,type:'Domain Prison'}
  ];
  function init(s){
   const q=s.infernal||(s.infernal={version:1,boundIds:[],temporaryIds:[],gather:{},qiLock:0,domain:false});
@@ -29,18 +30,18 @@
  function needType(s){if((s.wood||0)<10)return 'wood';if((s.silver||0)<50)return 'silver';if((s.herbs||0)<10)return 'herb';return 'stone';}
  function nearestUndead(s,r=14){return s.npcs.filter(n=>n.infernalUndead&&C().living(n)&&dist(s,n)<=r).sort((a,b)=>dist(s,a)-dist(s,b))[0]||null}
  function raise(s){
-  const q=init(s),C0=C(),room=3+(s.realm||0)*2,per=18;if(s.qi<per)return {ok:false,reason:'Raise Undead requires '+per+' Qi'};
-  const bodies=s.npcs.filter(n=>!C0.living(n)&&!n.possessed&&n.region===s.region&&dist(n,s)<=18).sort((a,b)=>dist(a,s)-dist(b,s));
+  const q=init(s),C0=C(),per=18;if(s.qi<per)return {ok:false,reason:'Raise Undead requires '+per+' Qi'};
+  const bodies=s.npcs.filter(n=>!C0.living(n)&&!n.possessed&&(n.region===s.region||n.graveRegion===s.region||n.corpseRegion===s.region)&&(()=>{const p=n.corpsePosition||n.gravePosition||n.lastPosition||n;return Math.hypot((p.x??n.x??0)-(s.x||0),(p.z??n.z??0)-(s.z||0))<=18})()).sort((a,b)=>{const p=a.corpsePosition||a.gravePosition||a.lastPosition||a,q=b.corpsePosition||b.gravePosition||b.lastPosition||b;return Math.hypot((p.x??a.x??0)-(s.x||0),(p.z??a.z??0)-(s.z||0))-Math.hypot((q.x??b.x??0)-(s.x||0),(q.z??b.z??0)-(s.z||0))});
   if(!bodies.length)return {ok:false,reason:'No dead bodies within 18 metres (bodies and bones can be raised again and again)'};
   let k=0,first=null;
-  for(const n of bodies){if(k>=room||s.qi<per)break;
+  for(const n of bodies){if(s.qi<per)break;
    const age=n.deadAt!=null?Math.max(0,(s.day*120+s.time)-n.deadAt):0,rot=Math.min(.6,age/500)+(n.bones?.1:0);
-   n.spawnCorpse=false;if(!C0.resurrect(s,n))continue;n.deadAt=null;n.vanished=false;
-   s.qi-=per;n.infernalUndead=true;n.infernalTemporary=!n.infernalBound;n.hostile=false;n.loyalty=100;n.relationship=100;n.bones=false;n.hp=Math.max(1,Math.round((n.maxHp||100)*(.6-rot)));n.infernalResummonAt=0;
+   const grave=n.corpsePosition||n.gravePosition||n.lastPosition;if(grave&&Number.isFinite(grave.x)&&Number.isFinite(grave.z)){n.x=grave.x;n.z=grave.z}n.region=s.region;n.spawnCorpse=false;if(!C0.resurrect(s,n))continue;n.deadAt=null;n.vanished=false;n.graveRaisedAt=s.day*120+s.time;
+   s.qi-=per;n.infernalUndead=true;n.infernalTemporary=!n.infernalBound;n.infernalNoInfighting=true;n.hostile=false;n.loyalty=100;n.relationship=100;n.bones=false;n.hp=Math.max(1,Math.round((n.maxHp||100)*(.6-rot)));n.infernalResummonAt=0;
    n.genesis=n.genesis||{};n.genesis.goal='Serve the Infernal Cult';n.genesis.target=null;n.genesis.threat=0;n.genesis.memory=n.genesis.memory||[];
    if(!s.followers.includes(n.id))s.followers.push(n.id);if(!n.infernalBound&&!q.temporaryIds.includes(n.id))q.temporaryIds.push(n.id);first=first||n;k++}
   if(!k)return {ok:false,reason:'Those bodies cannot be raised'};
-  C0.log(s,'The Dark Mother raises '+k+' servant(s).');return {ok:true,message:k+' servant(s) risen. Bodies and bones can be raised again after death.',npc:first};
+  q.totalRaised=(q.totalRaised||0)+k;q.undeadPopulation=(q.undeadPopulation||0)+k;C0.log(s,'The Dark Mother raises '+k+' servant(s).');return {ok:true,message:k+' servant(s) risen. Undead population: '+q.undeadPopulation+'. No faction roster cap applies.',npc:first};
  }
  function frail(n,add){if(!n.frailBase)n.frailBase=n.maxHp||100;n.maxHp=Math.max(1,Math.floor(n.frailBase*.5));n.frailT=Math.min(1800,(n.frailT||0)+add)}
  function cure(n){if(n.frailBase){n.maxHp=n.frailBase;delete n.frailBase;n.frailT=0}}
@@ -80,25 +81,8 @@
   fresh.infernal.boundIds=oldIds.map(id=>mapping.get(id)).filter(id=>id!==undefined);fresh.infernal.temporaryIds=[];return fresh;
  }
  function tick(s,dt,resources=[]){
-  if(!s||s.soul)return;const q=init(s);
+  if(!s||s.soul)return;const q=init(s);root.MurimVoidBeam?.tick(s,dt);
   if(q.qiLock>0){q.qiLock=Math.max(0,q.qiLock-dt);s.qi=Math.min(s.qi,Number.isFinite(q.lastQi)?q.lastQi:s.qi);q.lastQi=s.qi;q.qiLocked=true}else{q.qiLocked=false;q.lastQi=s.qi;}
-  /* Disciples travel to a resource node, harvest it, and return the goods to the leader. */
-  for(const [key,task] of Object.entries(q.gather)){
-   const n=s.npcs.find(x=>String(x.id)===String(key));
-   if(!n||!C().living(n)||!s.followers.includes(n.id)){delete q.gather[key];continue}
-   if(task.auto){const want=needType(s);task.type=want==='silver'?'stone':want;task.silverOnly=want==='silver'}
-   if(n.genesis&&(n.genesis.target!=null||n.genesis.threat>0)||n.injury&&n.injury.down)continue;
-   if(task.phase==='return'){
-    const d=dist(n,s);if(d>3){const k=Math.min(1,3.5*dt/Math.max(.01,d));n.x+=(s.x-n.x)*k;n.z+=(s.z-n.z)*k}
-    else{for(const [k,v] of Object.entries(task.cargo||{}))s[k]=(s[k]||0)+v;task.cargo={};task.phase='gather';task.node=null}
-    continue;
-   }
-   let node=task.node&&resources.find(r=>r.id===task.node&&!s.gathered[r.id]);
-   if(!node)node=resources.filter(r=>r.type===task.type&&!s.gathered[r.id]).sort((a,b)=>dist(n,a)-dist(n,b))[0];
-   if(!node){task.waiting=true;continue}task.waiting=false;task.node=node.id;
-   const d=dist(n,node);if(d>2.2){const k=Math.min(1,3.2*dt/Math.max(.01,d));n.x+=(node.x-n.x)*k;n.z+=(node.z-n.z)*k; n.genesis=n.genesis||{};n.genesis.goal='Gathering '+task.type;continue}
-   const amount=node.tree?Math.max(3,node.amount||5):1;task.cargo=task.cargo||{};if(task.silverOnly)task.cargo.silver=(task.cargo.silver||0)+amount*3;else{const field=node.type==='wood'?'wood':node.type==='stone'?'stones':'herbs';task.cargo[field]=(task.cargo[field]||0)+amount}s.gathered[node.id]=true;if(node.o)node.o.visible=false;task.phase='return';task.node=null;n.genesis=n.genesis||{};n.genesis.goal='Returning resources to the leader';
-  }
   /* Frailty recovers over time (3x faster while resting); dead bodies rot to bones at 150 s and vanish at 300 s but the grave stays raisable. */
   q.acc=(q.acc||0)+dt;
   if(q.acc>=1){const step=q.acc;q.acc=0;const now=s.day*120+s.time;
@@ -114,10 +98,10 @@
   /* Temporary dead servants stay dead when killed; permanent members remain on the roster. */
   for(const id of q.temporaryIds.slice()){const n=s.npcs.find(x=>x.id===id);if(!n||!C().living(n)){q.temporaryIds=q.temporaryIds.filter(x=>x!==id);s.followers=s.followers.filter(x=>x!==id)}}
  }
- function cast(s,id){if(+id===100)return raise(s);if(+id===101)return ascend(s);if(+id===102)return trueLife(s);if(+id===103)return summon(s,Math.max(1,init(s).boundIds.length));if(+id===104)return returnAll(s);return {ok:false,reason:'Unknown Dark Mother Gift Art technique'}}
+ function cast(s,id,targetId){if(+id===100)return raise(s);if(+id===101)return ascend(s);if(+id===102)return trueLife(s);if(+id===103)return summon(s,Math.max(1,init(s).boundIds.length));if(+id===104)return returnAll(s);if(+id===105)return root.MurimVoidBeam?.capture(s,targetId??s.targetId)??{ok:false,reason:'Void Beam module unavailable'};return {ok:false,reason:'Unknown Dark Mother Gift Art technique'}}
  function render(c,env){
   const {s,tell,save,redraw}=env,q=init(s),el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e},btn=(txt,fn)=>{const b=el('button',txt);b.onclick=()=>{const r=fn();tell(r.message||r.reason||txt);save();redraw()};c.append(b);return b};
-  c.append(el('b','DARK MOTHER GIFT ART · INFERNAL CULT'));
+  c.append(el('b','DARK MOTHER GIFT ART · INFERNAL CULT'));c.append(el('p','UNDEAD POPULATION: '+q.boundIds.length+' permanently bound · '+q.temporaryIds.length+' temporary. This is separate from the living faction roster and has no faction-member cap.'));
   c.append(el('p','Raise nearby corpses, strengthen undead by sacrificing their maximum health, bind chosen servants permanently, and command your Domain Plane.'));
   for(const a of ARTS){const row=el('div',a.name+' · '+a.cost+' Qi · '+a.type);row.style.cssText='padding:7px;margin:5px 0;border:1px solid #68436d;border-radius:8px';c.append(row);
    for(let i=0;i<3;i++){const b=el('button','Bind to skill slot '+(i+1));b.onclick=()=>{s.hotkeys=s.hotkeys||[8,9,10];s.hotkeys[i]=a.id;save();redraw();tell(a.name+' bound to slot '+(i+1))};row.append(b)}
@@ -131,37 +115,26 @@
   btn('Summon selected',()=>summon(s,+range.value));
   btn('Return all to Domain Plane',()=>returnAll(s));
   btn('Enter the Domain Plane',()=>{openDomain(s);return {ok:true,message:'Entering the Domain Plane.'}});
+  root.MurimVoidBeam?.render(c,s,tell,save,redraw);
   c.append(el('p','Permanent members: '+q.boundIds.length+' · Temporary raised servants: '+q.temporaryIds.length+' · Qi recovery lock: '+Math.ceil(q.qiLock)+'s'));
   for(const id of q.boundIds){const n=s.npcs.find(x=>x.id===id);if(n)c.append(el('div',n.name+' · '+(C().living(n)?'Bound / alive':'Bound / fallen')+' · '+C().realms[n.realm||0]));}
 
  }
- function renderGathering(c,env){
-  const {s,tell,save,redraw}=env,q=init(s),el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e};
-  c.append(el('b','DISCIPLE RESOURCE ASSIGNMENTS'));
-  c.append(el('p','Send followers to gather and return resources to your inventory. Auto mode prioritizes whichever resource your faction is short on.'));
-  const members=s.followers.map(id=>s.npcs.find(n=>n.id===id)).filter(n=>n&&C().living(n));
-  if(!members.length)c.append(el('p','Recruit disciples first, then assign them here.'));
-  for(const n of members){const task=q.gather[n.id],row=el('div',n.name+' · '+(task?(task.auto?'Faction needs (Auto)':task.silverOnly?'Silver':task.type):'Idle'));row.style.cssText='border:1px solid #ffffff30;border-radius:8px;padding:7px;margin:5px 0';
-   const sel=el('select');for(const [v,label] of [['auto','Faction needs (Auto)'],['wood','Wood'],['silver','Silver'],['herb','Herbs'],['stone','Stone']])sel.add(new Option(label,v));sel.value=task?(task.auto?'auto':task.silverOnly?'silver':task.type):'auto';row.append(sel);
-   const go=el('button',task?'Change assignment':'Send to gather');go.onclick=()=>{q.gather[n.id]={type:sel.value==='silver'?'stone':sel.value==='auto'?'auto':sel.value,phase:'gather',cargo:{},node:null,silverOnly:sel.value==='silver',auto:sel.value==='auto'};save();redraw();tell(n.name+' assigned to '+sel.options[sel.selectedIndex].text)};row.append(go);
-   if(task){const status=el('small',task.phase==='return'?'Returning cargo to you':task.waiting?'Waiting for a matching resource':'Gathering '+(task.auto?'faction needs':task.silverOnly?'silver':task.type));row.append(status);const stop=el('button','Recall');stop.onclick=()=>{delete q.gather[n.id];save();redraw();tell(n.name+' recalled')};row.append(stop)}
-   c.append(row);
-  }
- }
  function openDomain(s){
+  if(root.MurimDomain3D?.open){root.MurimDomain3D.open(s);return}
   if(document.getElementById('infernalDomain'))return;
   const q=init(s),overlay=document.createElement('div');overlay.id='infernalDomain';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#020106;color:#eee;overflow:hidden;font:14px system-ui';
   const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;height:100%;display:block';overlay.append(canvas);
   const title=document.createElement('div');title.textContent='THE DOMAIN PLANE · INFERNAL CULT';title.style.cssText='position:absolute;top:18px;left:0;right:0;text-align:center;letter-spacing:.18em;color:#c9a4d5;text-shadow:0 0 18px #8a36a5';overlay.append(title);
   const close=document.createElement('button');close.textContent='Return to the Living World';close.style.cssText='position:absolute;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#24152a;color:#fff;border:1px solid #9465a4;border-radius:9px';close.onclick=()=>{overlay.remove();};overlay.append(close);document.body.append(overlay);
-  const ctx=canvas.getContext('2d'),people=[...new Set([...q.boundIds,...q.temporaryIds])].map((id,i)=>({id,x:Math.random(),y:.48+Math.random()*.35,phase:Math.random()*6.28,speed:.004+Math.random()*.008}));let raf=0;
+  const ctx=canvas.getContext('2d'),people=[...new Set([...q.boundIds,...q.temporaryIds])].map((id,i)=>({id,prisoner:false,x:Math.random(),y:.48+Math.random()*.35,phase:Math.random()*6.28,speed:.004+Math.random()*.008})).concat(Object.keys(q.prisoners||{}).map((id,i)=>({id,prisoner:true,x:.15+(i%5)*.16,y:.45+Math.random()*.28,phase:Math.random()*6.28,speed:.002})));let raf=0;
   function draw(t){if(!overlay.isConnected)return;const w=canvas.width=Math.max(1,Math.floor(innerWidth*devicePixelRatio)),h=canvas.height=Math.max(1,Math.floor(innerHeight*devicePixelRatio));ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);const W=innerWidth,H=innerHeight;
    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#020108');g.addColorStop(.52,'#100817');g.addColorStop(1,'#030205');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
    for(let i=0;i<70;i++){const x=(i*97.3+t*.002)%W,y=(i*53.7)%Math.max(1,H*.65);ctx.fillStyle='rgba(173,111,194,.18)';ctx.fillRect(x,y,1.5,1.5)}
    ctx.fillStyle='#130d19';ctx.beginPath();ctx.moveTo(0,H*.78);for(let x=0;x<=W;x+=24)ctx.lineTo(x,H*.72+Math.sin(x*.009+t*.0003)*18+Math.cos(x*.017)*8);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
-   for(let i=0;i<people.length;i++){const p=people[i];p.x+=Math.sin(t*.0003+p.phase)*p.speed*.12;p.y+=Math.cos(t*.0002+p.phase)*.00008;if(p.x<-.05)p.x=1.05;if(p.x>1.05)p.x=-.05;const x=p.x*W,y=p.y*H,scale=.55+(i%7)*.08;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle='#09080c';ctx.shadowColor='#9a4bb5';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(0,-28,9,0,Math.PI*2);ctx.fill();ctx.fillRect(-8,-20,16,36);ctx.fillRect(-13,12,9,25);ctx.fillRect(4,12,9,25);ctx.fillRect(-18,-16,7,28);ctx.fillRect(11,-16,7,28);ctx.restore()}
-   ctx.fillStyle='rgba(208,177,220,.65)';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(people.length+' bound souls roam this plane',W/2,H*.9);raf=requestAnimationFrame(draw);
+   for(let i=0;i<people.length;i++){const p=people[i];p.x+=Math.sin(t*.0003+p.phase)*p.speed*.12;p.y+=Math.cos(t*.0002+p.phase)*.00008;if(p.x<-.05)p.x=1.05;if(p.x>1.05)p.x=-.05;const x=p.x*W,y=p.y*H,scale=.55+(i%7)*.08;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle=p.prisoner?'#4a101b':'#09080c';ctx.shadowColor=p.prisoner?'#ed435b':'#9a4bb5';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(0,-28,9,0,Math.PI*2);ctx.fill();ctx.fillRect(-8,-20,16,36);ctx.fillRect(-13,12,9,25);ctx.fillRect(4,12,9,25);ctx.fillRect(-18,-16,7,28);ctx.fillRect(11,-16,7,28);ctx.restore()}
+   ctx.fillStyle='rgba(208,177,220,.65)';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(people.filter(p=>!p.prisoner).length+' bound souls · '+people.filter(p=>p.prisoner).length+' prisoners fight for escape',W/2,H*.9);raf=requestAnimationFrame(draw);
   }raf=requestAnimationFrame(draw);close.addEventListener('click',()=>cancelAnimationFrame(raf),{once:true});
  }
- root.MurimInfernal={ARTS,art,init,raise,ascend,trueLife,summon,returnAll,preserveRespawn,tick,render,renderGathering,openDomain,cast};
+ root.MurimInfernal={ARTS,art,init,raise,ascend,trueLife,summon,returnAll,preserveRespawn,tick,render,openDomain,cast};
 })(window);
