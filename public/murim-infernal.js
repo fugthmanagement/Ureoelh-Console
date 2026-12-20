@@ -12,7 +12,7 @@
   q.boundIds=Array.isArray(q.boundIds)?q.boundIds:[];
   q.temporaryIds=Array.isArray(q.temporaryIds)?q.temporaryIds:[];
   q.gather=q.gather||{};q.qiLock=Math.max(0,+q.qiLock||0);
-  s.followers=s.followers||[];
+  s.followers=s.followers||[];s.gathered=s.gathered||{};
   s.styles=s.styles||[];
   if(!s.styles.some(x=>x.name==='Dark Mother Gift Art')){
    s.styles.push({name:'Dark Mother Gift Art',color:'#34142f',ids:ARTS.map(a=>a.id),realm:0});
