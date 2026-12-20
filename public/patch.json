@@ -1,9 +1,9 @@
 {
   "patch": 27,
   "updated": "2026-12-20T22:30:00-05:00",
-  "branch": "starland-tester-readiness",
+  "branch": "main",
   "notes": [
-    "Patch 27: altitude-aware third-person flight camera; explorable Three.js Infernal Domain prison; uncapped undead raising with population separate from living faction roster; A* stuck-agent replanning; martyr/high-will combat; autonomous NPC-founded sects; multi-shore imperial invasions with garrisons and cavalry; wild/player/imperial horses, mounted speed and knock-off; generated frontier missions.",
+    "Patch 27: world autonomy and tester readiness — altitude-following flight camera, explorable 3D Infernal Domain, unified corpse/bone/saved-grave raising with a separate uncapped undead population, pathfinding recovery, independent NPC factions, imperial garrisons and cavalry, horses and generated frontier missions.",
     "Patch 26: Starland Wuxia tester-readiness integration — destructible island village banners and faction occupation (village flags, not city flags); faction-owned disciple gathering separated from Infernal Cult; contextual NPC conversations and social memory; disciple meditation rotations; Void Beam Domain prison and escape alerts; autoplay; flight camera and water traversal; expanded arrival boats; wildlife, survival and mainland faction systems.",
     "Patch 25: Dark Mother upgrade — raise any body again and again (bones too), several at once; ascension frailty is now a stacking timed debuff that heals over time (3x faster resting); fallen bound servants can be resummoned after a cooldown at full health; new Recall to Domain art.",
     "Cult and faction members never fight each other; undead are no longer attacked by your disciples.",
@@ -22,7 +22,7 @@
       "version": 70,
       "updated": "2026-12-20T22:30:00-05:00",
       "notes": [
-        "Patch 27 · Flight camera, Domain 3D prison, infinite undead roster, faction autonomy, imperial campaigns, horses, morale and pathfinding.",
+        "Patch 27: world autonomy and tester readiness — altitude-following flight camera, explorable 3D Infernal Domain, unified corpse/bone/saved-grave raising with a separate uncapped undead population, pathfinding recovery, independent NPC factions, imperial garrisons and cavalry, horses and generated frontier missions.",
         "Patch 26: Tester-readiness integration — five destructible village banners, village occupation, faction-only resource gathering, contextual NPC memory and dialogue, shared meditation, Void Beam prison escape loop, autoplay, flying camera, water flight and larger boats.",
         "Patch 25: Dark Mother upgrade — raise any body again and again (bones too), several at once; ascension frailty is now a stacking timed debuff that heals over time (3x faster resting); fallen bound servants can be resummoned after a cooldown at full health; new Recall to Domain art.",
         "Patch 24: enemy camp flag siege and capture, tree harvesting for wood, faction disciple gathering (wood, silver, herbs and stone), automatic leader defense, Dark Mother Gift Art, permanent undead binding, summons and Domain Plane.",
