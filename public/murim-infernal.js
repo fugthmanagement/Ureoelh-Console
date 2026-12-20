@@ -19,7 +19,7 @@
   }
   for(const id of q.boundIds){
    const n=s.npcs.find(n=>n.id===id);
-   if(n){n.infernalBound=true;n.hostile=false;n.loyalty=100;if(!s.followers.includes(id))s.followers.push(id)}
+   if(n){n.infernalBound=true;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.hostile=false;n.loyalty=100;if(!s.followers.includes(id))s.followers.push(id)}
   }
   return q;
  }
@@ -50,16 +50,16 @@
   if(n.infernalBound||q.boundIds.includes(n.id))return {ok:false,reason:'This servant is already permanently bound'};
   if(s.qi<40)return {ok:false,reason:'True Life requires 40 Qi'};
   s.qi-=40;const lock=30+Math.floor(Math.random()*61);q.qiLock=Math.max(q.qiLock,lock);q.lastQi=s.qi;
-  n.infernalBound=true;n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.hostile=false;n.loyalty=100;
+  n.infernalBound=true;n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.hostile=false;n.loyalty=100;
   q.temporaryIds=q.temporaryIds.filter(id=>id!==n.id);if(!q.boundIds.includes(n.id))q.boundIds.push(n.id);if(!s.followers.includes(n.id))s.followers.push(n.id);
   C().log(s,n.name+' has sworn True Life to the Infernal Cult. Qi recovery sealed for '+lock+' seconds.');
   return {ok:true,message:n.name+' is now a permanent Infernal Cult member. Qi recovery sealed for '+lock+' seconds.'};
  }
  function summon(s,count=1){
-  const q=init(s),ids=q.boundIds.slice(0,Math.max(0,count|0));let done=0;
+  const q=init(s),ids=q.boundIds.slice(0,Math.max(0,count|0));let done=0;const cost=ids.length*12;if(s.qi<cost)return {ok:false,reason:'Summoning '+ids.length+' servant(s) requires '+cost+' Qi'};s.qi-=cost;
   for(const id of ids){const n=s.npcs.find(n=>n.id===id);if(!n)continue;
    if(!C().living(n)){n.dead=0;n.active=true;n.hp=Math.max(1,Math.round((n.maxHp||100)*.45));delete n.corpsePosition;n.injury=n.injury||{bleed:0,limbs:[],down:false};n.injury.down=false}
-   n.region=s.region;n.x=s.x+Math.cos(done*2.4)* (3+done%3);n.z=s.z+Math.sin(done*2.4)*(3+done%3);n.hostile=false;n.infernalBound=true;n.infernalUndead=true;n.infernalTemporary=false;n.loyalty=100;
+   n.region=s.region;n.x=s.x+Math.cos(done*2.4)* (3+done%3);n.z=s.z+Math.sin(done*2.4)*(3+done%3);n.hostile=false;n.infernalBound=true;n.infernalUndead=true;n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.loyalty=100;
    if(!s.followers.includes(id))s.followers.push(id);n.genesis=n.genesis||{};n.genesis.goal='Protect the Infernal Cult leader';n.genesis.target=null;n.genesis.threat=0;done++;
   }
   return {ok:done>0,message:done+' bound servant(s) summoned to your side.'};
@@ -68,7 +68,7 @@
  function preserveRespawn(old,fresh){
   const q=init(old),oldIds=q.boundIds.slice(),mapping=new Map();fresh.infernal=JSON.parse(JSON.stringify(q));fresh.npcs=fresh.npcs||[];fresh.followers=[];
   let next=Math.max(0,...fresh.npcs.map(n=>Number(n.id)||0))+1;
-  for(const n of old.npcs.filter(n=>oldIds.includes(n.id))){const copy=JSON.parse(JSON.stringify(n));const previous=copy.id;copy.id=next++;mapping.set(previous,copy.id);copy.active=true;copy.dead=0;copy.hp=Math.max(1,Math.round((copy.maxHp||100)*.45));copy.region=0;copy.x=8+fresh.npcs.length%7*2;copy.z=8+fresh.npcs.length%5*2;copy.hostile=false;copy.infernalBound=true;copy.infernalUndead=true;copy.infernalTemporary=false;fresh.npcs.push(copy);fresh.followers.push(copy.id)}
+  for(const n of old.npcs.filter(n=>oldIds.includes(n.id))){const copy=JSON.parse(JSON.stringify(n));const previous=copy.id;copy.id=next++;mapping.set(previous,copy.id);copy.active=true;copy.dead=0;copy.hp=Math.max(1,Math.round((copy.maxHp||100)*.45));copy.region=0;copy.x=8+fresh.npcs.length%7*2;copy.z=8+fresh.npcs.length%5*2;copy.hostile=false;copy.infernalBound=true;copy.infernalUndead=true;copy.infernalTemporary=false;copy.infernalCult='Infernal Cult';copy.memberOf='Infernal Cult';copy.factionType='Cult';copy.rank='Bound Undead';fresh.npcs.push(copy);fresh.followers.push(copy.id)}
   fresh.infernal.boundIds=oldIds.map(id=>mapping.get(id)).filter(id=>id!==undefined);fresh.infernal.temporaryIds=[];return fresh;
  }
  function tick(s,dt,resources=[]){
