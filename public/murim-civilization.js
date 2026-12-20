@@ -61,7 +61,7 @@
    homeHabitatId:habitat.id,homeCityId:habitat.cityId||null,profession:null,job:null,class:null,jobLevel:0,
    family:familyName||npcName(seed,id).split(' ')[0]+' House',familyName:familyName||null,school:8+(habitat.index%5),
    faction:0,factionId:faction.id,factionName:faction.name,independentFactionId:faction.id,independentFaction:faction.name,
-   factionType:faction.type,memberOf:faction.name,factionRole:rankSet(faction.type,index,count,!!familyName),rank:rankSet(faction.type,index,count,!!familyName),
+   factionType:faction.type,factionDoctrine:faction.doctrine,memberOf:faction.name,factionRole:rankSet(faction.type,index,count,!!familyName),rank:rankSet(faction.type,index,count,!!familyName),
    youngLeader:index===1,leader:index===0,loyalty:48+Math.floor(hash(seed,index,6)*42),relationship:5+Math.floor(hash(seed,index,5)*22),
    strength:10+realm*8,agility:8+realm*4,willpower:8+realm*5,roots:[ROOTS[Math.floor(hash(seed,id,7)*ROOTS.length)]],
    aura:['#62b7a5','#b58cda','#d7a05c','#87a6d8','#c96c70'][Math.floor(hash(seed,id,10)*5)],
@@ -126,10 +126,19 @@
    if(n.auraOn||n.auraActive===undefined)n.auraOn=false;
    if(n.npcClass===undefined)n.npcClass=null;if(n.job===undefined)n.job=null;
   }
-  if(!s._civilizationKillHook){
+  if(!C().__civilizationKillHook){
    const old=C().kill;
    C().kill=function(state,n){const result=old(state,n);if(n){n.auraOn=false;n.auraActive=false;n.auraGlow=0;if(n.genesis){n.genesis.auraOn=false;n.genesis.auraGlow=0}}return result};
-   s._civilizationKillHook=true;
+   C().__civilizationKillHook=true;
+  }
+  if(root.MurimLife&&!root.MurimLife.__civilizationSeparation){
+   root.MurimLife.separate=function(state){
+    root.MurimLife.fix(state);const actors=state.npcs.filter(n=>C().living(n)&&!n.injury?.down);
+    if(!state.soul)actors.push(state);const cell=3.5,grid=new Map();
+    for(const n of actors){const gx=Math.floor(n.x/cell),gz=Math.floor(n.z/cell),key=gx+':'+gz;let bucket=grid.get(key);if(!bucket)grid.set(key,bucket=[]);bucket.push(n)}
+    for(const [key,bucket] of grid){const [gx,gz]=key.split(':').map(Number);for(let ox=-1;ox<=1;ox++)for(let oz=-1;oz<=1;oz++){const other=grid.get((gx+ox)+':'+(gz+oz));if(!other)continue;for(const a of bucket)for(const b of other){if(a===b||(a.id!==undefined&&b.id!==undefined&&a.id>=b.id))continue;let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>=1.4)continue;if(d<.001){dx=1;dz=0;d=1}const k=(1.4-d)*.5/d;if(!a.stationary||a.companion||state.followers?.includes(a.id)){a.x-=dx*k;a.z-=dz*k}if(!b.stationary||b.companion||state.followers?.includes(b.id)){b.x+=dx*k;b.z+=dz*k}}}}
+   };
+   root.MurimLife.__civilizationSeparation=true;
   }
   return z;
  }
@@ -222,7 +231,7 @@
   s.strength=(s.soulBase.strength||10)+s.bodyBuffs.strength-s.bodyDebuffs.strength;
   s.agility=Math.max(1,(s.soulBase.agility||10)+s.bodyBuffs.agility-s.bodyDebuffs.agility);
   s.willpower=(s.soulBase.willpower||10)+s.bodyBuffs.willpower;
-  s.soul=false;s.possessedBodyId=n.id;s.vesselName=n.name;s.vesselRealm=n.realm||0;s.vesselAura=n.aura||oldAura;
+  s.soul=false;s.deathSoul=false;s.possessedBodyId=n.id;s.vesselName=n.name;s.vesselRealm=n.realm||0;s.vesselAura=n.aura||oldAura;
   s.aura=s.vesselAura;s.auraOn=false;s.injury={bleed:0,limbs:s.bodyDebuffs.missingLimbs.slice(),down:false};
   n.possessed=true;n.soulBound=true; n.auraOn=false;n.auraActive=false;
   s.x=n.corpsePosition?.x??n.x;s.z=n.corpsePosition?.z??n.z;n.possessed=false; // body is now the player vessel, not a target corpse
@@ -249,8 +258,10 @@
   s.cooking.meals.push({id:'meal-'+Date.now(),name:r.name,food:r.food});s.food=(s.food||0)+r.food;s.hp=Math.min(s.maxHp,s.hp+r.hp);s.qi=Math.min(s.maxQi,s.qi+r.qi);
   return{ok:true,message:'Cooked '+r.name+' · +' +r.food+' food'}
  }
+ function choosePlayerClass(s,value){if(!CLASSES.includes(value))return{ok:false,reason:'Unknown class'};if(s.class)return{ok:false,reason:'Class already chosen'};s.class=value;return{ok:true,message:'You became '+value}}
+ function choosePlayerJob(s,value){if(!JOBS.includes(value))return{ok:false,reason:'Unknown job'};if(s.job)return{ok:false,reason:'Job already chosen'};s.job=value;return{ok:true,message:'You took the '+value+' job'}}
  function harvestIngredient(s,key,amount){const valid=['rice','meat','herbs','mushroom','fish','spice'];if(!valid.includes(key))return{ok:false,reason:'Unknown ingredient'};s.cooking=s.cooking||{ingredients:{},meals:[]};s.cooking.ingredients[key]=(s.cooking.ingredients[key]||0)+Math.max(1,Math.floor(amount||1));return{ok:true,message:'Collected '+key}}
- root.MurimCivilization={init,tick,build,state:null,CITY_DEFS,VILLAGE_POINTS,FACTION_NAMES,CLASSES,JOBS,ROOTS,cityAt,setClass,setJob,createPlayerFaction,deposit,withdraw,darkEligible,harvestCore,giveCore,possess,playerDeath,cook,harvestIngredient};
+ root.MurimCivilization={init,tick,build,state:null,CITY_DEFS,VILLAGE_POINTS,FACTION_NAMES,CLASSES,JOBS,ROOTS,cityAt,setClass,setJob,createPlayerFaction,deposit,withdraw,darkEligible,harvestCore,giveCore,possess,playerDeath,cook,harvestIngredient,choosePlayerClass,choosePlayerJob};
  const oldInit=root.MurimCivilization.init;
  root.MurimCivilization.init=function(s){const z=oldInit(s);root.MurimCivilization.state=z;return z};
 })(typeof window==='undefined'?globalThis:window);
