@@ -1,8 +1,14 @@
 {
-  "patch": "27.4",
-  "updated": "2026-12-20T11:30:00-05:00",
+  "patch": 28,
+  "updated": "2026-12-20T13:00:00-05:00",
   "branch": "main",
   "notes": [
+    "Patch 28: robust audit patch (Dec 20 to 28 requests). Boats are bigger, grow with the days and can be destroyed; sunk boats make raiders drown or swim ashore.",
+    "Dark Mother: Void Beam hotkey now uses your locked target; defeated prisoners rise as your undead; escape spots are real places (island villages, peninsula only from Absolute Master); True Life Qi lock truly blocks Qi gain.",
+    "Forced and voluntary recruits now get proper trust (no more hostile reputation after joining); followers can never be hostile.",
+    "Music and ambience are audible again (synth fallback was near-silent because there are no mp3 files).",
+    "Faction Orders can raise members to any realm up to Primordial Being (cap was Absolute Master).",
+    "New tests: sunk boats, Qi lock, Void Beam outcome, escape spots.",
     "Patch 27.4: FIXED loading saves \u2014 village banners crashed the world rebuild (school colour index out of range), so Continue returned to the title screen; older saves (Patch 25 and earlier) and current saves now load. Added a load/save regression test.",
     "Patch 27.3: runtime recovery offers direct restoration of the selected saved checkpoint; respawn is not used as a save-recovery action.",
     "Patch 27.2: restore the Patch 26 core saved-world loading sequence; initialize Patch 27 systems after the world rebuild with isolated error handling so optional feature failures cannot block save loading.",
@@ -23,9 +29,12 @@
   ],
   "games": {
     "murim": {
-      "version": 71,
-      "updated": "2026-12-20T11:30:00-05:00",
+      "version": 72,
+      "updated": "2026-12-20T13:00:00-05:00",
       "notes": [
+        "Patch 28: robust audit patch (Dec 20 to 28 requests). Boats are bigger, grow with the days and can be destroyed; sunk boats make raiders drown or swim ashore.",
+        "Dark Mother: Void Beam hotkey now uses your locked target; defeated prisoners rise as your undead; escape spots are real places (island villages, peninsula only from Absolute Master); True Life Qi lock truly blocks Qi gain.",
+        "Forced and voluntary recruits now get proper trust (no more hostile reputation after joining); followers can never be hostile.",
         "Patch 27.4: FIXED loading saves \u2014 village banners crashed the world rebuild (school colour index out of range), so Continue returned to the title screen; older saves (Patch 25 and earlier) and current saves now load. Added a load/save regression test.",
         "Patch 27.3: Restore saved game reloads the existing selected slot without generating a new world.",
         "Patch 27.2: restore Patch 26 core loader order and defer optional Patch 27 systems until after world rebuild; preserve existing save slots and schema.",

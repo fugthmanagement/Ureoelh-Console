@@ -75,7 +75,7 @@
   ]
  };
  const TOPICS=[['island','Ask about the island'],['faction','Ask about factions'],['cultivation','Ask about cultivation'],['reputation','Ask what they think of you'],['danger','Ask about nearby danger'],['family','Ask about family and allies'],['trade','Ask about trade']];
- function init(s){s.npcRelations=s.npcRelations||{};for(const n of s.npcs||[]){n.memory=Array.isArray(n.memory)?n.memory:[];n.socialMemory=Array.isArray(n.socialMemory)?n.socialMemory:[]}const society=root.MurimSociety;if(society&&typeof society.join==='function'&&!society.__dialogueJoinWrapped){const original=society.join;society.join=function(state,n,force){const ok=original.call(this,state,n,force);if(ok)relation(state,n,force?1:10,force?'Was forced into a faction':'Voluntarily joined a faction');return ok};society.__dialogueJoinWrapped=true}return s.npcRelations}
+ function init(s){s.npcRelations=s.npcRelations||{};for(const n of s.npcs||[]){n.memory=Array.isArray(n.memory)?n.memory:[];n.socialMemory=Array.isArray(n.socialMemory)?n.socialMemory:[]}const society=root.MurimSociety;if(society&&typeof society.join==='function'&&!society.__dialogueJoinWrapped){const original=society.join;society.join=function(state,n,force){const ok=original.call(this,state,n,force);if(ok){relation(state,n,force?0:10,force?'Was forced into a faction':'Voluntarily joined a faction');const floor=force?45:60;if((n.relationship||0)<floor){n.relationship=floor;n.relation=floor}n.hostile=false;if(n.genesis)n.genesis.threat=0}return ok};society.__dialogueJoinWrapped=true}return s.npcRelations}
  function remember(n,event,details=''){if(!n)return;n.memory=n.memory||[];n.memory.unshift({day:0,event:String(event).slice(0,100),details:String(details).slice(0,160)});n.memory=n.memory.slice(0,24)}
  function relation(s,n,delta,reason){const before=clamp(Number(n.relationship)||0,0,100),after=clamp(before+delta,0,100);n.relationship=after;n.relation=after;n.reputation=clamp((Number(n.reputation)||50)+delta*.6,0,100);s.reputation=clamp((Number(s.reputation)||0)+delta*.12,0,100);if(n.school!=null){s.factionRelations=s.factionRelations||{};s.factionRelations[n.school]=clamp((Number(s.factionRelations[n.school])||0)+delta*.25,0,100)}remember(n,reason,'relationship '+before+' → '+after);return after-before}
  function context(s,n,topic){
@@ -107,6 +107,7 @@
  }
  function tick(s,dt){
   if(!s||s.soul)return;init(s);s.dialogueClock=(s.dialogueClock||0)+dt;if(s.dialogueClock<5)return;s.dialogueClock=0;
+  for(const id of s.followers||[]){const f=s.npcs.find(x=>x.id===id);if(f){if((f.relationship||0)<45)f.relationship=45;if((f.relation||0)<f.relationship)f.relation=f.relationship;f.hostile=false}}
   const living=s.npcs.filter(n=>C()?.living(n)&&n.arrived);
   for(let i=0;i<living.length;i++)for(let j=i+1;j<living.length;j++){
    const a=living[i],b=living[j];if(Math.hypot(a.x-b.x,a.z-b.z)>7)continue;

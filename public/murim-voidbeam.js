@@ -19,9 +19,9 @@
   return{ok:true,message:n.name+' was dragged into the Domain Plane. Their escape attempt will be reported.',npc:n};
  }
  function location(s,id){
-  const spots=[{name:'Ash Village outskirts',x:18,z:22},{name:'Whispering Fang Isle',x:-248,z:-120},{name:'Jade Spirit Isle',x:248,z:90}];
-  if(s.mainland?.peninsulaUnlocked||s.mainland?.known?.includes('sealed-clans')||(s.realm||0)>=5)spots.push({name:'Peninsula frontier',x:330,z:145});
-  return spots[(Math.abs((s.seed||1)*31+(id||0)*17+((s.day||1)*13))|0)%spots.length];
+  const spots=[{name:'Ash Village outskirts',x:18,z:22},{name:'Reed Village road',x:-85,z:-55},{name:'Jade Village road',x:80,z:-60},{name:'North Watch shore',x:-70,z:80},{name:'East Harbor docks',x:85,z:90}];
+  if((s.realm||0)>=6||s.mainland?.peninsulaUnlocked)spots.push({name:'Peninsula frontier',x:330,z:145});
+  return spots[(Math.abs((s.seed||1)*31+(id||0)*17+((s.day||1)*13)+Math.floor(s.time||0))|0)%spots.length];
  }
  function tick(s,dt){
   if(!s||s.soul)return;const q=state(s),now=(s.day||1)*120+(s.time||0);
@@ -43,7 +43,7 @@
    const defender=living.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0],enemyPower=power(n),ratio=enemyPower/Math.max(1,defender.power);
    const hitToDefender=clamp(Math.round(4+ratio*9),3,42),hitToPrisoner=clamp(Math.round(5+(1/Math.max(.2,ratio))*8),3,38);
    defender.hp=Math.max(0,defender.hp-hitToDefender);p.hp=Math.max(0,p.hp-hitToPrisoner);n.hp=p.hp;p.wins++;
-   if(p.hp<=0){n.infernalPrisoned=false;n.dead=1;n.hp=0;n.arrived=false;n.deadAt=now;delete q.prisoners[key];root.MurimNotice?.(n.name+' was defeated by the undead inside the Domain Plane.')}
+   if(p.hp<=0){delete q.prisoners[key];n.infernalPrisoned=false;n.arrived=true;n.region=s.region||0;n.x=s.x+3;n.z=s.z+2;n.dead=0;n.active=true;n.hp=Math.max(1,Math.round((n.maxHp||100)*.5));n.hostile=false;n.infernalUndead=true;n.infernalTemporary=true;n.loyalty=100;n.relationship=100;n.relation=100;n.memberOf='Infernal Cult';s.followers=s.followers||[];if(!s.followers.includes(n.id))s.followers.push(n.id);q.temporaryIds=q.temporaryIds||[];if(!q.temporaryIds.includes(n.id))q.temporaryIds.push(n.id);if(n.genesis){n.genesis.goal='Serve the Infernal Cult';n.genesis.target=null}root.MurimNotice?.(n.name+' was torn apart by the Domain undead and rose as your servant.')}
    else if(!p.defenders.some(d=>d.hp>0)){p.nextAttempt=now+30;root.MurimNotice?.(n.name+' defeated the Domain defenders. Escape attempt in 30 seconds.')}
   }
  }

@@ -175,3 +175,16 @@ for(const f of ['public/murim.js','public/murim-domain3d.js']){execFileSync(proc
 {const src=fs.readFileSync('public/murim.js','utf8');assert.ok(src.includes("restore.innerHTML='<b>Restore saved game</b>"),'recovery must offer saved-game restore');assert.ok(src.includes('loadWorld(JSON.parse(JSON.stringify(rec.state)))'),'recovery restores selected saved checkpoint');}
 
 {const js=fs.readFileSync('public/murim.js','utf8');assert.ok(!js.includes('schools[8+i%'),'village banner colour index must stay inside the schools array (save load crashed here)');assert.ok(js.includes("catch(e){console.error('LOADFAIL '"),'load failures are logged');console.log('PASS save-load regression guard')}
+
+{const w={};const ctx=vm.createContext(Object.assign(w,{window:w,console,Math}));for(const f of ['murim-core.js','murim-life.js','murim-conquest.js','murim-orders.js','murim-infernal.js','murim-voidbeam.js'])vm.runInContext(fs.readFileSync('public/'+f,'utf8'),ctx);const C=w.MurimCore,I=w.MurimInfernal,s=C.create();s.soul=false;s.qi=s.maxQi=2000;s.realm=6;
+/* sunk boats: raiders drown or swim, boats reset */
+const inv=s.npcs.filter(n=>n.kind==='invader').slice(0,5);inv.forEach(n=>{n.arrived=false;n.dead=0;n.realm=0});s.boatHp=[0,0,0];s.boatTimer=44.9;C.tick(s,1);assert.ok(inv.every(n=>n.arrived),'wave arrives');assert.ok(inv.some(n=>n.dead||n.swamAshore),'sunk boat affects raiders');assert.equal(s.boatHp[0],C.boatMax(s),'boats reset after landing');
+/* qi lock stops accumulation */
+s.infernal=s.infernal||{boundIds:[],temporaryIds:[]};s.infernal.qiLock=30;s.qi=10;C.tick(s,2);assert.equal(s.qi,10,'qi cannot rise during True Life lock');s.infernal.qiLock=0;s.qi=2000;
+/* void beam: capture then defeat -> servant; escape spots are on the island or the unlocked peninsula */
+const t=s.npcs.find(n=>n.kind==='local'&&C.living(n));t.x=s.x+5;t.z=s.z;t.region=s.region;t.arrived=true;t.realm=0;t.maxHp=t.hp=50;const srv=s.npcs.find(n=>n.kind==='local'&&C.living(n)&&n!==t);srv.realm=8;srv.maxHp=srv.hp=900;srv.x=s.x+2;srv.z=s.z;srv.region=s.region;srv.arrived=true;srv.infernalUndead=true;srv.infernalBound=true;s.infernal.boundIds=[srv.id];s.followers=[srv.id];
+const cap=I.cast(s,105,t.id);assert.ok(cap.ok&&t.infernalPrisoned,'void beam captures locked target '+JSON.stringify(cap)+' qi='+s.qi);assert.equal(I.cast(s,105,undefined).ok,false);
+for(let i=0;i<120&&t.infernalPrisoned;i++){s.time+=2;I.tick(s,2,[])}
+assert.ok(!t.infernalPrisoned&&t.infernalUndead&&C.living(t),'defeated prisoner becomes an undead servant');
+for(let d=0;d<30;d++){const l=w.MurimVoidBeam.location(Object.assign({},s,{realm:3,day:d}),d);assert.ok(Math.hypot(l.x,l.z)<190,'escape spot on the island below Absolute Master')}
+console.log('PASS patch 28: sunk boats, qi lock, void beam outcome and escape spots')}

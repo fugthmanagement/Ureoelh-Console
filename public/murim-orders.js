@@ -1,5 +1,5 @@
 /* Faction orders: target realm for members, cultivation priority, sharing Qi and keystones. Pure logic + render(). */
-(function(root){const C=root.MurimCore,MAXR=6,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+(function(root){const C=root.MurimCore,MAXR=12,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function init(s){const o=s.orders=s.orders||{};if(o.targetRealm===undefined)o.targetRealm=4;o.scope=o.scope||'all';o.selected=o.selected||[];o.t=o.t||0;return o}
 const need=n=>60*Math.pow(1+(n.realm||0),1.25);
 const goalOf=(s,n)=>{const o=init(s);return clamp(n.targetRealm!==undefined?n.targetRealm:(o.scope==='all'||o.selected.includes(n.id))?o.targetRealm:-1,-1,MAXR)};
