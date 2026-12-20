@@ -7,7 +7,7 @@
    'The shoreline changes with the tide. Watch the boats; they bring news before the messengers do.',
    'The five settlements are villages, not cities. Each banner marks a village council and its people.',
    'The forest paths are safer in daylight. At night, even familiar ground can hide a predator.',
-   'The outer isles are not empty. Scouts report strange beasts and old shrines beyond the reefs.'
+   'The outer isles are not empty. Scouts report strange beasts and old shrines beyond the reefs.',
    'I have walked this coast since childhood. The old watchtower marks the safest path inland.',
    'A storm can erase footprints, but it cannot hide smoke from a village that has been attacked.',
    'The island has quiet places where a cultivator can listen to the wind and recover.',
@@ -17,7 +17,7 @@
    'A banner is only cloth. A faction is the people who keep faith with it when the fighting turns bad.',
    'Your orders travel farther when your disciples trust the reason behind them.',
    'A village remembers who defended its gates and who only arrived to collect tribute.',
-   'Mainland houses are watching the island. They measure our strength by how well we protect one another.'
+   'Mainland houses are watching the island. They measure our strength by how well we protect one another.',
    'A faction without a storehouse will starve before its enemies need to draw a sword.',
    'A good commander knows which disciples should guard, gather, scout, or rest.',
    'The strongest banner is the one that still has people standing beneath it after a defeat.',
@@ -27,7 +27,7 @@
    'Cultivation is not only power. Breath, discipline, and a steady mind keep the meridians from tearing.',
    'A breakthrough changes the way people read your aura. Some will bow; others will test you.',
    'A martial root shapes the path, but a good teacher can still change a disciple’s future.',
-   'Do not mistake a high realm for mastery. Timing and technique decide many fights.'
+   'Do not mistake a high realm for mastery. Timing and technique decide many fights.',
    'The meridians respond to patience. Forcing a breakthrough can cost more than waiting.',
    'Some roots favor a weapon, others a movement art. Your path should fit your nature.',
    'A teacher can open a door, but only the disciple can walk through it.',
@@ -37,7 +37,7 @@
    'People compare what you promise with what they see you do. A single gift cannot erase a broken oath.',
    'I remember the help you gave. I also remember the fear you caused. Both shape my judgment.',
    'Reputation travels through families and factions. A stranger may know your deeds before meeting you.',
-   'Trust grows from repeated choices. Force can win obedience, but it cannot make loyalty sincere.'
+   'Trust grows from repeated choices. Force can win obedience, but it cannot make loyalty sincere.',
    'A person may join your faction and still disagree with you. Watch their actions over time.',
    'I have seen generous leaders lose trust because they never kept their promises.',
    'If you want my loyalty, show me how you treat people who cannot reward you.',
@@ -47,7 +47,7 @@
    'Keep an eye on the road. Raiders often test a village before committing their strongest fighters.',
    'If a companion falls, protect the body. The living remember who returned for them.',
    'A hostile aura nearby can turn a quiet meeting into a challenge. Do not ignore the warning signs.',
-   'The safest route is not always the shortest. Broken walls and steep ground can trap a pursuer.'
+   'The safest route is not always the shortest. Broken walls and steep ground can trap a pursuer.',
    'A wounded fighter is not helpless. Give them room to recover before asking them to prove themselves.',
    'Bandits watch the roads between villages. Travel with someone who knows the terrain.',
    'A broken banner invites challengers. A guarded banner tells them the village is awake.',
@@ -57,7 +57,7 @@
    'My relatives speak of the old peninsula wars. Their stories change, but the names never do.',
    'People are not isolated. A decision against one person can reach their siblings, teacher, and village.',
    'If you protect someone close to me, I will hear of it. If you harm them, I will hear of that too.',
-   'A family may disagree with its leader. Do not assume one person speaks for every relative.'
+   'A family may disagree with its leader. Do not assume one person speaks for every relative.',
    'My teacher taught me to keep a record of every promise. Memory is a kind of inheritance.',
    'A sibling may choose a different sect, but that does not mean the family bond is gone.',
    'The people I trust are the ones who stood beside me when our village had nothing.',
@@ -67,7 +67,7 @@
    'Merchants remember fair prices. They also warn one another about people who take goods without paying.',
    'Silver keeps a settlement running, but food, timber, and medicine decide whether it survives a siege.',
    'Bring resources to the village storehouse instead of stripping every nearby grove.',
-   'The market changes when boats arrive. Ask again after the next convoy.'
+   'The market changes when boats arrive. Ask again after the next convoy.',
    'A convoy can bring rare manuals, medicine, or trouble. Check the harbor after a few days.',
    'Timber is valuable when a village needs roofs, boats, fences, and new banners.',
    'Herbs lose value when they spoil. Store them properly or turn them into medicine.',
