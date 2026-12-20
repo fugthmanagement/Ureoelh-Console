@@ -31,13 +31,13 @@
  function nearestUndead(s,r=14){return s.npcs.filter(n=>n.infernalUndead&&C().living(n)&&dist(s,n)<=r).sort((a,b)=>dist(s,a)-dist(s,b))[0]||null}
  function raise(s){
   const q=init(s),C0=C(),per=18;if(s.qi<per)return {ok:false,reason:'Raise Undead requires '+per+' Qi'};
-  const bodies=s.npcs.filter(n=>!C0.living(n)&&!n.possessed&&n.region===s.region&&dist(n,s)<=18).sort((a,b)=>dist(a,s)-dist(b,s));
+  const bodies=s.npcs.filter(n=>!C0.living(n)&&!n.possessed&&(n.region===s.region||n.graveRegion===s.region||n.corpseRegion===s.region)&&(()=>{const p=n.corpsePosition||n.gravePosition||n.lastPosition||n;return Math.hypot((p.x??n.x??0)-(s.x||0),(p.z??n.z??0)-(s.z||0))<=18})()).sort((a,b)=>{const p=a.corpsePosition||a.gravePosition||a.lastPosition||a,q=b.corpsePosition||b.gravePosition||b.lastPosition||b;return Math.hypot((p.x??a.x??0)-(s.x||0),(p.z??a.z??0)-(s.z||0))-Math.hypot((q.x??b.x??0)-(s.x||0),(q.z??b.z??0)-(s.z||0))});
   if(!bodies.length)return {ok:false,reason:'No dead bodies within 18 metres (bodies and bones can be raised again and again)'};
   let k=0,first=null;
   for(const n of bodies){if(s.qi<per)break;
    const age=n.deadAt!=null?Math.max(0,(s.day*120+s.time)-n.deadAt):0,rot=Math.min(.6,age/500)+(n.bones?.1:0);
-   n.spawnCorpse=false;if(!C0.resurrect(s,n))continue;n.deadAt=null;n.vanished=false;
-   s.qi-=per;n.infernalUndead=true;n.infernalTemporary=!n.infernalBound;n.hostile=false;n.loyalty=100;n.relationship=100;n.bones=false;n.hp=Math.max(1,Math.round((n.maxHp||100)*(.6-rot)));n.infernalResummonAt=0;
+   const grave=n.corpsePosition||n.gravePosition||n.lastPosition;if(grave&&Number.isFinite(grave.x)&&Number.isFinite(grave.z)){n.x=grave.x;n.z=grave.z}n.region=s.region;n.spawnCorpse=false;if(!C0.resurrect(s,n))continue;n.deadAt=null;n.vanished=false;n.graveRaisedAt=s.day*120+s.time;
+   s.qi-=per;n.infernalUndead=true;n.infernalTemporary=!n.infernalBound;n.infernalNoInfighting=true;n.hostile=false;n.loyalty=100;n.relationship=100;n.bones=false;n.hp=Math.max(1,Math.round((n.maxHp||100)*(.6-rot)));n.infernalResummonAt=0;
    n.genesis=n.genesis||{};n.genesis.goal='Serve the Infernal Cult';n.genesis.target=null;n.genesis.threat=0;n.genesis.memory=n.genesis.memory||[];
    if(!s.followers.includes(n.id))s.followers.push(n.id);if(!n.infernalBound&&!q.temporaryIds.includes(n.id))q.temporaryIds.push(n.id);first=first||n;k++}
   if(!k)return {ok:false,reason:'Those bodies cannot be raised'};
