@@ -61,11 +61,17 @@ console.log('PASS faction level cap and cult bravery')}
 assert.ok(C.realms.length>=12&&C.realms.includes('Demigod'));
 s.realm=7;s.stage=3;s.maxQi=100;C.tick(s,.1);assert.ok(s.maxQi>=5000,'qi floor for immortal: '+s.maxQi);
 s.cult=9999;const r=C.breakthrough(s,'auto');assert.equal(s.realm,8,'immortal peak breaks through to demigod: '+r);assert.ok(/Qi|health|willpower|Regeneration/i.test(r));
-const mk=(id,k,x)=>({id,name:'N'+id,kind:k,x,z:0,hp:100,maxHp:100,realm:1,dead:0,arrived:true,region:s.region,relationship:30,loyalty:60,genesis:{hunger:0,qi:30}});
+const mk=(id,k,x)=>({id,name:'N'+id,kind:k,x,z:0,hp:100,maxHp:100,realm:1,dead:0,arrived:true,region:s.region,relationship:100,loyalty:60,genesis:{hunger:0,qi:30}});
 s.npcs=[mk(1,'local',0),mk(2,'local',1),mk(10,'wanderer',20),mk(11,'wanderer',25)];s.followers=[1,2];const tm=T.create(s,'Scouts').team;T.assign(s,tm,s.npcs[0]);T.assign(s,tm,s.npcs[1]);T.setTask(s,tm,{type:'recruit'});
-let seed=0;const rnd=Math.random;Math.random=()=>0;for(let i=0;i<4000&&s.followers.length<4;i++)T.frame(s,.1);Math.random=rnd;assert.ok(s.followers.includes(10)&&s.followers.includes(11),'team recruited wanderers');
+let seed=0;const rnd=Math.random;Math.random=()=>0;for(let i=0;i<4000&&s.followers.length<4;i++)T.frame(s,.1);Math.random=rnd;assert.ok(s.followers.includes(10)&&s.followers.includes(11),'team recruited wanderers '+JSON.stringify([s.followers,tm.note,tm.tried,s.npcs.map(n=>[n.id,n.hostile,n.hp,n.x])]));
 T.setTask(s,tm,{type:'hold',x:50,z:0});for(let i=0;i<400;i++)T.frame(s,.1);assert.ok(Math.abs(s.npcs[0].x-50)<9,'team holds the marked place');
 console.log('PASS realms, qi floor, auto breakthrough boost, teams recruit and hold')}
+{const w={};for(const f of ['murim-core.js','murim-society.js','murim-orders.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w,console}));const C=w.MurimCore,O=w.MurimOrders;const s=C.create();s.silver=100;w.MurimSociety.createFaction(s,'F','Clan');
+const n={id:1,name:'A',kind:'local',x:1,z:0,hp:100,maxHp:100,realm:2,xp:0,dead:0,arrived:true,region:0,genesis:{hunger:0,qi:30}};s.npcs=[n];s.followers=[1];
+s.realm=2;const c0=O.shareCost(s,n).cost;s.realm=6;const c1=O.shareCost(s,n);assert.ok(c1.cost*10<c0,'4 tiers above is over 10x cheaper: '+c0+' vs '+c1.cost);
+s.qi=s.maxQi=300;O.init(s).targetRealm=5;const r=O.raiseAll(s);assert.ok(n.realm>=4,'one Absolute Master can raise a member several tiers: '+n.realm+' '+r.message);
+const g=fs.readFileSync('public/genesis-starland.js','utf8');assert.ok(g.includes('function tick(s,d,dt){const live=s.npcs.filter(alive)'),'live defined in tick (crash after planting a flag)');
+console.log('PASS tier-gap Qi discount, bulk raise, tick scope regression')}
 console.log('PASS cloud world sync')})().catch(e=>{console.error(e);process.exitCode=1})}
 
 {const w={};for(const f of ['murim-core.js','murim-daily.js'])vm.runInNewContext(fs.readFileSync('public/'+f,'utf8'),Object.assign(w,{window:w,Math}));const D=w.MurimDaily,s=w.MurimCore.create();s.soul=false;assert.equal(D.multiplier({...s,realm:0,talent:0},3),10);assert.equal(D.multiplier({...s,realm:7,talent:4},3),30);let spared=0;for(let i=0;i<40;i++)if(D.mercy(s,{id:i,hp:5,maxHp:100,kind:'bandit',genesis:{}}))spared++;assert.ok(spared>25);

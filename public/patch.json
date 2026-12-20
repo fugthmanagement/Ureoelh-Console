@@ -1,13 +1,12 @@
 {
-  "patch": 21,
-  "updated": "2026-12-19T22:30:00-05:00",
+  "patch": 22,
+  "updated": "2026-12-19T23:30:00-05:00",
   "branch": "main",
   "notes": [
-    "Five new realms beyond Ascended Immortal: Demigod, Celestial, Sovereign, Heavenly Sovereign, Primordial Being",
-    "Breakthroughs are automatic while meditating: no minigame. Each gives a random boost (max Qi, max health, Qi regeneration or willpower) and 1 in 5 are Golden surges with double",
-    "Qi pools now match your stage (about 1.75x per stage step) and regenerate faster; skills and aura cost far less at high realms",
-    "Faction Teams: create teams, add members, and send them to recruit, hold a spot you tap on the map, conquer a camp, or handle a mission",
-    "Faction member limit now starts at 60"
+    "FOUND AND FIXED the freeze after planting a flag: guards stationed at your camp crashed the game every frame (a missing variable in the NPC brain)",
+    "Raising members costs far less Qi the higher you are above them: about 2.5x cheaper at 1 tier up, 7x at 2, 14x at 3, 25x at 4, up to 55x at 6",
+    "New button: Raise members to target with my Qi",
+    "Share Qi shows its exact cost on the button"
   ],
   "games": {
     "murim": {
