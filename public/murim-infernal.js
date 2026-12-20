@@ -25,7 +25,7 @@
  }
  const art=id=>ARTS.find(a=>a.id===+id)||null;
  function needType(s){if((s.wood||0)<10)return 'wood';if((s.silver||0)<50)return 'silver';if((s.herbs||0)<10)return 'herb';return 'stone';}
- function nearestUndead(s,r=14){return s.npcs.filter(n=>n.infernalUndead&&dist(s,n)<=r).sort((a,b)=>dist(s,a)-dist(s,b))[0]||null}
+ function nearestUndead(s,r=14){return s.npcs.filter(n=>n.infernalUndead&&C().living(n)&&dist(s,n)<=r).sort((a,b)=>dist(s,a)-dist(s,b))[0]||null}
  function raise(s){
   const q=init(s),C0=C();if(s.qi<18)return {ok:false,reason:'Raise Undead requires 18 Qi'};
   const bodies=s.npcs.filter(n=>!C0.living(n)&&!n.possessed&&n.region===s.region&&dist(s,n)<=14&&!n.infernalBound&&!n.infernalUndead).sort((a,b)=>dist(s,a)-dist(s,b));
@@ -37,7 +37,7 @@
   C0.log(s,'The Dark Mother raises '+n.name+' as an undead servant.');return {ok:true,message:n.name+' has risen and will fight until destroyed.',npc:n};
  }
  function ascend(s,n=nearestUndead(s)){
-  if(!n||!n.infernalUndead)return {ok:false,reason:'Choose one of your raised undead nearby'};
+  if(!n||!n.infernalUndead||!C().living(n))return {ok:false,reason:'Choose one of your living raised undead nearby'};
   if(s.qi<24)return {ok:false,reason:'Undead Ascension requires 24 Qi'};
   s.qi-=24;n.maxHp=Math.max(1,Math.floor((n.maxHp||100)*.5));n.hp=Math.min(n.maxHp,Math.max(1,Math.floor(n.maxHp*.8)));
   if((n.stage||0)<3)n.stage=(n.stage||0)+1;else{n.stage=0;n.realm=Math.min(C().realms.length-1,(n.realm||0)+1)}
@@ -46,7 +46,7 @@
   return {ok:true,message:n.name+' ascended to '+C().stages[n.stage]+' '+C().realms[n.realm]+'. Maximum health halved.'};
  }
  function trueLife(s,n=nearestUndead(s)){
-  const q=init(s);if(!n||!n.infernalUndead)return {ok:false,reason:'Choose a raised undead nearby'};
+  const q=init(s);if(!n||!n.infernalUndead||!C().living(n))return {ok:false,reason:'Choose a living raised undead nearby'};
   if(n.infernalBound||q.boundIds.includes(n.id))return {ok:false,reason:'This servant is already permanently bound'};
   if(s.qi<40)return {ok:false,reason:'True Life requires 40 Qi'};
   s.qi-=40;const lock=30+Math.floor(Math.random()*61);q.qiLock=Math.max(q.qiLock,lock);q.lastQi=s.qi;
@@ -140,7 +140,7 @@
   const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;height:100%;display:block';overlay.append(canvas);
   const title=document.createElement('div');title.textContent='THE DOMAIN PLANE · INFERNAL CULT';title.style.cssText='position:absolute;top:18px;left:0;right:0;text-align:center;letter-spacing:.18em;color:#c9a4d5;text-shadow:0 0 18px #8a36a5';overlay.append(title);
   const close=document.createElement('button');close.textContent='Return to the Living World';close.style.cssText='position:absolute;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#24152a;color:#fff;border:1px solid #9465a4;border-radius:9px';close.onclick=()=>{overlay.remove();};overlay.append(close);document.body.append(overlay);
-  const ctx=canvas.getContext('2d'),people=q.boundIds.map((id,i)=>({id,x:Math.random(),y:.48+Math.random()*.35,phase:Math.random()*6.28,speed:.004+Math.random()*.008}));let raf=0;
+  const ctx=canvas.getContext('2d'),people=[...new Set([...q.boundIds,...q.temporaryIds])].map((id,i)=>({id,x:Math.random(),y:.48+Math.random()*.35,phase:Math.random()*6.28,speed:.004+Math.random()*.008}));let raf=0;
   function draw(t){if(!overlay.isConnected)return;const w=canvas.width=Math.max(1,Math.floor(innerWidth*devicePixelRatio)),h=canvas.height=Math.max(1,Math.floor(innerHeight*devicePixelRatio));ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);const W=innerWidth,H=innerHeight;
    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#020108');g.addColorStop(.52,'#100817');g.addColorStop(1,'#030205');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
    for(let i=0;i<70;i++){const x=(i*97.3+t*.002)%W,y=(i*53.7)%Math.max(1,H*.65);ctx.fillStyle='rgba(173,111,194,.18)';ctx.fillRect(x,y,1.5,1.5)}
