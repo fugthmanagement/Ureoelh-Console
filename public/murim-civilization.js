@@ -233,9 +233,9 @@
   s.willpower=(s.soulBase.willpower||10)+s.bodyBuffs.willpower;
   s.soul=false;s.deathSoul=false;s.possessedBodyId=n.id;s.vesselName=n.name;s.vesselRealm=n.realm||0;s.vesselAura=n.aura||oldAura;
   s.aura=s.vesselAura;s.auraOn=false;s.injury={bleed:0,limbs:s.bodyDebuffs.missingLimbs.slice(),down:false};
-  n.possessed=true;n.soulBound=true; n.auraOn=false;n.auraActive=false;
+  n.possessed=true;n.soulBound=true;n.vesselClaimed=true;n.auraOn=false;n.auraActive=false;
   s.x=n.corpsePosition?.x??n.x;s.z=n.corpsePosition?.z??n.z;n.possessed=false; // body is now the player vessel, not a target corpse
-  s.customizePending=false;
+  s.customizePending=!s.rootsChosen;
   if(root.MurimCore?.log)C().log(s,'The Demi-Dark Mother Champion claimed '+n.name+' as a vessel. Body root: '+bodyRoot+'.');
   return{ok:true,message:'Vessel claimed · '+n.name+' · inherited '+bodyRoot+' root · '+missing+' damaged limb(s)'}
  }
@@ -243,7 +243,7 @@
   if(s.deathSoul)return false;
   s.deathSoul=true;s.soulBase=s.soulBase||{maxHp:s.maxHp,maxQi:s.maxQi,strength:s.strength,agility:s.agility,willpower:s.willpower,realm:s.realm,stage:s.stage};
   const id=s.possessedBodyId,n=s.npcs.find(q=>q.id===id);
-  if(n){n.possessed=false;n.active=false;n.dead=s.day||1;n.hp=0;n.corpsePosition={x:s.x,z:s.z};n.auraOn=false;n.auraActive=false;n.injury=n.injury||{limbs:[],bleed:0,down:false};n.genesis&&(n.genesis.goal='Deceased')}
+  if(n){n.possessed=false;n.vesselClaimed=false;n.active=false;n.dead=s.day||1;n.hp=0;n.corpsePosition={x:s.x,z:s.z};n.auraOn=false;n.auraActive=false;n.injury=n.injury||{limbs:[],bleed:0,down:false};n.genesis&&(n.genesis.goal='Deceased')}
   s.soul=true;s.aura=s.vesselAura||s.aura||'#62e5ca';s.auraOn=false;s.meditate=false;
   s.hp=Math.max(1,s.soulBase.maxHp||100);s.maxHp=s.soulBase.maxHp||100;s.qi=s.maxQi;
   s.bodyBuffs=null;s.bodyDebuffs=null;s.possessedBodyId=null;
