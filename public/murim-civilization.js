@@ -173,7 +173,7 @@
    h.alert=local.some(n=>n.hostile)?2:Math.max(0,(h.alert||0)-.02*dt);
    for(const f of z.factions.filter(f=>f.habitatId===h.id&&f.active)){
     const head=s.npcs.find(n=>n.id===f.leaderId&&C().living(n));
-    if(!head){const candidates=f.members.map(id=>s.npcs.find(n=>n.id===id)).filter(n=>n&&C().living(n)).sort((a,b)=>(b.realm||0)-(a.realm||0));if(candidates.length){f.leaderId=candidates[0].id;candidates[0].factionRole=(f.type==='Sect'?'Sect Master':f.type==='Clan'?'Clan Leader':f.type==='Cult'?'Cult Master':'Family Patriarch');candidates[0].leader=true}}
+    if(!head||f.type==='Cult'&&f.cultPower==='Strongest rules'){const candidates=f.members.map(id=>s.npcs.find(n=>n.id===id)).filter(n=>n&&C().living(n)).sort((a,b)=>((b.realm||0)*100+(b.strength||0)*2+(b.willpower||0))-((a.realm||0)*100-(a.strength||0)*2-(a.willpower||0)));if(candidates.length){f.leaderId=candidates[0].id;candidates[0].factionRole=(f.type==='Sect'?'Sect Master':f.type==='Clan'?'Clan Leader':f.type==='Cult'?'Cult Master':'Family Patriarch');candidates[0].leader=true}}
     if(f.type==='Cult'&&/Sacrifice/.test(f.doctrine)&&z.clock>=(f.ritual.nextAt||9999)){
      f.ritual.lastAt=z.clock;f.ritual.nextAt=z.clock+150+Math.random()*160;const target=s.npcs.find(n=>C().living(n)&&n.homeHabitatId!==h.id&&!n.kidnappedTo&&n.factionId!==f.id&&Math.hypot(n.x-h.x,n.z-h.z)<95&&!s.followers.includes(n.id));
      if(target){target.kidnappedTo=f.id;target.kidnapAt=z.clock;target.hostile=true;f.ritual.raids++;f.history.unshift('A blood raid seized '+target.name);f.history=f.history.slice(0,12);if(root.MurimCore?.log)C().log(s,f.name+' abducted '+target.name+' for a forbidden ritual')}
@@ -183,7 +183,7 @@
   for(const n of s.npcs){
    if(!C().living(n))continue;
    if(n.auraOn||n.auraActive){n.auraOn=false;n.auraActive=false;n.auraGlow=0}
-   if(n.kidnappedTo&&z.clock-(n.kidnapAt||0)>35){const f=z.factions.find(x=>x.id===n.kidnappedTo);if(f){f.ritual.sacrifices++;f.ritual.lastSacrifice=n.name;f.cultPowerScore=(f.cultPowerScore||0)+Math.max(1,(n.realm||0)+1)*12;f.inventory.highQiCore+=Math.max(0,(n.realm||0)-6);f.inventory.midQiCore+=(n.realm||0)>2?1:0;f.inventory.lowQiCore+=(n.realm||0)<=2?1:0;f.history.unshift('Sacrificed '+n.name+' · ascension power '+(n.realm||0));}n.kidnappedTo=null;n.hostile=false;n.genesis.goal='Ritual survivor';n.hp=Math.max(1,n.maxHp*.25);n.genesis.hunger=Math.min(100,(n.genesis.hunger||0)+25)}
+   if(n.kidnappedTo&&z.clock-(n.kidnapAt||0)>35){const f=z.factions.find(x=>x.id===n.kidnappedTo);if(f){f.ritual.sacrifices++;f.ritual.lastSacrifice=n.name;f.cultPowerScore=(f.cultPowerScore||0)+Math.max(1,(n.realm||0)+1)*12;const grade=(n.realm||0)>=7?'high':(n.realm||0)>=3?'mid':'low';f.inventory[grade+'QiCore']+=Math.max(1,(n.realm||0)+1);f.history.unshift('Sacrificed '+n.name+' · ascension power '+(n.realm||0));}n.kidnappedTo=null;n.hostile=false;n.active=false;n.hp=0;n.dead=s.day||1;n.vesselClaimed=false;n.auraOn=false;n.auraActive=false;n.corpsePosition={x:n.x,z:n.z};if(n.genesis)n.genesis.goal='Sacrificed in a blood rite';C().kill(s,n)}
   }
  }
  function biomeColor(b){return b.includes('coastal')?'Coastal marsh':b.includes('mountain')||b.includes('highland')?'Highland':b.includes('bamboo')?'Bamboo forest':b.includes('river')?'River valley':'Temperate forest'}
