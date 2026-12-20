@@ -4,7 +4,7 @@ const power=n=>(n.realm||0)*4+(n.stage||0),maxWard=n=>Math.round(40+power(n)*35+
 let by=null;
 /* Ward vs attack: weak blows (under a third of the ward) cost almost nothing; half the ward or more pierces a little; overflow hurts. */
 function ward(s,t,A,aura){if(!aura||t.ward<=0)return A;const D=t.ward,r=A/D;if(r<1/3){t.ward-=A*.2;return 0}t.ward=Math.max(0,D-A);return Math.max(0,A-D)+(r>=.5?A*.25*(r-.4):0)}
-function hitPlayer(s,n,A){A*=gap(n,s)*(globalThis.MurimCamp?MurimCamp.dmgMul(n):1);s.lastHit=s.time;const on=s.auraOn;const out=ward(s,s,A,on);if(on)s.qi=Math.max(0,s.qi-A*.1*(1+s.realm*.1));s.hp-=out;return out}
+function hitPlayer(s,n,A){A*=gap(n,s)*(globalThis.MurimCamp?MurimCamp.dmgMul(n):1);s.lastHit=s.time;const on=s.auraOn;const out=ward(s,s,A,on);if(on)s.qi=Math.max(0,s.qi-A*.1*(1+s.realm*.1)*Math.min(1,400/Math.max(1,s.maxQi)));s.hp-=out;return out}
 function absorb(s,n,A){const b=by||s;by=null;A*=gap(b,n)*(globalThis.MurimCamp?MurimCamp.dmgMul(b):1);n.lastHit=s.time;const g=n.genesis;if(g&&(g.threat>0||g.target!=null)){n.auraOn=true;if(n.ward===undefined)n.ward=maxWard(n)}return ward(s,n,A,!!n.auraOn&&n.ward>0)}
 const find=(s,n)=>s.war?.orders?.[n.id];
 function npcCultivate(s,n,dt){const g=n.genesis;if(!g)return;const fighting=g.threat>0||g.target!=null;if(fighting){n.cultLeft=60;n.auraOn=true;return}n.auraOn=false;if(n.nextCult===undefined)n.nextCult=20+Math.random()*120;if((n.nextCult-=dt)<=0&&!(n.cultLeft>0)){n.cultLeft=50;n.nextCult=150+Math.random()*100}

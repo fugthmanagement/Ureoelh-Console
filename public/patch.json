@@ -1,14 +1,12 @@
 {
-  "patch": 20,
-  "updated": "2026-12-19T21:00:00-05:00",
+  "patch": 21,
+  "updated": "2026-12-19T22:30:00-05:00",
   "branch": "main",
   "notes": [
-    "Planting a flag was rebuilt as an isolated claim: it only flips camp ownership; garrisons are assigned later, and camp systems are fenced so an error in one switches that system off instead of breaking the game (error text saved and shown in Respawn)",
-    "Walls no longer block you while you are above them (jumping, double jump, flying)",
-    "Flying: hold Jump to rise, release to sink slowly; the joystick only moves you sideways",
-    "Anyone can be invited; strong players can recruit hostile NPCs they far outclass",
-    "Faction levels replace the 20 member cap (20, 40, 80 ... up to level 6); cults level up through loyalty and belief, other factions through missions and silver",
-    "Cult members never flee and always defend you first",
-    "Faction Orders: assault enemy camps with all or selected members"
+    "Five new realms beyond Ascended Immortal: Demigod, Celestial, Sovereign, Heavenly Sovereign, Primordial Being",
+    "Breakthroughs are automatic while meditating: no minigame. Each gives a random boost (max Qi, max health, Qi regeneration or willpower) and 1 in 5 are Golden surges with double",
+    "Qi pools now match your stage (about 1.75x per stage step) and regenerate faster; skills and aura cost far less at high realms",
+    "Faction Teams: create teams, add members, and send them to recruit, hold a spot you tap on the map, conquer a camp, or handle a mission",
+    "Faction member limit now starts at 60"
   ]
 }
