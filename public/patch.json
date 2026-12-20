@@ -1,11 +1,14 @@
 {
-  "patch": 19,
-  "updated": "2026-12-19T18:30:00-05:00",
+  "patch": 20,
+  "updated": "2026-12-19T21:00:00-05:00",
   "branch": "main",
   "notes": [
-    "Faction tab has an Orders sub-tab: set a target realm (slider up to Absolute Master) for everyone or only selected members, or a personal target per member",
-    "Members who are not fighting or hungry cultivate toward the target",
-    "Share your Qi or give Qi stones to a chosen member to speed them up",
-    "Higher realms get hungry more slowly"
+    "Planting a flag was rebuilt as an isolated claim: it only flips camp ownership; garrisons are assigned later, and camp systems are fenced so an error in one switches that system off instead of breaking the game (error text saved and shown in Respawn)",
+    "Walls no longer block you while you are above them (jumping, double jump, flying)",
+    "Flying: hold Jump to rise, release to sink slowly; the joystick only moves you sideways",
+    "Anyone can be invited; strong players can recruit hostile NPCs they far outclass",
+    "Faction levels replace the 20 member cap (20, 40, 80 ... up to level 6); cults level up through loyalty and belief, other factions through missions and silver",
+    "Cult members never flee and always defend you first",
+    "Faction Orders: assault enemy camps with all or selected members"
   ]
 }

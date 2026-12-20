@@ -15,7 +15,7 @@ function cast(s,n,join){if(!unlocked(s))return {ok:false,reason:'Qi Mind Control
  s.qi=Math.max(0,s.qi-c*.4);m.xp+=1;n.relationship=(n.relationship||0)-15;if(theirs>mine+15){n.hostile=true;if(n.genesis)n.genesis.threat=8}return {ok:true,message:n.name+' resists your Qi'+(theirs>mine+15?' and turns on you':'')+' (you '+Math.round(mine)+' vs '+Math.round(theirs)+')'}}
 /* NPC fight assessment: every 10-30 s a fighter asks "is this winnable?". Willpower decides who bolts. */
 function strength(n){return power(n)*10+clamp(n.hp/n.maxHp,0,1)*40}
-function flee(s,n,d,dt,move){const a=n.genesis;if(!a||n.kind==='monster'||s.soul)return false;const m=n.mindS||(n.mindS={next:d.clock+10+Math.random()*20});
+function flee(s,n,d,dt,move){const a=n.genesis;if(s.factionType==='Cult'&&s.followers&&s.followers.includes(n.id))return false;if(!a||n.kind==='monster'||s.soul)return false;const m=n.mindS||(n.mindS={next:d.clock+10+Math.random()*20});
  if(m.until>d.clock&&m.dest){const dest=m.dest;a.target=null;a.windup=0;a.goal='Retreating';a.walk=move(n,dest,dt,4.6);if(Math.hypot(n.x-dest.x,n.z-dest.z)<2.5||Math.hypot(n.x-s.x,n.z-s.z)>38&&n.hostile)m.until=0;return true}
  if(!(a.threat>0||a.target!=null)||n.yielded||d.clock<m.next)return false;m.next=d.clock+10+Math.random()*20;
  const foes=[];if(n.hostile&&a.threat>0)foes.push(s);for(const q of s.npcs)if(q!==n&&root.MurimCore.living(q)&&(q.id===a.target||(q.genesis&&q.genesis.target===n.id))&&Math.hypot(q.x-n.x,q.z-n.z)<20)foes.push(q);if(!foes.length)return false;
