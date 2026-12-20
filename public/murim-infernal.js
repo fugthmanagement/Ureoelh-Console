@@ -113,13 +113,7 @@
   btn('Enter the Domain Plane',()=>{openDomain(s);return {ok:true,message:'Entering the Domain Plane.'}});
   c.append(el('p','Permanent members: '+q.boundIds.length+' · Temporary raised servants: '+q.temporaryIds.length+' · Qi recovery lock: '+Math.ceil(q.qiLock)+'s'));
   for(const id of q.boundIds){const n=s.npcs.find(x=>x.id===id);if(n)c.append(el('div',n.name+' · '+(C().living(n)?'Bound / alive':'Bound / fallen')+' · '+C().realms[n.realm||0]));}
-  c.append(el('b','DISCIPLE RESOURCE ASSIGNMENTS'));
-  const members=s.followers.map(id=>s.npcs.find(n=>n.id===id)).filter(n=>n&&C().living(n));
-  for(const n of members){const row=el('div',n.name+' · '+(q.gather[n.id]?.type||'Idle'));row.style.cssText='border:1px solid #ffffff30;border-radius:8px;padding:6px;margin:5px 0';const sel=el('select');for(const [v,label] of [['auto','Faction needs (Auto)'],['wood','Wood'],['silver','Silver'],['herb','Herbs'],['stone','Stone']])sel.add(new Option(label,v));sel.value=q.gather[n.id]?.type||'wood';row.append(sel);
-   const go=el('button',q.gather[n.id]?'Change assignment':'Send to gather');go.onclick=()=>{q.gather[n.id]={type:sel.value==='silver'?'silver':sel.value,phase:'gather',cargo:{},node:null};if(sel.value==='silver'){q.gather[n.id].type='stone';q.gather[n.id].silverOnly=true}save();redraw();tell(n.name+' assigned to gather '+sel.options[sel.selectedIndex].text)};row.append(go);
-   if(q.gather[n.id]){const stop=el('button','Recall');stop.onclick=()=>{delete q.gather[n.id];save();redraw()};row.append(stop)}
-   c.append(row)
-  }
+
  }
  function renderGathering(c,env){
   const {s,tell,save,redraw}=env,q=init(s),el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e};
