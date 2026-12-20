@@ -1,8 +1,9 @@
 {
-  "patch": "27.1",
-  "updated": "2026-12-20T13:16:58.532Z",
+  "patch": "27.2",
+  "updated": "2026-12-20T13:25:55.122Z",
   "branch": "main",
   "notes": [
+    "Patch 27.2: restore the Patch 26 core saved-world loading sequence; initialize Patch 27 systems after the world rebuild with isolated error handling so optional feature failures cannot block save loading.",
     "Patch 27.1: critical saved-world loading repair — initialize Genesis before survival systems that consume its data; preserve existing save schema and slots.",
     "Patch 27: world autonomy and tester readiness — altitude-following flight camera, explorable 3D Infernal Domain, unified corpse/bone/saved-grave raising with a separate uncapped undead population, pathfinding recovery, independent NPC factions, imperial garrisons and cavalry, horses and generated frontier missions.",
     "Patch 26: Starland Wuxia tester-readiness integration — destructible island village banners and faction occupation (village flags, not city flags); faction-owned disciple gathering separated from Infernal Cult; contextual NPC conversations and social memory; disciple meditation rotations; Void Beam Domain prison and escape alerts; autoplay; flight camera and water traversal; expanded arrival boats; wildlife, survival and mainland faction systems.",
@@ -21,8 +22,9 @@
   "games": {
     "murim": {
       "version": 70,
-      "updated": "2026-12-20T13:16:58.532Z",
+      "updated": "2026-12-20T13:25:55.122Z",
       "notes": [
+        "Patch 27.2: restore Patch 26 core loader order and defer optional Patch 27 systems until after world rebuild; preserve existing save slots and schema.",
         "Patch 27.1: restore saved-world loading by initializing Genesis before Survival.init; no save wipe or schema reset.",
         "Patch 27: world autonomy and tester readiness — altitude-following flight camera, explorable 3D Infernal Domain, unified corpse/bone/saved-grave raising with a separate uncapped undead population, pathfinding recovery, independent NPC factions, imperial garrisons and cavalry, horses and generated frontier missions.",
         "Patch 26: Tester-readiness integration — five destructible village banners, village occupation, faction-only resource gathering, contextual NPC memory and dialogue, shared meditation, Void Beam prison escape loop, autoplay, flying camera, water flight and larger boats.",
