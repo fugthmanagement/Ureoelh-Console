@@ -41,6 +41,17 @@ jobs:
         working-directory: android
         run: gradle wrapper --gradle-version 8.7
 
+      - name: Load signing key
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEY_B64" ]; then
+            echo "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/ureoelh.p12"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/ureoelh.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ANDROID_KEYSTORE_B64 is not set; this APK cannot update a previous install"
+          fi
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug

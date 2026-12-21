@@ -9,6 +9,15 @@ One APK that runs the whole Ureoelh site inside a WebView, fully offline, with a
 - **Live (slider past halfway, then released).** The app fetches `offline-manifest.json` from the published site, compares SHA-256 hashes, and downloads only files that are new or changed. Each file is verified before it replaces the old one. Files the site no longer ships are removed. Then the page reloads on the fresh copy with network allowed (cloud features work).
 - The last Live/Offline choice is remembered. If Live was on at launch, a sync starts automatically.
 
+## App screens
+
+- Native home screen (game cards, search, Live switch, sync progress, settings).
+- Games open full screen with system bars hidden; the Android back gesture returns home.
+
+## Signing
+
+Add a repository secret `ANDROID_KEYSTORE_B64` (base64 PKCS12, alias `ureoelh`) so new builds install over old ones without erasing saves.
+
 ## How the offline copy works
 
 - `tools/make-offline-manifest.js` writes `public/offline-manifest.json`: every file with its size and SHA-256, plus a version (`patch + digest`).

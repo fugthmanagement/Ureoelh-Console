@@ -1,17 +1,23 @@
 package com.ureoelh.starland;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
 import android.webkit.WebResourceRequest;
@@ -19,96 +25,231 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.SeekBar;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.Locale;
+
 /**
- * One APK that runs the whole Ureoelh site inside a WebView.
- *
- * Slider (top bar):
- *   Offline  - no network at all. Runs entirely from the cached copy.
- *   Live     - when released past halfway, syncs with the published site (downloads only what
- *              changed), then reloads on the fresh copy with network allowed.
+ * Native home screen (game list, search, Live switch, sync progress, settings).
+ * A chosen game runs full screen in a WebView; the back gesture returns home.
  */
 public class MainActivity extends Activity {
 
     private static final String PREFS = "ureoelh";
     private static final String KEY_LIVE = "live";
+    private static final String BASE = "https://" + SiteResolver.HOST + "/";
 
-    private WebView webView;
-    private SeekBar slider;
-    private TextView label;
-    private TextView status;
     private SiteStore store;
     private SiteResolver resolver;
     private SiteSync sync;
     private SharedPreferences prefs;
     private boolean live;
 
+    private WebView webView;
+    private ScrollView home;
+    private LinearLayout list;
+    private EditText search;
+    private Switch liveSwitch;
+    private ProgressBar progress;
+    private TextView status;
+    private boolean playing;
+    private boolean clearHistory;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(color("#080b12")));
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         live = prefs.getBoolean(KEY_LIVE, false);
-
         store = new SiteStore(this);
         resolver = new SiteResolver(store);
         sync = new SiteSync(store, BuildConfig.SITE_URL);
 
-        setContentView(buildLayout());
-        setupWebView();
-        setupServiceWorkerRouting();
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(color("#080b12"));
+        webView = new WebView(this);
+        webView.setVisibility(View.GONE);
+        home = buildHome();
+        root.addView(webView);
+        root.addView(home);
+        setContentView(root);
 
+        setupWebView();
         applyMode();
-        webView.loadUrl(SiteResolver.START_URL);
-        if (live) setLive(true); // Live was left on: sync now, the page reloads when it finishes
+        fillList();
+        if (live) startSync();
     }
 
-    private View buildLayout() {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#080b12"));
+    // ---- native home ----
 
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.VERTICAL);
-        bar.setPadding(dp(12), dp(6), dp(12), dp(6));
-        bar.setBackgroundColor(Color.parseColor("#0d1220"));
+    private ScrollView buildHome() {
+        LinearLayout page = column();
+        page.setPadding(dp(16), dp(16), dp(16), dp(24));
 
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.ic_logo);
+        header.addView(logo, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        TextView title = text("UREOELH", 24, "#eef4ff");
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setPadding(dp(12), 0, 0, 0);
+        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView settings = text("⚙", 26, "#eef4ff");
+        settings.setPadding(dp(12), dp(8), dp(4), dp(8));
+        settings.setContentDescription("Settings");
+        settings.setOnClickListener(v -> showSettings());
+        header.addView(settings);
+        page.addView(header);
 
-        TextView off = makeText("Offline", 12);
-        slider = new SeekBar(this);
-        slider.setMax(100);
-        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) { }
-            @Override public void onStartTrackingTouch(SeekBar s) { }
-            @Override public void onStopTrackingTouch(SeekBar s) {
-                setLive(s.getProgress() >= 50);
-            }
+        LinearLayout syncCard = column();
+        syncCard.setBackground(box("#111a2b", 16));
+        syncCard.setPadding(dp(16), dp(10), dp(16), dp(12));
+        liveSwitch = new Switch(this);
+        liveSwitch.setTextColor(color("#eef4ff"));
+        liveSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        liveSwitch.setOnCheckedChangeListener((b, on) -> { if (on != live) setLive(on); });
+        syncCard.addView(liveSwitch, new LinearLayout.LayoutParams(-1, dp(44)));
+        status = text("", 12, "#93a4bd");
+        syncCard.addView(status);
+        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setVisibility(View.GONE);
+        syncCard.addView(progress);
+        page.addView(syncCard, spaced());
+
+        search = new EditText(this);
+        search.setHint("Search games");
+        search.setSingleLine(true);
+        search.setTextColor(color("#eef4ff"));
+        search.setHintTextColor(color("#66758f"));
+        search.setBackground(box("#111a2b", 24));
+        search.setPadding(dp(18), dp(12), dp(18), dp(12));
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { fillList(); }
+            @Override public void afterTextChanged(Editable s) { }
         });
-        TextView on = makeText("Live", 12);
+        page.addView(search, spaced());
 
-        row.addView(off);
-        row.addView(slider, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(on);
+        list = column();
+        page.addView(list);
 
-        label = makeText("", 13);
-        label.setGravity(Gravity.CENTER);
-        status = makeText("", 11);
-        status.setAlpha(0.7f);
-        status.setGravity(Gravity.CENTER);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(page);
+        return scroll;
+    }
 
-        bar.addView(row);
-        bar.addView(label);
-        bar.addView(status);
+    private void fillList() {
+        list.removeAllViews();
+        String q = search.getText().toString().trim().toLowerCase(Locale.ROOT);
+        try (InputStream in = store.open("games.json")) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            JSONArray games = new JSONArray(out.toString("UTF-8"));
+            for (int i = 0; i < games.length(); i++) {
+                JSONObject g = games.getJSONObject(i);
+                String id = g.getString("id");
+                String path;
+                if (id.equals("murim")) path = "murim.html";
+                else if (id.equals("soccer") || id.equals("hoops") || id.equals("football") || id.equals("tennis"))
+                    path = "sports.html?game=" + id;
+                else path = "play.html?game=" + Uri.encode(id);
+                addCard(q, g.getString("title"), g.getString("genre"), g.getString("description"), g.getString("color"), path);
+            }
+        } catch (Exception e) {
+            list.addView(text("Could not read the game list: " + e.getMessage(), 13, "#ff8a8a"));
+        }
+        addCard(q, "Little Explorers", "Kids", "Toddler activities.", "#ffdb9d", "kids.html");
+        addCard(q, "Full web console", "More", "Records, favorites, account and everything else.", "#a7ff54", "index.html");
+    }
 
-        webView = new WebView(this);
-        root.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        root.addView(webView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        return root;
+    private void addCard(String query, String title, String genre, String description, String accent, String path) {
+        if (!query.isEmpty() && !(title + " " + genre).toLowerCase(Locale.ROOT).contains(query)) return;
+        LinearLayout card = new LinearLayout(this);
+        card.setBackground(box("#111a2b", 16));
+        card.setPadding(dp(14), dp(14), dp(14), dp(14));
+        card.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView badge = text(title.substring(0, 1), 22, "#071018");
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setGravity(Gravity.CENTER);
+        badge.setBackground(box(accent, 14));
+        card.addView(badge, new LinearLayout.LayoutParams(dp(52), dp(52)));
+
+        LinearLayout words = column();
+        words.setPadding(dp(14), 0, 0, 0);
+        TextView name = text(title, 17, "#eef4ff");
+        name.setTypeface(Typeface.DEFAULT_BOLD);
+        words.addView(name);
+        words.addView(text(genre.toUpperCase(Locale.ROOT), 11, accent));
+        words.addView(text(description, 12, "#93a4bd"));
+        card.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        card.setClickable(true);
+        card.setOnClickListener(v -> openPage(path));
+        list.addView(card, spaced());
+    }
+
+    private void showSettings() {
+        String version = sync.installedVersion();
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("Settings")
+                .setMessage("App " + BuildConfig.VERSION_NAME + "\nSynced content: "
+                        + (version == null ? "built-in copy" : version))
+                .setPositiveButton("Download latest APK", (d, w) -> openExternal(Uri.parse(BuildConfig.APK_URL)))
+                .setNeutralButton("Sync now", (d, w) -> { live = false; setLive(true); })
+                .setNegativeButton("Close", null)
+                .show();
+    }
+
+    // ---- full-screen game ----
+
+    private void openPage(String path) {
+        playing = true;
+        clearHistory = true;
+        home.setVisibility(View.GONE);
+        webView.setVisibility(View.VISIBLE);
+        webView.onResume();
+        webView.loadUrl(BASE + path);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+        immersive();
+        webView.requestFocus();
+    }
+
+    private void showHome() {
+        playing = false;
+        webView.loadUrl("about:blank"); // stops audio and game loops; the page saves on pagehide
+        webView.setVisibility(View.GONE);
+        home.setVisibility(View.VISIBLE);
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+    }
+
+    private void immersive() {
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && playing) immersive();
     }
 
     private void setupWebView() {
@@ -119,9 +260,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        // Several games open pages with target=_blank; keep them in this WebView.
         s.setSupportMultipleWindows(false);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -133,74 +272,86 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (SiteResolver.HOST.equals(uri.getHost())) return false;
-                // Outside links open in the system browser, not inside the game.
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                } catch (Exception ignored) { }
+                openExternal(uri);
                 return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (clearHistory && !"about:blank".equals(url)) {
+                    view.clearHistory();
+                    clearHistory = false;
+                }
+            }
+        });
+
+        // Service-worker requests come from the same local copy, so sw.js cannot serve stale files.
+        ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                return resolver.resolve(request);
             }
         });
     }
 
-    /** Serve service-worker traffic from the same local copy, so the site's sw.js cannot serve stale files. */
-    private void setupServiceWorkerRouting() {
-        if (Build.VERSION.SDK_INT >= 24) {
-            ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
-                @Override
-                public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
-                    return resolver.resolve(request);
-                }
-            });
-        }
+    private void openExternal(Uri uri) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception ignored) { }
     }
+
+    // ---- live / offline ----
 
     private void setLive(boolean wantLive) {
-        if (wantLive) {
-            if (sync.isRunning()) return;
-            live = true;
-            prefs.edit().putBoolean(KEY_LIVE, true).apply();
-            applyMode();
-            status.setText("Syncing with the live site…");
-            sync.start(new SiteSync.Listener() {
-                @Override
-                public void onProgress(int done, int total, String detail) {
-                    status.setText("Downloading " + done + " / " + total + " · " + detail);
-                }
-
-                @Override
-                public void onDone(int downloaded, int total, String version) {
-                    status.setText("Up to date · " + downloaded + " file(s) updated · v" + version);
-                    webView.reload();
-                }
-
-                @Override
-                public void onError(String message) {
-                    // Nothing downloaded is lost; the cached copy keeps working.
-                    status.setText("Sync failed, using cached copy: " + message);
-                }
-            });
-        } else {
-            live = false;
-            prefs.edit().putBoolean(KEY_LIVE, false).apply();
-            applyMode();
-            status.setText(sync.installedVersion() == null
-                    ? "Offline · built-in copy"
-                    : "Offline · cached v" + sync.installedVersion());
-        }
+        if (wantLive == live) return;
+        live = wantLive;
+        prefs.edit().putBoolean(KEY_LIVE, live).apply();
+        applyMode();
+        if (live) startSync();
     }
 
-    /** Applies the network rule for the current mode, and updates the slider label. */
     private void applyMode() {
-        label.setText(live ? "LIVE" : "OFFLINE");
         // Offline = the WebView may not touch the network at all.
         webView.getSettings().setBlockNetworkLoads(!live);
-        slider.setProgress(live ? 100 : 0);
+        liveSwitch.setChecked(live);
+        liveSwitch.setText(live ? "Live" : "Offline");
+        status.setText(live ? "Online features on" : "Playing from this phone. Slide to sync.");
+    }
+
+    private void startSync() {
+        if (sync.isRunning()) return;
+        status.setText("Checking for updates…");
+        progress.setIndeterminate(true);
+        progress.setVisibility(View.VISIBLE);
+        sync.start(new SiteSync.Listener() {
+            @Override
+            public void onProgress(int done, int total, String detail) {
+                progress.setIndeterminate(false);
+                progress.setMax(total);
+                progress.setProgress(done);
+                status.setText("Downloading " + done + " / " + total + " · " + detail);
+            }
+
+            @Override
+            public void onDone(int downloaded, int total, String version) {
+                progress.setVisibility(View.GONE);
+                status.setText("Up to date · " + downloaded + " file(s) updated");
+                fillList();
+            }
+
+            @Override
+            public void onError(String message) {
+                progress.setVisibility(View.GONE);
+                status.setText("Sync failed, using the copy on this phone: " + message);
+            }
+        });
     }
 
     @Override
     public void onBackPressed() {
-        if (webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        if (!playing) super.onBackPressed();
+        else if (webView.canGoBack()) webView.goBack();
+        else showHome();
     }
 
     @Override
@@ -215,13 +366,37 @@ public class MainActivity extends Activity {
         webView.onResume();
     }
 
-    private TextView makeText(String text, int sp) {
+    // ---- view helpers ----
+
+    private LinearLayout column() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        return l;
+    }
+
+    private TextView text(String value, int sp, String hex) {
         TextView t = new TextView(this);
-        t.setText(text);
-        t.setTextColor(Color.parseColor("#eef4ff"));
+        t.setText(value);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setPadding(dp(6), 0, dp(6), 0);
+        t.setTextColor(color(hex));
         return t;
+    }
+
+    private GradientDrawable box(String hex, int radius) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color(hex));
+        g.setCornerRadius(dp(radius));
+        return g;
+    }
+
+    private static int color(String hex) {
+        return Color.parseColor(hex);
+    }
+
+    private LinearLayout.LayoutParams spaced() {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.topMargin = dp(12);
+        return p;
     }
 
     private int dp(int v) {

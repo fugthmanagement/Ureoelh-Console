@@ -10,14 +10,29 @@ android {
         applicationId 'com.ureoelh.starland'
         minSdk 24
         targetSdk 34
-        versionCode 29300
-        versionName '29.3'
+        def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int
+        versionCode 29300 + run
+        versionName "29.3.${run}"
+        buildConfigField 'String', 'APK_URL', '"https://github.com/fugthmanagement/Ureoelh-Console/releases/download/apk-latest/Ureoelh-latest.apk"'
         // Where the live site is published (GitHub Pages). Live slider syncs from here.
         buildConfigField 'String', 'SITE_URL', '"https://fugthmanagement.github.io/Ureoelh-Console/public/"'
     }
 
     buildFeatures {
         buildConfig true
+    }
+
+    // Permanent key from the ANDROID_KEYSTORE_B64 secret; without it Gradle uses a throwaway debug key.
+    def keyPath = System.getenv('KEYSTORE_FILE')
+    if (keyPath) {
+        signingConfigs {
+            debug {
+                storeFile file(keyPath)
+                storePassword 'ureoelh-apk'
+                keyAlias 'ureoelh'
+                keyPassword 'ureoelh-apk'
+            }
+        }
     }
 
     buildTypes {

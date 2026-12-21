@@ -1,8 +1,7 @@
 {
- "version": "29.3+1b3b49cab5bc",
- "generated": "2026-12-21T21:52:26.700Z",
- "count": 167,
- "bytes": 48287492,
+ "version": "29.3+a0818b06ec7c",
+ "count": 168,
+ "bytes": 48289815,
  "files": [
   {
    "path": "advanced-games.js",
@@ -55,6 +54,11 @@
    "sha256": "8e9680c11f579bc238a9fbab94dfa25ae7df07dde7258afa4cbf52aef48ec6a5"
   },
   {
+   "path": "games.json",
+   "size": 1953,
+   "sha256": "b28ae2d9ac6de4cefa564ef30dce1c225c685e990cbb4be038d11173c411f60c"
+  },
+  {
    "path": "genesis-civilization.js",
    "size": 6144,
    "sha256": "9e3ea9aa76cc2be9a4277f8b3f23484af0f7045acbee09a5506ca4e93c349bc4"
@@ -96,8 +100,8 @@
   },
   {
    "path": "index.html",
-   "size": 4912,
-   "sha256": "f6ebfdad4b9653ac0cfeb012450aa08c9d43ec612959c2862c5e6bf3161bec20"
+   "size": 5282,
+   "sha256": "71f6533b8240711abcba0b40dd174d3a92135e0bd548967755cccc5d485ced4b"
   },
   {
    "path": "kid-audio.js",
@@ -707,7 +711,7 @@
   {
    "path": "sw.js",
    "size": 6867,
-   "sha256": "9e784fe3dfa4a396f025ae80e9a260abe47440ead694a6a7a339b2897ef133da"
+   "sha256": "69a82b82716a77a0f6f15515102fcf3c5e67eca3eb8d03a88ce1b1564c07a385"
   },
   {
    "path": "tycoon.js",

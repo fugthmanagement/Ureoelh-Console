@@ -1,0 +1,86 @@
+[
+ {
+  "id": "murim",
+  "title": "Starland Wuxia: QiStones",
+  "genre": "RPG",
+  "color": "#e2bb72",
+  "description": "A living Murim cultivation world: sects, martial arts, spiritual roots and territory."
+ },
+ {
+  "id": "circuit",
+  "title": "Neon Circuit",
+  "genre": "Racing",
+  "color": "#02c9ff",
+  "description": "Dodge traffic on a midnight speedway."
+ },
+ {
+  "id": "snake",
+  "title": "Viper Grid",
+  "genre": "Arcade",
+  "color": "#b2ff54",
+  "description": "Grow a neon serpent without crashing."
+ },
+ {
+  "id": "soccer",
+  "title": "Striker Arena",
+  "genre": "Sports",
+  "color": "#3eea8d",
+  "description": "Eleven-a-side soccer, leagues and international knockout cups."
+ },
+ {
+  "id": "fps",
+  "title": "Vector Strike",
+  "genre": "Action",
+  "color": "#ff5c68",
+  "description": "First-person maze target practice."
+ },
+ {
+  "id": "rpg",
+  "title": "Ashen Realms",
+  "genre": "RPG",
+  "color": "#a788ff",
+  "description": "Explore a dungeon, collect relics and escape."
+ },
+ {
+  "id": "rush",
+  "title": "Kitchen Rush",
+  "genre": "Simulation",
+  "color": "#ff9c49",
+  "description": "Cook and serve before patience runs out."
+ },
+ {
+  "id": "hoops",
+  "title": "Skyline Hoops",
+  "genre": "Sports",
+  "color": "#ffb04b",
+  "description": "Five-on-five basketball with league and cup modes."
+ },
+ {
+  "id": "football",
+  "title": "Gridiron Football",
+  "genre": "Sports",
+  "color": "#e7a55b",
+  "description": "American football with downs and team play."
+ },
+ {
+  "id": "tennis",
+  "title": "Baseline Tennis",
+  "genre": "Sports",
+  "color": "#a5e45b",
+  "description": "Singles tennis with games and sets."
+ },
+ {
+  "id": "blocks",
+  "title": "Prism Break",
+  "genre": "Arcade",
+  "color": "#5e8bff",
+  "description": "Break the entire wall with your bouncing ball."
+ },
+ {
+  "id": "match",
+  "title": "Crystal Cascade",
+  "genre": "Puzzle",
+  "color": "#ff70d6",
+  "description": "Swap adjacent gems to create lines of three."
+ }
+]

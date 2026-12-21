@@ -20,6 +20,17 @@ function walk(dir, base, out) {
   return out;
 }
 
+// games.json: the catalog the Android home screen draws, taken from games.js.
+try {
+  const src = fs.readFileSync(path.join(root, 'games.js'), 'utf8');
+  const m = src.match(/const catalog=(\[[\s\S]*?\])\.map\(/);
+  const games = eval(m[1]).map(([id, title, genre, color, description]) => ({ id, title, genre, color, description }));
+  fs.writeFileSync(path.join(root, 'games.json'), JSON.stringify(games, null, 1) + '\n');
+} catch (e) {
+  console.error('games.json not generated: ' + e.message);
+  process.exit(1);
+}
+
 const entries = walk(root, '', []).sort((a, b) => (a.rel < b.rel ? -1 : 1));
 const files = entries.map(({ abs, rel }) => {
   const buf = fs.readFileSync(abs);
@@ -32,7 +43,6 @@ try { patch = JSON.parse(fs.readFileSync(path.join(root, 'patch.json'), 'utf8'))
 const digest = crypto.createHash('sha256').update(files.map(f => f.path + f.sha256).join('\n')).digest('hex');
 const manifest = {
   version: `${patch}+${digest.slice(0, 12)}`,
-  generated: new Date().toISOString(),
   count: files.length,
   bytes: files.reduce((n, f) => n + f.size, 0),
   files,
