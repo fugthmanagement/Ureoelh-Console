@@ -194,3 +194,4 @@ w.MurimLife.init(s);w.MurimFrontierLands.seed(s);assert.ok(s.npcs.some(n=>n.oute
 const d={};for(let i=0;i<2000;i++){const r=w.MurimFrontierLands.rollRealm(s);d[r]=(d[r]||0)+1}const above=Object.keys(d).filter(k=>+k>6).reduce((a,k)=>a+d[k],0);assert.ok(above<60&&Math.max(...Object.keys(d).map(Number))>=3&&!d[0],'masters above Absolute Master are rare: '+above);
 const v=s.npcs.find(n=>n.kind==='local'&&C.living(n));v.maxHp=v.hp=100;let ok=false;for(let i=0;i<200&&!ok;i++){v.hp=100;v.dead=0;v.active=true;v.beheaded=false;w.MurimLife.hurt(s,v,120);ok=v.beheaded}assert.ok(ok,'big blows can behead');
 console.log('PASS outer islands, peninsula, rare masters, beheading')}
+require('./forge.cjs');
