@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Ureoelh" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#080b12</item>
+        <item name="android:windowBackground">#080b12</item>
+    </style>
+</resources>

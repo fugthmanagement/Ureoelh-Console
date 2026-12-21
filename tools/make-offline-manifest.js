@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+// Writes public/offline-manifest.json: every shipped file with its size and SHA-256.
+// The Android app compares this against its local copy and downloads only what changed.
+// Usage: node tools/make-offline-manifest.js [publicDir]
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const root = path.resolve(process.argv[2] || path.join(__dirname, '..', 'public'));
+const SKIP_FILES = new Set(['offline-manifest.json', '.DS_Store', 'Thumbs.db']);
+
+function walk(dir, base, out) {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name.startsWith('.')) continue;
+    const abs = path.join(dir, ent.name);
+    const rel = path.posix.join(base, ent.name);
+    if (ent.isDirectory()) walk(abs, rel, out);
+    else if (ent.isFile() && !SKIP_FILES.has(ent.name)) out.push({ abs, rel });
+  }
+  return out;
+}
+
+const entries = walk(root, '', []).sort((a, b) => (a.rel < b.rel ? -1 : 1));
+const files = entries.map(({ abs, rel }) => {
+  const buf = fs.readFileSync(abs);
+  return { path: rel, size: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex') };
+});
+
+// Version = patch number plus a digest of every file hash, so any content change makes a new version.
+let patch = 'dev';
+try { patch = JSON.parse(fs.readFileSync(path.join(root, 'patch.json'), 'utf8')).patch || patch; } catch (e) {}
+const digest = crypto.createHash('sha256').update(files.map(f => f.path + f.sha256).join('\n')).digest('hex');
+const manifest = {
+  version: `${patch}+${digest.slice(0, 12)}`,
+  generated: new Date().toISOString(),
+  count: files.length,
+  bytes: files.reduce((n, f) => n + f.size, 0),
+  files,
+};
+fs.writeFileSync(path.join(root, 'offline-manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
+console.log(`offline-manifest: ${files.length} files, ${(manifest.bytes / 1048576).toFixed(1)} MB, version ${manifest.version}`);

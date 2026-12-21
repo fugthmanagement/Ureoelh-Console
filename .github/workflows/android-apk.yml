@@ -1,0 +1,75 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main, murim-forge-system]
+    paths:
+      - 'android/**'
+      - 'public/**'
+      - 'tools/make-offline-manifest.js'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate Gradle wrapper
+        working-directory: android
+        run: gradle wrapper --gradle-version 8.7
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Name the APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Ureoelh-${GITHUB_SHA::7}.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Ureoelh-latest.apk
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ureoelh-apk
+          path: dist/*.apk
+          retention-days: 30
+
+      - name: Publish downloadable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=apk-latest
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Ureoelh APK (latest build)" \
+              --notes "Latest APK built from main by GitHub Actions. Commit ${GITHUB_SHA::7}." \
+              --prerelease --target "$GITHUB_SHA"
+          else
+            gh release edit "$TAG" --notes "Latest APK built from ${GITHUB_REF_NAME}. Commit ${GITHUB_SHA::7}."
+          fi
+          gh release upload "$TAG" dist/Ureoelh-latest.apk dist/Ureoelh-${GITHUB_SHA::7}.apk --clobber

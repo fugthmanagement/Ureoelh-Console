@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ureoelh.starland'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.ureoelh.starland'
+        minSdk 24
+        targetSdk 34
+        versionCode 29300
+        versionName '29.3'
+        // Where the live site is published (GitHub Pages). Live slider syncs from here.
+        buildConfigField 'String', 'SITE_URL', '"https://fugthmanagement.github.io/Ureoelh-Console/public/"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// 1) Regenerate the offline manifest from ../public.
+// 2) Copy the whole site into the APK so the first launch works offline with no download.
+tasks.register('prepareSite', Exec) {
+    workingDir rootDir.parentFile
+    commandLine 'node', 'tools/make-offline-manifest.js'
+}
+
+tasks.register('copySite', Copy) {
+    dependsOn 'prepareSite'
+    from new File(rootDir.parentFile, 'public')
+    into layout.projectDirectory.dir('src/main/assets/site')
+    exclude '.DS_Store'
+}
+
+tasks.named('preBuild') {
+    dependsOn 'copySite'
+}
