@@ -40,9 +40,14 @@
   ],
   "games": {
     "murim": {
-      "version": "V75",
-      "updated": "2026-12-21T08:53:33-05:00",
-      "notes": "Patch 29.1: weapon module with five weapon types (sword, saber, spear, dagger, staff) and distinct stats; weapon Qi reserve; Aura/Weapon output dropdown on the power slider."
+      "version": "29.3",
+      "updated": "2026-12-21T17:00:00-05:00",
+      "notes": [
+        "Murim Forge: professions, mining, recipe-driven forging, Qi-plus weapons, attunement and commissions",
+        "Save/load hardening: last good copy kept, verified writes, migration from the v1 save",
+        "Missions tab and What's new panel",
+        "Village layout, household homes, role schedules, militia and smithy capacity (logic)"
+      ]
     },
     "fps": {
       "version": 18,
