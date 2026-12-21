@@ -1,8 +1,9 @@
 {
-  "patch": "29.2",
-  "updated": "2026-12-21T16:45:00-05:00",
+  "patch": "29.3",
+  "updated": "2026-12-21T17:00:00-05:00",
   "branch": "main",
   "notes": [
+    "Patch 29.3: village layouts (smithy, market, well, drill yard, eight homes per village), stable household homes, role-based daily schedules (smiths at the forge, merchants at market, farmers in fields, militia drill at dusk, civilians out and about), militia strength, smithy capacity and war-scaled civilian counts. Logic is in place; placing these on the 3D map is the next step.",
     "Patch 29.2: merged the Murim Forge with the Patch 29.1 V75 weapon work. Adds a Missions tab (seven goals that pay silver once), a 'What's new' panel that reads patch.json, and a Level 10 exam button fix. Forge balance now follows the Design Bible: teacher ceilings, Option C rejection bands, safe Qi floor and a conservation ledger.",
     "Patch 29.2: save hardening (last-good copy kept before every write, damaged saves recover from the previous copy, storage-full handling, serialisation and verification errors reported), Forge data repair on load, a market economy (supply, demand, war demand, buy/sell spread), and new Quench and rock-sounding mini-games.",
     "Patch 29: Murim Forge. Mining and Blacksmithing professions (learn both; Level 10 exam promotes to Pure Miner / Pure Blacksmith), vein surveying and slider extraction with finite deposits, a recipe-driven three-stage forge (melt, pour with floating inventory, hammer and engrave), failure and salvage, Qi-plus weapons with ranks Itoeh/Mitoeh/Estoch/Kinueh and Low/Mid/High/Peak quality, per-attack Qi output slider, opt-in auto-replenish from current Qi with a safety floor, weapon attunement and history, rare Qi recovery arts, faction and personal commissions, and undead gold for Transcendent+ / Inferchange. New saves data is stored under s.forge only; save/load code is unchanged.",
