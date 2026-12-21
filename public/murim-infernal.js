@@ -37,7 +37,7 @@
   for(const n of bodies){if(s.qi<per)break;
    const age=n.deadAt!=null?Math.max(0,(s.day*120+s.time)-n.deadAt):0,rot=Math.min(.6,age/500)+(n.bones?.1:0);
    const grave=n.corpsePosition||n.gravePosition||n.lastPosition;if(grave&&Number.isFinite(grave.x)&&Number.isFinite(grave.z)){n.x=grave.x;n.z=grave.z}n.region=s.region;n.spawnCorpse=false;if(!C0.resurrect(s,n))continue;n.deadAt=null;n.vanished=false;n.graveRaisedAt=s.day*120+s.time;
-   s.qi-=per;n.infernalUndead=true;n.infernalTemporary=!n.infernalBound;n.infernalNoInfighting=true;n.hostile=false;n.loyalty=100;n.relationship=100;n.bones=false;n.hp=Math.max(1,Math.round((n.maxHp||100)*(.6-rot)));n.infernalResummonAt=0;
+   s.qi-=per;n.infernalUndead=true;n.infernalColor=s.aura||n.aura||'#62e5ca';n.infernalTemporary=!n.infernalBound;n.infernalNoInfighting=true;n.hostile=false;n.loyalty=100;n.relationship=100;n.bones=false;n.hp=Math.max(1,Math.round((n.maxHp||100)*(.6-rot)));n.infernalResummonAt=0;
    n.genesis=n.genesis||{};n.genesis.goal='Serve the Infernal Cult';n.genesis.target=null;n.genesis.threat=0;n.genesis.memory=n.genesis.memory||[];
    if(!s.followers.includes(n.id))s.followers.push(n.id);if(!n.infernalBound&&!q.temporaryIds.includes(n.id))q.temporaryIds.push(n.id);first=first||n;k++}
   if(!k)return {ok:false,reason:'Those bodies cannot be raised'};
@@ -68,7 +68,7 @@
   const q=init(s),ids=q.boundIds.slice(0,Math.max(0,count|0));let done=0,waiting=0;const cost=ids.length*12;if(s.qi<cost)return {ok:false,reason:'Summoning '+ids.length+' servant(s) requires '+cost+' Qi'};s.qi-=cost;
   for(const id of ids){const n=s.npcs.find(n=>n.id===id);if(!n)continue;
    if(!C().living(n)){const now=s.day*120+s.time;if((n.infernalResummonAt||0)>now){waiting++;continue}cure(n);n.deadAt=null;n.vanished=false;n.bones=false;n.dead=0;n.active=true;n.hp=n.maxHp;delete n.corpsePosition;n.injury=n.injury||{bleed:0,limbs:[],down:false};n.injury.down=false}
-   n.region=s.region;n.x=s.x+Math.cos(done*2.4)* (3+done%3);n.z=s.z+Math.sin(done*2.4)*(3+done%3);n.hostile=false;n.infernalBound=true;n.infernalUndead=true;n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.loyalty=100;
+   n.region=s.region;n.x=s.x+Math.cos(done*2.4)* (3+done%3);n.z=s.z+Math.sin(done*2.4)*(3+done%3);n.hostile=false;n.infernalBound=true;n.infernalUndead=true;n.infernalColor=s.aura||n.infernalColor||n.aura||'#62e5ca';n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.loyalty=100;
    if(!s.followers.includes(id))s.followers.push(id);n.genesis=n.genesis||{};n.genesis.goal='Protect the Infernal Cult leader';n.genesis.target=null;n.genesis.threat=0;done++;
   }
   return {ok:done>0,message:done+' bound servant(s) summoned to your side.'+(waiting?' '+waiting+' fallen servant(s) still on resummon cooldown.':'')};
@@ -77,7 +77,7 @@
  function preserveRespawn(old,fresh){
   const q=init(old),oldIds=q.boundIds.slice(),mapping=new Map();fresh.infernal=JSON.parse(JSON.stringify(q));fresh.npcs=fresh.npcs||[];fresh.followers=[];
   let next=Math.max(0,...fresh.npcs.map(n=>Number(n.id)||0))+1;
-  for(const n of old.npcs.filter(n=>oldIds.includes(n.id))){const copy=JSON.parse(JSON.stringify(n));const previous=copy.id;copy.id=next++;mapping.set(previous,copy.id);copy.active=true;copy.dead=0;copy.hp=Math.max(1,Math.round((copy.maxHp||100)*.45));copy.region=0;copy.x=8+fresh.npcs.length%7*2;copy.z=8+fresh.npcs.length%5*2;copy.hostile=false;copy.infernalBound=true;copy.infernalUndead=true;copy.infernalTemporary=false;copy.infernalCult='Infernal Cult';copy.memberOf='Infernal Cult';copy.factionType='Cult';copy.rank='Bound Undead';fresh.npcs.push(copy);fresh.followers.push(copy.id)}
+  for(const n of old.npcs.filter(n=>oldIds.includes(n.id))){const copy=JSON.parse(JSON.stringify(n));const previous=copy.id;copy.id=next++;mapping.set(previous,copy.id);copy.active=true;copy.dead=0;copy.hp=Math.max(1,Math.round((copy.maxHp||100)*.45));copy.region=0;copy.x=8+fresh.npcs.length%7*2;copy.z=8+fresh.npcs.length%5*2;copy.hostile=false;copy.infernalBound=true;copy.infernalUndead=true;copy.infernalColor=old.aura||copy.infernalColor||copy.aura||'#62e5ca';copy.infernalTemporary=false;copy.infernalCult='Infernal Cult';copy.memberOf='Infernal Cult';copy.factionType='Cult';copy.rank='Bound Undead';fresh.npcs.push(copy);fresh.followers.push(copy.id)}
   fresh.infernal.boundIds=oldIds.map(id=>mapping.get(id)).filter(id=>id!==undefined);fresh.infernal.temporaryIds=[];return fresh;
  }
  function tick(s,dt,resources=[]){
