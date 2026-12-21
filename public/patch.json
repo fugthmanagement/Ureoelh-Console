@@ -1,10 +1,12 @@
 {
-  "patch": "29.1",
-  "updated": "2026-12-21T01:30:00-05:00",
+  "patch": "29.2",
+  "updated": "2026-12-21T16:45:00-05:00",
   "branch": "main",
   "notes": [
-    "Patch 29.1: save hardening (last-good copy kept before every write, damaged saves recover from the previous copy, storage-full handling, serialisation and verification errors reported), Forge data repair on load, a market economy (supply, demand, war demand, buy/sell spread), and new Quench and rock-sounding mini-games.",
+    "Patch 29.2: merged the Murim Forge with the Patch 29.1 V75 weapon work. Adds a Missions tab (seven goals that pay silver once), a 'What's new' panel that reads patch.json, and a Level 10 exam button fix. Forge balance now follows the Design Bible: teacher ceilings, Option C rejection bands, safe Qi floor and a conservation ledger.",
+    "Patch 29.2: save hardening (last-good copy kept before every write, damaged saves recover from the previous copy, storage-full handling, serialisation and verification errors reported), Forge data repair on load, a market economy (supply, demand, war demand, buy/sell spread), and new Quench and rock-sounding mini-games.",
     "Patch 29: Murim Forge. Mining and Blacksmithing professions (learn both; Level 10 exam promotes to Pure Miner / Pure Blacksmith), vein surveying and slider extraction with finite deposits, a recipe-driven three-stage forge (melt, pour with floating inventory, hammer and engrave), failure and salvage, Qi-plus weapons with ranks Itoeh/Mitoeh/Estoch/Kinueh and Low/Mid/High/Peak quality, per-attack Qi output slider, opt-in auto-replenish from current Qi with a safety floor, weapon attunement and history, rare Qi recovery arts, faction and personal commissions, and undead gold for Transcendent+ / Inferchange. New saves data is stored under s.forge only; save/load code is unchanged.",
+    "Patch 29.1 / V75: murim-weapons.js adds five weapon types with distinct stats, a weapon Qi reserve drawn per slash, and an Aura/Weapon dropdown that decides what the power slider controls.",
     "Patch 28.2 / V74 gameplay update: raised undead render as aura-colored shadow humanoids with persistent particles; NPC habitat populations replenish over time; autoplay uses obstacle-aware waypoint navigation; game description and version metadata are synchronized.",
     "Patch 28.2 release stamp: aligns public metadata with the V74 title screen and the main-branch civilization/soul systems. This is a metadata release; gameplay loops listed in the verification notes still need dedicated regression tests and playtesting.",
     "Patch 28.2 main-branch baseline: five procedural cities, thirty villages, tile districts and autonomous faction houses; Demi-Dark Mother Champion identity; soul-form death and body possession; Genesis animal population systems; GOAP goals and missions; cooking/ingredients and mount controls. Existing saved-world data is preserved.",
@@ -37,28 +39,9 @@
   ],
   "games": {
     "murim": {
-      "version": 74,
-      "updated": "2026-12-20T22:15:00-05:00",
-      "notes": [
-        "Patch 28.2: two outer islands, the peninsula, Dark Mother descendant and ghouls; this is the current Starland release description.",
-        "Patch 28.2 / V74: colored shadow-form raised servants with persistent aura and particles; aura-color inheritance for new and existing undead; habitat population recovery; obstacle-aware autoplay routing; synchronized console release metadata.",
-        "Rare wandering masters: Absolute Master is the normal ceiling; masters beyond it are ~1% and scale near your realm; NPCs of Ascended Immortal and above fly (faster, ignore obstacles); NPCs of Zenith and above can roam over water.",
-        "Patch 28: robust audit patch (Dec 20 to 28 requests). Boats are bigger, grow with the days and can be destroyed; sunk boats make raiders drown or swim ashore.",
-        "Dark Mother: Void Beam hotkey now uses your locked target; defeated prisoners rise as your undead; escape spots are real places (island villages, peninsula only from Absolute Master); True Life Qi lock truly blocks Qi gain.",
-        "Forced and voluntary recruits now get proper trust (no more hostile reputation after joining); followers can never be hostile.",
-        "Patch 27.4: FIXED loading saves — village banners crashed the world rebuild (school colour index out of range), so Continue returned to the title screen; older saves (Patch 25 and earlier) and current saves now load. Added a load/save regression test.",
-        "Patch 27.3: Restore saved game reloads the existing selected slot without generating a new world.",
-        "Patch 27.2: restore Patch 26 core loader order and defer optional Patch 27 systems until after world rebuild; preserve existing save slots and schema.",
-        "Patch 27.1: restore saved-world loading by initializing Genesis before Survival.init; no save wipe or schema reset.",
-        "Patch 27: world autonomy and tester readiness — altitude-following flight camera, explorable 3D Infernal Domain, unified corpse/bone/saved-grave raising with a separate uncapped undead population, pathfinding recovery, independent NPC factions, imperial garrisons and cavalry, horses and generated frontier missions.",
-        "Patch 26: Tester-readiness integration — five destructible village banners, village occupation, faction-only resource gathering, contextual NPC memory and dialogue, shared meditation, Void Beam prison escape loop, autoplay, flying camera, water flight and larger boats.",
-        "Patch 25: Dark Mother upgrade — raise any body again and again (bones too), several at once; ascension frailty is now a stacking timed debuff that heals over time (3x faster resting); fallen bound servants can be resummoned after a cooldown at full health; new Recall to Domain art.",
-        "Patch 24: enemy camp flag siege and capture, tree harvesting for wood, faction disciple gathering (wood, silver, herbs and stone), automatic leader defense, Dark Mother Gift Art, permanent undead binding, summons and Domain Plane.",
-        "Patch 21: new realms, auto breakthrough boosts, Qi numbers, faction teams, cap 60",
-        "Patch 20: isolated plant-flag claim, fenced camp systems, altitude-aware collision, flight, faction levels, cult loyalty, assault orders",
-        "Patch 19: faction Orders (target realm, selection, share Qi, Qi stones), slower hunger at higher realms",
-        "Patch 18: single confirm Respawn keeping power, arts, missions, faction name; clears settlements"
-      ]
+      "version": "V75",
+      "updated": "2026-12-21T08:53:33-05:00",
+      "notes": "Patch 29.1: weapon module with five weapon types (sword, saber, spear, dagger, staff) and distinct stats; weapon Qi reserve; Aura/Weapon output dropdown on the power slider."
     },
     "fps": {
       "version": 18,

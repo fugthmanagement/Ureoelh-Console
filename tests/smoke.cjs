@@ -196,3 +196,10 @@ const v=s.npcs.find(n=>n.kind==='local'&&C.living(n));v.maxHp=v.hp=100;let ok=fa
 console.log('PASS outer islands, peninsula, rare masters, beheading')}
 require('./forge.cjs');
 require('./save.cjs');
+
+{const src=fs.readFileSync('public/murim-weapons.js','utf8'),ctx={window:{}};vm.runInNewContext(src,ctx);const W=ctx.window.MurimWeapons;
+const sword=W.make('sword',{invested:50}),dagger=W.make('dagger',{invested:50});assert.ok(W.TYPES.dagger.speed>W.TYPES.sword.speed&&W.TYPES.spear.reach>W.TYPES.dagger.reach,'weapon types have distinct stats');assert.notEqual(sword.reach,dagger.reach);
+const s=W.hydrate({output:70});assert.equal(s.powerSource,'aura');s.powerSource='weapon';W.setOutput(s,100);assert.equal(s.weaponOutput,100);assert.equal(s.output,70,'aura output untouched when weapon is selected');
+const w=W.make('staff',{invested:300});assert.equal(W.draw(w,99999),300);assert.equal(w.reserve,0);assert.equal(W.refill(w,50),50);assert.equal(W.draw(w,0),0);
+console.log('PASS weapons output split and reserve');}
+require('./missions.cjs');
