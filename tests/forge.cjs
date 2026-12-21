@@ -4,9 +4,9 @@ const F=w.MurimForge,C=w.MurimCore;let seed=7;const rng=()=>(seed=(seed*16807)%2
 const fresh=()=>{const s=C.create();s.maxQi=3000;s.qi=3000;s.silver=500;s.realm=0;F.init(s);return s};
 // professions: both learnable, independent
 {const s=fresh();assert.ok(F.learn(s,'mining').ok&&F.learn(s,'smithing').ok);assert.ok(!F.learn(s,'mining').ok);assert.equal(s.forge.prof.mining.lvl,1);
- for(let i=0;i<400;i++)F.addXp(s,'mining',30);assert.equal(s.forge.prof.mining.lvl,9);assert.equal(s.forge.prof.smithing.lvl,1);assert.ok(!s.forge.prof.mining.pure);
- assert.ok(!F.promote(s,'mining',.5).ok);assert.ok(F.promote(s,'mining',.8).ok);assert.equal(F.title(s,'mining'),'Pure Miner');assert.equal(s.forge.prof.smithing.lvl,1);assert.equal(F.title(s,'smithing'),'Apprentice Smith');
- assert.ok(!F.promote(s,'smithing',1).ok,'smith not at 9')}
+ assert.equal(s.forge.prof.mining.lvl,1);s.forge.prof.mining.teacher=10;for(let i=0;i<400;i++)F.addXp(s,'mining',30);assert.equal(s.forge.prof.mining.lvl,9);assert.equal(s.forge.prof.smithing.lvl,1);assert.ok(!s.forge.prof.mining.pure);
+ assert.ok(!F.promote(s,'mining',{purity:.5,fractured:false}).ok);assert.ok(F.startExam(s,'mining').ok);assert.ok(F.promote(s,'mining',{purity:.9,fractured:false}).ok);assert.equal(F.title(s,'mining'),'Pure Miner (mastery 1)');assert.equal(s.forge.prof.smithing.lvl,1);assert.equal(F.title(s,'smithing'),'Apprentice Smith');
+ assert.ok(!F.promote(s,'smithing',{quality:3,catastrophic:false}).ok,'smith not at 9')}
 // ranks: non-overlapping thresholds
 {const r=F.rankName;assert.deepEqual([0,99,100,499,500,999,1000,5000].map(r),['Itoeh','Itoeh','Mitoeh','Mitoeh','Estoch','Estoch','Kinueh','Kinueh'])}
 // mining: veins deplete, never infinite, regen bounded
@@ -56,14 +56,14 @@ const job=(o={})=>Object.assign({recipe:'sword',name:'Test Blade',where:'player'
  assert.ok(F.advanceStage(s,w1).ok&&w1.stage===2);const stolen=mk({attuned:'oldmaster',owner:'player',stage:3});assert.ok(!F.beginAttune(s,stolen).ok,'stolen weapon keeps its previous bond');
  assert.ok(!F.attuneStep(s,stolen).ok);const cap=F.sever(s,stolen,()=>.9);assert.ok(cap.ok&&stolen.attuned===null&&stolen.reserve===600,'sever frees it but returns no Qi');assert.ok(F.beginAttune(s,stolen).ok);
  F.release(s,w1);assert.equal(w1.attuned,null);assert.ok(F.beginAttune(s,w1).ok&&w1.attuning.progress>0,'released weapons attune faster');
- const legend=mk({rank:3,q:3,invested:1500,special:{rejects:true,minRealm:6}});assert.equal(F.rejection(s,legend),2);const lr=Object.assign({},legend,{special:{rejects:true,minRealm:4}});assert.equal(F.rejection(s,lr),1);assert.equal(F.rejection(s,mk({})),0,'ordinary weapons never reject');
+ const legend=mk({rank:3,q:3,invested:1500,special:{rejects:true,minRealm:6},hostility:.9});assert.equal(F.rejection(s,legend),2,'gap+mismatch+hostility = backlash band');const lr=Object.assign({},legend,{special:{rejects:true,minRealm:4}});assert.equal(F.rejection(s,lr),1);assert.equal(F.rejection(s,mk({})),0,'ordinary weapons never reject');
  let hit=false;F.beginAttune(s,legend);for(let i=0;i<60;i++){s.qi=3000;const r=F.attuneStep(s,legend,5,()=>.95);if(r.backlash)hit=true}assert.ok(hit&&legend.cond===100,'severe rejection causes backlash but never destroys');
  const lowc=mk({stage:4,q:0});s.realm=1;assert.ok(F.stageCap(s,lowc)<4,'rank sets potential, not mastery')}
 // rare recovery never duplicates Qi
-{const s=fresh();F.learn(s,'smithing');s.forge.prof.smithing.lvl=10;s.forge.prof.smithing.pure=true;kit(s);const a=F.forge(s,job({qi:600}),rng).weapon;const total=s.maxQi+a.invested;assert.equal(total,3000);const sr=F.soulReforge(s,a,()=>.99);assert.ok(sr.ok);assert.ok(s.maxQi+a.invested<=3000,'soul reforge recovers a portion only');
- const s2=fresh();F.learn(s2,'smithing');s2.forge.prof.smithing.lvl=10;kit(s2);const x=F.forge(s2,job({qi:400}),rng).weapon,y=F.forge(s2,job({qi:100,steps:[{slot:'primary',mat:'iron',qty:4}]}),rng);kit(s2);const y2=F.forge(s2,job({qi:100}),rng).weapon;const sum=x.invested+y2.invested;assert.ok(F.divineRecast(s2,x,y2,150).ok);assert.equal(x.invested+y2.invested,sum,'recast redistributes only');
+{const s=fresh();F.learn(s,'smithing');s.forge.prof.smithing.lvl=10;s.forge.prof.smithing.pure=true;s.forge.prof.smithing.mastery=6;kit(s);const a=F.forge(s,job({qi:600}),rng).weapon;const total=s.maxQi+a.invested;assert.equal(total,3000);const sr=F.soulReforge(s,a,()=>.99);assert.ok(sr.ok);assert.ok(s.maxQi+a.invested<=3000,'soul reforge recovers a portion only');
+ const s2=fresh();F.learn(s2,'smithing');s2.forge.prof.smithing.lvl=10;kit(s2);const x=F.forge(s2,job({qi:400}),rng).weapon,y=F.forge(s2,job({qi:100,steps:[{slot:'primary',mat:'iron',qty:4}]}),rng);kit(s2);const y2=F.forge(s2,job({qi:100}),rng).weapon;const sum=x.invested+y2.invested;assert.ok(F.divineRecast(s2,x,y2,150).ok);assert.equal(x.invested+y2.invested+s2.forge.ledger.burned,sum,'recast moves Qi and burns the 10% loss, nothing duplicated');
  const bad=fresh();F.learn(bad,'smithing');assert.ok(!F.divineRecast(bad,x,y2,10).ok,'needs Divine Forging');
- const s4=fresh();s4.forge.lostMax=500;s4.maxQi=2500;s4.forge.mats.special=1;const hr=F.heavenlyResonance(s4);assert.ok(hr.ok&&hr.back<500&&s4.maxQi===2500+hr.back&&s4.forge.lostMax===500-hr.back)}
+ const s4=fresh();s4.forge.ledger.burned=500;s4.maxQi=2500;s4.forge.mats.special=1;const hr=F.heavenlyResonance(s4);assert.ok(hr.ok&&hr.back<500&&s4.maxQi===2500+hr.back&&s4.forge.ledger.burned===500-hr.back)}
 // commissions: contracts, deadline, confirmation, protects heirloom
 {const s=fresh();F.learn(s,'smithing');kit(s);s.day=1;const wp=F.forge(s,job({qi:0}),rng).weapon;const c=F.genCommissions(s,rng)||s.forge.comm[0];c.rtype='sword';c.minQuality=0;c.minRank=0;c.imprint=null;c.qty=1;c.state='open';assert.ok(F.acceptCommission(s,c.id).ok);
  const nc=F.fulfill(s,c.id,wp.id,false);assert.ok(!nc.ok&&nc.needsConfirm,'no silent consumption');const silver=s.silver;assert.ok(F.fulfill(s,c.id,wp.id,true).ok);assert.ok(s.silver>silver);assert.ok(!s.forge.weapons.some(x=>x.id===wp.id));
