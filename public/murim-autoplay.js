@@ -16,12 +16,12 @@
    if(q.focus==='cultivation'){s.meditate=true;q.mode='cultivating';return{move:{x:0,y:0},mode:q.mode}}
    q.mode='scouting';return{move:{x:Math.sin((s.time||0)*.2)*.18,y:Math.cos((s.time||0)*.2)*.18},mode:q.mode};
   }
-  const target=chosen.target,d=dist(s,target),dx=target.x-s.x,dz=target.z-s.z,yaw=ctx.yaw||0;
+  const target=chosen.target,d=dist(s,target),waypoint=root.MurimSolid?.waypoint?.(s,target)||target,dx=waypoint.x-s.x,dz=waypoint.z-s.z,yaw=ctx.yaw||0;
   q.mode=chosen.mode;q.lastTarget=target.id;
   if(d<3.2){q.stuck=0;return{move:{x:0,y:0},attackTarget:target,mode:q.mode}}
   q.stuck=(q.stuck||0)+dt;
   let wx=dx/Math.max(.01,d),wz=dz/Math.max(.01,d);
-  if(q.stuck>1.4){const side=(Math.floor((s.time||0)/1.4)%2?1:-1);const ox=wx,oz=wz;wx=ox*.65-oz*.76*side;wz=oz*.65+ox*.76*side;if(q.stuck>2.8)q.stuck=0}
+  if(q.stuck>1.4){const side=(Math.floor(q.stuck/1.4)%2?1:-1);const ox=wx,oz=wz;wx=ox*.72-oz*.69*side;wz=oz*.72+ox*.69*side;if(q.stuck>5.6){root.MurimSolid?.repath?.(s);q.stuck=0}}
   const lx=wx*Math.cos(yaw)-wz*Math.sin(yaw),ly=wx*Math.sin(yaw)+wz*Math.cos(yaw);
   return{move:{x:lx,y:ly},attackTarget:null,mode:q.mode};
  }
