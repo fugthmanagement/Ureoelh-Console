@@ -86,7 +86,7 @@
   h.tiles=tileGrid(id,x,z,city?62:23,city?6:3,h.factionIds);
   let serial=0;
   for(const f of localFactions){
-   const members=city?5+Math.floor(hash(s.seed,index,serial+21)*3):5+Math.floor(hash(s.seed,index,serial+21)*2);
+   const members=city?5+Math.floor(hash(s.seed,index,serial+21)*3):5+Math.floor(hash(s.seed,index,serial+21)*2);f.populationTarget=members;f.replenishAt=0;
    let familyNames=[];
    if(f.type==='Clan'||f.type==='Family'){
     const howMany=1+Math.floor(hash(s.seed,index,serial+33)*5);
@@ -168,6 +168,17 @@
  function tick(s,dt){
   const z=init(s);if(!z)return;z.clock+=dt;z.t=(z.t||0)+dt;if(z.t<3)return;dt=z.t;z.t=0;
   for(const h of [...z.cities,...z.villages]){
+   for(const f of z.factions.filter(f=>f.habitatId===h.id&&f.active)){
+    f.populationTarget=Math.max(1,f.populationTarget||f.members?.length||5);f.replenishAt=f.replenishAt||0;
+    const livingMembers=(f.members||[]).filter(id=>{const n=s.npcs.find(q=>q.id===id);return n&&C().living(n)}).length;
+    if(livingMembers<f.populationTarget&&z.clock>=f.replenishAt){
+     const index=(f.members||[]).length,count=f.populationTarget,n=makePerson(s,h,f,index,count,null);
+     n.factionLeaderId=f.leaderId;n.factionYoungLeaderId=f.youngLeaderId;n.factionElders=(f.elders||[]).slice();f.members.push(n.id);
+     if(!f.leaderId||!s.npcs.some(q=>q.id===f.leaderId&&C().living(q))){f.leaderId=n.id;n.leader=true;n.factionRole=rankSet(f.type,0,count,false);n.rank=n.factionRole}
+     if(!f.youngLeaderId){f.youngLeaderId=n.id;n.youngLeader=true}
+     f.replenishAt=z.clock+18;
+    }
+   }
    const local=s.npcs.filter(n=>n.homeHabitatId===h.id&&C().living(n));
    h.population=local.length;h.food=clamp((h.food||0)+local.filter(n=>n.job==='Farmer'||n.genesis?.occupation==='Farmer').length*.2*dt- local.reduce((v,n)=>v+(n.genesis?.hunger||n.hunger||0),0)*.0003*dt,0,999);
    h.alert=local.some(n=>n.hostile)?2:Math.max(0,(h.alert||0)-.02*dt);
