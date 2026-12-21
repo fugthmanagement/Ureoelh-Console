@@ -1,8 +1,9 @@
 {
-  "patch": "29",
-  "updated": "2026-12-21T01:00:00-05:00",
+  "patch": "29.1",
+  "updated": "2026-12-21T01:30:00-05:00",
   "branch": "main",
   "notes": [
+    "Patch 29.1: save hardening (last-good copy kept before every write, damaged saves recover from the previous copy, storage-full handling, serialisation and verification errors reported), Forge data repair on load, a market economy (supply, demand, war demand, buy/sell spread), and new Quench and rock-sounding mini-games.",
     "Patch 29: Murim Forge. Mining and Blacksmithing professions (learn both; Level 10 exam promotes to Pure Miner / Pure Blacksmith), vein surveying and slider extraction with finite deposits, a recipe-driven three-stage forge (melt, pour with floating inventory, hammer and engrave), failure and salvage, Qi-plus weapons with ranks Itoeh/Mitoeh/Estoch/Kinueh and Low/Mid/High/Peak quality, per-attack Qi output slider, opt-in auto-replenish from current Qi with a safety floor, weapon attunement and history, rare Qi recovery arts, faction and personal commissions, and undead gold for Transcendent+ / Inferchange. New saves data is stored under s.forge only; save/load code is unchanged.",
     "Patch 28.2 / V74 gameplay update: raised undead render as aura-colored shadow humanoids with persistent particles; NPC habitat populations replenish over time; autoplay uses obstacle-aware waypoint navigation; game description and version metadata are synchronized.",
     "Patch 28.2 release stamp: aligns public metadata with the V74 title screen and the main-branch civilization/soul systems. This is a metadata release; gameplay loops listed in the verification notes still need dedicated regression tests and playtesting.",

@@ -195,3 +195,4 @@ const d={};for(let i=0;i<2000;i++){const r=w.MurimFrontierLands.rollRealm(s);d[r
 const v=s.npcs.find(n=>n.kind==='local'&&C.living(n));v.maxHp=v.hp=100;let ok=false;for(let i=0;i<200&&!ok;i++){v.hp=100;v.dead=0;v.active=true;v.beheaded=false;w.MurimLife.hurt(s,v,120);ok=v.beheaded}assert.ok(ok,'big blows can behead');
 console.log('PASS outer islands, peninsula, rare masters, beheading')}
 require('./forge.cjs');
+require('./save.cjs');

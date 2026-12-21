@@ -29,10 +29,20 @@ const IMPRINT={single:{n:'Single skill',cost:1},set:{n:'Skill set',cost:3},art:{
 /* ---------- state ---------- */
 function init(s){const f=s.forge=s.forge||{};f.v=1;f.prof=f.prof||{};for(const k of ['mining','smithing'])f.prof[k]=f.prof[k]||{learned:false,xp:0,lvl:0,pure:false,exam:0};
  f.mats=f.mats||{};f.faction=f.faction||{};f.veins=f.veins||[];f.weapons=f.weapons||[];f.cores=f.cores||[];f.market=f.market||{};f.comm=f.comm||[];f.log=f.log||[];f.seq=f.seq||1;f.clock=f.clock||0;
- f.lostMax=f.lostMax||0;f.qiLog=f.qiLog||[];f.equipped=f.equipped??null;f.manuals=f.manuals||[];f.session=null;return f}
+ f.lostMax=f.lostMax||0;sanitize(s,f);f.qiLog=f.qiLog||[];f.equipped=f.equipped??null;f.manuals=f.manuals||[];f.session=null;return f}
 const log=(f,t)=>{f.log.push((f.log.length?'':'')+t);if(f.log.length>80)f.log.shift()};
 const qlog=(f,e)=>{f.qiLog.push(e);if(f.qiLog.length>60)f.qiLog.shift()};
 const bagAdd=(bag,id,n)=>{bag[id]=(bag[id]||0)+n;if(bag[id]<=0)delete bag[id]};
+/* repair damaged or hand-edited data without discarding progress */
+const num=(v,d=0)=>Number.isFinite(v)?v:d;
+function sanitize(s,f){f=f||s.forge;let fixed=0;const fix=(o,k,d,lo=-Infinity,hi=Infinity)=>{const v=Math.max(lo,Math.min(hi,num(o[k],d)));if(v!==o[k]){o[k]=v;fixed++}};
+ for(const k of ['mining','smithing']){const p=f.prof[k];if(!p||typeof p!=='object')f.prof[k]=p={learned:false,xp:0,lvl:0,pure:false,exam:0};fix(p,'xp',0,0);fix(p,'lvl',p.learned?1:0,0,10);fix(p,'exam',0,0)}
+ for(const b of ['mats','faction','market']){if(!f[b]||typeof f[b]!=='object')f[b]={};for(const k of Object.keys(f[b]))if(!(f[b][k]>0)||!Number.isFinite(f[b][k])){delete f[b][k];fixed++}}
+ if(!Array.isArray(f.veins))f.veins=[];f.veins=f.veins.filter(v=>v&&typeof v==='object'&&Number.isFinite(v.size));for(const v of f.veins){fix(v,'left',0,0,v.size);fix(v,'stability',50,0,100)}
+ if(!Array.isArray(f.weapons))f.weapons=[];const seen=new Set();f.weapons=f.weapons.filter(w=>w&&typeof w==='object'&&!seen.has(w.id)&&seen.add(w.id));
+ for(const w of f.weapons){fix(w,'invested',0,0);fix(w,'cap',w.invested,0);fix(w,'reserve',0,0,w.cap);fix(w,'cond',100,0,100);fix(w,'stage',0,0,4);fix(w,'q',0,0,3);fix(w,'out',30,1);if(!w.auto||typeof w.auto!=='object')w.auto={on:false,target:1,floor:0};if(!Array.isArray(w.imprints))w.imprints=[];if(!Array.isArray(w.history))w.history=[];if(!w.stats)w.stats={attack:5,pen:3,dur:50,eff:1,chan:2};w.rank=rankOf(w.invested);w.rankName=RANKS[w.rank][0]}
+ if(f.equipped!=null&&!f.weapons.some(w=>w.id===f.equipped))f.equipped=null;if(!Array.isArray(f.cores))f.cores=[];if(!Array.isArray(f.comm))f.comm=[];if(!Array.isArray(f.manuals))f.manuals=[];
+ fix(f,'lostMax',0,0);fix(f,'seq',1,1);f.fixed=(f.fixed||0)+fixed;return fixed}
 /* ---------- professions ---------- */
 const need=l=>R(40*Math.pow(l,1.4));
 function learn(s,prof,teacherOk=true){const f=init(s),p=f.prof[prof];if(!p)return {ok:false,reason:'Unknown profession'};if(p.learned)return {ok:false,reason:'Already learned'};if(!teacherOk)return {ok:false,reason:'Needs a willing teacher'};if(s.silver<20)return {ok:false,reason:'Tuition is 20 silver'};s.silver-=20;p.learned=true;p.lvl=1;p.xp=0;log(f,'Learned '+prof);return {ok:true}}
@@ -109,7 +119,7 @@ function forge(s,job,rng=Math.random){const f=init(s),p=f.prof.smithing;if(!p.le
  const bag=job.where==='faction'?f.faction:f.mats;let purSum=0,purN=0,metalUnits=0,qiStones=0;const consumed={};
  for(const m in pour.use){const t=takeMat(bag,m,pour.use[m]);consumed[m]=t.taken;if(ORES[m]){purSum+=t.purity*t.taken;purN+=t.taken;metalUnits+=t.taken}if(m==='qistone')qiStones+=t.taken}
  const melt=meltScore(rec,job.melt||[],s),ham=hammerScore(rec,job.hammer||[]),purity=purN?purSum/purN:.5,cmplx=Math.max(1,1+(mult-1)*.25);
- let score=melt.score*.32+clamp(1-pour.penalty)*.2+ham.score*.3+purity*.18;score=clamp(score/cmplx+(p.lvl-1)*.008);
+ let score=melt.score*.32+clamp(1-pour.penalty)*.2+ham.score*.3+purity*.18;score=clamp(score/cmplx+(p.lvl-1)*.008+(job.quench!=null?(num(job.quench,.5)-.5)*.08:0));
  const sev=(melt.severe?1:0)+ham.severe+(ham.missed>1?1:0),catastrophic=sev>=3||ham.score<.15||(melt.severe&&ham.score<.35);
  let serious=!catastrophic&&sev>=1;
  // Qi is invested at the moment of casting (permanent, debit once)
@@ -182,7 +192,19 @@ function fulfill(s,id,wid,confirm=false){const f=init(s),c=f.comm.find(c=>c.id==
  if((s.day||1)>c.deadline){c.state='failed';c.dispute='late';s.silver=Math.max(0,s.silver-c.paidDeposit);log(f,'Commission #'+c.id+' late: deposit returned');return {ok:false,reason:'Deadline passed: deposit returned'}}
  c.delivered++;f.weapons=f.weapons.filter(x=>x!==w);if(c.delivered>=c.qty||c.qty===1){c.state='done';s.silver+=c.pay-c.paidDeposit;s.fame=(s.fame||0)+2;addXp(s,'smithing',20+c.minQuality*10);log(f,'Commission #'+c.id+' delivered for '+c.pay+' silver')}return {ok:true,paid:c.pay,state:c.state}}
 const dispute=(s,id,why)=>{const c=init(s).comm.find(c=>c.id===id);if(!c)return {ok:false};c.dispute=why||'client';c.state='disputed';return {ok:true}}
+/* ---------- economy: supply and demand, wages, trade ---------- */
+const BASE_PRICE=id=>(ORES[id]?ORES[id].w*7:id==='qistone'?30:id==='crystal'?45:id==='beast'?18:id==='special'?90:10);
+const TARGET_STOCK=id=>ORES[id]?Math.max(6,30-ORES[id].w*2):8;
+function warHeat(s){const w=s.war;if(!w||!w.camps)return 0;return Math.min(1,w.camps.length/5+((s.raid||0)>0?.15:0))}
+function demand(s,type){const d=(s.day||1),noise=((Math.sin(d*12.9898+(type.charCodeAt?type.charCodeAt(0):1)*78.233)*43758.5453)%1+1)%1;return +(0.85+noise*.3+warHeat(s)*(type==='armor'?.5:.35)).toFixed(2)}
+function matPrice(s,id,side='buy'){const f=init(s),st=count(f.market,id),tg=TARGET_STOCK(id),scar=clamp((tg-st)/tg,-.5,1),p=BASE_PRICE(id)*(1+scar*.6+warHeat(s)*.15);return Math.max(1,R(side==='buy'?p*1.15:p*.8))}
+function buyMat(s,id,n,rng=Math.random){const f=init(s);n=Math.floor(n);if(n<=0)return {ok:false,reason:'Pick a quantity'};if(!(id in ORES)&&!(id in EXTRA))return {ok:false,reason:'Unknown material'};const stock=count(f.market,id)+(id==='qistone'||id==='beast'?20:0);if(stock<n)return {ok:false,reason:'Market only has '+stock};const cost=matPrice(s,id,'buy')*n;if((s.silver||0)<cost)return {ok:false,reason:'Need '+cost+' silver'};s.silver-=cost;const have=count(f.market,id);if(have>0)takeMat(f.market,id,Math.min(n,have));bagAdd(f.mats,ORES[id]?id+'|'+R(ORES[id].pur*100):id,n);log(f,'Bought '+n+' '+MATNAME(id)+' for '+cost);return {ok:true,cost}}
+function sellMat(s,key,n){const f=init(s);n=Math.floor(n);const base=matBase(key);if(n<=0||(f.mats[key]||0)<n)return {ok:false,reason:'Not enough'};const pur=matPur(key),gain=R(matPrice(s,base,'sell')*n*(ORES[base]?(.6+pur*.8):1));bagAdd(f.mats,key,-n);bagAdd(f.market,base,n);s.silver=(s.silver||0)+gain;log(f,'Sold '+n+' '+MATNAME(base)+' for '+gain);return {ok:true,gain}}
+function weaponValue(s,w){const d=demand(s,w.rtype);return R(w.price*d*(w.cond/100)*(w.unstable?.7:1))}
+function sellWeapon(s,wid,confirm=false){const f=init(s),w=f.weapons.find(x=>x.id===wid);if(!w||w.owner!=='player')return {ok:false,reason:'Not your weapon'};if(!confirm)return {ok:false,reason:'Confirm the sale',needsConfirm:true};const v=weaponValue(s,w);f.weapons=f.weapons.filter(x=>x!==w);if(f.equipped===w.id)f.equipped=null;s.silver=(s.silver||0)+v;f.market['_w'+w.rtype]=(f.market['_w'+w.rtype]||0)+1;log(f,'Sold '+w.name+' for '+v+' (its invested Qi stays inside)');return {ok:true,gain:v,note:'Original investment stays in the weapon'}}
+function priceBoard(s){return Object.keys(ORES).concat(['qistone','crystal','beast','special']).map(id=>({id,name:MATNAME(id),buy:matPrice(s,id,'buy'),sell:matPrice(s,id,'sell'),stock:count(init(s).market,id)}))}
+function marketTick(s,dt,rng){const f=init(s);f.mk=(f.mk||0)+dt;if(f.mk<30)return;f.mk=0;for(const id of Object.keys(ORES)){const st=count(f.market,id),tg=TARGET_STOCK(id);if(st>tg*2)takeMat(f.market,id,1);else if(st<tg/3&&rng()<.3&&ORES[id].lvl<=5)bagAdd(f.market,id,1)}}   // NPC trade drifts stock back toward its target; rare ores are never conjured
 /* ---------- NPC / undead hooks ---------- */
 function undeadColor(s,n){if(n&&(n.inferchange||n.form==='Inferchange'||n.infernalForm==='Inferchange'))return GOLD;if(n&&(n.realm||0)>=TRANSCENDENT)return GOLD;return (s&&s.aura)||(n&&n.infernalColor)||'#62e5ca'}
-function tick(s,dt,rng=Math.random){const f=init(s);if(!f.veins.length)ensureVeins(s,rng);veinTick(s,dt,rng);weaponTick(s,dt);f.acc=(f.acc||0)+dt;if(f.acc>=60){f.acc=0;if(f.comm.filter(c=>c.state==='open').length<3)genCommissions(s,rng)}}
-root.MurimForge={RANKS,QUALITY,ATTUNE,ORES,EXTRA,RECIPES,IMPRINT,MINE_SKILLS,SMITH_SKILLS,init,learn,addXp,promote,skills,has,title,need,makeVein,ensureVeins,survey,mine,veinTick,count,takeMat,deposit,withdraw,stock,meltScore,checkPour,rollProc,hammerScore,qualityIdx,rankOf,rankName,channelCap,imprintCheck,forge,price,invest,outputLimits,outputCost,effect,beginStrike,strikeMult,refill,manualRefill,weaponTick,stageCap,activeCap,rejection,attuneCost,beginAttune,attuneStep,advanceStage,release,sever,transfer,steal,soulReforge,divineRecast,heavenlyResonance,restoreCore,genCommissions,acceptCommission,fulfill,dispute,undeadColor,tick,matName:MATNAME,GOLD}})(typeof window==='undefined'?globalThis:window);
+function tick(s,dt,rng=Math.random){const f=init(s);if(!f.veins.length)ensureVeins(s,rng);veinTick(s,dt,rng);marketTick(s,dt,rng);weaponTick(s,dt);f.acc=(f.acc||0)+dt;if(f.acc>=60){f.acc=0;if(f.comm.filter(c=>c.state==='open').length<3)genCommissions(s,rng)}}
+root.MurimForge={RANKS,QUALITY,ATTUNE,ORES,EXTRA,RECIPES,IMPRINT,MINE_SKILLS,SMITH_SKILLS,init,learn,addXp,promote,skills,has,title,need,makeVein,ensureVeins,survey,mine,veinTick,count,takeMat,deposit,withdraw,stock,meltScore,checkPour,rollProc,hammerScore,qualityIdx,rankOf,rankName,channelCap,imprintCheck,forge,price,invest,outputLimits,outputCost,effect,beginStrike,strikeMult,refill,manualRefill,weaponTick,stageCap,activeCap,rejection,attuneCost,beginAttune,attuneStep,advanceStage,release,sever,transfer,steal,soulReforge,divineRecast,heavenlyResonance,restoreCore,genCommissions,acceptCommission,fulfill,dispute,undeadColor,tick,sanitize,demand,matPrice,buyMat,sellMat,sellWeapon,weaponValue,priceBoard,marketTick,matName:MATNAME,GOLD}})(typeof window==='undefined'?globalThis:window);
