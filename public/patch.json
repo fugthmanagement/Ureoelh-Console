@@ -3,6 +3,7 @@
   "updated": "2026-12-20T21:25:00-05:00",
   "branch": "main",
   "notes": [
+    "Patch 28.2 / V74 gameplay update: raised undead render as aura-colored shadow humanoids with persistent particles; NPC habitat populations replenish over time; autoplay uses obstacle-aware waypoint navigation; game description and version metadata are synchronized.",
     "Patch 28.2 release stamp: aligns public metadata with the V74 title screen and the main-branch civilization/soul systems. This is a metadata release; gameplay loops listed in the verification notes still need dedicated regression tests and playtesting.",
     "Patch 28.2 main-branch baseline: five procedural cities, thirty villages, tile districts and autonomous faction houses; Demi-Dark Mother Champion identity; soul-form death and body possession; Genesis animal population systems; GOAP goals and missions; cooking/ingredients and mount controls. Existing saved-world data is preserved.",
     "Patch 28.1: two outer islands (Whispering Fang and Jade Spirit) with Face-Eating monsters, and the Peninsula (reachable from Absolute Master) with the Dark Mother's descendant and ghouls; the Dark Mother pull-back still applies to everyone below Absolute Master.",
@@ -34,10 +35,11 @@
   ],
   "games": {
     "murim": {
-      "version": 73,
-      "updated": "2026-12-20T14:30:00-05:00",
+      "version": 74,
+      "updated": "2026-12-20T22:15:00-05:00",
       "notes": [
-        "Patch 28.1: two outer islands (Whispering Fang and Jade Spirit) with Face-Eating monsters, and the Peninsula (reachable from Absolute Master) with the Dark Mother's descendant and ghouls; the Dark Mother pull-back still applies to everyone below Absolute Master.",
+        "Patch 28.2: two outer islands, the peninsula, Dark Mother descendant and ghouls; this is the current Starland release description.",
+        "Patch 28.2 / V74: colored shadow-form raised servants with persistent aura and particles; aura-color inheritance for new and existing undead; habitat population recovery; obstacle-aware autoplay routing; synchronized console release metadata.",
         "Rare wandering masters: Absolute Master is the normal ceiling; masters beyond it are ~1% and scale near your realm; NPCs of Ascended Immortal and above fly (faster, ignore obstacles); NPCs of Zenith and above can roam over water.",
         "Patch 28: robust audit patch (Dec 20 to 28 requests). Boats are bigger, grow with the days and can be destroyed; sunk boats make raiders drown or swim ashore.",
         "Dark Mother: Void Beam hotkey now uses your locked target; defeated prisoners rise as your undead; escape spots are real places (island villages, peninsula only from Absolute Master); True Life Qi lock truly blocks Qi gain.",
