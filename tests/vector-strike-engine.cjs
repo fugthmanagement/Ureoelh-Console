@@ -1,6 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const game=fs.readFileSync('public/vector3d.js','utf8');
-const hud=fs.readFileSync('public/vector3d-presentation.js','utf8');
+const hud=fs.readFileSync('public/vector3d-presentation.js','utf8');\nconst html=fs.readFileSync('public/vector3d.html','utf8');
 const arena=fs.readFileSync('public/vector-arena.js','utf8');
 assert.match(game,/b\.reserve\?\?=W\[b\.weapon\]\.mag\*3/,'bots receive a finite reserve pool');
 assert.match(game,/let take=Math\.min\(W\[b\.weapon\]\.mag,b\.reserve\|\|0\)/,'bot reload is limited by remaining reserve');
@@ -24,8 +24,8 @@ assert.match(game,/distance>60&&b\.weapon!==3\?\.30:1/,'long-range bot shots are
 assert.match(arena,/streakDamage\(target,\(h\.mode==='defense'\?7:11\)\*api\.flak\(target\),h\.owner,'helicopter'\)/,'helicopter kills are attributed to the owner');
 assert.match(arena,/Grenade barrage incoming/,'grenade barrage scorestreak is registered');
 assert.match(arena,/const turret=new T\.Group\(\)/,'sentry has a modeled turret instead of a cube');
-assert.match(game,/data-act=\"slide\"/,'dedicated slide button exists');
-assert.match(game,/data-act=\"melee\"/,'dedicated melee button exists');
+assert.match(html,/data-act=\"slide\"/,'dedicated slide button exists');
+assert.match(html,/data-act=\"melee\"/,'dedicated melee button exists');
 assert.match(game,/Combat knife/,'melee weapon choices are available');
 assert.match(game,/ammoCache\[item\.id\]/,'ammo pickups are retained for weapon types not currently equipped');
 assert.match(game,/Scorestreak kills/,'match result reports scorestreak eliminations');
