@@ -91,7 +91,7 @@ const deploy=$('#deploy');if(deploy){deploy.textContent='▶  PLAY NOW';deploy.s
 const loadoutOpen=$('#loadoutOpen');if(loadoutOpen)loadoutOpen.textContent='▣  LOADOUT / OPERATOR';
 const posture=$('#posture');
 let stanceHold=null;
-if(posture){posture.textContent='CROUCH';posture.addEventListener('pointerdown',()=>{stanceHold=setTimeout(()=>{posture.dataset.hold='1';posture.textContent='PRONE'},520)});posture.addEventListener('pointerup',()=>clearTimeout(stanceHold));posture.addEventListener('pointercancel',()=>clearTimeout(stanceHold));posture.addEventListener('click',()=>{if(posture.dataset.hold==='1'){posture.dataset.hold='';return}const next=posture.textContent==='CROUCH'?'STAND':posture.textContent==='STAND'?'CROUCH':'STAND';posture.textContent=next;const target=document.querySelector('[data-act="crouch"]');if(target)target.click()})}
+if(posture){posture.textContent='CROUCH';posture.addEventListener('pointerdown',()=>{stanceHold=setTimeout(()=>{posture.dataset.hold='1';posture.textContent='PRONE'},520)});posture.addEventListener('pointerup',()=>clearTimeout(stanceHold));posture.addEventListener('pointercancel',()=>clearTimeout(stanceHold));}
 const oldPosture=$('#posture');
 if(oldPosture){oldPosture.title='Tap to crouch / stand. Hold to go prone.'}
 const squad=$('#squad');
