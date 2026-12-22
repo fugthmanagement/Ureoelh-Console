@@ -8,6 +8,7 @@ const css = fs.readFileSync('public/vector3d.css', 'utf8');
 const sw = fs.readFileSync('public/sw.js', 'utf8');
 
 assert.match(game, /a\.downedTimer=22/, 'lethal hits enter a shared downed window');
+assert.match(game, /if\(a\.hp<=0&&!a\.downed&&!a\.forceDeath\)/, 'downed/revive works in Battle Royale as well as other modes');
 assert.match(game, /reviveProgress>=5/, 'revives require a five-second assist channel');
 assert.match(game, /setReviveHeld:v=>\{reviveHeld=!!v\}/, 'hold input is connected to the game simulation');
 assert.match(game, /a\.weapon=0;a\.ammo=Math\.max\(8,a\.ammo\|\|0\)/, 'downed NPCs switch to a pistol');
