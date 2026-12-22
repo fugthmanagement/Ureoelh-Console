@@ -2,11 +2,12 @@ name: Vector Strike validation
 
 on:
   push:
-    branches: [feature/vector-strike-tactical-upgrade]
+    branches: [feature/vector-strike-tactical-upgrade, feature/vector-strike-codm-hud-loadout, feature/vector-strike-engine-depth-pass, main]
     paths:
       - 'public/vector3d.js'
       - 'public/vector3d.html'
       - 'public/vector3d.css'
+      - 'public/vector3d-presentation.js'
       - 'public/vector-arena.js'
       - 'public/sw.js'
       - 'tests/**'
@@ -29,7 +30,10 @@ jobs:
         run: |
           node --input-type=module --check < public/vector3d.js
           node --input-type=module --check < public/vector-arena.js
+          node --check public/vector3d-presentation.js
           node --check public/sw.js
+      - name: Verify engine invariants
+        run: node tests/vector-strike-engine.cjs
       - name: Verify offline manifest generation
         run: node tools/make-offline-manifest.js
       - name: Run repository smoke suite
