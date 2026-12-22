@@ -1,0 +1,94 @@
+/* Vector Strike layout pass v1: lobby loadout screen, joystick, action arc, map button.
+ * Loaded after vector3d.css. Only layout and visuals; game logic lives in vector3d.js. */
+
+/* ---- Lobby: brand top-left, settings left, operator center, loadout right ---- */
+/* The lobby pass forces display:block, which used to keep the lobby drawn over combat. Respect hidden again. */
+#lobby[hidden]{display:none!important}
+#lobby .brand #settingsOpen,#lobby .brand #loadoutOpen{display:none!important}
+#lobby{background:linear-gradient(90deg,#0a1017f2 0%,#0f1822d0 40%,#0a1017f2 100%)!important}
+#lobby .brand{left:3%!important;top:3%!important;max-width:32vw!important}
+#lobby .brand h1{font-size:clamp(30px,4.6vw,64px)!important}
+#preview{left:28%!important;top:4%!important;width:36%!important;height:82%!important}
+#lobby .settings{background:linear-gradient(135deg,#202a33f7,#101820f7)!important;left:3%!important;right:auto!important;top:27%!important;width:min(24vw,330px)!important;max-height:50%!important}
+#modeCards{right:auto!important;width:min(58vw,640px)!important;left:3%!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+
+#vsLoadout{position:absolute;right:2.2%;top:4%;bottom:15%;width:min(34vw,450px);z-index:4;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:12px;background:linear-gradient(180deg,#16212cf2,#0b1119f5);border:1px solid #c9d2cf40;box-shadow:0 18px 50px #000b;color:#eef2ef;font:12px/1.25 Arial,sans-serif}
+#vsLoadout .vsHead{display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #ffffff22;padding-bottom:8px}
+#vsLoadout .vsHead span{font-size:clamp(14px,1.8vw,20px);font-weight:900;letter-spacing:.08em;color:#f2d65e}
+#vsLoadout section{display:flex;flex-direction:column;gap:5px}
+#vsLoadout h4{margin:4px 0 0;font-size:10px;letter-spacing:.22em;color:#aeb9bd;font-weight:800}
+.vsSlots{display:flex;gap:5px}
+.vsSlot{flex:1;min-height:30px;border:1px solid #ffffff38;background:#263440;color:#fff;font-weight:900;border-radius:2px}
+.vsSlot.on{background:#d8bc43;color:#101820}
+.vsRow{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.vsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vsGrid.two{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vsPerkRow{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px}
+.vsTile{flex:0 0 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 8px;background:linear-gradient(135deg,#2c3a46,#1b2630);border:1px solid #ffffff22;border-left:3px solid #6d7d86;color:#eef2ef;text-align:left;border-radius:2px;min-height:44px;font:inherit}
+.vsTile b{font-size:12px;letter-spacing:.03em;white-space:nowrap}
+.vsTile small{font-size:10px;color:#b9c4c8;line-height:1.2}
+#vsLoadout .vsGrid .vsTile{width:100%}
+.vsTile.on{border-left-color:#f2d65e;background:linear-gradient(135deg,#d7bd4a,#a98b2d);color:#111923}
+.vsTile.on small{color:#2b2410}
+.vsTile.op{flex:1 1 0}
+.vsTile.perk{min-width:118px}
+.vsTile.streak{flex:1 1 0}
+.bars{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:2px}
+.bars i{display:block;height:3px;background:#f2d65e;border-radius:1px;opacity:.9}
+.bars i.b1{background:#69bce9}.bars i.b2{background:#a5d86b}
+.vsTile.on .bars i{background:#111923}
+.vsSynergy{display:flex;flex-direction:column;gap:6px;border-top:1px solid #ffffff22;padding-top:8px}
+.vsSynergy p{margin:0;color:#d9e0dc;font-size:11px}
+.vsSynergy b{color:#f2d65e;letter-spacing:.1em}
+#vsSuggest{min-height:38px;border:1px solid #d7bd4a;background:#1b2630;color:#f2d65e;font-weight:900;letter-spacing:.1em;border-radius:2px}
+#vsSuggest:active{transform:translateY(1px)}
+#lobby .settings details,#lobby .settings label{font-size:12px}
+
+/* ---- Overlay map: legend ---- */
+.vsLegend{display:flex;flex-wrap:wrap;gap:10px;color:#d7e0dc;font:11px Arial,sans-serif;letter-spacing:.06em}
+.vsLegend span{display:inline-flex;align-items:center;gap:5px}
+.vsLegend i{display:inline-block;width:10px;height:10px;border-radius:2px}
+#vsAllBtn{position:absolute;right:16px;top:calc(clamp(116px,16vw,168px) + 22px);z-index:3;min-height:30px;padding:4px 10px;border:1px solid #dce5e1;background:#111a22ee;color:#f2d65e;font-weight:900;letter-spacing:.1em;border-radius:2px;font-size:11px}
+
+/* ---- Joystick: larger, lower-left thumb zone, clear dead ring ---- */
+#stick{left:clamp(14px,3.5vw,54px)!important;bottom:clamp(14px,4vh,44px)!important;width:clamp(120px,17vw,156px)!important;height:clamp(120px,17vw,156px)!important;border:2px solid #ffffff80!important;background:radial-gradient(circle,#d5dce01a 30%,#1018205a 70%,#10182000 100%)!important;touch-action:none}
+#stick:after{content:"";position:absolute;inset:26%;border-radius:50%;border:1px dashed #ffffff40;pointer-events:none}
+#stick i{width:46px!important;height:46px!important;left:calc(50% - 23px)!important;top:calc(50% - 23px)!important}
+
+/* ---- Action arc: fire anchors the bottom-right thumb zone ---- */
+#actions{position:absolute!important;right:clamp(12px,2.6vw,40px)!important;bottom:clamp(12px,3vh,34px)!important;width:clamp(236px,26vw,290px)!important;height:clamp(196px,44vh,246px)!important;display:block!important}
+#actions button{position:absolute!important;width:58px!important;height:58px!important;margin:0!important}
+#actions #fire{right:0!important;bottom:0!important;width:88px!important;height:88px!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;border:2px solid #fff!important}
+#actions [data-act=scope]{right:96px!important;bottom:6px!important}
+#actions [data-act=reload]{right:90px!important;bottom:88px!important}
+#actions [data-act=jump]{right:6px!important;bottom:106px!important}
+#hip{left:clamp(190px,22vw,250px)!important;bottom:clamp(18px,4vh,40px)!important}
+#posture{left:clamp(190px,22vw,250px);right:auto;bottom:clamp(92px,16vh,128px)}
+
+@media(max-width:900px){
+ #vsLoadout{display:none}
+ #lobby .brand #loadoutOpen{display:block!important}
+ #lobby .brand p,#lobby .brand small{display:none!important}
+ #lobby .brand h1{font-size:clamp(26px,6vw,40px)!important;line-height:.95!important}
+ #lobby .settings{top:40%!important;left:3%!important;width:min(40vw,340px)!important;max-height:52%!important}
+ #modeCards{left:46%!important;right:3%!important;width:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;bottom:10px!important}
+ #modeCards button{min-height:40px!important}
+ #lobby .brand{max-width:48vw!important}
+ #preview{left:30%!important;width:40%!important}
+ #modeCards{width:auto!important;right:3%!important}
+}
+@media(max-width:700px){
+ #lobby .brand p,#lobby .brand small{display:none!important}
+ #lobby .brand h1{font-size:30px!important;line-height:.95!important}
+ #lobby .settings{top:33%!important;width:40%!important;max-height:52%!important}
+ #preview{left:44%!important;top:6%!important;width:30%!important;height:70%!important}
+ #stick{width:104px!important;height:104px!important}
+ #actions{width:200px!important;height:170px!important}
+ #actions #fire{width:72px!important;height:72px!important}
+ #actions button{width:48px!important;height:48px!important}
+ #actions [data-act=scope]{right:80px!important;bottom:4px!important}
+ #actions [data-act=reload]{right:74px!important;bottom:74px!important}
+ #actions [data-act=jump]{right:4px!important;bottom:86px!important}
+ #hip{left:126px!important;bottom:18px!important}
+ #posture{left:126px;bottom:84px}
+}
