@@ -1,8 +1,11 @@
 {
-  "patch": "29.3",
-  "updated": "2026-12-21T17:00:00-05:00",
+  "patch": "29.4",
+  "updated": "2026-12-22T05:10:00-05:00",
   "branch": "main",
   "notes": [
+    "Living world tab: villagers marry, have children, form rivalries and leave inheritances",
+    "Villages you hold with enough guards are no longer picked for mainland raids",
+    "Fixed: planting your banner made your own village lose control every day",
     "Patch 29.3: village layouts (smithy, market, well, drill yard, eight homes per village), stable household homes, role-based daily schedules (smiths at the forge, merchants at market, farmers in fields, militia drill at dusk, civilians out and about), militia strength, smithy capacity and war-scaled civilian counts. Logic is in place; placing these on the 3D map is the next step.",
     "Patch 29.2: merged the Murim Forge with the Patch 29.1 V75 weapon work. Adds a Missions tab (seven goals that pay silver once), a 'What's new' panel that reads patch.json, and a Level 10 exam button fix. Forge balance now follows the Design Bible: teacher ceilings, Option C rejection bands, safe Qi floor and a conservation ledger.",
     "Patch 29.2: save hardening (last-good copy kept before every write, damaged saves recover from the previous copy, storage-full handling, serialisation and verification errors reported), Forge data repair on load, a market economy (supply, demand, war demand, buy/sell spread), and new Quench and rock-sounding mini-games.",
@@ -40,13 +43,12 @@
   ],
   "games": {
     "murim": {
-      "version": "29.3",
-      "updated": "2026-12-21T17:00:00-05:00",
+      "version": "29.4",
+      "updated": "2026-12-22T05:10:00-05:00",
       "notes": [
-        "Murim Forge: professions, mining, recipe-driven forging, Qi-plus weapons, attunement and commissions",
-        "Save/load hardening: last good copy kept, verified writes, migration from the v1 save",
-        "Missions tab and What's new panel",
-        "Village layout, household homes, role schedules, militia and smithy capacity (logic)"
+        "Living world tab: villagers marry, have children, form rivalries and leave inheritances",
+        "Villages you hold with enough guards are no longer picked for mainland raids",
+        "Fixed: planting your banner made your own village lose control every day"
       ]
     },
     "fps": {

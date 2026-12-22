@@ -203,3 +203,4 @@ const s=W.hydrate({output:70});assert.equal(s.powerSource,'aura');s.powerSource=
 const w=W.make('staff',{invested:300});assert.equal(W.draw(w,99999),300);assert.equal(w.reserve,0);assert.equal(W.refill(w,50),50);assert.equal(W.draw(w,0),0);
 console.log('PASS weapons output split and reserve');}
 require('./missions.cjs');
+require('./living.cjs');

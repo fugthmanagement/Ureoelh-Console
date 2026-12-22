@@ -1,7 +1,7 @@
 {
- "version": "29.3+a0818b06ec7c",
- "count": 168,
- "bytes": 48289815,
+ "version": "29.4+d3eb761dc3da",
+ "count": 169,
+ "bytes": 48296766,
  "files": [
   {
    "path": "advanced-games.js",
@@ -11,7 +11,7 @@
   {
    "path": "app.js",
    "size": 20117,
-   "sha256": "d7a9e177da89f5ac6e211419f40745685c079c345b78a2555209d5b15d17be59"
+   "sha256": "9eb5146237be594275e82ee95aa78c5a11e4e7b9a1f3822850930d686663efb7"
   },
   {
    "path": "audio.js",
@@ -75,8 +75,8 @@
   },
   {
    "path": "genesis-starland.js",
-   "size": 14427,
-   "sha256": "0756c4dc07d3558ddf58b4ad768dd327167571d9be2a5c888133e89665f9c422"
+   "size": 14531,
+   "sha256": "db8028b3dafa9c2efa1bad4cd9a5672246c3b225aadd0301cf8b0793b5c167aa"
   },
   {
    "path": "genesis-tools.js",
@@ -365,8 +365,8 @@
   },
   {
    "path": "murim-core.js",
-   "size": 10939,
-   "sha256": "63eb64c780ea090a07e57d778543844cac4a5cc333f1a6ffebbcfe38e5bc4884"
+   "size": 10954,
+   "sha256": "efc99d9403be4da3536ee3a75616736ea69166ffe8e591bb07806b8cabd1123d"
   },
   {
    "path": "murim-daily.js",
@@ -447,6 +447,11 @@
    "path": "murim-life.js",
    "size": 6757,
    "sha256": "1f7e6313d27b524e5bfff1d745b43e350cba945e63f93a8deb9526309968e93f"
+  },
+  {
+   "path": "murim-living.js",
+   "size": 6480,
+   "sha256": "e244f3f768f4c11d5fd2e972458046e43b7a3fdffcef62319cb76b2bbe1e332f"
   },
   {
    "path": "murim-lore.json",
@@ -575,13 +580,13 @@
   },
   {
    "path": "murim.html",
-   "size": 8083,
-   "sha256": "4601af2837a96ed14d23a5a0234c438a2d05b4ea3c0917e54f6aaa09a0d84ee2"
+   "size": 8126,
+   "sha256": "cfdc6306b260ae5833fb5a337f46d9300ab572517e08090c50c581a340aa506a"
   },
   {
    "path": "murim.js",
-   "size": 105487,
-   "sha256": "8a86b043f8486164a314d8e9e154264addecd0a7d151ab0cfb88bff8cd8d2a39"
+   "size": 105592,
+   "sha256": "f1cecf7babe74801e1082079a035a0527ed6adb6d146bdf80b0d14fba047fd8e"
   },
   {
    "path": "music/README.txt",
@@ -600,8 +605,8 @@
   },
   {
    "path": "patch.json",
-   "size": 12926,
-   "sha256": "0a2430535e87d9463b29b7cc06f795ba87d0cb779dac3d2724dcb5e39bcc9da6"
+   "size": 13106,
+   "sha256": "e027c09a03f74020841ae6c346897c10ac7e006a731ba4687ff492f07d6c0e0b"
   },
   {
    "path": "play.css",
@@ -710,8 +715,8 @@
   },
   {
    "path": "sw.js",
-   "size": 6867,
-   "sha256": "69a82b82716a77a0f6f15515102fcf3c5e67eca3eb8d03a88ce1b1564c07a385"
+   "size": 6891,
+   "sha256": "6c904e6946d6e911e44aad9197024aa6bd952f0d3c5753fab620f9e80647fe17"
   },
   {
    "path": "tycoon.js",
