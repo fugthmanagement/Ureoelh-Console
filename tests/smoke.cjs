@@ -204,3 +204,5 @@ const w=W.make('staff',{invested:300});assert.equal(W.draw(w,99999),300);assert.
 console.log('PASS weapons output split and reserve');}
 require('./missions.cjs');
 require('./living.cjs');
+
+require('./vectorstrike-revive.cjs');
