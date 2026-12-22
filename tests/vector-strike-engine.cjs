@@ -1,6 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const game=fs.readFileSync('public/vector3d.js','utf8');
-const hud=fs.readFileSync('public/vector3d-presentation.js','utf8');\nconst html=fs.readFileSync('public/vector3d.html','utf8');
+const hud=fs.readFileSync('public/vector3d-presentation.js','utf8');
+const html=fs.readFileSync('public/vector3d.html','utf8');
 const arena=fs.readFileSync('public/vector-arena.js','utf8');
 assert.match(game,/b\.reserve\?\?=W\[b\.weapon\]\.mag\*3/,'bots receive a finite reserve pool');
 assert.match(game,/let take=Math\.min\(W\[b\.weapon\]\.mag,b\.reserve\|\|0\)/,'bot reload is limited by remaining reserve');
