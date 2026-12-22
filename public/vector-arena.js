@@ -142,7 +142,7 @@ export function createArena(c){
     call(kind,team,owner){
       if(kind==='uav'){uav[team]=25;if(owner===c.p)c.radio('UAV online');return true}
       if(kind==='heli'){if(helis.some(h=>h.team===team))return false;const g=new T.Group();box(g,team===0?'#44596a':'#6a4a44',0,0,0,2.2,1.6,6);box(g,'#222a2d',0,.2,3.4,.5,.5,3);box(g,'#1c2224',0,1,0,13,.08,.5);box(g,'#1c2224',0,1,0,.5,.08,13);scene.add(g);helis.push({team,owner,g,t:28,hp:300,ang:rand(0,6),fire:1});if(owner===c.p)c.radio('Attack helicopter inbound');return true}
-      if(kind==='dog'){if(dogs.some(d=>d.team===team))return false;const g=new T.Group();box(g,'#78634b',0,.55,0,.45,.45,.9);box(g,'#514638',0,.73,-.55,.32,.34,.38);const legs=[];for(const x of [-.16,.16])for(const z of [-.3,.3])legs.push(box(g,'#66533d',x,.22,z,.12,.42,.14));scene.add(g);g.position.copy(owner.pos);dogs.push({team,owner,g,legs,time:25,hit:0});return true}
+      if(kind==='dog'){if(dogs.some(d=>d.team===team))return false;const g=new T.Group();box(g,'#78634b',0,.55,0,.45,.45,.9);box(g,'#514638',0,.73,-.55,.32,.34,.38);const legs=[];for(const x of [-.16,.16])for(const z of [-.3,.3])legs.push(box(g,'#66533d',x,.22,z,.12,.42,.14));scene.add(g);g.position.copy(owner.pos);dogs.push({team,owner,g,legs,time:Infinity,hit:0,hp:70});return true}
       if(kind==='flame'){owner.flameT=14;return true}
       return false},
     heliHit(origin,dir,maxD,dmg,by){for(const h of helis){if(h.team===by.team)continue;const d=h.g.position.clone().sub(origin),t=d.dot(dir);if(t>0&&t<maxD&&d.addScaledVector(dir,-t).length()<3.2){h.hp-=dmg;if(h.hp<=0){h.t=0;if(by===c.p)c.radio('Helicopter down')}return true}}return false},
@@ -169,9 +169,9 @@ export function createArena(c){
           if(tgt&&c.clearLine(h.g.position.clone().setY(1.6),tgt.pos.clone().add(V(0,1.4,0)))&&Math.random()<.7){c.damage(tgt,9*api.flak(tgt),h.owner);c.tracer(h.g.position.clone(),tgt.pos.clone().add(V(0,1.2,0)))}}
         if(h.t<=0){scene.remove(h.g);helis.splice(i,1)}}
       // dogs
-      for(let i=dogs.length-1;i>=0;i--){const d=dogs[i];d.time-=dt;d.hit-=dt;const tgt=all.filter(e=>e.alive&&e.team!==d.team&&e.team<2&&!has(e,'cold')&&e.pos.distanceTo(d.g.position)<40).sort((a,b)=>a.pos.distanceToSquared(d.g.position)-b.pos.distanceToSquared(d.g.position))[0],goal=tgt?.pos||d.owner.pos,v=goal.clone().sub(d.g.position);v.y=0;
+      for(let i=dogs.length-1;i>=0;i--){const d=dogs[i];d.time-=dt;d.hit-=dt;const tgt=all.filter(e=>e.alive&&e.team!==d.team&&e.team<2&&!has(e,'cold')&&e.pos.distanceTo(d.g.position)<90).sort((a,b)=>a.pos.distanceToSquared(d.g.position)-b.pos.distanceToSquared(d.g.position))[0],goal=tgt?.pos||d.owner.pos,v=goal.clone().sub(d.g.position);v.y=0;
         if(v.length()>1.3){v.normalize();const q=d.g.position.clone().addScaledVector(v,dt*8.5);if(c.free(q.x,q.z,.25)){q.y=c.height(q.x,q.z);d.g.position.copy(q)}d.g.rotation.y=Math.atan2(-v.x,-v.z);d.legs.forEach((l,k)=>l.rotation.x=Math.sin(now*15+k*Math.PI)*.5)}else if(tgt&&d.hit<=0){c.damage(tgt,18*api.flak(tgt)*2,d.owner);d.hit=1.1}
-        if(d.time<=0||!d.owner.alive&&d.time>8&&false){scene.remove(d.g);dogs.splice(i,1)}}
+        const foes=all.filter(e=>e.alive&&e.team!==d.team&&e.team<2&&e.pos.distanceTo(d.g.position)<30&&c.clearLine(d.g.position.clone().add(V(0,.8,0)),e.pos.clone().add(V(0,1.2,0))));d.hp-=dt*5*foes.length;if(tgt)for(const m of all)if(m.alive&&m.team===d.team&&m.pos.distanceTo(d.g.position)<60&&m!==tgt){m.alert=3;m.heard=tgt.pos.clone()}if(d.hp<=0||d.time<=0){scene.remove(d.g);dogs.splice(i,1);if(d.team===0)c.msg('Enemy K9 down')}}
       api.refreshUi()},
     // ---- UI ----
     initUi(){

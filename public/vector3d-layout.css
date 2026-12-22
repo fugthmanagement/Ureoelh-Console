@@ -92,3 +92,9 @@
  #hip{left:126px!important;bottom:18px!important}
  #posture{left:126px;bottom:84px}
 }
+
+/* ---- Health and armor: larger, labelled bars so they read at a glance on touch screens ---- */
+#healthDock{font-weight:900;letter-spacing:.06em}
+#healthDock progress{height:10px!important;width:100%;border-radius:3px}
+#healthBar{accent-color:#e84a3c}
+#armorBar{accent-color:#7fb8ff}
