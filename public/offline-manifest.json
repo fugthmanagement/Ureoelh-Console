@@ -1,7 +1,7 @@
 {
- "version": "29.4+d3eb761dc3da",
- "count": 169,
- "bytes": 48296766,
+ "version": "29.5+b8e61ce4f79e",
+ "count": 171,
+ "bytes": 48310547,
  "files": [
   {
    "path": "advanced-games.js",
@@ -11,7 +11,7 @@
   {
    "path": "app.js",
    "size": 20117,
-   "sha256": "9eb5146237be594275e82ee95aa78c5a11e4e7b9a1f3822850930d686663efb7"
+   "sha256": "423d250ac23b002941a4f6f09df6be21ed418e13d8c402f0a4ddae80d726c74d"
   },
   {
    "path": "audio.js",
@@ -75,8 +75,8 @@
   },
   {
    "path": "genesis-starland.js",
-   "size": 14531,
-   "sha256": "db8028b3dafa9c2efa1bad4cd9a5672246c3b225aadd0301cf8b0793b5c167aa"
+   "size": 14730,
+   "sha256": "ea85740532515c4e69625d0f9596cafe258ff1044c428e67f1b4c7f99b1ec9a0"
   },
   {
    "path": "genesis-tools.js",
@@ -334,6 +334,11 @@
    "sha256": "0ba5ea89995abc5a822baed040cb0ca9a2b48d0e3405e361fb5664a2ea026fbf"
   },
   {
+   "path": "murim-atlas.js",
+   "size": 2069,
+   "sha256": "c2577b1745fa3fd1ecf56739f35318a1c30d6a4b723b01a313d7e76da5e1f061"
+  },
+  {
    "path": "murim-audio.js",
    "size": 6573,
    "sha256": "755ae741a3b8e617f103f7c0319d3e1bfa5f3c6419da2c372e105b2601a2e780"
@@ -365,8 +370,8 @@
   },
   {
    "path": "murim-core.js",
-   "size": 10954,
-   "sha256": "efc99d9403be4da3536ee3a75616736ea69166ffe8e591bb07806b8cabd1123d"
+   "size": 10995,
+   "sha256": "3518f184b0f38e334d98f7e710229260bcf028c1672bc7ce63513ec3d51dd8eb"
   },
   {
    "path": "murim-daily.js",
@@ -384,6 +389,11 @@
    "sha256": "d62da6216da48e203a8c20c643339e785ddd942ed4a13a08d4d8514d51745a7b"
   },
   {
+   "path": "murim-energy.js",
+   "size": 2871,
+   "sha256": "49c96985f3451d71c0eac738077b5f1cb1abc947803960130b4e2def2155f9f2"
+  },
+  {
    "path": "murim-fauna.js",
    "size": 9770,
    "sha256": "e5ce52ae388e2d2b2dbcbbd6ba20df69913c7e44fdde6fd95e52cbb4b6cb39c7"
@@ -395,8 +405,8 @@
   },
   {
    "path": "murim-forge.js",
-   "size": 44370,
-   "sha256": "d21c7a13e6d66e57e1429295d048415a7fb92d14c1f90dc854824472b3b09db3"
+   "size": 44381,
+   "sha256": "061058817e0b12b291b1a828f21fe89127808e819237db4c204f9985657a49e0"
   },
   {
    "path": "murim-frontier.js",
@@ -450,8 +460,8 @@
   },
   {
    "path": "murim-living.js",
-   "size": 6480,
-   "sha256": "e244f3f768f4c11d5fd2e972458046e43b7a3fdffcef62319cb76b2bbe1e332f"
+   "size": 13672,
+   "sha256": "adab971185a8ac1dc5e2c850bd0fb0d0564942a6e3d2bf84b2dceb11973caf21"
   },
   {
    "path": "murim-lore.json",
@@ -580,13 +590,13 @@
   },
   {
    "path": "murim.html",
-   "size": 8126,
-   "sha256": "cfdc6306b260ae5833fb5a337f46d9300ab572517e08090c50c581a340aa506a"
+   "size": 8211,
+   "sha256": "ea53dfd2f761972a5d8e3f7dff430a1221218fcba8fcf1cefea690ce3ac0758f"
   },
   {
    "path": "murim.js",
-   "size": 105592,
-   "sha256": "f1cecf7babe74801e1082079a035a0527ed6adb6d146bdf80b0d14fba047fd8e"
+   "size": 106255,
+   "sha256": "9a42a099e25969344da100f447343faf438e975aedbd804aecc7e645eda54147"
   },
   {
    "path": "music/README.txt",
@@ -605,8 +615,8 @@
   },
   {
    "path": "patch.json",
-   "size": 13106,
-   "sha256": "e027c09a03f74020841ae6c346897c10ac7e006a731ba4687ff492f07d6c0e0b"
+   "size": 13709,
+   "sha256": "f84fba1df7dc0630c9599b4c03741ef56f7384bee80f9e6c98bedaeeff8cda25"
   },
   {
    "path": "play.css",
@@ -715,8 +725,8 @@
   },
   {
    "path": "sw.js",
-   "size": 6891,
-   "sha256": "6c904e6946d6e911e44aad9197024aa6bd952f0d3c5753fab620f9e80647fe17"
+   "size": 6938,
+   "sha256": "e743d105ba511c726a661e0c17e8ef286027efda2398df1227bba691c45c6e97"
   },
   {
    "path": "tycoon.js",
