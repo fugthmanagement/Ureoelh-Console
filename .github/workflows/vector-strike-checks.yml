@@ -2,7 +2,7 @@ name: Vector Strike validation
 
 on:
   push:
-    branches: [feature/vector-strike-tactical-upgrade, feature/vector-strike-codm-hud-loadout, feature/vector-strike-engine-depth-pass, main]
+    branches: [feature/vector-strike-tactical-upgrade, feature/vector-strike-codm-hud-loadout, feature/vector-strike-engine-depth-pass, vector-strike-air-support-revive, main]
     paths:
       - 'public/vector3d.js'
       - 'public/vector3d.html'
