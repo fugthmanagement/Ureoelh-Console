@@ -1,0 +1,12 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const game=fs.readFileSync('public/vector3d.js','utf8');
+const hud=fs.readFileSync('public/vector3d-presentation.js','utf8');
+const arena=fs.readFileSync('public/vector-arena.js','utf8');
+assert.match(game,/b\.reserve\?\?=W\[b\.weapon\]\.mag\*3/,'bots receive a finite reserve pool');
+assert.match(game,/let take=Math\.min\(W\[b\.weapon\]\.mag,b\.reserve\|\|0\)/,'bot reload is limited by remaining reserve');
+assert.doesNotMatch(game,/if\(\(b\.reserve\|\|0\)<=0\)b\.reserve=W\[b\.weapon\]\.mag\*2/,'bots must not manufacture ammunition after reserve reaches zero');
+assert.match(game,/b\.reserve=W\[a\.weapon\]\.mag\*3/,'bot respawn initializes reserve ammunition');
+assert.match(hud,/vsMapOverlay/,'expanded tactical map overlay is present');
+assert.match(hud,/PLAY NOW/,'lobby has a direct play action');
+assert.match(arena,/function buildMap/,'arena map builder remains available');
+console.log('PASS Vector Strike engine invariants: finite bot ammo, reload economy, respawn, HUD, map');
