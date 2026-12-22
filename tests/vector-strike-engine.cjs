@@ -1,6 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const game=fs.readFileSync('public/vector3d.js','utf8');
 const hud=fs.readFileSync('public/vector3d-presentation.js','utf8');
+const html=fs.readFileSync('public/vector3d.html','utf8');
 const arena=fs.readFileSync('public/vector-arena.js','utf8');
 assert.match(game,/b\.reserve\?\?=W\[b\.weapon\]\.mag\*3/,'bots receive a finite reserve pool');
 assert.match(game,/let take=Math\.min\(W\[b\.weapon\]\.mag,b\.reserve\|\|0\)/,'bot reload is limited by remaining reserve');
@@ -19,6 +20,17 @@ assert.match(arena,/d\.waypoint&&d\.waypoint\.distanceTo/,'K9 retains a detour w
 assert.match(game,/DOWNED · TEAMMATES CAN REVIVE YOU/,'player enters a five-second downed state instead of immediately disappearing');
 assert.match(game,/REVIVED BY/,'nearby teammate can revive the downed player');
 assert.match(game,/fireAimId/,'right fire control supports simultaneous aim dragging');
-assert.match(game,/distance>60&&b\.weapon!==3\?\.38:1/,'long-range bot shots are less accurate');
+assert.match(game,/distance>60&&b\.weapon!==3\?\.30:1/,'long-range bot shots are less accurate');
 
-console.log('PASS Vector Strike engine invariants: finite bot ammo, reload economy, respawn, HUD, map');
+assert.match(arena,/streakDamage\(target,\(h\.mode==='defense'\?7:11\)\*api\.flak\(target\),h\.owner,'helicopter'\)/,'helicopter kills are attributed to the owner');
+assert.match(arena,/Grenade barrage incoming/,'grenade barrage scorestreak is registered');
+assert.match(arena,/const turret=new T\.Group\(\)/,'sentry has a modeled turret instead of a cube');
+assert.match(html,/data-act=\"slide\"/,'dedicated slide button exists');
+assert.match(html,/data-act=\"melee\"/,'dedicated melee button exists');
+assert.match(game,/Combat knife/,'melee weapon choices are available');
+assert.match(game,/ammoCache\[item\.id\]/,'ammo pickups are retained for weapon types not currently equipped');
+assert.match(game,/Scorestreak kills/,'match result reports scorestreak eliminations');
+assert.match(game,/targetJuke/,'bot aim accounts for moving targets and can miss');
+assert.match(game,/postureFactor=posture===2\?\.34/,'prone targets receive a smaller hit chance');
+
+console.log('PASS Vector Strike engine invariants: streak attribution, grenade/sentry models, melee, slide, ammo economy, tactical AI');
