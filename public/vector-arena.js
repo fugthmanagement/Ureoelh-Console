@@ -2,7 +2,9 @@
 // Pure data + helpers; vector3d.js passes a context object `c` with the pieces it needs.
 export const CUSTOM_MAPS={
   Nuketown:{limit:40,ground:'#b9a06a',sky:'#d8cfb6',flat:true},
-  Crash:{limit:64,ground:'#c2a86e',sky:'#dcc9a0',flat:true}
+  Crash:{limit:64,ground:'#c2a86e',sky:'#dcc9a0',flat:true},
+  'Iron District':{limit:58,ground:'#777b78',sky:'#a6b1b4',flat:true},
+  'Coastal Port':{limit:64,ground:'#9b988b',sky:'#a9c4ce',flat:true}
 };
 export const PERKS={
   1:[
@@ -74,9 +76,38 @@ export function buildMap(name,c){
     for(const [x,z] of [[-52,0],[52,0],[-20,40],[20,-44],[-34,-46],[34,46]]){box(scene,'#8d7a59',x,1.5,z,4,3,4);obstacle(x,z,4,4)}
     for(const [x,z] of [[-8,-14],[8,14],[-24,24],[24,-24],[0,24],[0,-4]])crate(x,z,1.8,'#6d6a45');
     for(const [x,z] of [[-46,0],[46,0],[0,46],[0,-46]])addLoot(V(x,0,z),(x+z)&3,true);
+
+  }else if(name==='Iron District'){
+    // Compact industrial three-lane layout with connected flank loops.
+    house(-25,-25,18,15,5.6,'#7b8583','s','#454e50');
+    house(25,-25,18,15,5.6,'#8a8174','s','#4b4c48');
+    house(-25,25,18,15,5.6,'#777d79','n','#454e50');
+    house(25,25,18,15,5.6,'#8b8073','n','#4b4c48');
+    // Central hardpoint and two covered approach lanes.
+    slab(0,-15,1,13,3.2,'#596469');slab(0,15,1,13,3.2,'#596469');
+    slab(-15,0,12,1,2.8,'#626c6e');slab(15,0,12,1,2.8,'#626c6e');
+    for(const [x,z] of [[-8,-8],[8,-8],[-8,8],[8,8]]){crate(x,z,2.2,'#6c716d');barrier(x*1.8,z*1.8,x===-8?'z':'x','#8b918e')}
+    // Containers create short sightlines and navigable connected corridors.
+    for(const [x,z,col,along] of [[-39,-8,'#526d70','z'],[-39,8,'#7b5549','z'],[39,-8,'#6c6650','z'],[39,8,'#526d70','z'],[-8,-39,'#6b6252','x'],[8,-39,'#7b5549','x'],[-8,39,'#526d70','x'],[8,39,'#6b6252','x']]){car(x,z,col,along);crate(x+(along==='z'?3:0),z+(along==='x'?3:0),2.4,'#747a75')}
+    for(const [x,z] of [[-48,0],[48,0],[0,-48],[0,48]])barrier(x,z,Math.abs(x)>0?'z':'x','#a3a39b');
+    for(const [x,z] of [[-18,-2],[18,2],[-2,-18],[2,18]])addLoot(V(x,0,z),2,true);
+  }else if(name==='Coastal Port'){
+    // Port district: warehouse interiors, container alleys, dock road and vehicle cover.
+    house(-34,-25,20,17,6,'#8b8172','e','#4a5050');
+    house(34,-25,20,17,6,'#7a8584','w','#4a5050');
+    house(-34,25,20,17,6,'#7b817b','e','#4a5050');
+    house(34,25,20,17,6,'#8c8374','w','#4a5050');
+    // Loading lanes form a loop around a central cargo yard.
+    for(const [x,z,col,along] of [[-14,-37,'#506b78','x'],[0,-37,'#8b5545','x'],[14,-37,'#687b70','x'],[-14,37,'#8b5545','x'],[0,37,'#506b78','x'],[14,37,'#687b70','x']])car(x,z,col,along);
+    for(const [x,z] of [[-18,-12],[-18,0],[-18,12],[18,-12],[18,0],[18,12]])crate(x,z,2.6,'#6f765e');
+    for(const [x,z] of [[-6,-22],[6,-22],[-6,22],[6,22]])barrier(x,z,'x','#a2a49c');
+    // Dockside warehouses and a seawall; leave a wide vehicle route around the yard.
+    slab(-54,0,1,38,3.8,'#6f7776');slab(54,0,1,38,3.8,'#6f7776');
+    for(const [x,z] of [[-48,-30],[-48,30],[48,-30],[48,30]]){box(scene,'#777d78',x,1.5,z,5,3,5);obstacle(x,z,5,5)}
+    for(const [x,z] of [[-26,0],[26,0],[0,-48],[0,48]])addLoot(V(x,0,z),3,true);
   }
 }
-
+ 
 // ---- perks, streaks, bot AI helpers ----
 export function createArena(c){
   const {T,scene,box,V,rand}=c;
