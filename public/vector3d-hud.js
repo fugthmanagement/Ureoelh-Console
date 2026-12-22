@@ -46,12 +46,12 @@ ready(()=>{
 
 /* ---------- Automatic touch-control spacing ----------
  * Touch controls that overlap get nudged apart by a few pixels, and anchors stay put. */
-const ANCHORS=['#stick','#actions #fire','#weaponDock','#radar'];
-const CONTROLS=['#stick','#hip','#posture','#actions [data-act=scope]','#actions [data-act=reload]','#actions [data-act=jump]','#actions #fire','#pause','#squadToggle','#vsAllBtn'];
+const ANCHORS=['#streakDock','#stick','#actions #fire','#weaponDock','#radar'];
+const CONTROLS=['#stick','#hip','#posture','#actions [data-act=scope]','#actions [data-act=reload]','#actions [data-act=jump]','#actions #fire','#pause','#squadToggle','#vsAllBtn','#streakDock'];
 const offsets=new Map();
 function spaceOut(){
  if($('hud')?.hidden)return;
- const els=CONTROLS.flatMap(s=>[...document.querySelectorAll(s)]).filter(e=>e.offsetParent!==null);
+ const els=CONTROLS.flatMap(s=>[...document.querySelectorAll(s)]).filter(e=>e.getClientRects().length>0);
  for(const e of els){offsets.delete(e);e.style.translate=''}
  const anchor=e=>ANCHORS.some(s=>e.matches(s));
  const GAP=10;
@@ -80,5 +80,14 @@ ready(()=>{
  const hud=$('hud');
  if(hud)new MutationObserver(scheduleSpace).observe(hud,{attributes:true,attributeFilter:['hidden']});
  setTimeout(scheduleSpace,700);
+});
+
+/* ALL button and map legend */
+ready(()=>{
+ const h=$('hud');
+ if(h&&!$('vsAllBtn')){const b=document.createElement('button');b.id='vsAllBtn';b.type='button';b.textContent='ALL';b.setAttribute('aria-label','Open full tactical map');b.onclick=()=>$('radar')?.click();h.append(b)}
+ const mf=document.querySelector('#vsMapOverlay .mapFrame');
+ if(mf&&!mf.querySelector('.vsLegend')){const L=document.createElement('div');L.className='vsLegend';
+  L.innerHTML=[['#fff','You'],['#70d8ff','Teammates'],['#ff6b55','Enemies'],['#ffd45e','Supplies'],['#b8c6bd','Cover'],['#9bcaff','Safe zone']].map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('');mf.append(L)}
 });
 })();

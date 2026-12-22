@@ -1,7 +1,7 @@
 {
- "version": "29.5+633563e40a30",
- "count": 172,
- "bytes": 48328844,
+ "version": "29.5+2c6ce2a24bb6",
+ "count": 176,
+ "bytes": 48362462,
  "files": [
   {
    "path": "advanced-games.js",
@@ -725,8 +725,8 @@
   },
   {
    "path": "sw.js",
-   "size": 6971,
-   "sha256": "c37e764183ca4450871ac6a3d23cbe4f8ac88e74a006762bbec80bb53bcaa2d4"
+   "size": 7076,
+   "sha256": "6d5a369b1fcac6636e79ef6b515fcad2e97ae516db613b35c05e351f1c052653"
   },
   {
    "path": "tycoon.js",
@@ -735,8 +735,8 @@
   },
   {
    "path": "vector-arena.js",
-   "size": 18763,
-   "sha256": "09e03335bdacb9c90744e7752bdbfe1a3f54af3889890ebbca7a847292f94295"
+   "size": 19120,
+   "sha256": "798c563e7e0886d0f3a5c021e2bb00372f3c06d8413e757b5d2acb10a9a42926"
   },
   {
    "path": "vector-loading.svg",
@@ -829,6 +829,26 @@
    "sha256": "da68ab1a34447d337f3d2cf2ce08e17f0b10b512c40c1a00e381da1a762783c1"
   },
   {
+   "path": "vector3d-hud.js",
+   "size": 5779,
+   "sha256": "a36d70f516f0691577a3adbeae1d53611ef3486708554aee5e1c46e87fa90c21"
+  },
+  {
+   "path": "vector3d-layout.css",
+   "size": 3598,
+   "sha256": "7ef6015bb4fc21c5b46108d228cdef0d8465937abdcca731c02e125b01468bc7"
+  },
+  {
+   "path": "vector3d-lobby.css",
+   "size": 6855,
+   "sha256": "69a9ceb0cf76c76bd8d8deabf3c73d54c2e53ffa449d26f981594c0a895b6af1"
+  },
+  {
+   "path": "vector3d-lobby.js",
+   "size": 9974,
+   "sha256": "7fed1b30a46cb1230c4d8f75761f954387a5fbb556447d59bead15fb02b82efa"
+  },
+  {
    "path": "vector3d-presentation.js",
    "size": 11312,
    "sha256": "a8978ad6cf81750cc53ce3789b69b2c2d51728516500a41001d32695e71afceb"
@@ -840,13 +860,13 @@
   },
   {
    "path": "vector3d.html",
-   "size": 8716,
-   "sha256": "fd965471e691c1c35bdacd39a6afb28e2fb029c9b8fdbcaf47b40571a6026809"
+   "size": 8990,
+   "sha256": "2f8d3c6b911bf035770a2416582cdb271e12a6e50f5403e8059bdeff1e6c1385"
   },
   {
    "path": "vector3d.js",
-   "size": 74722,
-   "sha256": "3704d5d4ab1bc9470a66a775e4214c0d26bcd61ca7433691585fcf11ffb8e874"
+   "size": 81398,
+   "sha256": "3b3eacec4da921d0304eb90005c6df546e64931378c0980684975f4606684098"
   },
   {
    "path": "vendor/three.LICENSE",

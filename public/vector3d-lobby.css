@@ -1,0 +1,70 @@
+/* Vector Strike lobby v2. Designed on a 1280x590 stage and scaled by --k so it keeps its shape on any phone. */
+#lobby[hidden]{display:none!important}
+body #lobby{padding:0!important;overflow:hidden!important;background:linear-gradient(90deg,#0a0f14aa,transparent 26%,transparent 56%,#0a0f1455)!important;--k:1}
+body #lobby:before{display:none}
+body #lobby .brand,body #lobby #modeCards{display:none!important}
+body #lobby #preview{position:absolute!important;left:22%!important;top:12%!important;width:34%!important;height:74%!important;z-index:1}
+body #lobby #preview span{display:none}
+#vsx{position:absolute;inset:0;pointer-events:none;z-index:4;color:#f2f4f1;font-family:"Arial Narrow","Roboto Condensed",Arial,sans-serif;letter-spacing:.03em}
+#vsx button,#vsx a{pointer-events:auto;font-family:inherit;touch-action:manipulation}
+#vsx button{color:inherit;border-radius:0;cursor:pointer}
+.vsxHead,.vsxMenu,.vsxPlay,.vsxPanel{position:absolute;transform:scale(var(--k))}
+.vsxHead{left:0;top:0;transform-origin:0 0;display:flex;align-items:center;gap:14px;padding:8px 16px;white-space:nowrap}
+.vsxBack{color:#f2d23c;font-size:30px;text-decoration:none;border-right:2px solid #ffffff55;padding-right:12px}
+.vsxHead h1{margin:0;font-size:26px;font-weight:700;border-bottom:2px solid #ffffff44;padding:2px 6px}
+.vsxTip{border:2px solid #d9bd2e;background:#14170fdd;color:#f6df62;padding:6px 14px;font-size:15px}
+.vsxMenu{left:calc(22px*var(--k));top:calc(76px*var(--k));transform-origin:0 0;display:flex;flex-direction:column;gap:9px;width:214px}
+#vsx .vsxMenu button{height:52px;text-align:left;padding:0 18px;border:0;border-bottom:5px solid #e6c62f;background:#10161ce0;font-size:19px;font-weight:700}
+#vsx .vsxMenu button.on{background:#eef0ec;color:#161b20;transform:translateX(8px)}
+.vsxPlay{left:calc(22px*var(--k));bottom:calc(14px*var(--k));transform-origin:0 100%;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.vsxModes{display:flex;gap:4px}
+#vsx .vsxModes button,.vsxModes span{border:1px solid #ffffff55;background:#10161ce6;padding:9px 11px;font-size:13px;font-weight:700}
+#vsx .vsxModes button.on{background:#e6c62f;color:#14181b}
+#vsx .vsxGo{width:330px;height:66px;border:0;background:linear-gradient(135deg,#ffe35a,#d9a915);color:#161a14;font-size:28px;font-weight:900;line-height:1;clip-path:polygon(0 0,95% 0,100% 30%,100% 100%,0 100%)}
+.vsxGo small{display:block;font-size:12px;font-weight:700;margin-top:5px}
+.vsxPanel{right:calc(16px*var(--k));top:calc(58px*var(--k));transform-origin:100% 0;width:500px;display:flex;flex-direction:column;gap:6px}
+.vsxTitle{display:flex;justify-content:space-between;background:#161f27f0;padding:9px 14px;font-size:19px}
+.vsxTitle span{color:#aeb9bd;font-size:14px}
+.vsxGuns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#vsx .vsxCard{border:1px solid #ffffff40;background:linear-gradient(160deg,#c9d2d6cc,#77868ecc);padding:0;text-align:left;display:flex;flex-direction:column;overflow:hidden}
+.vsxCard em{font-style:normal;font-size:15px;font-weight:700;padding:5px 9px;text-shadow:0 1px 3px #000}
+.vsxCard.gun{height:132px}
+.vsxCard.gun img{height:74px;object-fit:contain;width:100%}
+.vsxCard.gun>span{margin-top:auto;display:flex;justify-content:space-between;background:#121a21e6;padding:5px 9px;font-size:13px}
+.vsxCard u{text-decoration:none;font-weight:800}
+.vsxRow{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:6px}
+.vsxCard.op,.vsxCard.att{height:96px}
+.vsxCard.op i{flex:1;margin:0 34px;background:var(--c);clip-path:polygon(38% 0,62% 0,70% 30%,66% 45%,96% 62%,100% 100%,0 100%,4% 62%,34% 45%,30% 30%)}
+.vsxCard.att strong{margin:auto;font-size:14px;color:#ffffffaa}
+.vsxCard.att.on strong{color:#ffe35a;text-shadow:0 1px 3px #000}
+.vsxBlocks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vsxBlocks h4{margin:0;background:#161f27f0;padding:5px 9px;font-size:15px}
+.vsxBlocks section>div{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#vsx .vsxBlocks button,.vsxBlocks section span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:84px;border:1px solid #ffffff35;background:#7d8a91c8;padding:2px}
+.vsxBlocks svg{width:44px;height:44px;filter:drop-shadow(0 2px 2px #000a)}
+.vsxBlocks small{font-size:11px;font-weight:700;line-height:1.05;text-align:center;text-shadow:0 1px 2px #000}
+.vsxBlocks .p1 svg{color:#ff6a5e}.vsxBlocks .p2 svg{color:#63d883}.vsxBlocks .p3 svg{color:#69b4ff}
+.vsxSlots{display:flex;background:#141d24f0;margin-top:2px}
+#vsx .vsxSlots button{flex:1;height:44px;border:0;background:none;font-size:20px;font-weight:700}
+#vsx .vsxSlots button.on{background:linear-gradient(#ffffff22,#ffffffcc);color:#11161a}
+.vsxName{display:flex;gap:5px}
+.vsxName b{flex:1;background:#161f27f0;padding:11px 14px;font-size:18px}
+#vsx .vsxName button{width:74px;border:0;background:#8d989ee0;font-size:21px}
+#vsx .vsxName .hint{background:#f4d93f}
+#vsxSheet{position:absolute;inset:0;z-index:30;background:#05080bcc;display:flex;align-items:center;justify-content:center;padding:3vh 4vw}
+#vsxSheet>div{width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;background:#17212a;border:1px solid #c6d0d055}
+#vsxSheet header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-weight:900;color:#f2d65e}
+#vsxSheet .list{overflow:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;padding:8px}
+#vsxSheet .list button{display:flex;flex-direction:column;gap:3px;text-align:left;border-radius:0;background:#2a3742;padding:8px 10px}
+#vsxSheet .list button.on{outline:2px solid #e6c62f;background:#3d3a22}
+#vsxSheet .list img{height:54px;object-fit:contain}
+#vsxSheet .list p{grid-column:1/-1;margin:2px 0}
+body #lobby .settings{display:none!important}
+body #lobby.vsx-setup .settings{display:grid!important;align-content:start;position:absolute!important;z-index:20!important;left:50%!important;right:auto!important;top:52px!important;bottom:8px;transform:translateX(-50%);width:min(440px,92vw)!important;max-width:none!important;max-height:none!important;overflow:auto!important;background:#17212afa!important}
+body #lobby.vsx-setup #vsx{visibility:hidden}
+#vsxSetupClose{display:none}
+body #lobby.vsx-setup #vsxSetupClose{display:block;position:absolute;z-index:21;top:8px;right:12px;background:#e6c62f;color:#14181b}
+/* Nothing from the match or the site chrome may sit on top of the wrong screen. */
+body:has(#lobby:not([hidden])) #streakDock,body:has(#finalPanel:not([hidden])) #streakDock,body:has(#overlay:not([hidden])) #streakDock{display:none!important}
+body:has(#lobby[hidden]) #ureoelh-offline-pill,body:has(#lobby[hidden]) #musicCredit{display:none!important}
+body:has(#lobby:not([hidden])) #ureoelh-offline-pill,body:has(#lobby:not([hidden])) #musicCredit{display:none!important}
