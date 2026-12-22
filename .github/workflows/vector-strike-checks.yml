@@ -1,0 +1,36 @@
+name: Vector Strike validation
+
+on:
+  push:
+    branches: [feature/vector-strike-tactical-upgrade]
+    paths:
+      - 'public/vector3d.js'
+      - 'public/vector3d.html'
+      - 'public/vector3d.css'
+      - 'public/vector-arena.js'
+      - 'public/sw.js'
+      - 'tests/**'
+      - '.github/workflows/vector-strike-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Parse shooter modules
+        run: |
+          node --input-type=module --check < public/vector3d.js
+          node --input-type=module --check < public/vector-arena.js
+          node --check public/sw.js
+      - name: Verify offline manifest generation
+        run: node tools/make-offline-manifest.js
+      - name: Run repository smoke suite
+        run: node tests/smoke.cjs
