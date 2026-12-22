@@ -16,7 +16,9 @@
 #actions #fire{right:0!important;bottom:0!important;width:88px!important;height:88px!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;border:2px solid #fff!important}
 #actions [data-act=scope]{right:96px!important;bottom:6px!important}
 #actions [data-act=reload]{right:90px!important;bottom:88px!important}
-#actions [data-act=jump]{right:6px!important;bottom:106px!important}\n#actions [data-act=slide]{right:66px!important;bottom:174px!important}\n#actions [data-act=melee]{right:132px!important;bottom:174px!important}
+#actions [data-act=jump]{right:6px!important;bottom:106px!important}
+#actions [data-act=slide]{right:66px!important;bottom:174px!important}
+#actions [data-act=melee]{right:132px!important;bottom:174px!important}
 #hip{left:clamp(190px,22vw,250px)!important;bottom:clamp(18px,4vh,40px)!important}
 #posture{left:clamp(190px,22vw,250px);right:auto;bottom:clamp(92px,16vh,128px)}
 
@@ -29,7 +31,9 @@
  #actions button{width:48px!important;height:48px!important}
  #actions [data-act=scope]{right:80px!important;bottom:4px!important}
  #actions [data-act=reload]{right:74px!important;bottom:74px!important}
- #actions [data-act=jump]{right:4px!important;bottom:86px!important}\n #actions [data-act=slide]{right:50px!important;bottom:118px!important}\n #actions [data-act=melee]{right:104px!important;bottom:118px!important}
+ #actions [data-act=jump]{right:4px!important;bottom:86px!important}
+ #actions [data-act=slide]{right:50px!important;bottom:118px!important}
+ #actions [data-act=melee]{right:104px!important;bottom:118px!important}
  #hip{left:126px!important;bottom:18px!important}
  #posture{left:126px;bottom:84px}
 }
