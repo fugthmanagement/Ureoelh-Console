@@ -9,4 +9,16 @@ assert.match(game,/a\.reserve=W\[a\.weapon\]\.mag\*3/,'bot respawn initializes r
 assert.match(hud,/vsMapOverlay/,'expanded tactical map overlay is present');
 assert.match(hud,/PLAY NOW/,'lobby has a direct play action');
 assert.match(arena,/function buildMap/,'arena map builder remains available');
+assert.match(arena,/mode==='defense'\?1\.3:1/,'defensive helicopter burns its station timer faster');
+assert.match(arena,/ammo:mode==='offense'\?72:48/,'helicopter has a finite mode-specific ammunition supply');
+assert.match(arena,/OFFENSE · hunt enemies/,'helicopter mode picker offers offense');
+assert.match(arena,/DEFENSE · protect me/,'helicopter mode picker offers defense');
+assert.match(arena,/kind==='mortar'/,'mortar strike scorestreak is registered');
+assert.match(arena,/kind==='sentry'/,'deployable sentry scorestreak is registered');
+assert.match(arena,/d\.waypoint&&d\.waypoint\.distanceTo/,'K9 retains a detour waypoint after encountering an obstacle');
+assert.match(game,/DOWNED · TEAMMATES CAN REVIVE YOU/,'player enters a five-second downed state instead of immediately disappearing');
+assert.match(game,/REVIVED BY/,'nearby teammate can revive the downed player');
+assert.match(game,/fireAimId/,'right fire control supports simultaneous aim dragging');
+assert.match(game,/distance>60&&b\.weapon!==3\?\.38:1/,'long-range bot shots are less accurate');
+
 console.log('PASS Vector Strike engine invariants: finite bot ammo, reload economy, respawn, HUD, map');
