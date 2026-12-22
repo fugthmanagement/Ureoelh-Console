@@ -1,7 +1,7 @@
 {
- "version": "29.5+53833c7ad40b",
- "count": 171,
- "bytes": 48317203,
+ "version": "29.5+40e1fa1a2571",
+ "count": 172,
+ "bytes": 48328709,
  "files": [
   {
    "path": "advanced-games.js",
@@ -725,8 +725,8 @@
   },
   {
    "path": "sw.js",
-   "size": 6938,
-   "sha256": "9def7b052469407af81e15d35bda8c493f377c19015856b37be8f008c70913ab"
+   "size": 6971,
+   "sha256": "c37e764183ca4450871ac6a3d23cbe4f8ac88e74a006762bbec80bb53bcaa2d4"
   },
   {
    "path": "tycoon.js",
@@ -829,19 +829,24 @@
    "sha256": "da68ab1a34447d337f3d2cf2ce08e17f0b10b512c40c1a00e381da1a762783c1"
   },
   {
+   "path": "vector3d-presentation.js",
+   "size": 11312,
+   "sha256": "a8978ad6cf81750cc53ce3789b69b2c2d51728516500a41001d32695e71afceb"
+  },
+  {
    "path": "vector3d.css",
    "size": 18417,
    "sha256": "f117b94ceb85708573b868ae56e90e3e83d6a8038df8ac9ee24eaaed7f379e94"
   },
   {
    "path": "vector3d.html",
-   "size": 8658,
-   "sha256": "68b1846c02ecf725f3cfa72552f6acbae19a74144c0cf1ce687df6c1044f605a"
+   "size": 8716,
+   "sha256": "fd965471e691c1c35bdacd39a6afb28e2fb029c9b8fdbcaf47b40571a6026809"
   },
   {
    "path": "vector3d.js",
-   "size": 74484,
-   "sha256": "e2361ac2c8bcef254fda0b3f33d51562135dabd59e24a51c165e0e764fbf6e3b"
+   "size": 74587,
+   "sha256": "945f8f3de753aa486c4af575f2ba49585aed43c9d914780e62b5cd8400abeecb"
   },
   {
    "path": "vendor/three.LICENSE",
