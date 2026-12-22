@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+import * as T from './vendor/three.module.js';
 import {CUSTOM_MAPS,buildMap,createArena} from './vector-arena.js?v=1';
 const $=id=>document.getElementById(id), ids=['sidearm','assault','lmg','sniper','smg','shotgun'], W=await Promise.all(ids.map(id=>fetch('vector-models/'+id+'.json').then(r=>{if(!r.ok)throw Error('Model '+id);return r.json().then(data=>{let bar=document.getElementById('loadProgress');bar.value++;document.getElementById('loadText').textContent='Loading equipment '+bar.value+' / 6';return data})}))), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('loading').firstChild.textContent='WebGL unavailable. ';throw e}renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;$('world').append(renderer.domElement);
@@ -30,7 +30,116 @@ function eyePt(a){return a.pos.clone().add(V(0,eyeHeight(a)*.9,0))}
 /* Bots only notice what is inside their view cone, and far targets only if they are looking almost straight at them (scoped). */
 function canSee(b,a){let to=a.pos.clone().sub(b.pos);to.y=0;let d=to.length();if(d>4){let ang=Math.acos(clamp(lookDir(b).dot(to.normalize()),-1,1)),half=b.alert>0?1.4:.97;if(ang>half)return false;if(d>55&&b.weapon!==3&&ang>.14)return false;if(d>90&&ang>.1)return false}return clearLine(eyePt(b),eyePt(a))}
 function aimNeed(b,d){return .25+d/110+(b.weapon===3?.9:0)+(1.2-(b.skill||.65))*.25}
-function botThink(b,all){let dtT=Math.min(.6,Math.max(.02,elapsed-(b.lt??elapsed)));b.lt=elapsed;let dzone=Math.hypot(b.pos.x-zone.x,b.pos.z-zone.z);if(mode==='Battle Royale'&&dzone>zone.r*.83){b.state='Zone';b.goal.set(zone.x,0,zone.z);b.target=null;return}if(b.hp<35&&b.med){b.hp=Math.min(100,b.hp+40);b.med--;b.state='Recover'}let near=null,dist=Infinity;for(let a of all){if(a===b||!a.alive||a.team===b.team)continue;let d=b.pos.distanceToSquared(a.pos);if(d<dist&&d<Math.min(sightSq(b),Math.max(2500,W[b.weapon].range**2))&&canSee(b,a)){dist=d;near=a}}if(near){b.seen=(b.seen||0)+dtT;if(b.seen<.3+(1.2-(b.skill||.65))*.5+Math.sqrt(dist)/120){b.state='Spotted';b.goal.copy(b.pos);return}}else b.seen=0;if(near){b.stance=b.hp<45?1:0;b.target=near;b.state=b.hp<35?'Retreat':'Combat';if(b.hp<35)b.goal.copy(b.pos).add(b.pos.clone().sub(near.pos).normalize().multiplyScalar(12));else if(dist>120){let side=b.phase>3?1:-1,dx=near.pos.x-b.pos.x,dz=near.pos.z-b.pos.z,len=Math.hypot(dx,dz)||1;b.goal.copy(near.pos).add(V(-dz/len*side*8,0,dx/len*side*8))}else {let cover=walls.filter(w=>Math.hypot(w.x-b.pos.x,w.z-b.pos.z)<14).sort((a,c)=>Math.hypot(a.x-b.pos.x,a.z-b.pos.z)-Math.hypot(c.x-b.pos.x,c.z-b.pos.z))[0];if(cover&&Math.random()<.5){let away=V(cover.x-near.pos.x,0,cover.z-near.pos.z).normalize();b.goal.set(cover.x+away.x*(cover.w/2+1),0,cover.z+away.z*(cover.d/2+1));b.state='Cover'}else b.goal.copy(b.pos).add(V(rand(-6,6),0,rand(-6,6)))}return}b.target=null;b.stance=0;if(b.alert>0&&b.heard){b.state='Investigate';b.goal.copy(b.heard);return}if(b.order&&b.order.until>elapsed){b.state=b.order.kind;b.goal.copy(b.order.kind==='assist'?p.pos:b.order.point);return}if(mode==='Capture Territory'){let ts=territories.filter(t=>t.owner!==b.team);if(!ts.length)ts=territories;let t=ts.slice().sort((a,c)=>a.pos.distanceToSquared(b.pos)-c.pos.distanceToSquared(b.pos))[Math.floor(b.phase)%Math.min(3,ts.length)];b.goal.copy(t.pos);b.state='Capture '+t.id;return}let q=loot.find(q=>q.pos.distanceToSquared(b.pos)<400&&q.items.some(i=>i.kind==='weapon'&&W[i.id].damage>W[b.weapon].damage||i.kind==='med'&&b.med<2||i.kind==='armor'&&b.armor<75));if(q){b.state='Loot';b.goal.copy(q.pos);if(q.pos.distanceTo(b.pos)<2){let i=q.items.find(i=>i.kind==='weapon'&&W[i.id].damage>W[b.weapon].damage||i.kind==='med'&&b.med<2||i.kind==='armor'&&b.armor<75);if(i){if(i.kind==='weapon'){let old=b.weapon,loaded=b.ammo;b.weapon=i.id;b.ammo=i.loaded;addLoot(b.pos.clone().add(V(.6,0,.4)),old===5?7:old,false,[weaponItem(old,loaded,0)],'Dropped '+W[old].name)}else if(i.kind==='med')b.med+=i.n;else b.armor=Math.min(100,b.armor+i.n);q.items=q.items.filter(v=>v!==i);if(!q.items.length)removeLoot(q);else if(openedLoot===q)drawLoot()}}return}if(mode==='Search & Destroy'){b.state='Objective';b.goal.copy(site);if(b.team===0&&b.pos.distanceTo(site)<3&&!armed){armed=25;msg('Ally activated objective')}if(b.team===1&&armed>0&&b.pos.distanceTo(site)<2){armed=0;nextRound(1)}return}if(b.goal.distanceTo(b.pos)<4||Math.random()<.15){b.state='Explore';b.goal.copy(spot(b.pos.x,b.pos.z,mode==='Battle Royale'?65:35))}}
+function tacticalCover(b,enemy){
+  let best=null,bestScore=-Infinity;
+  for(const w of walls){
+    const dx=w.x-b.pos.x,dz=w.z-b.pos.z,from=Math.hypot(dx,dz);
+    if(from>22||from<.1)continue;
+    const ex=enemy.pos.x-w.x,ez=enemy.pos.z-w.z,el=Math.hypot(ex,ez)||1;
+    const nx=ex/el,nz=ez/el;
+    const offsets=[[w.w/2+1.15,0],[-w.w/2-1.15,0],[0,w.d/2+1.15],[0,-w.d/2-1.15]];
+    for(const [ox,oz] of offsets){
+      const x=w.x+ox,y=w.z+oz;
+      if(!free(x,y,.65))continue;
+      const candidate=V(x,height(x,y),y),enemyEye=eyePt(enemy);
+      const blocked=rayBlock(candidate.clone().add(V(0,1.35,0)),enemyEye.clone().sub(candidate).normalize(),candidate.distanceTo(enemyEye))<candidate.distanceTo(enemyEye)-.2;
+      const facing=(ox*nx+oz*nz);
+      const score=(blocked?18:-12)-from*.55-Math.hypot(x-enemy.pos.x,y-enemy.pos.z)*.12+facing*.25;
+      if(score>bestScore){bestScore=score;best=candidate}
+    }
+  }
+  return bestScore>0?best:null;
+}
+function tacticalFlank(b,enemy,side){
+  const dx=enemy.pos.x-b.pos.x,dz=enemy.pos.z-b.pos.z,len=Math.hypot(dx,dz)||1;
+  const px=-dz/len,pz=dx/len;
+  const candidates=[1,1.7,2.4].map(k=>V(enemy.pos.x+px*side*k*5,height(enemy.pos.x+px*side*k*5,enemy.pos.z+pz*side*k*5),enemy.pos.z+pz*side*k*5));
+  return candidates.find(q=>free(q.x,q.z,.7))||null;
+}
+function botThink(b,all){
+  const dtT=Math.min(.6,Math.max(.02,elapsed-(b.lt??elapsed)));b.lt=elapsed;
+  const skill=clamp(b.skill||.65,.25,1.25),isBR=mode==='Battle Royale';
+  const dzone=Math.hypot(b.pos.x-zone.x,b.pos.z-zone.z);
+  if(isBR&&dzone>zone.r*.78){b.state='Zone';b.goal.set(zone.x,0,zone.z);b.target=null;return}
+  if(b.hp<48&&b.med&&(!b.target||b.hp<28)){b.hp=Math.min(100,b.hp+40);b.med--;b.state='Recover';b.recoverUntil=elapsed+1.8}
+  let near=null,dist=Infinity;
+  const sight=Math.min(sightSq(b),Math.max(2500,W[b.weapon].range**2));
+  for(const a of all){
+    if(a===b||!a.alive||a.team===b.team)continue;
+    const d=b.pos.distanceToSquared(a.pos);
+    if(d<dist&&d<sight&&canSee(b,a)){dist=d;near=a}
+  }
+  // Squadmates share last-known contacts without granting wall-penetrating vision.
+  if(!near){
+    const report=all.filter(a=>a!==b&&a.alive&&a.team===b.team&&a.target?.alive&&a.target.team!==b.team&&a.pos.distanceToSquared(b.pos)<42*42)
+      .sort((a,c)=>a.pos.distanceToSquared(b.pos)-c.pos.distanceToSquared(b.pos))[0];
+    if(report){b.heard=report.target.pos.clone();b.alert=Math.max(b.alert||0,3.2);b.lastContact=elapsed;b.lastKnown=b.heard.clone()}
+  }
+  if(near){
+    b.seen=(b.seen||0)+dtT;b.lastKnown=near.pos.clone();b.lastContact=elapsed;b.target=near;
+    if(b.seen<.22+(1.15-skill)*.38+Math.sqrt(dist)/175){b.state='Spotted';b.goal.copy(b.pos);return}
+  }else{
+    b.seen=0;
+    if(b.target?.alive&&elapsed-(b.lastContact||0)<3.8)near=b.target;
+    else b.target=null;
+  }
+  if(near){
+    b.target=near;
+    const d=b.pos.distanceTo(near.pos),low=b.hp<38,weaponRange=W[b.weapon].range;
+    b.stance=low||d<12?1:(b.phase%5===0?2:0);
+    if(low){
+      const cover=tacticalCover(b,near),away=b.pos.clone().sub(near.pos);away.y=0;
+      if(cover){b.goal.copy(cover);b.state='Break contact'}
+      else {away.normalize();b.goal.copy(b.pos).addScaledVector(away,12);b.state='Retreat'}
+    }else if(elapsed-(b.lastContact||0)>0.45){
+      b.state='Search last known position';b.goal.copy(b.lastKnown||near.pos);
+    }else if(d>weaponRange*.78){
+      const flank=tacticalFlank(b,near,b.phase%2?1:-1);
+      b.goal.copy(flank||near.pos);b.state='Flank';
+    }else{
+      const cover=tacticalCover(b,near);
+      if(cover&&d<24&&(b.hp<72||b.phase%3===0)){b.goal.copy(cover);b.state='Take cover'}
+      else if(d<13){const away=b.pos.clone().sub(near.pos);away.y=0;away.normalize();b.goal.copy(b.pos).addScaledVector(away,5);b.state='Create distance'}
+      else {const flank=tacticalFlank(b,near,b.phase%2?1:-1);b.goal.copy(flank||near.pos);b.state='Engage'}
+    }
+    return;
+  }
+  b.stance=0;
+  if(b.alert>0&&b.heard&&elapsed-(b.lastContact||0)<5){b.state='Investigate contact';b.goal.copy(b.heard);return}
+  if(b.order&&b.order.until>elapsed){b.state=b.order.kind;b.goal.copy(b.order.kind==='assist'?p.pos:b.order.point);return}
+  if(mode==='Capture Territory'){
+    let ts=territories.filter(t=>t.owner!==b.team);if(!ts.length)ts=territories;
+    const t=ts.slice().sort((a,c)=>a.pos.distanceToSquared(b.pos)-c.pos.distanceToSquared(b.pos))[Math.floor(b.phase)%Math.min(3,ts.length)];
+    if(t){b.goal.copy(t.pos);b.state='Capture '+t.id}return;
+  }
+  if(mode==='Search & Destroy'){
+    const defenders=bots.filter(a=>a.alive&&a.team!==b.team&&a.pos.distanceToSquared(site)<22*22);
+    const sideGoal=b.team===0?site:site.clone().add(V((b.phase%2?1:-1)*7,0,5));
+    b.goal.copy(sideGoal);b.state=defenders.length?'Clear objective':'Objective';
+    if(b.team===0&&b.pos.distanceTo(site)<3&&!armed){armed=25;msg('Ally activated objective')}
+    if(b.team===1&&armed>0&&b.pos.distanceTo(site)<2){armed=0;nextRound(1)}
+    return;
+  }
+  const need=q=>q.items.some(i=>(i.kind==='weapon'&&W[i.id]&&W[i.id].damage>W[b.weapon].damage)||(i.kind==='med'&&b.med<2)||(i.kind==='armor'&&b.armor<75));
+  const q=loot.filter(q=>q.pos.distanceToSquared(b.pos)<24*24&&need(q)).sort((a,c)=>a.pos.distanceToSquared(b.pos)-c.pos.distanceToSquared(b.pos))[0];
+  if(q){
+    b.state='Loot';b.goal.copy(q.pos);
+    if(q.pos.distanceTo(b.pos)<2){
+      const i=q.items.find(i=>(i.kind==='weapon'&&W[i.id]&&W[i.id].damage>W[b.weapon].damage)||(i.kind==='med'&&b.med<2)||(i.kind==='armor'&&b.armor<75));
+      if(i){
+        if(i.kind==='weapon'){const old=b.weapon,loaded=b.ammo;b.weapon=i.id;b.ammo=i.loaded;addLoot(b.pos.clone().add(V(.6,0,.4)),old===5?7:old,false,[weaponItem(old,loaded,0)],'Dropped '+W[old].name)}
+        else if(i.kind==='med')b.med+=i.n;else b.armor=Math.min(100,b.armor+i.n);
+        q.items=q.items.filter(v=>v!==i);if(!q.items.length)removeLoot(q);else if(openedLoot===q)drawLoot();
+      }
+    }
+    return;
+  }
+  if(!b.goal||b.goal.distanceTo(b.pos)<3||Math.random()<.035){
+    const patrol=all.filter(a=>a!==b&&a.alive&&a.team===b.team&&a.pos.distanceToSquared(b.pos)<18*18);
+    const anchor=patrol.length?patrol[0].pos:b.pos;
+    b.state='Patrol';b.goal.copy(spot(anchor.x,anchor.z,isBR?55:24));
+  }
+}
 function finish(s){closeLoot();if(stage==='result')return;stage='result';paused=true;cash(s.includes('VICTORY')?100:25);radio(s.includes('VICTORY')?'Mission accomplished. Outstanding work.':'Better luck next time, soldier.');$('result').textContent=s;$('board').textContent=[p,...bots].sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths).slice(0,12).map(a=>a.name+'  '+a.kills+' K / '+a.deaths+' D').join('\n');$('resume').hidden=true;$('overlay').hidden=true;showResults(s)}
 function nextRound(t){if(roundBreak>0||stage!=='match')return;roundWins[t]++;roundHistory.push(team.slice());if(mode==='Frontline'?round>=2:round>=4||roundWins[t]>=3){let total=roundHistory.reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);let d=mode==='Frontline'?total[0]-total[1]:roundWins[0]-roundWins[1];finish(d>0?'VICTORY':d<0?'DEFEAT':'DRAW');return}round++;sideSwap=!sideSwap;armed=0;elapsed=0;orders=[];for(let b of bots)b.order=null;team=[0,0];roundBreak=7;showTransition();radio(t===0?'Good work. Keep it up.':'Regroup. Better luck next round.');[p,...bots].forEach(respawn);equip(weapon)}
 function update(dt){if(paused||stage==='lobby'||stage==='result')return;if(roundBreak>0){roundBreak-=dt;$('transitionTimer').textContent=Math.max(0,Math.ceil(roundBreak));if(roundBreak<=0){if(!$('loadoutPanel').hidden){roundBreak=.25;return}$('transition').hidden=true;if(pendingPreset!==null){applyPreset(pendingPreset);pendingPreset=null}}return}elapsed+=dt;matchStats.seconds+=dt;noticeTime-=dt;recoil*=Math.exp(-dt*13);lookYaw+=(yaw-lookYaw)*Math.min(1,dt*22);lookPitch+=(pitch-lookPitch)*Math.min(1,dt*22);cool=Math.max(0,cool-dt);if(reload>0&&(reload-=dt)<=0){reloadClick(0);let n=Math.min(capacity(weapon)-ammo,reserve);ammo+=n;reserve-=n}if(stage==='air'){airTime+=dt;aircraft.position.set(-limit+airTime*75,110,-limit*.7+airTime*45);let landed=true;for(let a of [p,...bots]){if(a.air>0){a.air-=dt;a.pos.copy(aircraft.position);if(a.air<=0&&a===p)a.goal.copy(spot(a.pos.x,a.pos.z,80));a.chute.visible=false;landed=false}else if(a.pos.y>height(a.pos.x,a.pos.z)+.5){a.pos.x=clamp(a.pos.x+(a.goal.x-a.pos.x)*dt*.28,-limit+3,limit-3);a.pos.z=clamp(a.pos.z+(a.goal.z-a.pos.z)*dt*.28,-limit+3,limit-3);if(a!==p||a.pos.y-height(a.pos.x,a.pos.z)<32)a.parachute=true;a.pos.y-=dt*(a.parachute?9:30);a.chute.visible=a.parachute;landed=false}else{a.pos.y=height(a.pos.x,a.pos.z);a.chute.visible=false}a.g.position.copy(a.pos)}if(p.air<=0){p.goal.x=clamp(p.goal.x+(Math.cos(yaw)*joy.x+Math.sin(yaw)*joy.y)*dt*85,-limit+3,limit-3);p.goal.z=clamp(p.goal.z+(-Math.sin(yaw)*joy.x+Math.cos(yaw)*joy.y)*dt*85,-limit+3,limit-3)}if(landed||airTime>45){for(let a of [p,...bots]){a.pos.y=height(a.pos.x,a.pos.z);a.chute.visible=false}scene.remove(aircraft);stage='match';elapsed=0;msg('Find supplies • stay in the zone')}return}if(p.alive){let x=joy.x+(keys.d?1:0)-(keys.a?1:0),z=-joy.y+(keys.w?1:0)-(keys.s?1:0),m=Math.max(1,Math.hypot(x,z)),speed=(vehicle?20:slide>0?13:stance===2?2:stance===1?3.8:aiming()?4.4:(sprint||autoRun||keys.shift)?12.5:7.4)*X.speedMul(p);if((autoRun||slide>0)&&Math.abs(x)+Math.abs(z)<.1)z=1;slide=Math.max(0,slide-dt);if(jumpY>0||jumpV>0){jumpV-=dt*19;jumpY=Math.max(0,jumpY+jumpV*dt);if(!jumpY)jumpV=0}eye+=( (stance===2?.38:stance===1?1.05:1.65)-eye)*Math.min(1,dt*14);velX+=(x/m*speed-velX)*Math.min(1,dt*17);velZ+=(z/m*speed-velZ)*Math.min(1,dt*17);move(p,(Math.cos(yaw)*velX-Math.sin(yaw)*velZ)*dt,(-Math.sin(yaw)*velX-Math.cos(yaw)*velZ)*dt);p.g.rotation.y=yaw;if(vehicle){vehicle.pos.copy(p.pos);vehicle.g.position.copy(p.pos);vehicle.g.rotation.y=yaw}if((fire||hip||keys[' '])&&!openedLoot)shoot();if((lootScan-=dt)<=0){lootScan=.3;if(openedLoot&&(!loot.includes(openedLoot)||!lootReach(openedLoot)))closeLoot();if(!openedLoot){let q=nearestLoot(1.8);if(q&&preferences.autoLoot)autoSupplies(q)}let q=nearestLoot();$('lootHint').hidden=!q||!!openedLoot;if(q)$('lootHint').textContent='USE • '+q.label+' ('+q.items.length+')'}}else{killTime-=dt;if(killTime<=0&&respawns()){if(!$('loadoutPanel').hidden)killTime=.25;else respawn(p);}if(killTime<=0&&mode==='Battle Royale'){finish('PLACED #'+(bots.filter(b=>b.alive).length+1));return}}
