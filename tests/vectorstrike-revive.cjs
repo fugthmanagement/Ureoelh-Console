@@ -21,6 +21,8 @@ assert.match(arena, /q\.ammo--/, 'sentry spends ammunition when firing');
 assert.match(arena, /e\.pos\.distanceTo\(q\.g\.position\)<\(q\.range\|\|58\)/, 'sentry scans a useful local radius');
 assert.match(arena, /streakDamage\(tgt,9\*api\.flak\(tgt\),q\.owner,'sentry'\)/, 'sentry kills are attributed to the calling player or NPC');
 assert.match(html, /id="reviveButton"/, 'touch HUD exposes the revive hold control');
+assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the in-match scorestreak picker');
+assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invokes the real game action');
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
 assert.match(sw, /ureoelh-v125/, 'offline cache is invalidated for this release');
 assert.match(sw, /vector3d\.js\?v=25/, 'offline manifest precaches the new engine');
