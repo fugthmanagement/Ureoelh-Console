@@ -21,4 +21,15 @@ assert.match(game,/REVIVED BY/,'nearby teammate can revive the downed player');
 assert.match(game,/fireAimId/,'right fire control supports simultaneous aim dragging');
 assert.match(game,/distance>60&&b\.weapon!==3\?\.30:1/,'long-range bot shots are less accurate');
 
-assert.match(arena,/streakDamage\(target,\(h\.mode==='defense'\?7:11\)\*api\.flak\(target\),h\.owner,'helicopter'\)/,'helicopter kills are attributed to the owner');\nassert.match(arena,/Grenade barrage incoming/,'grenade barrage scorestreak is registered');\nassert.match(arena,/const turret=new T\.Group\(\)/,'sentry has a modeled turret instead of a cube');\nassert.match(game,/data-act=\"slide\"/,'dedicated slide button exists');\nassert.match(game,/data-act=\"melee\"/,'dedicated melee button exists');\nassert.match(game,/Combat knife/,'melee weapon choices are available');\nassert.match(game,/ammoCache\[item\.id\]/,'ammo pickups are retained for weapon types not currently equipped');\nassert.match(game,/Scorestreak kills/,'match result reports scorestreak eliminations');\nassert.match(game,/targetJuke/,'bot aim accounts for moving targets and can miss');\nassert.match(game,/postureFactor=posture===2\?\.34/,'prone targets receive a smaller hit chance');\n\nconsole.log('PASS Vector Strike engine invariants: streak attribution, grenade/sentry models, melee, slide, ammo economy, tactical AI');
+assert.match(arena,/streakDamage\(target,\(h\.mode==='defense'\?7:11\)\*api\.flak\(target\),h\.owner,'helicopter'\)/,'helicopter kills are attributed to the owner');
+assert.match(arena,/Grenade barrage incoming/,'grenade barrage scorestreak is registered');
+assert.match(arena,/const turret=new T\.Group\(\)/,'sentry has a modeled turret instead of a cube');
+assert.match(game,/data-act=\"slide\"/,'dedicated slide button exists');
+assert.match(game,/data-act=\"melee\"/,'dedicated melee button exists');
+assert.match(game,/Combat knife/,'melee weapon choices are available');
+assert.match(game,/ammoCache\[item\.id\]/,'ammo pickups are retained for weapon types not currently equipped');
+assert.match(game,/Scorestreak kills/,'match result reports scorestreak eliminations');
+assert.match(game,/targetJuke/,'bot aim accounts for moving targets and can miss');
+assert.match(game,/postureFactor=posture===2\?\.34/,'prone targets receive a smaller hit chance');
+
+console.log('PASS Vector Strike engine invariants: streak attribution, grenade/sentry models, melee, slide, ammo economy, tactical AI');
