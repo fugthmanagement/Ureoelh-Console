@@ -51,10 +51,10 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
       osc.connect(amp).connect(ctx.destination); osc.start(t); osc.stop(t + .14);
     }
   }
-  function build({ map, mode, limit, height }) {
+  function build({ map, mode, limit, height, isBlocked = () => false }) {
     if (root.parent !== scene) scene.add(root); root.clear(); puddles = []; ripples = []; lastPos = null; stepDistance = 0; activeMap = mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map;
     const profile = profiles[mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map] || profiles['Green Valley'];
-    const randomPoint = (margin = 7) => ({ x: (rand() * 2 - 1) * (limit - margin), z: (rand() * 2 - 1) * (limit - margin) });
+    const randomPoint = (margin = 7) => { let p; for (let n = 0; n < 18; n++) { p = { x: (rand() * 2 - 1) * (limit - margin), z: (rand() * 2 - 1) * (limit - margin) }; if (!isBlocked(p.x, p.z)) return p; } return p; };
     // Wet ground stains and shallow puddles are separate, non-blocking render layers.
     const wetMat = mat(profile.wet, .28, .05), waterMat = new T.MeshStandardMaterial({ color: map === 'Coastal Port' || map === 'River Valley' ? '#4c91a4' : '#526f79', roughness: .16, metalness: .12, transparent: true, opacity: .78, depthWrite: false });
     const stainGeo = new T.CircleGeometry(1, 20), waterGeo = new T.CircleGeometry(1, 28);
