@@ -4,7 +4,7 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
   const root = new T.Group();
   root.name = 'vector-biome-environment';
   scene.add(root);
-  let puddles = [], ripples = [], audio = null, lastPos = null, stepDistance = 0, ambienceClock = 0;
+  let puddles = [], ripples = [], audio = null, lastPos = null, stepDistance = 0, activeMap = 'Green Valley';
   const profiles = {
     'Green Valley': { ground: '#728b4e', wet: '#465d3c', rock: '#77796a', grass: '#789452', puddles: 18, rocks: 34, shrubs: 70, logs: 8, fog: 0.008 },
     Pinewood: { ground: '#536b42', wet: '#354d39', rock: '#68695e', grass: '#61794b', puddles: 24, rocks: 58, shrubs: 110, logs: 26, fog: 0.012 },
@@ -52,7 +52,7 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
     }
   }
   function build({ map, mode, limit, height }) {
-    root.clear(); puddles = []; ripples = []; lastPos = null; stepDistance = 0;
+    if (root.parent !== scene) scene.add(root); root.clear(); puddles = []; ripples = []; lastPos = null; stepDistance = 0; activeMap = mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map;
     const profile = profiles[mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map] || profiles['Green Valley'];
     const randomPoint = (margin = 7) => ({ x: (rand() * 2 - 1) * (limit - margin), z: (rand() * 2 - 1) * (limit - margin) });
     // Wet ground stains and shallow puddles are separate, non-blocking render layers.
@@ -92,7 +92,12 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
     if (puddle) return 'water';
     // Distinct map-specific surface acoustics; nearby puddles take precedence.
     if (pos.y < -1) return 'water';
-    return 'grass';
+    if (activeMap === 'Iron District' || activeMap === 'Neon District') return rand() < .72 ? 'concrete' : 'metal';
+    if (activeMap === 'Coastal Port') return rand() < .58 ? 'sand' : 'gravel';
+    if (activeMap === 'Crash') return rand() < .78 ? 'sand' : 'gravel';
+    if (activeMap === 'Pinewood') return rand() < .62 ? 'dirt' : 'wood';
+    if (activeMap === 'Nuketown') return rand() < .48 ? 'concrete' : 'grass';
+    return rand() < .68 ? 'grass' : 'dirt';
   }
   function update(dt, player) {
     if (!player?.pos || !player.alive || player.downed) { lastPos = player?.pos?.clone?.() || null; stepDistance = 0; return; }
