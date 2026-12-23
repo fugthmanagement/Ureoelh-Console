@@ -1,7 +1,7 @@
 {
- "version": "29.5+b3117328e071",
- "count": 177,
- "bytes": 48397061,
+ "version": "29.5+1477e2eb782b",
+ "count": 178,
+ "bytes": 48407772,
  "files": [
   {
    "path": "advanced-games.js",
@@ -725,8 +725,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7099,
-   "sha256": "03443b1a7a26f7799520dfe134d4e28c9379f82a234a78028a016657b98484ed"
+   "size": 7129,
+   "sha256": "4e3740250358a7edc764c272786663b7d1a6b5edf0eed4ad3f2e44b1f49a0de6"
   },
   {
    "path": "tycoon.js",
@@ -737,6 +737,11 @@
    "path": "vector-arena.js",
    "size": 28753,
    "sha256": "d5e75ffe29c393a5b9620bb4325497c9a95b8012a1c720091caac57869cf4b30"
+  },
+  {
+   "path": "vector-environment.js",
+   "size": 10455,
+   "sha256": "40db35bf87f25ac3bd97d434dae2c592333c2282e0239d4450fbd3f425356fed"
   },
   {
    "path": "vector-guns.js",
@@ -866,12 +871,12 @@
   {
    "path": "vector3d.html",
    "size": 10602,
-   "sha256": "896710f74f723e5d2f74a719f2c331bb0be2a570e4675ab9376c20a159410f97"
+   "sha256": "25df0920f7bb50a55a800e181f9f293a2c8f65f94c67419cbddaca28b511cd19"
   },
   {
    "path": "vector3d.js",
-   "size": 91997,
-   "sha256": "ff087d13459b88fac26e6b3183259480d0a6c11620e844b82fe8d76c9d5428fa"
+   "size": 92223,
+   "sha256": "debbdda75256406b0182b2f65d516447ecbcfe8cdc11af7e30a6f6dc8708ce61"
   },
   {
    "path": "vendor/three.LICENSE",
