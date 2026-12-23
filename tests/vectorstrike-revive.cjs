@@ -24,7 +24,7 @@ assert.match(arena, /Auto sentry deployed · 180 rounds/, 'sentry deploys with a
 assert.match(arena, /q\.ammo--/, 'sentry spends ammunition when firing');
 assert.match(arena, /candidates=\[owner\.pos\.clone\(\)\.addScaledVector\(forward,3\.2\)/, 'sentry deploys in front of its owner');
 assert.match(arena, /Sentry placement blocked/, 'blocked sentry placement is reported');
-assert.match(game, /else if\(k!=='sentry'\)msg/, 'sentry placement errors are not overwritten by generic active messages');
+assert.match(game, /Sentry could not deploy · clear nearby space/, 'sentry placement failures explain how to recover');
 assert.match(game, /Auto Sentry is not equipped/, 'unselected sentry loadouts explain why deployment is unavailable');
 assert.match(html, /value="sentry">Auto Sentry/, 'sentry is selectable in loadout preferences');
 assert.match(game, /mapBaseCanvas=canvas/, '2D map is generated from the 3D terrain height function');
