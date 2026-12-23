@@ -108,11 +108,26 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
     for (let i = 0; i < count; i++) { const p = randomPoint(4); dummy.position.set(p.x,height(p.x,p.z)+.10,p.z); dummy.rotation.y=rand(0,6); dummy.scale.set(rand(.55,1.4),rand(.4,1.3),rand(.55,1.4)); dummy.updateMatrix(); flecks.setMatrixAt(i,dummy.matrix); }
     root.add(flecks);
   }
+  function rippleAt(pos, strength = 1) {
+    const ring = new T.Mesh(new T.RingGeometry(.12,.2,18), new T.MeshBasicMaterial({ color:'#c4e5e8', transparent:true, opacity:.62, side:T.DoubleSide, depthWrite:false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(pos.x, pos.y + .085, pos.z); ring.userData.life = .62; ring.userData.duration = .62; ring.userData.scale = strength; ring.scale.setScalar(strength); root.add(ring); ripples.push(ring);
+  }
+  function splash(ctx, pos, speed) {
+    if (!ctx) return;
+    const t = ctx.currentTime, intensity = Math.min(1.35, .65 + speed / 13);
+    noise(ctx, .095, 'highpass', 2300, .095 * intensity, t);
+    noise(ctx, .16, 'lowpass', 620, .11 * intensity, t + .012);
+    const osc = ctx.createOscillator(), amp = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(240, t); osc.frequency.exponentialRampToValueAtTime(62, t + .16);
+    amp.gain.setValueAtTime(.065 * intensity, t); amp.gain.exponentialRampToValueAtTime(.0001, t + .17);
+    osc.connect(amp).connect(ctx.destination); osc.start(t); osc.stop(t + .18);
+    rippleAt(pos, .85 + intensity * .18);
+  }
   function surfaceAt(pos) {
     const puddle = puddles.find(p => distance2(p, pos) < p.r * p.r * .72);
     if (puddle) return 'water';
     // Distinct map-specific surface acoustics; nearby puddles take precedence.
-    if (pos.y < -1) return 'water';
+
     const tile = Math.abs(Math.floor(pos.x / 12) * 7 + Math.floor(pos.z / 12) * 13) % 5;
     if (activeMap === 'Iron District' || activeMap === 'Neon District') return tile === 0 ? 'metal' : 'concrete';
     if (activeMap === 'Coastal Port') return Math.abs(pos.x) > activeLimit * .58 || tile === 0 ? 'sand' : 'gravel';
@@ -123,29 +138,31 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
     return tile === 0 ? 'dirt' : 'grass';
   }
   function update(dt, player) {
-    if (!player?.pos || !player.alive || player.downed) { lastPos = player?.pos?.clone?.() || null; stepDistance = 0; return; }
+    // Animate and retire effects every frame, even while the player is standing still.
     for (const p of puddles) { p.phase += dt; p.mesh.material.opacity = .70 + Math.sin(p.phase * 1.7) * .045; }
-    if (!lastPos) { lastPos = player.pos.clone(); return; }
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const r = ripples[i]; r.userData.life -= dt;
+      const progress = 1 - Math.max(0, r.userData.life) / r.userData.duration;
+      r.scale.setScalar((r.userData.scale || 1) * (1 + progress * 2.6));
+      r.material.opacity = Math.max(0, r.userData.life / r.userData.duration) * .62;
+      if (r.userData.life <= 0) { root.remove(r); r.geometry.dispose(); r.material.dispose(); ripples.splice(i,1); }
+    }
+    if (!player?.pos || !player.alive || player.downed) { lastPos = player?.pos?.clone?.() || null; stepDistance = 0; lastSurface = null; return; }
+    if (!lastPos) { lastPos = player.pos.clone(); lastSurface = surfaceAt(player.pos); return; }
     const dx = player.pos.x - lastPos.x, dz = player.pos.z - lastPos.z, moved = Math.hypot(dx, dz);
     lastPos.copy(player.pos);
     if (moved < .0005) return;
+    const surface = surfaceAt(player.pos), speed = moved / Math.max(dt, .001);
+    // Entering a puddle makes a one-shot splash; each following step gets a wet footfall.
+    if (surface === 'water' && lastSurface !== 'water') { splash(audioContext(), player.pos, speed); stepDistance = 0; }
+    lastSurface = surface;
     stepDistance += moved;
-    const speed = moved / Math.max(dt, .001), threshold = speed > 9 ? .95 : speed > 5 ? 1.35 : 1.65;
+    const threshold = speed > 9 ? .95 : speed > 5 ? 1.35 : 1.65;
     if (stepDistance >= threshold) {
       stepDistance %= threshold;
-      const surface = surfaceAt(player.pos);
-      footstep(surface, speed);
-      if (surface === 'water') {
-        const p = puddles.find(q => distance2(q, player.pos) < q.r * q.r * .72);
-        if (p) {
-          const ring = new T.Mesh(new T.RingGeometry(.12,.2,18), new T.MeshBasicMaterial({ color:'#c4e5e8', transparent:true, opacity:.58, side:T.DoubleSide, depthWrite:false }));
-          ring.rotation.x = -Math.PI / 2; ring.position.set(player.pos.x, player.pos.y + .08, player.pos.z); ring.userData.life = .55; root.add(ring); ripples.push(ring);
-        }
-      }
-    }
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      const r = ripples[i]; r.userData.life -= dt; r.scale.multiplyScalar(1 + dt * 2.5); r.material.opacity = Math.max(0, r.userData.life / .55) * .58;
-      if (r.userData.life <= 0) { root.remove(r); r.geometry.dispose(); r.material.dispose(); ripples.splice(i,1); }
+      stepSide ^= 1;
+      footstep(surface, speed * (stepSide ? 1.04 : .96));
+      if (surface === 'water') rippleAt(player.pos, .72 + Math.min(.35, speed / 30));
     }
   }
   return { build, update, profiles, getPuddles: () => puddles.length };
