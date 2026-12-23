@@ -118,3 +118,24 @@
 #actions [data-act=slide]{display:flex!important;visibility:visible!important;opacity:1!important;right:154px!important;bottom:6px!important;z-index:12!important;touch-action:none!important}
 #actions{touch-action:none!important}#actions button{pointer-events:auto!important;touch-action:none!important}#stick,#stick *{touch-action:none!important}#weaponDock{z-index:7!important}
 @media(max-width:700px){#streakDock{top:10px!important;max-width:calc(100vw - 180px)!important;gap:3px!important}#streakDock button{min-width:46px!important;font-size:8px!important}#equipControls{bottom:42px!important;width:min(64vw,320px)!important}#actions [data-act=slide]{right:132px!important;bottom:78px!important}}
+
+/* Vector Strike HUD v6 — controls stay paired with their weapon slots. */
+#weaponDock{z-index:4!important}
+#streakDock{position:absolute!important;left:calc(50% - min(21vw,195px))!important;right:auto!important;top:auto!important;bottom:84px!important;transform:none!important;width:calc(min(42vw,390px)/2 - 5px)!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;justify-content:stretch!important;gap:4px!important;flex-wrap:unset!important;z-index:8!important;pointer-events:auto!important}
+#streakDock button{width:100%!important;min-width:0!important;min-height:34px!important;padding:3px 2px!important;font-size:8px!important;white-space:nowrap!important;touch-action:none!important}
+#equipControls{position:absolute!important;left:calc(50% + 5px)!important;right:auto!important;top:auto!important;bottom:84px!important;transform:none!important;width:calc(min(42vw,390px)/2 - 5px)!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;align-items:stretch!important;justify-content:stretch!important;z-index:8!important;pointer-events:auto!important}
+#equipControls button{width:100%!important;min-width:0!important;min-height:34px!important;padding:3px 2px!important;font-size:8px!important;white-space:nowrap!important;touch-action:none!important}
+#equipControls [data-act=slide],#equipControls [data-act=melee]{display:none!important}
+#actions [data-act=scope]{right:128px!important;bottom:52px!important}
+#actions [data-act=slide]{display:flex!important;visibility:visible!important;opacity:1!important;right:128px!important;bottom:0!important;z-index:12!important;touch-action:none!important}
+#posture{touch-action:none!important;z-index:9!important;pointer-events:auto!important}
+#stick{touch-action:none!important;z-index:7!important}
+#weaponDock,#weaponDock button,#streakDock,#streakDock button,#equipControls,#equipControls button,#actions,#actions button{touch-action:none!important}
+#weaponDock button,#streakDock button,#equipControls button,#posture,#actions button{pointer-events:auto!important;user-select:none!important;-webkit-user-select:none!important}
+@media(max-width:700px){
+ #streakDock,#equipControls{bottom:82px!important;width:calc(42vw/2 - 5px)!important;gap:3px!important}
+ #streakDock button,#equipControls button{min-height:30px!important;font-size:7px!important;padding:2px 1px!important}
+ #actions [data-act=scope]{right:128px!important;bottom:50px!important}
+ #actions [data-act=slide]{right:128px!important;bottom:0!important}
+ #posture{z-index:10!important}
+}
