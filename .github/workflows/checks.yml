@@ -13,4 +13,6 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/heavy-sword.cjs
+      - run: node tests/character-infernal.cjs
+      - run: node tests/save.cjs
       - run: node tests/smoke.cjs
