@@ -12,7 +12,7 @@ for (const surface of ['grass','dirt','gravel','concrete','metal','sand','mud','
 }
 assert.match(env,/new T\.CircleGeometry/,'wet ground and puddle surfaces are rendered');
 assert.match(env,/new T\.RingGeometry/,'puddle ripples are rendered on player contact');
-assert.match(env,/function footstep\(surface, speed\)/,'procedural footstep audio is generated');
+assert.match(env,/function footstep\\(surface, speed\\)/,'procedural footstep audio is generated');
 assert.match(env,/function splash\(ctx, pos, speed\)/,'puddle entry produces a dedicated splash');
 assert.match(env,/lastSurface !== 'water'/,'puddle entry is distinguished from continuous wading');
 assert.match(env,/function rippleAt\(pos, strength = 1\)/,'water contact creates animated ripples');
@@ -26,3 +26,6 @@ assert.match(html,/vector3d\.js\?v=29/,'new shooter module version bypasses stal
 assert.match(sw,/vector-environment\.js\?v=1/,'offline cache includes biome module');
 assert.match(sw,/ureoelh-v130/,'service worker cache version is bumped');
 console.log('PASS Vector Strike biome surfaces, puddles, ripples, footsteps, map coverage, and offline integration');
+
+assert.match(game,/vector-environment\\.js\\?v=2/,'game imports the refreshed environment module');
+assert.match(html,/vector3d\\.js\\?v=30/,'game entry point refreshes its cache key');
