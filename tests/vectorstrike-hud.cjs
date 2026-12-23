@@ -17,6 +17,11 @@ assert.ok(game.includes("mode==='Zombie Survival'&&b.isZombie"),'Zombie Survival
 assert.ok(game.includes('ZOMBIE_ACTIVE_CAP=28'),'zombie spawning is capped for mobile performance');
 assert.ok(game.includes('zombieRevives=5'),'five revive coins are granted on a fresh round');
 assert.ok(game.includes('startZombieWave()'),'Zombie Survival starts its wave loop');
+assert.ok(game.includes('zombieActive()<ZOMBIE_ACTIVE_CAP'),'zombie waves are streamed in bounded batches');
+assert.ok(game.includes('bots=bots.filter(v=>v!==a)'),'dead zombies are removed to prevent long-session frame stalls');
+assert.ok(game.includes('zombieCoins+=by===p?10:5'),'zombie kills reward in-game currency');
+assert.ok(game.includes('zombieShopBuy(kind)'),'between-round weapon and supply marketplace exists');
+assert.ok(game.includes('function selfRevive()'),'self revive spends round revive coins');
 assert.ok(hud.includes("state.stage==='match'&&!state.paused&&!state.briefing"),'streak and squad overlays stay hidden during lobby and briefing');
 assert.ok(game.includes('vehicle.fuel=Math.max(0,vehicle.fuel-Math.hypot(x,z)*dt*.18)'),'driving consumes vehicle fuel');
 assert.ok(game.includes('Vehicle entered · drive with movement controls'),'vehicle entry provides driving feedback');
