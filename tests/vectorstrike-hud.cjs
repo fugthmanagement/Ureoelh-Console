@@ -2,9 +2,11 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
+const {execFileSync}=require('node:child_process');
 const hud=fs.readFileSync('public/vector3d-hud.js','utf8');
 const game=fs.readFileSync('public/vector3d.js','utf8');
 assert.doesNotThrow(()=>new vm.Script(hud,{filename:'vector3d-hud.js'}),'Vector Strike HUD must parse as valid JavaScript');
+assert.doesNotThrow(()=>execFileSync(process.execPath,['--input-type=module','--check'],{input:game}),'Vector Strike game engine must parse as an ES module');
 assert.equal(hud.split('function spaceOut(').length-1,1,'touch spacing must have one active implementation');
 assert.ok(hud.includes('window.VS?.openTacticalMap'),'mobile HUD opens the shared tactical map renderer');
 assert.ok(hud.includes("b.textContent='MAP'"),'multiplayer HUD has a visible map button');
