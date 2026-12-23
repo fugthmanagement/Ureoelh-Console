@@ -12,7 +12,12 @@ assert.ok(hud.includes('window.VS?.openTacticalMap'),'mobile HUD opens the share
 assert.ok(hud.includes("b.textContent='MAP'"),'multiplayer HUD has a visible map button');
 assert.ok(hud.includes("const CONTROLS=['#stick','#hip','#posture','#equipControls button','#actions button'"),'touch spacing includes equipment and action controls');
 assert.ok(!hud.includes('function spaceOut(){return;'),'touch spacing is not disabled by an unconditional return');
-assert.ok(game.includes('openTacticalMap,mapState:'),'game exposes its existing tactical map to the HUD');
+assert.ok(game.includes('openTacticalMap,uiState:'),'game exposes HUD lifecycle state');
+assert.ok(game.includes("mode==='Zombie Survival'&&b.isZombie"),'Zombie Survival has dedicated zombie AI');
+assert.ok(game.includes('ZOMBIE_ACTIVE_CAP=28'),'zombie spawning is capped for mobile performance');
+assert.ok(game.includes('zombieRevives=5'),'five revive coins are granted on a fresh round');
+assert.ok(game.includes('startZombieWave()'),'Zombie Survival starts its wave loop');
+assert.ok(hud.includes("state.stage==='match'&&!state.paused&&!state.briefing"),'streak and squad overlays stay hidden during lobby and briefing');
 assert.ok(game.includes('vehicle.fuel=Math.max(0,vehicle.fuel-Math.hypot(x,z)*dt*.18)'),'driving consumes vehicle fuel');
 assert.ok(game.includes('Vehicle entered · drive with movement controls'),'vehicle entry provides driving feedback');
 assert.ok(game.includes('Vehicle exited'),'vehicle exit is available');
