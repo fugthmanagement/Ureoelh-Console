@@ -41,13 +41,13 @@ assert.match(html, /id="reviveButton"/, 'touch HUD exposes the revive hold contr
 assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the in-match scorestreak picker');
 assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invokes the real game action');
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
-assert.match(sw, /ureoelh-v137/, 'offline cache is invalidated for this release');
-assert.match(sw, /vector3d\.js\?v=36/, 'offline manifest precaches the new engine');
+assert.match(sw, /ureoelh-v138/, 'offline cache is invalidated for this release');
+assert.match(sw, /vector3d\.js\?v=37/, 'offline manifest precaches the new engine');
 assert.match(sw, /vector-arena\.js\?v=8/, 'offline manifest precaches the new sentry module');
 
 console.log('PASS Vector Strike downed/revive, close-range pistol defense, sentry ammo/targeting, and cache invariants');
 
-assert.match(game,/function throwEquipment\(\)/,'lethal equipment can be thrown during combat');assert.match(game,/function useTactical\(\)/,'tactical equipment has a separate combat action');assert.match(game,/lethalType==='mine'/,'proximity mines can be deployed');assert.match(game,/lethalType==='molotov'/,'Molotov creates a persistent damage zone');assert.match(game,/heartbeatTime=8/,'heartbeat sensor reveals enemy pings');assert.match(game,/blindUntil=performance\.now\(\)\+4200/,'flashbang disrupts enemy targeting');assert.match(html,/data-act="lethal"/,'mobile HUD exposes lethal equipment');assert.match(html,/data-act="tactical"/,'mobile HUD exposes tactical equipment');assert.match(html,/data-act="slide"/,'mobile HUD exposes slide while moving');assert.match(sw,/ureoelh-v137/,'offline cache is invalidated for equipment update');assert.match(sw,/vector3d\.js\?v=36/,'offline manifest precaches new combat controls');console.log('PASS mobile combat movement and lethal/tactical equipment');
+assert.match(game,/function throwEquipment\(\)/,'lethal equipment can be thrown during combat');assert.match(game,/function useTactical\(\)/,'tactical equipment has a separate combat action');assert.match(game,/lethalType==='mine'/,'proximity mines can be deployed');assert.match(game,/lethalType==='molotov'/,'Molotov creates a persistent damage zone');assert.match(game,/heartbeatTime=8/,'heartbeat sensor reveals enemy pings');assert.match(game,/blindUntil=performance\.now\(\)\+4200/,'flashbang disrupts enemy targeting');assert.match(html,/data-act="lethal"/,'mobile HUD exposes lethal equipment');assert.match(html,/data-act="tactical"/,'mobile HUD exposes tactical equipment');assert.match(html,/data-act="slide"/,'mobile HUD exposes slide while moving');assert.match(sw,/ureoelh-v138/,'offline cache is invalidated for equipment update');assert.match(sw,/vector3d\.js\?v=37/,'offline manifest precaches new combat controls');console.log('PASS mobile combat movement and lethal/tactical equipment');
 
 assert.match(game,/TOUCHDOWN • MOVE OUT/,'Battle Royale unlocks movement as soon as the player touches down');
 assert.match(game,/function meleeAttack\(\).*Gun-butt strike/s,'melee uses a working gun-butt and combo attack');
@@ -64,3 +64,6 @@ assert.match(liveops,/12-hour supply drop/,'offline inventory grants elapsed 12-
 assert.match(liveops,/7-DAY EXECUTIVE LOGIN/,'daily login rewards persist on a seven-day cycle');
 assert.match(liveops,/CONTRABAND EXCHANGE/,'Battle Royale merchants expose a real streak shop');
 console.log('PASS Vector Strike landing, melee combo, ammo caches, BR merchants/streak backpack, HUD layout, map picker, weapon selection, and live rewards');
+
+assert.match(game,/meleeProp\.userData=\{fist,blade\}/,'first-person melee visibly equips a left-hand fist or knife prop');
+assert.match(game,/meleeAnim=Math\.max\(0,meleeAnim-dt\)/,'melee prop and weapon swing return to ready position');
