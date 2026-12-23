@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 import {DESIGNS,FINISHES,buildWeapon} from './vector-guns.js?v=1';
-import {CUSTOM_MAPS,buildMap,createArena} from './vector-arena.js?v=7';
+import {CUSTOM_MAPS,buildMap,createArena} from './vector-arena.js?v=8';
 import {createEnvironment} from './vector-environment.js?v=3';
 const $=id=>document.getElementById(id), ids=['sidearm','assault','lmg','sniper','smg','shotgun'], W=await Promise.all(ids.map(id=>fetch('vector-models/'+id+'.json').then(r=>{if(!r.ok)throw Error('Model '+id);return r.json().then(data=>{let bar=document.getElementById('loadProgress');bar.value++;document.getElementById('loadText').textContent='Loading equipment '+bar.value+' / 6';return data})}))), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('loading').firstChild.textContent='WebGL unavailable. ';throw e}renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;$('world').append(renderer.domElement);
