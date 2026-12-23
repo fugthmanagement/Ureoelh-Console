@@ -51,3 +51,13 @@
 #sdPerks{display:none}
 @media(max-width:700px){#streakDock button{min-width:52px;padding:4px!important;font-size:9px!important}}
 #hud #message{top:25%!important}
+
+#hitmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 26px system-ui;color:#fff;opacity:0;pointer-events:none;z-index:4;text-shadow:0 0 4px #000}
+#hitmark.hit{animation:hm .25s}#hitmark.crit{animation:hm .3s;color:#ffd23f;font-size:34px}#hitmark.kill{animation:hm .6s;color:#ff3b30;font-size:48px}
+@keyframes hm{0%{opacity:1;scale:1.5}60%{opacity:1;scale:1}100%{opacity:0}}
+.dmg{position:absolute;pointer-events:none;color:#fff;font:800 16px system-ui;text-shadow:0 1px 3px #000;animation:dmg .6s forwards;z-index:4}.dmg.crit{color:#ffd23f;font-size:21px}
+@keyframes dmg{to{transform:translateY(-36px);opacity:0}}
+#downed{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:8;text-align:center;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
+#downed[hidden]{display:none}#downed h2{margin:0;color:#ff5a4f;letter-spacing:.08em}#downed p{margin:4px}#downed progress{width:200px}
+#downed button{display:block;margin:8px auto;pointer-events:auto;padding:10px 16px;border-radius:10px;border:1px solid #fff6;background:#000a;color:#fff}
+#hud:has(#downed:not([hidden]))::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #900a;pointer-events:none}

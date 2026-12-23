@@ -125,7 +125,7 @@ export function createArena(c){
   try{const s=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(s)&&s.length===3)loadout=s}catch{}
   const uav=[0,0],helis=[],dogs=[],sentries=[],strikes=[];let now=0,msgAt=0;
   const has=(a,id)=>!!a?.perks?.includes(id);
-  const streakDamage=(target,amount,owner,kind)=>{if(!target?.alive)return;const before=target.alive;c.damage(target,amount,owner);if(before&&!target.alive&&owner){owner.streakKills=(owner.streakKills||0)+1;owner.lastStreakKill=kind}};
+  const streakDamage=(target,amount,owner,kind)=>{if(!target?.alive)return;const counted=target.credited;c.damage(target,amount,owner);if(!counted&&(target.credited||!target.alive)&&owner){owner.streakKills=(owner.streakKills||0)+1;owner.lastStreakKill=kind}};
   const pickBot=()=>{ // each bot has favourite perks it prefers to take
     const favs=Array.from({length:3},()=>rand(0,1));const out=[];
     for(let slot=1;slot<=3;slot++){const list=PERKS[slot];const w=list.map((_,i)=>.4+((i*.37+favs[slot-1])%1));let t=w.reduce((a,b)=>a+b,0)*Math.random(),i=0;for(;i<w.length-1&&(t-=w[i])>0;i++);out.push(list[i][0])}return out};
