@@ -9,12 +9,12 @@ ready(()=>{
  const h=$('hud');if(!h)return;let dock=$('streakDock');
  if(!dock){dock=document.createElement('div');dock.id='streakDock';dock.setAttribute('aria-label','Equipped scorestreaks');h.append(dock)}
  const old=$('streakButton');if(old)old.hidden=true;
- const render=()=>{if(!window.VS?.equipped)return;const state=window.VS.uiState?.()||{},active=state.stage==='match'&&!state.paused&&!state.briefing;document.body.classList.toggle('vs-briefing',!!state.briefing);const mapButton=$('vsAllBtn');if(mapButton)mapButton.hidden=!active;dock.hidden=!active;if(!active){dock.replaceChildren();return}const st=window.VS.mapState?.()?.mode==='Battle Royale'?(window.VS.brInventory?.()?.active||[]):(window.VS.equipped()||[]);
+ const render=()=>{if(!window.VS?.equipped)return;const st=window.VS.mapState?.()?.mode==='Battle Royale'?(window.VS.brInventory?.()?.active||[]):(window.VS.equipped()||[]);
   dock.replaceChildren(...Array.from({length:3},(_,i)=>{const id=st[i],b=document.createElement('button');b.type='button';b.dataset.streak=id||'';b.title=id?'Use '+id:'Empty scorestreak slot';b.textContent=id?(({uav:'UAV',heli:'HELI',sentry:'SENTRY',grenade:'BARRAGE',mortar:'MORTAR',armor:'ARMOR',dog:'K9',flame:'FLAME'})[id]||String(id).toUpperCase()):'EMPTY';b.classList.toggle('empty',!id);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(id)window.VS.useStreak(id);else if(window.VS.mapState?.()?.mode==='Battle Royale')window.dispatchEvent(new Event('vector-market-open'))});return b}));
  };
  render();setInterval(render,850);
  const squad=$('squadToggle'),menu=$('squad');
- const squadCheck=()=>{const ui=window.VS?.uiState?.()||{},st=window.VS?.mapState?.(),has=ui.stage==='match'&&!ui.paused&&!ui.briefing&&st?.mode!=='Battle Royale'&&!!st?.bots?.some(b=>b.alive&&b.team===st?.p?.team);if(squad){squad.hidden=!has;if(has)squad.textContent='SQUAD ▾'}if(menu&&!has)menu.hidden=true};
+ const squadCheck=()=>{const st=window.VS?.mapState?.(),has=st?.mode!=='Battle Royale'&&!!st?.bots?.some(b=>b.alive&&b.team===st?.p?.team);if(squad){squad.hidden=!has;if(has)squad.textContent='SQUAD ▾'}if(menu&&!has)menu.hidden=true};
  squadCheck();setInterval(squadCheck,700);
 });
 function spaceOut(){
@@ -30,10 +30,10 @@ function spaceOut(){
  }if(!moved)break}
 }
 const scheduleSpace=()=>{clearTimeout(spaceTimer);spaceTimer=setTimeout(spaceOut,120)};
-ready(()=>{window.addEventListener('resize',scheduleSpace);const h=$('hud');if(h)new MutationObserver(scheduleSpace).observe(h,{attributes:true,attributeFilter:['hidden']});const b=$('briefing');if(b)new MutationObserver(scheduleSpace).observe(b,{attributes:true,attributeFilter:['hidden']});setTimeout(scheduleSpace,700)});
+ready(()=>{window.addEventListener('resize',scheduleSpace);const h=$('hud');if(h)new MutationObserver(scheduleSpace).observe(h,{attributes:true,attributeFilter:['hidden']});setTimeout(scheduleSpace,700)});
 ready(()=>{
  const h=$('hud');if(!h)return;
- let b=$('vsAllBtn');if(!b){b=document.createElement('button');b.id='vsAllBtn';b.type='button';b.hidden=true;b.textContent='MAP';b.setAttribute('aria-label','Open full tactical map');h.append(b)}
+ let b=$('vsAllBtn');if(!b){b=document.createElement('button');b.id='vsAllBtn';b.type='button';b.textContent='MAP';b.setAttribute('aria-label','Open full tactical map');h.append(b)}
  b.onclick=()=>{if(window.VS?.openTacticalMap)window.VS.openTacticalMap();else $('radar')?.click()};
 });
 })();
