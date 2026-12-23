@@ -51,8 +51,18 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
       osc.connect(amp).connect(ctx.destination); osc.start(t); osc.stop(t + .14);
     }
   }
+  function clearEnvironment() {
+    const geometries = new Set(), materials = new Set();
+    root.traverse(node => {
+      if (node.geometry) geometries.add(node.geometry);
+      if (node.material) for (const material of (Array.isArray(node.material) ? node.material : [node.material])) materials.add(material);
+    });
+    root.clear();
+    for (const geometry of geometries) geometry.dispose();
+    for (const material of materials) material.dispose();
+  }
   function build({ map, mode, limit, height, isBlocked = () => false }) {
-    if (root.parent !== scene) scene.add(root); root.clear(); puddles = []; ripples = []; lastPos = null; stepDistance = 0; lastSurface = null; stepSide = 0; activeMap = mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map; activeLimit = limit;
+    if (root.parent !== scene) scene.add(root); clearEnvironment(); puddles = []; ripples = []; lastPos = null; stepDistance = 0; lastSurface = null; stepSide = 0; activeMap = mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map; activeLimit = limit;
     const profile = profiles[mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map] || profiles['Green Valley'];
     const randomPoint = (margin = 7) => { let p; for (let n = 0; n < 18; n++) { p = { x: (rand() * 2 - 1) * (limit - margin), z: (rand() * 2 - 1) * (limit - margin) }; if (!isBlocked(p.x, p.z)) return p; } return p; };
     // Wet ground stains and shallow puddles are separate, non-blocking render layers.
