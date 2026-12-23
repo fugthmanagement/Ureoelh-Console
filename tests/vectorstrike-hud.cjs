@@ -46,3 +46,8 @@ assert.ok(game.includes("mode==='Battle Royale'?spot(0,0,limit*.88)"),'Battle Ro
 assert.ok(game.includes("i.kind==='ammo'&&i.id===b.weapon&&b.reserve<W[b.weapon].mag*3"),'NPCs consider ammunition when resupply is needed');
 assert.ok(game.includes('const riskLimit=urgent?.92:confident?.72:.38'),'NPC loot decisions account for urgency and confidence under nearby threat');
 console.log('PASS Vector Strike HUD syntax, multiplayer tactical-map access, active touch-control spacing, and vehicle basics');
+
+assert.ok(game.includes('function move(a,dx,dz,dt=1/60)'), 'player movement solver receives frame delta for collision watchdog');
+assert.ok(game.includes('move.playerStall>.28'), 'player cannot remain permanently locked by collision solver');
+assert.ok(game.includes('inputState:()=>({stage,paused,alive:!!p?.alive,downed:!!p?.downed'), 'debug hook exposes player locomotion state for diagnosis');
+assert.ok(game.includes('move(p,(Math.cos(yaw)*velX-Math.sin(yaw)*velZ)*dt,(-Math.sin(yaw)*velX-Math.cos(yaw)*velZ)*dt,dt)'), 'player movement uses frame-aware collision recovery');
