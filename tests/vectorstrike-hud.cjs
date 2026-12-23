@@ -22,7 +22,7 @@ assert.ok(game.includes("joy={x:0,y:0};velX=velZ=0;sid=null"),'new matches reset
 assert.ok(game.includes("$('stick').addEventListener('touchstart'"),'touch input fallback is registered for the movement joystick');
 assert.ok(game.includes("$('stick').onpointerdown=e=>{e.preventDefault();e.stopPropagation();"),'movement joystick captures pointer input without leaking to camera controls');
 assert.ok(game.includes("document.body.classList.remove('vs-briefing')"),'launch immediately restores gameplay pointer input after briefing');
-assert.ok(game.includes("!free(a.pos.x,a.pos.z,.55)"),'player is rescued from a blocked spawn before movement is applied');
+assert.ok(game.includes('move = function boundedMove('),'active movement solver uses bounded collision recovery');
 assert.ok(game.includes("const knob=$('stick').firstElementChild"),'joystick updates its knob safely without relying on a text child');
 assert.ok(game.includes("mode==='Zombie Survival'&&b.isZombie"),'Zombie Survival has dedicated zombie AI');
 assert.ok(game.includes('ZOMBIE_ACTIVE_CAP=28'),'zombie spawning is capped for mobile performance');
@@ -55,6 +55,15 @@ assert.ok(game.includes('const intentional=!$(\'briefing\').hidden||!$(\'overlay
 assert.ok(game.includes('window.__vsRuntime={get fault(){return vsRuntimeFault}'), 'runtime exposes simulation frame error and state diagnostics');
 assert.ok(game.includes("console.error('[Vector Strike simulation frame]',error)"), 'simulation frame exceptions are captured instead of silently freezing the frame loop');
 assert.ok(game.includes('move(p,(Math.cos(yaw)*velX-Math.sin(yaw)*velZ)*dt,(-Math.sin(yaw)*velX-Math.cos(yaw)*velZ)*dt,dt)'), 'player movement uses frame-aware collision recovery');
+const movementStart=game.indexOf('move = function boundedMove('),movementEnd=game.indexOf('};',movementStart);
+assert.ok(movementStart>=0&&movementEnd>movementStart,'bounded movement solver is installed');
+const movementSource=game.slice(movementStart+'move = '.length,movementEnd+1);
+const movementClamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+const movementVector=(x,y,z)=>({x,y,z,copy(other){this.x=other.x;this.y=other.y;this.z=other.z;return this}});
+const blockedFree=x=>x<=.45,blockedPlayer={pos:movementVector(.35,0,0),walk:0,moving:0};
+const movePlayer=new Function('free','p','height','V','clamp','limit',`let move=${movementSource};return move`)(blockedFree,blockedPlayer,()=>0,movementVector,movementClamp,100);
+for(let frame=0;frame<60;frame++){const before={x:blockedPlayer.pos.x,z:blockedPlayer.pos.z};movePlayer(blockedPlayer,.3,0,1/60);assert.ok(Math.hypot(blockedPlayer.pos.x-before.x,blockedPlayer.pos.z-before.z)<=.300001,'collision recovery never teleports farther than the requested frame movement');assert.ok(blockedFree(blockedPlayer.pos.x),'collision recovery never leaves the player inside a wall')}
+assert.notEqual(blockedPlayer.pos.z,0,'blocked movement recovers along a nearby clear path');
 
 assert.ok(game.includes('function zombieSpawnPoint()'), 'Zombie Survival selects randomized map-wide spawn clusters');
 assert.ok(game.includes('zombieHerdLeft=4+Math.floor(rand(0,5))'), 'infected spawn in randomized small herds');
