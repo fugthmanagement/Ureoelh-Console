@@ -8,7 +8,7 @@ const C=w.MurimCore,L=w.MurimLife,I=w.MurimInfernal,s=C.create('Undead Loyalty T
 L.init(s);s.soul=false;s.qi=1000;
 const undead={id:900,name:'Bound Servant',kind:'local',region:0,x:2,z:0,hp:100,maxHp:100,realm:2,stage:1,hostile:false,active:true,arrived:true,dead:0,genesis:{goal:'Serve',target:44,threat:8}};
 const attacker={id:901,name:'Attacker',kind:'invader',region:0,x:5,z:0,hp:100,maxHp:100,realm:1,hostile:true,active:true,arrived:true,dead:0,genesis:{}};
-s.npcs.push(undead,attacker);const q=I.init(s);assert.ok(s.followers.includes(undead.id));assert.equal(undead.hostile,false);
+undead.infernalUndead=true;s.infernal={version:1,boundIds:[],temporaryIds:[undead.id],gather:{},qiLock:0,domain:false};s.npcs.push(undead,attacker);const q=I.init(s);assert.ok(s.followers.includes(undead.id));assert.equal(undead.hostile,false);
 assert.equal(I.trueLife(s,undead).ok,true);assert.equal(undead.infernalTrueLife,true);assert.equal(undead.infernalBound,true);assert.equal(undead.hostile,false);
 const keep=I.returnAll(s,[undead.id],0);assert.equal(keep.ok,true);assert.equal(undead.region,s.region);assert.equal(attacker.region,0);
 const recall=I.returnAll(s,[],0);assert.equal(recall.ok,true);assert.equal(undead.region,-1);assert.equal(s.followers.includes(undead.id),false);
