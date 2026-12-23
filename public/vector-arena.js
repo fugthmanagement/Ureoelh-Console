@@ -42,19 +42,19 @@ const ALL=[...PERKS[1],...PERKS[2],...PERKS[3]].map(p=>p[0]);
 export const perkCount=()=>ALL.length;
 
 export function buildMap(name,c){
-  const {T,scene,box,wall,obstacle,addLoot,V}=c;
+  const {T,scene,box,wall,obstacle,addLoot,V}=c;const tag=(type,x,z,props={})=>c.mapObject?.({type,x,z,...props});
   const slab=(x,z,w,d,h,col)=>{wall(scene,x,h/2,z,w,h,d,col)};
   const gap=2.6;
   // house with one 2.6m doorway on `door` side (n,s,e,w); `door==='all'` opens every side
-  const house=(x,z,w,d,h,col,door,roof='#59514a')=>{
+  const house=(x,z,w,d,h,col,door,roof='#59514a')=>{tag('building',x,z,{w,d,h,style:0});
     const sideX=(sgn,open)=>{if(!open)return slab(x+sgn*w/2,z,.4,d,h,col);const seg=(d-gap)/2;slab(x+sgn*w/2,z-(gap+seg)/2,.4,seg,h,col);slab(x+sgn*w/2,z+(gap+seg)/2,.4,seg,h,col)};
     const sideZ=(sgn,open)=>{if(!open)return slab(x,z+sgn*d/2,w,.4,h,col);const seg=(w-gap)/2;slab(x-(gap+seg)/2,z+sgn*d/2,seg,.4,h,col);slab(x+(gap+seg)/2,z+sgn*d/2,seg,.4,h,col)};
     sideX(-1,door==='w'||door==='all');sideX(1,door==='e'||door==='all');sideZ(-1,door==='n'||door==='all');sideZ(1,door==='s'||door==='all');
     box(scene,roof,x,h+.12,z,w+.8,.25,d+.8);box(scene,'#3a3732',x,.1,z,w,.2,d);
     addLoot(V(x,0,z),(Math.abs(x)+Math.abs(z))%5|0,true)};
-  const car=(x,z,col,along='x')=>{const w=along==='x'?4.2:2.3,d=along==='x'?2.3:4.2;box(scene,col,x,.65,z,w,.9,d);box(scene,'#2f3f46',x,1.3,z,along==='x'?2.2:1.9,.6,along==='x'?1.9:2.2);obstacle(x,z,w,d)};
-  const crate=(x,z,s=1.6,col='#7d6a45')=>{box(scene,col,x,s/2,z,s,s,s);obstacle(x,z,s,s)};
-  const barrier=(x,z,along='x',col='#a7a79b')=>{const w=along==='x'?4:1,d=along==='x'?1:4;box(scene,col,x,.65,z,w,1.3,d);obstacle(x,z,w,d)};
+  const car=(x,z,col,along='x')=>{const w=along==='x'?4.2:2.3,d=along==='x'?2.3:4.2;tag('vehicle',x,z,{w,d});box(scene,col,x,.65,z,w,.9,d);box(scene,'#2f3f46',x,1.3,z,along==='x'?2.2:1.9,.6,along==='x'?1.9:2.2);obstacle(x,z,w,d)};
+  const crate=(x,z,s=1.6,col='#7d6a45')=>{tag('crate',x,z,{size:s});box(scene,col,x,s/2,z,s,s,s);obstacle(x,z,s,s)};
+  const barrier=(x,z,along='x',col='#a7a79b')=>{const w=along==='x'?4:1,d=along==='x'?1:4;tag('barrier',x,z,{w,d});box(scene,col,x,.65,z,w,1.3,d);obstacle(x,z,w,d)};
   const fence=(x0,x1,z,col='#8a7e66')=>{for(let x=x0;x<x1;x+=4){box(scene,col,x+2,.8,z,4,1.6,.2);obstacle(x+2,z,4,.2)}};
   if(name==='Nuketown'){
     house(-25,-9,14,10,4.4,'#6f9a62','e');house(25,9,14,10,4.4,'#d8c25a','w');
@@ -90,7 +90,7 @@ export function buildMap(name,c){
     const L=44;
     for(const s of[-1,1]){slab(0,s*L,L*2,1,5,TH.wall);slab(s*L,0,1,L*2,5,TH.wall)}
     const both=f=>{f(1);f(-1)};
-    const cont=(x,z,along,i)=>{const col=TH.cont[i%TH.cont.length],w=along==='x'?8:2.8,d=along==='x'?2.8:8;box(scene,col,x,1.5,z,w,3,d);
+    const cont=(x,z,along,i)=>{const col=TH.cont[i%TH.cont.length],w=along==='x'?8:2.8,d=along==='x'?2.8:8;tag('container',x,z,{w,d});box(scene,col,x,1.5,z,w,3,d);
       for(let k=-3;k<=3;k++)box(scene,'#2a2f31',along==='x'?x+k:x,1.5,along==='x'?z:z+k,along==='x'?.12:w+.06,2.7,along==='x'?d+.06:.12);obstacle(x,z,w,d)};
     house(0,0,13,10,4.6,TH.a,'all',TH.roof);crate(0,0,1.4,TH.box);
     both(m=>{
