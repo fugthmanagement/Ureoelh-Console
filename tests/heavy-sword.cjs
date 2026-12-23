@@ -1,6 +1,8 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const w={};const context=vm.createContext({window:w,console,Math,Date,Array,Number,Object,String,JSON,Map,Set});
-for(const file of ['murim-core.js','murim-life.js','murim-arts.js'])vm.runInContext(fs.readFileSync('public/'+file,'utf8'),context,{filename:file});
+vm.runInContext(fs.readFileSync('public/murim-core.js','utf8'),context,{filename:'murim-core.js'});context.MurimCore=w.MurimCore;
+vm.runInContext(fs.readFileSync('public/murim-life.js','utf8'),context,{filename:'murim-life.js'});context.MurimLife=w.MurimLife;
+vm.runInContext(fs.readFileSync('public/murim-arts.js','utf8'),context,{filename:'murim-arts.js'});
 w.MurimCore.strike=(s,id,targets)=>({ok:true,hits:targets.length});
 vm.runInContext(fs.readFileSync('public/murim-heavy-sword.js','utf8'),context,{filename:'murim-heavy-sword.js'});
 w.MurimArts.extend(w.MurimCore,w.MurimLife);
