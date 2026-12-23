@@ -9,6 +9,7 @@ on:
       - 'public/vector3d.css'
       - 'public/vector3d-presentation.js'
       - 'public/vector-arena.js'
+      - 'public/vector-environment.js'
       - 'public/sw.js'
       - 'tests/**'
       - '.github/workflows/vector-strike-checks.yml'
@@ -30,6 +31,7 @@ jobs:
         run: |
           node --input-type=module --check < public/vector3d.js
           node --input-type=module --check < public/vector-arena.js
+          node --input-type=module --check < public/vector-environment.js
           node --check public/vector3d-presentation.js
           node --check public/sw.js
       - name: Verify engine invariants
