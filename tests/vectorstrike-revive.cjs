@@ -26,6 +26,9 @@ assert.match(game, /mapBaseCanvas=canvas/, '2D map is generated from the 3D terr
 assert.match(game, /type:'building'/, 'buildings are tagged for the 2D map');
 assert.match(arena, /tag\('container'/, 'shipping containers are tagged for the 2D map');
 assert.match(game, /function paintTacticalMap/, 'live tactical map renderer is present');
+assert.match(css, /#tacticalMap/, 'expanded terrain map has a full-screen presentation');
+assert.match(game, /type:'container'/, 'container symbols are supported on the tactical map');
+assert.match(game, /type:'sentry'/, 'deployed sentries are registered on the tactical map');
 assert.match(game, /visible=dist<68/, 'enemy map visibility is constrained by proximity and line of sight');
 assert.match(arena, /e\.pos\.distanceTo\(q\.g\.position\)<\(q\.range\|\|58\)/, 'sentry scans a useful local radius');
 assert.match(arena, /streakDamage\(tgt,9\*api\.flak\(tgt\),q\.owner,'sentry'\)/, 'sentry kills are attributed to the calling player or NPC');
@@ -34,7 +37,7 @@ assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the i
 assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invokes the real game action');
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
 assert.match(sw, /ureoelh-v132/, 'offline cache is invalidated for this release');
-assert.match(sw, /vector3d\.js\?v=30/, 'offline manifest precaches the new engine');
+assert.match(sw, /vector3d\.js\?v=31/, 'offline manifest precaches the new engine');
 assert.match(sw, /vector-arena\.js\?v=8/, 'offline manifest precaches the new sentry module');
 
 console.log('PASS Vector Strike downed/revive, close-range pistol defense, sentry ammo/targeting, and cache invariants');
