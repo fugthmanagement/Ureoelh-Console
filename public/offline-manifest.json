@@ -1,7 +1,7 @@
 {
- "version": "30.0+4e3031ca3b6a",
+ "version": "30.0+e7650a6a0e68",
  "count": 183,
- "bytes": 48489659,
+ "bytes": 48489651,
  "files": [
   {
    "path": "advanced-games.js",
@@ -330,8 +330,8 @@
   },
   {
    "path": "murim-arts.js",
-   "size": 13743,
-   "sha256": "4fef931f0d2ac4d91be99d075d0d5d2af539290ef3fed67ae0e2380f485e853c"
+   "size": 13735,
+   "sha256": "47f102c0a3703ef8eaa0c7ca75b07766e401c6625b2ecc46e929a8178a9556f9"
   },
   {
    "path": "murim-atlas.js",
@@ -596,7 +596,7 @@
   {
    "path": "murim.html",
    "size": 8259,
-   "sha256": "c68bb68b33c2b1ce3d98ac8e6d45576dd5f8064eb3251b570c9fdb39dc011936"
+   "sha256": "bd91a3b20d41294c4d8691a42170ce5728fd7bd714e65871149fe29cf9b6387c"
   },
   {
    "path": "murim.js",
