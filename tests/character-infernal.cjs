@@ -11,9 +11,9 @@ const attacker={id:901,name:'Attacker',kind:'invader',region:0,x:5,z:0,hp:100,ma
 undead.infernalUndead=true;s.infernal={version:1,boundIds:[],temporaryIds:[undead.id],gather:{},qiLock:0,domain:false};s.npcs.push(undead,attacker);const q=I.init(s);assert.ok(s.followers.includes(undead.id));assert.equal(undead.hostile,false);
 assert.equal(I.trueLife(s,undead).ok,true);assert.equal(undead.infernalTrueLife,true);assert.equal(undead.infernalBound,true);assert.equal(undead.hostile,false);
 const keep=I.returnAll(s,[undead.id],0);assert.equal(keep.ok,true);assert.equal(undead.region,s.region);assert.equal(attacker.region,0);
+assert.equal(I.returnAll(s,[],1).ok,true,'automatic keep count is supported');
 const recall=I.returnAll(s,[],0);assert.equal(recall.ok,true);assert.equal(undead.region,-1);assert.equal(s.followers.includes(undead.id),false);
 I.init(s);assert.equal(s.followers.includes(undead.id),false,'recalled undead stay out of the active follower roster after reload');
-undead.region=s.region;s.followers.push(undead.id);assert.equal(I.returnAll(s,[],1).ok,true,'automatic keep count is supported');
 const html=fs.readFileSync('public/murim.html','utf8'),ui=fs.readFileSync('public/murim.js','utf8'),arts=fs.readFileSync('public/murim-arts.js','utf8'),genesis=fs.readFileSync('public/genesis-starland.js','utf8');
 assert.ok(ui.includes("amount.type='range'")&&ui.includes("Unspent attribute points"),'Character panel exposes point allocation slider and stat totals');
 assert.ok(ui.includes("['strength','Strength'],['agility','Agility'],['willpower','Willpower'],['endurance','Endurance']"),'Character panel can allocate points to all core attributes');
