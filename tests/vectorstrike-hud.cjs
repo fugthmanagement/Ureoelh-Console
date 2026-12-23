@@ -18,6 +18,12 @@ assert.ok(hud.includes("b.textContent='MAP'"),'multiplayer HUD has a visible map
 assert.ok(hud.includes("const CONTROLS=['#stick','#hip','#posture','#equipControls button','#actions button'"),'touch spacing includes equipment and action controls');
 assert.ok(!hud.includes('function spaceOut(){return;'),'touch spacing is not disabled by an unconditional return');
 assert.ok(game.includes('openTacticalMap,uiState:'),'game exposes HUD lifecycle state');
+assert.ok(game.includes("joy={x:0,y:0};velX=velZ=0;sid=null"),'new matches reset stale joystick and movement velocity');
+assert.ok(game.includes("$('stick').addEventListener('touchstart'"),'touch input fallback is registered for the movement joystick');
+assert.ok(game.includes("$('stick').onpointerdown=e=>{e.preventDefault();e.stopPropagation();"),'movement joystick captures pointer input without leaking to camera controls');
+assert.ok(game.includes("document.body.classList.remove('vs-briefing')"),'launch immediately restores gameplay pointer input after briefing');
+assert.ok(game.includes("!free(a.pos.x,a.pos.z,.55)"),'player is rescued from a blocked spawn before movement is applied');
+assert.ok(game.includes("const knob=$('stick').firstElementChild"),'joystick updates its knob safely without relying on a text child');
 assert.ok(game.includes("mode==='Zombie Survival'&&b.isZombie"),'Zombie Survival has dedicated zombie AI');
 assert.ok(game.includes('ZOMBIE_ACTIVE_CAP=28'),'zombie spawning is capped for mobile performance');
 assert.ok(game.includes('zombieRevives=5'),'five revive coins are granted on a fresh round');
