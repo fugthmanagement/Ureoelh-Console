@@ -20,6 +20,7 @@ ready(()=>{
  career.variants??={};career.finishes??={};
  const root=document.createElement('div');root.id='vsx';lobby.append(root);
  const q=()=>career.presets[career.activePreset];
+ const msgCopy=s=>{const el=document.createElement('div');el.className='vsxToast';el.textContent=s;root.append(el);setTimeout(()=>el.remove(),1200)};
  const streaks=()=>{const s=q();return Array.isArray(s.streaks)&&s.streaks.length===3?s.streaks.slice():['uav','heli',s.ability||'dog']};
  const fire=(el,v)=>{if(v!==undefined)el.value=String(v);el.dispatchEvent(new Event('change'))};
  const perk=s=>{const l=X.PERKS[s],id=X.loadout().find(i=>l.some(p=>p[0]===i));return l.find(p=>p[0]===id)||l[0]};
@@ -36,8 +37,8 @@ ready(()=>{
  }
  let section='mp';
  function draw(){
-  const s=q(),a=PW(s.primary)||W[0],b=PW(s.secondary)||W[0],mode=$('mode').value,br=mode==='Battle Royale',up=career.upgrades[s.primary]||0;
-  const gear=career.gear[s.primary]||{},has=re=>Object.keys(gear).find(k=>gear[k]&&re.test(k));
+  const s=q(),a=PW(s.primary)||W[0],b=PW(s.secondary)||W[0],mode=$('mode').value,br=mode==='Battle Royale',selected=selectedWeaponSlot==='secondary'?s.secondary:s.primary,selectedGun=PW(selected)||W[selected],up=career.upgrades[selected]||0;
+  const gear=career.gear[selected]||{},has=re=>Object.keys(gear).find(k=>gear[k]&&re.test(k));
   const att=[['OPTIC',has(/optic/i)],['MAGAZINE',has(/magazine/i)],['LASER',has(/laser/i)]];
   root.innerHTML=`
   <header class="vsxHead"><a href="./" class="vsxBack" aria-label="Return to library">◀</a><h1>LOADOUT - ${br?'BATTLE ROYALE':'MULTIPLAYER'}</h1><span class="vsxTip">Tap any card to change it</span></header>
@@ -45,25 +46,27 @@ ready(()=>{
    ${[['mp','MULTIPLAYER',!br],['br','BATTLE ROYALE',br],['custom','CUSTOMIZATION',false],['inv','INVENTORY',false],['setup','MATCH SETUP',false]].map(([k,n,on])=>`<button type="button" data-a="menu" data-v="${k}" class="${on?'on':''}">${n}</button>`).join('')}
   </nav>
   <div class="vsxPlay">
-   <div class="vsxModes">${br?`<span>${$('map').value.toUpperCase()}</span>`:MODES.map(m=>`<button type="button" data-a="mode" data-v="${m}" class="${m===mode?'on':''}">${m==='Capture Territory'?'CAPTURE':m.toUpperCase()}</button>`).join('')}</div>
+   <div class="vsxModes">${br?'':MODES.map(m=>`<button type="button" data-a="mode" data-v="${m}" class="${m===mode?'on':''}">${m==='Capture Territory'?'CAPTURE':m.toUpperCase()}</button>`).join('')}<button type="button" data-a="maps" class="vsxMapPick">MAP · ${$('map').value.toUpperCase()} ▾</button></div>
    <button type="button" class="vsxGo" data-a="play">PLAY NOW<small>${mode} · ${$('map').value}</small></button>
   </div>
   <aside class="vsxPanel">
    <div class="vsxTitle"><b>${s.name||'DEFAULT'}</b><span>${OPS[s.skin]||OPS[0]}</span></div>
    <div class="vsxGuns">
-    ${[['primary',a,s.primary],['secondary',b,s.secondary]].map(([k,w,i])=>`<button type="button" class="vsxCard gun" data-a="pick" data-v="${k}"><em>◆ ${w.name}</em><img src="${gunArt(i)}" alt="${w.name}"><span>${k==='primary'?'●'.repeat(Math.min(5,up+1))+'○'.repeat(Math.max(0,4-up)):k.toUpperCase()}<u data-a="custom">GUNSMITH ▶</u></span></button>`).join('')}
+    ${[['primary',a,s.primary],['secondary',b,s.secondary]].map(([k,w,i])=>`<button type="button" class="vsxCard gun ${selectedWeaponSlot===k?'selected':''}" data-a="pick" data-v="${k}"><em>◆ ${w.name}</em><img src="${gunArt(i)}" alt="${w.name}"><span>${k==='primary'?'●'.repeat(Math.min(5,up+1))+'○'.repeat(Math.max(0,4-up)):k.toUpperCase()}<u data-a="custom">GUNSMITH ▶</u></span></button>`).join('')}
    </div>
+   <div class="vsxSelectedWeapon"><b>ACTIVE WEAPON · ${selectedWeaponSlot.toUpperCase()}</b><strong>${selectedGun.name}</strong>${stats(selectedGun)}<small>Damage ${selectedGun.damage} · Range ${selectedGun.range} · Magazine ${selectedGun.mag} · Upgrade ${up}/5</small></div>
    <div class="vsxRow">
     <button type="button" class="vsxCard op" data-a="pick" data-v="skin"><em>◆ ${OPS[s.skin]||OPS[0]} Ops</em><i style="--c:${['#536447','#a08c69','#52616a'][s.skin]||'#536447'}"></i></button>
     ${att.map(([n,v])=>`<button type="button" class="vsxCard att${v?' on':''}" data-a="custom"><em>◆ ${n}</em><strong>${v?v.replace(/ (magazine|optic|sight)$/i,''):'EMPTY'}</strong></button>`).join('')}
    </div>
+   <div class="vsxMeleePick"><button type="button" data-a="pick" data-v="melee">◆ MELEE STYLE · ${$('meleeStyle').selectedOptions[0]?.textContent||'Gun butt'} ▾</button></div>
    <div class="vsxBlocks">
     <section><h4>SCORESTREAKS</h4><div>${streaks().map((k,n)=>`<button type="button" data-a="pick" data-v="streak${n}" title="Tap to change">${ICON[k]||ICON.perk}<small>${X.STREAKS[k].name} ${X.STREAKS[k].cost}</small></button>`).join('')}</div></section>
     <section><h4>PERKS</h4><div>${[1,2,3].map(n=>`<button type="button" class="p${n}" data-a="pick" data-v="perk${n}">${ICON.perk}<small>${perk(n)[1]}</small></button>`).join('')}</div></section>
    </div>
    <div class="vsxSlots">${career.presets.map((_,i)=>`<button type="button" data-a="slot" data-v="${i}" class="${i===career.activePreset?'on':''}">${i+1}</button>`).join('')}</div>
    <div class="vsxName"><b>LOADOUT ${career.activePreset+1}</b>
-    <button type="button" data-a="rename" aria-label="Rename loadout">✎</button><button type="button" data-a="copy" aria-label="Copy to next loadout">⧉</button><button type="button" class="hint" data-a="suggest" aria-label="Suggest matching build">💡</button></div>
+    <button type="button" data-a="rename" aria-label="Rename loadout">✎</button><button type="button" data-a="copy" aria-label="Copy loadout">⧉</button><button type="button" data-a="paste" aria-label="Paste copied loadout">▣</button><button type="button" class="hint" data-a="suggest" aria-label="Suggest matching build">💡</button></div>
   </aside>`;
  }
  /* ---- sheets (pickers, inventory) ---- */
@@ -77,12 +80,14 @@ ready(()=>{
  function pick(k){
   const s=q();
   if(k==='skin')sheet('OPERATOR',OPS.map((n,i)=>opt(k,i,s.skin===i,n,'Uniform (looks only)')).join(''));
+  else if(k==='map'){const opts=[...$('map').options];sheet('SELECT BATTLEFIELD',opts.map(o=>opt('map',o.value,o.value===$('map').value,o.text,'Map layout')).join(''))}
+  else if(k==='melee'){const opts=[...$('meleeStyle').options];sheet('MELEE / CLOSE QUARTERS',opts.map(o=>opt('melee',o.value,o.value===$('meleeStyle').value,o.text,'Combat animation and damage profile')).join(''))}
   else if(k.startsWith('streak')){const n=+k.slice(6),cur=streaks();sheet('SCORESTREAK '+(n+1),Object.entries(X.STREAKS).map(([id,v])=>opt(k,id,cur[n]===id,v.name,v.cost+' points'+(cur.includes(id)&&cur[n]!==id?' · swaps slot':''))).join(''))}
   else{const n=+k.slice(4);sheet('PERK SLOT '+n,X.PERKS[n].map(([id,name,desc])=>opt(k,id,perk(n)[0]===id,name,desc)).join(''))}
  }
  /* ---- armory: class tabs -> designs -> edit ---- */
  const CLASS=['Sidearm','Assault','LMG','Sniper','SMG','Shotgun'];
- let slot='primary',cls=1;
+ let slot='primary',cls=1,selectedWeaponSlot='primary',loadoutClipboard=null;
  const stats=w=>`<span class="vsxStats">${[['DMG',w.damage/150],['RATE',.08/w.rate],['RANGE',w.range/210],['MAG',w.mag/110]].map(([n,v])=>`<i>${n}<b style="--v:${Math.min(100,Math.max(6,Math.round(v*100)))}%"></b></i>`).join('')}</span>`;
  function armory(k){slot=k;cls=q()[k];showArmory()}
  function showArmory(){
@@ -109,13 +114,13 @@ ready(()=>{
   else if(owned[name]||career.cash>=cost){if(!owned[name])career.cash-=cost;owned[name]=true;for(const t of ['magazine','optic'])if(name.includes(t))for(const k of Object.keys(gear))if(k.includes(t))delete gear[k];gear[name]=true}
   refresh();save();
  }
- function customize(){armory('primary')}
+ function customize(){armory(selectedWeaponSlot)}
  function onClick(e){
   const t=e.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a,v=t.dataset.v,s=q();
   if(a==='close'){close();return}
   if(a==='play'){close();$('deploy').click();return}
-  if(a==='custom'){e.stopPropagation();const k=t.closest('[data-v="secondary"]')?'secondary':'primary';slot=k;cls=s[k];editor();return}
+  if(a==='custom'){e.stopPropagation();const k=t.closest('[data-v="secondary"]')?'secondary':'primary';selectedWeaponSlot=slot=k;cls=s[k];editor();return}
   if(a==='cls'){cls=+v;showArmory();return}
   if(a==='equip'){equipDesign(v);showArmory();draw();return}
   if(a==='edit'){equipDesign(v);draw();editor();return}
@@ -125,23 +130,25 @@ ready(()=>{
   if(a==='menu'){
    if(v==='custom')return customize();
    if(v==='setup'){close();lobby.classList.add('vsx-setup');return}
-   if(v==='inv'){const h=(career.history||[]).slice(0,8).map(m=>`<p>${m.outcome} · ${m.mode} · ${m.k}/${m.d}/${m.a}</p>`).join('')||'<p>No matches played yet.</p>';
-    return sheet('INVENTORY',`<p><b>Level ${career.level}</b> · XP ${career.xp} · Cash $${career.cash}</p>${h}`)}
+   if(v==='inv'){window.VSRewards?.openInventory();return}
    document.querySelector(`[data-mode="${v==='br'?'Battle Royale':'Frontline'}"]`).click();
   }
   if(a==='mode')document.querySelector(`[data-mode="${v.replace('&','\\&')}"]`)?.click();
-  if(a==='slot'){career.activePreset=+v;const n=q();$('weapon').value=n.primary;$('skin').selectedIndex=n.skin;fire($('skin'));save()}
-  if(a==='pick')return v==='primary'||v==='secondary'?armory(v):pick(v);
+  if(a==='slot'){career.activePreset=+v;const n=q();selectedWeaponSlot='primary';$('weapon').value=n.primary;$('skin').selectedIndex=n.skin;fire($('skin'));save()}
+  if(a==='maps')return pick('map');
+  if(a==='pick'){if(v==='primary'||v==='secondary'){selectedWeaponSlot=v;return armory(v)}return pick(v)}
   if(a==='set'){const k=t.dataset.k;
    if(k==='primary')fire($('weapon'),+v);
+   else if(k==='map')fire($('map'),v);
+   else if(k==='melee')fire($('meleeStyle'),v);
    else if(k==='skin'){$('skin').selectedIndex=+v;fire($('skin'))}
    else if(k==='secondary'){s.secondary=+v;save()}
    else if(k.startsWith('streak')){const n=+k.slice(6),q=streaks(),at=q.indexOf(v);if(at>=0)q[at]=q[n];q[n]=v;s.streaks=q;s.ability=q.includes('flame')&&!q.includes('dog')?'flame':'dog';save()}
    else{const n=+k.slice(4);X.setLoadout([1,2,3].map(i=>i===n?v:perk(i)[0]))}
    close()}
   if(a==='rename'){const n=window.prompt('Loadout name',s.name||'DEFAULT');if(n!==null){s.name=n.trim().slice(0,18).replace(/[<>&"]/g,'')||undefined;save()}}
-  if(a==='copy'){const to=(career.activePreset+1)%career.presets.length;career.presets[to]={...s};save()
-   t.textContent='✓ '+(to+1);setTimeout(draw,700);return}
+  if(a==='copy'){loadoutClipboard=JSON.parse(JSON.stringify(s));loadoutClipboard.streaks=[...streaks()];const to=(career.activePreset+1)%career.presets.length;career.presets[to]=JSON.parse(JSON.stringify(loadoutClipboard));career.presets[to].streaks=[...(loadoutClipboard.streaks||streaks())];save();draw();msgCopy('COPIED TO LOADOUT '+(to+1));return}
+  if(a==='paste'){if(!loadoutClipboard)return;career.presets[career.activePreset]=JSON.parse(JSON.stringify(loadoutClipboard));career.presets[career.activePreset].streaks=[...(loadoutClipboard.streaks||[])];save();draw();msgCopy('LOADOUT PASTED');return}
   if(a==='suggest'){const [perks,streak]=SYN[WID[s.primary]];X.setLoadout(perks.slice());s.ability=streak;s.streaks=['uav','heli',streak];save()}
   draw();
  }

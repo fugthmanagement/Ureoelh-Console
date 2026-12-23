@@ -81,3 +81,43 @@ body:has(#lobby:not([hidden])) #ureoelh-offline-pill,body:has(#lobby:not([hidden
 #vsxSheet .vsxBig{grid-column:1/-1;text-align:center}#vsxSheet .list .vsxBig img{height:120px;max-width:100%}
 #vsxSheet .vsxSwatch{display:block;height:14px}
 #vsxSheet .list .vsxBackBtn{grid-column:1/-1;text-align:center;background:#e6c62f;color:#111;font-weight:900}
+
+/* Loadout weapon focus, map picker, and copy/paste feedback. */
+#vsx .vsxMapPick{background:#344b59!important;border:1px solid #e4c64c!important;color:#f8e5a2!important;padding:9px 13px!important}
+#vsx .vsxCard.gun.selected{outline:2px solid #e7cb4b!important;background:#3a3a2a!important}
+#vsx .vsxSelectedWeapon{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px 10px;margin:6px 0;background:#0e1820;border:1px solid #c2a84666}
+#vsx .vsxSelectedWeapon>b{grid-column:1/-1;color:#e9cd58;font-size:10px;letter-spacing:.12em}
+#vsx .vsxSelectedWeapon>strong{font-size:14px}
+#vsx .vsxSelectedWeapon>small{grid-column:1/-1;color:#c1cbc8;font-size:10px}
+#vsx .vsxSelectedWeapon .vsxStats{display:flex;gap:6px}
+#vsx .vsxSelectedWeapon .vsxStats i{min-width:38px}
+#vsx .vsxToast{position:absolute;z-index:50;left:50%;bottom:12%;transform:translateX(-50%);background:#d9c05c;color:#182129;padding:10px 18px;font-weight:900;box-shadow:0 5px 18px #0009}
+/* Persistent rewards inventory and BR merchant panels. */
+#vsRewards,#vsMarket{position:fixed;inset:0;z-index:100;background:#05090de8;display:flex;align-items:center;justify-content:center;padding:14px;color:#f2f4ef;font-family:Arial,sans-serif}
+#vsRewards[hidden],#vsMarket[hidden]{display:none!important}
+.vsRewardPanel,.vsMarketPanel{width:min(820px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#1c2a32,#101820);border:1px solid #b9a34e;box-shadow:0 18px 70px #000b;padding:14px}
+.vsRewardPanel header,.vsMarketPanel header,.vsRewardPanel footer,.vsMarketPanel footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vsRewardPanel header small,.vsMarketPanel header small{color:#e3c65d;font-size:10px;letter-spacing:.15em}
+.vsRewardPanel h2,.vsMarketPanel h2{margin:4px 0 12px;font-size:clamp(20px,4vw,32px);letter-spacing:.07em}
+.vsRewardDaily{margin:8px 0 12px}
+.vsDailyCard{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:12px;background:#293d43;border:1px solid #d5bd5d}
+.vsDailyCard strong,.vsDailyCard p{grid-column:1}
+.vsDailyCard p{margin:0;color:#cbd4d2;font-size:12px}
+.vsDailyCard button{grid-column:2;grid-row:1/3;align-self:center;background:#e2c34f;color:#17222a}
+.vsRewardGrid,.vsMarketGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.vsRewardItem,.vsMarketGrid article{display:grid;gap:6px;align-content:start;padding:10px;background:#25353e;border:1px solid #72878a}
+.vsRewardItem>b{font-size:24px;color:#e7cb58}
+.vsRewardItem strong,.vsMarketGrid strong{font-size:13px}
+.vsRewardItem small,.vsMarketGrid small{font-size:10px;color:#c0ccca}
+.vsRewardItem button,.vsMarketGrid button{background:#d8bf52;color:#14212a}
+.vsRewardItem.epic{border-color:#b887e2}.vsRewardItem.legendary{border-color:#f4bd52}
+.vsRewardPanel footer,.vsMarketPanel footer{margin-top:12px;color:#aebcb9;font-size:11px}
+.vsMarketBalance{padding:10px;background:#283f43;color:#f4d866;font-weight:900}
+.vsMarketSlots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.vsMarketSlots span{padding:8px;background:#243740;border:1px solid #9ba8a3;font-size:11px;font-weight:800}
+.vsMarketSlots p{flex-basis:100%;margin:4px 0;color:#c4cfcb;font-size:11px}
+.vsMarketShortcut{flex:1 1 100%!important;background:#b08c38!important;color:#101820!important;border:1px solid #f2d86b!important}
+.vsRewardToast{position:fixed;z-index:120;left:50%;top:16%;transform:translateX(-50%);padding:10px 16px;background:#e0c451;color:#16232b;font-weight:900;box-shadow:0 4px 20px #000a;text-align:center}
+@media(max-width:600px){.vsRewardPanel,.vsMarketPanel{padding:10px}.vsDailyCard{grid-template-columns:1fr}.vsDailyCard button{grid-column:1;grid-row:auto}.vsRewardGrid,.vsMarketGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#vsx .vsxMeleePick{margin:6px 0}#vsx .vsxMeleePick button{width:100%;padding:8px 12px;text-align:left;background:#273b45;border:1px solid #9daea7;color:#f4d86a;font-size:11px;letter-spacing:.05em}

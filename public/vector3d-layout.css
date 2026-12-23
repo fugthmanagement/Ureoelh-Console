@@ -61,3 +61,51 @@
 #downed[hidden]{display:none}#downed h2{margin:0;color:#ff5a4f;letter-spacing:.08em}#downed p{margin:4px}#downed progress{width:200px}
 #downed button{display:block;margin:8px auto;pointer-events:auto;padding:10px 16px;border-radius:10px;border:1px solid #fff6;background:#000a;color:#fff}
 #hud:has(#downed:not([hidden]))::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #900a;pointer-events:none}
+
+/* Vector Strike touch HUD v4 — fixed thumb zones and weapon-paired equipment. */
+#actions{right:clamp(8px,2vw,26px)!important;bottom:clamp(10px,2.5vh,24px)!important;width:clamp(220px,27vw,286px)!important;height:clamp(206px,39vh,250px)!important;display:block!important;z-index:6!important}
+#actions button{position:absolute!important;width:58px!important;height:58px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:1px!important;padding:3px!important;border:1px solid #ffffffa8!important;background:#172c39e8!important;box-shadow:0 3px 12px #0008!important;font-size:9px!important;touch-action:manipulation!important}
+#actions button svg{width:23px;height:23px}
+#actions #fire{right:0!important;bottom:0!important;width:86px!important;height:86px!important;background:#8b4a3eeb!important;border:2px solid #fff!important;font-size:11px!important}
+#actions [data-act=slide]{right:96px!important;bottom:6px!important;background:#426b78f2!important;border:2px solid #e7f4f7!important}
+#actions [data-act=scope]{right:154px!important;bottom:62px!important}
+#actions [data-act=reload]{right:90px!important;bottom:94px!important}
+#actions [data-act=jump]{right:6px!important;bottom:112px!important}
+#actions [data-act=melee]{right:154px!important;bottom:132px!important;background:#6a5235e8!important}
+#equipControls{position:absolute!important;left:calc(50% + 5px)!important;bottom:84px!important;width:min(21vw,187px)!important;display:flex!important;flex-direction:row!important;gap:5px!important;justify-content:center!important;z-index:5!important;pointer-events:auto!important}
+#equipControls button{flex:1!important;min-width:0!important;min-height:38px!important;padding:4px 3px!important;border-radius:8px!important;font-size:9px!important;white-space:nowrap!important;background:#162b38ed!important;border:1px solid #d5e3e6a6!important;touch-action:manipulation!important}
+#equipControls [data-act=slide],#equipControls [data-act=melee]{display:none!important}
+#streakDock{position:absolute!important;left:calc(50% - min(21vw,195px))!important;bottom:84px!important;width:calc(min(42vw,390px)/2 - 8px)!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:4px!important;z-index:5!important;pointer-events:auto!important}
+#streakDock button{flex:1 1 30%!important;min-width:0!important;min-height:38px!important;padding:3px!important;border:1px solid #c7d6d8b8!important;border-radius:7px!important;background:#1b3944ed!important;color:#fff!important;font-size:9px!important;font-weight:900!important;letter-spacing:.02em!important}
+#streakButton{display:none!important}
+#weaponDock{bottom:8px!important;width:min(42vw,390px)!important;z-index:4!important}
+#weaponDock>button{min-height:34px!important;border:1px solid #aab8b5!important;border-radius:5px!important}
+#weaponDock>button.selected{outline:2px solid #e4c64c!important;background:#4b4a2c!important}
+#posture{left:clamp(132px,17vw,210px)!important;right:auto!important;bottom:clamp(88px,15vh,138px)!important;min-width:58px!important;min-height:52px!important;border-radius:50%!important;z-index:6!important;background:#243c49e8!important;border:1px solid #fff9!important;font-size:10px!important}
+#hip{left:clamp(132px,17vw,210px)!important;bottom:clamp(18px,4vh,40px)!important;z-index:6!important}
+#squadToggle{position:absolute!important;left:12px!important;top:120px!important;z-index:5!important}
+#squadToggle[hidden],#squad[hidden]{display:none!important}
+#lootPanel .lootRow{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important;padding:10px!important;border:1px solid #ffffff30!important;background:#17252edb!important}
+#lootPanel .lootRow>div{display:flex!important;gap:5px!important;flex-wrap:wrap!important;justify-content:flex-end!important}
+#lootPanel .lootRow button{min-width:112px!important}
+@media(max-width:700px){
+ #actions{right:5px!important;bottom:8px!important;width:204px!important;height:192px!important}
+ #actions button{width:46px!important;height:46px!important;font-size:8px!important}
+ #actions button svg{width:19px;height:19px}
+ #actions #fire{width:68px!important;height:68px!important}
+ #actions [data-act=slide]{right:76px!important;bottom:4px!important}
+ #actions [data-act=scope]{right:128px!important;bottom:48px!important}
+ #actions [data-act=reload]{right:70px!important;bottom:76px!important}
+ #actions [data-act=jump]{right:4px!important;bottom:88px!important}
+ #actions [data-act=melee]{right:128px!important;bottom:110px!important}
+ #equipControls,#streakDock{bottom:76px!important}
+ #equipControls button,#streakDock button{min-height:32px!important;font-size:8px!important}
+ #weaponDock{width:min(42vw,390px)!important}
+ #posture,#hip{left:118px!important}
+}
+@media(max-height:520px){
+ #actions{height:174px!important;width:206px!important}
+ #actions [data-act=melee]{right:128px!important;bottom:100px!important}
+ #actions [data-act=jump]{bottom:80px!important}
+ #equipControls,#streakDock{bottom:70px!important}
+}
