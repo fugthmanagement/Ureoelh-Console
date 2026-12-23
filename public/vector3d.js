@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 import {DESIGNS,FINISHES,buildWeapon} from './vector-guns.js?v=1';
-import {CUSTOM_MAPS,buildMap,createArena} from './vector-arena.js?v=8';
+import {CUSTOM_MAPS,buildMap,createArena} from './vector-arena.js?v=9';
 import {createAI} from './vector-ai.js?v=1';
 import {HANDLING,PELLET_SHARE,falloff,statBars,shotSound,createFeedback,mergeStatic,createScaler} from './vector-fx.js?v=1';
 import {createEnvironment} from './vector-environment.js?v=3';
