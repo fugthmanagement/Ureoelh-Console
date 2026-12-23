@@ -55,3 +55,9 @@ assert.ok(game.includes('const intentional=!$(\'briefing\').hidden||!$(\'overlay
 assert.ok(game.includes('window.__vsRuntime={get fault(){return vsRuntimeFault}'), 'runtime exposes simulation frame error and state diagnostics');
 assert.ok(game.includes("console.error('[Vector Strike simulation frame]',error)"), 'simulation frame exceptions are captured instead of silently freezing the frame loop');
 assert.ok(game.includes('move(p,(Math.cos(yaw)*velX-Math.sin(yaw)*velZ)*dt,(-Math.sin(yaw)*velX-Math.cos(yaw)*velZ)*dt,dt)'), 'player movement uses frame-aware collision recovery');
+
+assert.ok(game.includes('function zombieSpawnPoint()'), 'Zombie Survival selects randomized map-wide spawn clusters');
+assert.ok(game.includes('zombieHerdLeft=4+Math.floor(rand(0,5))'), 'infected spawn in randomized small herds');
+assert.ok(game.includes('a.emerge=1.15;a.emergeGround=ground;a.pos.y=ground-1.65'), 'zombies emerge from below the terrain before attacking');
+assert.ok(game.includes('const ZOMBIE_ACTIVE_CAP=28'), 'Zombie Survival keeps a bounded active infected population for mobile performance');
+assert.ok(game.includes('for(let i=0;i<48;i++)'), 'zombie spawn placement uses a bounded retry loop');
