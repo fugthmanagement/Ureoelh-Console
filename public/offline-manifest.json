@@ -1,7 +1,7 @@
 {
- "version": "30.0+30da70e2f19a",
- "count": 182,
- "bytes": 48497642,
+ "version": "30.0+4e3031ca3b6a",
+ "count": 183,
+ "bytes": 48489659,
  "files": [
   {
    "path": "advanced-games.js",
@@ -330,8 +330,8 @@
   },
   {
    "path": "murim-arts.js",
-   "size": 12242,
-   "sha256": "0ba5ea89995abc5a822baed040cb0ca9a2b48d0e3405e361fb5664a2ea026fbf"
+   "size": 13743,
+   "sha256": "4fef931f0d2ac4d91be99d075d0d5d2af539290ef3fed67ae0e2380f485e853c"
   },
   {
    "path": "murim-atlas.js",
@@ -370,8 +370,8 @@
   },
   {
    "path": "murim-core.js",
-   "size": 10995,
-   "sha256": "3518f184b0f38e334d98f7e710229260bcf028c1672bc7ce63513ec3d51dd8eb"
+   "size": 11008,
+   "sha256": "75a4b8e01fbd86850b48a0f9c4db4c03292d4faaf99ef800bc5896cb6c13d9bd"
   },
   {
    "path": "murim-daily.js",
@@ -432,6 +432,11 @@
    "path": "murim-goap.js",
    "size": 9089,
    "sha256": "21bcdb39f083153d7b36fbd1c4344b295241003f12ade9876551e81561c3ff19"
+  },
+  {
+   "path": "murim-heavy-sword.js",
+   "size": 4346,
+   "sha256": "42c97d87a037f199b8aca777e2aea515a313e4bfee7c8c7c51996efc0105ed84"
   },
   {
    "path": "murim-hud.js",
@@ -590,8 +595,8 @@
   },
   {
    "path": "murim.html",
-   "size": 8211,
-   "sha256": "ea53dfd2f761972a5d8e3f7dff430a1221218fcba8fcf1cefea690ce3ac0758f"
+   "size": 8259,
+   "sha256": "c68bb68b33c2b1ce3d98ac8e6d45576dd5f8064eb3251b570c9fdb39dc011936"
   },
   {
    "path": "murim.js",
@@ -725,8 +730,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7219,
-   "sha256": "0ea9ad37acf17759996cc1d332eeb982e45e92779b520ad1649f5e979b747e6d"
+   "size": 7220,
+   "sha256": "91b5e3860161db02c95be069500b206a0ef2cef049faecb0ba3795d20c4cf8a7"
   },
   {
    "path": "tycoon.js",
@@ -860,13 +865,13 @@
   },
   {
    "path": "vector3d-hud.js",
-   "size": 4049,
-   "sha256": "47fac9d7e6b1ab1e116e9d455eb6930fa138f58febdbd019302c8330c02b171f"
+   "size": 3548,
+   "sha256": "6681ea6dac99211b47cd85f034c2ecaa8b780fa00ad564b3c679d77668e624a8"
   },
   {
    "path": "vector3d-layout.css",
-   "size": 18609,
-   "sha256": "997f08e4fff26c9d84a0b4cfcebc6032a2f61090b76e15777422e00f695f9148"
+   "size": 17073,
+   "sha256": "d9c0ac67f1123aae71953da2295c19e9199c6eb657e602eaf1fc2b74522c08a7"
   },
   {
    "path": "vector3d-lobby.css",
@@ -875,8 +880,8 @@
   },
   {
    "path": "vector3d-lobby.js",
-   "size": 15267,
-   "sha256": "dcc54886d54d9ed4d0b49a6e53840ab93fbc4bf7d46069381eb6dd1c15913da4"
+   "size": 15138,
+   "sha256": "38b8cea34b66fa6ed72c8c5e78e55de1d1a563303cc6d0df59b90a3b6fc17da3"
   },
   {
    "path": "vector3d-presentation.js",
@@ -890,13 +895,13 @@
   },
   {
    "path": "vector3d.html",
-   "size": 12967,
-   "sha256": "74a3fae9207979bffff5e7267b976fed67d6b9f440951193f1ce077901c9e18d"
+   "size": 12875,
+   "sha256": "af6223e91ca64871a9076a279af9e92f88ceb6d3472208b5cc3896b5e1b77407"
   },
   {
    "path": "vector3d.js",
-   "size": 124725,
-   "sha256": "24642ceed45a7e59c7bf0e41791cdafe39cd5e0e7bd240f97a5d62495b8fa63f"
+   "size": 113091,
+   "sha256": "e961fdee60aa3598f2aeac9ce8158e4e055173f07695fde1521c92050a946ed1"
   },
   {
    "path": "vendor/three.LICENSE",
