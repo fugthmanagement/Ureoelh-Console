@@ -17,16 +17,24 @@ assert.match(game, /a\.downed\|\|a\.team===b\.team/, 'AI does not select downed 
 assert.match(game, /REVIVED BY /, 'NPCs can revive downed player teammates');
 assert.match(game, /ALLY REVIVED/, 'player and NPC rescue completion is surfaced');
 assert.match(game, /body\.scale\.y=1/, 'hit posture never scales the character smaller');
-assert.match(arena, /Auto sentry online · 150 rounds/, 'sentry deploys with a finite ammo pool');
+assert.match(arena, /Auto sentry deployed ahead · 150 rounds/, 'sentry deploys with a finite ammo pool');
 assert.match(arena, /q\.ammo--/, 'sentry spends ammunition when firing');
+assert.match(arena, /candidates=\[owner\.pos\.clone\(\)\.addScaledVector\(forward,3\.2\)/, 'sentry deploys in front of its owner');
+assert.match(arena, /No room to deploy sentry/, 'blocked sentry placement is reported');
+assert.match(html, /value="sentry">Auto Sentry/, 'sentry is selectable in loadout preferences');
+assert.match(game, /mapBaseCanvas=canvas/, '2D map is generated from the 3D terrain height function');
+assert.match(game, /type:'building'/, 'buildings are tagged for the 2D map');
+assert.match(arena, /tag\('container'/, 'shipping containers are tagged for the 2D map');
+assert.match(game, /function paintTacticalMap/, 'live tactical map renderer is present');
+assert.match(game, /visible=dist<68/, 'enemy map visibility is constrained by proximity and line of sight');
 assert.match(arena, /e\.pos\.distanceTo\(q\.g\.position\)<\(q\.range\|\|58\)/, 'sentry scans a useful local radius');
 assert.match(arena, /streakDamage\(tgt,9\*api\.flak\(tgt\),q\.owner,'sentry'\)/, 'sentry kills are attributed to the calling player or NPC');
 assert.match(html, /id="reviveButton"/, 'touch HUD exposes the revive hold control');
 assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the in-match scorestreak picker');
 assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invokes the real game action');
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
-assert.match(sw, /ureoelh-v131/, 'offline cache is invalidated for this release');
+assert.match(sw, /ureoelh-v132/, 'offline cache is invalidated for this release');
 assert.match(sw, /vector3d\.js\?v=30/, 'offline manifest precaches the new engine');
-assert.match(sw, /vector-arena\.js\?v=7/, 'offline manifest precaches the new sentry module');
+assert.match(sw, /vector-arena\.js\?v=8/, 'offline manifest precaches the new sentry module');
 
 console.log('PASS Vector Strike downed/revive, close-range pistol defense, sentry ammo/targeting, and cache invariants');
