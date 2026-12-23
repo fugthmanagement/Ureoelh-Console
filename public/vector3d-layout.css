@@ -139,3 +139,23 @@
  #actions [data-act=slide]{right:128px!important;bottom:0!important}
  #posture{z-index:10!important}
 }
+
+/* Corrected mobile weapon-row anchoring: streaks over primary, equipment over secondary. */
+#weaponDock{left:50%!important;right:auto!important;bottom:8px!important;transform:translateX(-50%)!important;width:min(42vw,390px)!important;display:grid!important;grid-template-columns:1fr 1fr!important;column-gap:5px!important;z-index:5!important}
+#weaponDock>button{min-width:0!important;width:100%!important}
+#streakDock{position:absolute!important;left:calc(50% - min(42vw,390px)/2)!important;right:auto!important;top:auto!important;bottom:88px!important;transform:none!important;width:calc(min(42vw,390px)/2 - 3px)!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;z-index:9!important;pointer-events:auto!important}
+#equipControls{position:absolute!important;left:calc(50% + 3px)!important;right:auto!important;top:auto!important;bottom:88px!important;transform:none!important;width:calc(min(42vw,390px)/2 - 3px)!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;z-index:9!important;pointer-events:auto!important}
+#streakDock button,#equipControls button{min-width:0!important;width:100%!important;min-height:34px!important;font-size:8px!important;padding:3px 2px!important;white-space:normal!important;line-height:1.1!important;touch-action:none!important}
+#equipControls [data-act=slide],#equipControls [data-act=melee]{display:none!important}
+#actions [data-act=scope]{right:80px!important;bottom:4px!important}
+#actions [data-act=slide]{display:flex!important;visibility:visible!important;opacity:1!important;right:80px!important;bottom:-52px!important;z-index:15!important;touch-action:none!important}
+#stick,#posture,#actions button,#weaponDock button,#streakDock button,#equipControls button{touch-action:none!important;pointer-events:auto!important;user-select:none!important;-webkit-user-select:none!important}
+#posture{z-index:12!important}
+@media(max-width:700px){
+ #weaponDock{width: min(64vw,390px)!important;bottom:8px!important}
+ #streakDock{left:calc(50% - min(64vw,390px)/2)!important;bottom:88px!important;width:calc(min(64vw,390px)/2 - 3px)!important;gap:3px!important}
+ #equipControls{left:calc(50% + 3px)!important;bottom:88px!important;width:calc(min(64vw,390px)/2 - 3px)!important;gap:3px!important}
+ #streakDock button,#equipControls button{min-height:32px!important;font-size:7px!important;padding:2px 1px!important}
+ #actions [data-act=scope]{right:80px!important;bottom:4px!important}
+ #actions [data-act=slide]{right:80px!important;bottom:-52px!important}
+}
