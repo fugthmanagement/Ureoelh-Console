@@ -2,13 +2,14 @@ name: Vector Strike validation
 
 on:
   push:
-    branches: [feature/vector-strike-tactical-upgrade, feature/vector-strike-codm-hud-loadout, feature/vector-strike-engine-depth-pass, vector-strike-air-support-revive, main]
+    branches: [feature/vector-strike-tactical-upgrade, feature/vector-strike-codm-hud-loadout, feature/vector-strike-engine-depth-pass, vector-strike-air-support-revive, feature/vector-strike-biomes-surface-audio, main]
     paths:
       - 'public/vector3d.js'
       - 'public/vector3d.html'
       - 'public/vector3d.css'
       - 'public/vector3d-presentation.js'
       - 'public/vector-arena.js'
+      - 'public/vector-environment.js'
       - 'public/sw.js'
       - 'tests/**'
       - '.github/workflows/vector-strike-checks.yml'
@@ -30,10 +31,13 @@ jobs:
         run: |
           node --input-type=module --check < public/vector3d.js
           node --input-type=module --check < public/vector-arena.js
+          node --input-type=module --check < public/vector-environment.js
           node --check public/vector3d-presentation.js
           node --check public/sw.js
       - name: Verify engine invariants
         run: node tests/vector-strike-engine.cjs
+      - name: Verify biome environment
+        run: node tests/vector-environment.cjs
       - name: Verify offline manifest generation
         run: node tools/make-offline-manifest.js
       - name: Run repository smoke suite

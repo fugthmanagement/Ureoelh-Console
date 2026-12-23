@@ -1,0 +1,23 @@
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const env = fs.readFileSync('public/vector-environment.js', 'utf8');
+const game = fs.readFileSync('public/vector3d.js', 'utf8');
+const html = fs.readFileSync('public/vector3d.html', 'utf8');
+const sw = fs.readFileSync('public/sw.js', 'utf8');
+for (const map of ['Green Valley','Pinewood','Iron District','Coastal Port','Neon District','Nuketown','Crash','Highlands','River Valley']) {
+  assert.ok(env.includes("'"+map+"'") || env.includes('"'+map+'"'), 'biome profile exists for '+map);
+}
+for (const surface of ['grass','dirt','gravel','concrete','metal','sand','mud','water','wood']) {
+  assert.ok(env.includes(surface), 'surface audio exists for '+surface);
+}
+assert.match(env,/new T\.CircleGeometry/,'wet ground and puddle surfaces are rendered');
+assert.match(env,/new T\.RingGeometry/,'puddle ripples are rendered on player contact');
+assert.match(env,/function footstep\(surface, speed\)/,'procedural footstep audio is generated');
+assert.match(env,/surface === 'water'/,'puddle contact uses water splash audio');
+assert.match(game,/createEnvironment/,'environment module is imported');
+assert.match(game,/environment\.build\(\{map,mode,limit,height,isBlocked:/,'environment rebuilds for each selected map');
+assert.match(game,/environment\.update\(dt,p\)/,'player movement drives surface interaction');
+assert.match(html,/vector3d\.js\?v=29/,'new shooter module version bypasses stale browser cache');
+assert.match(sw,/vector-environment\.js\?v=1/,'offline cache includes biome module');
+assert.match(sw,/ureoelh-v129/,'service worker cache version is bumped');
+console.log('PASS Vector Strike biome surfaces, puddles, ripples, footsteps, map coverage, and offline integration');

@@ -25,8 +25,8 @@ assert.match(html, /id="reviveButton"/, 'touch HUD exposes the revive hold contr
 assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the in-match scorestreak picker');
 assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invokes the real game action');
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
-assert.match(sw, /ureoelh-v128/, 'offline cache is invalidated for this release');
-assert.match(sw, /vector3d\.js\?v=28/, 'offline manifest precaches the new engine');
+assert.match(sw, /ureoelh-v129/, 'offline cache is invalidated for this release');
+assert.match(sw, /vector3d\.js\?v=29/, 'offline manifest precaches the new engine');
 assert.match(sw, /vector-arena\.js\?v=7/, 'offline manifest precaches the new sentry module');
 
 console.log('PASS Vector Strike downed/revive, close-range pistol defense, sentry ammo/targeting, and cache invariants');
