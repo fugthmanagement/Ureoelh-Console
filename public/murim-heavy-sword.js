@@ -22,11 +22,11 @@
  }
  function study(s){
   if((s.realm||0)<4)return {ok:false,reason:'Heaven-Crushing Heavy Sword requires Transcendent. Zenith is not sufficient.'};
-  const h=ensure(s);if(s.learned.includes(skillId))return {ok:false,reason:'Heaven-Crushing Heavy Sword is already learned'};
-  if((s.qi||0)<12)return {ok:false,reason:'Need 12 Qi to practice artificial mass'};
-  s.qi-=12;s.heavySwordStudy=(s.heavySwordStudy||0)+12+(s.endurance||10)*.35+h.level*2;
-  if(s.heavySwordStudy>=100){s.learned.push(skillId);s.mastery[skillId]=0;return {ok:true,message:'Heaven-Crushing Heavy Sword learned · equip it from Foundational Sword Intent'}}
-  return {ok:true,message:'Heavy Sword study '+Math.min(99,Math.floor(s.heavySwordStudy))+'% · continue visualizing artificial mass'};
+  ensure(s);s.learned=s.learned||[];s.mastery=s.mastery||{};
+  if(s.learned.includes(skillId))return {ok:false,reason:'Heaven-Crushing Heavy Sword is already learned'};
+  if((s.qi||0)<12)return {ok:false,reason:'Need 12 Qi to learn and stabilize artificial mass'};
+  s.qi-=12;s.learned.push(skillId);s.mastery[skillId]=0;s.heavySwordStudy=100;
+  return {ok:true,message:'Heaven-Crushing Heavy Sword learned · open Foundational Sword Intent to equip it'};
  }
  function pressure(s,targets,h){
   const mental=h.level,endurance=s.endurance||10,force=38+(s.realm||0)*11+endurance*1.8+mental*15+(s.mastery?.[skillId]||0)*.5;
