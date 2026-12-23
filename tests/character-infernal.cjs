@@ -1,7 +1,9 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const w={console,Math,Date,Array,Number,Object,String,JSON,Map,Set};
 const context=vm.createContext({window:w,console,Math,Date,Array,Number,Object,String,JSON,Map,Set});
-for(const file of ['murim-core.js','murim-life.js','murim-infernal.js'])vm.runInContext(fs.readFileSync('public/'+file,'utf8'),context,{filename:file});
+vm.runInContext(fs.readFileSync('public/murim-core.js','utf8'),context,{filename:'murim-core.js'});context.MurimCore=w.MurimCore;
+vm.runInContext(fs.readFileSync('public/murim-life.js','utf8'),context,{filename:'murim-life.js'});context.MurimLife=w.MurimLife;
+vm.runInContext(fs.readFileSync('public/murim-infernal.js','utf8'),context,{filename:'murim-infernal.js'});
 const C=w.MurimCore,L=w.MurimLife,I=w.MurimInfernal,s=C.create('Undead Loyalty Test',0,5,'#fff',91);
 L.init(s);s.soul=false;s.qi=1000;
 const undead={id:900,name:'Bound Servant',kind:'local',region:0,x:2,z:0,hp:100,maxHp:100,realm:2,stage:1,hostile:false,active:true,arrived:true,dead:0,genesis:{goal:'Serve',target:44,threat:8}};
