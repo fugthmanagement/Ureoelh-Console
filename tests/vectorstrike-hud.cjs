@@ -50,4 +50,8 @@ console.log('PASS Vector Strike HUD syntax, multiplayer tactical-map access, act
 assert.ok(game.includes('function move(a,dx,dz,dt=1/60)'), 'player movement solver receives frame delta for collision watchdog');
 assert.ok(game.includes('move.playerStall>.28'), 'player cannot remain permanently locked by collision solver');
 assert.ok(game.includes('inputState:()=>({stage,paused,alive:!!p?.alive,downed:!!p?.downed'), 'debug hook exposes player locomotion state for diagnosis');
+assert.ok(game.includes('function reconcilePauseState()'), 'simulation reconciles stale pause state after all pause surfaces close');
+assert.ok(game.includes('const intentional=!$(\'briefing\').hidden||!$(\'overlay\').hidden||!$(\'loadoutPanel\').hidden||!$(\'controlSettings\').hidden||zombieShopOpen'), 'pause recovery preserves intentional briefing, pause, settings, loadout and zombie shop pauses');
+assert.ok(game.includes('window.__vsRuntime={get fault(){return vsRuntimeFault}'), 'runtime exposes simulation frame error and state diagnostics');
+assert.ok(game.includes("console.error('[Vector Strike simulation frame]',error)"), 'simulation frame exceptions are captured instead of silently freezing the frame loop');
 assert.ok(game.includes('move(p,(Math.cos(yaw)*velX-Math.sin(yaw)*velZ)*dt,(-Math.sin(yaw)*velX-Math.cos(yaw)*velZ)*dt,dt)'), 'player movement uses frame-aware collision recovery');
