@@ -171,3 +171,7 @@
 
 #streakDock[hidden],#squadToggle[hidden]{display:none!important}
 #streakDock{transition:opacity .12s ease}
+
+#vsAllBtn[hidden]{display:none!important}
+body.vs-briefing #hud>*{visibility:hidden!important;pointer-events:none!important}
+body.vs-briefing #hud{pointer-events:none!important}
