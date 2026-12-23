@@ -4,17 +4,17 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
   const root = new T.Group();
   root.name = 'vector-biome-environment';
   scene.add(root);
-  let puddles = [], ripples = [], audio = null, lastPos = null, stepDistance = 0, activeMap = 'Green Valley', activeLimit = 46;
+  let puddles = [], ripples = [], audio = null, lastPos = null, stepDistance = 0, activeMap = 'Green Valley', activeLimit = 46, lastSurface = null, stepSide = 0;
   const profiles = {
-    'Green Valley': { ground: '#728b4e', wet: '#465d3c', rock: '#77796a', grass: '#789452', puddles: 18, rocks: 34, shrubs: 70, logs: 8, fog: 0.008 },
-    Pinewood: { ground: '#536b42', wet: '#354d39', rock: '#68695e', grass: '#61794b', puddles: 24, rocks: 58, shrubs: 110, logs: 26, fog: 0.012 },
-    'Iron District': { ground: '#727978', wet: '#384b50', rock: '#62696a', grass: '#65705d', puddles: 15, rocks: 18, shrubs: 12, logs: 0, fog: 0.007 },
-    'Coastal Port': { ground: '#9a927d', wet: '#385d6c', rock: '#777d79', grass: '#8b9879', puddles: 22, rocks: 42, shrubs: 32, logs: 5, fog: 0.009 },
-    'Neon District': { ground: '#353746', wet: '#263a4b', rock: '#555767', grass: '#505c55', puddles: 20, rocks: 10, shrubs: 8, logs: 0, fog: 0.006 },
-    Nuketown: { ground: '#a99a70', wet: '#566b70', rock: '#77766c', grass: '#7c9256', puddles: 9, rocks: 12, shrubs: 36, logs: 0, fog: 0.006 },
-    Crash: { ground: '#b29a6b', wet: '#685b48', rock: '#8a795e', grass: '#8d8758', puddles: 7, rocks: 76, shrubs: 24, logs: 3, fog: 0.006 },
-    Highlands: { ground: '#647b59', wet: '#3e5a50', rock: '#73786e', grass: '#738b60', puddles: 36, rocks: 120, shrubs: 140, logs: 38, fog: 0.004 },
-    'River Valley': { ground: '#6b8254', wet: '#345b63', rock: '#73776a', grass: '#77945e', puddles: 48, rocks: 78, shrubs: 130, logs: 22, fog: 0.005 }
+    'Green Valley': { ground: '#728b4e', wet: '#465d3c', rock: '#77796a', grass: '#789452', puddles: 18, rocks: 34, shrubs: 70, logs: 8, trees: 24, fog: 0.008 },
+    Pinewood: { ground: '#536b42', wet: '#354d39', rock: '#68695e', grass: '#61794b', puddles: 24, rocks: 58, shrubs: 110, logs: 26, trees: 52, fog: 0.012 },
+    'Iron District': { ground: '#727978', wet: '#384b50', rock: '#62696a', grass: '#65705d', puddles: 15, rocks: 18, shrubs: 12, logs: 0, trees: 0, fog: 0.007 },
+    'Coastal Port': { ground: '#9a927d', wet: '#385d6c', rock: '#777d79', grass: '#8b9879', puddles: 22, rocks: 42, shrubs: 32, logs: 5, trees: 12, fog: 0.009 },
+    'Neon District': { ground: '#353746', wet: '#263a4b', rock: '#555767', grass: '#505c55', puddles: 20, rocks: 10, shrubs: 8, logs: 0, trees: 0, fog: 0.006 },
+    Nuketown: { ground: '#a99a70', wet: '#566b70', rock: '#77766c', grass: '#7c9256', puddles: 9, rocks: 12, shrubs: 36, logs: 0, trees: 10, fog: 0.006 },
+    Crash: { ground: '#b29a6b', wet: '#685b48', rock: '#8a795e', grass: '#8d8758', puddles: 7, rocks: 76, shrubs: 24, logs: 3, trees: 4, fog: 0.006 },
+    Highlands: { ground: '#647b59', wet: '#3e5a50', rock: '#73786e', grass: '#738b60', puddles: 36, rocks: 120, shrubs: 140, logs: 38, trees: 44, fog: 0.004 },
+    'River Valley': { ground: '#6b8254', wet: '#345b63', rock: '#73776a', grass: '#77945e', puddles: 48, rocks: 78, shrubs: 130, logs: 22, trees: 32, fog: 0.005 }
   };
   const mat = (color, roughness = .95, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness });
   const pick = (a) => a[Math.floor(rand() * a.length)];
@@ -52,7 +52,7 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
     }
   }
   function build({ map, mode, limit, height, isBlocked = () => false }) {
-    if (root.parent !== scene) scene.add(root); root.clear(); puddles = []; ripples = []; lastPos = null; stepDistance = 0; activeMap = mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map; activeLimit = limit;
+    if (root.parent !== scene) scene.add(root); root.clear(); puddles = []; ripples = []; lastPos = null; stepDistance = 0; lastSurface = null; stepSide = 0; activeMap = mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map; activeLimit = limit;
     const profile = profiles[mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map] || profiles['Green Valley'];
     const randomPoint = (margin = 7) => { let p; for (let n = 0; n < 18; n++) { p = { x: (rand() * 2 - 1) * (limit - margin), z: (rand() * 2 - 1) * (limit - margin) }; if (!isBlocked(p.x, p.z)) return p; } return p; };
     // Wet ground stains and shallow puddles are separate, non-blocking render layers.
@@ -74,6 +74,27 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
     for (let i = 0; i < profile.shrubs; i++) {
       const p = randomPoint(5), s = rand(.35, 1.25), bush = new T.Mesh(shrubGeo, shrubMat);
       bush.position.set(p.x, height(p.x, p.z) + s * .38, p.z); bush.scale.set(s * 1.3, s * .65, s); root.add(bush);
+    }
+    // Distinct vegetation silhouettes make each map read as a biome, not a recolored floor.
+    if (profile.trees) {
+      const trunkMat = mat(map === 'Coastal Port' ? '#806044' : '#594936');
+      const canopyMat = mat(profile.grass);
+      for (let i = 0; i < profile.trees; i++) {
+        const p = randomPoint(11), h = rand(2.4, map === 'Pinewood' || map === 'Highlands' ? 5.8 : 3.8);
+        const trunk = new T.Mesh(new T.CylinderGeometry(.12, .22, h * .58, 7), trunkMat);
+        trunk.position.set(p.x, height(p.x,p.z) + h * .29, p.z); root.add(trunk);
+        if (map === 'Coastal Port') {
+          for (let k = 0; k < 5; k++) {
+            const crown = new T.Mesh(new T.ConeGeometry(.13, h * .48, 5), canopyMat);
+            crown.position.set(p.x + Math.cos(k * 1.256) * h * .24, height(p.x,p.z) + h * .8, p.z + Math.sin(k * 1.256) * h * .24);
+            crown.rotation.z = Math.cos(k * 1.256) * .72; crown.rotation.x = Math.sin(k * 1.256) * .72; root.add(crown);
+          }
+        } else {
+          const crown = new T.Mesh(new T.ConeGeometry(map === 'Pinewood' ? h * .34 : h * .48, h * .72, map === 'Pinewood' ? 7 : 6), canopyMat);
+          crown.position.set(p.x, height(p.x,p.z) + h * .76, p.z); root.add(crown);
+          if (map !== 'Pinewood') { const crown2 = new T.Mesh(new T.SphereGeometry(h * .28, 7, 5), canopyMat); crown2.position.set(p.x + .16, height(p.x,p.z) + h * .92, p.z); root.add(crown2); }
+        }
+      }
     }
     const logMat = mat('#594a36');
     for (let i = 0; i < profile.logs; i++) {
