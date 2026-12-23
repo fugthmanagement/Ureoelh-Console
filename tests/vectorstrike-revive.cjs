@@ -23,7 +23,7 @@ assert.match(game, /body\.scale\.y=1/, 'hit posture never scales the character s
 assert.match(arena, /Auto sentry deployed · 180 rounds/, 'sentry deploys with a finite ammo pool');
 assert.match(arena, /q\.ammo--/, 'sentry spends ammunition when firing');
 assert.match(arena, /candidates=\[owner\.pos\.clone\(\)\.addScaledVector\(forward,3\.2\)/, 'sentry deploys in front of its owner');
-assert.match(arena, /No room to deploy sentry/, 'blocked sentry placement is reported');
+assert.match(arena, /Sentry placement blocked/, 'blocked sentry placement is reported');
 assert.match(game, /else if\(k!=='sentry'\)msg/, 'sentry placement errors are not overwritten by generic active messages');
 assert.match(game, /Auto Sentry is not equipped/, 'unselected sentry loadouts explain why deployment is unavailable');
 assert.match(html, /value="sentry">Auto Sentry/, 'sentry is selectable in loadout preferences');
@@ -42,12 +42,12 @@ assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the i
 assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invokes the real game action');
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
 assert.match(sw, /ureoelh-v139/, 'offline cache is invalidated for this release');
-assert.match(sw, /vector3d\.js\?v=37/, 'offline manifest precaches the new engine');
-assert.match(sw, /vector-arena\.js\?v=8/, 'offline manifest precaches the new sentry module');
+assert.match(sw, /vector3d\\.js\\?v=38/, 'offline manifest precaches the new engine');
+assert.match(sw, /vector-arena\\.js\\?v=9/, 'offline manifest precaches the new sentry module');
 
 console.log('PASS Vector Strike downed/revive, close-range pistol defense, sentry ammo/targeting, and cache invariants');
 
-assert.match(game,/function throwEquipment\(owner=p\)/,'player and NPC lethal equipment can be thrown during combat');assert.match(game,/function useTactical\(\)/,'tactical equipment has a separate combat action');assert.match(game,/lethalType==='mine'/,'proximity mines can be deployed');assert.match(game,/lethalType==='molotov'/,'Molotov creates a persistent damage zone');assert.match(game,/heartbeatTime=8/,'heartbeat sensor reveals enemy pings');assert.match(game,/blindUntil=performance\.now\(\)\+4200/,'flashbang disrupts enemy targeting');assert.match(html,/data-act="lethal"/,'mobile HUD exposes lethal equipment');assert.match(html,/data-act="tactical"/,'mobile HUD exposes tactical equipment');assert.match(html,/data-act="slide"/,'mobile HUD exposes slide while moving');assert.match(sw,/ureoelh-v139/,'offline cache is invalidated for equipment update');assert.match(sw,/vector3d\.js\?v=37/,'offline manifest precaches new combat controls');console.log('PASS mobile combat movement and lethal/tactical equipment');
+assert.match(game,/function throwEquipment\(owner=p\)/,'player and NPC lethal equipment can be thrown during combat');assert.match(game,/function useTactical\(\)/,'tactical equipment has a separate combat action');assert.match(game,/lethalType==='mine'/,'proximity mines can be deployed');assert.match(game,/lethalType==='molotov'/,'Molotov creates a persistent damage zone');assert.match(game,/heartbeatTime=8/,'heartbeat sensor reveals enemy pings');assert.match(game,/blindUntil=performance\.now\(\)\+4200/,'flashbang disrupts enemy targeting');assert.match(html,/data-act="lethal"/,'mobile HUD exposes lethal equipment');assert.match(html,/data-act="tactical"/,'mobile HUD exposes tactical equipment');assert.match(html,/data-act="slide"/,'mobile HUD exposes slide while moving');assert.match(sw,/ureoelh-v139/,'offline cache is invalidated for equipment update');assert.match(sw,/vector3d\\.js\\?v=38/,'offline manifest precaches new combat controls');console.log('PASS mobile combat movement and lethal/tactical equipment');
 
 assert.match(game,/TOUCHDOWN • MOVE OUT/,'Battle Royale unlocks movement as soon as the player touches down');
 assert.match(game,/function meleeAttack\(\).*Gun-butt strike/s,'melee uses a working gun-butt and combo attack');
