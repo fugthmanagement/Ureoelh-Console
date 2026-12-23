@@ -1,0 +1,47 @@
+// Weapon designs and finishes. Each design reshapes the class's base model and trades stats.
+// Order of classes matches the engine: sidearm, assault, lmg, sniper, smg, shotgun.
+// design: [id, name, {dmg, rate, mag, range}, {barrel: length x, body: thickness x, stock: 'none'|'skeleton'|'heavy', mag: 'drum'|'long'|'short', add: [...], color}]
+export const DESIGNS=[
+  [['p9','P9 Service',{},{}],['talon','Talon .45',{dmg:1.3,mag:.75,rate:1.2},{body:1.25,barrel:1.3}],['wasp','Wasp Auto',{dmg:.7,rate:.55,mag:1.6},{mag:'long',add:['comp']}],['judge','Judge Revolver',{dmg:1.8,mag:.5,rate:1.6,range:1.2},{body:1.1,barrel:2.6,add:['drum-cyl'],color:'#8b9196'}],['whisper','Whisper SD',{dmg:.92,range:.9},{add:['suppressor']}]],
+  [['ar1','Vanguard AR',{},{}],['k47','Kodiak 47',{dmg:1.18,rate:1.15},{body:1.05,mag:'curve',color:'#2b2a27'}],['carbine','Ridge Carbine',{rate:.9,range:.85,dmg:.95},{barrel:.6,stock:'skeleton',add:['foregrip']}],['bullpup','Hornet Bullpup',{range:1.1,mag:.85},{stock:'none',bullpup:true,add:['carry']}],['marks','Longbow DMR',{dmg:1.6,rate:1.9,range:1.3,mag:.67},{barrel:1.45,add:['scope','bipod']}],['hush','Nightfall SD',{dmg:.9,range:.95,rate:.95},{barrel:.7,add:['suppressor','foregrip'],color:'#1d2226'}]],
+  [['mk60','Bulwark LMG',{},{}],['saw','Ripsaw SAW',{rate:.82,dmg:.9,mag:1.25},{barrel:.85,mag:'drum',add:['carry','bipod']}],['anvil','Anvil HMG',{dmg:1.35,rate:1.35,mag:.8},{body:1.25,barrel:1.25,stock:'heavy',add:['shroud','bipod']}]],
+  [['bolt','Recon Bolt',{},{}],['amr','Titan .50',{dmg:1.45,rate:1.5,mag:.8,range:1.15},{body:1.3,barrel:1.3,stock:'heavy',add:['muzzle','bipod']}],['semi','Viper Semi',{dmg:.66,rate:.45,mag:2},{barrel:.85,mag:'long',stock:'skeleton'}],['ghost','Ghost SD',{dmg:.9,range:.9},{add:['suppressor','bipod'],color:'#d9dee0'}]],
+  [['smg5','Sting SMG',{},{}],['mp','Courier MP',{rate:.85,dmg:.92},{barrel:1.4,add:['shroud']}],['p90','Halo PDW',{mag:1.8,dmg:.9},{body:1.15,stock:'none',mag:'top'}],['vector','Kriss Vector',{rate:.75,dmg:.95,mag:.85},{body:1.1,stock:'skeleton',add:['foregrip'],color:'#20252b'}],['uzi','Brick Uzi',{dmg:1.1,rate:1.05,range:.85},{barrel:.5,stock:'none',mag:'long'}]],
+  [['pump','Breacher Pump',{},{}],['auto','Rattler Auto',{dmg:.62,rate:.5,mag:1.5},{mag:'drum',add:['foregrip']}],['double','Twin Barrel',{dmg:1.35,mag:.34,rate:.6,range:.85},{barrel:.75,add:['twin']}],['slug','Slug Hunter',{dmg:.95,range:1.7,rate:1.15},{barrel:1.3,add:['scope']}]]
+];
+export const FINISHES={stock:['Factory',null],black:['Matte black','#15181a'],steel:['Worn steel','#6f777b'],tan:['Desert tan','#b59a6a'],woodland:['Woodland green','#4d6135'],silver:['Brushed silver','#c3c9cc'],redline:['Redline','#8f1f1f'],rust:['Rusted industrial','#7a4a2b']};
+const BODY=['receiver','frame','slide','guard','stock','wood'];
+export function buildWeapon(base,i,designId,finishId){
+  const list=DESIGNS[i]||[],d=list.find(x=>x[0]===designId)||list[0];if(!d)return base;
+  const [id,name,stat,look]=d,tint=FINISHES[finishId]?.[1]||null;
+  let parts=base.parts.map(p=>p.slice());
+  const find=n=>parts.find(p=>p[0]===n),barrel=find('barrel'),mag=find('magazine');
+  const front=barrel?barrel[3]+barrel[6]/2:0; // rear end of the barrel stays fixed
+  if(barrel&&look.barrel){barrel[6]*=look.barrel;barrel[3]=front-barrel[6]/2}
+  if(look.body)for(const p of parts)if(BODY.includes(p[0])&&p[0]!=='stock'){p[4]*=look.body;p[5]*=look.body}
+  if(look.color)for(const p of parts)if(BODY.includes(p[0]))p[7]=look.color;
+  const stock=find('stock');
+  if(look.stock==='none')parts=parts.filter(p=>p[0]!=='stock');
+  else if(stock&&look.stock==='skeleton'){stock[5]=.04;stock[2]+=.05;parts.push(['stock',0,stock[2]-.11,stock[3],.05,.04,stock[6],stock[7]],['stock',0,stock[2]-.055,stock[3]+stock[6]/2,.07,.15,.04,stock[7]])}
+  else if(stock&&look.stock==='heavy'){stock[5]*=1.35;stock[4]*=1.2;parts.push(['pad',0,stock[2],stock[3]+stock[6]/2,.17,.24,.05,'#17191a'])}
+  if(look.bullpup&&mag)mag[3]=.02;
+  if(mag&&look.mag==='drum'){mag[4]=.22;mag[5]=.22;mag[6]=.22}
+  if(mag&&look.mag==='long'){mag[2]-=mag[5]*.3;mag[5]*=1.6}
+  if(mag&&look.mag==='curve'){mag[5]*=.7;parts.push(['magazine',0,mag[2]-mag[5]*.8,mag[3]-.05,mag[4],mag[5]*.8,mag[6]*.9,mag[7]])}
+  if(mag&&look.mag==='top'){mag[2]=.11;mag[5]=.05;mag[6]=.34}
+  const b=find('barrel'),tip=b?b[3]-b[6]/2:-.4,by=b?b[2]:.04,dark='#14181a';
+  for(const a of look.add||[]){
+    if(a==='suppressor')parts.push(['barrel',0,by,tip-.11,.09,.09,.22,dark]);
+    if(a==='comp'||a==='muzzle')parts.push(['muzzle',0,by,tip-.04,a==='muzzle'?.13:.08,.08,.08,dark]);
+    if(a==='foregrip')parts.push(['foregrip',0,-.14,-.55,.06,.14,.07,dark]);
+    if(a==='carry')parts.push(['carry',0,.17,-.34,.03,.03,.26,dark],['carry',0,.13,-.23,.03,.08,.03,dark],['carry',0,.13,-.45,.03,.08,.03,dark]);
+    if(a==='scope')parts.push(['optic',0,.15,-.3,.09,.09,.3,'#232d32']);
+    if(a==='bipod')parts.push(['bipod',-.06,-.14,tip+.22,.025,.22,.025,dark],['bipod',.06,-.14,tip+.22,.025,.22,.025,dark]);
+    if(a==='shroud')parts.push(['shroud',0,by,tip+.16,.11,.11,.2,'#3a4246']);
+    if(a==='twin')for(const p of parts.filter(p=>p[0]==='barrel')){p[1]=-.04;parts.push(['barrel',.04,p[2],p[3],p[4],p[5],p[6],p[7]])}
+    if(a==='drum-cyl')parts.push(['cylinder',0,0,-.13,.13,.12,.11,'#a7adb1']);
+  }
+  if(tint)for(const p of parts)if(BODY.includes(p[0])||p[0]==='cylinder'||p[0]==='shroud')p[7]=tint;
+  const m=(v,k)=>v*(stat[k]??1);
+  return {...base,design:id,name,parts,mag:Math.max(2,Math.round(m(base.mag,'mag'))),damage:Math.round(m(base.damage,'dmg')),rate:+m(base.rate,'rate').toFixed(3),range:Math.round(m(base.range,'range'))};
+}

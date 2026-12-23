@@ -1,7 +1,7 @@
 {
- "version": "29.5+6155e9ea4900",
- "count": 176,
- "bytes": 48387092,
+ "version": "29.5+b3117328e071",
+ "count": 177,
+ "bytes": 48397061,
  "files": [
   {
    "path": "advanced-games.js",
@@ -725,8 +725,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7076,
-   "sha256": "4f8718119677d6f398014917e07928c523cbc1a0c744693686ae1846a1aa3005"
+   "size": 7099,
+   "sha256": "03443b1a7a26f7799520dfe134d4e28c9379f82a234a78028a016657b98484ed"
   },
   {
    "path": "tycoon.js",
@@ -737,6 +737,11 @@
    "path": "vector-arena.js",
    "size": 28753,
    "sha256": "d5e75ffe29c393a5b9620bb4325497c9a95b8012a1c720091caac57869cf4b30"
+  },
+  {
+   "path": "vector-guns.js",
+   "size": 5629,
+   "sha256": "95f9241185213eee56608815434209ae7994f8fc5a2bab80429c20a55d86a5d7"
   },
   {
    "path": "vector-loading.svg",
@@ -840,13 +845,13 @@
   },
   {
    "path": "vector3d-lobby.css",
-   "size": 6855,
-   "sha256": "69a9ceb0cf76c76bd8d8deabf3c73d54c2e53ffa449d26f981594c0a895b6af1"
+   "size": 7796,
+   "sha256": "6dcbd53e13eff6aa0e086410cbd37063be2281556a61a119f44d8f92ad1d3dd5"
   },
   {
    "path": "vector3d-lobby.js",
-   "size": 10248,
-   "sha256": "7798540cc34ae6ddd816a30230eabec2f7798919c6384dbf41323cc75630e67c"
+   "size": 13383,
+   "sha256": "e93ec1a648e18d53854ac49c81e15f0302465c1700e3b099c908c815b3477d1c"
   },
   {
    "path": "vector3d-presentation.js",
@@ -861,12 +866,12 @@
   {
    "path": "vector3d.html",
    "size": 10602,
-   "sha256": "17b50456225d8d485d256b4721357cdca13ba7a2437ad447334745c8ea6a56eb"
+   "sha256": "896710f74f723e5d2f74a719f2c331bb0be2a570e4675ab9376c20a159410f97"
   },
   {
    "path": "vector3d.js",
-   "size": 91756,
-   "sha256": "563b51885863517e3f70e244f4b7dee6b772631c404afe840c71718873958d4e"
+   "size": 91997,
+   "sha256": "ff087d13459b88fac26e6b3183259480d0a6c11620e844b82fe8d76c9d5428fa"
   },
   {
    "path": "vendor/three.LICENSE",

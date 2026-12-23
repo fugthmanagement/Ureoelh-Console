@@ -16,26 +16,27 @@ const ICON={dog:svg('<path d="M8 18l6-9 5 8h10l5-8 6 9-5 16-11 8-11-8z"/><path d
  perk:svg('<path d="M24 4l17 7v12c0 11-7 17-17 21C14 40 7 34 7 23V11z"/><path d="M16 24l6 6 11-12"/>')};
 const ready=cb=>window.VS&&window.VS.W?cb():setTimeout(()=>ready(cb),60);
 ready(()=>{
- const {career,save,W,X}=window.VS, lobby=$('lobby');
+ const {career,save,W,X,PW,guns,gearOptions,refresh}=window.VS, lobby=$('lobby');
+ career.variants??={};career.finishes??={};
  const root=document.createElement('div');root.id='vsx';lobby.append(root);
  const q=()=>career.presets[career.activePreset];
  const streaks=()=>{const s=q();return Array.isArray(s.streaks)&&s.streaks.length===3?s.streaks.slice():['uav','heli',s.ability||'dog']};
  const fire=(el,v)=>{if(v!==undefined)el.value=String(v);el.dispatchEvent(new Event('change'))};
  const perk=s=>{const l=X.PERKS[s],id=X.loadout().find(i=>l.some(p=>p[0]===i));return l.find(p=>p[0]===id)||l[0]};
  const art={};
- function gunArt(i){ // side view built from the weapon's own model parts
-  if(art[i])return art[i];
-  const parts=W[i].parts,c=document.createElement('canvas');c.width=360;c.height=140;const g=c.getContext('2d');
+ function gunArt(i,design=career.variants[i],finish=career.finishes[i]){ // side view built from the weapon's own model parts
+  const key=i+':'+design+':'+finish;if(art[key])return art[key];
+  const parts=guns.build(W[i],i,design,finish).parts,c=document.createElement('canvas');c.width=360;c.height=140;const g=c.getContext('2d');
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [,,y,z,,h,d] of parts){x0=Math.min(x0,z-d/2);x1=Math.max(x1,z+d/2);y0=Math.min(y0,-y-h/2);y1=Math.max(y1,-y+h/2)}
   const k=Math.min(340/(x1-x0),120/(y1-y0)),ox=180-(x0+x1)/2*k,oy=70-(y0+y1)/2*k;
   for(const [name,,y,z,,h,d,col] of parts){const x=ox+(z-d/2)*k,t=oy+(-y-h/2)*k,w=d*k,hh=Math.max(5,h*k);
    g.fillStyle=col;g.strokeStyle='#d7dfdc';g.lineWidth=2;g.beginPath();g.roundRect(x,t,w,hh,name==='barrel'?2:6);g.fill();g.stroke();
    g.fillStyle='#ffffff30';g.fillRect(x+3,t+2,Math.max(0,w-6),3)}
-  return art[i]=c.toDataURL();
+  return art[key]=c.toDataURL();
  }
  let section='mp';
  function draw(){
-  const s=q(),a=W[s.primary]||W[0],b=W[s.secondary]||W[0],mode=$('mode').value,br=mode==='Battle Royale',up=career.upgrades[s.primary]||0;
+  const s=q(),a=PW(s.primary)||W[0],b=PW(s.secondary)||W[0],mode=$('mode').value,br=mode==='Battle Royale',up=career.upgrades[s.primary]||0;
   const gear=career.gear[s.primary]||{},has=re=>Object.keys(gear).find(k=>gear[k]&&re.test(k));
   const att=[['OPTIC',has(/optic/i)],['MAGAZINE',has(/magazine/i)],['LASER',has(/laser/i)]];
   root.innerHTML=`
@@ -75,18 +76,52 @@ ready(()=>{
  const opt=(k,v,on,name,desc,img)=>`<button type="button" data-a="set" data-k="${k}" data-v="${v}" class="${on?'on':''}">${img?`<img src="${img}" alt="">`:''}<b>${name}</b><small>${desc||''}</small></button>`;
  function pick(k){
   const s=q();
-  if(k==='primary'||k==='secondary')sheet(k.toUpperCase()+' WEAPON',W.map((w,i)=>opt(k,i,s[k]===i,w.name,`Damage ${w.damage} · Range ${w.range} · Mag ${w.mag}`,gunArt(i))).join(''));
-  else if(k==='skin')sheet('OPERATOR',OPS.map((n,i)=>opt(k,i,s.skin===i,n,'Uniform (looks only)')).join(''));
+  if(k==='skin')sheet('OPERATOR',OPS.map((n,i)=>opt(k,i,s.skin===i,n,'Uniform (looks only)')).join(''));
   else if(k.startsWith('streak')){const n=+k.slice(6),cur=streaks();sheet('SCORESTREAK '+(n+1),Object.entries(X.STREAKS).map(([id,v])=>opt(k,id,cur[n]===id,v.name,v.cost+' points'+(cur.includes(id)&&cur[n]!==id?' · swaps slot':''))).join(''))}
   else{const n=+k.slice(4);sheet('PERK SLOT '+n,X.PERKS[n].map(([id,name,desc])=>opt(k,id,perk(n)[0]===id,name,desc)).join(''))}
  }
- function customize(){close();lobby.classList.add('vsx-setup');const d=$('gear')?.closest('details');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'nearest'}),30)}}
+ /* ---- armory: class tabs -> designs -> edit ---- */
+ const CLASS=['Sidearm','Assault','LMG','Sniper','SMG','Shotgun'];
+ let slot='primary',cls=1;
+ const stats=w=>`<span class="vsxStats">${[['DMG',w.damage/150],['RATE',.08/w.rate],['RANGE',w.range/210],['MAG',w.mag/110]].map(([n,v])=>`<i>${n}<b style="--v:${Math.min(100,Math.max(6,Math.round(v*100)))}%"></b></i>`).join('')}</span>`;
+ function armory(k){slot=k;cls=q()[k];showArmory()}
+ function showArmory(){
+  const cur=q()[slot];
+  sheet((slot==='primary'?'PRIMARY':'SECONDARY')+' · CHOOSE WEAPON',
+   `<nav class="vsxTabs">${CLASS.map((n,i)=>`<button type="button" data-a="cls" data-v="${i}" class="${i===cls?'on':''}">${n}</button>`).join('')}</nav>`+
+   guns.DESIGNS[cls].map(([id,name])=>{const w=guns.build(W[cls],cls,id,career.finishes[cls]),on=cur===cls&&PW(cls).design===id;
+    return `<div class="vsxGun${on?' on':''}"><img src="${gunArt(cls,id)}" alt=""><b>${name}</b>${stats(w)}<span class="vsxBtns"><button type="button" data-a="equip" data-v="${id}">${on?'✓ EQUIPPED':'SELECT'}</button><button type="button" data-a="edit" data-v="${id}">EDIT ✎</button></span></div>`}).join(''));
+  $('vsxSheet').classList.add('armory');
+ }
+ function equipDesign(id){career.variants[cls]=id;const s=q();if(slot==='primary')fire($('weapon'),cls);else{s.secondary=cls;save();refresh()}save()}
+ function editor(){
+  const w=PW(cls),gear=career.gear[cls]??={},owned=(career.owned??={})[cls]??={};
+  sheet('EDIT · '+w.name,
+   `<div class="vsxBig"><img src="${gunArt(cls)}" alt="${w.name}">${stats(w)}<small>Damage ${w.damage} · Range ${w.range} · Mag ${w.mag} · Cash $${career.cash}</small></div>`+
+   `<p><b>FINISH</b></p>`+Object.entries(guns.FINISHES).map(([id,[n,c]])=>`<button type="button" data-a="finish" data-v="${id}" class="${(career.finishes[cls]||'stock')===id?'on':''}"><i class="vsxSwatch" style="background:${c||'linear-gradient(90deg,#333,#795038)'}"></i>${n}</button>`).join('')+
+   `<p><b>ATTACHMENTS</b></p>`+gearOptions.map(([n,cost])=>`<button type="button" data-a="gear" data-v="${n}" class="${gear[n]?'on':''}"><b>${n}</b><small>${gear[n]?'Equipped · tap to remove':cost===0?'Free':owned[n]?'Owned':'$'+cost}</small></button>`).join('')+
+   `<button type="button" class="vsxBackBtn" data-a="back">◀ BACK TO WEAPONS</button>`);
+  $('vsxSheet').classList.add('armory');
+ }
+ function toggleGear(name){
+  const gear=career.gear[cls]??={},owned=(career.owned??={})[cls]??={},cost=gearOptions.find(g=>g[0]===name)[1];
+  if(gear[name]){owned[name]=true;delete gear[name]}
+  else if(owned[name]||career.cash>=cost){if(!owned[name])career.cash-=cost;owned[name]=true;for(const t of ['magazine','optic'])if(name.includes(t))for(const k of Object.keys(gear))if(k.includes(t))delete gear[k];gear[name]=true}
+  refresh();save();
+ }
+ function customize(){armory('primary')}
  function onClick(e){
   const t=e.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a,v=t.dataset.v,s=q();
   if(a==='close'){close();return}
   if(a==='play'){close();$('deploy').click();return}
-  if(a==='custom'){e.stopPropagation();customize();return}
+  if(a==='custom'){e.stopPropagation();const k=t.closest('[data-v="secondary"]')?'secondary':'primary';slot=k;cls=s[k];editor();return}
+  if(a==='cls'){cls=+v;showArmory();return}
+  if(a==='equip'){equipDesign(v);showArmory();draw();return}
+  if(a==='edit'){equipDesign(v);draw();editor();return}
+  if(a==='back'){showArmory();draw();return}
+  if(a==='finish'){career.finishes[cls]=v;refresh();save();draw();editor();return}
+  if(a==='gear'){toggleGear(v);draw();editor();return}
   if(a==='menu'){
    if(v==='custom')return customize();
    if(v==='setup'){close();lobby.classList.add('vsx-setup');return}
@@ -96,7 +131,7 @@ ready(()=>{
   }
   if(a==='mode')document.querySelector(`[data-mode="${v.replace('&','\\&')}"]`)?.click();
   if(a==='slot'){career.activePreset=+v;const n=q();$('weapon').value=n.primary;$('skin').selectedIndex=n.skin;fire($('skin'));save()}
-  if(a==='pick')return pick(v);
+  if(a==='pick')return v==='primary'||v==='secondary'?armory(v):pick(v);
   if(a==='set'){const k=t.dataset.k;
    if(k==='primary')fire($('weapon'),+v);
    else if(k==='skin'){$('skin').selectedIndex=+v;fire($('skin'))}

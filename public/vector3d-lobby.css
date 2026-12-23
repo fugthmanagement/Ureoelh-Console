@@ -68,3 +68,16 @@ body #lobby.vsx-setup #vsxSetupClose{display:block;position:absolute;z-index:21;
 body:has(#lobby:not([hidden])) #streakDock,body:has(#finalPanel:not([hidden])) #streakDock,body:has(#overlay:not([hidden])) #streakDock{display:none!important}
 body:has(#lobby[hidden]) #ureoelh-offline-pill,body:has(#lobby[hidden]) #musicCredit{display:none!important}
 body:has(#lobby:not([hidden])) #ureoelh-offline-pill,body:has(#lobby:not([hidden])) #musicCredit{display:none!important}
+
+#vsxSheet.armory>div{width:min(940px,100%);height:100%}
+#vsxSheet .vsxTabs{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
+#vsxSheet .list .vsxTabs button{padding:8px 14px;font-weight:800}
+#vsxSheet .vsxGun{background:#2a3742;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+#vsxSheet .vsxGun.on{outline:2px solid #e6c62f}
+#vsxSheet .vsxBtns{display:flex;gap:6px}
+#vsxSheet .list .vsxBtns button{flex:1;text-align:center;background:#40505c;padding:7px}
+#vsxSheet .vsxStats i{display:flex;gap:6px;align-items:center;font:700 9px system-ui;font-style:normal}
+#vsxSheet .vsxStats i b{display:block;height:4px;width:var(--v);max-width:70%;background:#e6c62f}
+#vsxSheet .vsxBig{grid-column:1/-1;text-align:center}#vsxSheet .list .vsxBig img{height:120px;max-width:100%}
+#vsxSheet .vsxSwatch{display:block;height:14px}
+#vsxSheet .list .vsxBackBtn{grid-column:1/-1;text-align:center;background:#e6c62f;color:#111;font-weight:900}
