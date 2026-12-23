@@ -21,6 +21,7 @@ assert.match(arena, /Auto sentry deployed ahead · 150 rounds/, 'sentry deploys 
 assert.match(arena, /q\.ammo--/, 'sentry spends ammunition when firing');
 assert.match(arena, /candidates=\[owner\.pos\.clone\(\)\.addScaledVector\(forward,3\.2\)/, 'sentry deploys in front of its owner');
 assert.match(arena, /No room to deploy sentry/, 'blocked sentry placement is reported');
+assert.match(game, /else if\(k!=='sentry'\)msg/, 'sentry placement errors are not overwritten by generic active messages');
 assert.match(html, /value="sentry">Auto Sentry/, 'sentry is selectable in loadout preferences');
 assert.match(game, /mapBaseCanvas=canvas/, '2D map is generated from the 3D terrain height function');
 assert.match(game, /type:'building'/, 'buildings are tagged for the 2D map');
@@ -36,8 +37,8 @@ assert.match(html, /id="reviveButton"/, 'touch HUD exposes the revive hold contr
 assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the in-match scorestreak picker');
 assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invokes the real game action');
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
-assert.match(sw, /ureoelh-v132/, 'offline cache is invalidated for this release');
-assert.match(sw, /vector3d\.js\?v=31/, 'offline manifest precaches the new engine');
+assert.match(sw, /ureoelh-v133/, 'offline cache is invalidated for this release');
+assert.match(sw, /vector3d\.js\?v=32/, 'offline manifest precaches the new engine');
 assert.match(sw, /vector-arena\.js\?v=8/, 'offline manifest precaches the new sentry module');
 
 console.log('PASS Vector Strike downed/revive, close-range pistol defense, sentry ammo/targeting, and cache invariants');
