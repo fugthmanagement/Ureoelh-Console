@@ -21,6 +21,7 @@
   }
   {const st=s.styles.find(x=>x.name==='Dark Mother Gift Art');if(st)st.ids=ARTS.map(a=>a.id)}
   for(const n of s.npcs){if(n.infernalUndead||q.boundIds.includes(n.id)||q.temporaryIds.includes(n.id)){n.infernalUndead=true;n.infernalNoInfighting=true;n.hostile=false;n.loyalty=100;n.relationship=100;n.relation=Math.max(0,n.relation||0);n.genesis=n.genesis||{};if(n.region!==-1){if(!s.followers.includes(n.id))s.followers.push(n.id)}else s.followers=s.followers.filter(id=>id!==n.id);if(q.boundIds.includes(n.id)){n.infernalBound=true;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead'}}}
+  if(q.aiSyncVersion<2){for(const n of s.npcs.filter(n=>n.infernalUndead&&n.region!==-1)){n.active=true;n.arrived=true;n.stay=false;n.genesis=n.genesis||{};n.genesis.target=null;n.genesis.threat=0;n.genesis.windup=0;n.genesis.cool=0;n.genesis.stagger=0;n.genesis.walk=false;n.genesis.dest=null;n.genesis.goal='Protect the Infernal Cult leader';if(!Number.isFinite(n.maxHp)||n.maxHp<1)n.maxHp=100;if(!Number.isFinite(n.hp)||n.hp<=0)n.hp=n.maxHp;n.dead=0;n.hostile=false}q.aiSyncVersion=2}
   return q;
  }
  const art=id=>ARTS.find(a=>a.id===+id)||null;
@@ -61,16 +62,18 @@
   C().log(s,n.name+' has sworn True Life to the Infernal Cult. Qi recovery sealed for '+lock+' seconds.');
   return {ok:true,message:n.name+' is now a permanent Infernal Cult member. Qi recovery sealed for '+lock+' seconds.'};
  }
+ function resetServant(s,n){if(!n)return false;n.infernalUndead=true;n.infernalNoInfighting=true;n.infernalBound=true;n.infernalTemporary=false;n.hostile=false;n.loyalty=100;n.relationship=100;n.active=true;n.arrived=true;n.stay=false;n.dead=0;n.vanished=false;n.hp=Math.max(1,n.maxHp||100);n.genesis=n.genesis||{};Object.assign(n.genesis,{target:null,threat:0,windup:0,cool:0,stagger:0,walk:false,dest:null,goal:'Protect the Infernal Cult leader'});n._infernalAiReset=(n._infernalAiReset||0)+1;if(!s.followers.includes(n.id))s.followers.push(n.id);return true}
+ function resetAll(s){const q=init(s);let count=0;for(const n of s.npcs.filter(n=>n.infernalUndead&&n.region!==-1)){if(!C().living(n)){n.dead=0;n.hp=Math.max(1,n.maxHp||100);n.active=true;n.arrived=true;n.vanished=false}resetServant(s,n);count++}return {ok:count>0,message:'AI reset and protection resynchronized for '+count+' deployed undead.'}}
  function summon(s,count=1){
   const q=init(s),ids=q.boundIds.slice(0,Math.max(0,count|0));let done=0,waiting=0;const cost=ids.length*12;if(s.qi<cost)return {ok:false,reason:'Summoning '+ids.length+' servant(s) requires '+cost+' Qi'};s.qi-=cost;
   for(const id of ids){const n=s.npcs.find(n=>n.id===id);if(!n)continue;
    if(!C().living(n)){const now=s.day*120+s.time;if((n.infernalResummonAt||0)>now){waiting++;continue}cure(n);n.deadAt=null;n.vanished=false;n.bones=false;n.dead=0;n.active=true;n.hp=n.maxHp;delete n.corpsePosition;n.injury=n.injury||{bleed:0,limbs:[],down:false};n.injury.down=false}
    n.region=s.region;n.x=s.x+Math.cos(done*2.4)* (3+done%3);n.z=s.z+Math.sin(done*2.4)*(3+done%3);n.hostile=false;n.infernalBound=true;n.infernalUndead=true;n.infernalColor=s.aura||'#62e5ca';n.arrived=true;n.region=s.region;n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.loyalty=100;
-   if(!s.followers.includes(id))s.followers.push(id);n.genesis=n.genesis||{};n.genesis.goal='Protect the Infernal Cult leader';n.genesis.target=null;n.genesis.threat=0;done++;
+   n.genesis=n.genesis||{};resetServant(s,n);done++;
   }
   return {ok:done>0,message:done+' bound servant(s) summoned to your side.'+(waiting?' '+waiting+' fallen servant(s) still on resummon cooldown.':'')};
  }
- function returnAll(s,keepIds=[],autoKeep=0){const q=init(s),all=s.npcs.filter(p=>(p.infernalUndead||q.boundIds.includes(p.id)||q.temporaryIds.includes(p.id))&&p.region!==-1);const keep=new Set((Array.isArray(keepIds)?keepIds:[]).map(Number).filter(id=>all.some(p=>p.id===id)));if(!keep.size&&autoKeep>0){all.slice().sort((a,b)=>((b.realm||0)*100+(b.stage||0)*20+(b.maxHp||0)*.08+(b.xp||0)*.02)-((a.realm||0)*100+(a.stage||0)*20+(a.maxHp||0)*.08+(a.xp||0)*.02)).slice(0,Math.min(all.length,autoKeep)).forEach(p=>keep.add(p.id))}let recalled=0,stayed=0;for(const p of all){if(keep.has(p.id)){p.region=s.region;p.hostile=false;p.infernalUndead=true;p.infernalNoInfighting=true;p.loyalty=100;p.genesis=p.genesis||{};p.genesis.target=null;p.genesis.threat=0;p.genesis.goal='Protect the Infernal Cult leader';if(!s.followers.includes(p.id))s.followers.push(p.id);stayed++;continue}p.region=-1;p.x=-9999;p.z=-9999;p.stay=true;p.hostile=false;if(p.genesis){p.genesis.target=null;p.genesis.threat=0;p.genesis.goal='Waiting in the Domain Plane'}s.followers=s.followers.filter(x=>x!==p.id);recalled++}return {ok:recalled>0||stayed>0,message:recalled+' undead recalled to the Domain Plane · '+stayed+' kept at your side.'}}
+ function returnAll(s,keepIds=[],autoKeep=0){const q=init(s),all=s.npcs.filter(p=>(p.infernalUndead||q.boundIds.includes(p.id)||q.temporaryIds.includes(p.id))&&p.region!==-1);const keep=new Set((Array.isArray(keepIds)?keepIds:[]).map(Number).filter(id=>all.some(p=>p.id===id)));if(!keep.size&&autoKeep>0){all.slice().sort((a,b)=>((b.realm||0)*100+(b.stage||0)*20+(b.maxHp||0)*.08+(b.xp||0)*.02)-((a.realm||0)*100+(a.stage||0)*20+(a.maxHp||0)*.08+(a.xp||0)*.02)).slice(0,Math.min(all.length,autoKeep)).forEach(p=>keep.add(p.id))}let recalled=0,stayed=0;for(const p of all){if(keep.has(p.id)){p.region=s.region;p.hostile=false;p.infernalUndead=true;p.infernalNoInfighting=true;p.loyalty=100;p.genesis=p.genesis||{};p.genesis.target=null;p.genesis.threat=0;p.genesis.goal='Protect the Infernal Cult leader';if(!s.followers.includes(p.id))s.followers.push(p.id);stayed++;continue}p.region=-1;p.x=-9999;p.z=-9999;p.stay=true;p.hostile=false;p.active=true;if(p.genesis){p.genesis.target=null;p.genesis.threat=0;p.genesis.windup=0;p.genesis.cool=0;p.genesis.stagger=0;p.genesis.walk=false;p.genesis.dest=null;p.genesis.goal='Waiting in the Domain Plane'}p._infernalAiReset=(p._infernalAiReset||0)+1s.followers=s.followers.filter(x=>x!==p.id);recalled++}return {ok:recalled>0||stayed>0,message:recalled+' undead recalled to the Domain Plane · '+stayed+' kept at your side.'}}
  function preserveRespawn(old,fresh){
   const q=init(old),oldIds=q.boundIds.slice(),mapping=new Map();fresh.infernal=JSON.parse(JSON.stringify(q));fresh.npcs=fresh.npcs||[];fresh.followers=[];
   let next=Math.max(0,...fresh.npcs.map(n=>Number(n.id)||0))+1;
@@ -111,6 +114,7 @@
   const range=el('input');range.type='range';range.min=1;range.max=Math.max(1,q.boundIds.length);range.value=Math.min(1,q.boundIds.length);range.style.width='100%';c.append(el('label','Summon bound servants: '+q.boundIds.length+' available'));c.append(range);
   const count=el('div','1 servant selected');range.oninput=()=>count.textContent=range.value+' servant(s) selected';c.append(count);
   btn('Summon selected',()=>summon(s,+range.value));
+  btn('Reset deployed undead AI · clear stuck targets / restore protection',()=>resetAll(s));
   const deployed=s.npcs.filter(n=>n.infernalUndead&&n.region===s.region&&C().living(n));
   const keepWrap=el('div','');keepWrap.style.cssText='border:1px solid #68436d;border-radius:9px;padding:9px;margin:8px 0';
   const keepTitle=el('b','Choose undead to keep deployed');keepWrap.append(keepTitle);
@@ -143,5 +147,5 @@
    ctx.fillStyle='rgba(208,177,220,.65)';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(people.filter(p=>!p.prisoner).length+' bound souls · '+people.filter(p=>p.prisoner).length+' prisoners fight for escape',W/2,H*.9);raf=requestAnimationFrame(draw);
   }raf=requestAnimationFrame(draw);close.addEventListener('click',()=>cancelAnimationFrame(raf),{once:true});
  }
- root.MurimInfernal={ARTS,art,init,raise,ascend,trueLife,summon,returnAll,preserveRespawn,tick,render,openDomain,cast};
+ root.MurimInfernal={ARTS,art,init,raise,ascend,trueLife,summon,returnAll,resetAll,resetServant,preserveRespawn,tick,render,openDomain,cast};
 })(window);
