@@ -109,3 +109,12 @@
  #actions [data-act=jump]{bottom:80px!important}
  #equipControls,#streakDock{bottom:70px!important}
 }
+
+/* Vector Strike HUD v5: stable, non-floating equipment and visible slide control. */
+#streakDock{left:50%!important;right:auto!important;top:14px!important;bottom:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 300px)!important;flex-wrap:nowrap!important;z-index:8!important;pointer-events:auto!important}
+#streakDock button{min-width:58px!important;min-height:34px!important;white-space:nowrap!important}
+#equipControls{left:50%!important;right:auto!important;bottom:44px!important;transform:translateX(-50%)!important;width:min(42vw,390px)!important;z-index:8!important;align-items:center!important}
+#equipControls [data-act=lethal],#equipControls [data-act=tactical]{min-height:40px!important}
+#actions [data-act=slide]{display:flex!important;visibility:visible!important;opacity:1!important;right:154px!important;bottom:6px!important;z-index:12!important;touch-action:none!important}
+#actions{touch-action:none!important}#actions button{pointer-events:auto!important;touch-action:none!important}#stick,#stick *{touch-action:none!important}#weaponDock{z-index:7!important}
+@media(max-width:700px){#streakDock{top:10px!important;max-width:calc(100vw - 180px)!important;gap:3px!important}#streakDock button{min-width:46px!important;font-size:8px!important}#equipControls{bottom:42px!important;width:min(64vw,320px)!important}#actions [data-act=slide]{right:132px!important;bottom:78px!important}}
