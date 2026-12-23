@@ -1,7 +1,7 @@
 {
- "version": "30.0+e7650a6a0e68",
+ "version": "30.0+1278a5dff486",
  "count": 183,
- "bytes": 48489651,
+ "bytes": 48495145,
  "files": [
   {
    "path": "advanced-games.js",
@@ -75,8 +75,8 @@
   },
   {
    "path": "genesis-starland.js",
-   "size": 14730,
-   "sha256": "ea85740532515c4e69625d0f9596cafe258ff1044c428e67f1b4c7f99b1ec9a0"
+   "size": 15144,
+   "sha256": "bdb73cbe3dc6503089684be9c991c1f235fab9702c2ce3a29763987f33316588"
   },
   {
    "path": "genesis-tools.js",
@@ -330,8 +330,8 @@
   },
   {
    "path": "murim-arts.js",
-   "size": 13735,
-   "sha256": "47f102c0a3703ef8eaa0c7ca75b07766e401c6625b2ecc46e929a8178a9556f9"
+   "size": 13965,
+   "sha256": "1c8e07c6c940081c8254040bcea17173e2eb0520e7dd760ffb8f955ddf201e94"
   },
   {
    "path": "murim-atlas.js",
@@ -435,8 +435,8 @@
   },
   {
    "path": "murim-heavy-sword.js",
-   "size": 4346,
-   "sha256": "42c97d87a037f199b8aca777e2aea515a313e4bfee7c8c7c51996efc0105ed84"
+   "size": 4186,
+   "sha256": "816e406d8ea24654d8b461fe324bd6b95778e7f3ecb673a39f53ab284567c1e9"
   },
   {
    "path": "murim-hud.js",
@@ -445,8 +445,8 @@
   },
   {
    "path": "murim-infernal.js",
-   "size": 16651,
-   "sha256": "af0e28b7902bf5547215d59282b45bf3b9b55c666e7c3bdff96f305194009d4f"
+   "size": 19668,
+   "sha256": "682b138be883c8eaead2c6122d9bd25dc9859d5eeb852d2817e3cf5b20c50a7c"
   },
   {
    "path": "murim-intel.js",
@@ -515,8 +515,8 @@
   },
   {
    "path": "murim-save.js",
-   "size": 3159,
-   "sha256": "1526119c10d39c51704fd3f78e6b6e8febc3731fdb192f03b1d4f77d27610437"
+   "size": 3467,
+   "sha256": "bbe0ea3d35dbd44bbe7f64b37dba9545a06c655bc5d95ba6f31c8362eda19df3"
   },
   {
    "path": "murim-scenery.js",
@@ -596,12 +596,12 @@
   {
    "path": "murim.html",
    "size": 8259,
-   "sha256": "bd91a3b20d41294c4d8691a42170ce5728fd7bd714e65871149fe29cf9b6387c"
+   "sha256": "de15f467744fc68210d7c925771daa3268244ff77ac4cbc5ee028dfe663abcad"
   },
   {
    "path": "murim.js",
-   "size": 106255,
-   "sha256": "9a42a099e25969344da100f447343faf438e975aedbd804aecc7e645eda54147"
+   "size": 107940,
+   "sha256": "e9132d47d993a8985632a5bc4f6a9abf5a4fb4dcbf3e759f0609aa2b4b768dfd"
   },
   {
    "path": "music/README.txt",
