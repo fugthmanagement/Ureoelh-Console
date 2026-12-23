@@ -17,4 +17,5 @@ assert.ok(game.includes('vehicle.fuel=Math.max(0,vehicle.fuel-Math.hypot(x,z)*dt
 assert.ok(game.includes('Vehicle entered · drive with movement controls'),'vehicle entry provides driving feedback');
 assert.ok(game.includes('Vehicle exited'),'vehicle exit is available');
 assert.ok(game.includes('walls=walls.filter(w=>w!==car.obstacle)'),'entering a vehicle removes its own collision obstacle');
+assert.ok(game.includes("mode==='Battle Royale'?spot(0,0,limit*.88)"),'Battle Royale enemy drops are distributed throughout the playable map');
 console.log('PASS Vector Strike HUD syntax, multiplayer tactical-map access, active touch-control spacing, and vehicle basics');
