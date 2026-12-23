@@ -206,3 +206,4 @@ require('./missions.cjs');
 require('./living.cjs');
 
 require('./vectorstrike-revive.cjs');
+require('./vectorstrike-hud.cjs');
