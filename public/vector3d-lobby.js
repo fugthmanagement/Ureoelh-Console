@@ -4,7 +4,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const OPS=['Woodland','Desert','Urban'];
-const MODES=['Frontline','Search & Destroy','Capture Territory'];
+const MODES=['Frontline','Search & Destroy','Capture Territory','Zombie Survival'];
 const WID=['sidearm','assault','lmg','sniper','smg','shotgun'];
 const SYN={sidearm:[['lightweight','steady','quickheal'],'dog'],assault:[['sleight','stopping','quickheal'],'dog'],lmg:[['bandolier','hardhat','juggernaut'],'flame'],
  sniper:[['hardline','marksman','overclock'],'dog'],smg:[['lightweight','ninja','overclock'],'flame'],shotgun:[['sleight','stopping','vengeance'],'flame']};
@@ -43,7 +43,7 @@ ready(()=>{
   root.innerHTML=`
   <header class="vsxHead"><a href="./" class="vsxBack" aria-label="Return to library">◀</a><h1>LOADOUT - ${br?'BATTLE ROYALE':'MULTIPLAYER'}</h1><span class="vsxTip">Tap any card to change it</span></header>
   <nav class="vsxMenu">
-   ${[['mp','MULTIPLAYER',!br],['br','BATTLE ROYALE',br],['custom','CUSTOMIZATION',false],['inv','INVENTORY',false],['setup','MATCH SETUP',false]].map(([k,n,on])=>`<button type="button" data-a="menu" data-v="${k}" class="${on?'on':''}">${n}</button>`).join('')}
+   ${[['mp','MULTIPLAYER',!br&&mode!=='Zombie Survival'],['br','BATTLE ROYALE',br],['zombie','ZOMBIE SURVIVAL',mode==='Zombie Survival'],['custom','CUSTOMIZATION',false],['inv','INVENTORY',false],['setup','MATCH SETUP',false]].map(([k,n,on])=>`<button type="button" data-a="menu" data-v="${k}" class="${on?'on':''}">${n}</button>`).join('')}
   </nav>
   <div class="vsxPlay">
    <div class="vsxModes">${br?'':MODES.map(m=>`<button type="button" data-a="mode" data-v="${m}" class="${m===mode?'on':''}">${m==='Capture Territory'?'CAPTURE':m.toUpperCase()}</button>`).join('')}<button type="button" data-a="maps" class="vsxMapPick">MAP · ${$('map').value.toUpperCase()} ▾</button></div>
@@ -131,7 +131,7 @@ ready(()=>{
    if(v==='custom')return customize();
    if(v==='setup'){close();lobby.classList.add('vsx-setup');return}
    if(v==='inv'){window.VSRewards?.openInventory();return}
-   document.querySelector(`[data-mode="${v==='br'?'Battle Royale':'Frontline'}"]`).click();
+   document.querySelector(`[data-mode="${v==='br'?'Battle Royale':v==='zombie'?'Zombie Survival':'Frontline'}"]`).click();
   }
   if(a==='mode')document.querySelector(`[data-mode="${v.replace('&','\\&')}"]`)?.click();
   if(a==='slot'){career.activePreset=+v;const n=q();selectedWeaponSlot='primary';$('weapon').value=n.primary;$('skin').selectedIndex=n.skin;fire($('skin'));save()}
