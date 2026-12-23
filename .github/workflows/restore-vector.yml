@@ -1,0 +1,25 @@
+name: Restore Vector Strike
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore-vector.yml']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git checkout 1c9801f~1 -- 'public/vector*'
+          find . -name sw.js -not -path './.git/*' -exec sed -i -E 's/(ureoelh-v[0-9]+)/\1r/g' {} +
+          git config user.name restore-bot
+          git config user.email restore-bot@users.noreply.github.com
+          git commit -am "Restore Vector Strike before zombie update"
+          git push
+          gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds
