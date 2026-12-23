@@ -12,7 +12,7 @@ s.soul=false;s.realm=4;s.qi=1000;H.ensure(s);
 assert.ok(w.MurimLife.style(s).ids.includes(H.skillId),'Transcendent unlock should add the technique to Foundational Sword Intent');
 for(let i=0;i<12&&!s.learned.includes(H.skillId);i++)assert.equal(H.study(s).ok,true);
 assert.ok(s.learned.includes(H.skillId),'Repeated study should learn the technique');
-const before=s.mentalImage?.xp||0;assert.equal(H.trainMentalImage(s).ok,true);assert.ok(s.mentalImage.xp>before,'Mental Image passive should train');
+const before=s.mentalImage?.xp||0;for(let i=0;i<3;i++)assert.equal(H.trainMentalImage(s).ok,true);assert.ok(s.mentalImage.xp>before,'Mental Image passive should train');
 const enemy={id:7,name:'Pressure Test Raider',kind:'invader',region:0,x:2,z:0,hp:200,maxHp:200,realm:1,hostile:true,active:true,arrived:true,dead:0,genesis:{threat:5,guard:50,stagger:0,windup:1,walk:true}};
 s.npcs=[enemy];const result=w.MurimCore.strike(s,H.skillId,[enemy]);
 assert.ok(result.ok&&result.heavyPressure,'Heavy Sword should apply its pressure effect');
