@@ -20,7 +20,7 @@
    s.styles.push({name:'Dark Mother Gift Art',color:'#34142f',ids:ARTS.map(a=>a.id),realm:0});
   }
   {const st=s.styles.find(x=>x.name==='Dark Mother Gift Art');if(st)st.ids=ARTS.map(a=>a.id)}
-  for(const n of s.npcs){if(n.infernalUndead||q.boundIds.includes(n.id)||q.temporaryIds.includes(n.id)){n.infernalUndead=true;n.infernalNoInfighting=true;n.hostile=false;n.loyalty=100;n.relationship=100;n.relation=Math.max(0,n.relation||0);n.genesis=n.genesis||{};if(!s.followers.includes(n.id))s.followers.push(n.id);if(q.boundIds.includes(n.id)){n.infernalBound=true;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead'}}}
+  for(const n of s.npcs){if(n.infernalUndead||q.boundIds.includes(n.id)||q.temporaryIds.includes(n.id)){n.infernalUndead=true;n.infernalNoInfighting=true;n.hostile=false;n.loyalty=100;n.relationship=100;n.relation=Math.max(0,n.relation||0);n.genesis=n.genesis||{};if(n.region!==-1){if(!s.followers.includes(n.id))s.followers.push(n.id)}else s.followers=s.followers.filter(id=>id!==n.id);if(q.boundIds.includes(n.id)){n.infernalBound=true;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead'}}}
   return q;
  }
  const art=id=>ARTS.find(a=>a.id===+id)||null;
