@@ -18,11 +18,12 @@ assert.match(env,/lastSurface !== 'water'/,'puddle entry is distinguished from c
 assert.match(env,/function rippleAt\(pos, strength = 1\)/,'water contact creates animated ripples');
 assert.match(env,/Animate and retire effects every frame/,'ripples expire even when player stops moving');
 assert.match(env,/profile\.trees/,'biomes receive distinct vegetation silhouettes');
+assert.match(env,/function clearEnvironment\(\)/,'map rebuild disposes old environment resources');
 assert.match(env,/surface === 'water'/,'puddle contact uses water splash audio');
 assert.match(game,/createEnvironment/,'environment module is imported');
 assert.match(game,/environment\.build\(\{map,mode,limit,height,isBlocked:/,'environment rebuilds for each selected map');
 assert.match(game,/environment\.update\(dt,p\)/,'player movement drives surface interaction');
-assert.match(game,/vector-environment\.js\?v=2/,'game imports the refreshed environment module');
+assert.match(game,/vector-environment\.js\?v=3/,'game imports the refreshed environment module');
 assert.match(html,/vector3d\.js\?v=30/,'game entry point refreshes its cache key');
 assert.match(sw,/vector-environment\.js\?v=2/,'offline cache includes biome module');
 assert.match(sw,/ureoelh-v130/,'service worker cache version is bumped');
