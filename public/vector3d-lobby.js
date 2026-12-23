@@ -19,6 +19,7 @@ ready(()=>{
  const {career,save,W,X}=window.VS, lobby=$('lobby');
  const root=document.createElement('div');root.id='vsx';lobby.append(root);
  const q=()=>career.presets[career.activePreset];
+ const streaks=()=>{const s=q();return Array.isArray(s.streaks)&&s.streaks.length===3?s.streaks.slice():['uav','heli',s.ability||'dog']};
  const fire=(el,v)=>{if(v!==undefined)el.value=String(v);el.dispatchEvent(new Event('change'))};
  const perk=s=>{const l=X.PERKS[s],id=X.loadout().find(i=>l.some(p=>p[0]===i));return l.find(p=>p[0]===id)||l[0]};
  const art={};
@@ -56,9 +57,7 @@ ready(()=>{
     ${att.map(([n,v])=>`<button type="button" class="vsxCard att${v?' on':''}" data-a="custom"><em>◆ ${n}</em><strong>${v?v.replace(/ (magazine|optic|sight)$/i,''):'EMPTY'}</strong></button>`).join('')}
    </div>
    <div class="vsxBlocks">
-    <section><h4>SCORESTREAKS</h4><div>
-     <button type="button" data-a="pick" data-v="streak" title="Tap to swap K9 or Flame">${ICON[s.ability||'dog']}<small>${s.ability==='flame'?'FLAME 90':'K9 60'} ⇄</small></button>
-     <span>${ICON.uav}<small>UAV 40</small></span><span>${ICON.heli}<small>HELI 120</small></span></div></section>
+    <section><h4>SCORESTREAKS</h4><div>${streaks().map((k,n)=>`<button type="button" data-a="pick" data-v="streak${n}" title="Tap to change">${ICON[k]||ICON.perk}<small>${X.STREAKS[k].name} ${X.STREAKS[k].cost}</small></button>`).join('')}</div></section>
     <section><h4>PERKS</h4><div>${[1,2,3].map(n=>`<button type="button" class="p${n}" data-a="pick" data-v="perk${n}">${ICON.perk}<small>${perk(n)[1]}</small></button>`).join('')}</div></section>
    </div>
    <div class="vsxSlots">${career.presets.map((_,i)=>`<button type="button" data-a="slot" data-v="${i}" class="${i===career.activePreset?'on':''}">${i+1}</button>`).join('')}</div>
@@ -78,7 +77,7 @@ ready(()=>{
   const s=q();
   if(k==='primary'||k==='secondary')sheet(k.toUpperCase()+' WEAPON',W.map((w,i)=>opt(k,i,s[k]===i,w.name,`Damage ${w.damage} · Range ${w.range} · Mag ${w.mag}`,gunArt(i))).join(''));
   else if(k==='skin')sheet('OPERATOR',OPS.map((n,i)=>opt(k,i,s.skin===i,n,'Uniform (looks only)')).join(''));
-  else if(k==='streak')sheet('LOADOUT SCORESTREAK',opt(k,'dog',s.ability!=='flame','K9','60 points · hunts until it is killed')+opt(k,'flame',s.ability==='flame','Flame','90 points · short range burst'));
+  else if(k.startsWith('streak')){const n=+k.slice(6),cur=streaks();sheet('SCORESTREAK '+(n+1),Object.entries(X.STREAKS).map(([id,v])=>opt(k,id,cur[n]===id,v.name,v.cost+' points'+(cur.includes(id)&&cur[n]!==id?' · swaps slot':''))).join(''))}
   else{const n=+k.slice(4);sheet('PERK SLOT '+n,X.PERKS[n].map(([id,name,desc])=>opt(k,id,perk(n)[0]===id,name,desc)).join(''))}
  }
  function customize(){close();lobby.classList.add('vsx-setup');const d=$('gear')?.closest('details');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'nearest'}),30)}}
@@ -102,13 +101,13 @@ ready(()=>{
    if(k==='primary')fire($('weapon'),+v);
    else if(k==='skin'){$('skin').selectedIndex=+v;fire($('skin'))}
    else if(k==='secondary'){s.secondary=+v;save()}
-   else if(k==='streak'){s.ability=v;save()}
+   else if(k.startsWith('streak')){const n=+k.slice(6),q=streaks(),at=q.indexOf(v);if(at>=0)q[at]=q[n];q[n]=v;s.streaks=q;s.ability=q.includes('flame')&&!q.includes('dog')?'flame':'dog';save()}
    else{const n=+k.slice(4);X.setLoadout([1,2,3].map(i=>i===n?v:perk(i)[0]))}
    close()}
   if(a==='rename'){const n=window.prompt('Loadout name',s.name||'DEFAULT');if(n!==null){s.name=n.trim().slice(0,18).replace(/[<>&"]/g,'')||undefined;save()}}
   if(a==='copy'){const to=(career.activePreset+1)%career.presets.length;career.presets[to]={...s};save()
    t.textContent='✓ '+(to+1);setTimeout(draw,700);return}
-  if(a==='suggest'){const [perks,streak]=SYN[WID[s.primary]];X.setLoadout(perks.slice());s.ability=streak;save()}
+  if(a==='suggest'){const [perks,streak]=SYN[WID[s.primary]];X.setLoadout(perks.slice());s.ability=streak;s.streaks=['uav','heli',streak];save()}
   draw();
  }
  root.addEventListener('click',onClick);

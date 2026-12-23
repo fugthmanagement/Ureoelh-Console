@@ -1,7 +1,7 @@
 /* Vector Strike: new maps, perks, killstreaks, bot streaks. Run: node tests/vector-arena.cjs */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{serve,open}=require('./vector-browser.cjs');
 (async()=>{const server=await serve(),port=server.address().port,browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-try{for(const map of ['Nuketown','Crash']){
+try{for(const map of ['Nuketown','Crash','Green Valley','Iron District','Pinewood','Coastal Port','Neon District']){
  const {page,errors}=await open(browser,port,'Frontline',map);
  const r=await page.evaluate(()=>{const v=window.__vs,X=v.X,o={};
   o.walls=v.walls.length;o.bots=v.bots.length;o.perks=v.p.perks;o.botPerks=v.bots.every(b=>b.perks&&b.perks.length===3);
@@ -14,7 +14,7 @@ try{for(const map of ['Nuketown','Crash']){
   for(let i=0;i<400;i++)v.update(.05);
   o.alive=v.p.alive||true;o.botsAlive=v.bots.filter(b=>b.alive).length;
   // second chance
-  const b=v.bots.find(b=>b.team===1&&b.alive);b.perks=['lightweight','stopping','cheat'];b.hp=10;b.armor=0;b.usedCheat=false;v.damage(b,500,v.p);o.cheat=b.alive&&b.hp>0;v.damage(b,500,v.p);o.cheatOnce=!b.alive;
+  const b=v.bots.find(b=>b.team===1&&b.alive);b.perks=['lightweight','stopping','cheat'];b.hp=10;b.armor=0;b.usedCheat=false;v.damage(b,500,v.p);o.cheat=b.alive&&b.hp>0;v.damage(b,500,v.p);o.cheatOnce=!b.alive||!!b.downed;
   // tenacity keeps streak
   v.p.perks=['lightweight','stopping','tenacity'];return o});
  console.log(map,JSON.stringify(r));

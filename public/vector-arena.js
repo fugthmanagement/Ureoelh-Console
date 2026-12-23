@@ -3,8 +3,11 @@
 export const CUSTOM_MAPS={
   Nuketown:{limit:40,ground:'#b9a06a',sky:'#d8cfb6',flat:true},
   Crash:{limit:64,ground:'#c2a86e',sky:'#dcc9a0',flat:true},
-  'Iron District':{limit:58,ground:'#777b78',sky:'#a6b1b4',flat:true},
-  'Coastal Port':{limit:64,ground:'#9b988b',sky:'#a9c4ce',flat:true}
+  'Green Valley':{limit:46,ground:'#7d9455',sky:'#b4cfe0',flat:true},
+  Pinewood:{limit:46,ground:'#6d7d4c',sky:'#a9bfc4',flat:true},
+  'Iron District':{limit:46,ground:'#777b78',sky:'#a6b1b4',flat:true},
+  'Coastal Port':{limit:46,ground:'#9b988b',sky:'#a9c4ce',flat:true},
+  'Neon District':{limit:46,ground:'#2c2f3a',sky:'#141a33',flat:true}
 };
 export const PERKS={
   1:[
@@ -77,34 +80,40 @@ export function buildMap(name,c){
     for(const [x,z] of [[-8,-14],[8,14],[-24,24],[24,-24],[0,24],[0,-4]])crate(x,z,1.8,'#6d6a45');
     for(const [x,z] of [[-46,0],[46,0],[0,46],[0,-46]])addLoot(V(x,0,z),(x+z)&3,true);
 
-  }else if(name==='Iron District'){
-    // Compact industrial three-lane layout with connected flank loops.
-    house(-25,-25,18,15,5.6,'#7b8583','s','#454e50');
-    house(25,-25,18,15,5.6,'#8a8174','s','#4b4c48');
-    house(-25,25,18,15,5.6,'#777d79','n','#454e50');
-    house(25,25,18,15,5.6,'#8b8073','n','#4b4c48');
-    // Central hardpoint and two covered approach lanes.
-    slab(0,-15,1,13,3.2,'#596469');slab(0,15,1,13,3.2,'#596469');
-    slab(-15,0,12,1,2.8,'#626c6e');slab(15,0,12,1,2.8,'#626c6e');
-    for(const [x,z] of [[-8,-8],[8,-8],[-8,8],[8,8]]){crate(x,z,2.2,'#6c716d');barrier(x*1.8,z*1.8,x===-8?'z':'x','#8b918e')}
-    // Containers create short sightlines and navigable connected corridors.
-    for(const [x,z,col,along] of [[-39,-8,'#526d70','z'],[-39,8,'#7b5549','z'],[39,-8,'#6c6650','z'],[39,8,'#526d70','z'],[-8,-39,'#6b6252','x'],[8,-39,'#7b5549','x'],[-8,39,'#526d70','x'],[8,39,'#6b6252','x']]){car(x,z,col,along);crate(x+(along==='z'?3:0),z+(along==='x'?3:0),2.4,'#747a75')}
-    for(const [x,z] of [[-48,0],[48,0],[0,-48],[0,48]])barrier(x,z,Math.abs(x)>0?'z':'x','#a3a39b');
-    for(const [x,z] of [[-18,-2],[18,2],[-2,-18],[2,18]])addLoot(V(x,0,z),2,true);
-  }else if(name==='Coastal Port'){
-    // Port district: warehouse interiors, container alleys, dock road and vehicle cover.
-    house(-34,-25,20,17,6,'#8b8172','e','#4a5050');
-    house(34,-25,20,17,6,'#7a8584','w','#4a5050');
-    house(-34,25,20,17,6,'#7b817b','e','#4a5050');
-    house(34,25,20,17,6,'#8c8374','w','#4a5050');
-    // Loading lanes form a loop around a central cargo yard.
-    for(const [x,z,col,along] of [[-14,-37,'#506b78','x'],[0,-37,'#8b5545','x'],[14,-37,'#687b70','x'],[-14,37,'#8b5545','x'],[0,37,'#506b78','x'],[14,37,'#687b70','x']])car(x,z,col,along);
-    for(const [x,z] of [[-18,-12],[-18,0],[-18,12],[18,-12],[18,0],[18,12]])crate(x,z,2.6,'#6f765e');
-    for(const [x,z] of [[-6,-22],[6,-22],[-6,22],[6,22]])barrier(x,z,'x','#a2a49c');
-    // Dockside warehouses and a seawall; leave a wide vehicle route around the yard.
-    slab(-54,0,1,38,3.8,'#6f7776');slab(54,0,1,38,3.8,'#6f7776');
-    for(const [x,z] of [[-48,-30],[-48,30],[48,-30],[48,30]]){box(scene,'#777d78',x,1.5,z,5,3,5);obstacle(x,z,5,5)}
-    for(const [x,z] of [[-26,0],[26,0],[0,-48],[0,48]])addLoot(V(x,0,z),3,true);
+  }else{
+    // Compact three-lane arena. One half is laid out and mirrored, so both teams get the same cover.
+    const TH={'Green Valley':{a:'#c9b088',b:'#9fb0a0',roof:'#8a4a3c',box:'#7d6a45',wall:'#8d8a78',trees:8,cont:['#5d7a4a','#8a6a44']},
+      Pinewood:{a:'#8d6f52',b:'#9a9278',roof:'#4a4a3c',box:'#6f5838',wall:'#6f6450',trees:16,cont:['#56604a','#7a5a3e']},
+      'Iron District':{a:'#7b8583',b:'#8a8174',roof:'#454e50',box:'#6c716d',wall:'#5f676a',trees:0,cont:['#526d70','#7b5549','#6c6650']},
+      'Coastal Port':{a:'#8b8172',b:'#7a8584',roof:'#3f4a52',box:'#6f765e',wall:'#6f7776',trees:0,cont:['#2f6f8f','#b4552f','#3f7a56','#c29a2f']},
+      'Neon District':{a:'#3b3f55',b:'#4a3550',roof:'#1d2030',box:'#4b4f66',wall:'#282c40',trees:0,cont:['#27305a','#4a2a55']}}[name]||{a:'#b3a68a',b:'#8d9a8a',roof:'#59514a',box:'#7d6a45',wall:'#8d8a78',trees:4,cont:['#6c6650']};
+    const L=44;
+    for(const s of[-1,1]){slab(0,s*L,L*2,1,5,TH.wall);slab(s*L,0,1,L*2,5,TH.wall)}
+    const both=f=>{f(1);f(-1)};
+    const cont=(x,z,along,i)=>{const col=TH.cont[i%TH.cont.length],w=along==='x'?8:2.8,d=along==='x'?2.8:8;box(scene,col,x,1.5,z,w,3,d);
+      for(let k=-3;k<=3;k++)box(scene,'#2a2f31',along==='x'?x+k:x,1.5,along==='x'?z:z+k,along==='x'?.12:w+.06,2.7,along==='x'?d+.06:.12);obstacle(x,z,w,d)};
+    house(0,0,13,10,4.6,TH.a,'all',TH.roof);crate(0,0,1.4,TH.box);
+    both(m=>{
+      house(-17*m,-22*m,11,9,4.2,TH.a,m>0?'s':'n',TH.roof);
+      house(17*m,-21*m,10,9,4.2,TH.b,m>0?'w':'e',TH.roof);
+      cont(0,-33*m,'x',0);cont(-33*m,-33*m,'x',1);cont(31*m,-31*m,'z',2);
+      cont(-27*m,-9*m,'z',3);cont(-13*m,8*m,'x',1);
+      car(-6*m,-17*m,TH.cont[0],'x');car(27*m,4*m,'#6a6f72','z');
+      barrier(-35*m,-14*m,'z');barrier(-35*m,13*m,'z');barrier(-20*m,0,'z');barrier(5*m,-10*m,'x');
+      for(const[x,z]of[[-9,-4],[-11,-30],[9,-27],[24,-13],[-23,18],[-40,-26],[38,16]])crate(x*m,z*m,1.7,TH.box);
+      for(const[x,z]of[[-21,-13],[13,-14]]){box(scene,'#b3a472',x*m,.55,z*m,3.4,1.1,.8);obstacle(x*m,z*m,3.4,.8)}
+      addLoot(V(-22*m,0,4*m),1,true);addLoot(V(0,0,-26*m),2,true);addLoot(V(36*m,0,-22*m),3,true);
+    });
+    for(let i=0;i<TH.trees;i++){const x=(i%2?1:-1)*(10+(i*13)%31),z=(i%4<2?1:-1)*(39+(i%3));c.tree?.(x,z)}
+    if(name==='Coastal Port')both(m=>{box(scene,'#d8a12f',40*m,5,30*m,1,10,1);obstacle(40*m,30*m,1,1);box(scene,'#d8a12f',34*m,10,30*m,14,.6,.8)});
+    if(name==='Iron District')both(m=>{box(scene,'#5a5f62',-40*m,6,-40*m,2.4,12,2.4);obstacle(-40*m,-40*m,2.4,2.4)});
+    if(name==='Coastal Port'){box(scene,'#1f5d78',0,.06,50,96,.1,10);box(scene,'#1f5d78',0,.06,-50,96,.1,10)}
+    if(name==='Green Valley')both(m=>{box(scene,'#d8d2c0',39*m,4,2*m,3,8,3);box(scene,'#8a4a3c',39*m,8.6,2*m,4,1.2,4);obstacle(39*m,2*m,3,3)});
+    if(name==='Pinewood')both(m=>{for(const dx of[-1,1])for(const dz of[-1,1])box(scene,'#6f5838',-40*m+dx,3,38*m+dz,.3,6,.3);box(scene,'#4a4a3c',-40*m,6.3,38*m,3.4,1.6,3.4);obstacle(-40*m,38*m,2.4,2.4)});
+    if(name==='Neon District'){const glow=['#ff3df2','#2ef2ff','#ffe14a','#53ff8a'];let g=0;
+      both(m=>{for(const[x,z,w,d]of[[-17*m,-22*m,11.6,9.6],[17*m,-21*m,10.6,9.6],[0,0,13.6,10.6]]){const col=glow[g++%4];for(const s of[-1,1]){box(scene,col,x,3.6,z+s*d/2,w,.18,.18);box(scene,col,x+s*w/2,3.6,z,.18,.18,d)}}
+        for(const[x,z]of[[-40,-8],[-24,32],[9,-40],[40,24]]){box(scene,'#2a2d3c',x*m,2.6,z*m,.3,5.2,.3);box(scene,glow[g++%4],x*m,5.4,z*m,1.1,.5,1.1);obstacle(x*m,z*m,.4,.4)}
+        for(let k=-30;k<=30;k+=10)box(scene,'#c9cbe0',k,.08,12*m,4,.04,.25)})}
   }
 }
  
@@ -169,8 +178,9 @@ export function createArena(c){
       for(let i=sentries.length-1;i>=0;i--){const q=sentries[i];q.t-=dt;q.fire-=dt;const origin=q.g.position.clone().add(V(0,1.35,0)),tgt=all.filter(e=>e.alive&&!e.downed&&e.team!==q.team&&e.team<2&&!has(e,'cold')&&e.pos.distanceTo(q.g.position)<(q.range||58)).sort((a,b)=>a.pos.distanceToSquared(q.g.position)-b.pos.distanceToSquared(q.g.position))[0];if(tgt){const aim=tgt.pos.clone().add(V(0,.95,0)),direction=aim.clone().sub(origin),distance=direction.length();q.turret.rotation.y=Math.atan2(-(tgt.pos.x-q.g.position.x),-(tgt.pos.z-q.g.position.z));q.turret.rotation.x=clamp(-Math.atan2(direction.y,Math.hypot(direction.x,direction.z)),-.28,.38);if(q.fire<=0&&q.ammo>0&&distance<(q.range||58)&&c.clearLine(origin,aim)){q.fire=.34;q.ammo--;q.shotCount++;streakDamage(tgt,9*api.flak(tgt),q.owner,'sentry');c.tracer(origin,aim);if(q.shotCount%3===0){const flash=new T.Mesh(new T.SphereGeometry(.12,6,5),new T.MeshBasicMaterial({color:'#ffcf72'}));flash.position.copy(aim);scene.add(flash);setTimeout(()=>scene.remove(flash),65)}}}if(q.t<=0||q.hp<=0||q.ammo<=0){scene.remove(q.g);sentries.splice(i,1);if(q.owner===c.p)c.msg(q.ammo<=0?'Auto sentry out of ammunition':'Auto sentry support ended')}}
       for(let i=strikes.length-1;i>=0;i--){const q=strikes[i];q.t-=dt;if(q.grenade&&q.target?.alive)q.grenade.position.lerp(q.target.pos.clone().add(V(0,.8,0)),Math.min(1,dt*2.8));if(q.t<=0){const center=q.target?.pos||q.grenade?.position;if(q.grenade&&center){for(const e of all)if(e.alive&&e.team!==q.team&&e.team<2&&e.pos.distanceTo(center)<5.5)streakDamage(e,q.damage*api.flak(e)*(1-e.pos.distanceTo(center)/12),q.owner,'grenade')}else if(q.target?.alive)streakDamage(q.target,q.damage*api.flak(q.target),q.owner,'mortar');if(q.grenade){const burst=new T.Mesh(new T.SphereGeometry(2.6,12,8),new T.MeshBasicMaterial({color:'#ffb34d',transparent:true,opacity:.7}));burst.position.copy(center);scene.add(burst);scene.remove(q.grenade);setTimeout(()=>scene.remove(burst),180)}strikes.splice(i,1)}}
       // dogs
-      for(let i=dogs.length-1;i>=0;i--){const d=dogs[i];d.time-=dt;d.hit-=dt;const tgt=all.filter(e=>e.alive&&e.team!==d.team&&e.team<2&&!has(e,'cold')&&e.pos.distanceTo(d.g.position)<90).sort((a,b)=>a.pos.distanceToSquared(d.g.position)-b.pos.distanceToSquared(d.g.position))[0],goal=d.waypoint&&d.waypoint.distanceTo(d.g.position)>1.6?d.waypoint:(d.waypoint=null,tgt?.pos||d.owner.pos),v=goal.clone().sub(d.g.position);v.y=0;
-        if(v.length()>1.3){v.normalize();let dir=v.clone(),q=d.g.position.clone().addScaledVector(dir,dt*8.5);if(!c.free(q.x,q.z,.35)){const sides=[new T.Vector3(-dir.z,0,dir.x),new T.Vector3(dir.z,0,-dir.x),new T.Vector3(-dir.x,0,-dir.z)];let found=null;for(const side of sides){const test=d.g.position.clone().addScaledVector(side,dt*8.5*1.35);if(c.free(test.x,test.z,.35)){found=test;dir=side;break}}if(found){q=found;d.stuck=0}else{d.stuck=(d.stuck||0)+dt;if(d.stuck>1.4){d.goal=goal.clone().add(V(rand(-9,9),0,rand(-9,9)));d.stuck=0;const alt=d.goal.clone().sub(d.g.position);alt.y=0;if(alt.lengthSq()>0)dir=alt.normalize();q=d.g.position.clone().addScaledVector(dir,dt*8.5)}}}else d.stuck=0;if(c.free(q.x,q.z,.35)){q.y=c.height(q.x,q.z);d.g.position.copy(q)}d.g.rotation.y=Math.atan2(-dir.x,-dir.z);d.legs.forEach((l,k)=>l.rotation.x=Math.sin(now*15+k*Math.PI)*.5)}else if(tgt&&d.hit<=0){streakDamage(tgt,18*api.flak(tgt)*2,d.owner,'k9');d.hit=1.1}
+      for(let i=dogs.length-1;i>=0;i--){const d=dogs[i];d.time-=dt;d.hit-=dt;const tgt=all.filter(e=>e.alive&&e.team!==d.team&&e.team<2&&!has(e,'cold')&&e.pos.distanceTo(d.g.position)<90&&!(e.dogSkip>now)).sort((a,b)=>a.pos.distanceToSquared(d.g.position)-b.pos.distanceToSquared(d.g.position))[0],goal=d.waypoint&&d.waypoint.distanceTo(d.g.position)>1.6?d.waypoint:(d.waypoint=null,tgt?.pos||d.owner.pos),v=goal.clone().sub(d.g.position);v.y=0;
+        if(tgt){const gap=d.g.position.distanceTo(tgt.pos);if(d.prey!==tgt||gap<d.best-1){d.prey=tgt;d.best=gap;d.since=now}else if(gap>2&&now-d.since>4){tgt.dogSkip=now+8;d.prey=null;d.waypoint=null}}
+        if(v.length()>1.3){v.normalize();let dir=v.clone(),q=d.g.position.clone().addScaledVector(dir,dt*8.5);if(!c.free(q.x,q.z,.35)){const sides=[new T.Vector3(-dir.z,0,dir.x),new T.Vector3(dir.z,0,-dir.x),new T.Vector3(-dir.x,0,-dir.z)];let found=null;for(const side of sides){const test=d.g.position.clone().addScaledVector(side,dt*8.5*1.35);if(c.free(test.x,test.z,.35)){found=test;dir=side;break}}if(found){q=found;d.stuck=0}else{d.stuck=(d.stuck||0)+dt;if(d.stuck>1.4){d.goal=goal.clone().add(V(rand(-9,9),0,rand(-9,9)));d.stuck=0;const alt=d.goal.clone().sub(d.g.position);alt.y=0;if(alt.lengthSq()>0)dir=alt.normalize();q=d.g.position.clone().addScaledVector(dir,dt*8.5)}}}else d.stuck=0;if(c.free(q.x,q.z,.35)){q.y=c.height(q.x,q.z);d.g.position.copy(q)}d.g.rotation.y=Math.atan2(-dir.x,-dir.z);d.legs.forEach((l,k)=>l.rotation.x=Math.sin(now*15+k*Math.PI)*.5)}else if(tgt&&d.hit<=0&&c.clearLine(d.g.position.clone().add(V(0,.8,0)),tgt.pos.clone().add(V(0,1,0)))){streakDamage(tgt,18*api.flak(tgt)*2,d.owner,'k9');d.hit=1.1}
         const foes=all.filter(e=>e.alive&&e.team!==d.team&&e.team<2&&e.pos.distanceTo(d.g.position)<30&&c.clearLine(d.g.position.clone().add(V(0,.8,0)),e.pos.clone().add(V(0,1.2,0))));d.hp-=dt*5*foes.length;if(tgt)for(const m of all)if(m.alive&&m.team===d.team&&m.pos.distanceTo(d.g.position)<60&&m!==tgt){m.alert=3;m.heard=tgt.pos.clone()}if(d.hp<=0||d.time<=0){scene.remove(d.g);dogs.splice(i,1);if(d.team===0)c.msg('Enemy K9 down')}}
       api.refreshUi()},
     // ---- UI ----
@@ -188,7 +198,7 @@ export function createArena(c){
       const lobby=document.querySelector('#lobby .brand');if(lobby){const btn=document.createElement('button');btn.id='perkOpen';btn.textContent='★ PERKS';btn.onclick=api.openPerks;lobby.append(btn)}
       const pause=document.getElementById('pause');},
     refreshUi(){const d=document.getElementById('streakDock');if(!d)return;d.hidden=c.stage!=='match';if(d.hidden)return;const s=c.getSupport();document.getElementById('sdBar').style.width=(s/150*100)+'%';
-      for(const b of d.querySelectorAll('button')){const k=b.dataset.streak,cost=api.costOf(c.p,k);const ability=k==='dog'||k==='flame';const locked=ability&&!c.abilityOk(k);b.querySelector('span').textContent=locked?'(loadout)':cost;b.disabled=s<cost||!c.p.alive||locked;b.classList.toggle('ready',!b.disabled)}
+      for(const b of d.querySelectorAll('button')){const k=b.dataset.streak,cost=api.costOf(c.p,k);b.hidden=!c.abilityOk(k);b.querySelector('span').textContent=cost;b.disabled=s<cost||!c.p.alive;b.classList.toggle('ready',!b.disabled)}
       document.getElementById('sdPerks').textContent=loadout.map(id=>ALL.includes(id)?[...PERKS[1],...PERKS[2],...PERKS[3]].find(x=>x[0]===id)[1]:id).join(' · ')+(uav[0]>0?' · UAV '+Math.ceil(uav[0]):'')}
   };
   return api;
