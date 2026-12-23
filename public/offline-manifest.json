@@ -1,7 +1,7 @@
 {
- "version": "30.0+1278a5dff486",
+ "version": "30.0+ee7bc9dab40e",
  "count": 183,
- "bytes": 48495145,
+ "bytes": 48501384,
  "files": [
   {
    "path": "advanced-games.js",
@@ -75,8 +75,8 @@
   },
   {
    "path": "genesis-starland.js",
-   "size": 15144,
-   "sha256": "bdb73cbe3dc6503089684be9c991c1f235fab9702c2ce3a29763987f33316588"
+   "size": 16249,
+   "sha256": "be99f127d7a55deb0345282dbe22d8992ab110b22a00124ad0d6b3eccc936b84"
   },
   {
    "path": "genesis-tools.js",
@@ -410,8 +410,8 @@
   },
   {
    "path": "murim-frontier.js",
-   "size": 12094,
-   "sha256": "372593548ecd6f545201847dfd91a5f68cc3a57952f5d71fe47a377783b0c7f8"
+   "size": 12941,
+   "sha256": "9206dedebaedf8ea6a088a5778e5d679f809b9b929486a0864233757bc7e2495"
   },
   {
    "path": "murim-frontierlands.js",
@@ -445,8 +445,8 @@
   },
   {
    "path": "murim-infernal.js",
-   "size": 19668,
-   "sha256": "682b138be883c8eaead2c6122d9bd25dc9859d5eeb852d2817e3cf5b20c50a7c"
+   "size": 21215,
+   "sha256": "cf6f52cff882cc316b494b12393e1dfb05960f287d66e6315b785b187b9e540a"
   },
   {
    "path": "murim-intel.js",
@@ -596,12 +596,12 @@
   {
    "path": "murim.html",
    "size": 8259,
-   "sha256": "de15f467744fc68210d7c925771daa3268244ff77ac4cbc5ee028dfe663abcad"
+   "sha256": "ba560ec678ebee6036f385c9c933e09ff7958d1189f806f1b51435e7aa30ac85"
   },
   {
    "path": "murim.js",
-   "size": 107940,
-   "sha256": "e9132d47d993a8985632a5bc4f6a9abf5a4fb4dcbf3e759f0609aa2b4b768dfd"
+   "size": 110680,
+   "sha256": "05b9ff6c2dfd7ba4de0594431242166d0e02c418e03b439df7fcb9774c912193"
   },
   {
    "path": "music/README.txt",
