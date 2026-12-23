@@ -5,7 +5,7 @@ const catalog=[
 ['circuit','Neon Circuit','Racing','#02c9ff','Dodge traffic on a midnight speedway.','Steer left/right. Survive and pass traffic.','car'],
 ['snake','Viper Grid','Arcade','#b2ff54','Grow a neon serpent without crashing.','Use arrows or D-pad to steer.','snake'],
 ['soccer','Striker Arena','Sports','#3eea8d','Eleven-a-side soccer, leagues and international knockout cups.','Move, pass, shoot, tackle and switch players.','ball'],
-['fps','Vector Strike','Action','#ff5c68','First-person maze target practice.','Up/down move, left/right turn, A/Space fires.','target'],
+['fps','Vector Strike','Action','#ff5c68','3D squad shooter: smart bots, grenades, revives, four modes.','Left stick moves; push it far forward to sprint. Buttons work while moving.','target'],
 ['rpg','Ashen Realms','RPG','#a788ff','Explore a dungeon, collect relics and escape.','Move with arrows. A attacks adjacent monsters.','sword'],
 ['rush','Kitchen Rush','Simulation','#ff9c49','Cook and serve before patience runs out.','Tap matching ingredient buttons in order, then Serve.','food'],
 ['hoops','Skyline Hoops','Sports','#ffb04b','Five-on-five basketball with league and cup modes.','Move, pass, shoot and steal.','hoop'],

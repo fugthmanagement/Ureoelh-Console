@@ -1,8 +1,14 @@
 {
-  "patch": "29.5",
-  "updated": "2026-12-22T05:30:00-05:00",
+  "patch": "30.0",
+  "updated": "2026-12-23T07:15:00-05:00",
   "branch": "main",
   "notes": [
+    "Vector Strike: fixed the freeze when a match started",
+    "Stance, slide, jump and grenades now respond while you hold the joystick",
+    "Frag, Molotov, sticky and mine kill outright; choose lethal and tactical on the loadout screen",
+    "Smarter squads: six roles, shared enemy sightings, real cover and paths through doors",
+    "New gun recoil, shotgun pellets and weapon sounds",
+    "New loading screen and pre-match squad briefing; fewer draw calls for smoother play",
     "Villagers follow daily schedules: home, work, market, patrol; children appear near their homes by day",
     "Nobility: village leaders, taxes, guard pay; your title grows with the villages you hold",
     "Disciplines tab: Ki, Magic, Chakra and Nen, each trained separately",
@@ -28,13 +34,13 @@
     "Music and ambience are audible again (synth fallback was near-silent because there are no mp3 files).",
     "Faction Orders can raise members to any realm up to Primordial Being (cap was Absolute Master).",
     "New tests: sunk boats, Qi lock, Void Beam outcome, escape spots.",
-    "Patch 27.4: FIXED loading saves — village banners crashed the world rebuild (school colour index out of range), so Continue returned to the title screen; older saves (Patch 25 and earlier) and current saves now load. Added a load/save regression test.",
+    "Patch 27.4: FIXED loading saves \u2014 village banners crashed the world rebuild (school colour index out of range), so Continue returned to the title screen; older saves (Patch 25 and earlier) and current saves now load. Added a load/save regression test.",
     "Patch 27.3: runtime recovery offers direct restoration of the selected saved checkpoint; respawn is not used as a save-recovery action.",
     "Patch 27.2: restore the Patch 26 core saved-world loading sequence; initialize Patch 27 systems after the world rebuild with isolated error handling so optional feature failures cannot block save loading.",
-    "Patch 27.1: critical saved-world loading repair — initialize Genesis before survival systems that consume its data; preserve existing save schema and slots.",
-    "Patch 27: world autonomy and tester readiness — altitude-following flight camera, explorable 3D Infernal Domain, unified corpse/bone/saved-grave raising with a separate uncapped undead population, pathfinding recovery, independent NPC factions, imperial garrisons and cavalry, horses and generated frontier missions.",
-    "Patch 26: Starland Wuxia tester-readiness integration — destructible island village banners and faction occupation (village flags, not city flags); faction-owned disciple gathering separated from Infernal Cult; contextual NPC conversations and social memory; disciple meditation rotations; Void Beam Domain prison and escape alerts; autoplay; flight camera and water traversal; expanded arrival boats; wildlife, survival and mainland faction systems.",
-    "Patch 25: Dark Mother upgrade — raise any body again and again (bones too), several at once; ascension frailty is now a stacking timed debuff that heals over time (3x faster resting); fallen bound servants can be resummoned after a cooldown at full health; new Recall to Domain art.",
+    "Patch 27.1: critical saved-world loading repair \u2014 initialize Genesis before survival systems that consume its data; preserve existing save schema and slots.",
+    "Patch 27: world autonomy and tester readiness \u2014 altitude-following flight camera, explorable 3D Infernal Domain, unified corpse/bone/saved-grave raising with a separate uncapped undead population, pathfinding recovery, independent NPC factions, imperial garrisons and cavalry, horses and generated frontier missions.",
+    "Patch 26: Starland Wuxia tester-readiness integration \u2014 destructible island village banners and faction occupation (village flags, not city flags); faction-owned disciple gathering separated from Infernal Cult; contextual NPC conversations and social memory; disciple meditation rotations; Void Beam Domain prison and escape alerts; autoplay; flight camera and water traversal; expanded arrival boats; wildlife, survival and mainland faction systems.",
+    "Patch 25: Dark Mother upgrade \u2014 raise any body again and again (bones too), several at once; ascension frailty is now a stacking timed debuff that heals over time (3x faster resting); fallen bound servants can be resummoned after a cooldown at full health; new Recall to Domain art.",
     "Cult and faction members never fight each other; undead are no longer attacked by your disciples.",
     "Bodies rot to bones after 150 s and vanish after 300 s (grave spot kept so they can still be raised).",
     "World map shows you, your followers and a tap-to-set waypoint with distance on the HUD.",
@@ -59,13 +65,13 @@
       ]
     },
     "fps": {
-      "version": 18,
-      "updated": "2026-12-19T22:26:05-05:00",
+      "version": 19,
+      "updated": "2026-12-23T07:15:00-05:00",
       "notes": [
-        "Vector Strike v18: Nuketown and Crash maps, 20 perks in 3 slots, UAV/helicopter/K9/flame streaks (bots use them), faster COD-style movement, health regen",
-        "Vector Strike: bots need line of sight, FOV, reaction and aim-in; cars block shots; flame respects walls",
-        "Upgrade Ureoelh offline game engine support",
-        "V40 visible supply markers, touch-scrollable panels and reduced combat HUD clutter"
+        "Vector Strike: fixed the freeze when a match started",
+        "Stance, slide, jump and grenades now respond while you hold the joystick",
+        "Frag, Molotov, sticky and mine kill outright; choose lethal and tactical on the loadout screen",
+        "Smarter squads: six roles, shared enemy sightings, real cover and paths through doors"
       ]
     },
     "circuit": {

@@ -13,7 +13,7 @@ assert.match(game, /reviveProgress>=5/, 'revives require a five-second assist ch
 assert.match(game, /setReviveHeld:v=>\{reviveHeld=!!v\}/, 'hold input is connected to the game simulation');
 assert.match(game, /a\.weapon=0;a\.ammo=Math\.max\(8,a\.ammo\|\|0\)/, 'downed NPCs switch to a pistol');
 assert.match(game, /a\.pos\.distanceTo\(b\.pos\)<11/, 'downed NPC pistol defense is close range only');
-assert.match(game, /a\.downed\|\|a\.team===b\.team/, 'AI does not select downed allies as enemy targets');
+assert.match(fs.readFileSync('public/vector-ai.js','utf8'), /a\.downed\|\|a\.team===b\.team/, 'AI does not select downed allies as enemy targets');
 assert.match(game, /REVIVED BY /, 'NPCs can revive downed player teammates');
 assert.match(game, /ALLY REVIVED/, 'player and NPC rescue completion is surfaced');
 assert.match(game, /body\.scale\.y=1/, 'hit posture never scales the character smaller');
@@ -38,10 +38,10 @@ assert.match(html, /id="reviveButton"/, 'touch HUD exposes the revive hold contr
 assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the in-match scorestreak picker');
 assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invokes the real game action');
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
-assert.match(sw, /ureoelh-v135/, 'offline cache is invalidated for this release');
-assert.match(sw, /vector3d\.js\?v=34/, 'offline manifest precaches the new engine');
+assert.match(sw, /ureoelh-v136/, 'offline cache is invalidated for this release');
+assert.match(sw, /vector3d\.js\?v=35/, 'offline manifest precaches the new engine');
 assert.match(sw, /vector-arena\.js\?v=8/, 'offline manifest precaches the new sentry module');
 
 console.log('PASS Vector Strike downed/revive, close-range pistol defense, sentry ammo/targeting, and cache invariants');
 
-assert.match(game,/function throwEquipment\(\)/,'lethal equipment can be thrown during combat');assert.match(game,/function useTactical\(\)/,'tactical equipment has a separate combat action');assert.match(game,/lethalType==='mine'/,'proximity mines can be deployed');assert.match(game,/lethalType==='molotov'/,'Molotov creates a persistent damage zone');assert.match(game,/heartbeatTime=8/,'heartbeat sensor reveals enemy pings');assert.match(game,/blindUntil=performance\.now\(\)\+4200/,'flashbang disrupts enemy targeting');assert.match(html,/data-act="lethal"/,'mobile HUD exposes lethal equipment');assert.match(html,/data-act="tactical"/,'mobile HUD exposes tactical equipment');assert.match(html,/data-act="slide"/,'mobile HUD exposes slide while moving');assert.match(sw,/ureoelh-v135/,'offline cache is invalidated for equipment update');assert.match(sw,/vector3d\.js\?v=34/,'offline manifest precaches new combat controls');console.log('PASS mobile combat movement and lethal/tactical equipment');
+assert.match(game,/function throwEquipment\(\)/,'lethal equipment can be thrown during combat');assert.match(game,/function useTactical\(\)/,'tactical equipment has a separate combat action');assert.match(game,/lethalType==='mine'/,'proximity mines can be deployed');assert.match(game,/lethalType==='molotov'/,'Molotov creates a persistent damage zone');assert.match(game,/heartbeatTime=8/,'heartbeat sensor reveals enemy pings');assert.match(game,/blindUntil=performance\.now\(\)\+4200/,'flashbang disrupts enemy targeting');assert.match(html,/data-act="lethal"/,'mobile HUD exposes lethal equipment');assert.match(html,/data-act="tactical"/,'mobile HUD exposes tactical equipment');assert.match(html,/data-act="slide"/,'mobile HUD exposes slide while moving');assert.match(sw,/ureoelh-v136/,'offline cache is invalidated for equipment update');assert.match(sw,/vector3d\.js\?v=35/,'offline manifest precaches new combat controls');console.log('PASS mobile combat movement and lethal/tactical equipment');

@@ -1,7 +1,7 @@
 {
- "version": "29.5+1477e2eb782b",
- "count": 178,
- "bytes": 48407772,
+ "version": "30.0+bcf1990ceee4",
+ "count": 181,
+ "bytes": 48452427,
  "files": [
   {
    "path": "advanced-games.js",
@@ -50,13 +50,13 @@
   },
   {
    "path": "games.js",
-   "size": 15075,
-   "sha256": "8e9680c11f579bc238a9fbab94dfa25ae7df07dde7258afa4cbf52aef48ec6a5"
+   "size": 15131,
+   "sha256": "e9db58802d0c1a9ba7ae355d3f0968f0df6fe9ae32616aa1244ae5f8a143ec39"
   },
   {
    "path": "games.json",
-   "size": 1953,
-   "sha256": "b28ae2d9ac6de4cefa564ef30dce1c225c685e990cbb4be038d11173c411f60c"
+   "size": 1979,
+   "sha256": "490447e83879d01caa42e1e06bb6e827b69e08f6031ff748a0fbcacd2c0948a0"
   },
   {
    "path": "genesis-civilization.js",
@@ -615,8 +615,8 @@
   },
   {
    "path": "patch.json",
-   "size": 13709,
-   "sha256": "f84fba1df7dc0630c9599b4c03741ef56f7384bee80f9e6c98bedaeeff8cda25"
+   "size": 14128,
+   "sha256": "18db0eee31448bc50f1769e32233df3b36671ae1d2807fd289ff25235286adfb"
   },
   {
    "path": "play.css",
@@ -725,8 +725,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7129,
-   "sha256": "4e3740250358a7edc764c272786663b7d1a6b5edf0eed4ad3f2e44b1f49a0de6"
+   "size": 7193,
+   "sha256": "25cc188cf0812e69f86efe32fa5bca1e480464a5bb2c47712352b234dec69f61"
   },
   {
    "path": "tycoon.js",
@@ -734,14 +734,24 @@
    "sha256": "5723743b1b36758044cc0b796ea2cf91f3a464250546946ce4989d243e30b224"
   },
   {
+   "path": "vector-ai.js",
+   "size": 10267,
+   "sha256": "7952b08cc9fbee27cfc7031bfd31eb00ff111b9f8a5f136d4bb2281dc1a64337"
+  },
+  {
    "path": "vector-arena.js",
-   "size": 28753,
-   "sha256": "d5e75ffe29c393a5b9620bb4325497c9a95b8012a1c720091caac57869cf4b30"
+   "size": 29664,
+   "sha256": "b7e7f35af3a4399f2c8a3ed704deda33bdff1eaefd8a2b9f8e5845f305532774"
   },
   {
    "path": "vector-environment.js",
-   "size": 10455,
-   "sha256": "40db35bf87f25ac3bd97d434dae2c592333c2282e0239d4450fbd3f425356fed"
+   "size": 13788,
+   "sha256": "ea5c0c5136cc8daf6abd35edd50780e2d6259c7615ebd76bbbe3e8ad6ab77951"
+  },
+  {
+   "path": "vector-fx.js",
+   "size": 7181,
+   "sha256": "1a100803cdc852b5283fcae475d2e5f224c32305c32fd381f48a70db735e5fe5"
   },
   {
    "path": "vector-guns.js",
@@ -839,6 +849,11 @@
    "sha256": "da68ab1a34447d337f3d2cf2ce08e17f0b10b512c40c1a00e381da1a762783c1"
   },
   {
+   "path": "vector-ui.css",
+   "size": 5888,
+   "sha256": "c056aa8c0fc80b6d46d624157a0b73a887a3795ece038c1b64f9f02de315f386"
+  },
+  {
    "path": "vector3d-hud.js",
    "size": 5779,
    "sha256": "a36d70f516f0691577a3adbeae1d53611ef3486708554aee5e1c46e87fa90c21"
@@ -865,18 +880,18 @@
   },
   {
    "path": "vector3d.css",
-   "size": 19655,
-   "sha256": "d6bd35d13e873fe88bf42f78fec06e3e899334087f7b81e5bb9077208e234b13"
+   "size": 21164,
+   "sha256": "c1a004c486c56b5fdf50afc224bad2eb959baa7a02c89d343fbf9f7d78de9a73"
   },
   {
    "path": "vector3d.html",
-   "size": 10602,
-   "sha256": "25df0920f7bb50a55a800e181f9f293a2c8f65f94c67419cbddaca28b511cd19"
+   "size": 12757,
+   "sha256": "5e51e78df6d7a3d1af9dcaff9d771ff6546dd7aa36d8ef8f729b8642b13f5b73"
   },
   {
    "path": "vector3d.js",
-   "size": 92223,
-   "sha256": "debbdda75256406b0182b2f65d516447ecbcfe8cdc11af7e30a6f6dc8708ce61"
+   "size": 105069,
+   "sha256": "07bd85ddb8001e5236277ec08f52fbe657973d3bb4599596f4246bdb6cca0c94"
   },
   {
    "path": "vendor/three.LICENSE",

@@ -1,0 +1,77 @@
+/* Vector Strike 4.0 front end: loading screen, waiting room, briefing and combat feedback. */
+:root{--gold:#e6c15a;--ink:#0a1216;--panel:#101c22e0;--edge:#ffffff1f;--red:#ff6b55;--blue:#5cc4ff}
+
+/* loading */
+#loading{justify-content:space-between;padding:8vh 24px 5vh;background:radial-gradient(ellipse at 50% 45%,#1d343b,#070d10 70%);text-align:center}
+#loading:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 34px);pointer-events:none}
+.loadBrand{font-size:11px;letter-spacing:.35em;color:var(--gold)}
+.loadBrand h1{margin:10px 0 0;font-size:clamp(34px,9vmin,78px);line-height:.88;letter-spacing:-.03em;color:#fff}
+.loadBrand em{font-style:normal;color:var(--gold)}
+.loadRing{width:min(26vmin,150px);aspect-ratio:1;border-radius:50%;border:1px solid #e6c15a55;position:relative;background:radial-gradient(circle,#e6c15a22 0 3px,transparent 4px 32%,#e6c15a33 32.5% 33%,transparent 33.5% 66%,#e6c15a33 66.5% 67%,transparent 67.5%)}
+.loadRing i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#e6c15a88,transparent 90deg);animation:sweep 1.6s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.loadBottom{width:min(440px,100%);z-index:1;font-size:12px}
+#loadTip{color:#dfe8e4;font-size:13px;min-height:2.6em;margin:0}
+#loadText{color:#90a5a3;margin:6px 0}
+#loadProgress{width:100%;height:5px;accent-color:var(--gold)}
+.loadBottom a{display:block;margin-top:8px;opacity:.6;font-size:11px}
+
+/* weapon stats */
+#weaponStats{display:grid;gap:3px}
+#weaponStats div{display:grid;grid-template-columns:74px 1fr;align-items:center;font-size:10px;color:#90a5a3;text-transform:uppercase}
+#weaponStats meter{width:100%;height:9px}
+
+/* briefing */
+#briefing{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:12px;background:#05090cc4;backdrop-filter:blur(3px)}
+.briefCard{width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;background:#0f1b21f5;border:1px solid var(--edge);border-top:3px solid var(--gold);border-radius:10px;overflow:hidden}
+.briefCard header,.briefCard footer{padding:10px 16px}
+.briefCard header small{color:var(--gold);letter-spacing:.2em;text-transform:uppercase}
+.briefCard h2{margin:2px 0;font-size:26px;text-transform:uppercase}
+.briefCard header p{margin:0;color:#a9bbb8;font-size:13px}
+#briefTeams{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;overflow:auto;touch-action:pan-y;min-height:0}
+#briefTeams h3{margin:4px 0;font-size:11px;letter-spacing:.2em;color:var(--blue)}
+#briefTeams .red h3{color:var(--red)}
+#briefTeams ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#briefTeams li{display:flex;justify-content:space-between;gap:6px;padding:4px 8px;background:#ffffff0b;border-left:2px solid var(--blue);font-size:12px}
+#briefTeams .red li{border-color:var(--red)}
+#briefTeams li span{color:#90a5a3;font-size:10px;text-transform:uppercase;white-space:nowrap}
+#briefTeams li.you{background:#e6c15a26;border-color:var(--gold)}
+#briefSolo{padding:0 16px;font-size:18px}
+.briefCard footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--edge);margin-top:8px}
+#briefGo{background:var(--gold);color:#17232b;border:0;padding:12px 22px;letter-spacing:.12em}
+
+/* combat feedback */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:4}
+#hitMark{position:absolute;left:50%;top:50%;opacity:0}
+#hitMark i{position:absolute;width:11px;height:2px;margin:-1px 0 0 -5px;background:#fff;box-shadow:0 0 3px #000}
+#hitMark i:nth-child(1){transform:translate(-10px,-10px) rotate(45deg)}
+#hitMark i:nth-child(2){transform:translate(10px,-10px) rotate(-45deg)}
+#hitMark i:nth-child(3){transform:translate(-10px,10px) rotate(-45deg)}
+#hitMark i:nth-child(4){transform:translate(10px,10px) rotate(45deg)}
+#hitMark.on{animation:hit .22s ease-out}
+#hitMark.crit i{background:var(--gold)}
+#hitMark.kill i{background:var(--red)}
+@keyframes hit{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
+.dmgNum{position:absolute;left:50%;top:50%;font:800 14px system-ui;color:#fff;text-shadow:0 1px 3px #000;animation:float .65s ease-out forwards}
+.dmgNum.crit{color:var(--gold);font-size:18px}
+@keyframes float{to{transform:translateY(-34px);opacity:0}}
+#killBanner{position:absolute;left:50%;top:65%;transform:translateX(-50%);text-align:center;opacity:0;white-space:nowrap;text-shadow:0 2px 6px #000}
+#killBanner strong{display:block;font-size:19px;letter-spacing:.14em;color:var(--gold)}
+#killBanner span{font-size:12px}
+#killBanner.on{animation:banner 1.5s ease-out}
+@keyframes banner{0%{opacity:0;margin-top:14px}12%,70%{opacity:1;margin-top:0}100%{opacity:0}}
+#hurtArrow{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;transform:rotate(var(--a,0rad))}
+#hurtArrow:after{content:"";position:absolute;left:-34px;top:-92px;width:68px;height:20px;border-top:5px solid var(--red);border-radius:50% 50% 0 0;filter:drop-shadow(0 0 5px #f00)}
+#hurtArrow.on{animation:hurt .9s ease-out}
+@keyframes hurt{0%,40%{opacity:1}100%{opacity:0}}
+
+/* equipment picker on the loadout screen */
+#equipPick{position:fixed;left:14px;bottom:84px;z-index:20;display:flex;gap:6px;font:700 10px system-ui;color:#e6c15a;letter-spacing:.08em}
+#equipPick label{display:flex;flex-direction:column;gap:2px}
+#equipPick select{background:#101c22;color:#fff;border:1px solid #e6c15a88;border-radius:4px;padding:4px 6px;font-size:12px}
+@media(max-width:700px) and (orientation:portrait){#equipPick{bottom:auto;top:52px;left:auto;right:8px}}
+
+/* one button per action */
+#actions [data-act=slide],#actions [data-act=melee],#streakButton{display:none!important}
+#hud #squadToggle{top:86px!important;left:12px!important}
+#hud #squad{top:86px!important;left:96px!important;z-index:7}
