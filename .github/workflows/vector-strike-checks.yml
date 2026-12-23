@@ -36,6 +36,8 @@ jobs:
           node --check public/sw.js
       - name: Verify engine invariants
         run: node tests/vector-strike-engine.cjs
+      - name: Verify biome environment
+        run: node tests/vector-environment.cjs
       - name: Verify offline manifest generation
         run: node tools/make-offline-manifest.js
       - name: Run repository smoke suite
