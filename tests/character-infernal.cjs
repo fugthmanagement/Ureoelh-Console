@@ -10,6 +10,8 @@ const undead={id:900,name:'Bound Servant',kind:'local',region:0,x:2,z:0,hp:100,m
 const attacker={id:901,name:'Attacker',kind:'invader',region:0,x:5,z:0,hp:100,maxHp:100,realm:1,hostile:true,active:true,arrived:true,dead:0,genesis:{}};
 undead.infernalUndead=true;s.infernal={version:1,boundIds:[],temporaryIds:[undead.id],gather:{},qiLock:0,domain:false};s.npcs.push(undead,attacker);const q=I.init(s);assert.ok(s.followers.includes(undead.id));assert.equal(undead.hostile,false);
 assert.equal(I.trueLife(s,undead).ok,true);assert.equal(undead.infernalTrueLife,true);assert.equal(undead.infernalBound,true);assert.equal(undead.hostile,false);
+undead.hp=17;undead.genesis.target=attacker.id;undead.genesis.threat=99;undead.genesis.windup=4;undead.stay=true;
+const reset=I.resetAll(s);assert.equal(reset.ok,true);assert.equal(undead.hp,undead.maxHp);assert.equal(undead.genesis.target,null);assert.equal(undead.genesis.threat,0);assert.equal(undead.genesis.goal,'Protect the Infernal Cult leader');assert.equal(undead.stay,false);
 const keep=I.returnAll(s,[undead.id],0);assert.equal(keep.ok,true);assert.equal(undead.region,s.region);assert.equal(attacker.region,0);
 assert.equal(I.returnAll(s,[],1).ok,true,'automatic keep count is supported');
 const recall=I.returnAll(s,[],0);assert.equal(recall.ok,true);assert.equal(undead.region,-1);assert.equal(s.followers.includes(undead.id),false);
@@ -19,5 +21,9 @@ assert.ok(ui.includes("amount.type='range'")&&ui.includes("Unspent attribute poi
 assert.ok(ui.includes("['strength','Strength'],['agility','Agility'],['willpower','Willpower'],['endurance','Endurance']"),'Character panel can allocate points to all core attributes');
 assert.ok(arts.includes('Learn Heaven-Crushing Heavy Sword')&&fs.readFileSync('public/murim-heavy-sword.js','utf8').includes('s.learned.push(skillId)'),'Transcendent Heavy Sword has an actionable learn control');
 assert.ok(genesis.includes('s.lastAttackerId=n.id')&&genesis.includes('n.infernalUndead||enemy(n,q)'),'Undead record and retaliate against attackers');
-assert.ok(html.includes('murim-infernal.js?v=8')&&html.includes('murim-save.js?v=74'),'Updated modules bypass cached broken scripts');
+assert.ok(genesis.includes("Prostrate before leader")&&genesis.includes("Defend the Infernal Cult leader")&&genesis.includes("fight(s,d,n,threat,dt)"),'Undead actively defend and kneel when idle');
+const frontier=fs.readFileSync('public/murim-frontier.js','utf8');
+assert.ok(frontier.includes("h.followPlayer=true")&&frontier.includes("Responsive riding enabled")&&frontier.includes("h.state='spooked'"),'Horse AI supports following, spooking, and responsive mounting');
+assert.ok(ui.includes("deathMarkers=new Map()")&&ui.includes("effects.push({o:drop,t:.48})")&&ui.includes("Prostrate before leader"),'Combat damage produces blood splashes, death markers, and undead prostration');
+assert.ok(html.includes('murim-infernal.js?v=9')&&html.includes('genesis-starland.js?v=87')&&html.includes('murim-frontier.js?v=2')&&html.includes('murim.js?v=112'),'Updated modules bypass cached scripts');
 console.log('PASS character stats/slider, Transcendent Heavy Sword learn action, undead loyalty/recall/True Life, attacker retaliation wiring');
