@@ -13,7 +13,7 @@ assert.equal(I.trueLife(s,undead).ok,true);assert.equal(undead.infernalTrueLife,
 const keep=I.returnAll(s,[undead.id],0);assert.equal(keep.ok,true);assert.equal(undead.region,s.region);assert.equal(attacker.region,0);
 const recall=I.returnAll(s,[],0);assert.equal(recall.ok,true);assert.equal(undead.region,-1);assert.equal(s.followers.includes(undead.id),false);
 I.init(s);assert.equal(s.followers.includes(undead.id),false,'recalled undead stay out of the active follower roster after reload');
-assert.equal(I.returnAll(s,[],1).ok,true,'automatic keep count is supported');
+undead.region=s.region;s.followers.push(undead.id);assert.equal(I.returnAll(s,[],1).ok,true,'automatic keep count is supported');
 const html=fs.readFileSync('public/murim.html','utf8'),ui=fs.readFileSync('public/murim.js','utf8'),arts=fs.readFileSync('public/murim-arts.js','utf8'),genesis=fs.readFileSync('public/genesis-starland.js','utf8');
 assert.ok(ui.includes("amount.type='range'")&&ui.includes("Unspent attribute points"),'Character panel exposes point allocation slider and stat totals');
 assert.ok(ui.includes("['strength','Strength'],['agility','Agility'],['willpower','Willpower'],['endurance','Endurance']"),'Character panel can allocate points to all core attributes');
