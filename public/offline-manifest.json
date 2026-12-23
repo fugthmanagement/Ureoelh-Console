@@ -1,7 +1,7 @@
 {
- "version": "30.0+bcf1990ceee4",
- "count": 181,
- "bytes": 48452427,
+ "version": "30.0+670c883cd0a5",
+ "count": 182,
+ "bytes": 48479071,
  "files": [
   {
    "path": "advanced-games.js",
@@ -725,8 +725,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7193,
-   "sha256": "25cc188cf0812e69f86efe32fa5bca1e480464a5bb2c47712352b234dec69f61"
+   "size": 7219,
+   "sha256": "566c2b5c49c86cff27f5753733f3007a5a958e430fc372e9a5b691f9d24a6d48"
   },
   {
    "path": "tycoon.js",
@@ -757,6 +757,11 @@
    "path": "vector-guns.js",
    "size": 5629,
    "sha256": "95f9241185213eee56608815434209ae7994f8fc5a2bab80429c20a55d86a5d7"
+  },
+  {
+   "path": "vector-liveops.js",
+   "size": 7502,
+   "sha256": "6f62121625a5d6c259103b2b6a58acd1a5cb36710552b2a3890d7ea94899b32b"
   },
   {
    "path": "vector-loading.svg",
@@ -855,23 +860,23 @@
   },
   {
    "path": "vector3d-hud.js",
-   "size": 5779,
-   "sha256": "a36d70f516f0691577a3adbeae1d53611ef3486708554aee5e1c46e87fa90c21"
+   "size": 10475,
+   "sha256": "9a1b44dddd61707d368d7cc5221a61c528e7f90716689ec6f9e78dc715798e73"
   },
   {
    "path": "vector3d-layout.css",
-   "size": 5113,
-   "sha256": "83b53aa0528cd59859bf985c293ab91b8d1d126bc7452f5383833b340fe58174"
+   "size": 10292,
+   "sha256": "70384c4627b08a4dd50997c30bff0a05a458158c8d21534ba7ff20231cb6daae"
   },
   {
    "path": "vector3d-lobby.css",
-   "size": 7796,
-   "sha256": "6dcbd53e13eff6aa0e086410cbd37063be2281556a61a119f44d8f92ad1d3dd5"
+   "size": 11763,
+   "sha256": "74b2a253d5b11486ebc703ca9d8ab8b0df9e67d8896a78bc6f47ada0f742eb20"
   },
   {
    "path": "vector3d-lobby.js",
-   "size": 13383,
-   "sha256": "e93ec1a648e18d53854ac49c81e15f0302465c1700e3b099c908c815b3477d1c"
+   "size": 15138,
+   "sha256": "38b8cea34b66fa6ed72c8c5e78e55de1d1a563303cc6d0df59b90a3b6fc17da3"
   },
   {
    "path": "vector3d-presentation.js",
@@ -885,13 +890,13 @@
   },
   {
    "path": "vector3d.html",
-   "size": 12757,
-   "sha256": "5e51e78df6d7a3d1af9dcaff9d771ff6546dd7aa36d8ef8f729b8642b13f5b73"
+   "size": 12875,
+   "sha256": "e80f6e1bf73276fe97834c175dcaa2fa879bd8b071d17b1bd7fb7ec14ba88ef0"
   },
   {
    "path": "vector3d.js",
-   "size": 105069,
-   "sha256": "07bd85ddb8001e5236277ec08f52fbe657973d3bb4599596f4246bdb6cca0c94"
+   "size": 108470,
+   "sha256": "742680387270b45ec596e685b1601e136d0eea472816c1020f38808865e6b44e"
   },
   {
    "path": "vendor/three.LICENSE",
