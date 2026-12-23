@@ -15,7 +15,7 @@ assert.match(env,/new T\.RingGeometry/,'puddle ripples are rendered on player co
 assert.match(env,/function footstep\(surface, speed\)/,'procedural footstep audio is generated');
 assert.match(env,/surface === 'water'/,'puddle contact uses water splash audio');
 assert.match(game,/createEnvironment/,'environment module is imported');
-assert.match(game,/environment\.build\(\{map,mode,limit,height\}\)/,'environment rebuilds for each selected map');
+assert.match(game,/environment\.build\(\{map,mode,limit,height,isBlocked:/,'environment rebuilds for each selected map');
 assert.match(game,/environment\.update\(dt,p\)/,'player movement drives surface interaction');
 assert.match(html,/vector3d\.js\?v=29/,'new shooter module version bypasses stale browser cache');
 assert.match(sw,/vector-environment\.js\?v=1/,'offline cache includes biome module');
