@@ -48,9 +48,9 @@ ready(()=>{
 /* ---------- Automatic touch-control spacing ----------
  * Touch controls that overlap get nudged apart by a few pixels, and anchors stay put. */
 const ANCHORS=['#streakDock','#stick','#actions #fire','#weaponDock','#radar'];
-const CONTROLS=['#stick','#hip','#posture','#actions [data-act=scope]','#actions [data-act=reload]','#actions [data-act=jump]','#actions #fire','#pause','#squadToggle','#vsAllBtn','#streakDock'];
+const CONTROLS=[];
 const offsets=new Map();
-function spaceOut(){
+function spaceOut(){return;
  if($('hud')?.hidden)return;
  const els=CONTROLS.flatMap(s=>[...document.querySelectorAll(s)]).filter(e=>e.getClientRects().length>0);
  for(const e of els){offsets.delete(e);e.style.translate=''}
