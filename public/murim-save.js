@@ -17,7 +17,7 @@ function write(i,s){if(!valid(s))throw Error('Invalid world');const k=prefix+i;l
  return r.savedAt}
 function migrate(){if([1,2,3,4,5].some(get))return;try{const s=JSON.parse(localStorage.getItem(legacy));if(valid(s))write(1,s)}catch{}}
 function parse(raw){const r=JSON.parse(raw),s=r.state||r;if(!valid(s))throw Error('Invalid save file');return s}
-let cloudAt={};
-async function cloudRead(i){try{const api=window.UreoelhCloud;if(!api?.user||!api.loadWorld)return null;const r=await api.loadWorld('starland-slot-'+i),state=r?.state||r;if(!valid(state))return null;return {savedAt:r?.savedAt||Date.now(),state}}catch{return null}}
-function cloudWrite(i,s,force=false){const api=window.UreoelhCloud;if(!api?.user||!api.saveWorld||!valid(s))return Promise.resolve(false);const now=Date.now();if(!force&&now-(cloudAt[i]||0)<60000)return Promise.resolve(false);cloudAt[i]=now;return Promise.resolve(api.saveWorld('starland-slot-'+i,{savedAt:now,state:s})).then(()=>true).catch(()=>false)}
+let cloudAt={},cloudQueue={};
+async function cloudRead(i){try{const api=window.UreoelhCloud;if(!api?.user||!api.loadWorld)return null;const r=await api.loadWorld('starland-slot-'+i),state=r?.state||r;if(!valid(state))return null;return {savedAt:r?.savedAt||Date.now(),state:JSON.parse(JSON.stringify(state))}}catch{return null}}
+function cloudWrite(i,s,force=false){const api=window.UreoelhCloud;if(!api?.user||!api.saveWorld||!valid(s))return Promise.resolve(false);const now=Date.now();if(!force&&now-(cloudAt[i]||0)<60000)return Promise.resolve(false);let snapshot;try{snapshot=JSON.parse(JSON.stringify(s));if(!valid(snapshot))return Promise.resolve(false)}catch{return Promise.resolve(false)}cloudAt[i]=now;const key=String(i),prior=cloudQueue[key]||Promise.resolve();const job=prior.catch(()=>false).then(()=>api.saveWorld('starland-slot-'+i,{savedAt:now,state:snapshot})).then(()=>true).catch(()=>false);cloudQueue[key]=job;return job}
 window.StarlandSave={get,write,migrate,parse,cloudRead,cloudWrite,status,source,backup:i=>read(prefix+i+':backup'),prev:i=>read(prefix+i+':prev'),valid}})();
