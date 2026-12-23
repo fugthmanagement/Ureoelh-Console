@@ -20,7 +20,7 @@ assert.match(fs.readFileSync('public/vector-ai.js','utf8'), /a\.downed\|\|a\.tea
 assert.match(game, /REVIVED BY /, 'NPCs can revive downed player teammates');
 assert.match(game, /ALLY REVIVED/, 'player and NPC rescue completion is surfaced');
 assert.match(game, /body\.scale\.y=1/, 'hit posture never scales the character smaller');
-assert.match(arena, /Auto sentry deployed ahead · 150 rounds/, 'sentry deploys with a finite ammo pool');
+assert.match(arena, /Auto sentry deployed · 180 rounds/, 'sentry deploys with a finite ammo pool');
 assert.match(arena, /q\.ammo--/, 'sentry spends ammunition when firing');
 assert.match(arena, /candidates=\[owner\.pos\.clone\(\)\.addScaledVector\(forward,3\.2\)/, 'sentry deploys in front of its owner');
 assert.match(arena, /No room to deploy sentry/, 'blocked sentry placement is reported');
@@ -41,21 +41,25 @@ assert.match(html, /id="reviveButton"/, 'touch HUD exposes the revive hold contr
 assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the in-match scorestreak picker');
 assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invokes the real game action');
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
-assert.match(sw, /ureoelh-v138/, 'offline cache is invalidated for this release');
+assert.match(sw, /ureoelh-v139/, 'offline cache is invalidated for this release');
 assert.match(sw, /vector3d\.js\?v=37/, 'offline manifest precaches the new engine');
 assert.match(sw, /vector-arena\.js\?v=8/, 'offline manifest precaches the new sentry module');
 
 console.log('PASS Vector Strike downed/revive, close-range pistol defense, sentry ammo/targeting, and cache invariants');
 
-assert.match(game,/function throwEquipment\(\)/,'lethal equipment can be thrown during combat');assert.match(game,/function useTactical\(\)/,'tactical equipment has a separate combat action');assert.match(game,/lethalType==='mine'/,'proximity mines can be deployed');assert.match(game,/lethalType==='molotov'/,'Molotov creates a persistent damage zone');assert.match(game,/heartbeatTime=8/,'heartbeat sensor reveals enemy pings');assert.match(game,/blindUntil=performance\.now\(\)\+4200/,'flashbang disrupts enemy targeting');assert.match(html,/data-act="lethal"/,'mobile HUD exposes lethal equipment');assert.match(html,/data-act="tactical"/,'mobile HUD exposes tactical equipment');assert.match(html,/data-act="slide"/,'mobile HUD exposes slide while moving');assert.match(sw,/ureoelh-v138/,'offline cache is invalidated for equipment update');assert.match(sw,/vector3d\.js\?v=37/,'offline manifest precaches new combat controls');console.log('PASS mobile combat movement and lethal/tactical equipment');
+assert.match(game,/function throwEquipment\(owner=p\)/,'player and NPC lethal equipment can be thrown during combat');assert.match(game,/function useTactical\(\)/,'tactical equipment has a separate combat action');assert.match(game,/lethalType==='mine'/,'proximity mines can be deployed');assert.match(game,/lethalType==='molotov'/,'Molotov creates a persistent damage zone');assert.match(game,/heartbeatTime=8/,'heartbeat sensor reveals enemy pings');assert.match(game,/blindUntil=performance\.now\(\)\+4200/,'flashbang disrupts enemy targeting');assert.match(html,/data-act="lethal"/,'mobile HUD exposes lethal equipment');assert.match(html,/data-act="tactical"/,'mobile HUD exposes tactical equipment');assert.match(html,/data-act="slide"/,'mobile HUD exposes slide while moving');assert.match(sw,/ureoelh-v139/,'offline cache is invalidated for equipment update');assert.match(sw,/vector3d\.js\?v=37/,'offline manifest precaches new combat controls');console.log('PASS mobile combat movement and lethal/tactical equipment');
 
 assert.match(game,/TOUCHDOWN • MOVE OUT/,'Battle Royale unlocks movement as soon as the player touches down');
 assert.match(game,/function meleeAttack\(\).*Gun-butt strike/s,'melee uses a working gun-butt and combo attack');
 assert.match(game,/FIELD AMMO CACHE/,'random field ammo caches spawn during matches');
 assert.match(game,/function spawnMerchants\(\)/,'Battle Royale creates random field merchants');
+assert.match(game,/const blastEffects=\[\]/,'grenade detonations create visible blast effects');
+assert.match(game,/a\.alive&&a\.pos\.distanceTo\(pos\)<=radius/,'explosions can damage both enemy and friendly actors');
+assert.match(game,/throwEquipment\(b\)/,'enemy NPCs use lethal equipment during combat');
+assert.match(arena,/ring<=3/,'sentry deployment searches nearby clear ground when the forward spot is blocked');
 assert.match(game,/brBackpack\.shift\(\)/,'using a Battle Royale streak auto-loads the next backpack streak');
 assert.match(game,/brActive\.length>=3/,'Battle Royale limits active scorestreak slots to three');
-assert.match(layout,/#actions \[data-act=slide\]\{right:96px/,'slide occupies the former ADS position as a round action');
+assert.match(layout,/#actions \[data-act=slide\]\{display:flex!important/,'slide remains visible in the mobile action cluster');
 assert.match(layout,/#equipControls \[data-act=slide\]/,'duplicate slide control is removed from the weapon quickbar');
 assert.match(lobby,/SELECT BATTLEFIELD/,'both multiplayer and Battle Royale expose a non-starting map picker');
 assert.match(lobby,/vsxSelectedWeapon/,'selected primary or secondary weapon drives its displayed weapon stats');
