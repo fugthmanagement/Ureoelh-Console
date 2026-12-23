@@ -18,4 +18,6 @@ assert.ok(game.includes('Vehicle entered · drive with movement controls'),'vehi
 assert.ok(game.includes('Vehicle exited'),'vehicle exit is available');
 assert.ok(game.includes('walls=walls.filter(w=>w!==car.obstacle)'),'entering a vehicle removes its own collision obstacle');
 assert.ok(game.includes("mode==='Battle Royale'?spot(0,0,limit*.88)"),'Battle Royale enemy drops are distributed throughout the playable map');
+assert.ok(game.includes("i.kind==='ammo'&&i.id===b.weapon&&b.reserve<W[b.weapon].mag*3"),'NPCs consider ammunition when resupply is needed');
+assert.ok(game.includes('const riskLimit=urgent?.92:confident?.72:.38'),'NPC loot decisions account for urgency and confidence under nearby threat');
 console.log('PASS Vector Strike HUD syntax, multiplayer tactical-map access, active touch-control spacing, and vehicle basics');
