@@ -168,3 +168,6 @@
 .zShopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.zShopGrid button,#zombieNext,#zombieSelfRevive{min-height:48px;padding:10px;border:1px solid #8b9b7d;border-radius:10px;background:#30473a;color:#fff;font-weight:800;text-align:left}.zShopGrid button b{float:right;color:#f3d27a}#zombieNext{display:block;width:100%;text-align:center;background:#9b7838;margin-top:12px}
 #zombieSelfRevive{display:block;margin:8px auto;background:#8b6a2f}
 @media(max-width:520px){.zShopGrid{grid-template-columns:1fr}.zShopCard{padding:16px}}
+
+#streakDock[hidden],#squadToggle[hidden]{display:none!important}
+#streakDock{transition:opacity .12s ease}
