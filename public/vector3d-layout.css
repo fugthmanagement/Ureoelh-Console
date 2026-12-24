@@ -93,7 +93,7 @@
  #actions button{width:46px!important;height:46px!important;font-size:8px!important}
  #actions button svg{width:19px;height:19px}
  #actions #fire{width:68px!important;height:68px!important}
- #actions [data-act=slide]{right:76px!important;bottom:4px!important}
+ #hud #actions [data-act=slide]{display:flex!important;right:76px!important;bottom:4px!important}
  #actions [data-act=scope]{right:128px!important;bottom:48px!important}
  #actions [data-act=reload]{right:70px!important;bottom:76px!important}
  #actions [data-act=jump]{right:4px!important;bottom:88px!important}
@@ -159,3 +159,31 @@
  #actions [data-act=scope]{right:80px!important;bottom:4px!important}
  #actions [data-act=slide]{right:80px!important;bottom:-52px!important}
 }
+
+/* HUD v7: one fixed layout. Streaks above the primary weapon, equipment above the secondary. */
+#weaponDock{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px 5px!important;width:min(42vw,390px)!important;bottom:6px!important}
+#weaponDock>#streakDock,#weaponDock>#equipControls{position:static!important;grid-row:1!important;left:auto!important;bottom:auto!important;transform:none!important;width:100%!important;max-width:none!important;translate:none!important}
+#weaponDock>#streakDock{grid-column:1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important}
+#weaponDock>#equipControls{grid-column:2!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important}
+#weaponDock>#primarySlot{grid-row:2!important;grid-column:1!important}#weaponDock>#secondarySlot{grid-row:2!important;grid-column:2!important}
+#weaponDock #streakDock button{min-height:36px!important;font-size:8px!important;white-space:normal!important}
+#weaponDock #streakDock button.ready{border-color:#a7ff54!important;color:#a7ff54!important}
+#healthDock{grid-row:3!important;grid-column:1/-1!important;display:grid!important;grid-template-columns:auto auto 1fr!important;gap:2px 6px!important;align-items:center!important}
+#healthDock #armorBar{grid-column:3!important;grid-row:1!important;width:100%!important;height:7px!important}
+#healthDock #healthBar{grid-column:3!important;grid-row:2!important;width:100%!important;height:11px!important}
+#healthDock #hpValue{grid-row:2!important;grid-column:2!important}
+#hud #actions [data-act=slide]{display:flex!important;right:96px!important;bottom:4px!important}
+#actions [data-act=scope]{right:96px!important;bottom:68px!important}
+#actions [data-act=jump]{right:6px!important;bottom:98px!important}
+#actions [data-act=reload]{right:70px!important;bottom:134px!important}
+#posture{left:calc(clamp(14px,3.5vw,54px) + clamp(120px,17vw,156px) + 8px)!important;bottom:14px!important;width:58px!important}
+#hip{left:calc(clamp(14px,3.5vw,54px) + clamp(120px,17vw,156px) + 8px)!important;bottom:80px!important}
+@media(max-width:700px){
+ #weaponDock{width:min(48vw,330px)!important}
+ #hud #actions [data-act=slide]{display:flex!important;right:76px!important;bottom:4px!important}
+ #actions [data-act=scope]{right:76px!important;bottom:56px!important}
+ #actions [data-act=jump]{right:6px!important;bottom:80px!important}
+ #actions [data-act=reload]{right:52px!important;bottom:108px!important}
+ #posture,#hip{left:124px!important}
+}
+#hud #ammo{bottom:126px!important}

@@ -2,15 +2,17 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),ready=fn=>{if(window.VS)fn();else setTimeout(()=>ready(fn),60)};
 let spaceTimer=null;
-const ANCHORS=['#streakDock','#stick','#actions #fire','#weaponDock','#radar'];
+const ANCHORS=['#streakDock','#stick','#actions button','#weaponDock','#radar','#posture','#hip','#equipControls button'];
 const CONTROLS=['#stick','#hip','#posture','#equipControls button','#actions button','#pause','#squadToggle','#vsAllBtn','#streakDock'];
 const offsets=new Map();
 ready(()=>{
  const h=$('hud');if(!h)return;let dock=$('streakDock');
  if(!dock){dock=document.createElement('div');dock.id='streakDock';dock.setAttribute('aria-label','Equipped scorestreaks');h.append(dock)}
  const old=$('streakButton');if(old)old.hidden=true;
+ /* rows inside the weapon dock: streaks over the primary, equipment over the secondary */
+ const wd=$('weaponDock'),eq=$('equipControls');if(wd){wd.append(dock);if(eq)wd.append(eq)}
  const render=()=>{if(!window.VS?.equipped)return;const st=window.VS.mapState?.()?.mode==='Battle Royale'?(window.VS.brInventory?.()?.active||[]):(window.VS.equipped()||[]);
-  dock.replaceChildren(...Array.from({length:3},(_,i)=>{const id=st[i],b=document.createElement('button');b.type='button';b.dataset.streak=id||'';b.title=id?'Use '+id:'Empty scorestreak slot';b.textContent=id?(({uav:'UAV',heli:'HELI',sentry:'SENTRY',grenade:'BARRAGE',mortar:'MORTAR',armor:'ARMOR',dog:'K9',flame:'FLAME'})[id]||String(id).toUpperCase()):'EMPTY';b.classList.toggle('empty',!id);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(id)window.VS.useStreak(id);else if(window.VS.mapState?.()?.mode==='Battle Royale')window.dispatchEvent(new Event('vector-market-open'))});return b}));
+  dock.replaceChildren(...Array.from({length:3},(_,i)=>{const id=st[i],b=document.createElement('button');b.type='button';b.dataset.streak=id||'';b.title=id?'Use '+id:'Empty scorestreak slot';b.textContent=id?(({uav:'UAV',heli:'HELI',sentry:'SENTRY',grenade:'BARRAGE',mortar:'MORTAR',armor:'ARMOR',dog:'K9',flame:'FLAME'})[id]||String(id).toUpperCase()):'EMPTY';b.classList.toggle('empty',!id);if(id&&window.VS.streakInfo&&window.VS.mapState?.()?.mode!=='Battle Royale'){const q=window.VS.streakInfo(id);b.textContent+=q.have>=q.cost?' ✓':' '+q.have+'/'+q.cost;b.classList.toggle('ready',q.have>=q.cost)}b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(id==='heli'&&window.VS.mapState?.()?.mode!=='Battle Royale'&&window.VS.chooseHeli)window.VS.chooseHeli();else if(id)window.VS.useStreak(id);else if(window.VS.mapState?.()?.mode==='Battle Royale')window.dispatchEvent(new Event('vector-market-open'))});return b}));
  };
  render();setInterval(render,850);
  const squad=$('squadToggle'),menu=$('squad');
