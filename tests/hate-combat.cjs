@@ -15,3 +15,6 @@ H.add(s,a,12,true);H.resetSubordinates(s);assert.equal(servant.genesis.target,nu
 I.init(s);servant.infernalBound=false;I.resetAll(s);assert.notEqual(servant.infernalBound,true,'AI reset does not bind temporary servants');
 const old={custom:[{}],learned:[C.arts.length-1],hotkeys:[C.arts.length-1],mastery:{},styles:[]};H.migrateSkills(old);assert.equal(old.learned[0],C.arts.length);H.migrateSkills(old);assert.equal(old.learned[0],C.arts.length,'migrates once');
 console.log('PASS hate, on-combat, faction war, load reset, Heavy Sword load order');
+{const t=C.create('Picker',0,5,'#fff',4);t.soul=false;t.qi=500;I.init(t);t.npcs=[npc(11,1,{infernalUndead:true,region:-1}),npc(12,1,{infernalUndead:true,region:-1})];t.infernal.boundIds=[11,12];
+ assert.equal(I.summon(t,0,[12]).ok,true);assert.equal(t.npcs[1].region,0,'chosen servant arrives');assert.equal(t.npcs[0].region,-1,'unchosen servant stays away');assert.equal(t.qi,488);
+ console.log('PASS summon picks exactly the chosen servants');}

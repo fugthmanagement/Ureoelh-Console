@@ -64,8 +64,8 @@
  }
  function resetServant(s,n){if(!n)return false;n.infernalUndead=true;n.infernalNoInfighting=true;n.hostile=false;n.loyalty=100;n.relationship=100;n.active=true;n.arrived=true;n.stay=false;n.dead=0;n.vanished=false;n.hp=Math.max(1,n.maxHp||100);n.genesis=n.genesis||{};Object.assign(n.genesis,{target:null,threat:0,windup:0,cool:0,stagger:0,walk:false,dest:null,goal:'Protect the Infernal Cult leader'});n._infernalAiReset=(n._infernalAiReset||0)+1;if(!s.followers.includes(n.id))s.followers.push(n.id);return true}
  function resetAll(s){const q=init(s);let count=0;for(const n of s.npcs.filter(n=>n.infernalUndead&&n.region!==-1)){if(!C().living(n)){n.dead=0;n.hp=Math.max(1,n.maxHp||100);n.active=true;n.arrived=true;n.vanished=false}resetServant(s,n);count++}return {ok:count>0,message:'AI reset and protection resynchronized for '+count+' deployed undead.'}}
- function summon(s,count=1){
-  const q=init(s),ids=q.boundIds.slice(0,Math.max(0,count|0));let done=0,waiting=0;const cost=ids.length*12;if(s.qi<cost)return {ok:false,reason:'Summoning '+ids.length+' servant(s) requires '+cost+' Qi'};s.qi-=cost;
+ function summon(s,count=1,chosen){
+  const q=init(s),ids=Array.isArray(chosen)?q.boundIds.filter(id=>chosen.includes(id)):q.boundIds.slice(0,Math.max(0,count|0));let done=0,waiting=0;const cost=ids.length*12;if(s.qi<cost)return {ok:false,reason:'Summoning '+ids.length+' servant(s) requires '+cost+' Qi'};s.qi-=cost;
   for(const id of ids){const n=s.npcs.find(n=>n.id===id);if(!n)continue;
    if(!C().living(n)){const now=s.day*120+s.time;if((n.infernalResummonAt||0)>now){waiting++;continue}cure(n);n.deadAt=null;n.vanished=false;n.bones=false;n.dead=0;n.active=true;n.hp=n.maxHp;delete n.corpsePosition;n.injury=n.injury||{bleed:0,limbs:[],down:false};n.injury.down=false}
    n.region=s.region;n.x=s.x+Math.cos(done*2.4)* (3+done%3);n.z=s.z+Math.sin(done*2.4)*(3+done%3);n.hostile=false;n.infernalBound=true;n.infernalUndead=true;n.infernalColor=s.aura||'#62e5ca';n.arrived=true;n.region=s.region;n.infernalTemporary=false;n.infernalCult='Infernal Cult';n.memberOf='Infernal Cult';n.factionType='Cult';n.rank='Bound Undead';n.loyalty=100;
@@ -74,6 +74,28 @@
   return {ok:done>0,message:done+' bound servant(s) summoned to your side.'+(waiting?' '+waiting+' fallen servant(s) still on resummon cooldown.':'')};
  }
  function returnAll(s,keepIds=[],autoKeep=0){const q=init(s),all=s.npcs.filter(p=>(p.infernalUndead||q.boundIds.includes(p.id)||q.temporaryIds.includes(p.id))&&p.region!==-1);const keep=new Set((Array.isArray(keepIds)?keepIds:[]).map(Number).filter(id=>all.some(p=>p.id===id)));if(!keep.size&&autoKeep>0){all.slice().sort((a,b)=>((b.realm||0)*100+(b.stage||0)*20+(b.maxHp||0)*.08+(b.xp||0)*.02)-((a.realm||0)*100+(a.stage||0)*20+(a.maxHp||0)*.08+(a.xp||0)*.02)).slice(0,Math.min(all.length,autoKeep)).forEach(p=>keep.add(p.id))}let recalled=0,stayed=0;for(const p of all){if(keep.has(p.id)){p.region=s.region;p.hostile=false;p.infernalUndead=true;p.infernalNoInfighting=true;p.loyalty=100;p.genesis=p.genesis||{};p.genesis.target=null;p.genesis.threat=0;p.genesis.goal='Protect the Infernal Cult leader';if(!s.followers.includes(p.id))s.followers.push(p.id);stayed++;continue}p.region=-1;p.x=-9999;p.z=-9999;p.stay=true;p.hostile=false;p.active=true;if(p.genesis){p.genesis.target=null;p.genesis.threat=0;p.genesis.windup=0;p.genesis.cool=0;p.genesis.stagger=0;p.genesis.walk=false;p.genesis.dest=null;p.genesis.goal='Waiting in the Domain Plane'}p._infernalAiReset=(p._infernalAiReset||0)+1;s.followers=s.followers.filter(x=>x!==p.id);recalled++}return {ok:recalled>0||stayed>0,message:recalled+' undead recalled to the Domain Plane · '+stayed+' kept at your side.'}}
+/* Summon / recall picker: the slider picks how many (strongest first), the checkmarks pick exactly who. */
+ const power=n=>(n.realm||0)*100+(n.stage||0)*20+(n.maxHp||0)*.08;
+ function roster(s,mode){const q=init(s);return s.npcs.filter(n=>mode==='summon'?q.boundIds.includes(n.id):(n.infernalUndead||q.boundIds.includes(n.id)||q.temporaryIds.includes(n.id))&&n.region!==-1).sort((a,b)=>power(b)-power(a))}
+ function openPicker(s,mode){
+  if(typeof document==='undefined')return false;const list=roster(s,mode);if(!list.length)return false;
+  document.getElementById('servantPicker')?.remove();
+  const summoning=mode==='summon',el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+  const back=el('div');back.id='servantPicker';back.style.cssText='position:fixed;inset:0;z-index:100000;background:#000a;display:flex;align-items:center;justify-content:center;font:14px system-ui;color:#f2e9f7';
+  const box=el('div');box.style.cssText='width:min(440px,92vw);max-height:88vh;display:flex;flex-direction:column;gap:8px;background:#1b1022;border:1px solid #9465a4;border-radius:12px;padding:12px';
+  const count=el('b'),range=el('input'),items=el('div');range.type='range';range.min=0;range.max=list.length;range.value=summoning?list.length:Math.ceil(list.length/2);range.style.width='100%';
+  items.style.cssText='overflow:auto;flex:1;min-height:80px;border-block:1px solid #4a3255';
+  const checks=list.map(n=>{const row=el('label');row.style.cssText='display:flex;gap:10px;align-items:center;padding:8px 2px';const cb=el('input');cb.type='checkbox';cb.value=n.id;cb.style.cssText='width:22px;height:22px';
+   row.append(cb,el('span',n.name+' · '+C().realms[n.realm||0]+' · '+(C().living(n)?Math.ceil(n.hp)+' HP':'fallen')+(n.region===s.region?' · here':'')));items.append(row);return cb});
+  const go=el('button'),cancel=el('button','Cancel'),bar=el('div');bar.style.cssText='display:flex;gap:8px';
+  for(const b of [go,cancel])b.style.cssText='flex:1;padding:11px;border-radius:9px;border:1px solid #9465a4;background:#2c1a36;color:#fff';
+  const picked=()=>checks.filter(c=>c.checked).map(c=>+c.value);
+  const update=()=>{const k=picked().length;range.value=k;count.textContent=summoning?'Summon '+k+' of '+list.length+' · '+k*12+' Qi':'Keep '+k+' here · recall '+(list.length-k);go.textContent=summoning?'Summon':'Recall the rest';go.disabled=summoning&&!k};
+  const fill=k=>checks.forEach((c,i)=>c.checked=i<k);
+  range.oninput=()=>{fill(+range.value);update()};items.onchange=update;cancel.onclick=()=>back.remove();
+  go.onclick=()=>{const r=summoning?summon(s,0,picked()):returnAll(s,picked(),0);back.remove();root.MurimUI?.tell(r.message||r.reason);root.MurimUI?.save();root.MurimUI?.redraw?.()};
+  fill(+range.value);update();bar.append(go,cancel);box.append(el('b',summoning?'Summon servants · checked ones come to you':'Recall servants · checked ones stay with you'),count,range,items,bar);back.append(box);document.body.append(back);return true;
+ }
  function preserveRespawn(old,fresh){
   const q=init(old),oldIds=q.boundIds.slice(),mapping=new Map();fresh.infernal=JSON.parse(JSON.stringify(q));fresh.npcs=fresh.npcs||[];fresh.followers=[];
   let next=Math.max(0,...fresh.npcs.map(n=>Number(n.id)||0))+1;
@@ -99,7 +121,7 @@
   /* Temporary dead servants stay dead when killed; permanent members remain on the roster. */
   for(const id of q.temporaryIds.slice()){const n=s.npcs.find(x=>x.id===id);if(!n||!C().living(n)){q.temporaryIds=q.temporaryIds.filter(x=>x!==id);s.followers=s.followers.filter(x=>x!==id)}}
  }
- function cast(s,id,targetId){if(+id===100)return raise(s);if(+id===101)return ascend(s);if(+id===102)return trueLife(s);if(+id===103)return summon(s,Math.max(1,init(s).boundIds.length));if(+id===104)return returnAll(s,[],0);if(+id===105)return root.MurimVoidBeam?.capture(s,targetId??s.targetId)??{ok:false,reason:'Void Beam module unavailable'};return {ok:false,reason:'Unknown Dark Mother Gift Art technique'}}
+ function cast(s,id,targetId){if(+id===100)return raise(s);if(+id===101)return ascend(s);if(+id===102)return trueLife(s);if(+id===103&&openPicker(s,'summon'))return {ok:true,message:'Choose who to summon'};if(+id===104&&openPicker(s,'recall'))return {ok:true,message:'Choose who stays'};if(+id===103)return summon(s,Math.max(1,init(s).boundIds.length));if(+id===104)return returnAll(s,[],0);if(+id===105)return root.MurimVoidBeam?.capture(s,targetId??s.targetId)??{ok:false,reason:'Void Beam module unavailable'};return {ok:false,reason:'Unknown Dark Mother Gift Art technique'}}
  function render(c,env){
   const {s,tell,save,redraw}=env,q=init(s),el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e},btn=(txt,fn)=>{const b=el('button',txt);b.onclick=()=>{const r=fn();tell(r.message||r.reason||txt);save();redraw()};c.append(b);return b};
   c.append(el('b','DARK MOTHER GIFT ART · INFERNAL CULT'));c.append(el('p','UNDEAD POPULATION: '+q.boundIds.length+' permanently bound · '+q.temporaryIds.length+' temporary. This is separate from the living faction roster and has no faction-member cap.'));
@@ -111,20 +133,9 @@
   btn('Raise nearest dead body · 18 Qi',()=>raise(s));
   btn('Ascend nearest undead · halve max health · 24 Qi',()=>ascend(s));
   btn('True Life · permanent Infernal Cult binding · 40 Qi',()=>trueLife(s));
-  const range=el('input');range.type='range';range.min=1;range.max=Math.max(1,q.boundIds.length);range.value=Math.min(1,q.boundIds.length);range.style.width='100%';c.append(el('label','Summon bound servants: '+q.boundIds.length+' available'));c.append(range);
-  const count=el('div','1 servant selected');range.oninput=()=>count.textContent=range.value+' servant(s) selected';c.append(count);
-  btn('Summon selected',()=>summon(s,+range.value));
+  btn('Summon servants · choose who and how many',()=>openPicker(s,'summon')?{ok:true,message:'Choose who to summon'}:{ok:false,reason:'No bound servants yet (use True Life first)'});
   btn('Reset deployed undead AI · clear stuck targets / restore protection',()=>resetAll(s));
-  const deployed=s.npcs.filter(n=>n.infernalUndead&&n.region===s.region&&C().living(n));
-  const keepWrap=el('div','');keepWrap.style.cssText='border:1px solid #68436d;border-radius:9px;padding:9px;margin:8px 0';
-  const keepTitle=el('b','Choose undead to keep deployed');keepWrap.append(keepTitle);
-  const keepRange=el('input');keepRange.type='range';keepRange.min='0';keepRange.max=String(deployed.length);keepRange.value=String(Math.ceil(deployed.length/2));keepRange.style.width='100%';keepWrap.append(keepRange);
-  const keepLabel=el('p','Auto-keep strongest '+keepRange.value+' · the rest return to the Domain Plane');keepWrap.append(keepLabel);
-  keepRange.oninput=()=>keepLabel.textContent='Auto-keep strongest '+keepRange.value+' · the rest return to the Domain Plane';
-  const details=el('details','');const summary=el('summary','Choose specific undead to keep (optional)');details.append(summary);
-  const checks=[];for(const n of deployed){const label=el('label','');label.style.cssText='display:flex;gap:8px;align-items:center;padding:4px';const cb=el('input');cb.type='checkbox';cb.value=String(n.id);const txt=el('span',n.name+' · '+C().realms[n.realm||0]+' · '+Math.floor(n.hp)+' HP');label.append(cb,txt);details.append(label);checks.push(cb)}
-  keepWrap.append(details);c.append(keepWrap);
-  btn('Recall undead · keep selected / strongest '+keepRange.value,()=>returnAll(s,checks.filter(x=>x.checked).map(x=>+x.value),+keepRange.value));
+  btn('Recall servants · choose who stays',()=>openPicker(s,'recall')?{ok:true,message:'Choose who stays'}:{ok:false,reason:'No servants deployed'});
   btn('Enter the Domain Plane',()=>{openDomain(s);return {ok:true,message:'Entering the Domain Plane.'}});
   root.MurimVoidBeam?.render(c,s,tell,save,redraw);
   c.append(el('p','Permanent members: '+q.boundIds.length+' · Temporary raised servants: '+q.temporaryIds.length+' · Qi recovery lock: '+Math.ceil(q.qiLock)+'s'));
@@ -147,5 +158,5 @@
    ctx.fillStyle='rgba(208,177,220,.65)';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(people.filter(p=>!p.prisoner).length+' bound souls · '+people.filter(p=>p.prisoner).length+' prisoners fight for escape',W/2,H*.9);raf=requestAnimationFrame(draw);
   }raf=requestAnimationFrame(draw);close.addEventListener('click',()=>cancelAnimationFrame(raf),{once:true});
  }
- root.MurimInfernal={ARTS,art,init,raise,ascend,trueLife,summon,returnAll,resetAll,resetServant,preserveRespawn,tick,render,openDomain,cast};
+ root.MurimInfernal={openPicker,roster,ARTS,art,init,raise,ascend,trueLife,summon,returnAll,resetAll,resetServant,preserveRespawn,tick,render,openDomain,cast};
 })(window);
