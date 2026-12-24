@@ -170,7 +170,7 @@ export function createArena(c){
       msgAt-=dt;if(uav[1]>0&&!has(p,'ghost')&&p.alive){if(msgAt<=0){msgAt=4;c.msg('ENEMY UAV ACTIVE')}for(const b of bots)if(b.alive&&b.team===1&&b.pos.distanceTo(p.pos)<60&&Math.random()<dt*.5){b.alert=3;b.heard=p.pos.clone()}}
       if(uav[0]>0)for(const b of bots)if(b.alive&&b.team===0&&Math.random()<dt*.3){const e=bots.find(x=>x.alive&&x.team===1&&!has(x,'ghost')&&x.pos.distanceTo(b.pos)<50);if(e){b.alert=3;b.heard=e.pos.clone()}}
       // bots earn and use streaks
-      if(ms)for(const b of bots){if(!b.alive||b.team>1)continue;b.sup=(b.sup||0)+dt*.45;const need=api.costOf(b,b.plan);if(b.sup>=need){const team=b.team;if(api.call(b.plan,team,b)){b.sup=0;if(team===1)c.msg('Enemy '+STREAKS[b.plan].name+' called in')}else b.sup=need*.6;b.plan=['uav','heli','dog','flame'][Math.floor(rand(0,4))]}}
+      if(ms)for(const b of bots){if(!b.alive||b.team>1||b.isZombie||!b.plan)continue;b.sup=(b.sup||0)+dt*.45;const need=api.costOf(b,b.plan);if(b.sup>=need){const team=b.team;if(api.call(b.plan,team,b)){b.sup=0;if(team===1)c.msg('Enemy '+STREAKS[b.plan].name+' called in')}else b.sup=need*.6;b.plan=['uav','heli','dog','flame'][Math.floor(rand(0,4))]}}
       // flame on bots
       for(const b of bots){if(!(b.flameT>0)||!b.alive)continue;b.flameT-=dt;for(const e of all){if(!e.alive||e.team===b.team)continue;if(e.pos.distanceTo(b.pos)<6&&c.clearLine(b.pos.clone().add(V(0,1,0)),e.pos.clone().add(V(0,1,0))))streakDamage(e,dt*20*api.flak(e),b,'flame')}}
       // helicopters
