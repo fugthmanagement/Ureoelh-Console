@@ -1,7 +1,7 @@
 {
- "version": "30.0+273524fa56dd",
+ "version": "30.0+fee3d098924b",
  "count": 184,
- "bytes": 48515362,
+ "bytes": 48515018,
  "files": [
   {
    "path": "advanced-games.js",
@@ -510,8 +510,8 @@
   },
   {
    "path": "murim-power.js",
-   "size": 5618,
-   "sha256": "c1a1f242d7aab6d32c458fae04590744d371c538e48c1c2931ccfb6792d7b45a"
+   "size": 5637,
+   "sha256": "40e9b70a2f11116e2e9316b5b4fff1dd2470a9f2a70ec229c532f2a31021475e"
   },
   {
    "path": "murim-quests.js",
@@ -601,12 +601,12 @@
   {
    "path": "murim.html",
    "size": 8301,
-   "sha256": "9dc421e2b1105f72f95b51d58d97f6f46378fe9945c81f161c9bffebe047b356"
+   "sha256": "c886aff0ab8b486269850645f2839b6a4403af4f6004d905e5f339cb67f54fdb"
   },
   {
    "path": "murim.js",
-   "size": 111276,
-   "sha256": "f8a20204ba64a9845c74e113415c709e7c2f547de97cb7ae59a6a0a43f03acc9"
+   "size": 110913,
+   "sha256": "166bec838c6d01760962dab45a3f7d1f56085ac265ed6d8c22fd94cd2ee0c15a"
   },
   {
    "path": "music/README.txt",
@@ -736,7 +736,7 @@
   {
    "path": "sw.js",
    "size": 7274,
-   "sha256": "5e995620ed88657b74887ba24542d2425bbfd6ff7db2d6097b10ab150f764eed"
+   "sha256": "7249edf3a6228f44921415683e4426482d056cc6b0a8239564479e0b019dfef5"
   },
   {
    "path": "tycoon.js",
