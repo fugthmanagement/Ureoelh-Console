@@ -17,7 +17,7 @@ const {serve,open}=require('./vector-browser.cjs');
    // coin revive
    p.guardUntil=0;p.downed=true;p.downedTimer=20;p.hp=1;v.update(.05);
    return {stack,shot}});
-  await page.click('#zombieSelfRevive',{force:true,timeout:15000});
+  await page.waitForSelector('#zombieSelfRevive',{state:'attached'});await page.evaluate(()=>document.getElementById('zombieSelfRevive').click());
   Object.assign(r,await page.evaluate(()=>{const v=__vs,p=v.p;v.update(.05);
    const hp=p.hp;v.damage?.(p,500,v.bots[0]);
    return {hp,downed:p.downed,guard:p.guardUntil>0}}));
