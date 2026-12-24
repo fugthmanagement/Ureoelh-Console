@@ -18,6 +18,11 @@ const {serve}=require('./vector-browser.cjs');
   await page.evaluate(()=>{const v=__vs;v.p.hp=1e9;const g=v.mountain.goal;v.p.pos.set(g.x,g.y,g.z);v.update(.05)});
   await page.waitForTimeout(1500);assert.ok(await page.isVisible('#cutscene'),'camp cutscene');
   await page.click('#cutscene button');await page.waitForTimeout(500);
+  const play=()=>page.evaluate(()=>{const v=__vs;for(let i=0;i<200;i++){v.p.hp=1e9;v.update(.05)}return {round:v.mountain.round,x:v.p.pos.x,dogs:v.bots.filter(b=>b.dogLike&&b.alive).length,zombies:v.bots.filter(b=>b.isZombie&&b.alive).length,squad:v.bots.filter(b=>b.team===0).length}});
+  const goal=async()=>{await page.evaluate(()=>{const v=__vs,g=v.mountain.goal;v.p.hp=1e9;v.p.downed=false;v.p.pos.set(g.x,g.y,g.z);v.update(.05)});await page.waitForTimeout(600);await page.click('#cutscene button');await page.waitForTimeout(600)};
+  const r2=await play();console.log('round2',r2);assert.equal(r2.round,2);assert.ok(r2.zombies>0&&r2.dogs>0,'dogs in round 2');
+  await page.screenshot({path:'/tmp/claude-0/mt-r2.png'});
+  await goal();
   const end=await page.evaluate(()=>({stage:__vs.stage,text:document.getElementById('result')?.textContent}));console.log(end);
   assert.equal(end.stage,'result');assert.deepEqual(errors,[]);console.log('PASS mountain round 1');
  }finally{await browser.close();server.close()}

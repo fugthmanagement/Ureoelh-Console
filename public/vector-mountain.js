@@ -6,7 +6,13 @@ export function createMountain(T,h){
  const mat=c=>new T.MeshLambertMaterial({color:c}),part=(parent,color,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);parent.add(m);return m};
  const rainLines=(count,spread,tall)=>{const a=new Float32Array(count*6);for(let i=0;i<count;i++){const x=rand(-spread,spread),y=rand(0,tall),z=rand(-spread,spread);a.set([x,y,z,x+.06,y+.8,z],i*6)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));const l=new T.LineSegments(g,new T.LineBasicMaterial({color:0xaec6d8,transparent:true,opacity:.55}));l.frustumCulled=false;return l};
  const fall=(rain,dt,tall)=>{const a=rain.geometry.attributes.position.array;for(let i=0;i<a.length;i+=6){let y=a[i+1]-dt*24;if(y<0)y+=tall;a[i+1]=y;a[i+4]=y+.8}rain.geometry.attributes.position.needsUpdate=true};
- let rain,flash,beacon,bolt=4,banner,cut=null,done=false,half=false;
+ let rain,flash,beacon,bolt=4,banner,cut=null,done=false,half=false,round=1,syringes=0,dogClock=0;
+ const LAST=2,TITLES=['Climb to Camp 1','Dog country · reach Camp 2'],CAMPS=['Patched up. Three syringes: you can bring a fallen man back.','Camp 2 secured.'];
+ function hound(z){const g=new T.Group(),body=new T.Group();g.add(body);const fur=['#3b3430','#544437','#2c2f2a'][Math.floor(Math.random()*3)];part(body,fur,0,.62,0,.42,.4,1.05);part(body,fur,0,.9,-.62,.34,.32,.36);part(body,'#241e1b',0,.83,-.86,.18,.14,.2);for(const x of [-.09,.09]){part(body,'#ff3b2f',x,.96,-.81,.05,.05,.03);part(body,fur,x*1.6,1.12,-.58,.08,.16,.08)}part(body,'#7a1f1f',.16,.7,.1,.12,.16,.3);part(body,fur,0,.8,.68,.1,.1,.42).rotation.x=.5;
+  const legs=[-.16,.16].map(x=>{const l=new T.Group();l.position.set(x,.52,0);body.add(l);for(const z2 of [-.38,.38])part(l,fur,0,-.27,z2,.11,.52,.12);return l}),arms=[new T.Group(),new T.Group()];arms.forEach(a=>a.visible=false);
+  z.g.remove(z.g.userData.body);z.g.add(body);z.g.userData={body,arms,legs,zombie:true};z.dogLike=true;z.name='Zombie dog';z.hp=40;z.speed=rand(3.6,4.6);z.army=false}
+ function syringeUi(p,bots){let b=document.getElementById('syringeButton');const fallen=round>=2&&syringes>0&&p.alive&&!p.downed?bots.find(a=>a.team===0&&(!a.alive||a.downed)&&a.pos.distanceTo(p.pos)<3.5):null;if(!b){if(!fallen)return;b=document.createElement('button');b.id='syringeButton';b.type='button';b.style.cssText='position:absolute;left:50%;top:70%;transform:translateX(-50%);z-index:31;padding:11px 18px;border-radius:12px;border:2px solid #5dff8a;background:#10261bee;color:#fff;font:800 14px system-ui;pointer-events:auto';b.onpointerdown=e=>e.stopPropagation();document.getElementById('hud').append(b)}
+  b.hidden=!fallen;if(fallen){b.textContent=`SYRINGE ${fallen.name} · ${syringes} left`;b.onclick=e=>{e.stopPropagation();if(syringes<=0)return;syringes--;h.revive(fallen);b.hidden=true}}}
  const overlay=()=>{let o=document.getElementById('cutscene');if(!o){o=document.createElement('div');o.id='cutscene';o.innerHTML='<p></p><button type="button">SKIP</button>';o.style.cssText='position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding:5vh 16px;color:#fff;font:800 22px system-ui;text-align:center;text-shadow:0 2px 6px #000';o.lastChild.style.cssText='align-self:flex-end;padding:10px 20px;border-radius:20px;border:1px solid #fff8;background:#0008;color:#fff;font:800 13px system-ui';o.lastChild.onclick=()=>cut&&end();o.onpointerdown=e=>e.stopPropagation();document.body.append(o)}return o};
  const say=(text,dark=0)=>{hideHud(true);const o=overlay();if(o.firstChild.textContent!==text)o.firstChild.textContent=text;o.style.background=`rgba(0,0,0,${dark})`};
  const hideHud=on=>{const e=document.getElementById('hud');if(e)e.style.visibility=on?'hidden':''};
@@ -20,10 +26,12 @@ export function createMountain(T,h){
    if(hit&&Math.random()<dt*3)h.noise(.35,.3,500);
    if(t<4)say('Ten of you, nine minutes out from Gray Mountain…');else if(t<6.5)say('PILOT: MAYDAY! MAYDAY! We are hit!');else if(t<9.5)say('HOLD ON! We are going down!',Math.max(0,(t-8.8)*1.4));else{if(!this.boom){this.boom=true;h.noise(1,.9,300)}say(t<11.3?'CRASH':'10 aboard. 5 made it. Get to Camp 1.',1)}}};cut.tick(0)}
  return {
-  get cut(){return cut},get goal(){return V(GOAL_X,mountainHeight(GOAL_X,0),0)},
+  get cut(){return cut},get round(){return round},get syringes(){return syringes},get goal(){return V(GOAL_X,mountainHeight(GOAL_X,0),0)},
+  /* what each freshly spawned zombie turns into */
+  dress(z){if(round>=2&&Math.random()<.3)hound(z)},
   step(dt){if(!cut)return;cut.t+=dt;cut.tick(dt);if(cut.t>=cut.len)end()},
   skip(){cut&&end()},
-  reset(){hideHud(false);cut=null;done=false;half=false;document.getElementById('cutscene')?.remove();banner?.remove();banner=null},
+  reset(){hideHud(false);cut=null;done=false;half=false;round=1;syringes=0;document.getElementById('syringeButton')?.remove();document.getElementById('cutscene')?.remove();banner?.remove();banner=null},
   /* dress the location; only this stretch of the mountain exists */
   build(){const scene=h.scene();
    for(let i=0;i<110;i++){const x=rand(-112,112),z=rand(14,100)*(Math.random()<.5?-1:1);h.tree(x,z)}
@@ -38,10 +46,10 @@ export function createMountain(T,h){
    flash.intensity=Math.max(0,flash.intensity-dt*7);if((bolt-=dt)<=0){bolt=rand(5,12);flash.intensity=3.2;h.noise(1.4,.45,180)}
    const left=Math.max(0,Math.round(Math.hypot(GOAL_X-p.pos.x,p.pos.z)));
    if(!banner){banner=document.createElement('div');banner.id='campBanner';banner.style.cssText='position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:25;padding:6px 14px;border-radius:16px;background:#07160ccc;border:1px solid #5dff8a;color:#d8ffe2;font:800 13px system-ui;white-space:nowrap;pointer-events:none';document.getElementById('hud').append(banner)}
-   const text=`ROUND 1 · CAMP 1 ▲ ${left}m`;if(banner.textContent!==text)banner.textContent=text;
-   for(const a of bots){if(a.team!==0||!a.alive||a.downed)continue;const d=a.pos.distanceTo(p.pos);if(d>9){const x=(p.pos.x-a.pos.x)/d,z=(p.pos.z-a.pos.z)/d,v=(d>30?9:6)*dt;h.move(a,x*v,z*v,dt)}}
+   const text=`ROUND ${round} · CAMP ${round} ▲ ${left}m`;syringeUi(p,bots);if(banner.textContent!==text)banner.textContent=text;
    if(!half&&p.pos.x>-8){half=true;h.msg('WAVE 2 · The horde is closing in')}
-   if(!done&&p.alive&&!p.downed&&left<8){done=true;banner.remove();banner=null;const alive=1+bots.filter(a=>a.team===0&&a.alive).length;
-    const scene=h.scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,400),g=this.goal;cut={scene,camera,after:()=>h.finish(`VICTORY · ROUND 1 CLEARED · ${alive} of 5 reached Camp 1`),t:0,len:8,tick(){const a=this.t*.35;camera.position.set(g.x+Math.cos(a)*13,g.y+6,g.z+Math.sin(a)*13);camera.lookAt(g.x,g.y+1.5,g.z);say(this.t<4?`CAMP 1 REACHED · ${alive} of 5 made it`:'Patch up and gear up. The next climb is coming in a future update.')}};cut.tick()}}
+   if(!done&&p.alive&&!p.downed&&left<8){done=true;banner.remove();banner=null;const alive=1+bots.filter(a=>a.team===0&&a.alive).length,n=round;
+    const scene=h.scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,400),g=this.goal;
+    cut={scene,camera,after:()=>{if(n>=LAST){h.finish(`VICTORY · ROUND ${n} CLEARED · ${alive} of 5 alive`);return}round++;done=false;half=false;syringes=3;h.relocate(round);h.msg(`ROUND ${round} · ${TITLES[round-1]}`)},t:0,len:8,tick(){const a=this.t*.35;camera.position.set(g.x+Math.cos(a)*13,g.y+6,g.z+Math.sin(a)*13);camera.lookAt(g.x,g.y+1.5,g.z);say(this.t<4?`CAMP ${n} REACHED · ${alive} of 5 made it`:CAMPS[n-1])}};cut.tick()}}
  }
 }
