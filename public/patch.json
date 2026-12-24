@@ -3,6 +3,8 @@
   "updated": "2026-12-24T03:30:00-05:00",
   "branch": "main",
   "notes": [
+    "Zombie mode: weapon buy spots around the map",
+    "Grenades: instant kill up close, bleeding farther out",
     "Vector Strike: Zombie Survival is back, and its freeze is fixed",
     "Battle Royale: enemies drop all over, guns in supply crates",
     "Computer controls: mouse, WASD, arrows and number pad",
