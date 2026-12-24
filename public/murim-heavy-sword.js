@@ -2,6 +2,7 @@
 (function(root){
  const C=root.MurimCore,Life=root.MurimLife;
  if(!C||!Life)throw new Error('Heavy Sword requires MurimCore and MurimLife');
+ root.MurimArts?.extend(C,Life);
  let skillId=C.arts.findIndex(a=>a.name==='Heaven-Crushing Heavy Sword');
  if(skillId<0){skillId=C.arts.length;C.arts.push({name:'Heaven-Crushing Heavy Sword',cost:52,realm:4,range:7,power:118,element:'earth',type:'Area Domain',heavySword:true})}
  const RANKS=['Unformed','Focused','Condensed','Immovable','World-Bearing'],NEED=[0,30,85,165,285],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

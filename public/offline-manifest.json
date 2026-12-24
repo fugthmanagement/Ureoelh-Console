@@ -1,7 +1,7 @@
 {
- "version": "30.0+3d8a4c6a8110",
- "count": 183,
- "bytes": 48505565,
+ "version": "30.0+1e6d874c544e",
+ "count": 184,
+ "bytes": 48512113,
  "files": [
   {
    "path": "advanced-games.js",
@@ -75,8 +75,8 @@
   },
   {
    "path": "genesis-starland.js",
-   "size": 16607,
-   "sha256": "da7d5f0284f29687f716bf2600262cbd4755f0abca49893ee7b2679f11867495"
+   "size": 16762,
+   "sha256": "ab26e0013681526f78b8754b424fa765712068bb5758d4313fa39b7fd75b74bb"
   },
   {
    "path": "genesis-tools.js",
@@ -434,9 +434,14 @@
    "sha256": "21bcdb39f083153d7b36fbd1c4344b295241003f12ade9876551e81561c3ff19"
   },
   {
+   "path": "murim-hate.js",
+   "size": 6214,
+   "sha256": "0bedbc46ec6bd3801d458e2646d888254dbd7678f3ca6b20be6747446aa748d8"
+  },
+  {
    "path": "murim-heavy-sword.js",
-   "size": 4186,
-   "sha256": "816e406d8ea24654d8b461fe324bd6b95778e7f3ecb673a39f53ab284567c1e9"
+   "size": 4219,
+   "sha256": "0ea68bd420028b1164608eff444c6b8ab9ef415ec09552aff0afd9652c287b4f"
   },
   {
    "path": "murim-hud.js",
@@ -445,8 +450,8 @@
   },
   {
    "path": "murim-infernal.js",
-   "size": 21215,
-   "sha256": "cf6f52cff882cc316b494b12393e1dfb05960f287d66e6315b785b187b9e540a"
+   "size": 21168,
+   "sha256": "b3236ea4946bcc780967eb8c758b62ce09e586d26eda8b4ea6dfa6c79fc2e7dc"
   },
   {
    "path": "murim-intel.js",
@@ -595,13 +600,13 @@
   },
   {
    "path": "murim.html",
-   "size": 8259,
-   "sha256": "57eb54c9480678a12546b4f220f04ce13d8f5488108c51b6ecbc62e77afd8747"
+   "size": 8301,
+   "sha256": "df9d7635b22048e1d9fc07ba6073b6d2d2b959ea01b653a44318158d000c1870"
   },
   {
    "path": "murim.js",
-   "size": 111040,
-   "sha256": "de92fe58c186772ad687f57d1041be8324861f1a6026385ebd9a0460a11d2d4a"
+   "size": 111138,
+   "sha256": "d04e80814ff2b853bd38a915fbe99d98c9128daf5abfdedacb6274ceefcd92de"
   },
   {
    "path": "music/README.txt",
@@ -730,8 +735,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7221,
-   "sha256": "005e81f98330da7ae30b631e51b9aa9ac83b1d85bdaddd78c78a94e8db6a9aec"
+   "size": 7274,
+   "sha256": "62b2b423f530a4284c49571fd6724b2503b24a0ff09922f3a323602018ccc477"
   },
   {
    "path": "tycoon.js",

@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx=vm.createContext({console});ctx.window=ctx;
+for(const f of ['murim-core','murim-life','murim-arts','murim-heavy-sword','murim-infernal','murim-hate'])vm.runInContext(fs.readFileSync('public/'+f+'.js','utf8'),ctx,{filename:f});
+const {MurimCore:C,MurimHate:H,MurimInfernal:I,MurimHeavySword:W}=ctx;
+assert.ok(W&&C.arts[W.skillId].heavySword,'Heavy Sword loads');assert.equal(W.skillId,C.arts.length-1,'Heavy Sword is appended after the other arts');
+const s=C.create('Hate Test',0,5,'#fff',3);s.soul=false;s.x=0;s.z=0;s.region=0;
+const npc=(id,x,extra)=>Object.assign({id,name:'N'+id,kind:'bandit',region:0,x,z:0,hp:100,maxHp:100,active:true,arrived:true,dead:0,genesis:{}},extra);
+const servant=npc(1,1,{infernalUndead:true,genesis:{target:2,threat:9}}),a=npc(2,20,{school:'Black Fang'}),b=npc(3,5,{school:'Black Fang'});
+s.npcs=[servant,a,b];s.followers=[1];
+assert.equal(H.threat(s,s.npcs),null);H.add(s,a,12,true);assert.equal(H.threat(s,s.npcs),a,'servants pick whoever hit the leader');assert.ok(H.inCombat(s));
+assert.equal(H.add(s,servant,12,true),null,'own servants are never foes');
+H.add(s,a,12,true);assert.equal(s.hate.foes[a.id].hits,1,'aura ticks do not spam hits');for(let i=0;i<5;i++){s.hate.clock+=1.1;H.add(s,a,12,true)}assert.ok(H.atWar(s,'Black Fang'));H.tick(s,1);assert.equal(b.hostile,true,'faction members nearby join the war');
+H.peace(s,'Black Fang');assert.equal(H.threat(s,s.npcs),null);assert.equal(b.hostile,false);
+H.add(s,a,12,true);H.resetSubordinates(s);assert.equal(servant.genesis.target,null);assert.equal(H.threat(s,s.npcs),null);
+I.init(s);servant.infernalBound=false;I.resetAll(s);assert.notEqual(servant.infernalBound,true,'AI reset does not bind temporary servants');
+const old={custom:[{}],learned:[C.arts.length-1],hotkeys:[C.arts.length-1],mastery:{},styles:[]};H.migrateSkills(old);assert.equal(old.learned[0],C.arts.length);H.migrateSkills(old);assert.equal(old.learned[0],C.arts.length,'migrates once');
+console.log('PASS hate, on-combat, faction war, load reset, Heavy Sword load order');
