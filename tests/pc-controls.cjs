@@ -6,7 +6,9 @@ const {serve,open}=require('./vector-browser.cjs');
  const server=await serve(),port=server.address().port,browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
   const {page,errors}=await open(browser,port);
+  const home=await page.evaluate(()=>[__vs.p.pos.x,__vs.p.pos.z]);
   for(const key of ['Numpad8','ArrowUp','Numpad4','KeyS']){
+   await page.evaluate(([x,z])=>{__vs.p.pos.x=x;__vs.p.pos.z=z},home);/* each key starts clear of walls */
    const at=()=>page.evaluate(()=>[__vs.p.pos.x,__vs.p.pos.z]);const a=await at();
    await page.keyboard.down(key);await page.evaluate(()=>{for(let i=0;i<20;i++)__vs.update(.05)});await page.keyboard.up(key);
    const b=await at(),d=Math.hypot(b[0]-a[0],b[1]-a[1]);console.log(key,d.toFixed(2));assert.ok(d>.3,key+' did not move');
