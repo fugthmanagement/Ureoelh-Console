@@ -210,3 +210,5 @@ body.vs-briefing #hud{pointer-events:none!important}
 /* Camera perspective toggle: only visible in Battle Royale and Zombie Survival. */
 #viewToggle{position:absolute!important;right:clamp(10px,2.4vw,32px)!important;top:50%!important;transform:translateY(-50%)!important;z-index:40!important;min-width:104px!important;min-height:46px!important;padding:8px 10px!important;border:1px solid #f0d17a!important;border-radius:10px!important;background:#101e27ed!important;color:#f7e3a0!important;font-size:10px!important;font-weight:950!important;letter-spacing:.07em!important;box-shadow:0 4px 18px #0008!important;touch-action:manipulation!important}
 #viewToggle[hidden]{display:none!important}
+#tripButton{position:absolute;left:14px;top:178px;z-index:30;min-height:40px;padding:8px 14px;border:2px solid #ff6b5a;border-radius:20px;background:#14231de8;color:#fff;font:800 12px system-ui;pointer-events:auto}
+#tripButton[hidden]{display:none}
