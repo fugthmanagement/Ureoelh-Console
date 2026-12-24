@@ -278,6 +278,29 @@
   if(root.MurimCore?.log)C().log(s,'The Demi-Dark Mother Champion claimed '+n.name+' as a vessel. Body root: '+bodyRoot+'.');
   return{ok:true,message:'Vessel claimed · '+n.name+' · inherited '+bodyRoot+' root · '+missing+' damaged limb(s)'}
  }
+ /* Move the player's soul into a living undead follower. The body left behind rises as an undead follower, so swapping back is possible. */
+ function takeover(s,n){
+  if(!n||!C().living(n)||!n.infernalUndead||!(s.followers||[]).includes(n.id))return{ok:false,reason:'Choose one of your living undead followers'};
+  if(n.region!==s.region||!n.arrived)return{ok:false,reason:'That follower is not in this region'};
+  const old=s.soul?null:s.npcs.find(q=>q.id===s.possessedBodyId),at={x:s.x,z:s.z},oldHp=s.maxHp?s.hp/s.maxHp:1;
+  const share=Math.max(.05,Math.min(1,n.hp/(n.maxHp||100))),q=s.infernal;
+  const bound=!!(n.infernalBound||q?.boundIds?.includes(n.id));
+  s.followers=s.followers.filter(id=>id!==n.id);
+  if(q){q.boundIds=(q.boundIds||[]).filter(id=>id!==n.id);q.temporaryIds=(q.temporaryIds||[]).filter(id=>id!==n.id)}
+  n.infernalUndead=false;n.infernalBound=false;n.infernalTemporary=false;n.hp=0;n.active=false;n.dead=s.day||1;n.corpsePosition={x:n.x,z:n.z};
+  const r=possess(s,n);if(!r.ok)return r;
+  s.deathSoul=false;s.hp=Math.max(1,Math.round(s.maxHp*share));
+  if(old&&old.id!==n.id){
+   old.vesselClaimed=false;old.soulBound=false;old.possessed=false;old.spawnCorpse=false;old.vanished=false;old.active=false;old.dead=old.dead||s.day||1;
+   C().resurrect(s,old);
+   old.hp=Math.max(1,Math.round((old.maxHp||100)*Math.max(.05,oldHp)));old.x=at.x;old.z=at.z;delete old.corpsePosition;old.region=s.region;old.arrived=true;
+   old.infernalUndead=true;old.infernalBound=bound;old.infernalTemporary=!bound;old.infernalNoInfighting=true;old.hostile=false;old.loyalty=100;old.relationship=100;old.relation=Math.max(0,old.relation||0);
+   old.genesis=old.genesis||{};old.genesis.goal='Serve the Infernal Cult';old.genesis.target=null;old.genesis.threat=0;old.genesis.dest=null;
+   if(q){const list=bound?q.boundIds:q.temporaryIds;if(!list.includes(old.id))list.push(old.id)}
+   s.followers.push(old.id);
+  }
+  return{ok:true,message:'You now wear '+n.name+(old?' · '+old.name+' rises as your follower':'')};
+ }
  function playerDeath(s){
   if(s.deathSoul)return false;
   s.deathSoul=true;s.soulBase=s.soulBase||{maxHp:s.maxHp,maxQi:s.maxQi,strength:s.strength,agility:s.agility,willpower:s.willpower,realm:s.realm,stage:s.stage};
@@ -300,7 +323,7 @@
  function choosePlayerClass(s,value){if(!CLASSES.includes(value))return{ok:false,reason:'Unknown class'};if(s.class)return{ok:false,reason:'Class already chosen'};s.class=value;return{ok:true,message:'You became '+value}}
  function choosePlayerJob(s,value){if(!JOBS.includes(value))return{ok:false,reason:'Unknown job'};if(s.job)return{ok:false,reason:'Job already chosen'};s.job=value;return{ok:true,message:'You took the '+value+' job'}}
  function harvestIngredient(s,key,amount){const valid=['rice','meat','herbs','mushroom','fish','spice'];if(!valid.includes(key))return{ok:false,reason:'Unknown ingredient'};s.cooking=s.cooking||{ingredients:{},meals:[]};s.cooking.ingredients[key]=(s.cooking.ingredients[key]||0)+Math.max(1,Math.floor(amount||1));return{ok:true,message:'Collected '+key}}
- root.MurimCivilization={init,tick,build,state:null,CITY_DEFS,VILLAGE_POINTS,FACTION_NAMES,CLASSES,JOBS,ROOTS,cityAt,setClass,setJob,createPlayerFaction,enroll,claimTile,deposit,withdraw,darkEligible,harvestCore,giveCore,possess,playerDeath,cook,harvestIngredient,choosePlayerClass,choosePlayerJob};
+ root.MurimCivilization={init,tick,build,state:null,CITY_DEFS,VILLAGE_POINTS,FACTION_NAMES,CLASSES,JOBS,ROOTS,cityAt,setClass,setJob,createPlayerFaction,enroll,claimTile,deposit,withdraw,darkEligible,harvestCore,giveCore,possess,playerDeath,takeover,cook,harvestIngredient,choosePlayerClass,choosePlayerJob};
  const oldInit=root.MurimCivilization.init;
  root.MurimCivilization.init=function(s){const z=oldInit(s);root.MurimCivilization.state=z;return z};
 })(typeof window==='undefined'?globalThis:window);

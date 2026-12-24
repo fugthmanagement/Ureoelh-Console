@@ -1,7 +1,7 @@
 {
- "version": "30.0+29bab0aceaa3",
+ "version": "30.0+c6b41965825d",
  "count": 184,
- "bytes": 48516093,
+ "bytes": 48518499,
  "files": [
   {
    "path": "advanced-games.js",
@@ -355,8 +355,8 @@
   },
   {
    "path": "murim-civilization.js",
-   "size": 30464,
-   "sha256": "8e27ef167bb795979ed1b62d5f2c481e9c7f851c2149cc08fc7da3fffca20afd"
+   "size": 32497,
+   "sha256": "296bae774e0057b61a5ca5e7138b4afa32f0cfdf3734346a3952389c9dd750ad"
   },
   {
    "path": "murim-command.js",
@@ -601,12 +601,12 @@
   {
    "path": "murim.html",
    "size": 8301,
-   "sha256": "0ad4ff0cd6c1ad10cb6f63d650780371b7e559c03fe1c8e68e780468bec692bd"
+   "sha256": "3dcbff8a07a865e51590ae1cca688e8396cc6a49a9d092b65b142b0c9425f650"
   },
   {
    "path": "murim.js",
-   "size": 110905,
-   "sha256": "5890d08f60b4a206472e14a2507c9f0060645ab89f506932b150b54e0ba057b2"
+   "size": 111278,
+   "sha256": "870a19ab7d432d4a2b080b60c20185ea946155da1934ac37a1909084a55420a5"
   },
   {
    "path": "music/README.txt",
@@ -736,7 +736,7 @@
   {
    "path": "sw.js",
    "size": 7273,
-   "sha256": "6fc8dab21e2edf628b660c6d4a41293dc8a1c41ae0975475165086f173f37c3c"
+   "sha256": "3a96c36396eaf41a7eab809fa9ecfba409c6e6ade9fb3991bf1e69f3a9972069"
   },
   {
    "path": "tycoon.js",

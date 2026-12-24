@@ -28,5 +28,5 @@ assert.ok(ui.includes("deathMarkers=new Map()")&&ui.includes("effects.push({o:dr
 assert.ok(ui.includes("}genesis.tick(dt);GenesisExpansion.tick(s,genesis.data,dt);"),'Genesis NPC simulation continues when the player is in soul form');
 assert.ok(ui.includes("if(k.startsWith('slot')){const artId=+(s.hotkeys||[])[+k.slice(4)];if(artId>=100){const r=MurimInfernal.cast(s,artId,locked)"),'Soul form can activate Dark Mother Gift Art from the skill bar');
 assert.ok(genesis.includes("return hate||(a.kind==='local')!==(b.kind==='local')")&&genesis.includes("if(s.followers.includes(n.id)&&!n.stay&&"),'NPC hostility and follower defense remain active in soul form');
-assert.ok(html.includes('murim-infernal.js?v=11')&&html.includes('genesis-starland.js?v=90')&&html.includes('murim-frontier.js?v=2')&&html.includes('murim.js?v=119'),'Updated modules bypass cached scripts');
+assert.ok(html.includes('murim-infernal.js?v=11')&&html.includes('genesis-starland.js?v=90')&&html.includes('murim-frontier.js?v=2')&&html.includes('murim.js?v=120'),'Updated modules bypass cached scripts');
 console.log('PASS character stats/slider, Transcendent Heavy Sword learn action, undead loyalty/recall/True Life, attacker retaliation wiring');
