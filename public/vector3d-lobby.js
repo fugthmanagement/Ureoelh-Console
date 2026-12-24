@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const OPS=['Woodland','Desert','Urban'];
+const OPS=['Woodland','Desert','Urban','Football player','Basketball player','Cheerleader','Anime girl','Agent in a suit'],OPC=['#536447','#a08c69','#52616a','#b5352c','#e07a22','#c4418a','#7a5cd0','#15181d'],OPN=i=>(OPS[i]||OPS[0])+(i<3?' Ops':'');
 const MODES=['Frontline','Search & Destroy','Capture Territory','Zombie Survival'];
 const WID=['sidearm','assault','lmg','sniper','smg','shotgun'];
 const SYN={sidearm:[['lightweight','steady','quickheal'],'dog'],assault:[['sleight','stopping','quickheal'],'dog'],lmg:[['bandolier','hardhat','juggernaut'],'flame'],
@@ -56,7 +56,7 @@ ready(()=>{
    </div>
    <div class="vsxSelectedWeapon"><b>ACTIVE WEAPON · ${selectedWeaponSlot.toUpperCase()}</b><strong>${selectedGun.name}</strong>${stats(selectedGun)}<small>Damage ${selectedGun.damage} · Range ${selectedGun.range} · Magazine ${selectedGun.mag} · Upgrade ${up}/5</small></div>
    <div class="vsxRow">
-    <button type="button" class="vsxCard op" data-a="pick" data-v="skin"><em>◆ ${OPS[s.skin]||OPS[0]} Ops</em><i style="--c:${['#536447','#a08c69','#52616a'][s.skin]||'#536447'}"></i></button>
+    <button type="button" class="vsxCard op" data-a="pick" data-v="skin"><em>◆ ${OPN(s.skin)}</em><i style="--c:${OPC[s.skin]||OPC[0]}"></i></button>
     ${att.map(([n,v])=>`<button type="button" class="vsxCard att${v?' on':''}" data-a="custom"><em>◆ ${n}</em><strong>${v?v.replace(/ (magazine|optic|sight)$/i,''):'EMPTY'}</strong></button>`).join('')}
    </div>
    <div class="vsxMeleePick"><button type="button" data-a="pick" data-v="melee">◆ MELEE STYLE · ${$('meleeStyle').selectedOptions[0]?.textContent||'Gun butt'} ▾</button></div>
@@ -79,7 +79,7 @@ ready(()=>{
  const opt=(k,v,on,name,desc,img)=>`<button type="button" data-a="set" data-k="${k}" data-v="${v}" class="${on?'on':''}">${img?`<img src="${img}" alt="">`:''}<b>${name}</b><small>${desc||''}</small></button>`;
  function pick(k){
   const s=q();
-  if(k==='skin')sheet('OPERATOR',OPS.map((n,i)=>opt(k,i,s.skin===i,n,'Uniform (looks only)')).join(''));
+  if(k==='skin')sheet('OPERATOR',OPS.map((n,i)=>opt(k,i,s.skin===i,n,i<3?'Uniform (looks only)':'Character skin (looks only)')).join(''));
   else if(k==='map'){const opts=[...$('map').options];sheet('SELECT BATTLEFIELD',opts.map(o=>opt('map',o.value,o.value===$('map').value,o.text,'Map layout')).join(''))}
   else if(k==='melee'){const opts=[...$('meleeStyle').options];sheet('MELEE / CLOSE QUARTERS',opts.map(o=>opt('melee',o.value,o.value===$('meleeStyle').value,o.text,'Combat animation and damage profile')).join(''))}
   else if(k.startsWith('streak')){const n=+k.slice(6),cur=streaks();sheet('SCORESTREAK '+(n+1),Object.entries(X.STREAKS).map(([id,v])=>opt(k,id,cur[n]===id,v.name,v.cost+' points'+(cur.includes(id)&&cur[n]!==id?' · swaps slot':''))).join(''))}
