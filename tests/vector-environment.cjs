@@ -24,7 +24,7 @@ assert.match(game,/createEnvironment/,'environment module is imported');
 assert.match(game,/environment\.build\(\{map,mode,limit,height,isBlocked:/,'environment rebuilds for each selected map');
 assert.match(game,/environment\.update\(dt,p\)/,'player movement drives surface interaction');
 assert.match(game,/vector-environment\.js\?v=3/,'game imports the refreshed environment module');
-assert.match(html,/vector3d\.js\?v=66/,'game entry point refreshes its cache key');
+assert.match(html,/vector3d\.js\?v=67/,'game entry point refreshes its cache key');
 assert.match(sw,/vector-environment\.js\?v=3/,'offline cache includes biome module');
 assert.match(sw,/ureoelh-v160/,'service worker cache version is bumped');
 console.log('PASS Vector Strike biome surfaces, vegetation, puddle entry splashes, ripples, footsteps, map coverage, and offline integration');
