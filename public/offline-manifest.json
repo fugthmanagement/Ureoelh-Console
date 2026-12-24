@@ -1,5 +1,5 @@
 {
- "version": "32.0+d2486c752948",
+ "version": "32.0+c455573d040a",
  "count": 188,
  "bytes": 48603328,
  "files": [
@@ -101,7 +101,7 @@
   {
    "path": "icon.svg",
    "size": 272,
-   "sha256": "275b581d36f9961a4deabcde028893a047e6d9a0830e075556633f88348ea1db"
+   "sha256": "7d3c598924981f5a9c59082135065e3f49112926c684c54b37ce288aad5e6bab"
   },
   {
    "path": "index.html",
