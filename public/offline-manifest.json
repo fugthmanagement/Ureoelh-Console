@@ -1,7 +1,7 @@
 {
- "version": "32.0+ed2600ca986e",
+ "version": "32.0+bcbaa2521a5d",
  "count": 188,
- "bytes": 48592561,
+ "bytes": 48595776,
  "files": [
   {
    "path": "advanced-games.js",
@@ -925,8 +925,8 @@
   },
   {
    "path": "vector3d.js",
-   "size": 157930,
-   "sha256": "04ee30f2897af1294d12a732a84dd50d8e6dd98b1e71933c83719aa7a4b14b52"
+   "size": 161145,
+   "sha256": "6559b3258e104cf261c4d181406832425bb353ebfa8563e19ffc296cc6666361"
   },
   {
    "path": "vendor/three.LICENSE",
