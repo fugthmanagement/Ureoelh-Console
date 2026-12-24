@@ -37,7 +37,7 @@ export const PERKS={
     ['vengeance','Vengeance','Respawn with 40 streak progress']
   ]
 };
-export const STREAKS={uav:{name:'UAV',cost:40},heli:{name:'Support helicopter',cost:120},dog:{name:'K9',cost:60},flame:{name:'Flame',cost:90},mortar:{name:'Mortar strike',cost:95},sentry:{name:'Auto sentry',cost:110},grenade:{name:'Grenade barrage',cost:105},armor:{name:'Armor drop',cost:70}};
+export const STREAKS={uav:{name:'UAV',cost:40},heli:{name:'Support helicopter',cost:120},dog:{name:'K9',cost:60},flame:{name:'Flame',cost:90},mortar:{name:'Mortar strike',cost:95},sentry:{name:'Auto sentry',cost:60},grenade:{name:'Grenade barrage',cost:105},armor:{name:'Armor drop',cost:70}};
 const ALL=[...PERKS[1],...PERKS[2],...PERKS[3]].map(p=>p[0]);
 export const perkCount=()=>ALL.length;
 
@@ -120,6 +120,8 @@ export function buildMap(name,c){
 // ---- perks, streaks, bot AI helpers ----
 export function createArena(c){
   const {T,scene,box,V,rand}=c;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const mesh=(parent,geometry,color,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geometry,new T.MeshStandardMaterial({color}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m};
   const key='vector3d-perks';
   let loadout=['lightweight','stopping','tenacity'];
   try{const s=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(s)&&s.length===3)loadout=s}catch{}
