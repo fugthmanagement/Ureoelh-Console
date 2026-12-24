@@ -165,7 +165,7 @@ export function createArena(c){
       // overclock: boost the player's streak meter
       const s=c.getSupport();if(api._s!==undefined&&s>api._s&&has(p,'overclock'))c.setSupport(Math.min(150,s+(s-api._s)*.4));api._s=c.getSupport();
       // health regen (COD style)
-      if(ms)for(const a of all){if(!a.alive)continue;const delay=has(a,'quickheal')?3:6,max=a.maxHp||100;if(now-(a.hitAt??-99)>delay&&a.hp<max)a.hp=Math.min(max,a.hp+dt*(has(a,'quickheal')?15:11))}
+      if(ms)for(const a of all){if(!a.alive)continue;const delay=has(a,'quickheal')?3:6,max=a.maxHp||100;if(!a.bleed&&now-(a.hitAt??-99)>delay&&a.hp<max)a.hp=Math.min(max,a.hp+dt*(has(a,'quickheal')?15:11))}
       // enemy UAV pings the player unless Ghost
       msgAt-=dt;if(uav[1]>0&&!has(p,'ghost')&&p.alive){if(msgAt<=0){msgAt=4;c.msg('ENEMY UAV ACTIVE')}for(const b of bots)if(b.alive&&b.team===1&&b.pos.distanceTo(p.pos)<60&&Math.random()<dt*.5){b.alert=3;b.heard=p.pos.clone()}}
       if(uav[0]>0)for(const b of bots)if(b.alive&&b.team===0&&Math.random()<dt*.3){const e=bots.find(x=>x.alive&&x.team===1&&!has(x,'ghost')&&x.pos.distanceTo(b.pos)<50);if(e){b.alert=3;b.heard=e.pos.clone()}}
