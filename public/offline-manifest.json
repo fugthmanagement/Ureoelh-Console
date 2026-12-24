@@ -1,7 +1,7 @@
 {
- "version": "31.0+99fa6b6320bd",
+ "version": "31.0+31dd6e86ebe2",
  "count": 185,
- "bytes": 48525086,
+ "bytes": 48527504,
  "files": [
   {
    "path": "advanced-games.js",
@@ -75,8 +75,8 @@
   },
   {
    "path": "genesis-starland.js",
-   "size": 18115,
-   "sha256": "773857e6a9106fa94b5df76cbe008abdd933e1c66c06a3d14444bd0e41212373"
+   "size": 18278,
+   "sha256": "460ca567a4fe4f2b9f9f976e57cbf988933401de1a3c430552eafc414240c140"
   },
   {
    "path": "genesis-tools.js",
@@ -440,8 +440,8 @@
   },
   {
    "path": "murim-hate.js",
-   "size": 6214,
-   "sha256": "0bedbc46ec6bd3801d458e2646d888254dbd7678f3ca6b20be6747446aa748d8"
+   "size": 6405,
+   "sha256": "c1984cd1e7d5ae4f82ecf393a13d461ba0723bcef2e0791e67f87a295aaa4446"
   },
   {
    "path": "murim-heavy-sword.js",
@@ -525,8 +525,8 @@
   },
   {
    "path": "murim-save.js",
-   "size": 4895,
-   "sha256": "538a24d9bdb57b24a6447327c0ac0b313e751ec8dfe1a32bfe0babd2487e1860"
+   "size": 6360,
+   "sha256": "891488aee232473de6ded4087ceeebc2a30215faceafd66316d7f9dd67201ec6"
   },
   {
    "path": "murim-scenery.js",
@@ -606,12 +606,12 @@
   {
    "path": "murim.html",
    "size": 8360,
-   "sha256": "c4977067e50ee4b600c8b000b5a43b088c183af6be205727777a309e16a478d6"
+   "sha256": "18553d5fa2038f8121728b5421296f19b9f26b736a150c69ed49c66a3392768e"
   },
   {
    "path": "murim.js",
-   "size": 111370,
-   "sha256": "d22d51b53415c8d2f2d76bdacccc47db1fa33103f0d94e175cf322bd61844a61"
+   "size": 111969,
+   "sha256": "bbf1fe2e64b516c29c6b9991fce8858d347aad047a91b84f2f16d367b1b05c65"
   },
   {
    "path": "music/README.txt",
@@ -741,7 +741,7 @@
   {
    "path": "sw.js",
    "size": 7299,
-   "sha256": "d77ad33160614c5ef8fa56b36453cada98c279051d0ef0d2b1f371629bcd3678"
+   "sha256": "0ee0bf352ae87247900abdda7a4419ea44ae5b335728e1109867b09cc310f585"
   },
   {
    "path": "tycoon.js",

@@ -13,7 +13,19 @@ function get(i){return read(prefix+i)||read(prefix+i+':prev')||read(prefix+i+':b
 function source(i){return read(prefix+i)?'main':read(prefix+i+':prev')?'prev':read(prefix+i+':backup')?'backup':null}
 function status(i){const k=prefix+i,raw=localStorage.getItem(k),m=read(k),src=source(i);return {slot:i,exists:raw!=null||!!src,source:src,damaged:raw!=null&&!m,savedAt:(get(i)||{}).savedAt||0}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){throw e}}
-function write(i,s){if(!valid(s))throw Error('Invalid world');const k=prefix+i;let text;try{text=JSON.stringify({savedAt:Date.now(),state:s})}catch(e){throw Error('Save data could not be serialised: '+e.message)}
+/* Background save: the slow packing runs in a worker and nothing is re-read or re-unpacked, so play does not stall. */
+const gen={},trusted={},backupAt={},jobs=new Map();let worker=null,jobId=0;
+function packAsync(text){if(!worker){const src='const MARK='+JSON.stringify(MARK)+',MAX='+MAX+';'+pack.toString()+';onmessage=e=>postMessage({id:e.data.id,out:pack(e.data.text)})';const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));worker=new Worker(url);
+ worker.onmessage=e=>{jobs.get(e.data.id)?.ok(e.data.out);jobs.delete(e.data.id)};worker.onerror=()=>{for(const j of jobs.values())j.no(Error('save worker failed'));jobs.clear();worker=null}}
+ return new Promise((ok,no)=>{const id=++jobId;jobs.set(id,{ok,no});worker.postMessage({id,text})})}
+async function writeAsync(i,s){if(!valid(s))throw Error('Invalid world');const g=gen[i]=(gen[i]||0)+1,k=prefix+i,savedAt=Date.now();let stored;
+ try{const text=JSON.stringify({savedAt,state:s});stored=text.length>900000?await packAsync(text):text}catch{return g===gen[i]?write(i,s):null}
+ if(g!==gen[i])return null;/* a newer save happened meanwhile */
+ const old=localStorage.getItem(k);
+ if(old!==null&&(old===trusted[k]||read(k)))try{put(k+':prev',old);if(savedAt-(backupAt[k]||0)>60000){put(k+':backup',old);backupAt[k]=savedAt}}catch{try{localStorage.removeItem(k+':backup')}catch{}}
+ try{put(k,stored)}catch{return write(i,s)}
+ trusted[k]=stored;return savedAt}
+function write(i,s){if(!valid(s))throw Error('Invalid world');gen[i]=(gen[i]||0)+1;const k=prefix+i;let text;try{text=JSON.stringify({savedAt:Date.now(),state:s})}catch(e){throw Error('Save data could not be serialised: '+e.message)}
  const r=JSON.parse(text);if(!valid(r.state))throw Error('Serialised world failed validation');
  const old=read(k);let rawOld=old?JSON.stringify(old):null;if(rawOld&&rawOld.length>900000)rawOld=pack(rawOld);/* three plain copies of a big world do not fit */
  // keep last good copy before touching main; throttled long-term backup every minute
@@ -26,4 +38,4 @@ function parse(raw){const r=JSON.parse(raw),s=r.state||r;if(!valid(s))throw Erro
 let cloudAt={},cloudQueue={};
 async function cloudRead(i){try{const api=window.UreoelhCloud;if(!api?.user||!api.loadWorld)return null;const r=await api.loadWorld('starland-slot-'+i),state=r?.state||r;if(!valid(state))return null;return {savedAt:r?.savedAt||Date.now(),state:JSON.parse(JSON.stringify(state))}}catch{return null}}
 function cloudWrite(i,s,force=false){const api=window.UreoelhCloud;if(!api?.user||!api.saveWorld||!valid(s))return Promise.resolve(false);const now=Date.now();if(!force&&now-(cloudAt[i]||0)<60000)return Promise.resolve(false);let snapshot;try{snapshot=JSON.parse(JSON.stringify(s));if(!valid(snapshot))return Promise.resolve(false)}catch{return Promise.resolve(false)}cloudAt[i]=now;const key=String(i),prior=cloudQueue[key]||Promise.resolve();const job=prior.catch(()=>false).then(()=>api.saveWorld('starland-slot-'+i,{savedAt:now,state:snapshot})).then(()=>true).catch(()=>false);cloudQueue[key]=job;return job}
-window.StarlandSave={pack,unpack,get,write,migrate,parse,cloudRead,cloudWrite,status,source,backup:i=>read(prefix+i+':backup'),prev:i=>read(prefix+i+':prev'),valid}})();
+window.StarlandSave={pack,unpack,get,write,writeAsync,migrate,parse,cloudRead,cloudWrite,status,source,backup:i=>read(prefix+i+':backup'),prev:i=>read(prefix+i+':prev'),valid}})();

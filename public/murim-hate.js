@@ -12,6 +12,8 @@
   if(!n||!Number.isFinite(n.id)||ally(s,n))return null;
   const h=init(s),f=h.foes[n.id]||(h.foes[n.id]={score:0,hits:0,at:0,hitMe:false});
   f.name=n.name;f.at=h.clock;h.combatUntil=h.clock+COMBAT;
+  /* anyone who attacks you or yours, or is attacked, turns hostile */
+  n.hostile=true;n.relation=Math.min(n.relation||0,-20);if(n.genesis)n.genesis.threat=Math.max(n.genesis.threat||0,30);
   if(hitMe&&f.hitMe&&h.clock-f.lastHit<1)return f;/* auras tick every frame: count them once a second */
   if(hitMe)f.lastHit=h.clock;f.score=Math.min(100,f.score+points);if(hitMe){f.hits++;f.hitMe=true}
   const key=factionKey(n);
