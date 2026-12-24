@@ -203,3 +203,6 @@
 #vsAllBtn[hidden]{display:none!important}
 body.vs-briefing #hud>*{visibility:hidden!important;pointer-events:none!important}
 body.vs-briefing #hud{pointer-events:none!important}
+
+#zombieBuy{position:absolute;left:50%;top:62%;transform:translateX(-50%);z-index:30;min-height:46px;padding:10px 18px;border:2px solid #f3d27a;border-radius:12px;background:#14231de8;color:#fff;font:800 14px system-ui;pointer-events:auto}
+#zombieBuy[hidden]{display:none}
