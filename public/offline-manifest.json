@@ -1,7 +1,7 @@
 {
- "version": "31.0+7f4ff9a9b6f9",
- "count": 185,
- "bytes": 48541957,
+ "version": "31.0+47dfa7dc041a",
+ "count": 186,
+ "bytes": 48545407,
  "files": [
   {
    "path": "advanced-games.js",
@@ -100,8 +100,8 @@
   },
   {
    "path": "index.html",
-   "size": 5282,
-   "sha256": "71f6533b8240711abcba0b40dd174d3a92135e0bd548967755cccc5d485ced4b"
+   "size": 5324,
+   "sha256": "9c13247aaf8f8133c87729fecad88e2746e7425736df28ce21263b37ca4abb06"
   },
   {
    "path": "kid-audio.js",
@@ -605,8 +605,8 @@
   },
   {
    "path": "murim.html",
-   "size": 8360,
-   "sha256": "18553d5fa2038f8121728b5421296f19b9f26b736a150c69ed49c66a3392768e"
+   "size": 8402,
+   "sha256": "7f9f9cdfbb191ba368af98346bcd8e2b0a118f98eef59e83fb45984e02e0dcc2"
   },
   {
    "path": "murim.js",
@@ -634,14 +634,19 @@
    "sha256": "0ccc1b0b40d6ecd83f589a15393cc523b009d9c1c96aa35878d3a2f4ce4d08bc"
   },
   {
+   "path": "pc-controls.js",
+   "size": 2287,
+   "sha256": "92e7e3c08754e22bed2309c6a57ad53403e2bebffda7d2eb664992680e2ec1f8"
+  },
+  {
    "path": "play.css",
    "size": 4377,
    "sha256": "f5647c85715efa52de9e6c36bd222d508410eedeacfe59d000a1237548e8d440"
   },
   {
    "path": "play.html",
-   "size": 3924,
-   "sha256": "0f24be4ce016b0507f55219a66be5cc580e8133ae856154b82bbea9ea06bbcbc"
+   "size": 3966,
+   "sha256": "731494d498aed22c02273cb7b1d8a62b3d1d890ba28370c6e65777e92b96f054"
   },
   {
    "path": "play.js",
@@ -660,8 +665,8 @@
   },
   {
    "path": "sports.html",
-   "size": 2513,
-   "sha256": "dd23999ce9418580c503a008e59883dc24b52caa4656ae57f10dbf4560f6b164"
+   "size": 2555,
+   "sha256": "16aa4ce122924f6e80e0a9e4c42b585a8fdc5ded6a1077a7af82d61bb8dbf163"
   },
   {
    "path": "sports.js",
@@ -740,8 +745,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7299,
-   "sha256": "ae5dcf0092b5ad5eba71756353918deba98577c347898c28f077043c976e67c6"
+   "size": 7322,
+   "sha256": "819a7fe16c16348c1db11802a1e26a5be15f305538447bc8b25363646930d020"
   },
   {
    "path": "tycoon.js",
@@ -905,13 +910,13 @@
   },
   {
    "path": "vector3d.html",
-   "size": 12968,
-   "sha256": "c1dfebcc285bdf406694b88e3838e5b1a25741f7ef3c8fbea686c815e1d2413c"
+   "size": 13010,
+   "sha256": "487d7be67c7218e8663491de53dfc6398dae8942c6608f9043bc394664e59cd5"
   },
   {
    "path": "vector3d.js",
-   "size": 125359,
-   "sha256": "aab101eabeb9a11c3de66eece30e1f906c41c5f0b3e26cb6683a2a4370f91690"
+   "size": 126289,
+   "sha256": "9fd2dff090e74ad60706ccf17e84b083fee0d7621d9da1e9782ec748434e0d68"
   },
   {
    "path": "vendor/three.LICENSE",
