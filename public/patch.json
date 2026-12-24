@@ -1,8 +1,12 @@
 {
-  "patch": "31.0",
-  "updated": "2026-12-23T19:48:00-05:00",
+  "patch": "32.0",
+  "updated": "2026-12-24T03:30:00-05:00",
   "branch": "main",
   "notes": [
+    "Vector Strike: Zombie Survival is back, and its freeze is fixed",
+    "Battle Royale: enemies drop all over, guns in supply crates",
+    "Computer controls: mouse, WASD, arrows and number pad",
+    "Console: choose what you play on",
     "Starland: saving works with full storage",
     "Starland: summon and recall picker",
     "Starland: neon undead and less lag",
@@ -60,54 +64,53 @@
   ],
   "games": {
     "murim": {
-      "version": "29.5",
-      "updated": "2026-12-22T05:30:00-05:00",
+      "version": 199,
+      "updated": "2026-12-24T02:50:03-05:00",
       "notes": [
-        "Villagers follow daily schedules: home, work, market, patrol; children appear near their homes by day",
-        "Nobility: village leaders, taxes, guard pay; your title grows with the villages you hold",
-        "Disciplines tab: Ki, Magic, Chakra and Nen, each trained separately",
-        "Atlas tab: Starme, the peninsula, the islands and six continents still to come",
-        "Village smiths arm guards and forge weapons you order"
+        "Games: computer controls (mouse, WASD, arrows, number pad) and an 'I play on' setting",
+        "Wuxia: fix lag (background saving, 20 Hz NPC brain), remove particle cubes, attackers turn hostile",
+        "Wuxia: screen blood, hit-direction arrow, NPC blood bursts and slashes, Qi guard dome",
+        "Wuxia: take over a living undead follower's body; the old body rises as your follower"
       ]
     },
     "fps": {
-      "version": 19,
-      "updated": "2026-12-23T07:15:00-05:00",
+      "version": 78,
+      "updated": "2026-12-24T02:50:03-05:00",
       "notes": [
-        "Vector Strike: fixed the freeze when a match started",
-        "Stance, slide, jump and grenades now respond while you hold the joystick",
-        "Frag, Molotov, sticky and mine kill outright; choose lethal and tactical on the loadout screen",
-        "Smarter squads: six roles, shared enemy sightings, real cover and paths through doors"
+        "Games: computer controls (mouse, WASD, arrows, number pad) and an 'I play on' setting",
+        "Vector Strike: enemies drop all over the map, guns in crates, primary pickup covered by a test",
+        "Vector Strike: bring Zombie Survival back and fix the zombie-mode freeze",
+        "Fix Vector Strike freeze: two scripts built the scorestreak bar and crashed the game loop"
       ]
     },
     "circuit": {
-      "version": 8,
-      "updated": "2026-12-07T16:14:02-05:00",
+      "version": 9,
+      "updated": "2026-12-23T07:25:11-05:00",
       "notes": [
+        "Patch 30.0: merge squad AI and gun feel with combat update; fix match-start freeze and two-finger controls",
         "V62 shared camera adapters, WebGL racing and Prism, sports possession and match saves",
         "V49 Starland Wuxia full WebGL cultivation RPG, sects and living world prototype",
-        "V43 Sports series: team soccer, league and cup, basketball, gridiron and tennis",
-        "V42 dimensional casual art, soccer players and confirmed soundtrack mapping"
+        "V43 Sports series: team soccer, league and cup, basketball, gridiron and tennis"
       ]
     },
     "snake": {
-      "version": 8,
-      "updated": "2026-12-07T16:14:02-05:00",
+      "version": 9,
+      "updated": "2026-12-23T07:25:11-05:00",
       "notes": [
+        "Patch 30.0: merge squad AI and gun feel with combat update; fix match-start freeze and two-finger controls",
         "V62 shared camera adapters, WebGL racing and Prism, sports possession and match saves",
         "V49 Starland Wuxia full WebGL cultivation RPG, sects and living world prototype",
-        "V43 Sports series: team soccer, league and cup, basketball, gridiron and tennis",
-        "V42 dimensional casual art, soccer players and confirmed soundtrack mapping"
+        "V43 Sports series: team soccer, league and cup, basketball, gridiron and tennis"
       ]
     },
     "soccer": {
-      "version": 13,
-      "updated": "2026-12-16T12:34:40-05:00",
+      "version": 14,
+      "updated": "2026-12-24T02:50:03-05:00",
       "notes": [
+        "Games: computer controls (mouse, WASD, arrows, number pad) and an 'I play on' setting",
         "Upgrade Ureoelh offline game engine support",
         "V64 restore V62 soccer stadium proportions and classic camera, retain orbit and career, refine contact shadows and ball texture",
-        "V63 guard club dashboard DOM initialization in headless simulation",
-        "V63 align keyboard orbit controls, preserve 2D preference, clear cancelled pressure"
+        "V63 guard club dashboard DOM initialization in headless simulation"
       ]
     },
     "hoops": {

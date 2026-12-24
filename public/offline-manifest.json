@@ -1,7 +1,7 @@
 {
- "version": "31.0+47dfa7dc041a",
+ "version": "32.0+091b89d68257",
  "count": 186,
- "bytes": 48545407,
+ "bytes": 48545698,
  "files": [
   {
    "path": "advanced-games.js",
@@ -630,8 +630,8 @@
   },
   {
    "path": "patch.json",
-   "size": 14407,
-   "sha256": "0ccc1b0b40d6ecd83f589a15393cc523b009d9c1c96aa35878d3a2f4ce4d08bc"
+   "size": 14698,
+   "sha256": "585453bf0d99f9952fd5dc38c4980ef28de2c34f61d76609246c49be7128f8c9"
   },
   {
    "path": "pc-controls.js",
