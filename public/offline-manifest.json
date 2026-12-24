@@ -1,7 +1,7 @@
 {
- "version": "32.0+edb4eb8223b3",
- "count": 187,
- "bytes": 48580258,
+ "version": "32.0+e957aa289009",
+ "count": 188,
+ "bytes": 48589290,
  "files": [
   {
    "path": "advanced-games.js",
@@ -750,8 +750,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7344,
-   "sha256": "5ee20781ae6378ca990f7080323a5b1f0f66a889efc7430fb024f78e28e1eca5"
+   "size": 7371,
+   "sha256": "e2481c6d4fd26107d17f5d9dd7ec7fee618eb89dba6ef402ca3fe3354942a48e"
   },
   {
    "path": "tycoon.js",
@@ -822,6 +822,11 @@
    "path": "vector-models/sniper.json",
    "size": 410,
    "sha256": "2d8f853eaaa67356227df78e050b396fe9469f41f5db550e1286b156e593c3ba"
+  },
+  {
+   "path": "vector-mountain.js",
+   "size": 7524,
+   "sha256": "8191ff05969a7874f9dca2868d18754f58286775a6c90f7a773919b72a62ace8"
   },
   {
    "path": "vector-music/Carefree.mp3",
@@ -916,12 +921,12 @@
   {
    "path": "vector3d.html",
    "size": 13341,
-   "sha256": "cc45123d41a64da805ebbaabfaec11afbe023860dbc14477e85b9bd24c7bd408"
+   "sha256": "7e0aff96e134f1676d6c18db2b60cfc9ee76fa7db9d5700e25c8d0f2106d94d9"
   },
   {
    "path": "vector3d.js",
-   "size": 155183,
-   "sha256": "336bcce5aed324f6f64b15f8e7c71799c0241bc743417106ac73f79c3d756c2b"
+   "size": 156664,
+   "sha256": "49f152a86351419dc1670ac476a0294ea5ce7ae016ba930c02fca29276cf002a"
   },
   {
    "path": "vendor/three.LICENSE",
