@@ -14,8 +14,8 @@ android {
         versionCode 29300 + run
         versionName "29.3.${run}"
         buildConfigField 'String', 'APK_URL', '"https://github.com/fugthmanagement/Ureoelh-Console/releases/download/apk-latest/Ureoelh-latest.apk"'
-        // Where the live site is published (GitHub Pages). Live slider syncs from here.
-        buildConfigField 'String', 'SITE_URL', '"https://fugthmanagement.github.io/Ureoelh-Console/public/"'
+        // Canonical Vercel production site. Live slider syncs from this public site path.
+        buildConfigField 'String', 'SITE_URL', '"https://ureoelh-console.vercel.app/public/"'
     }
 
     buildFeatures {
