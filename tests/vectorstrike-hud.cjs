@@ -23,3 +23,17 @@ assert.ok(game.includes("i.kind==='ammo'&&i.id===b.weapon&&b.reserve<W[b.weapon]
 assert.ok(game.includes('const riskLimit=urgent?.92:confident?.72:.38'),'NPC loot decisions account for urgency and confidence under nearby threat');
 console.log('PASS Vector Strike HUD syntax, multiplayer tactical-map access, active touch-control spacing, and vehicle basics');
 
+
+// Vector Strike weapon rig, pose, and camera-aligned targeting regressions.
+assert.ok(game.includes("gun.userData.gripRig=gripRig"),'first-person arms and hands are attached to the equipped weapon');
+assert.ok(game.includes("hands.userData.leftArm.position.set"),'support hand animates with the reload instead of floating independently');
+assert.ok(!game.includes('camera.userData.fpArms'),'detached camera-space placeholder arms are removed');
+assert.ok(game.includes("u.arms[j].rotation.x+=(armTarget+swing*.10-u.arms[j].rotation.x)*.22"),'third-person arms animate through ready, ADS, movement, and reload poses');
+assert.ok(game.includes("u.gun.rotation.set(aimingPose?-.10:reloadPose?-.20:runPose?.06:0"),'third-person weapon follows the operator combat pose');
+assert.ok(game.includes("g.rotation.set(-.08,0,-.10)"),'lobby weapon points forward instead of being rotated upright');
+assert.ok(game.includes("function actor(t,pos,isPlayer=false){let g=soldier("),'combat NPCs use the tactical soldier rig rather than random non-combat outfits');
+assert.ok(game.includes("camera.getWorldDirection(V()).normalize()"),'hitscan follows the actual camera center ray');
+assert.ok(game.includes("p.g.userData.gun?.localToWorld(V(0,0,-.62))"),'third-person tracers begin at the visible weapon muzzle');
+assert.ok(game.includes('cumulativeTeamScore()'),'match score display continues using the cumulative team score');
+assert.ok(game.includes('roundWins'),'round-win tally remains separate from per-round elimination counters');
+console.log('PASS Vector Strike weapon grip rig, combat poses, camera-aligned targeting, and match score persistence invariants');
