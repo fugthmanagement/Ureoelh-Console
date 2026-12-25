@@ -1,0 +1,21 @@
+// Craps-style dice and five-card draw poker, fictional cash only.
+import {G,say,save} from './city3d.js?v=5';
+const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:#03060fdd';box.hidden=true;document.body.append(box);
+const die=()=>1+(Math.random()*6|0),face=n=>'⚀⚁⚂⚃⚄⚅'[n-1];
+function screen(title){box.hidden=false;box.innerHTML=`<div style="width:min(420px,94vw);text-align:center;background:#0d1a14;border:2px solid #ffe14d;border-radius:18px;padding:14px"><h3 style="margin:0">${title}</h3><div data-v style="min-height:84px;font-size:56px;display:flex;gap:6px;justify-content:center;align-items:center"></div><p data-t style="margin:6px;min-height:36px"></p><div data-b style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div>`;
+ const q=s=>box.querySelector(s);return {v:q('[data-v]'),t:q('[data-t]'),buttons(list){q('[data-b]').replaceChildren(...list.map(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;return b}))}}}
+const close=()=>{box.hidden=true;save()};
+G.dice=({title='Dice Alley',bet=5,done}={})=>{const u=screen(title),s=G.s;let point=0,rolling=false;
+ const idle=()=>{u.buttons([[point?'Roll':`Shoot $${bet}`,roll],...(point?[]:[['Raise bet',()=>{bet=bet>=50?5:bet*2;idle()}],['Walk away',close]])])};
+ function roll(){if(rolling)return;if(!point){if(s.cash<bet){u.t.textContent='Not enough cash.';return}s.cash-=bet}rolling=true;u.buttons([]);let i=0;const spin=setInterval(()=>{const a=die(),b=die();u.v.textContent=face(a)+' '+face(b);if(++i<9)return;clearInterval(spin);rolling=false;const n=a+b;let won=0;
+  if(!point){if(n===7||n===11)won=1;else if(n<4||n===12)won=-1;else{point=n;u.t.textContent=`Point is ${n}. Roll it again before a 7.`;return idle()}}else if(n===point)won=1;else if(n===7)won=-1;else{u.t.textContent=`${n}. Still need ${point}.`;return idle()}
+  point=0;if(won>0)s.cash+=bet*2;u.t.textContent=`${n}. ${won>0?'You win $'+bet+'!':'You lose $'+bet+'.'} Cash $${s.cash}`;save();idle();done?.(won);if(G.s!==s)close()},80)}
+ u.v.textContent='⚀ ⚅';u.t.textContent=`7 or 11 wins, 2, 3 or 12 loses, anything else is your point. Cash $${s.cash}`;idle()};
+const RANK='23456789TJQKA',PAY={'Royal flush':100,'Straight flush':40,'Four of a kind':20,'Full house':8,'Flush':6,'Straight':4,'Three of a kind':3,'Two pair':2,'Jacks or better':1};
+export function rankHand(h){const r=h.map(c=>c.r).sort((a,b)=>a-b),n={};for(const x of r)n[x]=(n[x]||0)+1;const c=Object.values(n).sort((a,b)=>b-a),flush=h.every(x=>x.s===h[0].s),straight=c.length===5&&(r[4]-r[0]===4||r.join()==='0,1,2,3,12');
+ if(straight&&flush)return r[0]===8?'Royal flush':'Straight flush';if(c[0]===4)return 'Four of a kind';if(c[0]===3&&c[1]===2)return 'Full house';if(flush)return 'Flush';if(straight)return 'Straight';if(c[0]===3)return 'Three of a kind';if(c[0]===2&&c[1]===2)return 'Two pair';if(c[0]===2&&+Object.keys(n).find(k=>n[k]===2)>=9)return 'Jacks or better';return ''}
+G.poker=(bet=5)=>{const u=screen('Card Room · Five-card draw'),s=G.s;let deck,hand,held;
+ const draw=()=>deck.splice(Math.random()*deck.length|0,1)[0],show=live=>u.v.replaceChildren(...hand.map((c,i)=>{const b=document.createElement('button');b.style.cssText=`font-size:22px;width:54px;height:76px;background:#fff;color:${c.s%3?'#c62233':'#111'};border:4px solid ${held[i]?'#ffe14d':'#fff'}`;b.textContent=RANK[c.r]+'♠♥♦♣'[c.s];if(live)b.onclick=()=>{held[i]=!held[i];show(true)};return b}));
+ const idle=()=>u.buttons([[`Deal $${bet}`,deal],['Raise bet',()=>{bet=bet>=50?5:bet*2;idle()}],['Leave',close]]);
+ function deal(){if(s.cash<bet){u.t.textContent='Not enough cash.';return}s.cash-=bet;deck=[];for(let r=0;r<13;r++)for(let k=0;k<4;k++)deck.push({r,s:k});hand=[0,1,2,3,4].map(draw);held=[0,0,0,0,0];show(true);u.t.textContent='Tap cards to HOLD, then draw.';u.buttons([['Draw',()=>{hand=hand.map((c,i)=>held[i]?c:draw());held=[0,0,0,0,0];show(false);const h=rankHand(hand),win=bet*(PAY[h]?PAY[h]+1:0);s.cash+=win;u.t.textContent=`${h||'Nothing'}${win?` — paid $${win}`:''}. Cash $${s.cash}`;save();idle()}]])}
+ u.v.textContent='🂠🂠🂠';u.t.textContent=`Jacks or better pays. Cash $${s.cash}`;idle()};

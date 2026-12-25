@@ -67,4 +67,3 @@ G.hooks.push((dt,t)=>{const s=G.s,h=G.hero.position;
    else for(const n of c.men){if(n.down)continue;n.angry=false;n.squat=true;n.g.position.copy(n.home);n.g.rotation.y=n.face}
   if(c.mad<=0){for(const n of c.men)if(n.squat&&!n.down){n.g.position.y=-.42;n.g.legs[0].rotation.x=n.g.legs[1].rotation.x=-1.3;n.g.rotation.y=n.face}
    if(!G.car&&Math.hypot(c.x-h.x,c.z-h.z)<4)G.action={label:'Shoot dice',run:()=>streetDice(c)}}}});
-G.dice??=({title,bet,done})=>{const s=G.s;if(s.cash<bet)return say('You need $'+bet+'.');const a=rnd(2,13),b=rnd(2,13);s.cash+=a>b?bet:a<b?-bet:0;say(`${title}: you ${a}, them ${b}.`);done?.(a-b)};

@@ -30,5 +30,5 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] 1. Fair arrests + wanted circle, cars don't overlap, free camera (look up/down, pinch zoom)
 - [x] 2. Mug/rob people and every shop, ATM, bank on phone
 - [x] 3. NPC goals and schedules, dialogue, lick offers, crew, street dice crews
-- [ ] 4. Real dice and card mini games
+- [x] 4. Real dice and card mini games
 - [ ] 5. Visible save slot, full map with unlocks, release/hospital/arrest cutscenes

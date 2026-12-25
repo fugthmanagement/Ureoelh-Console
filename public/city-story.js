@@ -10,7 +10,7 @@ const DOORS={
  phone:()=>panel('Signal Phones','New smartphone: contacts, messages and a map.',S().phone?[]:[['Buy smartphone — $45',()=>pay(45,()=>{S().phone=true;say('New phone. Tap 📱 to open it.')})]]),
  clothes:()=>panel('Threads','Now wearing: '+S().fit,[['Streetwear — $25',()=>pay(25,()=>{S().fit='Streetwear';S().rep+=1;dress()})],['Designer fit — $80',()=>pay(80,()=>{S().fit='Designer';S().rep+=3;dress()})]]),
  store:()=>panel('Corner Store','Rain comes through here.',S().umbrella?[]:[['Buy umbrella — $12',()=>pay(12,()=>{S().umbrella=true;say('Umbrella ready.')})]]),
- dice:()=>again('dice'),cards:()=>again('cards'),
+ dice:()=>G.dice?G.dice():again('dice'),cards:()=>G.poker?G.poker():again('cards'),
  court:()=>panel('Community Court','Work is steady. A lick pays more and brings heat.',[
   ['Day job — carry crates',()=>job()],
   ['Hit a lick with a partner',()=>{const s=S();if(!s.contacts.length)return say('Nobody trusts you yet. Get somebody’s number first.');const who=s.contacts.at(-1),win=Math.random()<.65;s.licks++;G.crime?.(win?1:2);if(win){const n=40+(Math.random()*50|0);s.cash+=n;say(`You and ${who} came up: $${n}. People are talking.`)}else say(`It fell apart. ${who} got you both out, but you are hot now.`)}]]),
