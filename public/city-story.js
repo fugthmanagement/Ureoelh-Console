@@ -22,7 +22,7 @@ function nextChapter(){const s=S(),options=[['licks',s.licks,'Somebody heard abo
 function home(){const s=S();if(s.chapter===1){const [,,text,at]=nextChapter();s.chapter=2;s.next={text,at};say('CHAPTER 1 COMPLETE. Next: '+text,8)}else{s.heat=Math.max(0,s.heat-1);s.clock+=240;say('You slept it off.')}save()}
 const phoneBtn=document.createElement('button');phoneBtn.textContent='📱';phoneBtn.style.cssText='position:fixed;right:64px;top:10px';document.body.append(phoneBtn);
 phoneBtn.onclick=()=>{const s=S();if(!G.playing)return;if(!s.phone)return panel('Old phone','Emergency calls only. Buy a smartphone at Signal Phones.',[]);
- panel('Phone',`Contacts: ${s.contacts.join(', ')||'none yet'}\nMessages: ${s.next?.text||'Nothing new.'}`,Object.entries(PLACES).filter(([k])=>k!=='prison').map(([k,p])=>['Map to '+p.name,()=>{G.objective={text:'Go to '+p.name,at:k};G.manual=true}]))};
+ panel('Phone',`Contacts: ${s.contacts.join(', ')||'none yet'}\nMessages: ${s.next?.text||'Nothing new.'}`,[['🏦 Bank app',()=>G.bank?.()],...Object.entries(PLACES).filter(([k])=>k!=='prison').map(([k,p])=>['Map to '+p.name,()=>{G.objective={text:'Go to '+p.name,at:k};G.manual=true}])])};
 let chapter=0,wasPlaying=false;
 G.hooks.push(dt=>{const s=S();if(!wasPlaying||chapter!==s.chapter){chapter=s.chapter;wasPlaying=s;dress();G.manual=false}
  if(!G.manual)G.objective=s.chapter>1&&s.next?{...s.next}:{text:'Get to your apartment',at:'home'};
