@@ -1,7 +1,7 @@
 {
- "version": "32.0+81adfbc7ec8b",
- "count": 203,
- "bytes": 48681840,
+ "version": "32.0+a56e859d7008",
+ "count": 216,
+ "bytes": 48699118,
  "files": [
   {
    "path": "advanced-games.js",
@@ -755,8 +755,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7698,
-   "sha256": "dbe3bd651b4b1e52329b09b265fa562b737101574a8865890b508b9fb554ba35"
+   "size": 7988,
+   "sha256": "7a5f9b910af12e2efbac1ce2121fa08317564cb0cd4a390edbf853628d66f3bf"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -764,9 +764,34 @@
    "sha256": "ec6a922f2a09400477c101813118ecc37a89fc400bc46d00725608b0d2bc4366"
   },
   {
+   "path": "thumbs/bus.svg",
+   "size": 1002,
+   "sha256": "7c8ad7551d625eb5f1280e78b393141e7beb1348bfc8d197737dd40efe4ade15"
+  },
+  {
+   "path": "thumbs/cards.svg",
+   "size": 1185,
+   "sha256": "e0bfb40e00a8612b4f5b9247b686793d3ccbc29589ef2d399c1de6ce188643bc"
+  },
+  {
    "path": "thumbs/circuit.svg",
    "size": 1744,
    "sha256": "fa5ed95ceb4ad2970c9feec3c405706ab50dcdf88d573a4f25ed2211d2569b58"
+  },
+  {
+   "path": "thumbs/color.svg",
+   "size": 1737,
+   "sha256": "90ecf834403f914928e56b005896fd450a08636eb69ff06258d2374e96352ad7"
+  },
+  {
+   "path": "thumbs/crew.svg",
+   "size": 938,
+   "sha256": "a637126110e42d439cdcf1f6eb453e6fd70e98985061e394e98d2068b97e17b2"
+  },
+  {
+   "path": "thumbs/farm.svg",
+   "size": 1197,
+   "sha256": "b980c9ad37422315b3163ed5aa2b6e89aa6168edebf845d24ae05fbfc7009747"
   },
   {
    "path": "thumbs/football.svg",
@@ -779,9 +804,19 @@
    "sha256": "c14bbd6b6814360332109fc589d304eaff228c2d994cab100e3de006d0338c01"
   },
   {
+   "path": "thumbs/grandprix.svg",
+   "size": 1282,
+   "sha256": "e6c6f6338779144248dfc4cf43d918a50b880492b9e364e4b5c00b480875dc02"
+  },
+  {
    "path": "thumbs/hoops.svg",
    "size": 1180,
    "sha256": "ef632dcd18931d3aa8e00cc38a2b2cb56768357b2118aa0a486c8dafd69401ea"
+  },
+  {
+   "path": "thumbs/marbles.svg",
+   "size": 1164,
+   "sha256": "5fb7e03c3e05cf1be40f0be8542e6671d765c3f7b1f64d210b4bf601970d5b22"
   },
   {
    "path": "thumbs/match.svg",
@@ -794,6 +829,21 @@
    "sha256": "4623f40f3b324cbbfaee3679d6e8db7d318b03809fc03b71115118266c0986b0"
   },
   {
+   "path": "thumbs/necromancer.svg",
+   "size": 1243,
+   "sha256": "b06e5aa9babb5eaf839fa22114565bbab03cbd458e3689af9f3061c7e0710de7"
+  },
+  {
+   "path": "thumbs/parking.svg",
+   "size": 1420,
+   "sha256": "3773a0a8f18546702aed2135d96a78e7987a75c80e384f6278b1595c35c9e79d"
+  },
+  {
+   "path": "thumbs/pixels.svg",
+   "size": 2335,
+   "sha256": "0c7d9ad6159647c2f264e8e5428c5932e551fc4d198de1f763c9889f494217f3"
+  },
+  {
    "path": "thumbs/rpg.svg",
    "size": 1053,
    "sha256": "63baa3d44a1b67bd9b99441d62425348d306e32c754270d69533c3d9ef532335"
@@ -802,6 +852,11 @@
    "path": "thumbs/rush.svg",
    "size": 1082,
    "sha256": "55571133dc5541f4ed4f3f50cf1c784ea218ef4285165835ff13c272d8e3ca53"
+  },
+  {
+   "path": "thumbs/screws.svg",
+   "size": 1034,
+   "sha256": "d46d302b97fd13308ad07861dd12c3510bcf748e3ba24c7257770a95264c3a3f"
   },
   {
    "path": "thumbs/snake.svg",
@@ -817,6 +872,16 @@
    "path": "thumbs/tennis.svg",
    "size": 1037,
    "sha256": "25223a5a35dd1a2d24befa1fb2fde4cd166a29b6ff83d561efe0e22ad28aeb7f"
+  },
+  {
+   "path": "thumbs/territory.svg",
+   "size": 1063,
+   "sha256": "08f7c3efff4e1f33698559d06a3d2b62c1915c86eb7686283370105d21686ad3"
+  },
+  {
+   "path": "thumbs/words.svg",
+   "size": 1388,
+   "sha256": "b76eee4b13441f97df0ca40ff4897eddd14561d8cf7ec2e542674f70276abe39"
   },
   {
    "path": "tycoon.js",
@@ -996,7 +1061,7 @@
   {
    "path": "vector3d.html",
    "size": 13486,
-   "sha256": "1500833eb9bb558c203e083caeaa1ccd4ad9734d65af9e9f19b754a39318f8c0"
+   "sha256": "e0097fd61bae9d5689b7831a787d3cfb6690e48f2d228f03d069f50e9d215943"
   },
   {
    "path": "vector3d.js",

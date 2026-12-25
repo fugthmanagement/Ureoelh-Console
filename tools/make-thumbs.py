@@ -1,9 +1,9 @@
 # Draws one SVG thumbnail per game: python3 tools/make-thumbs.py
 import re, random, html
 src=open('public/games.js').read()
-import subprocess, json
+import subprocess, json, sys
 js="global.window={};require('./public/games.js');console.log(JSON.stringify(window.Ureoelh.catalog.map(g=>[g.id,g.title,g.genre,g.color])))"
-games=json.loads(subprocess.check_output(['node','-e',js]))
+games=json.load(open(sys.argv[1])) if len(sys.argv)>1 else json.loads(subprocess.check_output(['node','-e',js]))
 S=lambda d,f,extra='':f'<path d="{d}" fill="{f}" {extra}/>'
 C=lambda x,y,r,f,e='':f'<circle cx="{x}" cy="{y}" r="{r}" fill="{f}" {e}/>'
 R=lambda x,y,w,h,f,rx=0,e='':f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{f}" {e}/>'
