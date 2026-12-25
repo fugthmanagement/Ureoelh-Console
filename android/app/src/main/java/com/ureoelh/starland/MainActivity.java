@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.widget.ImageView;
+import android.widget.HorizontalScrollView;
 import com.caverock.androidsvg.SVG;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
