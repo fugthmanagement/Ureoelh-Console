@@ -220,7 +220,7 @@ public class MainActivity extends Activity {
         TextView name=text(title,17,"#eef4ff"); name.setTypeface(Typeface.DEFAULT_BOLD); words.addView(name);
         words.addView(text(genre.toUpperCase(Locale.ROOT)+"  ·  $0.00",11,accent));
         words.addView(text(description,12,"#93a4bd"));
-        TextView action=text(has?"PLAY NOW":"GET FREE"); action.setTypeface(Typeface.DEFAULT_BOLD); action.setGravity(Gravity.CENTER); action.setTextSize(12); action.setPadding(dp(12),dp(9),dp(12),dp(9)); action.setTextColor(color(has?"#071018":"#dff5ff")); action.setBackground(box(has?"#8bd8ff":"#263d59",18));
+        TextView action=text(has?"PLAY NOW":"GET FREE",12,has?"#071018":"#dff5ff"); action.setTypeface(Typeface.DEFAULT_BOLD); action.setGravity(Gravity.CENTER); action.setTextSize(12); action.setPadding(dp(12),dp(9),dp(12),dp(9)); action.setTextColor(color(has?"#071018":"#dff5ff")); action.setBackground(box(has?"#8bd8ff":"#263d59",18));
         LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,-2); ap.topMargin=dp(8); words.addView(action,ap);
         card.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
         card.setOnClickListener(v -> { if (!has) new AlertDialog.Builder(this).setTitle("Add to your library").setMessage(title+" is free. Add it for $0.00?").setNegativeButton("Not now",null).setPositiveButton("Get game",(d,w)->{ java.util.Set<String> next=new java.util.HashSet<>(prefs.getStringSet("owned_games",java.util.Collections.emptySet())); next.add(id); prefs.edit().putStringSet("owned_games",next).apply(); fillList(); }).show(); else openPage(path); });
