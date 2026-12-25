@@ -1,17 +1,16 @@
 {
+  "id": "./",
   "name": "Ureoelh Console",
   "short_name": "Ureoelh",
+  "description": "Play the Ureoelh game collection.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#080b12",
   "theme_color": "#080b12",
+  "categories": ["games", "entertainment"],
   "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
   ]
 }

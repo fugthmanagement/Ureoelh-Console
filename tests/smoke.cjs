@@ -205,5 +205,6 @@ console.log('PASS weapons output split and reserve');}
 require('./missions.cjs');
 require('./living.cjs');
 
+require('./city-breakout.cjs');
 require('./vectorstrike-revive.cjs');
 require('./vectorstrike-hud.cjs');

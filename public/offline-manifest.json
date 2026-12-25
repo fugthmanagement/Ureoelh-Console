@@ -1,7 +1,7 @@
 {
- "version": "32.0+f8b6744c2113",
- "count": 219,
- "bytes": 48736971,
+ "version": "32.0+651d1be949c5",
+ "count": 222,
+ "bytes": 48766713,
  "files": [
   {
    "path": "advanced-games.js",
@@ -10,8 +10,8 @@
   },
   {
    "path": "app.js",
-   "size": 20268,
-   "sha256": "ad34addcc4cc8d49a0b058f93a192bf1b8894fe0a3b984a957f9599ba8a617e5"
+   "size": 20386,
+   "sha256": "c2d61eece33032285a79bb1d744a12906bd402594af18868e1ede563ed124298"
   },
   {
    "path": "audio.js",
@@ -27,6 +27,11 @@
    "path": "chunk-cull.js",
    "size": 1748,
    "sha256": "0f54765bc26de23628bdf0208b391009eae83af602842f7a0becb4dc3bcabd58"
+  },
+  {
+   "path": "city-breakout.js",
+   "size": 16684,
+   "sha256": "43054e1159d1bfee8bc7a8054ba0ee11ce0bf1814adf2cb4cf150f12d932b93e"
   },
   {
    "path": "cloud.js",
@@ -105,8 +110,13 @@
   },
   {
    "path": "index.html",
-   "size": 5324,
-   "sha256": "08e175b6565035b756a29ddf9aa95477700a1cca24e16eae695896e06cf54095"
+   "size": 5825,
+   "sha256": "047feedda5621617b132f51760ffa780a106b765d7d4ea4673767836d4da6a87"
+  },
+  {
+   "path": "ios-install.html",
+   "size": 4235,
+   "sha256": "d7a351c97ac5535c6112f1e18b450d65340d08391c08a2e5bf541e546171c9dd"
   },
   {
    "path": "kid-audio.js",
@@ -180,8 +190,8 @@
   },
   {
    "path": "manifest.webmanifest",
-   "size": 315,
-   "sha256": "05525738ed7a70924624c2c84b13eb2e48bc7f657a22fa72fad37b552fc88204"
+   "size": 414,
+   "sha256": "39add4327ae70a7c27bc2371592e1684b573b692ac28065bf3971e8e2e37b33f"
   },
   {
    "path": "micah-art/dino.svg",
@@ -655,8 +665,8 @@
   },
   {
    "path": "play.html",
-   "size": 3966,
-   "sha256": "02b1a657348d334ccdda7b5ca98d4ea1e651c99ddd781513b8c5cc6dc6a497ef"
+   "size": 4010,
+   "sha256": "99346ddae06a12a36259348e21e784cdb906c87b3a1b71824ede74af6a43c43d"
   },
   {
    "path": "play.js",
@@ -765,8 +775,8 @@
   },
   {
    "path": "sw.js",
-   "size": 8048,
-   "sha256": "7748d97dfb986a94a8d4be6a61b3f09a96f011e1778646bc5e40a8f7d0f39be8"
+   "size": 8113,
+   "sha256": "39164d71ff2d9bef16affc9a737209865985b833b28c9b777df2c0bc4fdd167e"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -787,6 +797,11 @@
    "path": "thumbs/circuit.svg",
    "size": 1744,
    "sha256": "fa5ed95ceb4ad2970c9feec3c405706ab50dcdf88d573a4f25ed2211d2569b58"
+  },
+  {
+   "path": "thumbs/citybreakout.svg",
+   "size": 1781,
+   "sha256": "f3795c58b0cad929319924fd3de8053ed7e2ddd5ad44e980b8231159074a4656"
   },
   {
    "path": "thumbs/color.svg",
@@ -1030,8 +1045,8 @@
   },
   {
    "path": "vector-objectives.js",
-   "size": 12927,
-   "sha256": "a3aeb5981eacf65d1ea4e489bb726a68f8138cd67636f76e02fdf73e826ba4d5"
+   "size": 16415,
+   "sha256": "d1066caaf3cb43e99024e39d2479f32ccff4df1e4a136ee26c452637e735cec8"
   },
   {
    "path": "vector-operations.js",
@@ -1075,13 +1090,13 @@
   },
   {
    "path": "vector3d.html",
-   "size": 13486,
-   "sha256": "7a59bb67388a2641bf27ff749c5a89b4f926c0e5eaa68c900888922c2fa0d13b"
+   "size": 13538,
+   "sha256": "866a9cadfa622704cd490aaf1eee17083c67ab389a9ebc885ccd46510872d2ba"
   },
   {
    "path": "vector3d.js",
-   "size": 171981,
-   "sha256": "9abd1f203450f395fbf153058f0e3ecf7557df40e137f109536680fa7f9eb8ea"
+   "size": 174656,
+   "sha256": "c8e55c560c62e9f3b7feffea25cbc437b873bfcca5bde749b35348c0ea61e9f7"
   },
   {
    "path": "vendor/three.LICENSE",
