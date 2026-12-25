@@ -30,7 +30,7 @@ assert.ok(game.includes("hands.userData.leftArm.position.set"),'support hand ani
 assert.ok(!game.includes('camera.userData.fpArms'),'detached camera-space placeholder arms are removed');
 assert.ok(game.includes("u.arms[j].rotation.x+=(armTarget+swing*.10-u.arms[j].rotation.x)*.22"),'third-person arms animate through ready, ADS, movement, and reload poses');
 assert.ok(game.includes('function holdWeapon(b,u,aimingPose,runPose,reloadPose)')&&game.includes('function shoulderCamera()'),'third-person weapon follows the operator combat pose');
-assert.ok(game.includes("g.rotation.set(-.08,0,-.10)"),'lobby weapon points forward instead of being rotated upright');
+assert.ok(game.includes('function menuPose(u,t)'),'lobby weapon is posed with both hands on it');
 assert.ok(game.includes("function actor(t,pos,isPlayer=false){let g=soldier("),'combat NPCs use the tactical soldier rig rather than random non-combat outfits');
 assert.ok(game.includes("camera.getWorldDirection(V()).normalize()"),'hitscan follows the actual camera center ray');
 assert.ok(game.includes("p.g.userData.gun?.localToWorld(V(0,0,-.62))"),'third-person tracers begin at the visible weapon muzzle');
