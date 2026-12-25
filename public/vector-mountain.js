@@ -1,3 +1,4 @@
+import {createBeasts} from './vector-beasts.js?v=1';
 /* Gray Mountain: a storm map for Zombie Survival. Round 1: helicopter crash, then climb to camp 1. */
 export const MOUNTAIN='Gray Mountain',SIZE=120,GOAL_X=92;
 export const mountainHeight=(x,z)=>Math.max(0,x+120)/240*26+Math.max(0,Math.abs(z)-46)*.45+Math.sin(x*.045)*Math.cos(z*.06)*1.2;
@@ -7,7 +8,12 @@ export function createMountain(T,h){
  const rainLines=(count,spread,tall)=>{const a=new Float32Array(count*6);for(let i=0;i<count;i++){const x=rand(-spread,spread),y=rand(0,tall),z=rand(-spread,spread);a.set([x,y,z,x+.06,y+.8,z],i*6)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));const l=new T.LineSegments(g,new T.LineBasicMaterial({color:0xaec6d8,transparent:true,opacity:.55}));l.frustumCulled=false;return l};
  const fall=(rain,dt,tall)=>{const a=rain.geometry.attributes.position.array;for(let i=0;i<a.length;i+=6){let y=a[i+1]-dt*24;if(y<0)y+=tall;a[i+1]=y;a[i+4]=y+.8}rain.geometry.attributes.position.needsUpdate=true};
  let rain,flash,saved=null,apart=0,fails=0,beacon,bolt=4,banner,cut=null,done=false,half=false,round=1,syringes=0,dogClock=0;
- const LAST=2,TITLES=['Climb to Camp 1','Dog country · reach Camp 2'],CAMPS=['Patched up. Three syringes: you can bring a fallen man back.','Camp 2 secured.'];
+ const LAST=3,TITLES=['Climb to Camp 1','Dog country · reach Camp 2','The rot · reach Camp 3'],CAMPS=['Patched up. Three syringes: you can bring a fallen man back.','Something big is moving further up. Stay together.','Camp 3 secured. Something is howling above.'];
+ /* live intro: the thing walks in while the camera circles it; the fight is frozen so nobody gets hit */
+ function intro(z,kind,title){if(cut||!beasts.firstTime(kind))return;const camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,400);z.emerge=0;z.pos.y=h.height(z.pos.x,z.pos.z);
+  cut={scene:h.scene(),camera,t:0,len:4.5,after:()=>h.guard(3),tick(dt){const to=h.player().pos,dx=to.x-z.pos.x,dz=to.z-z.pos.z,l=Math.hypot(dx,dz)||1,s=z.g.scale.y;if(l>6){z.pos.x+=dx/l*dt*1.2;z.pos.z+=dz/l*dt*1.2;z.pos.y=h.height(z.pos.x,z.pos.z)}z.g.position.copy(z.pos);z.g.rotation.y=Math.atan2(-dx,-dz);const u=z.g.userData;u.legs?.forEach((q,i)=>q.rotation.x=Math.sin(this.t*7+i*Math.PI)*.5);u.arms?.forEach((q,i)=>q.rotation.x=1.4+Math.sin(this.t*5+i)*.35);
+   const swing=Math.sin(this.t*.6)*.7,a=Math.atan2(dz,dx)+swing,d=2.6+s*1.9;camera.position.set(z.pos.x+Math.cos(a)*d,z.pos.y+1+s*.7,z.pos.z+Math.sin(a)*d);camera.lookAt(z.pos.x,z.pos.y+s*.9,z.pos.z);say(title,false)}};cut.tick(0)}
+ const beasts=createBeasts(T,h,part,intro);
  function hound(z){const g=new T.Group(),body=new T.Group();g.add(body);const fur=['#3b3430','#544437','#2c2f2a'][Math.floor(Math.random()*3)];part(body,fur,0,.62,0,.42,.4,1.05);part(body,fur,0,.9,-.62,.34,.32,.36);part(body,'#241e1b',0,.83,-.86,.18,.14,.2);for(const x of [-.09,.09]){part(body,'#ff3b2f',x,.96,-.81,.05,.05,.03);part(body,fur,x*1.6,1.12,-.58,.08,.16,.08)}part(body,'#7a1f1f',.16,.7,.1,.12,.16,.3);part(body,fur,0,.8,.68,.1,.1,.42).rotation.x=.5;
   const legs=[-.16,.16].map(x=>{const l=new T.Group();l.position.set(x,.52,0);body.add(l);for(const z2 of [-.38,.38])part(l,fur,0,-.27,z2,.11,.52,.12);return l}),arms=[new T.Group(),new T.Group()];arms.forEach(a=>a.visible=false);
   z.g.remove(z.g.userData.body);z.g.add(body);z.g.userData={body,arms,legs,zombie:true};z.dogLike=true;z.name='Zombie dog';z.hp=40;z.speed=rand(3.6,4.6);z.army=false}
@@ -35,12 +41,12 @@ export function createMountain(T,h){
   get cut(){return cut},get shielded(){return !!cut||done},
   checkpoint(){saved=h.snapshot()},
   fail(reason){if(cut)return;hideBlur();const n=round,scene=h.scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,400),at=this.lastPos||this.goal;
-   cut={scene,camera,t:0,len:5,after:()=>{done=false;half=false;syringes=n>=2?3:0;apart=0;h.restart(n,saved||[]);h.msg(`CHECKPOINT · ROUND ${n}`)},tick(){camera.position.set(at.x+6,at.y+7,at.z+8);camera.lookAt(at.x,at.y+1,at.z);say(`MISSION FAILED · ${reason}`,this.t>3.5)}};cut.tick()},get round(){return round},get syringes(){return syringes},get goal(){return V(GOAL_X,mountainHeight(GOAL_X,0),0)},
+   cut={scene,camera,t:0,len:5,after:()=>{done=false;half=false;syringes=n>=2?3:0;apart=0;beasts.clear();h.restart(n,saved||[]);h.msg(`CHECKPOINT · ROUND ${n}`)},tick(){camera.position.set(at.x+6,at.y+7,at.z+8);camera.lookAt(at.x,at.y+1,at.z);say(`MISSION FAILED · ${reason}`,this.t>3.5)}};cut.tick()},get round(){return round},get syringes(){return syringes},get goal(){return V(GOAL_X,mountainHeight(GOAL_X,0),0)},
   /* what each freshly spawned zombie turns into */
-  dress(z){if(round>=2&&Math.random()<.3)hound(z)},
+  dress(z){if(beasts.dress(z,round))return;if(round>=2&&Math.random()<.3)hound(z)},
   step(dt){if(!cut)return;cut.t+=dt;cut.tick(dt);if(cut.t>=cut.len)end()},
   skip(){cut&&end()},
-  reset(){hideHud(false);hideBlur();apart=0;saved=null;cut=null;done=false;half=false;round=1;syringes=0;document.getElementById('syringeButton')?.remove();document.getElementById('cutscene')?.remove();banner?.remove();banner=null},
+  reset(){beasts.reset();hideHud(false);hideBlur();apart=0;saved=null;cut=null;done=false;half=false;round=1;syringes=0;document.getElementById('syringeButton')?.remove();document.getElementById('cutscene')?.remove();banner?.remove();banner=null},
   /* dress the location; only this stretch of the mountain exists */
   build(){const scene=h.scene();
    for(let i=0;i<110;i++){const x=rand(-112,112),z=rand(14,100)*(Math.random()<.5?-1:1);h.tree(x,z)}
@@ -55,11 +61,12 @@ export function createMountain(T,h){
    flash.intensity=Math.max(0,flash.intensity-dt*7);if((bolt-=dt)<=0){bolt=rand(5,12);flash.intensity=3.2;h.noise(1.4,.45,180)}
    const left=Math.max(0,Math.round(Math.hypot(GOAL_X-p.pos.x,p.pos.z)));
    if(!banner){banner=document.createElement('div');banner.id='campBanner';banner.style.cssText='position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:25;padding:6px 14px;border-radius:16px;background:#07160ccc;border:1px solid #5dff8a;color:#d8ffe2;font:800 13px system-ui;white-space:nowrap;pointer-events:none';document.getElementById('hud').append(banner)}
-   const text=`ROUND ${round} · CAMP ${round} ▲ ${left}m`;syringeUi(p,bots);this.lastPos=p.pos.clone();leash.call(this,dt,p,bots);if(cut)return;if(banner.textContent!==text)banner.textContent=text;
+   const text=`ROUND ${round} · CAMP ${round} ▲ ${left}m`;beasts.update(dt,p,bots);if(cut)return;syringeUi(p,bots);this.lastPos=p.pos.clone();leash.call(this,dt,p,bots);if(cut)return;if(banner.textContent!==text)banner.textContent=text;
    if(!half&&p.pos.x>-8){half=true;h.msg('WAVE 2 · The horde is closing in')}
    const straggler=bots.find(a=>a.team===0&&a.alive&&a.pos.distanceTo(this.goal)>16);if(left<8&&straggler&&!done)banner.textContent=`WAIT FOR YOUR SQUAD · ${straggler.name} is still behind`;
-  if(!done&&p.alive&&!p.downed&&left<8&&!straggler){done=true;banner.remove();banner=null;const alive=1+bots.filter(a=>a.team===0&&a.alive).length,n=round;
+  if(left<8&&beasts.bossAlive&&!done)banner.textContent='KILL THE ALPHA TO GET PAST';
+  if(!done&&p.alive&&!p.downed&&left<8&&!straggler&&!beasts.bossAlive){done=true;banner.remove();banner=null;const alive=1+bots.filter(a=>a.team===0&&a.alive).length,n=round;
     const scene=h.scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,400),g=this.goal;
-    cut={scene,camera,after:()=>{if(n>=LAST){h.finish(`VICTORY · ROUND ${n} CLEARED · ${alive} of 5 alive`);return}round++;done=false;half=false;syringes=3;h.relocate(round);h.msg(`ROUND ${round} · ${TITLES[round-1]}`)},t:0,len:8,tick(){const a=this.t*.35;camera.position.set(g.x+Math.cos(a)*13,g.y+6,g.z+Math.sin(a)*13);camera.lookAt(g.x,g.y+1.5,g.z);say(this.t<4?`CAMP ${n} REACHED · ${alive} of 5 made it`:CAMPS[n-1])}};cut.tick()}}
+    cut={scene,camera,after:()=>{if(n>=LAST){h.finish(`VICTORY · ROUND ${n} CLEARED · ${alive} of 5 alive`);return}round++;beasts.clear();done=false;half=false;syringes=3;h.relocate(round);h.msg(`ROUND ${round} · ${TITLES[round-1]}`)},t:0,len:8,tick(){const a=this.t*.35;camera.position.set(g.x+Math.cos(a)*13,g.y+6,g.z+Math.sin(a)*13);camera.lookAt(g.x,g.y+1.5,g.z);say(this.t<4?`CAMP ${n} REACHED · ${alive} of 5 made it`:CAMPS[n-1])}};cut.tick()}}
  }
 }

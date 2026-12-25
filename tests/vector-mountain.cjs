@@ -25,7 +25,14 @@ const {serve}=require('./vector-browser.cjs');
   const sq=await page.evaluate(()=>{const v=__vs;for(let i=0;i<240;i++){v.p.hp=1e9;v.update(.05)}const a=v.bots.filter(b=>b.team===0&&b.alive);const near=a.map(b=>b.pos.distanceTo(v.p.pos)|0);v.p.pos.x+=60;for(let i=0;i<20;i++){v.p.hp=1e9;v.update(.05)}return {near,blur:document.getElementById('squadBlur')?.textContent||'',cut:!!v.mountain.cut}});console.log('squad',sq);assert.ok(sq.cut,'left behind fails the mission');
   await page.click('#cutscene button');await page.waitForTimeout(500);
   const back=await page.evaluate(()=>({round:__vs.mountain.round,stage:__vs.stage,x:__vs.p.pos.x|0,squad:__vs.bots.filter(b=>b.team===0&&b.alive).length}));console.log('checkpoint',back);assert.equal(back.round,2);assert.ok(back.x<-80);
+  const LAST=+require('fs').readFileSync(__dirname+'/../public/vector-mountain.js','utf8').match(/const LAST=(\d)/)[1];
   await goal();
+  for(let n=3;n<=Math.min(LAST,4);n++){
+   const seen=await page.evaluate(()=>{const v=__vs,kinds=new Set(),intros=[];let lost=0;for(let i=0;i<1400;i++){const skip=document.querySelector('#cutscene button');if(v.mountain.cut){const t=document.getElementById('cutscene').textContent;intros.push(t.slice(0,30));const hp=v.p.hp;v.update(.05);if(v.p.hp<hp)lost++;skip.click();continue}v.p.hp=1e9;v.p.downed=false;for(const b of v.bots)if(b.team===0){b.hp=1e9;if(b.pos.distanceTo(v.p.pos)>15)b.pos.copy(v.p.pos)}v.update(.05);for(const z of v.bots)if(z.isZombie&&z.alive&&z.kind)kinds.add(z.kind);if(i%160===159)for(const z of v.bots)if(z.kind==='giant'&&z.alive){z.alive=false}}return {round:v.mountain.round,kinds:[...kinds],intros,lost}});
+   console.log('round',n,seen);assert.equal(seen.round,n);assert.ok(seen.kinds.includes('giant'));assert.ok(n<4||seen.kinds.includes('wolf'));assert.equal(seen.lost,0);
+   await page.screenshot({path:`/tmp/claude-0/mt-r${n}.png`});
+   await page.evaluate(()=>{for(const z of __vs.bots)if(z.kind==='wolf')z.alive=false});
+   await goal();}
   const end=await page.evaluate(()=>({stage:__vs.stage,text:document.getElementById('result')?.textContent}));console.log(end);
   assert.equal(end.stage,'result');assert.deepEqual(errors,[]);console.log('PASS mountain round 1');
  }finally{await browser.close();server.close()}
