@@ -13,9 +13,9 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] Shops, phone, dice, cards, day job, lick, chapter director
 
 ## Now
-- [ ] Island map with ocean, chunk loading, solid ground, camera never clips
-- [ ] San Andreas style look, radar and mobile controls
-- [ ] Walk-in buildings
+- [x] Island map with ocean, chunk loading, solid ground, camera never clips
+- [x] San Andreas style look, radar and mobile controls
+- [x] Walk-in buildings
 - [ ] Steal and drive cars and motorcycles, NPC riders
 - [ ] Chop shop (price depends on heat), police, wanted stars, busted -> County
 - [ ] Punching, weapons, ammo shop, NPCs talk and fight back
