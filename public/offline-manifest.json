@@ -1,7 +1,7 @@
 {
- "version": "32.0+50d5f7f2b981",
- "count": 191,
- "bytes": 48665637,
+ "version": "32.0+81adfbc7ec8b",
+ "count": 203,
+ "bytes": 48681840,
  "files": [
   {
    "path": "advanced-games.js",
@@ -10,8 +10,8 @@
   },
   {
    "path": "app.js",
-   "size": 20117,
-   "sha256": "423d250ac23b002941a4f6f09df6be21ed418e13d8c402f0a4ddae80d726c74d"
+   "size": 20178,
+   "sha256": "cb5c6d2acd0265d5cd1f6e4e72e2b993c6c15308c1e98391d4b45995b318ce0c"
   },
   {
    "path": "audio.js",
@@ -106,7 +106,7 @@
   {
    "path": "index.html",
    "size": 5324,
-   "sha256": "9c13247aaf8f8133c87729fecad88e2746e7425736df28ce21263b37ca4abb06"
+   "sha256": "1b80d37acb8577dc028876351cb47a2ae4f0a113d1a78f69703cb628d75272e6"
   },
   {
    "path": "kid-audio.js",
@@ -755,8 +755,68 @@
   },
   {
    "path": "sw.js",
-   "size": 7442,
-   "sha256": "b5af566dc4f6040abb18c19e0ec2521021bc8594715b51cbb0d0f7f4d06f2074"
+   "size": 7698,
+   "sha256": "dbe3bd651b4b1e52329b09b265fa562b737101574a8865890b508b9fb554ba35"
+  },
+  {
+   "path": "thumbs/blocks.svg",
+   "size": 2369,
+   "sha256": "ec6a922f2a09400477c101813118ecc37a89fc400bc46d00725608b0d2bc4366"
+  },
+  {
+   "path": "thumbs/circuit.svg",
+   "size": 1744,
+   "sha256": "fa5ed95ceb4ad2970c9feec3c405706ab50dcdf88d573a4f25ed2211d2569b58"
+  },
+  {
+   "path": "thumbs/football.svg",
+   "size": 1016,
+   "sha256": "0353b614eab2a50e6c8e896100a3d505b14df13c366a3a248dde47c2efcf41b0"
+  },
+  {
+   "path": "thumbs/fps.svg",
+   "size": 1047,
+   "sha256": "c14bbd6b6814360332109fc589d304eaff228c2d994cab100e3de006d0338c01"
+  },
+  {
+   "path": "thumbs/hoops.svg",
+   "size": 1180,
+   "sha256": "ef632dcd18931d3aa8e00cc38a2b2cb56768357b2118aa0a486c8dafd69401ea"
+  },
+  {
+   "path": "thumbs/match.svg",
+   "size": 1449,
+   "sha256": "d4e6528cbe58692de7c52d268777f9ba2ab3b5dd4df0ac13a52e892968b2644e"
+  },
+  {
+   "path": "thumbs/murim.svg",
+   "size": 2110,
+   "sha256": "4623f40f3b324cbbfaee3679d6e8db7d318b03809fc03b71115118266c0986b0"
+  },
+  {
+   "path": "thumbs/rpg.svg",
+   "size": 1053,
+   "sha256": "63baa3d44a1b67bd9b99441d62425348d306e32c754270d69533c3d9ef532335"
+  },
+  {
+   "path": "thumbs/rush.svg",
+   "size": 1082,
+   "sha256": "55571133dc5541f4ed4f3f50cf1c784ea218ef4285165835ff13c272d8e3ca53"
+  },
+  {
+   "path": "thumbs/snake.svg",
+   "size": 856,
+   "sha256": "14184b8cc8cba86782520e8a0684cf6b788612839463be47403bb9b64ecba518"
+  },
+  {
+   "path": "thumbs/soccer.svg",
+   "size": 943,
+   "sha256": "60e9dfbe81a7c123dbdebfb0434872fe33e583846fc625b92309ad5f16a79843"
+  },
+  {
+   "path": "thumbs/tennis.svg",
+   "size": 1037,
+   "sha256": "25223a5a35dd1a2d24befa1fb2fde4cd166a29b6ff83d561efe0e22ad28aeb7f"
   },
   {
    "path": "tycoon.js",
@@ -936,7 +996,7 @@
   {
    "path": "vector3d.html",
    "size": 13486,
-   "sha256": "caf3b1e731e4d6a1b4a6a8d8f0faec9e12dbe46c4cfee2219546014e7cac222f"
+   "sha256": "1500833eb9bb558c203e083caeaa1ccd4ad9734d65af9e9f19b754a39318f8c0"
   },
   {
    "path": "vector3d.js",
