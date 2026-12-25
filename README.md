@@ -8,3 +8,7 @@ GitHub Pages: main branch, / (root). Root index forwards to public/. Firebase is
 Add game metadata to catalog in public/games.js and an engine factory to engines. A factory returns update(dt), draw(), and optional press(key), click(x,y); host handles input, pause, restart, scores, and cleanup. All games use 800x450 logical canvas coordinates. 
 ## Scope
 Thirteen original single-player arcade games; FPS is lightweight first-person raycast target practice, RPG is a compact dungeon quest. No commercial ROMs, cloud streaming, online matchmaking, purchases or AAA assets. 
+
+
+## For the next AI
+Active work is listed in [CITY-BREAKOUT-TODO.md](CITY-BREAKOUT-TODO.md) (and QICUBE-ROADMAP.md). Read it first, add what you break down, tick what you finish, and push after each section.
