@@ -1,5 +1,12 @@
 [
  {
+  "id": "qicube",
+  "title": "QI Cube Starland",
+  "genre": "RPG",
+  "color": "#7fd0ff",
+  "description": "A soul in a storm, a burning cliff village, and the road to the Nature Realm."
+ },
+ {
   "id": "murim",
   "title": "Starland Wuxia: QiStones",
   "genre": "RPG",

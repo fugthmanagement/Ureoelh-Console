@@ -14,6 +14,7 @@ def road(): return S('M0 95h320v65H0z','#183044')+S('M140 70h40l90 90H50z','#252
 car=lambda c:S('M100 138l15-28q5-9 15-9h60q10 0 15 9l15 28v12H100z',c)+S('M127 108h66l10 22h-86z','#101a2c')+C(122,150,11,'#05070c')+C(198,150,11,'#05070c')+R(108,133,20,6,'#ff3b4f')+R(192,133,20,6,'#ff3b4f')
 def scene(i,c):
     rnd=random.Random(i)
+    if i=='qicube': return mountains()+C(160,78,44,c,'opacity=".25"')+icon('氣',160,106,1.7)+''.join(f'<path d="M{x} 8l-9 30" stroke="#bfe0ff" stroke-width="2"/>' for x in range(20,320,34))
     if i in('murim','rpg','necromancer','territory'):
         moon=C(245,42,24,{'necromancer':'#8dff9a','territory':'#ff7a5a'}.get(i,'#ffe9b0'))
         hero=S('M140 150l12-52h16l12 52z','#000')+C(160,88,11,'#000')+f'<path d="M172 108L222 62" stroke="{c}" stroke-width="6" stroke-linecap="round"/>'

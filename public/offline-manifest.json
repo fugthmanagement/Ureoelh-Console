@@ -1,7 +1,7 @@
 {
- "version": "32.0+aa3d3b37e315",
- "count": 218,
- "bytes": 48725379,
+ "version": "32.0+27dcb4c1801c",
+ "count": 219,
+ "bytes": 48727351,
  "files": [
   {
    "path": "advanced-games.js",
@@ -10,8 +10,8 @@
   },
   {
    "path": "app.js",
-   "size": 20178,
-   "sha256": "cb5c6d2acd0265d5cd1f6e4e72e2b993c6c15308c1e98391d4b45995b318ce0c"
+   "size": 20268,
+   "sha256": "ad34addcc4cc8d49a0b058f93a192bf1b8894fe0a3b984a957f9599ba8a617e5"
   },
   {
    "path": "audio.js",
@@ -55,13 +55,13 @@
   },
   {
    "path": "games.js",
-   "size": 15131,
-   "sha256": "e9db58802d0c1a9ba7ae355d3f0968f0df6fe9ae32616aa1244ae5f8a143ec39"
+   "size": 15322,
+   "sha256": "e222c990661dc02005959402d888afc49ff0ff7fd21198d34169cc4e1f9577b1"
   },
   {
    "path": "games.json",
-   "size": 1979,
-   "sha256": "490447e83879d01caa42e1e06bb6e827b69e08f6031ff748a0fbcacd2c0948a0"
+   "size": 2172,
+   "sha256": "1ca5ba61a59115b29842256d5e81375f76d8316e4cf76c29bb9a6f196c63c5a0"
   },
   {
    "path": "genesis-civilization.js",
@@ -106,7 +106,7 @@
   {
    "path": "index.html",
    "size": 5324,
-   "sha256": "6464bc5e03d48ed7e1d046ac7b6d9917fd36f088edf6ec5b8c21a2a1634e1e68"
+   "sha256": "08e175b6565035b756a29ddf9aa95477700a1cca24e16eae695896e06cf54095"
   },
   {
    "path": "kid-audio.js",
@@ -656,7 +656,7 @@
   {
    "path": "play.html",
    "size": 3966,
-   "sha256": "4c9bc01c9dd3da91d8252b3f43a92118d24b1b33712e3f9784568663da3126a5"
+   "sha256": "02b1a657348d334ccdda7b5ca98d4ea1e651c99ddd781513b8c5cc6dc6a497ef"
   },
   {
    "path": "play.js",
@@ -765,8 +765,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7989,
-   "sha256": "976b7a667595c53bba9627b76f112800bf6dcc2a6ee59349a88984803386f5e9"
+   "size": 8046,
+   "sha256": "36f515b1e14a11ae4480a69f284f7ebb7da21335d1e85a1e21484700098756c5"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -852,6 +852,11 @@
    "path": "thumbs/pixels.svg",
    "size": 2335,
    "sha256": "0c7d9ad6159647c2f264e8e5428c5932e551fc4d198de1f763c9889f494217f3"
+  },
+  {
+   "path": "thumbs/qicube.svg",
+   "size": 1441,
+   "sha256": "145d7411fdaba36d6c652158e0785eca7b54fe218cb3e25b6d0a63efd557040f"
   },
   {
    "path": "thumbs/rpg.svg",
@@ -1071,7 +1076,7 @@
   {
    "path": "vector3d.html",
    "size": 13486,
-   "sha256": "bc4ee64d003443e9c3eba19294ff8c174dc5c3a5e0890d1b9ed947c3a0c63afa"
+   "sha256": "7d8df55c983d3a9fec137cb162d46dfb1d97a2500e1ae7eb36987362a6721d7f"
   },
   {
    "path": "vector3d.js",
