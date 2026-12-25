@@ -30,8 +30,8 @@ G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain
  rain.visible=wet;if(wet){rain.position.set(hero.x,0,hero.z);for(let i=1;i<pos.length;i+=6){pos[i]-=30*dt;pos[i+3]-=30*dt;if(pos[i]<0){pos[i]+=30;pos[i+3]+=30}}geo.attributes.position.needsUpdate=true}
  shelter(G.hero,heroUm,G.s.umbrella,wet,sunny&&Math.hypot(0,0)===0&&(t%9<3));
  let near=null,best=3;
- for(const n of npcs){if(n.down||n.angry)continue;const p=n.g.position,dx=n.tx-p.x,dz=n.tz-p.z,d=Math.hypot(dx,dz);let moving=false;
-  if(n.wait>0)n.wait-=dt;else if(d<.5){newGoal(n);n.wait=Math.random()<.4?rnd(1,4):0}else{const s=n.speed*(wet&&!n.hasUm?1.9:1)*dt;p.x+=dx/d*s;p.z+=dz/d*s;n.g.rotation.y=Math.atan2(dx,dz);moving=true}
+ for(const n of npcs){if(n.down||n.angry||n.squat||n.crew)continue;const p=n.g.position,dx=n.tx-p.x,dz=n.tz-p.z,d=Math.hypot(dx,dz);let moving=false;
+  if(n.wait>0)n.wait-=dt;else if(d<.5){if(!G.plan?.(n)){newGoal(n);n.wait=Math.random()<.4?rnd(1,4):0}}else{const s=n.speed*(wet&&!n.hasUm?1.9:1)*dt;p.x+=dx/d*s;p.z+=dz/d*s;n.g.rotation.y=Math.atan2(dx,dz);moving=true}
   walk(n.g,moving,t+n.speed);shelter(n.g,n.um,n.hasUm,wet,sunny&&(t+n.speed*7)%11<4);const q=Math.hypot(p.x-hero.x,p.z-hero.z);if(q<best){best=q;near=n}}
  if(near&&G.talk&&!G.car){near.g.rotation.y=Math.atan2(hero.x-near.g.position.x,hero.z-near.g.position.z);near.wait=.5;G.action={label:'Talk',run:()=>G.talk(near)}}});
 G.talk=n=>panel(n.name,pick(lines),[['Chat',()=>{if(!n.met){n.met=true;G.s.rep++}say(n.name+': Stay up out here.')}],['Get their number',()=>{if(!G.s.phone)return say('Your old phone is full. Buy a smartphone first.');if(G.s.contacts.includes(n.name))return say('You already have '+n.name+'.');G.s.contacts.push(n.name);say(n.name+' saved in your phone.')}]]);
