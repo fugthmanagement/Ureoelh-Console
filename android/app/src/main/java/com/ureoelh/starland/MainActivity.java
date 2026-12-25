@@ -11,7 +11,6 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.widget.ImageView;
 import com.caverock.androidsvg.SVG;
-import com.caverock.androidsvg.SVG;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -184,8 +183,6 @@ public class MainActivity extends Activity {
                 if (id.equals("murim")) path = "murim.html";
                 else if (id.equals("qicube")) path = "qicube.html";
                 else if (id.equals("citybreakout")) path = "city.html";
-                else if (id.equals("citybreakout")) path = "city.html";
-                else if (id.equals("qicube")) path = "qicube.html";
                 else if (id.equals("soccer") || id.equals("hoops") || id.equals("football") || id.equals("tennis"))
                     path = "sports.html?game=" + id;
                 else path = "play.html?game=" + Uri.encode(id);
@@ -204,8 +201,12 @@ public class MainActivity extends Activity {
         java.util.Set<String> owned = prefs.getStringSet("owned_games", java.util.Collections.emptySet());
         boolean has = owned.contains(id) || path.equals("kids.html") || path.equals("index.html");
         LinearLayout card = new LinearLayout(this); card.setBackground(box("#111a2b",18)); card.setPadding(dp(12),dp(12),dp(12),dp(12)); card.setGravity(Gravity.CENTER_VERTICAL);
-        TextView badge = text(title.substring(0,1),24,"#071018"); badge.setTypeface(Typeface.DEFAULT_BOLD); badge.setGravity(Gravity.CENTER); badge.setBackground(box(accent,16));
-        card.addView(badge,new LinearLayout.LayoutParams(dp(72),dp(72)));
+        ImageView art = new ImageView(this); art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        try (InputStream svgIn = store.open("thumbs/" + id + ".svg")) {
+            SVG svg = SVG.getFromInputStream(svgIn); int w=dp(100), h=dp(72);
+            Bitmap bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888); svg.setDocumentWidth(w); svg.setDocumentHeight(h); svg.renderToCanvas(new Canvas(bitmap)); art.setImageBitmap(bitmap);
+        } catch (Exception ex) { TextView badge=text(title.substring(0,1),24,"#071018"); badge.setTypeface(Typeface.DEFAULT_BOLD); badge.setGravity(Gravity.CENTER); badge.setBackground(box(accent,16)); card.addView(badge,new LinearLayout.LayoutParams(dp(72),dp(72))); }
+        if (art.getDrawable()!=null) card.addView(art,new LinearLayout.LayoutParams(dp(100),dp(72)));
         LinearLayout words=column(); words.setPadding(dp(14),0,0,0);
         TextView name=text(title,17,"#eef4ff"); name.setTypeface(Typeface.DEFAULT_BOLD); words.addView(name);
         words.addView(text(genre.toUpperCase(Locale.ROOT)+"  ·  $0.00",11,accent));
