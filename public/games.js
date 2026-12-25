@@ -13,7 +13,8 @@ const catalog=[
 ['football','Gridiron Football','Sports','#e7a55b','American football with downs and team play.','Move, pass, tackle and sprint.','ball'],
 ['tennis','Baseline Tennis','Sports','#a5e45b','Singles tennis with games and sets.','Move and charge your stroke.','ball'],
 ['blocks','Prism Break','Arcade','#5e8bff','Break the entire wall with your bouncing ball.','Move paddle left/right or drag on the canvas.','blocks'],
-['match','Crystal Cascade','Puzzle','#ff70d6','Swap adjacent gems to create lines of three.','Tap two adjacent gems to swap.','gem']
+['match','Crystal Cascade','Puzzle','#ff70d6','Swap adjacent gems to create lines of three.','Tap two adjacent gems to swap.','gem'],
+['citybreakout','City Breakout','Action','#4fe2ff','Build a new life after release in a living open city.','Explore, meet people, earn money and shape your story.','target']
 ].map(([id,title,genre,color,description,controls,art])=>({id,title,genre,color,description,controls,art}));
 function enginesFor(ctx,api){const {keys,score,end,message}=api;
 const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()},txt=(s,x,y,c='#fff',size=20,align='left')=>{ctx.fillStyle=c;ctx.font='bold '+size+'px system-ui';ctx.textAlign=align;ctx.fillText(s,x,y)},bg=(c='#101b2d')=>box(0,0,W,H,c),line=(x,y,a,b,c,w=2)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()},move=(p,dt,s=200)=>{p.x=clamp(p.x+((keys.right?1:0)-(keys.left?1:0))*dt*s,18,W-18);p.y=clamp(p.y+((keys.down?1:0)-(keys.up?1:0))*dt*s,18,H-18)};
