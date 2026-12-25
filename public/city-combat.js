@@ -1,6 +1,6 @@
 // Punching, weapons and ammo, residents who bark and fight back.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=5';
+import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=6';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
 const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Pistol:{dmg:60,reach:32,gun:true}};
 const acts=document.getElementById('acts'),btn=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;acts.append(b);return b};
@@ -26,7 +26,7 @@ G.hooks.push((dt,t)=>{cool-=dt;const h=G.hero.position;hitBtn.hidden=swapBtn.hid
  let near=null,nd=7;for(const n of G.people||[]){const p=n.g.position;
   if(n.down){if((n.down-=dt)<=0){n.down=0;n.hp=100;n.g.rotation.x=0;p.y=0;n.tx=p.x;n.tz=p.z}continue}
   const dx=h.x-p.x,dz=h.z-p.z,d=Math.hypot(dx,dz)||1;
-  if(n.angry){if(d>24||G.car){n.angry=false;n.tx=p.x;n.tz=p.z;continue}n.g.rotation.y=Math.atan2(dx,dz);if(d>1.6)move(p,dx/d*5.5*dt,dz/d*5.5*dt);walk(n.g,d>1.6,t);n.cool=(n.cool||0)-dt;n.g.arms[1].rotation.x=n.cool>.7?-1.6:-.9;if(d<=1.9&&n.cool<=0){n.cool=1;G.s.hp=(G.s.hp??100)-5;say('You got hit!',1);if(G.s.hp<=0){n.angry=false;G.busted?.('You got knocked out.')}}}
+  if(n.angry){if(d>24||G.car){n.angry=false;n.tx=p.x;n.tz=p.z;continue}n.g.rotation.y=Math.atan2(dx,dz);if(d>1.6)move(p,dx/d*5.5*dt,dz/d*5.5*dt);walk(n.g,d>1.6,t);n.cool=(n.cool||0)-dt;n.g.arms[1].rotation.x=n.cool>.7?-1.6:-.9;if(d<=1.9&&n.cool<=0){n.cool=1;G.s.hp=(G.s.hp??100)-5;say('You got hit!',1);if(G.s.hp<=0){n.angry=false;G.hospital?.('You got knocked out.')}}}
   else if(d<nd){nd=d;near=n}}
  if((quiet-=dt)<0&&near){bark(near,pick(barks));quiet=5+Math.random()*6}
  if((G.s.hp??100)<100&&!(G.people||[]).some(n=>n.angry))G.s.hp=Math.min(100,(G.s.hp??100)+dt*2);

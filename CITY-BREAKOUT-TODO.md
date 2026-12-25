@@ -31,4 +31,4 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] 2. Mug/rob people and every shop, ATM, bank on phone
 - [x] 3. NPC goals and schedules, dialogue, lick offers, crew, street dice crews
 - [x] 4. Real dice and card mini games
-- [ ] 5. Visible save slot, full map with unlocks, release/hospital/arrest cutscenes
+- [x] 5. Visible save slot, full map with unlocks, release/hospital/arrest cutscenes

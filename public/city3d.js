@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {startScreen} from './game-start.js?v=1';
+import {startScreen} from './game-start.js?v=2';
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const KEY='ureoelh-citybreakout3d',renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.5,900);scene.background=new T.Color('#e79a6b');scene.fog=new T.Fog('#e79a6b',60,240);
@@ -23,7 +23,7 @@ const roofs=[];
 function shop(p,x,z){const c=chunk(x,z),col=pick(['#c98d64','#d9b38c','#b4604a','#8fa6a0']);box(c,'#8b7a66',x,.2,z-4,22,.1,16);wall(c,col,x,z-12,22,.6);wall(c,col,x-11,z-4,.6,16);wall(c,col,x+11,z-4,.6,16);wall(c,col,x-7,z+4,8,.6);wall(c,col,x+7,z+4,8,.6);
  wall(c,'#5b3d2a',x,z-8,9,1.4,1.3);box(c,p.c,x,1.36,z-8,9.2,.1,1.5,1);for(const s of [-8,8])wall(c,'#6b5342',x+s,z-7,2,6,2.2);
  const roof=box(c,'#4b3b36',x,5.2,z-4,22.6,.4,16.6);roofs.push({roof,x,z:z-4});p.door={x,z:z-5.5}}
-export const PLACES={prison:{x:-88,z:88,name:'COUNTY LOCKUP',c:'#ff6b6b'},phone:{x:-44,z:44,name:'SIGNAL PHONES',c:'#45e6ff'},clothes:{x:0,z:44,name:'THREADS',c:'#ff5fd2'},store:{x:44,z:0,name:'CORNER STORE',c:'#7dff9b'},dice:{x:-44,z:0,name:'DICE ALLEY',c:'#ffe14d'},cards:{x:0,z:-44,name:'CARD ROOM',c:'#c49bff'},court:{x:44,z:44,name:'COMMUNITY COURT',c:'#ff9a4d'},home:{x:88,z:-88,name:'YOUR APARTMENT',c:'#ffffff'},guns:{x:88,z:44,name:'AMMO & SUPPLY',c:'#ff8a3d'},chop:{x:-88,z:-88,name:'CHOP SHOP',c:'#b6ff4d'}};
+export const PLACES={prison:{x:-88,z:88,name:'COUNTY LOCKUP',c:'#ff6b6b'},phone:{x:-44,z:44,name:'SIGNAL PHONES',c:'#45e6ff'},clothes:{x:0,z:44,name:'THREADS',c:'#ff5fd2'},store:{x:44,z:0,name:'CORNER STORE',c:'#7dff9b'},dice:{x:-44,z:0,name:'DICE ALLEY',c:'#ffe14d'},cards:{x:0,z:-44,name:'CARD ROOM',c:'#c49bff'},court:{x:44,z:44,name:'COMMUNITY COURT',c:'#ff9a4d'},home:{x:88,z:-88,name:'YOUR APARTMENT',c:'#ffffff'},guns:{x:88,z:44,name:'AMMO & SUPPLY',c:'#ff8a3d'},hospital:{x:-44,z:-88,name:'GENERAL HOSPITAL',c:'#ff4d6d'},chop:{x:-88,z:-88,name:'CHOP SHOP',c:'#b6ff4d'}};
 const blockKind={};for(const [k,p] of Object.entries(PLACES))blockKind[p.x+','+p.z]=k;
 function palm(c,x,z){box(c,'#7a5a3a',x,3,z,.45,6,.45);for(let i=0;i<6;i++){const l=box(c,'#2f7d3f',x+Math.cos(i*1.05)*1.3,6,z+Math.sin(i*1.05)*1.3,2.8,.12,.7);l.rotation.y=-i*1.05;l.rotation.z=-.25}solids.push({x,z,w:.3,d:.3})}
 for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){const x=bx*STEP,z=bz*STEP,kind=blockKind[x+','+z],c=chunk(x,z),park=!kind&&(Math.abs(bx)+Math.abs(bz))%5===3;box(c,park?'#5d8a47':'#9a948a',x,.05,z,32,.1,32);
@@ -68,7 +68,7 @@ $('run').onclick=()=>{if(G.car)return;run=!run;$('run').textContent=run?'Running
 $('act').onclick=()=>{if(G.playing&&$('panel').hidden){if(G.action)G.action.run();else say('Walk up to a lit door and tap Action.')}};
 const screen=startScreen({id:'citybreakout',key:KEY,kicker:'UREOELH ORIGINAL · OPEN CITY',title:'CITY BREAKOUT',blurb:'Fresh out. Twelve dollars, an old phone, and a whole neon city between you and your apartment.',onNew:()=>begin(fresh()),onContinue:d=>begin({...fresh(),...d})});
 $('menuBtn').onclick=()=>{save();screen.sync();G.playing=false;screen.show()};
-function begin(s){G.s=s;hero.position.set(s.x,0,s.z);G.playing=true;say(s.chapter>1?'Welcome back.':'You are free. Follow the red marker home, or take your time.',6)}
+function begin(s){const first=!s.savedAt;G.s=s;hero.position.set(s.x,0,s.z);G.playing=true;if(first){save();G.cutscene(['The gate buzzes. Four years, done.','Twelve dollars. One old phone.','Get home. Do not come back.'],PLACES.prison.door.x,PLACES.prison.door.z)}say(s.chapter>1?'Welcome back.':'You are free. Follow the red marker home, or take your time.',6)}
 /* ---------- radar ---------- */
 const rad=$('radar').getContext('2d');
 function radar(){const h=(G.car?G.car.g:hero).position,k=.75,pt=(x,z,col,r)=>{let dx=(x-h.x)*k,dz=(z-h.z)*k,u=dx*Math.cos(yaw)-dz*Math.sin(yaw),v=dx*Math.sin(yaw)+dz*Math.cos(yaw);const l=Math.hypot(u,v);if(l>54){u*=54/l;v*=54/l}rad.fillStyle=col;rad.fillRect(60+u-r,60+v-r,r*2,r*2)};
@@ -77,7 +77,7 @@ function radar(){const h=(G.car?G.car.g:hero).position,k=.75,pt=(x,z,col,r)=>{le
 /* ---------- loop ---------- */
 let last=performance.now(),t=0,saveT=0;const cam=new T.Vector3();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
- if(G.playing){const x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(x,y),moving=len>.15&&$('panel').hidden&&!G.car;
+ if(G.playing&&!G.cine){const x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(x,y),moving=len>.15&&$('panel').hidden&&!G.car;
   if(moving){const v=(run||keys.shift?13:7)*dt/Math.max(1,len),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*v,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*v;move(hero.position,dx,dz);hero.rotation.y=Math.atan2(dx,dz)}walk(hero,moving,t);
   G.s.clock+=dt;G.action=null;for(const f of G.hooks)f(dt,t);
   const goal=G.objective.at&&PLACES[G.objective.at];beacon.visible=!!goal;if(goal)beacon.position.set(goal.door.x,20,goal.door.z+1);
@@ -85,6 +85,11 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
   $('act').textContent=G.action?G.action.label:'Action';
   const hh=Math.floor((16+G.s.clock/40)%24),mm=Math.floor(((16+G.s.clock/40)%1)*60);$('hud').innerHTML=`<div class="clock">${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</div><div class="money">$${String(G.s.cash).padStart(6,'0')}</div><div class="hp"><i style="width:${G.s.hp??100}%"></i></div><div>${G.s.weapon||'Fists'}${G.s.weapon==='Pistol'?' · '+(G.s.ammo||0):''}</div>`;$('mission').textContent=G.objective.text+(goal?' · '+Math.round(Math.hypot(goal.door.x-hero.position.x,goal.door.z-hero.position.z))+'m':'')}
  const at=G.car?G.car.g.position:hero.position;looked-=dt;if(G.car&&looked<=0){const want=G.car.g.rotation.y+Math.PI;yaw+=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw))*Math.min(1,dt*3)}let d=zoom+(G.car?4:0);const flat=Math.cos(pitch);while(d>2.5&&blocked(at.x+Math.sin(yaw)*d*flat,at.z+Math.cos(yaw)*d*flat,.6))d-=.6;cam.set(at.x+Math.sin(yaw)*d*flat,Math.max(.7,2.4+Math.sin(pitch)*d),at.z+Math.cos(yaw)*d*flat);camera.position.lerp(cam,1-Math.exp(-dt*7));camera.lookAt(at.x,2.4+Math.max(0,-pitch)*18,at.z);cull();radar();
+ if(G.cine){const c=G.cine;c.t+=dt;const a=c.t*.35+.6,r=20-c.t*2.2;camera.position.set(c.x+Math.sin(a)*r,11-c.t*1.5,c.z+Math.cos(a)*r);camera.lookAt(c.x,2,c.z);cull();if(c.t>c.dur)G.endCine()}
  renderer.render(scene,camera);requestAnimationFrame(frame)}
+/* ---------- short cutscenes ---------- */
+const reel=document.createElement('div');reel.hidden=true;reel.style.cssText='position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;justify-content:space-between;pointer-events:auto';reel.innerHTML='<div style="height:11%;background:#000"></div><div style="background:#000;padding:14px;text-align:center;font:italic 700 17px Georgia,serif"><span></span><br><small style="opacity:.6">tap to skip</small></div>';document.body.append(reel);
+G.cutscene=(lines,x,z)=>{G.cine={t:0,dur:lines.length*2.3,x,z};reel.hidden=false;const cap=reel.querySelector('span');cap.textContent=lines[0];G.cine.timer=setInterval(()=>{const i=Math.floor(G.cine.t/2.3);if(lines[i])cap.textContent=lines[i]},200)};
+G.endCine=()=>{if(!G.cine)return;clearInterval(G.cine.timer);G.cine=null;reel.hidden=true};reel.onclick=()=>G.endCine();
 hero.position.set(-88,0,97);camera.position.set(-88,9,112);requestAnimationFrame(frame);
 if(location.search.includes('debug'))window.__city=G;

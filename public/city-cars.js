@@ -1,6 +1,6 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=5';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=6';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -19,7 +19,8 @@ let heatT=0,caught=0,flee=[];
 const rc=document.createElement('canvas');rc.width=rc.height=80;rc.style.cssText='position:fixed;right:12px;top:150px;width:54px;height:54px;pointer-events:none';document.body.append(rc);const rg=rc.getContext('2d');
 function ring(stars,c){rg.clearRect(0,0,80,80);rc.hidden=!stars;if(!stars)return;const fill=Math.max(c,(G.wanted||0)/5),col=fill<.34?'#ffd23c':fill<.67?'#ff8a2a':'#ff2a3c';rg.lineWidth=10;rg.strokeStyle='#0008';rg.beginPath();rg.arc(40,40,32,0,7);rg.stroke();rg.strokeStyle=col;rg.beginPath();rg.arc(40,40,32,-1.57,-1.57+(G.wanted/5)*6.283);rg.stroke();rg.fillStyle=col;rg.globalAlpha=.85;rg.beginPath();rg.moveTo(40,40);rg.arc(40,40,25,-1.57,-1.57+c*6.283);rg.fill();rg.globalAlpha=1}
 G.crime=(stars,why)=>{G.wanted=Math.min(5,(G.wanted||0)+stars);G.s.heat++;heatT=0;if(why)say(why+' Police are looking for you.')};
-G.busted=(why='BUSTED.')=>{leave(true);G.wanted=0;caught=0;const lost=Math.ceil(G.s.cash*.3);G.s.cash-=lost;G.s.hp=100;G.s.weapon='Fists';G.s.owned=['Fists'];G.s.ammo=0;G.hero.position.set(PLACES.prison.door.x,0,PLACES.prison.door.z+2);say(`${why} Back outside County, $${lost} lighter. The mission is still on.`,7);save()};
+G.busted=(why='BUSTED.')=>{leave(true);G.wanted=0;caught=0;const lost=Math.ceil(G.s.cash*.3);G.s.cash-=lost;G.s.hp=100;G.s.weapon='Fists';G.s.owned=['Fists'];G.s.ammo=0;G.hero.position.set(PLACES.prison.door.x,0,PLACES.prison.door.z+2);say(`${why} Back outside County, $${lost} lighter. The mission is still on.`,7);save();G.cutscene?.([why+' Booked and processed.',`They kept $${lost} and your weapons.`,'Released. Again.'],PLACES.prison.door.x,PLACES.prison.door.z)};
+G.hospital=why=>{leave(true);G.wanted=0;caught=0;const bill=Math.min(G.s.cash,25);G.s.cash-=bill;G.s.hp=100;const d=PLACES.hospital.door;G.hero.position.set(d.x,0,d.z+12);save();G.cutscene?.([why,`Doctors patched you up. Bill: $${bill}.`,'Back on your feet.'],d.x,d.z+10)};
 /* ---------- getting in and out ---------- */
 const drive=document.getElementById('drive'),stick=document.getElementById('stick'),run=document.getElementById('run'),act=document.getElementById('act');
 const exitBtn=document.createElement('button');exitBtn.textContent='Get out';exitBtn.hidden=true;document.getElementById('acts').prepend(exitBtn);

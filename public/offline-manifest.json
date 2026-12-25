@@ -1,7 +1,7 @@
 {
- "version": "32.0+93abaebc746a",
+ "version": "32.0+20857732e575",
  "count": 234,
- "bytes": 48839007,
+ "bytes": 48843999,
  "files": [
   {
    "path": "advanced-games.js",
@@ -35,43 +35,43 @@
   },
   {
    "path": "city-cars.js",
-   "size": 9616,
-   "sha256": "047aae47f494285c0438c42f6d0ad0486043939cd4f40f93dd4e478c131e6af9"
+   "size": 10035,
+   "sha256": "16e16078407969cd60e76f6192a3808c99368e49d6522bf48ba2044308962c56"
   },
   {
    "path": "city-combat.js",
-   "size": 4653,
-   "sha256": "9c331204d22d525dbbe0d28e0d9ebc63dcb92a3e0e6638df66e91809f5289647"
+   "size": 4655,
+   "sha256": "8241f561a387fe892d1e4fe28bce507b4a64727c33bec464cac94d00c0c67f9c"
   },
   {
    "path": "city-games.js",
    "size": 4258,
-   "sha256": "8f3433de637c41e9cd77b23e324542c7464bdd25459597a0164404f4f783cf39"
+   "sha256": "1627d2e626c21156654e9b424bd41dbe191caec718f09728601347fbc1f79315"
   },
   {
    "path": "city-life.js",
    "size": 5196,
-   "sha256": "a52157f2ab35980a47a08c6c11152801ae092dea1c7f9ae9f6bf59446bc507e8"
+   "sha256": "251123afc365e5af5a1f25ee39171511578611a22f7c5d774531d3f98c19f9bc"
   },
   {
    "path": "city-more.js",
-   "size": 9557,
-   "sha256": "ee95408ebbe236bcbfb96db8d73f29ef62081f31cac447fef4af92b420b49d90"
+   "size": 12349,
+   "sha256": "ba5ea943cf6a9e5ff041a5af9967e2d259b78871991b338a200d5e9ae2be239a"
   },
   {
    "path": "city-story.js",
    "size": 4307,
-   "sha256": "c7946657c82b0be09089a90cf30941125de14d4ec6b9e805a2fea6f0ab8f3d92"
+   "sha256": "52e7b732cc274587e961de0c6aa9288fb8f821a9f09a76380a008233ed9ad405"
   },
   {
    "path": "city.html",
    "size": 3347,
-   "sha256": "81b702fa23cc5c4e028d36ead606db59e38bb2837284f120bf0b86e8b51215ba"
+   "sha256": "4e646126c4af4c95b5838aed044e3727b2c765d53d4a437be67bf8a09cbc84a3"
   },
   {
    "path": "city3d.js",
-   "size": 14755,
-   "sha256": "ac947b10110e6603fcb68ae90f03bcc92b75068a99db08968be7e90133b8deab"
+   "size": 16081,
+   "sha256": "372cdeaee437c13f4c43c489d365a606ee66fd7f7568e11d562b22274e1aa9d1"
   },
   {
    "path": "cloud.js",
@@ -110,8 +110,8 @@
   },
   {
    "path": "game-start.js",
-   "size": 3376,
-   "sha256": "b160718634d6863561c63fdf5a79ef376ac0dc92868727a69e68c058b1f636d0"
+   "size": 3829,
+   "sha256": "c2398f9061980314424c01172c7004d9d7a0b89d53e8bef3ef9d842198fce7f5"
   },
   {
    "path": "games.js",
