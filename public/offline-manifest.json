@@ -1,7 +1,7 @@
 {
- "version": "32.0+a43a2692c5ce",
+ "version": "32.0+41e63a6277d9",
  "count": 189,
- "bytes": 48612455,
+ "bytes": 48617335,
  "files": [
   {
    "path": "advanced-games.js",
@@ -751,7 +751,7 @@
   {
    "path": "sw.js",
    "size": 7396,
-   "sha256": "60c38e8d6fa725962244ff37151bd589f7df1ec006cbf00b37b9bb5e63240bc0"
+   "sha256": "15f11adc951f32ced9c018018665dbd009f1394ba49fb044664c09c1be84cb95"
   },
   {
    "path": "tycoon.js",
@@ -830,8 +830,8 @@
   },
   {
    "path": "vector-mountain.js",
-   "size": 12883,
-   "sha256": "ef9ab55a2c66512d91045b786f81e50927b6175dc72a17aa8ab975a3c3c499a1"
+   "size": 17656,
+   "sha256": "1d65a3a1882ff222a886e6ec263d15795f2cfe203a957a1b93f8752f158c8f78"
   },
   {
    "path": "vector-music/Carefree.mp3",
@@ -926,12 +926,12 @@
   {
    "path": "vector3d.html",
    "size": 13430,
-   "sha256": "3c6fe3cdb64b87028ad7f9540189e328ae17654471cb435b1dd5af976d43c5fe"
+   "sha256": "6747a0bb7fd9ed5e7f57c10b2bf2f70eb12692726ad59e80a79ec4219da3544a"
   },
   {
    "path": "vector3d.js",
-   "size": 166716,
-   "sha256": "8de663633fec5e418a414a14df1e2e0067f3065ac297224c03b45c803099e6b4"
+   "size": 166823,
+   "sha256": "21bd3b7817267b38564d32df13def8daa3a9fee559801407d9a5296eac5d46bf"
   },
   {
    "path": "vendor/three.LICENSE",

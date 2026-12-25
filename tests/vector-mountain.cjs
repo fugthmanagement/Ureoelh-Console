@@ -33,6 +33,15 @@ const {serve}=require('./vector-browser.cjs');
    await page.screenshot({path:`/tmp/claude-0/mt-r${n}.png`});
    await page.evaluate(()=>{for(const z of __vs.bots)if(z.kind==='wolf')z.alive=false});
    await goal();}
+  if(LAST===5){
+   const h=await page.evaluate(()=>{const v=__vs,g=v.mountain.goal,skip=()=>{while(v.mountain.cut)document.querySelector('#cutscene button').click()};skip();v.p.hp=1e9;v.p.pos.set(g.x,g.y,g.z);for(const b of v.bots)if(b.team===0){b.pos.copy(v.p.pos);b.g.position.copy(b.pos)}v.update(.05);skip();
+     const w=v.mountain.house.windows[0];v.p.pos.set(w.x,v.p.pos.y,w.z+1);v.update(.05);skip();const button=document.getElementById('boardButton');button?.click();
+     for(let i=0;i<200;i++){skip();v.p.hp=1e9;v.p.downed=false;for(const b of v.bots)if(b.team===0){b.hp=1e9;if(b.pos.distanceTo(v.p.pos)>15)b.pos.copy(v.p.pos)}v.update(.05)}
+     return {round:v.mountain.round,holding:!!v.mountain.hold,boarded:!!button,windowHp:w.hp}});
+   console.log('summit',h);assert.ok(h.holding&&h.boarded);
+   await page.waitForTimeout(500);await page.screenshot({path:'/tmp/claude-0/mt-r5.png'});
+   await page.evaluate(()=>{const v=__vs;v.mountain.hold.t=.01;v.p.hp=1e9;v.update(.05)});await page.waitForTimeout(600);await page.click('#cutscene button');await page.waitForTimeout(600);
+  }
   const end=await page.evaluate(()=>({stage:__vs.stage,text:document.getElementById('result')?.textContent}));console.log(end);
   assert.equal(end.stage,'result');assert.deepEqual(errors,[]);console.log('PASS mountain round 1');
  }finally{await browser.close();server.close()}
