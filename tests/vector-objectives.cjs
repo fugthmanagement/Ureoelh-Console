@@ -18,6 +18,10 @@ const {serve,open}=require('./vector-browser.cjs');
   await page.waitForTimeout(12000);
   const d=await step(()=>{const v=__vs;for(let i=0;i<400;i++){v.p.hp=1e9;v.update(.05)}const s=v.snd;return {round:document.getElementById('sndHud')?.textContent,planted:s.bomb.planted,carrier:s.bomb.carrier?.team,done:s.bomb.done}});
   console.log(d);assert.ok(/DEFEND|ATTACK/.test(d.round));
+  const two=await open(browser,server.address().port,'Capture Territory');await two.page.waitForTimeout(800);
+  const e=await two.page.evaluate(()=>{const v=__vs;for(let i=0;i<1800;i++){v.p.hp=1e9;v.update(.05)}return {score:v.snd.score.map(Math.floor),hud:document.getElementById('capHud')?.textContent}});
+  console.log(e);assert.ok(e.hud.includes('A')&&e.score[0]+e.score[1]>0,'flags are taken and score');
+  await two.page.screenshot({path:'/tmp/claude-0/cap.png'});errors.push(...two.errors);
   assert.deepEqual(errors,[]);console.log('PASS objectives');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error('FAIL',e.message);process.exit(1)});

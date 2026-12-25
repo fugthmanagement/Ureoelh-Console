@@ -45,9 +45,26 @@ export function createObjectives(T,h){
    D.forEach((b,i)=>{const a=i*1.7;if(b===defuser){go(b,bomb.pos.x,bomb.pos.z,true)}else go(b,bomb.pos.x+Math.cos(a)*7,bomb.pos.z+Math.sin(a)*7,b.pos.distanceTo(bomb.pos)>22)});
    A.forEach((b,i)=>{const a=(b.phase||i)+i;go(b,bomb.pos.x+Math.cos(a)*9,bomb.pos.z+Math.sin(a)*9,b.pos.distanceTo(bomb.pos)>20)});
    if(defuser){if(defuser.pos.distanceTo(bomb.pos)<2.5){defuser.goal.copy(defuser.pos);if((defuser.defusing=(defuser.defusing||0)+dt)>=5){defuser.defusing=0;end(defuser.team,`BOMB DEFUSED by ${defuser.name}`)}}else defuser.defusing=0}}}
+ /* Capture Territory: who holds A, B and C is always on screen, holding them scores, and both squads spread out to attack and defend */
+ let score=[0,0],cap=null,held=[],warned={},capHud=null;
+ function capture(dt){const zones=h.zones(),p=h.player();if(!zones.length)return;
+  if(cap!==zones){cap=zones;score=[0,0];held=zones.map(z=>z.owner);warned={};capHud?.remove();capHud=document.createElement('div');capHud.id='capHud';capHud.style.cssText='position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;color:#fff;font:900 14px system-ui;pointer-events:none;text-shadow:0 1px 3px #000';document.getElementById('hud').append(capHud);for(const z of zones){z.tag=null;z.seenOwner=undefined}}
+  zones.forEach((z,i)=>{if(z.seenOwner!==z.owner){z.seenOwner=z.owner;if(z.tag)z.g.remove(z.tag);z.tag=letter(z.id,z.owner<0?'#8a8570':COL[z.owner===p.team?0:1]);z.tag.position.y=5.4;z.g.add(z.tag);if(held[i]!==z.owner){h.msg(z.owner===p.team?`WE TOOK ${z.id}`:`ENEMY TOOK ${z.id}`);held[i]=z.owner}}
+   if(z.owner>=0)score[z.owner]+=dt;
+   const foe=h.all().some(a=>a.alive&&a.team!==p.team&&a.pos.distanceTo(z.pos)<8);if(foe&&z.owner===p.team&&!(warned[z.id]>h.elapsed())){warned[z.id]=h.elapsed()+12;h.msg(`ENEMY IS TAKING ${z.id}`)}});
+  capHud.innerHTML=`<b style="color:#4ab8ff">${Math.floor(score[p.team])}</b>`+zones.map(z=>{const col=z.owner<0?'#6d6a58':COL[z.owner===p.team?0:1],pct=Math.min(100,Math.abs(z.progress)*20),into=(z.progress>0?0:1)===p.team?COL[0]:COL[1],here=p.pos.distanceTo(z.pos)<8;return `<span style="min-width:34px;padding:5px 9px;border-radius:9px;text-align:center;border:2px solid ${here?'#fff':'transparent'};background:linear-gradient(to top,${into} ${pct}%,${col} ${pct}%)">${z.id}</span>`}).join('')+`<b style="color:#ff6b55">${Math.floor(score[1-p.team])}</b><small>to 250</small>`;
+  zoneOrders(zones,p);
+  if(score[0]>=250||score[1]>=250||h.elapsed()>=300)h.finish(score[p.team]>score[1-p.team]?'VICTORY':score[p.team]<score[1-p.team]?'DEFEAT':'DRAW')}
+ function zoneOrders(zones,p){for(const team of [0,1]){const squad=alive(team).filter(b=>b!==p&&!b.order),foes=alive(1-team);
+   const threatened=zones.filter(z=>z.owner===team&&foes.some(f=>f.pos.distanceTo(z.pos)<14));
+   squad.forEach((b,i)=>{const open=zones.filter(z=>z.owner!==team),mine=zones.filter(z=>z.owner===team);
+    let z=i%2===0&&threatened.length?near(threatened,b.pos):i%4===3&&mine.length?mine[(i>>2)%mine.length]:open.length?open[i%open.length]:mine[i%mine.length];
+    if(b.target?.alive&&b.pos.distanceTo(b.target.pos)<16&&b.pos.distanceTo(z.pos)>9)return;
+    const a=(b.phase||i)+i*1.9;b.goal.set(z.pos.x+Math.cos(a)*4,0,z.pos.z+Math.sin(a)*4);b.state=(z.owner===team?'Defend ':'Capture ')+z.id;if(b.pos.distanceTo(b.goal)>6)b.stance=0})}}
  return {
+  capture,get score(){return score},
   get sites(){return sites},get bomb(){return bomb},clear,
-  reset(){round=0;clear()},
+  reset(){round=0;clear();cap=null;capHud?.remove();capHud=null},
   plant:id=>plant(sites.find(s=>s.id===id)),
   tick(dt){if(round!==h.round()||!bomb)setup();if(bomb.done)return;const p=h.player(),atk=attack();
    if(bomb.carrier&&(!bomb.carrier.alive||bomb.carrier.downed)){bomb.pos.copy(bomb.carrier.pos);bomb.pos.y=h.height(bomb.pos.x,bomb.pos.z);bomb.carrier=null;h.msg('BOMB DROPPED')}
