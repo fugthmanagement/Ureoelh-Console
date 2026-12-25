@@ -2,7 +2,7 @@ import * as T from './vendor/three.module.js';
 import {DESIGNS,FINISHES,buildWeapon} from './vector-guns.js?v=1';
 import {CUSTOM_MAPS,buildMap,createArena} from './vector-arena.js?v=17';
 import {createAI} from './vector-ai.js?v=1';
-import {MOUNTAIN,SIZE as MOUNTAIN_SIZE,mountainHeight,createMountain} from './vector-mountain.js?v=5';
+import {MOUNTAIN,SIZE as MOUNTAIN_SIZE,mountainHeight,createMountain} from './vector-mountain.js?v=6';
 import {HANDLING,PELLET_SHARE,falloff,statBars,shotSound,createFeedback,mergeStatic,createScaler} from './vector-fx.js?v=1';
 import {createEnvironment} from './vector-environment.js?v=3';
 const $=id=>document.getElementById(id), ids=['sidearm','assault','lmg','sniper','smg','shotgun'], FX=createFeedback(), W=await Promise.all(ids.map(id=>fetch('vector-models/'+id+'.json').then(r=>{if(!r.ok)throw Error('Model '+id);return r.json().then(data=>{let bar=document.getElementById('loadProgress');bar.value++;document.getElementById('loadText').textContent='Loading equipment '+bar.value+' / 6';return data})}))), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
