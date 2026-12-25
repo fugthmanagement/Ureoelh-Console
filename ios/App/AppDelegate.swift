@@ -14,6 +14,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 
+// Native iOS 15+ shell; game content is served by the canonical Ureoelh site.
 final class UreoelhViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     private var webView: WKWebView!
     private let home = URL(string: "https://ureoelh-console.vercel.app/")!
