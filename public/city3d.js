@@ -57,7 +57,12 @@ export function panel(title,text,choices){const p=$('panel');p.replaceChildren()
 let yaw=0,run=false;const joy={x:0,y:0},keys={};G.joy=joy;G.keys=keys;G.blocked=blocked;let stickId=null,look=null;
 const stick=$('stick'),knob=stick.firstElementChild,drag=e=>{const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-60)/50,y=(e.clientY-r.top-60)/50;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;knob.style.transform=`translate(${x*40}px,${y*40}px)`};
 stick.onpointerdown=e=>{stickId=e.pointerId;drag(e);stick.setPointerCapture(e.pointerId)};stick.onpointermove=e=>{if(e.pointerId===stickId)drag(e)};stick.onpointerup=stick.onpointercancel=()=>{stickId=null;joy.x=joy.y=0;knob.style.transform=''};
-renderer.domElement.onpointerdown=e=>look={id:e.pointerId,x:e.clientX};addEventListener('pointermove',e=>{if(look&&e.pointerId===look.id){yaw-=(e.clientX-look.x)*.008;look.x=e.clientX}});addEventListener('pointerup',e=>{if(look&&e.pointerId===look.id)look=null});
+// one finger on the world looks around (up/down too), two fingers zoom
+let pitch=.38,zoom=11,pinch=0,looked=0;const touches=new Map(),cv=renderer.domElement,gap=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.onpointerdown=e=>{touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touches.size===2)pinch=gap()};
+addEventListener('pointermove',e=>{const p=touches.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;looked=2.5;if(touches.size>1){const g=gap();zoom=clamp(zoom-(g-pinch)*.06,4,34);pinch=g}else{yaw-=dx*.008;pitch=clamp(pitch+dy*.006,-.55,1.35)}});
+for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>touches.delete(e.pointerId));
+addEventListener('wheel',e=>{zoom=clamp(zoom+e.deltaY*.02,4,34)},{passive:true});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='e')$('act').click()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 $('run').onclick=()=>{if(G.car)return;run=!run;$('run').textContent=run?'Running':'Run'};
 $('act').onclick=()=>{if(G.playing&&$('panel').hidden){if(G.action)G.action.run();else say('Walk up to a lit door and tap Action.')}};
@@ -78,8 +83,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
   const goal=G.objective.at&&PLACES[G.objective.at];beacon.visible=!!goal;if(goal)beacon.position.set(goal.door.x,20,goal.door.z+1);
   if((saveT+=dt)>8){saveT=0;save()}if((sayT-=dt)<0)$('say').hidden=true;
   $('act').textContent=G.action?G.action.label:'Action';
-  const hh=Math.floor((16+G.s.clock/40)%24),mm=Math.floor(((16+G.s.clock/40)%1)*60);$('hud').innerHTML=`<div class="clock">${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</div><div class="money">$${String(G.s.cash).padStart(6,'0')}</div><div class="hp"><i style="width:${G.s.hp??100}%"></i></div><div class="stars">${'★'.repeat(Math.ceil(G.wanted||0))}</div><div>${G.s.weapon||'Fists'}${G.s.weapon==='Pistol'?' · '+(G.s.ammo||0):''}</div>`;$('mission').textContent=G.objective.text+(goal?' · '+Math.round(Math.hypot(goal.door.x-hero.position.x,goal.door.z-hero.position.z))+'m':'')}
- const at=G.car?G.car.g.position:hero.position;if(G.car){const want=G.car.g.rotation.y+Math.PI;yaw+=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw))*Math.min(1,dt*3)}let d=G.car?15:11;while(d>3&&blocked(at.x+Math.sin(yaw)*d,at.z+Math.cos(yaw)*d,1))d-=.8;cam.set(at.x+Math.sin(yaw)*d,d<7?11:7.5,at.z+Math.cos(yaw)*d);camera.position.lerp(cam,1-Math.exp(-dt*7));camera.lookAt(at.x,2.4,at.z);cull();radar();
+  const hh=Math.floor((16+G.s.clock/40)%24),mm=Math.floor(((16+G.s.clock/40)%1)*60);$('hud').innerHTML=`<div class="clock">${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</div><div class="money">$${String(G.s.cash).padStart(6,'0')}</div><div class="hp"><i style="width:${G.s.hp??100}%"></i></div><div>${G.s.weapon||'Fists'}${G.s.weapon==='Pistol'?' · '+(G.s.ammo||0):''}</div>`;$('mission').textContent=G.objective.text+(goal?' · '+Math.round(Math.hypot(goal.door.x-hero.position.x,goal.door.z-hero.position.z))+'m':'')}
+ const at=G.car?G.car.g.position:hero.position;looked-=dt;if(G.car&&looked<=0){const want=G.car.g.rotation.y+Math.PI;yaw+=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw))*Math.min(1,dt*3)}let d=zoom+(G.car?4:0);const flat=Math.cos(pitch);while(d>2.5&&blocked(at.x+Math.sin(yaw)*d*flat,at.z+Math.cos(yaw)*d*flat,.6))d-=.6;cam.set(at.x+Math.sin(yaw)*d*flat,Math.max(.7,2.4+Math.sin(pitch)*d),at.z+Math.cos(yaw)*d*flat);camera.position.lerp(cam,1-Math.exp(-dt*7));camera.lookAt(at.x,2.4+Math.max(0,-pitch)*18,at.z);cull();radar();
  renderer.render(scene,camera);requestAnimationFrame(frame)}
 hero.position.set(-88,0,97);camera.position.set(-88,9,112);requestAnimationFrame(frame);
 if(location.search.includes('debug'))window.__city=G;
