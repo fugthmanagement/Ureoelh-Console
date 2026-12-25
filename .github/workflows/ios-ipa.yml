@@ -9,12 +9,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency:
-  group: ios-ipa-main
-  cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-14
+    permissions:
+      contents: write
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +21,8 @@ jobs:
         run: brew install xcodegen
       - name: Generate Xcode project
         run: xcodegen generate --spec ios/project.yml --project ios
+      - name: Show Xcode version
+        run: xcodebuild -version
       - name: Build unsigned iOS archive
         run: |
           xcodebuild -project ios/Ureoelh.xcodeproj -scheme Ureoelh -configuration Release \
