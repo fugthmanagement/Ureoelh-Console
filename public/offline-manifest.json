@@ -1,7 +1,7 @@
 {
- "version": "32.0+4f8b5dde63d1",
- "count": 220,
- "bytes": 48738371,
+ "version": "32.0+4940e7f472fe",
+ "count": 222,
+ "bytes": 48756631,
  "files": [
   {
    "path": "advanced-games.js",
@@ -10,8 +10,8 @@
   },
   {
    "path": "app.js",
-   "size": 20268,
-   "sha256": "ad34addcc4cc8d49a0b058f93a192bf1b8894fe0a3b984a957f9599ba8a617e5"
+   "size": 20386,
+   "sha256": "c2d61eece33032285a79bb1d744a12906bd402594af18868e1ede563ed124298"
   },
   {
    "path": "audio.js",
@@ -27,6 +27,11 @@
    "path": "chunk-cull.js",
    "size": 1748,
    "sha256": "0f54765bc26de23628bdf0208b391009eae83af602842f7a0becb4dc3bcabd58"
+  },
+  {
+   "path": "city-breakout.js",
+   "size": 16273,
+   "sha256": "b16086dc3207f53e498fdc12030ef3dd14d5189132a547032fba83f66090a157"
   },
   {
    "path": "cloud.js",
@@ -105,8 +110,8 @@
   },
   {
    "path": "index.html",
-   "size": 5781,
-   "sha256": "7b0554844e6826a10bc012b0c13e4e9e67acd5641da09b9b4ae357f4f9a97455"
+   "size": 5825,
+   "sha256": "7c1bd16570660f95ff9fc5cd80fa88eecd537e0dbc1b0bd4db9ea8bb1b3877e9"
   },
   {
    "path": "ios-install.html",
@@ -660,8 +665,8 @@
   },
   {
    "path": "play.html",
-   "size": 3966,
-   "sha256": "02b1a657348d334ccdda7b5ca98d4ea1e651c99ddd781513b8c5cc6dc6a497ef"
+   "size": 4010,
+   "sha256": "02bc3e1e9ac0b16ee825954fa589fecb2622f98828f1b139e9e9baddb0050be3"
   },
   {
    "path": "play.js",
@@ -792,6 +797,11 @@
    "path": "thumbs/circuit.svg",
    "size": 1744,
    "sha256": "fa5ed95ceb4ad2970c9feec3c405706ab50dcdf88d573a4f25ed2211d2569b58"
+  },
+  {
+   "path": "thumbs/citybreakout.svg",
+   "size": 1781,
+   "sha256": "f3795c58b0cad929319924fd3de8053ed7e2ddd5ad44e980b8231159074a4656"
   },
   {
    "path": "thumbs/color.svg",
