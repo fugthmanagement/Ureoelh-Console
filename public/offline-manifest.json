@@ -1,7 +1,7 @@
 {
- "version": "32.0+a6d012fd202c",
- "count": 222,
- "bytes": 48767705,
+ "version": "32.0+5f8933535b16",
+ "count": 225,
+ "bytes": 48779756,
  "files": [
   {
    "path": "advanced-games.js",
@@ -47,6 +47,16 @@
    "path": "console-webgl.js",
    "size": 12383,
    "sha256": "a740bb86f30b74ff4bbb2cb4a7ea61d87f74889b7f46f934faed8a4143ab00c9"
+  },
+  {
+   "path": "game-account.js",
+   "size": 2245,
+   "sha256": "1f6fa5a456fc102ac5780e0c39e92a8e5734d6f2a6d55dc6b8ad588418de20c6"
+  },
+  {
+   "path": "game-menu.css",
+   "size": 1160,
+   "sha256": "3da2dd2338085f089667c4ae851947ee6d9718602857397a8bc1fcb580665a85"
   },
   {
    "path": "game-sound.js",
@@ -665,8 +675,8 @@
   },
   {
    "path": "play.html",
-   "size": 4010,
-   "sha256": "99346ddae06a12a36259348e21e784cdb906c87b3a1b71824ede74af6a43c43d"
+   "size": 4849,
+   "sha256": "383d962f89a45266b87a9effc777ecb37f09f422439ac119f5864cd275f70683"
   },
   {
    "path": "play.js",
@@ -674,9 +684,14 @@
    "sha256": "ed3843cf98d4047c4cad5567c326d76b2a264d1ed60a3ae9c017ae387e498b42"
   },
   {
+   "path": "qicube-account.js",
+   "size": 2517,
+   "sha256": "273f376a585e5a3e047da20fd2bd0af504ee77f7653be8279d9561f909478807"
+  },
+  {
    "path": "qicube.html",
-   "size": 3464,
-   "sha256": "3dc7e57dc372e48aab94a9afe61fe0b358a666bc07474ecc34f511dceab8978a"
+   "size": 8754,
+   "sha256": "ea04a4d8d6c2a7fd4724ae3fc304e06e0364ace0b3bcdcbf0bc1a7d59bce8889"
   },
   {
    "path": "qicube.js",
