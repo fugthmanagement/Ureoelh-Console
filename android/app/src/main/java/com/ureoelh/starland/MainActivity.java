@@ -200,7 +200,7 @@ public class MainActivity extends Activity {
 
     private void addCard(String query, String title, String genre, String description, String accent, String path) {
         if (!query.isEmpty() && !(title + " " + genre).toLowerCase(Locale.ROOT).contains(query)) return;
-        String id = path.startsWith("city.html") ? "citybreakout" : path.startsWith("qicube.html") ? "qicube" : title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+","");
+        String id = gameIdForTitle(title, path);\n        boolean has = prefs.getStringSet("owned_games", java.util.Collections.emptySet()).contains(id) || path.equals("kids.html") || path.equals("index.html");
         java.util.Set<String> owned = prefs.getStringSet("owned_games", java.util.Collections.emptySet());
         boolean has = owned.contains(id) || path.equals("kids.html") || path.equals("index.html");
         LinearLayout card = new LinearLayout(this); card.setBackground(box("#111a2b",18)); card.setPadding(dp(12),dp(12),dp(12),dp(12)); card.setGravity(Gravity.CENTER_VERTICAL);
@@ -215,6 +215,18 @@ public class MainActivity extends Activity {
         card.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
         card.setOnClickListener(v -> { if (!has) new AlertDialog.Builder(this).setTitle("Add to your library").setMessage(title+" is free. Add it for $0.00?").setNegativeButton("Not now",null).setPositiveButton("Get game",(d,w)->{ java.util.Set<String> next=new java.util.HashSet<>(prefs.getStringSet("owned_games",java.util.Collections.emptySet())); next.add(id); prefs.edit().putStringSet("owned_games",next).apply(); fillList(); }).show(); else openPage(path); });
         list.addView(card,spaced());
+    }
+    private String gameIdForTitle(String title, String path) {
+        if (path.equals("city.html")) return "citybreakout";
+        if (path.equals("qicube.html")) return "qicube";
+        if (path.equals("murim.html")) return "murim";
+        try (InputStream in=store.open("games.json")) {
+            ByteArrayOutputStream out=new ByteArrayOutputStream(); byte[] b=new byte[4096]; int n;
+            while((n=in.read(b))>0) out.write(b,0,n);
+            JSONArray arr=new JSONArray(out.toString("UTF-8"));
+            for(int i=0;i<arr.length();i++) if(arr.getJSONObject(i).optString("title").equals(title)) return arr.getJSONObject(i).optString("id");
+        } catch(Exception ignored) { }
+        return title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+","");
     }
     private void showSettings() {
         String version = sync.installedVersion();
