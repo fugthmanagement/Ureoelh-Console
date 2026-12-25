@@ -1,7 +1,7 @@
 {
- "version": "32.0+5f8933535b16",
- "count": 225,
- "bytes": 48779756,
+ "version": "32.0+259557e2a289",
+ "count": 228,
+ "bytes": 48795220,
  "files": [
   {
    "path": "advanced-games.js",
@@ -10,8 +10,8 @@
   },
   {
    "path": "app.js",
-   "size": 20386,
-   "sha256": "c2d61eece33032285a79bb1d744a12906bd402594af18868e1ede563ed124298"
+   "size": 20420,
+   "sha256": "a00011de0b7eb6f63d4f0a0f5460c264c9f3d0ef5c58985a108c035977087c80"
   },
   {
    "path": "audio.js",
@@ -32,6 +32,16 @@
    "path": "city-breakout.js",
    "size": 16684,
    "sha256": "43054e1159d1bfee8bc7a8054ba0ee11ce0bf1814adf2cb4cf150f12d932b93e"
+  },
+  {
+   "path": "city.html",
+   "size": 1929,
+   "sha256": "264f41b63f0287f94046df44cd4548fd30f5b51ba2245e58e02bc755f812e079"
+  },
+  {
+   "path": "city3d.js",
+   "size": 9973,
+   "sha256": "51c8397412a34c6f2cbd479cbea4b6db9a088a767c5921febf7fa932282c6066"
   },
   {
    "path": "cloud.js",
@@ -67,6 +77,11 @@
    "path": "game-sprites.js",
    "size": 1661,
    "sha256": "630dcc1f147f31a5b738bc10c80ce91e0a4de9254dd51d7adef5e2ae6e8f2007"
+  },
+  {
+   "path": "game-start.js",
+   "size": 3376,
+   "sha256": "b160718634d6863561c63fdf5a79ef376ac0dc92868727a69e68c058b1f636d0"
   },
   {
    "path": "games.js",
@@ -675,8 +690,8 @@
   },
   {
    "path": "play.html",
-   "size": 4849,
-   "sha256": "383d962f89a45266b87a9effc777ecb37f09f422439ac119f5864cd275f70683"
+   "size": 5001,
+   "sha256": "660f279f936aafcf5600462e4fec60fe9f75a96bdf23f28146a85f88495e7a1f"
   },
   {
    "path": "play.js",
