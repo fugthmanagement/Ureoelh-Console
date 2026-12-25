@@ -34,6 +34,13 @@ function hut(x,z,turn,burnt){const f0=fires.length,m0=smoke.length,g=new T.Group
 [[-16,-14,.5,1],[-2,-20,0,1],[14,-18,-.4,0],[-22,3,1.57,1],[-14,17,2.6,1],[4,21,3.14,0],[20,15,-2.3,1],[26,-6,-1.57,1]].forEach(a=>hut(...a));
 box(scene,'#6d6f76',4,.6,-4,2.4,1.2,2.4);box(scene,'#1b2c3c',4,1.22,-4,1.7,.05,1.7);solids.push({x:4,z:-4,r:1.7});
 fire(-8,6,1.6);
+/* village dressing: paths, lanterns, flags, firepit, well */
+for(const [x,z] of [[-16,-14],[-2,-20],[14,-18],[-22,3],[-14,17],[4,21],[20,15],[26,-6],[0,0],[8,-4]])box(scene,'#6a6256',x,.03,z,3.4,.06,3.4);
+for(let a=0;a<6.28;a+=.52){const x=8+Math.cos(a)*16,z=Math.sin(a)*16;const post=box(scene,'#4a3222',x,1.1,z,.14,2.2,.14);const lamp=put(scene,ball,'#ffd98a','#ffb347',x,2.3,z,.22,.3,.22);const l=new T.PointLight('#ffb347',.9,7);l.position.set(x,2.3,z);scene.add(l)}
+for(let i=0;i<7;i++){const t=i/6,x=-12+t*24;const c1=['#c93f3f','#3f7fc9','#e8c547','#4fae5a'][i%4];const flag=box(scene,c1,x,4.6-Math.sin(t*3.1)*.5,-9+t*3,.9,.6,.04);flag.rotation.y=.3}
+put(scene,new T.CylinderGeometry(1.1,1.3,1,10),'#5b5a52',6,.5,8,1.4,1,1.4);put(scene,new T.CylinderGeometry(.9,.9,1,10),'#14304a',6,.95,8,1.1,.3,1.1);solids.push({x:6,z:8,r:1.5});
+for(let i=0;i<10;i++){const a=rnd(0,6.28),r=rnd(3,30);box(scene,'#55524a',8+Math.cos(a)*r,rnd(.1,.3),Math.sin(a)*r,rnd(.4,1),rnd(.3,.6),rnd(.4,1))}
+
 /* ---------- people ---------- */
 function person(robe,name){const g=new T.Group(),body=new T.Group();g.add(body);const skin='#c99b76';
  box(body,robe,0,1.2,0,.62,.8,.36);box(body,'#1b1d24',0,.84,0,.66,.14,.4);box(body,robe,0,.62,0,.6,.36,.38);put(body,ball,skin,0,1.86,0,.23,.25,.23);put(body,ball,'#1a1410',0,1.98,.04,.25,.18,.25);put(body,ball,'#1a1410',0,2.15,.05,.09,.11,.09);
