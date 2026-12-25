@@ -17,7 +17,7 @@ const places=[
 {name:'DICE TABLE',kind:'dice',x:560,y:950,icon:'⚄',desc:'A neighborhood dice game'},
 {name:'CARD TABLE',kind:'cards',x:1130,y:1300,icon:'♠',desc:'Play a quick card game'},
 {name:'COMMUNITY COURT',kind:'court',x:1830,y:1510,icon:'◎',desc:'Meet locals and pick up work'},
-{name:'YOUR APARTMENT',kind:'home',x:2350,y:250,icon:'⌂',desc:'Your first place in the city'}
+{name:'YOUR APARTMENT',kind:'home',x:2420,y:470,icon:'⌂',desc:'Your first place in the city'}
 ];
 places.forEach(p=>shops.push(p));
 const names=['Maya','DeAndre','Tasha','Jules','Rico','Nia','Malik','Cam','Zoe','Andre','Lex','Imani','Dre','Sasha','Jay'];
@@ -33,7 +33,7 @@ function open(o){dialog=o;dialogIndex=0;mini=null}
 function choices(){if(!dialog)return[];if(dialog.type==='person'){let n=npcs.find(x=>x.id===dialog.id);return [n?.met?'Catch up':'Introduce yourself','Ask about work','Invite to your contacts','Walk away']}
 if(dialog.kind==='phone')return [s.phone?'Phone already purchased':'Buy basic smartphone — $85','Buy prepaid minutes — $8','Leave'];
 if(dialog.kind==='clothes')return ['Buy streetwear outfit — $25','Buy premium fit — $60','Keep current look','Leave'];
-if(dialog.kind==='store')return ['Buy snack — $3','Buy water — $2','Leave'];
+if(dialog.kind==='store')return ['Buy snack — $3','Buy water — $2',s.umbrella?'Umbrella owned':'Buy umbrella — $12','Leave'];
 if(dialog.kind==='dice')return ['Play dice — $5 entry','Leave'];
 if(dialog.kind==='cards')return ['Play cards — $5 entry','Leave'];
 if(dialog.kind==='court')return ['Pick up a day job — earn $18','Ask around for a risky opportunity','Leave'];
@@ -61,14 +61,14 @@ function interact(){if(mini){if(mini.step===0){mini.step=1;if(mini.win){let gain
 if(dialog){select(dialogIndex);return;}let o=near();if(o){if(o.type==='person'){open({type:'person',id:o.id,name:o.name});}else open(o);return;}say('Explore the blocks. The apartment is marked on your map.');}
 function weatherAt(t){if(t<300)return 'clear';if(t<480)return 'rain';if(t<660)return 'clearing';return 'clear';}
 function update(dt){clock+=dt;actionCooldown=Math.max(0,actionCooldown-dt);noticeT-=dt;flash=Math.max(0,flash-dt);weather=weatherAt(clock);if(weather==='rain')rainLevel=Math.min(1,rainLevel+dt*.16);else rainLevel=Math.max(0,rainLevel-dt*.09);lightning=Math.max(0,lightning-dt);
-const k=api.keys,dx=(k.right?1:0)-(k.left?1:0),dy=(k.down?1:0)-(k.up?1:0),len=Math.hypot(dx,dy)||1;if(!dialog&&!mini){let speed=145;if(k.up||k.down||k.left||k.right){player.x=cl(player.x+dx/len*speed*dt,35,world.w-35);player.y=cl(player.y+dy/len*speed*dt,35,world.h-35);walk+=dt*10;}}
+const k=api.keys,dx=(k.right?1:0)-(k.left?1:0),dy=(k.down?1:0)-(k.up?1:0),len=Math.hypot(dx,dy)||1;if(!dialog&&!mini){let speed=145;if(k.up||k.down||k.left||k.right){let nx=cl(player.x+dx/len*speed*dt,35,world.w-35),ny=cl(player.y+dy/len*speed*dt,35,world.h-35);const blocked=(x,y)=>buildings.some(b=>x>b.x-13&&x<b.x+b.w+13&&y>b.y-13&&y<b.y+b.h+13);if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;walk+=dt*10;}}
 for(const n of npcs){n.talked=Math.max(0,n.talked-dt);let tx=n.homeX+Math.sin(clock*.24+n.phase)*30,ty=n.homeY+Math.cos(clock*.2+n.phase)*25;n.x+=(tx-n.x)*dt*.35;n.y+=(ty-n.y)*dt*.35;}
 for(const c of cars){c.x+=Math.cos(c.a)*c.speed*dt;c.y+=Math.sin(c.a)*c.speed*dt;if(c.x<20||c.x>world.w-20)c.a=Math.PI-c.a;if(c.y<20||c.y>world.h-20)c.a=-c.a;}
 if(weather==='rain'&&Math.random()<dt*90){particles.push({x:Math.random()*W,y:-8,v:320+Math.random()*180});}for(const p of particles){p.y+=p.v*dt;}while(particles.length>220)particles.shift();for(let i=particles.length-1;i>=0;i--)if(particles[i].y>H+10)particles.splice(i,1);
 camera.x=cl(player.x-W/2,0,world.w-W);camera.y=cl(player.y-H/2,0,world.h-H);
 if(clock>300&&Math.floor(clock)%43===0&&Math.random()<dt*.08)lightning=.18;
 if(weather==='rain'&&Math.random()<dt*.01)flash=.1;
-if(!missionDone&&dist(player,{x:2350,y:250})<70)say('Your apartment is right here. Tap Action to head inside.',2);
+if(!missionDone&&dist(player,{x:2420,y:470})<70)say('Your apartment is right here. Tap Action to head inside.',2);
 if(clock%8<dt)save();
 if(mini&&mini.step===1&&actionCooldown<=0){actionCooldown=.3;mini=null;}
 api.message('');}
@@ -80,10 +80,10 @@ function drawNPC(n){let p=screen(n);if(p.x<-30||p.y<-30||p.x>W+30||p.y>H+30)retu
 if(raining&&n.umbrella){ctx.strokeStyle='#bceaff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-16,15,Math.PI,TAU);ctx.stroke();box(p.x-1,p.y-17,2,18,'#c6e9ff');}
 else if(raining){box(p.x-5,p.y-24,10,3,'#e5c8a4');box(p.x-9,p.y-21,3,9,'#e5c8a4');}
 if(n.met){circle(p.x,p.y-27,3,'#7cffb0');}}
-function drawPlayer(){let x=player.x-camera.x,y=player.y-camera.y;circle(x,y+10,11,'#0009');box(x-6,y-2,12,18,'#e7e8ef');circle(x,y-10,7,'#c98e70');box(x-7,y+2,14,5,'#45e6ff');if(walk%2<1){box(x-5,y+14,4,8,'#253448');box(x+2,y+14,4,8,'#253448');}if(weather==='rain'){ctx.strokeStyle='#d7eaff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-22,15,Math.PI,TAU);ctx.stroke();box(x-1,y-22,2,16,'#d7eaff');}}
+function drawPlayer(){let x=player.x-camera.x,y=player.y-camera.y;circle(x,y+10,11,'#0009');box(x-6,y-2,12,18,'#e7e8ef');circle(x,y-10,7,'#c98e70');box(x-7,y+2,14,5,'#45e6ff');if(walk%2<1){box(x-5,y+14,4,8,'#253448');box(x+2,y+14,4,8,'#253448');}if(weather==='rain'&&s.umbrella){ctx.strokeStyle='#d7eaff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-22,15,Math.PI,TAU);ctx.stroke();box(x-1,y-22,2,16,'#d7eaff');}else if(weather==='rain'){box(x-5,y-25,10,3,'#e5c8a4');box(x+5,y-23,3,9,'#e5c8a4');}else if((clock%720)<420){box(x-7,y-24,12,3,'#e5c8a4');box(x+5,y-23,3,8,'#e5c8a4');}}
 function drawPlaces(){for(const o of shops){let p=screen(o);if(p.x<-50||p.y<-50||p.x>W+50||p.y>H+50)continue;ctx.shadowBlur=13;ctx.shadowColor=o.kind==='home'?'#ffcd63':'#42e9ff';circle(p.x,p.y,13,o.kind==='home'?'#f3c65a':'#39dff1');ctx.shadowBlur=0;txt(o.icon,p.x,p.y+5,'#07131d',16,'center');txt(o.name,p.x,p.y-19,'#d8f8ff',9,'center');}}
 function drawMinimap(){box(W-148,12,136,108,'#07111cdd');ctx.strokeStyle='#4a6079';ctx.strokeRect(W-148,12,136,108);let px=W-148+(player.x/world.w)*136,py=12+(player.y/world.h)*108;for(const o of shops){let x=W-148+(o.x/world.w)*136,y=12+(o.y/world.h)*108;circle(x,y,o.kind==='home'?3:2,o.kind==='home'?'#ffcf5d':'#45e6ff');}circle(px,py,4,'#fff');txt('CITY MAP',W-140,132,'#b6d9eb',9);}
-function drawHUD(){box(10,10,260,82,'#07111ddd');txt('CITY BREAKOUT',22,31,'#49e8ff',14);txt('$'+s.cash,22,55,'#8bffbd',19);txt(s.phone?'PHONE  •  CONNECTED':'OLD PHONE  •  LIMITED',95,54,'#d2e3f1',10);txt('CONTACTS '+s.contacts.length+'  •  REP '+s.rep,22,77,'#d2e3f1',10);drawMinimap();let objective=s.home?'Chapter 1 complete':'GET HOME  •  Explore freely';box(10,H-52,Math.min(420,objective.length*8+28),38,'#07111ddd');txt(objective,22,H-28,'#ffe18a',12);if(!s.home){let h=screen({x:2350,y:250});txt('⌂',h.x,h.y,'#ffd36b',23,'center');}
+function drawHUD(){box(10,10,260,82,'#07111ddd');txt('CITY BREAKOUT',22,31,'#49e8ff',14);txt('$'+s.cash,22,55,'#8bffbd',19);txt(s.phone?'PHONE  •  CONNECTED':'OLD PHONE  •  LIMITED',95,54,'#d2e3f1',10);txt('CONTACTS '+s.contacts.length+'  •  REP '+s.rep,22,77,'#d2e3f1',10);drawMinimap();let objective=s.home?'Chapter 1 complete':'GET HOME  •  Explore freely';box(10,H-52,Math.min(420,objective.length*8+28),38,'#07111ddd');txt(objective,22,H-28,'#ffe18a',12);if(!s.home){let h=screen({x:2420,y:470});txt('⌂',h.x,h.y,'#ffd36b',23,'center');}
 let n=near();if(n&&!dialog&&!mini){box(280,H-53,240,35,'#07111ddd');txt('ACTION  •  '+(n.name||'NEIGHBOR'),400,H-31,'#fff',11,'center');}
 if(noticeT>0){box(180,12,440,38,'#101a2be8');txt(notice,400,36,'#fff',11,'center');}
 if(weather==='rain'||weather==='clearing'){box(280,58,140,24,'#07111dcc');txt('RAIN  •  '+(weather==='clearing'?'EASING':'FALLING'),350,75,'#bceaff',10,'center');}
