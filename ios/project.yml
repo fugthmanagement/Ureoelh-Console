@@ -2,7 +2,7 @@ name: Ureoelh
 options:
   bundleIdPrefix: com.ureoelh
   deploymentTarget:
-    iOS: "15.0"
+    iOS: "15.0" # iPhone 7 / iOS 15.8.8 and newer
   createIntermediateGroups: true
 targets:
   Ureoelh:
