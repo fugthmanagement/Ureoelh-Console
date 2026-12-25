@@ -1,7 +1,7 @@
 {
- "version": "32.0+78ae6e24cde6",
+ "version": "32.0+01f4f60c273f",
  "count": 190,
- "bytes": 48641450,
+ "bytes": 48642827,
  "files": [
   {
    "path": "advanced-games.js",
@@ -660,8 +660,8 @@
   },
   {
    "path": "sports-3d.js",
-   "size": 18691,
-   "sha256": "8086086c151903ed51f5f6b908fbbb12eaa826996d7539d5c501c88f56068751"
+   "size": 19657,
+   "sha256": "62a5b459ae1c9f10a237c857c7f582d528b0eee4a736b1fb6c853f217ff5ade8"
   },
   {
    "path": "sports.css",
@@ -671,12 +671,12 @@
   {
    "path": "sports.html",
    "size": 2555,
-   "sha256": "56340e025dc4c7e6ffcf9e3e294754e0b97a6255a9ea8578fbeb8af754692640"
+   "sha256": "0476fd867db0310f634286a060adb4b3611f4cd701e3b0ae6a023f938d94b664"
   },
   {
    "path": "sports.js",
-   "size": 48882,
-   "sha256": "1a2c5585e39814faad356346d7cdda0f16a864e83b78fe2d88a6b3a629d758c7"
+   "size": 49293,
+   "sha256": "29b59b6b9bdb26e6cb59441c93b8c45797e3e8992a7b4a7d350fe643bca57eb1"
   },
   {
    "path": "stories.js",
@@ -751,7 +751,7 @@
   {
    "path": "sw.js",
    "size": 7425,
-   "sha256": "445754ce52b6d240831a84202db0771b830a0bc72e7f0df58b08c0fda785952d"
+   "sha256": "88d609e0080806fea5cf40bcfbf70a0c6ca6669ea506a91165a25a14e1800c57"
   },
   {
    "path": "tycoon.js",
