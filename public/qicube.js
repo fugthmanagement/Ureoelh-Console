@@ -1,0 +1,147 @@
+import * as T from './vendor/three.module.js';
+const $=id=>document.getElementById(id),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ---------- cultivation ranks (Nano Machine style ladder), four stages each ---------- */
+const RANKS=['Third Rate','Second Rate','First Rate','Master','Superior Master','Absolute Master','Border of Life and Death','Nature Realm'],STAGES=['Low','Mid','High','Peak'];
+const rankName=n=>RANKS[n>>2]+' · '+STAGES[n%4],need=n=>60+n*n*9+n*25,maxStep=RANKS.length*4-1,power=n=>1+n*.16+(n>>2)*.35;
+/* ---------- renderer and world ---------- */
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,innerWidth/innerHeight,.1,700);scene.background=new T.Color('#3a485c');scene.fog=new T.Fog('#3a485c',40,210);
+const hemi=new T.HemisphereLight('#a9c1e0','#2c2a24',1.5),sun=new T.DirectionalLight('#cfe0ff',1.3);sun.position.set(-30,50,20);scene.add(hemi,sun);
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+const M=new Map(),mat=(c,e)=>{const k=c+(e||'');if(!M.has(k))M.set(k,new T.MeshStandardMaterial({color:c,roughness:.85,...(e?{emissive:e,emissiveIntensity:1.4}:{})}));return M.get(k)};
+const unit=new T.BoxGeometry(1,1,1),ball=new T.SphereGeometry(1,14,10);
+function put(parent,geo,color,x,y,z,sx=1,sy=1,sz=1,glow){const m=new T.Mesh(geo,mat(color,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m}
+const box=(p,c,x,y,z,sx,sy,sz,g)=>put(p,unit,c,x,y,z,sx,sy,sz,g);
+const solids=[];/* {x,z,r} things nobody can walk through */
+// sea far below, and the mountain: a plateau whose west side is a sheer drop into the water
+const sea=box(scene,'#14304a',0,-30,0,900,1,900);
+const cliff=new T.CylinderGeometry(1,1.25,1,9);put(scene,cliff,'#4a4d52',8,-15.6,0,46,30,46);put(scene,cliff,'#4d5a3a',8,-.55,0,45.6,.9,45.6);
+for(let i=0;i<46;i++){const a=rnd(0,6.28),r=rnd(44,56);put(scene,new T.ConeGeometry(1,1,5),'#41454b',8+Math.cos(a)*r,rnd(-30,-22),Math.sin(a)*r,rnd(3,7),rnd(8,20),rnd(3,7))}
+for(let i=0;i<9;i++)put(scene,new T.ConeGeometry(1,1,6),'#34404a',75+rnd(0,60),rnd(-8,4),-90+i*22,rnd(18,30),rnd(30,55),rnd(18,30));
+// the only way up: a switchback road on the landward side
+for(let i=0;i<22;i++){const x=52+i*2.6,z=Math.sin(i*.55)*11,y=-i*1.35-.1;const s=box(scene,'#8a7a5c',x,y,z,3.6,.5,7);s.rotation.y=Math.cos(i*.55)*.6;box(scene,'#4a4d52',x,y-4,z,3,8,5)}
+function tree(x,z){box(scene,'#4a3222',x,1.2,z,.5,2.4,.5);for(let j=0;j<3;j++)put(scene,new T.ConeGeometry(1,1,7),'#24452f',x,2.6+j,z,2-j*.45,2,2-j*.45);solids.push({x,z,r:.6})}
+for(let i=0;i<26;i++){const a=rnd(-1.9,1.9),r=rnd(27,37),x=8+Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(z)>6||x<36)tree(x,z)}
+for(let a=1.9;a<4.4;a+=.11){const x=8+Math.cos(a)*43,z=Math.sin(a)*43;box(scene,'#5b4432',x,.7,z,.3,1.4,.3);solids.push({x,z,r:1.4})}
+const fires=[],smoke=[];
+function fire(x,z,s=1){for(let i=0;i<3;i++)fires.push(put(scene,new T.ConeGeometry(1,1,6),['#ff5a1e','#ff9a2a','#ffd34d'][i],x+rnd(-.3,.3),.5*s,z+rnd(-.3,.3),(.55-i*.12)*s,(1.3-i*.2)*s,(.55-i*.12)*s,['#ff3a00','#ff7a00','#ffaa00'][i]));
+ for(let i=0;i<9;i++){const m=new T.Mesh(ball,new T.MeshBasicMaterial({color:'#20242a',transparent:true,opacity:.3,depthWrite:false}));m.userData={x,z,p:i/9};scene.add(m);smoke.push(m)}}
+function hut(x,z,turn,burnt){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=turn;const wall=burnt?'#3a302a':'#8a6a48';box(g,wall,0,1.2,-2,5,2.4,.3);box(g,wall,-2.4,1.2,0,.3,2.4,4);box(g,wall,2.4,burnt?.7:1.2,0,.3,burnt?1.4:2.4,4);
+ const roof=box(g,burnt?'#1d1a18':'#5a2f2a',-1,3,0,3.6,.2,5);roof.rotation.z=.45;if(!burnt){const o=box(g,'#5a2f2a',1.4,3,0,3.6,.2,5);o.rotation.z=-.45}else{const beam=box(g,'#14100e',1.3,.8,.6,4,.25,.25);beam.rotation.z=.4}scene.add(g);for(const d of [-1.6,1.6])solids.push({x:x+Math.cos(turn)*d,z:z-Math.sin(turn)*d,r:1.8});if(burnt)fire(x+rnd(-1,1),z+rnd(-1,1),rnd(.8,1.5))}
+[[-16,-14,.5,1],[-2,-20,0,1],[14,-18,-.4,0],[-22,3,1.57,1],[-14,17,2.6,1],[4,21,3.14,0],[20,15,-2.3,1],[26,-6,-1.57,1]].forEach(a=>hut(...a));
+box(scene,'#6d6f76',4,.6,-4,2.4,1.2,2.4);box(scene,'#1b2c3c',4,1.22,-4,1.7,.05,1.7);solids.push({x:4,z:-4,r:1.7});
+fire(-8,6,1.6);
+/* ---------- people ---------- */
+function person(robe,name){const g=new T.Group(),body=new T.Group();g.add(body);const skin='#c99b76';
+ box(body,robe,0,1.2,0,.62,.8,.36);box(body,'#1b1d24',0,.84,0,.66,.14,.4);box(body,robe,0,.62,0,.6,.36,.38);put(body,ball,skin,0,1.86,0,.23,.25,.23);put(body,ball,'#1a1410',0,1.98,.04,.25,.18,.25);put(body,ball,'#1a1410',0,2.15,.05,.09,.11,.09);
+ const limb=(x,y,len,c,w)=>{const j=new T.Group();j.position.set(x,y,0);box(j,c,0,-len/2,0,w,len,w);body.add(j);return j};
+ const legs=[limb(-.17,.72,.72,'#23262e',.2),limb(.17,.72,.72,'#23262e',.2)],arms=[limb(-.42,1.52,.68,robe,.17),limb(.42,1.52,.68,robe,.17)];for(const a of arms){a.rotation.order='YXZ';put(a,ball,skin,0,-.72,0,.09,.09,.09)}
+ // sword hangs from the right hand and points forward (local -z is the face direction)
+ const sword=new T.Group();sword.position.y=-.72;sword.rotation.x=-Math.PI/2;box(sword,'#3b2416',0,0,0,.07,.07,.26);box(sword,'#c9a96a',0,0,-.15,.3,.06,.05);box(sword,'#dfe8f4',0,0,-.72,.07,.03,1.1);const tip=new T.Object3D();tip.position.z=-1.25;sword.add(tip);arms[1].add(sword);
+ scene.add(g);const tag=document.createElement('div');tag.className='tag';$('tags').append(tag);
+ return {g,body,legs,arms,sword,tip,tag,name,pos:g.position,face:0,hp:100,max:100,rank:0,swing:0,cool:0,stun:0,walk:0,armed:true,block:false,side:0,foe:null,down:0,hit:new Set()}}
+const hero=person('#2f5d8a','You');
+const folk=[['Elder Mok','#6b6350',-4,4,'Five of us breathe. Five, out of sixty. And you... you were cold an hour ago, child.',8],['Seo Rin','#8a3a4a',-10,11,'The raiders came up the road at night. From the sea no one can reach us. The cliff is too high.',5],['Old Smith Bae','#5a4a3a',1,8,'My forge went cold with my apprentice. When the fires die down, we will light it again.',6],['Little Dal','#4a7a5a',-6,10,'I hid in the well. The thunder has not stopped since.',0],['Guard Hwan','#44506a',10,3,'Want to learn not to die again? Press Spar and come at me.',9]]
+ .map(([name,robe,x,z,line,rank])=>{const n=person(robe,name);n.pos.set(x,0,z);Object.assign(n,{line,rank,home:V(x,0,z),max:100*power(rank),ally:true});n.hp=n.max;if(name!=='Guard Hwan'){n.sword.visible=false;n.armed=false}return n});
+const hwan=folk[4];
+const corpses=[[-12,-6],[-3,13],[9,-11],[16,6],[-18,10],[6,14],[12,-3]].map(([x,z])=>{const c=person('#4a3a34','');c.pos.set(x,.25,z);c.g.rotation.set(-1.55,0,rnd(0,6));c.sword.visible=false;c.tag.remove();return c});
+let raiders=[];
+function spawnRaiders(){for(let i=0;i<3;i++){const r=person('#2a2226','Raider');r.pos.set(42+i*2,0,(i-1)*3);r.rank=Math.max(0,state.step-1+i%2);r.max=70*power(r.rank);r.hp=r.max;r.enemy=true;raiders.push(r)}say('Raiders are coming up the road!',4)}
+/* ---------- state, saving, messages ---------- */
+let state={step:0,qi:0,time:0,x:-3,z:13,raid:150,started:false},mode='title',clock=0,sayT=0,sparring=false,meditating=false;
+const load=()=>{try{return JSON.parse(localStorage.getItem('qicube-save'))}catch{return null}},save=()=>{try{localStorage.setItem('qicube-save',JSON.stringify({...state,x:hero.pos.x,z:hero.pos.z}))}catch{}};
+function say(text,t=4.5){$('say').textContent=text;$('say').hidden=false;sayT=t}
+function gain(q){state.qi+=q;while(state.step<maxStep&&state.qi>=need(state.step)){state.qi-=need(state.step);state.step++;hero.rank=state.step;hero.max=100*power(state.step);hero.hp=hero.max;say('Breakthrough! '+rankName(state.step),4);boom(.5)}}
+/* ---------- sound and storm ---------- */
+let audio,rainGain;
+function sound(){if(audio)return;try{audio=new AudioContext();const b=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=audio.createBufferSource(),f=audio.createBiquadFilter();s.buffer=b;s.loop=true;f.type='highpass';f.frequency.value=1400;rainGain=audio.createGain();rainGain.gain.value=0;s.connect(f).connect(rainGain).connect(audio.destination);s.start()}catch{}}
+function boom(v=1,cut=240){if(!audio)return;const n=audio.sampleRate*2,b=audio.createBuffer(1,n,audio.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+(Math.random()*2-1)*.08)*.985;d[i]=l*Math.pow(1-i/n,1.6)*2.4}const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=cut;g.gain.value=v;s.connect(f).connect(g).connect(audio.destination);s.start()}
+const drops=1400,rainGeo=new T.BufferGeometry(),rp=new Float32Array(drops*6);for(let i=0;i<drops;i++){const x=rnd(-30,30),y=rnd(0,30),z=rnd(-30,30);rp.set([x,y,z,x-.12,y-.9,z],i*6)}rainGeo.setAttribute('position',new T.BufferAttribute(rp,3));
+const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:'#a9c4e8',transparent:true,opacity:.45}));rain.frustumCulled=false;scene.add(rain);
+let flash=0,nextBolt=3;const DAY=240;
+function weather(dt){const day=Math.floor(state.time/DAY),storm=mode==='cut'||day<7||day%5===0;rain.visible=storm;if(rainGain)rainGain.gain.value=storm&&mode!=='title'?.09:0;
+ if(storm){for(let i=0;i<drops;i++){const k=i*6;rp[k+1]-=28*dt;rp[k+4]-=28*dt;if(rp[k+1]<0){rp[k+1]+=30;rp[k+4]+=30}}rainGeo.attributes.position.needsUpdate=true;rain.position.set(camera.position.x,Math.max(0,camera.position.y-14),camera.position.z);
+  if((nextBolt-=dt)<0){nextBolt=rnd(5,11);flash=1;setTimeout(()=>boom(rnd(.6,1)),rnd(150,900))}}
+ flash=Math.max(0,flash-dt*3.5);$('flash').style.opacity=flash>.5?.55:flash*.3;
+ const sky=new T.Color(storm?'#2b364a':'#8fb4d8');scene.background=sky;scene.fog.color=sky;hemi.intensity=(storm?1.25:2)+flash*3;
+ fires.forEach((f,i)=>{f.scale.y=f.userData.h??=f.scale.y;f.scale.y=f.userData.h*(1+Math.sin(clock*9+i*1.7)*.22)});
+ for(const m of smoke){const u=(m.userData.p+clock*.09)%1;m.position.set(m.userData.x+u*3+Math.sin(u*9)*.5,1+u*11,m.userData.z+u);m.scale.setScalar(.35+u*1.5);m.material.opacity=.34*(1-u)}}
+/* ---------- cutscene: the soul in the storm ---------- */
+const soul=new T.Group();put(soul,ball,'#bfe8ff',0,1.5,0,.16,.2,.16,'#8fd8ff');put(soul,ball,'#bfe8ff',0,1.02,0,.24,.42,.14,'#4fa8ff');const halo=new T.Mesh(ball,new T.MeshBasicMaterial({color:'#7fd0ff',transparent:true,opacity:.18,depthWrite:false}));halo.position.y=1.1;halo.scale.set(.75,1.1,.75);soul.add(halo);soul.add(new T.PointLight('#7fd0ff',14,14));soul.visible=false;scene.add(soul);
+const body=V(-3,0,13);
+// [seconds, camera from, camera to, soul position, caption]
+const SHOTS=[[0,[-92,8,30],[-92,3,10],[-84,4,18],'Rain. Thunder. You have no hands to feel it.'],[6,[-84,10,26],[-54,8,8],[-48,4,4],'A soul without a body, drifting over a black sea...'],[12,[-46,22,34],[-26,11,20],[-18,6,8],'On a cliff no ship can climb, the Ash Village is burning.'],
+ [18,[-22,6,8],[-4,4,-4],[-6,2,2],'Sixty lived here last night.'],[24,[-14,5,20],[2,4,18],[-4,2,11],'Only five survived.'],[30,[1,3,19],[-1,2.2,16],[-3,1,13.6],'One body is still warm. Its owner is gone.'],[36,[-3,6,21],[-3,3.6,18.6],[-3,0,13],'You take it, and breathe.'],[42]];
+let cut=0,shot=-1;
+function startCut(){sound();mode='cut';cut=0;shot=-1;$('title').hidden=true;$('cap').hidden=$('skip').hidden=false;soul.visible=true;hero.g.position.set(body.x,.25,body.z);hero.g.rotation.set(-1.55,0,.6);boom(1);flash=1}
+function cutTick(dt){cut+=dt;let i=SHOTS.findIndex((s,n)=>cut>=s[0]&&cut<(SHOTS[n+1]?.[0]??1e9));if(i>=SHOTS.length-1)return begin();if(i!==shot){shot=i;$('cap').textContent=SHOTS[i][4];if(i){flash=1;boom(.9)}}
+ const [t,a,b,s]=SHOTS[i],u=(cut-t)/(SHOTS[i+1][0]-t),e=u*u*(3-2*u),next=SHOTS[i+1][3]||s;camera.position.lerpVectors(V(...a),V(...b),e);soul.position.lerpVectors(V(...s),V(...next),e);soul.position.y+=Math.sin(cut*2.4)*.25;soul.rotation.y=cut;camera.lookAt(i>=3&&i<5?V(-6,1,4):V(soul.position.x,soul.position.y+1,soul.position.z));if(i===6)soul.scale.setScalar(1-e*.9)}
+function begin(){mode='play';soul.visible=false;soul.scale.setScalar(1);$('cap').hidden=$('skip').hidden=true;$('title').hidden=true;$('hud').hidden=$('play').hidden=false;hero.g.rotation.set(0,0,0);hero.pos.set(state.x,0,state.z);hero.rank=state.step;hero.max=100*power(state.step);hero.hp=hero.max;yaw=0;
+ if(!state.started){state.started=true;say('Elder Mok: "You... you are breathing again?"',6)}save()}
+/* ---------- combat: a blow only counts when the blade or fist actually touches ---------- */
+function attack(a){if(a.cool>0||a.stun>0||a.down>0)return;a.swing=.001;a.cool=a.armed?.75:.45;a.hit.clear()}
+const tipAt=V(),handAt=V(),probe=V();
+function touches(a,b){a.g.updateMatrixWorld(true);if(a.armed){a.tip.getWorldPosition(tipAt);a.sword.getWorldPosition(handAt)}else{a.arms[1].localToWorld(handAt.set(0,-.55,0));a.arms[1].localToWorld(tipAt.set(0,-.85,0))}
+ for(let i=0;i<=5;i++){probe.lerpVectors(handAt,tipAt,i/5);if(Math.hypot(probe.x-b.pos.x,probe.z-b.pos.z)<.52&&probe.y>.3&&probe.y<2.2)return true}return false}
+function strike(a,targets){for(const b of targets){if(b===a||b.down>0||a.hit.has(b)||!touches(a,b))continue;a.hit.add(b);const facing=Math.abs(Math.atan2(Math.sin(b.face-a.face-Math.PI),Math.cos(b.face-a.face-Math.PI)))<1.1,blocked=b.block&&facing;
+ let dmg=(a.armed?15:8)*power(a.rank)/Math.sqrt(power(b.rank))*(blocked?.15:1);if(sparring&&(a===hwan||b===hwan))dmg*=.5;b.hp-=dmg;b.stun=blocked?.05:.28;const push=V(b.pos.x-a.pos.x,0,b.pos.z-a.pos.z).setLength(blocked?.15:.4);b.pos.add(push);spark(b,blocked?'#8fd8ff':'#ff3b4f');boom(blocked?.25:.4,blocked?2400:700);
+ if(a===hero)gain(blocked?1:4);if(b.hp<=0)fall(b,a)}}
+const sparks=[];function spark(b,c){for(let i=0;i<7;i++){const m=put(scene,ball,c,b.pos.x,1.3,b.pos.z,.07,.07,.07,c);sparks.push({m,v:V(rnd(-3,3),rnd(1,4),rnd(-3,3)),t:.4})}}
+function fall(b,by){b.hp=0;b.down=b.enemy?3:5;if(b===hwan&&sparring){sparring=false;say('Guard Hwan: "Enough! You win this one."');gain(40+state.step*8)}else if(b===hero){say(by===hwan?'Guard Hwan: "Get up. Again, when you are ready."':'You fall... your soul holds on.');sparring=false}else if(b.enemy&&by===hero)gain(25+b.rank*10)}
+/* ---------- moving, collision, AI ---------- */
+function step(a,dx,dz){a.pos.x+=dx;a.pos.z+=dz;a.walk+=Math.hypot(dx,dz)*4;a.moved=true}
+function separate(all){for(let k=0;k<2;k++)for(let i=0;i<all.length;i++){const a=all[i];for(let j=i+1;j<all.length;j++){const b=all[j];let dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz);if(d<1&&!a.down&&!b.down){if(d<.001){dx=1;d=1}const p=(1-d)/2/d;a.pos.x-=dx*p;a.pos.z-=dz*p;b.pos.x+=dx*p;b.pos.z+=dz*p}}
+ for(const s of solids){const dx=a.pos.x-s.x,dz=a.pos.z-s.z,d=Math.hypot(dx,dz),m=s.r+.4;if(d<m&&d>.001){a.pos.x=s.x+dx/d*m;a.pos.z=s.z+dz/d*m}}
+ const dx=a.pos.x-8,d=Math.hypot(dx,a.pos.z);if(d>44.3&&a.pos.x<50){a.pos.x=8+dx/d*44.3;a.pos.z*=44.3/d}}}
+function fight(n,foe,dt,crowd){const dx=foe.pos.x-n.pos.x,dz=foe.pos.z-n.pos.z,d=Math.hypot(dx,dz),reach=n.armed?1.55:.95;n.face=Math.atan2(-dx,-dz);
+ // each attacker claims its own side of the target so they surround it instead of stacking
+ const mine=crowd.indexOf(n),ang=Math.atan2(-dz,-dx)+(mine>0?(mine%2?1:-1)*1.9:0),gx=foe.pos.x+Math.cos(ang)*reach*.9,gz=foe.pos.z+Math.sin(ang)*reach*.9,gd=Math.hypot(gx-n.pos.x,gz-n.pos.z);
+ n.block=foe.swing>0&&foe.swing<.5&&d<2.6&&Math.sin(foe.cool*37+n.rank*5+mine)>.45&&!n.swing;
+ if(gd>.25&&n.stun<=0)step(n,(gx-n.pos.x)/gd*Math.min(gd,3.4*dt),(gz-n.pos.z)/gd*Math.min(gd,3.4*dt));else if(d<reach+.35&&!n.block&&Math.random()<dt*2.6)attack(n)}
+function pose(a,dt){a.cool=Math.max(0,a.cool-dt);a.stun=Math.max(0,a.stun-dt);const m=a.moved?Math.sin(a.walk)*.75:0;a.moved=false;a.legs[0].rotation.x=m;a.legs[1].rotation.x=-m;a.arms[0].rotation.set(-m*.6,0,0);a.arms[1].rotation.set(a.foe?.5:m*.6,0,0);
+ if(a.swing){a.swing+=dt*(a.armed?2.6:3.8);const u=a.swing;
+  if(a.armed)a.arms[1].rotation.set(u<.3?1.57+u*3:1.57-(u-.3)*1.1,u<.3?-1.2:-1.2+clamp((u-.3)/.45,0,1)*2.2,0);else a.arms[1].rotation.set(u<.25?.4:1.55,0,u<.25?0:-.45);
+  if(a.swing>=1)a.swing=0}
+ if(a.block){a.arms[0].rotation.set(1.9,0,.6);a.arms[1].rotation.set(1.6,.9,0)}
+ a.g.rotation.set(0,a.face,0);a.body.rotation.x=a.stun>0?.18:0;
+ if(a.down>0){a.down-=dt;a.g.rotation.x=-1.5;a.pos.y=.2;if(a.down<=0){a.pos.y=0;if(a.enemy){a.tag.remove();scene.remove(a.g);raiders=raiders.filter(r=>r!==a)}else{a.hp=a.max;if(a===hero)a.pos.set(-3,0,13)}}}}
+/* ---------- controls ---------- */
+let yaw=0,pitch=.38,joy={x:0,y:0},keys={},look=null,stickId=null;
+const stick=$('stick'),knob=stick.firstElementChild;
+function moveStick(e){const r=stick.getBoundingClientRect(),x=e.clientX-r.left-58,y=e.clientY-r.top-58,k=Math.min(1,46/Math.max(1,Math.hypot(x,y)));joy={x:x*k/46,y:y*k/46};knob.style.transform=`translate(${x*k}px,${y*k}px)`}
+stick.onpointerdown=e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)};stick.onpointermove=e=>{if(e.pointerId===stickId)moveStick(e)};stick.onpointerup=stick.onpointercancel=()=>{stickId=null;joy={x:0,y:0};knob.style.transform=''};
+renderer.domElement.onpointerdown=e=>{look=[e.pointerId,e.clientX,e.clientY];sound()};addEventListener('pointermove',e=>{if(look?.[0]!==e.pointerId)return;yaw-=(e.clientX-look[1])*.006;pitch=clamp(pitch+(e.clientY-look[2])*.004,.08,1.1);look=[e.pointerId,e.clientX,e.clientY]});addEventListener('pointerup',e=>{if(look?.[0]===e.pointerId)look=null});
+const nearest=()=>folk.filter(n=>n.pos.distanceTo(hero.pos)<3.2).sort((a,b)=>a.pos.distanceTo(hero.pos)-b.pos.distanceTo(hero.pos))[0];
+const press={attack:()=>{meditating=false;attack(hero)},talk:()=>{const n=nearest();if(!n)return say('No one is close enough to hear you.',2);n.face=Math.atan2(n.pos.x-hero.pos.x,n.pos.z-hero.pos.z);say(`${n.name} (${rankName(n.rank)}): "${n.line}"`,6)},
+ meditate:()=>{meditating=!meditating;say(meditating?'You sit and draw in qi. Move to stop.':'You rise.',2)},weapon:()=>{hero.armed=!hero.armed;hero.sword.visible=hero.armed;$('weapon').textContent=hero.armed?'Sword':'Fists'},
+ spar:()=>{if(hwan.pos.distanceTo(hero.pos)>6)return say('Find Guard Hwan to spar.',2.5);sparring=!sparring;hwan.hp=hwan.max;hwan.rank=Math.max(0,state.step);hwan.max=100*power(hwan.rank);hwan.hp=hwan.max;say(sparring?'Guard Hwan: "Guard up!"':'Guard Hwan lowers his blade.')}};
+for(const k of ['attack','talk','meditate','weapon','spar'])$(k).onpointerdown=press[k];
+$('block').onpointerdown=()=>keys.k=true;$('block').onpointerup=$('block').onpointercancel=$('block').onpointerleave=()=>keys.k=false;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(mode==='play'){if(k==='j'||k===' ')press.attack();if(k==='e')press.talk()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+$('new').onclick=()=>{if(load()&&!confirm('Start over? Your QI Cube save will be replaced.'))return;state={step:0,qi:0,time:0,x:-3,z:13,raid:150,started:false};startCut()};
+if(load()){$('cont').hidden=false;$('cont').onclick=()=>{state={...state,...load()};sound();begin()}}$('skip').onclick=begin;
+/* ---------- main loop ---------- */
+function play(dt){state.time+=dt;
+ let x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0);const len=Math.hypot(x,y);hero.block=!!keys.k&&!hero.down;
+ if(len>.12&&!hero.down&&hero.stun<=0){meditating=false;const k=Math.min(1,len)/len,s=(hero.block?2:4.8)*dt*k,dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*s,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*s;step(hero,dx,dz);if(!hero.swing)hero.face=Math.atan2(-dx,-dz)}
+ if(meditating){gain(dt*(4+state.step*.6));hero.hp=Math.min(hero.max,hero.hp+dt*8);hero.body.position.y=-.45}else hero.body.position.y=0;
+ if((state.raid-=dt)<0&&!raiders.length){state.raid=200;spawnRaiders()}
+ const foes=raiders.filter(r=>!r.down),friends=[hero,hwan].filter(a=>!a.down);
+ // a swing turns toward the closest opponent, so a committed blow lands on them
+ const opp=foes.concat(sparring?[hwan]:[]).filter(a=>a.pos.distanceTo(hero.pos)<3).sort((a,b)=>a.pos.distanceTo(hero.pos)-b.pos.distanceTo(hero.pos))[0];hero.foe=opp||null;if(opp&&(hero.swing||hero.block))hero.face=Math.atan2(hero.pos.x-opp.pos.x,hero.pos.z-opp.pos.z);
+ const claims=new Map(),go=(n,f)=>{n.foe=f;const c=claims.get(f)||[];claims.set(f,c);c.push(n);if(f&&!n.down)fight(n,f,dt,c)};
+ for(const r of foes)go(r,friends.slice().sort((a,b)=>a.pos.distanceTo(r.pos)-b.pos.distanceTo(r.pos))[0]);
+ if(!hwan.down){const t=sparring?(hero.down?null:hero):foes.slice().sort((a,b)=>a.pos.distanceTo(hwan.pos)-b.pos.distanceTo(hwan.pos))[0];if(t)go(hwan,t);else{hwan.foe=null;hwan.block=false}}
+ for(const n of folk){if(n.foe||n.down)continue;const danger=foes.find(r=>r.pos.distanceTo(n.pos)<10),to=danger?V(n.pos.x*2-danger.pos.x,0,n.pos.z*2-danger.pos.z):n.home,d=Math.hypot(to.x-n.pos.x,to.z-n.pos.z);if(d>.3){const s=Math.min(d,(danger?3:1.5)*dt);step(n,(to.x-n.pos.x)/d*s,(to.z-n.pos.z)/d*s);n.face=Math.atan2(n.pos.x-to.x,n.pos.z-to.z)}else if(n.pos.distanceTo(hero.pos)<6)n.face=Math.atan2(n.pos.x-hero.pos.x,n.pos.z-hero.pos.z)}
+ const all=[hero,...folk,...raiders];separate(all);for(const a of all){pose(a,dt);a.g.updateMatrixWorld(true)}
+ for(const a of all)if(a.swing>.3&&a.swing<.85&&!a.down)strike(a,a.enemy?friends:a===hero?(sparring?foes.concat(hwan):foes):a===hwan?(sparring?[hero]:foes):[]);
+ if(hero.pos.x>48)hero.pos.x=48;
+ const dist=8,cx=hero.pos.x+Math.sin(yaw)*Math.cos(pitch)*dist,cz=hero.pos.z+Math.cos(yaw)*Math.cos(pitch)*dist;camera.position.lerp(V(cx,1.5+Math.sin(pitch)*dist,cz),1-Math.exp(-dt*8));camera.lookAt(hero.pos.x,1.5,hero.pos.z);
+ $('hud').innerHTML=`<b>${rankName(state.step)}</b><br>HP ${Math.ceil(hero.hp)}<div class="bar"><i style="width:${hero.hp/hero.max*100}%"></i></div>QI ${Math.floor(state.qi)} / ${need(state.step)}<div class="bar"><i id="qiBar" style="width:${Math.min(100,state.qi/need(state.step)*100)}%"></i></div>Day ${Math.floor(state.time/DAY)+1}`;
+ if(Math.floor(state.time/10)!==Math.floor((state.time-dt)/10))save()}
+function tags(){for(const n of [...folk,...raiders]){const p=V(n.pos.x,n.pos.y+2.5,n.pos.z).project(camera),on=mode==='play'&&p.z<1&&n.pos.distanceTo(hero.pos)<22;n.tag.hidden=!on;if(!on)continue;n.tag.style.left=(p.x*.5+.5)*innerWidth+'px';n.tag.style.top=(.5-p.y*.5)*innerHeight+'px';n.tag.innerHTML=n.name+(n.hp<n.max?`<div class="bar"><i style="width:${Math.max(0,n.hp/n.max*100)}%"></i></div>`:'')}}
+let last=performance.now();
+renderer.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;if(mode==='play')play(dt);else if(mode==='cut')cutTick(dt);else{camera.position.set(-55+Math.sin(clock*.1)*8,16,42);camera.lookAt(0,0,0)}
+ for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t-=dt;s.v.y-=9*dt;s.m.position.addScaledVector(s.v,dt);if(s.t<0){scene.remove(s.m);sparks.splice(i,1)}}
+ if(sayT>0&&(sayT-=dt)<=0)$('say').hidden=true;weather(dt);tags();renderer.render(scene,camera)});
+if(location.search.includes('debug'))window.__qi={get state(){return state},hero,folk,get raiders(){return raiders},spawnRaiders,press,get mode(){return mode}};

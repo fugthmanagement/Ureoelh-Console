@@ -1,7 +1,7 @@
 {
- "version": "32.0+a56e859d7008",
- "count": 216,
- "bytes": 48699118,
+ "version": "32.0+aa3d3b37e315",
+ "count": 218,
+ "bytes": 48725379,
  "files": [
   {
    "path": "advanced-games.js",
@@ -106,7 +106,7 @@
   {
    "path": "index.html",
    "size": 5324,
-   "sha256": "1b80d37acb8577dc028876351cb47a2ae4f0a113d1a78f69703cb628d75272e6"
+   "sha256": "6464bc5e03d48ed7e1d046ac7b6d9917fd36f088edf6ec5b8c21a2a1634e1e68"
   },
   {
    "path": "kid-audio.js",
@@ -656,12 +656,22 @@
   {
    "path": "play.html",
    "size": 3966,
-   "sha256": "32e35d68ee8445cbea7f2bd8a66aa1488b77132768bc95aa6b6b2ca02c08f380"
+   "sha256": "4c9bc01c9dd3da91d8252b3f43a92118d24b1b33712e3f9784568663da3126a5"
   },
   {
    "path": "play.js",
    "size": 14475,
    "sha256": "ed3843cf98d4047c4cad5567c326d76b2a264d1ed60a3ae9c017ae387e498b42"
+  },
+  {
+   "path": "qicube.html",
+   "size": 2965,
+   "sha256": "fd3a53e1eeb93712f1a2637c3a7a97e7b7c3d348b2caf264c16fac5635bebf17"
+  },
+  {
+   "path": "qicube.js",
+   "size": 23295,
+   "sha256": "31c90de7c7c0de9c41f19fb90b564c7f2f9d02017f3af539dea7460ed2424c39"
   },
   {
    "path": "sports-3d.js",
@@ -755,8 +765,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7988,
-   "sha256": "7a5f9b910af12e2efbac1ce2121fa08317564cb0cd4a390edbf853628d66f3bf"
+   "size": 7989,
+   "sha256": "976b7a667595c53bba9627b76f112800bf6dcc2a6ee59349a88984803386f5e9"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -1061,7 +1071,7 @@
   {
    "path": "vector3d.html",
    "size": 13486,
-   "sha256": "e0097fd61bae9d5689b7831a787d3cfb6690e48f2d228f03d069f50e9d215943"
+   "sha256": "bc4ee64d003443e9c3eba19294ff8c174dc5c3a5e0890d1b9ed947c3a0c63afa"
   },
   {
    "path": "vector3d.js",
