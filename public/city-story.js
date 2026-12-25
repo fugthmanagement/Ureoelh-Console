@@ -1,5 +1,5 @@
 // Doors, shops, games, the smartphone and the mission director.
-import {G,PLACES,panel,say,save} from './city3d.js?v=3';
+import {G,PLACES,panel,say,save} from './city3d.js?v=4';
 const die=()=>1+(Math.random()*6|0),S=()=>G.s,pay=(n,fn)=>{if(S().cash<n)return say('You need $'+n+'.');S().cash-=n;fn()};
 function bet(game){const s=S();pay(5,()=>{const a=game==='dice'?die()+die():2+(Math.random()*13|0),b=game==='dice'?die()+die():2+(Math.random()*13|0);
  if(a>b){s.cash+=11;s.rep++}else if(a===b)s.cash+=5;
@@ -13,7 +13,7 @@ const DOORS={
  dice:()=>again('dice'),cards:()=>again('cards'),
  court:()=>panel('Community Court','Work is steady. A lick pays more and brings heat.',[
   ['Day job — carry crates',()=>job()],
-  ['Hit a lick with a partner',()=>{const s=S();if(!s.contacts.length)return say('Nobody trusts you yet. Get somebody’s number first.');const who=s.contacts.at(-1),win=Math.random()<.65;s.licks++;s.heat+=win?1:2;if(win){const n=40+(Math.random()*50|0);s.cash+=n;say(`You and ${who} came up: $${n}. People are talking.`)}else say(`It fell apart. ${who} got you both out, but you are hot now.`)}]]),
+  ['Hit a lick with a partner',()=>{const s=S();if(!s.contacts.length)return say('Nobody trusts you yet. Get somebody’s number first.');const who=s.contacts.at(-1),win=Math.random()<.65;s.licks++;G.crime?.(win?1:2);if(win){const n=40+(Math.random()*50|0);s.cash+=n;say(`You and ${who} came up: $${n}. People are talking.`)}else say(`It fell apart. ${who} got you both out, but you are hot now.`)}]]),
  home:()=>panel('Your Apartment',S().chapter>1?'Home. Rest and cool off.':'You made it. Going inside ends chapter one.',[[S().chapter>1?'Sleep (heat -1)':'Go inside',()=>home()]])};
 let working=0;function job(){if(working)return;working=6;say('Working your shift…',6)}
 const dress=()=>{G.hero.children[0].material=G.hero.children[0].material.clone();G.hero.children[0].material.color.set({Streetwear:'#22b8a6',Designer:'#d9b23a'}[S().fit]||'#d96b2b')};

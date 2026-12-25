@@ -59,7 +59,7 @@ const stick=$('stick'),knob=stick.firstElementChild,drag=e=>{const r=stick.getBo
 stick.onpointerdown=e=>{stickId=e.pointerId;drag(e);stick.setPointerCapture(e.pointerId)};stick.onpointermove=e=>{if(e.pointerId===stickId)drag(e)};stick.onpointerup=stick.onpointercancel=()=>{stickId=null;joy.x=joy.y=0;knob.style.transform=''};
 renderer.domElement.onpointerdown=e=>look={id:e.pointerId,x:e.clientX};addEventListener('pointermove',e=>{if(look&&e.pointerId===look.id){yaw-=(e.clientX-look.x)*.008;look.x=e.clientX}});addEventListener('pointerup',e=>{if(look&&e.pointerId===look.id)look=null});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='e')$('act').click()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-$('run').onclick=()=>{run=!run;$('run').textContent=run?'Running':'Run'};
+$('run').onclick=()=>{if(G.car)return;run=!run;$('run').textContent=run?'Running':'Run'};
 $('act').onclick=()=>{if(G.playing&&$('panel').hidden){if(G.action)G.action.run();else say('Walk up to a lit door and tap Action.')}};
 const screen=startScreen({id:'citybreakout',key:KEY,kicker:'UREOELH ORIGINAL · OPEN CITY',title:'CITY BREAKOUT',blurb:'Fresh out. Twelve dollars, an old phone, and a whole neon city between you and your apartment.',onNew:()=>begin(fresh()),onContinue:d=>begin({...fresh(),...d})});
 $('menuBtn').onclick=()=>{save();screen.sync();G.playing=false;screen.show()};
