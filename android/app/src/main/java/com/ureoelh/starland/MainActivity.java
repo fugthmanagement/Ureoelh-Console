@@ -9,7 +9,6 @@ import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.widget.ImageView;
 import android.widget.HorizontalScrollView;
 import com.caverock.androidsvg.SVG;
 import android.graphics.Typeface;
@@ -160,13 +159,6 @@ public class MainActivity extends Activity {
         storeTab.setOnClickListener(v -> { activeShelf="store"; fillList(); });
         libraryTab.setOnClickListener(v -> { activeShelf="library"; fillList(); });
         shelves.addView(storeTab,new LinearLayout.LayoutParams(0,-2,1f)); shelves.addView(libraryTab,new LinearLayout.LayoutParams(0,-2,1f)); page.addView(shelves,spaced());
-        LinearLayout categoryRow = new LinearLayout(this);
-        for (String genre : new String[]{"All","RPG","Action","Racing","Arcade","Sports","Puzzle","Simulation"}) {
-            TextView chip=text(genre,12,selectedGenre.equals(genre)?"#071018":"#dce9f7"); chip.setTypeface(Typeface.DEFAULT_BOLD); chip.setPadding(dp(13),dp(9),dp(13),dp(9)); chip.setBackground(box(selectedGenre.equals(genre)?"#8bd8ff":"#1b2a40",20));
-            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2); cp.rightMargin=dp(7); categoryRow.addView(chip,cp);
-            chip.setOnClickListener(v->{selectedGenre=genre;fillList();});
-        }
-        HorizontalScrollView categoryScroll=new HorizontalScrollView(this); categoryScroll.setHorizontalScrollBarEnabled(false); categoryScroll.addView(categoryRow); page.addView(categoryScroll,spaced());
         LinearLayout categoryRow = new LinearLayout(this);
         for (String genre : new String[]{"All","RPG","Action","Racing","Arcade","Sports","Puzzle","Simulation"}) {
             TextView chip=text(genre,12,selectedGenre.equals(genre)?"#071018":"#dce9f7"); chip.setTypeface(Typeface.DEFAULT_BOLD); chip.setPadding(dp(13),dp(9),dp(13),dp(9)); chip.setBackground(box(selectedGenre.equals(genre)?"#8bd8ff":"#1b2a40",20));
