@@ -10,6 +10,7 @@ const buildings=[],shops=[],npcs=[],cars=[],particles=[];
 const streets=[{x:0,y:0,w:world.w,h:world.h}];
 const blocksX=[180,690,1200,1710,2220],blocksY=[160,620,1080,1540];
 for(let ix=0;ix<blocksX.length;ix++)for(let iy=0;iy<blocksY.length;iy++){let x=blocksX[ix],y=blocksY[iy],w=300+(ix%2)*55,h=270+(iy%2)*40;buildings.push({x,y,w,h,hue:(ix*47+iy*29)%360,neon:(ix+iy)%3===0});}
+buildings[3].prison=true;
 const places=[
 {name:'RETAIL / PHONE SHOP',kind:'phone',x:830,y:510,icon:'▣',desc:'Phones, cases and prepaid service'},
 {name:'THREADS / CLOTHING',kind:'clothes',x:1420,y:520,icon:'✦',desc:'Fresh clothes and a new look'},
@@ -31,7 +32,7 @@ function screen(o){return {x:o.x-camera.x,y:o.y-camera.y}}
 function near(){let all=[...shops.map(o=>({...o,type:'place'})),...npcs.map(o=>({...o,type:'person'}))];return all.map(o=>({...o,d:dist(o,player)})).filter(o=>o.d<78).sort((a,b)=>a.d-b.d)[0]}
 function open(o){dialog=o;dialogIndex=0;mini=null}
 function choices(){if(!dialog)return[];if(dialog.type==='person'){let n=npcs.find(x=>x.id===dialog.id);return [n?.met?'Catch up':'Introduce yourself','Ask about work','Invite to your contacts','Walk away']}
-if(dialog.kind==='phone')return [s.phone?'Phone already purchased':'Buy basic smartphone — $85','Buy prepaid minutes — $8','Leave'];
+if(dialog.kind==='phone')return [s.phone?'Phone already purchased':'Buy basic smartphone — $65','Buy prepaid minutes — $8','Leave'];
 if(dialog.kind==='clothes')return ['Buy streetwear outfit — $25','Buy premium fit — $60','Keep current look','Leave'];
 if(dialog.kind==='store')return ['Buy snack — $3','Buy water — $2',s.umbrella?'Umbrella owned':'Buy umbrella — $12','Leave'];
 if(dialog.kind==='dice')return ['Play dice — $5 entry','Leave'];
@@ -43,10 +44,10 @@ function select(i){if(!dialog)return;let o=dialog,n=o.type==='person'?npcs.find(
 if(o.type==='person'){
 if(i===0){n.met=true;if(!s.contacts.some(x=>x.id===n.id)){s.contacts.push({id:n.id,name:n.name});say(n.name+': Good to meet you.');}else say(n.name+': Good seeing you again.');}
 if(i===1){say(n.name+': I might know somebody. Check the community court.');s.rep++;}
-if(i===2){if(!s.contacts.some(x=>x.id===n.id)){s.contacts.push({id:n.id,name:n.name});n.met=true;say(n.name+' saved in your contacts.');}else say('You already have '+n.name+' saved.');}
+if(i===2){if(!s.phone)say('Your old phone cannot save new contacts. Get a smartphone at the phone shop first.');else if(!s.contacts.some(x=>x.id===n.id)){s.contacts.push({id:n.id,name:n.name});n.met=true;say(n.name+' saved in your contacts.');}else say('You already have '+n.name+' saved.');}
 if(i===3){dialog=null;return;}
 }else if(o.kind==='phone'){
-if(i===0){if(s.phone)say('You already have a phone.');else if(s.cash>=85){s.cash-=85;s.phone=true;say('New phone purchased. Contacts and messages are now available.');}else say('Not enough cash. Play games or find work first.');}
+if(i===0){if(s.phone)say('You already have a phone.');else if(s.cash>=65){s.cash-=65;s.phone=true;say('New phone purchased. Contacts and messages are now available.');}else say('Not enough cash. Play games or find work first.');}
 if(i===1){if(s.cash>=8){s.cash-=8;say('Prepaid minutes added.');}else say('You need $8 for prepaid minutes.');}
 if(i===2){dialog=null;return;}
 }else if(o.kind==='clothes'){let cost=i===0?25:i===1?60:0;if(i<2){if(s.cash>=cost){s.cash-=cost;s.clothes=i===0?'Streetwear':'Premium fit';say('Fresh fit equipped: '+s.clothes);}else say('Not enough cash for that outfit.');}else if(i===3){dialog=null;return;}else say('You kept your current release fit.');}
@@ -75,7 +76,7 @@ api.message('');}
 function drawRoads(){box(0,0,W,H,'#101521');for(let x=-camera.x%510;x<W;x+=510){box(x,0,116,H,'#1c2432');box(x+5,0,2,H,'#3b4355');box(x+109,0,2,H,'#3b4355');for(let y=0;y<H;y+=55)box(x+57,y,3,25,'#d6b35a77');}
 for(let y=-camera.y%460;y<H;y+=460){box(0,y,W,92,'#1c2432');box(0,y+4,W,2,'#3b4355');box(0,y+86,W,2,'#3b4355');for(let x=0;x<W;x+=62)box(x,y+44,27,3,'#d6b35a77');}
 }
-function drawBuilding(b){let x=b.x-camera.x,y=b.y-camera.y;if(x+b.w<0||y+b.h<0||x>W||y>H)return;box(x+7,y+10,b.w,b.h,'#05070c99');let hue=b.hue;box(x,y,b.w,b.h,'hsl('+hue+' 20% 17%)');box(x,y,b.w,9,'hsl('+hue+' 65% 53%)');for(let xx=x+18;xx<x+b.w-12;xx+=36)for(let yy=y+25;yy<y+b.h-10;yy+=42){box(xx,yy,17,21,clock%600<300?'#39d7ff55':'#ff4fc955');box(xx+4,yy+4,9,13,'#b7f6ff55');}if(b.neon){ctx.shadowBlur=14;ctx.shadowColor='#ff4fe0';box(x+10,y+b.h-18,b.w-20,3,'#ff4fe0');ctx.shadowBlur=0;}}
+function drawBuilding(b){let x=b.x-camera.x,y=b.y-camera.y;if(x+b.w<0||y+b.h<0||x>W||y>H)return;box(x+7,y+10,b.w,b.h,'#05070c99');let hue=b.hue;box(x,y,b.w,b.h,'hsl('+hue+' 20% 17%)');box(x,y,b.w,9,'hsl('+hue+' 65% 53%)');for(let xx=x+18;xx<x+b.w-12;xx+=36)for(let yy=y+25;yy<y+b.h-10;yy+=42){box(xx,yy,17,21,clock%600<300?'#39d7ff55':'#ff4fc955');box(xx+4,yy+4,9,13,'#b7f6ff55');}if(b.neon){ctx.shadowBlur=14;ctx.shadowColor='#ff4fe0';box(x+10,y+b.h-18,b.w-20,3,'#ff4fe0');ctx.shadowBlur=0;}if(b.prison){box(x+18,y+b.h-34,b.w-36,22,'#0a101a');txt('COUNTY RELEASE CENTER',x+b.w/2,y+b.h-19,'#f6c66a',10,'center');box(x+b.w/2-35,y+b.h-9,70,9,'#aeb7c6');}}
 function drawNPC(n){let p=screen(n);if(p.x<-30||p.y<-30||p.x>W+30||p.y>H+30)return;let raining=weather==='rain'||weather==='clearing';circle(p.x,p.y+8,9,'#0008');box(p.x-5,p.y-1,10,14,n.color);circle(p.x,p.y-8,6,'#c98d6c');box(p.x-5,p.y+10,4,7,'#1b2433');box(p.x+1,p.y+10,4,7,'#1b2433');
 if(raining&&n.umbrella){ctx.strokeStyle='#bceaff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-16,15,Math.PI,TAU);ctx.stroke();box(p.x-1,p.y-17,2,18,'#c6e9ff');}
 else if(raining){box(p.x-5,p.y-24,10,3,'#e5c8a4');box(p.x-9,p.y-21,3,9,'#e5c8a4');}
