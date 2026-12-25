@@ -1,0 +1,54 @@
+name: iOS IPA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'public/**'
+      - '.github/workflows/ios-ipa.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios-ipa-main
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate --spec ios/project.yml --project ios
+      - name: Build unsigned iOS archive
+        run: |
+          xcodebuild -project ios/Ureoelh.xcodeproj -scheme Ureoelh -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Ureoelh.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO archive
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/Ureoelh.xcarchive/Products/Applications/Ureoelh.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload "$GITHUB_WORKSPACE/Ureoelh-unsigned.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ureoelh-ios-unsigned-ipa
+          path: Ureoelh-unsigned.ipa
+          retention-days: 30
+      - name: Publish latest IPA
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=ios-ipa-latest
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Ureoelh iOS IPA (unsigned)" \
+              --notes "Unsigned iOS IPA for sideloading. Sign it with AltStore or Sideloadly using your Apple ID. Built from commit ${GITHUB_SHA::7}." --prerelease --target "$GITHUB_SHA"
+          else
+            gh release edit "$TAG" --notes "Unsigned iOS IPA. Sign with AltStore or Sideloadly. Commit ${GITHUB_SHA::7}."
+          fi
+          gh release upload "$TAG" Ureoelh-unsigned.ipa --clobber
