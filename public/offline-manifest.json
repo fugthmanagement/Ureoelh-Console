@@ -1,7 +1,7 @@
 {
- "version": "32.0+98c9493e4079",
- "count": 219,
- "bytes": 48733559,
+ "version": "32.0+4f8b5dde63d1",
+ "count": 220,
+ "bytes": 48738371,
  "files": [
   {
    "path": "advanced-games.js",
@@ -105,8 +105,13 @@
   },
   {
    "path": "index.html",
-   "size": 5324,
-   "sha256": "08e175b6565035b756a29ddf9aa95477700a1cca24e16eae695896e06cf54095"
+   "size": 5781,
+   "sha256": "7b0554844e6826a10bc012b0c13e4e9e67acd5641da09b9b4ae357f4f9a97455"
+  },
+  {
+   "path": "ios-install.html",
+   "size": 4235,
+   "sha256": "d7a351c97ac5535c6112f1e18b450d65340d08391c08a2e5bf541e546171c9dd"
   },
   {
    "path": "kid-audio.js",
@@ -180,8 +185,8 @@
   },
   {
    "path": "manifest.webmanifest",
-   "size": 315,
-   "sha256": "05525738ed7a70924624c2c84b13eb2e48bc7f657a22fa72fad37b552fc88204"
+   "size": 414,
+   "sha256": "39add4327ae70a7c27bc2371592e1684b573b692ac28065bf3971e8e2e37b33f"
   },
   {
    "path": "micah-art/dino.svg",
@@ -765,8 +770,8 @@
   },
   {
    "path": "sw.js",
-   "size": 8039,
-   "sha256": "d9504ffee8da9c04dce897bd697564f44c0749eb1c56952fa96bb6aa49ba8d6e"
+   "size": 8060,
+   "sha256": "a3449e0c0c72bfa3c2baca264f1864427e8ee08eac4bd17fe6c1b99ebd0e11d1"
   },
   {
    "path": "thumbs/blocks.svg",
