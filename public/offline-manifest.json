@@ -1,7 +1,7 @@
 {
- "version": "32.0+3a5e710cc03a",
+ "version": "32.0+f8b6744c2113",
  "count": 219,
- "bytes": 48734319,
+ "bytes": 48736971,
  "files": [
   {
    "path": "advanced-games.js",
@@ -666,12 +666,12 @@
   {
    "path": "qicube.html",
    "size": 3464,
-   "sha256": "b8a0973fd80f56c2f48c5c9fdcf251992a8ace2b67a4a68a03ecd6ea64a23d32"
+   "sha256": "3c70ca29e17d7b91f11af522b563ce4c58d7baa0e64d6b9474abf4365ed6ece8"
   },
   {
    "path": "qicube.js",
-   "size": 29763,
-   "sha256": "84ab002d01bb42adcbb3c6b0aaa59500e534dfdfcbb845966c80a62124eb4d09"
+   "size": 32414,
+   "sha256": "62dd9713cf083b48af61e2bfc38dc2243733839a68fd12c11855465c4bb20e1a"
   },
   {
    "path": "sports-3d.js",
@@ -765,8 +765,8 @@
   },
   {
    "path": "sw.js",
-   "size": 8047,
-   "sha256": "970c67b1482b19c3b124e1a7ff634e79f037859e2296a47449d2c23185254c72"
+   "size": 8048,
+   "sha256": "7748d97dfb986a94a8d4be6a61b3f09a96f011e1778646bc5e40a8f7d0f39be8"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -1076,7 +1076,7 @@
   {
    "path": "vector3d.html",
    "size": 13486,
-   "sha256": "553d20a3b7e55b0af2c9a59d5408c2a2d14325a81bd85b5e9c6b0755aa087289"
+   "sha256": "7a59bb67388a2641bf27ff749c5a89b4f926c0e5eaa68c900888922c2fa0d13b"
   },
   {
    "path": "vector3d.js",

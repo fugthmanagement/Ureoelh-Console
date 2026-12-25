@@ -130,6 +130,23 @@ function repair(h,i){scene.remove(h.g,...h.flames,...h.puffs);for(const f of h.f
 function applyBuilt(){for(const i of state.built||[])if(huts[i]&&!huts[i].done)repair(huts[i],i)}
 function work(n,k,dt){const open=huts.filter(h=>!h.done);if(!open.length)return false;const h=open[k%open.length],x=h.x+Math.sin(h.turn)*2.4,z=h.z+Math.cos(h.turn)*2.4,d=Math.hypot(x-n.pos.x,z-n.pos.z);
  if(d>1.3){const s=Math.min(d,1.8*dt);step(n,(x-n.pos.x)/d*s,(z-n.pos.z)/d*s);n.face=Math.atan2(n.pos.x-x,n.pos.z-z)}else{n.face=Math.atan2(n.pos.x-h.x,n.pos.z-h.z);n.working=true;h.prog+=dt;if(h.prog>35){const i=huts.indexOf(h);(state.built||=[]).push(i);repair(h,i);say(n.name+' finished rebuilding a home!',3);save()}}return true}
+/* ---------- village life: daily schedule, cultivation, sparring ---------- */
+const SLOTS=[[.12,'train','spar'],[.45,'build','train'],[.62,'cultivate','help'],[.74,'spar','train'],[.86,'help','build'],[1,'sleep','sleep']];
+function sync(n,i){if(n.of===state)return;n.of=state;const v=(state.vil||={})[i];n.base??=n.rank;n.rank=v?v[0]:n.base;n.qi=v?v[1]:0;n.max=100*power(n.rank);n.hp=n.max}
+function grow(n,i,q){n.qi+=q;if(n.rank<maxStep&&n.qi>=need(n.rank)){n.qi-=need(n.rank);n.rank++;n.max=100*power(n.rank);n.hp=n.max;say(n.name+' broke through: '+rankName(n.rank),3)}state.vil[i]=[n.rank,Math.round(n.qi)]}
+function goTo(n,x,z,dt,v=1.8){const d=Math.hypot(x-n.pos.x,z-n.pos.z);if(d<.35)return true;const k=Math.min(d,v*dt)/d;step(n,(x-n.pos.x)*k,(z-n.pos.z)*k);n.face=Math.atan2(n.pos.x-x,n.pos.z-z);return false}
+function arm(n,on){n.armed=on||n===hwan;n.sword.visible=n.armed}
+function live(n,i,dt){const t=(state.time%DAY)/DAY,[,main,side]=SLOTS.find(s=>t<s[0]);
+ // the side task takes over for a third of every minute, so a task moves between primary and secondary
+ let job=(state.time+i*13)%60>40?side:main;if(job==='build'&&!huts.some(h=>!h.done))job='train';
+ n.job=job;arm(n,job==='spar');n.hp=Math.min(n.max,n.hp+dt*(job==='sleep'?8:2));const h=n.home;
+ if(job==='build'){n.task='Rebuilding homes';work(n,i,dt);grow(n,i,dt*.3)}
+ else if(job==='sleep'){n.task='Sleeping';if(goTo(n,h.x,h.z,dt))n.act='sleep'}
+ else if(job==='train'){n.task='Push-ups';if(goTo(n,h.x,h.z,dt)){n.act='pushup';grow(n,i,dt*.8)}}
+ else if(job==='cultivate'){n.task='Cultivating';if(goTo(n,h.x,h.z,dt)){n.act='sit';grow(n,i,dt*2)}}
+ else if(job==='spar'){const m=folk[i^1];if(m&&!m.down){n.task='Sparring '+m.name;const mid=(h.x+m.home.x)/2,mz=(h.z+m.home.z)/2;if(goTo(n,mid+(i%2?.8:-.8),mz,dt)){n.face=Math.atan2(n.pos.x-m.pos.x,n.pos.z-m.pos.z);if(!n.cool&&Math.random()<dt*1.5)attack(n);grow(n,i,dt*1.2)}}else{n.task='Sword forms';if(goTo(n,h.x,h.z,dt)){arm(n,true);if(!n.cool)attack(n);grow(n,i,dt)}}}
+ else{const m=folk[(i+1)%folk.length];n.task='Helping '+m.name;if(goTo(n,m.pos.x+1.1,m.pos.z+.6,dt)){n.face=Math.atan2(n.pos.x-m.pos.x,n.pos.z-m.pos.z);n.act='sit';grow(m,(i+1)%folk.length,dt*.8);grow(n,i,dt*.6)}}}
+function stance(n){const b=n.body;if(n.act==='pushup'){b.rotation.x=-1.4;b.position.y=.3+Math.sin(clock*5)*.14;for(const a of n.arms)a.rotation.x=1.4}else if(n.act==='sleep'){b.rotation.x=1.5;b.position.y=.25}else if(n.act==='sit')b.position.y=-.45}
 /* ---------- controls ---------- */
 let yaw=0,pitch=.38,joy={x:0,y:0},keys={},look=null,stickId=null;
 const stick=$('stick'),knob=stick.firstElementChild;
@@ -152,20 +169,21 @@ function play(dt){state.time+=dt;
  if(meditating){gain(dt*(4+state.step*.6));hero.hp=Math.min(hero.max,hero.hp+dt*8);hero.body.position.y=-.45}else hero.body.position.y=0;
  if((state.raid-=dt)<0&&!raiders.length){state.raid=200;spawnRaiders()}
  camps();if(auraOn){state.qi=Math.max(0,state.qi-dt*2);aura.position.set(hero.pos.x,hero.pos.y+1.1,hero.pos.z);aura.scale.set(.9+Math.sin(clock*9)*.06,1.45+Math.sin(clock*7)*.08,.9)}
- const foes=raiders.filter(r=>!r.down),friends=[hero,hwan].filter(a=>!a.down);
+ const foes=raiders.filter(r=>!r.down);folk.forEach(sync);const alarm=foes.some(r=>r.pos.x<50);for(const n of folk){n.act='';n.body.rotation.x=0;n.body.position.y=0;n.defend=alarm||foes.some(r=>r.pos.distanceTo(n.pos)<14);if(n.defend){arm(n,true);n.task='Defending the village'}}const friends=[hero,...folk.filter(n=>n===hwan||n.defend)].filter(a=>!a.down);
  // a swing turns toward the closest opponent, so a committed blow lands on them
  const opp=foes.concat(sparring?[hwan]:[]).filter(a=>a.pos.distanceTo(hero.pos)<3).sort((a,b)=>a.pos.distanceTo(hero.pos)-b.pos.distanceTo(hero.pos))[0];hero.foe=opp||null;if(opp&&(hero.swing||hero.block))hero.face=Math.atan2(hero.pos.x-opp.pos.x,hero.pos.z-opp.pos.z);
  const claims=new Map(),go=(n,f)=>{n.foe=f;const c=claims.get(f)||[];claims.set(f,c);c.push(n);if(f&&!n.down)fight(n,f,dt,c)};
  for(const r of foes){const t=friends.slice().sort((a,b)=>a.pos.distanceTo(r.pos)-b.pos.distanceTo(r.pos))[0];if(r.camp===undefined||(t&&t.pos.distanceTo(r.pos)<18))go(r,t)}
  if(!hwan.down){const t=sparring?(hero.down?null:hero):foes.filter(r=>r.pos.distanceTo(hwan.pos)<20).sort((a,b)=>a.pos.distanceTo(hwan.pos)-b.pos.distanceTo(hwan.pos))[0];if(t)go(hwan,t);else{hwan.foe=null;hwan.block=false}}
- for(const n of folk){if(n.foe||n.down)continue;n.working=false;const danger=foes.find(r=>r.pos.distanceTo(n.pos)<10);if(!danger&&n!==hwan&&n.pos.distanceTo(hero.pos)>2.5&&work(n,folk.indexOf(n),dt))continue;const to=danger?V(n.pos.x*2-danger.pos.x,0,n.pos.z*2-danger.pos.z):n.home,d=Math.hypot(to.x-n.pos.x,to.z-n.pos.z);if(d>.3){const s=Math.min(d,(danger?3:1.5)*dt);step(n,(to.x-n.pos.x)/d*s,(to.z-n.pos.z)/d*s);n.face=Math.atan2(n.pos.x-to.x,n.pos.z-to.z)}else if(n.pos.distanceTo(hero.pos)<6)n.face=Math.atan2(n.pos.x-hero.pos.x,n.pos.z-hero.pos.z)}
- const all=[hero,...folk,...raiders];separate(all);for(const a of all){if(!a.down)a.pos.y=ground(a.pos.x);pose(a,dt);a.g.updateMatrixWorld(true)}
- for(const a of all)if(a.swing>.3&&a.swing<.85&&!a.down)strike(a,a.enemy?friends:a===hero?(sparring?foes.concat(hwan):foes):a===hwan?(sparring?[hero]:foes):[]);
+ for(const n of folk){if(n!==hwan&&n.defend&&!n.down){const t=foes.slice().sort((a,b)=>a.pos.distanceTo(n.pos)-b.pos.distanceTo(n.pos))[0];if(t)go(n,t)}else if(n!==hwan)n.foe=null}
+ folk.forEach((n,i)=>{if(n.foe||n.down)return;n.working=false;if(n.pos.distanceTo(hero.pos)<2.2&&len<.12){n.face=Math.atan2(n.pos.x-hero.pos.x,n.pos.z-hero.pos.z);return}live(n,i,dt)});
+ const all=[hero,...folk,...raiders];separate(all);for(const a of all){if(!a.down)a.pos.y=ground(a.pos.x);pose(a,dt);if(a.ally)stance(a);a.g.updateMatrixWorld(true)}
+ for(const a of all)if(a.swing>.3&&a.swing<.85&&!a.down)strike(a,a.enemy?friends:a===hero?(sparring?foes.concat(hwan):foes):a===hwan&&sparring?[hero]:a.defend?foes:[]);
  
  const dist=8,cx=hero.pos.x+Math.sin(yaw)*Math.cos(pitch)*dist,cz=hero.pos.z+Math.cos(yaw)*Math.cos(pitch)*dist;camera.position.lerp(V(cx,hero.pos.y+1.5+Math.sin(pitch)*dist,cz),1-Math.exp(-dt*8));camera.lookAt(hero.pos.x,hero.pos.y+1.5,hero.pos.z);
  $('hud').innerHTML=`<b>${rankName(state.step)}</b><br>HP ${Math.ceil(hero.hp)}<div class="bar"><i style="width:${hero.hp/hero.max*100}%"></i></div>QI ${Math.floor(state.qi)} / ${need(state.step)}<div class="bar"><i id="qiBar" style="width:${Math.min(100,state.qi/need(state.step)*100)}%"></i></div>Day ${Math.floor(state.time/DAY)+1}`;
  if(Math.floor(state.time/10)!==Math.floor((state.time-dt)/10))save()}
-function tags(){for(const n of [...folk,...raiders]){const p=V(n.pos.x,n.pos.y+2.5,n.pos.z).project(camera),on=mode==='play'&&p.z<1&&n.pos.distanceTo(hero.pos)<22;n.tag.hidden=!on;if(!on)continue;n.tag.style.left=(p.x*.5+.5)*innerWidth+'px';n.tag.style.top=(.5-p.y*.5)*innerHeight+'px';n.tag.innerHTML=n.name+(n.hp<n.max?`<div class="bar"><i style="width:${Math.max(0,n.hp/n.max*100)}%"></i></div>`:'')}}
+function tags(){for(const n of [...folk,...raiders]){const p=V(n.pos.x,n.pos.y+2.5,n.pos.z).project(camera),on=mode==='play'&&p.z<1&&n.pos.distanceTo(hero.pos)<22;n.tag.hidden=!on;if(!on)continue;n.tag.style.left=(p.x*.5+.5)*innerWidth+'px';n.tag.style.top=(.5-p.y*.5)*innerHeight+'px';n.tag.innerHTML=n.name+(n.ally?`<br><small>${n.task||''} · ${rankName(n.rank)}</small>`:'')+(n.hp<n.max?`<div class="bar"><i style="width:${Math.max(0,n.hp/n.max*100)}%"></i></div>`:'')}}
 let last=performance.now();
 renderer.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;if(mode==='play')play(dt);else if(mode==='cut')cutTick(dt);else if(mode!=='menu'){camera.position.set(-55+Math.sin(clock*.1)*8,16,42);camera.lookAt(0,0,0)}
  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t-=dt;s.v.y-=9*dt;s.m.position.addScaledVector(s.v,dt);if(s.t<0){scene.remove(s.m);sparks.splice(i,1)}}
