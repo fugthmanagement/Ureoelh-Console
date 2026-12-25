@@ -3,7 +3,7 @@
 Rules from the owner: break work into small sections, **push each one as soon as it works**, add anything new you break down to this list, and tick it when finished. Missions never "fail": arrest or knockout sends the player back to County.
 
 Live: https://ureoelh-console.vercel.app/city.html
-Files: `public/city.html`, `city3d.js` (world/controls), `city-life.js` (residents/weather), `city-story.js` (shops/phone/missions), `city-cars.js` (vehicles/police/chop), `game-start.js` (shared start screen).
+Files: `public/city.html`, `city3d.js` (world/controls), `city-life.js` (residents/weather), `city-story.js` (shops/phone/missions), `city-cars.js` (vehicles/police/chop), `city-combat.js` (fighting/weapons/barks), `game-start.js` (shared start screen).
 Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump `?v=` when a file changes.
 (`city-breakout.js` is the old 2D prototype, reachable with `play.html?game=citybreakout&legacy=1`.)
 
@@ -18,7 +18,7 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] Walk-in buildings
 - [x] Steal and drive cars and motorcycles, NPC riders
 - [x] Chop shop (price depends on heat), police, wanted stars, busted -> County
-- [ ] Punching, weapons, ammo shop, NPCs talk and fight back
+- [x] Punching, weapons, ammo shop, NPCs talk and fight back
 
 ## Later
 - [ ] Jump, swim, boats
