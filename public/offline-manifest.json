@@ -1,7 +1,7 @@
 {
- "version": "32.0+01f4f60c273f",
+ "version": "32.0+a7534425dc47",
  "count": 190,
- "bytes": 48642827,
+ "bytes": 48649778,
  "files": [
   {
    "path": "advanced-games.js",
@@ -40,8 +40,8 @@
   },
   {
    "path": "console-webgl.js",
-   "size": 5504,
-   "sha256": "b9575e819f6e25b621ad396300abb2623ae85d1c5c47f50e03d8d6c9fdde53e1"
+   "size": 12383,
+   "sha256": "a740bb86f30b74ff4bbb2cb4a7ea61d87f74889b7f46f934faed8a4143ab00c9"
   },
   {
    "path": "game-sound.js",
@@ -651,12 +651,12 @@
   {
    "path": "play.html",
    "size": 3966,
-   "sha256": "731494d498aed22c02273cb7b1d8a62b3d1d890ba28370c6e65777e92b96f054"
+   "sha256": "32e35d68ee8445cbea7f2bd8a66aa1488b77132768bc95aa6b6b2ca02c08f380"
   },
   {
    "path": "play.js",
-   "size": 14403,
-   "sha256": "9d059c2365f95f02b582e5534069e7fffa6effad8f51e4f08567c7d21403411d"
+   "size": 14475,
+   "sha256": "ed3843cf98d4047c4cad5567c326d76b2a264d1ed60a3ae9c017ae387e498b42"
   },
   {
    "path": "sports-3d.js",
@@ -751,7 +751,7 @@
   {
    "path": "sw.js",
    "size": 7425,
-   "sha256": "88d609e0080806fea5cf40bcfbf70a0c6ca6669ea506a91165a25a14e1800c57"
+   "sha256": "ae582321d1b0c9664e898fc4714315329a60892cbd45fc17482a0faf8c63a15b"
   },
   {
    "path": "tycoon.js",
