@@ -1,7 +1,7 @@
 {
- "version": "32.0+a7534425dc47",
- "count": 190,
- "bytes": 48649778,
+ "version": "32.0+bebd8722fde3",
+ "count": 191,
+ "bytes": 48662305,
  "files": [
   {
    "path": "advanced-games.js",
@@ -30,8 +30,8 @@
   },
   {
    "path": "cloud.js",
-   "size": 4678,
-   "sha256": "671a7f41a3e92f4f724d2c762460437992c74874adf8da786a8be0b74c45facd"
+   "size": 4679,
+   "sha256": "47c7de91491935224803931d82aad583a4284f094b2cc11a2148f84f8a4b3304"
   },
   {
    "path": "console-view.js",
@@ -334,6 +334,11 @@
    "sha256": "080b910724c1be8de355b20942e94eed3c2829820f24b4e4b057d125a8ec7142"
   },
   {
+   "path": "mp.js",
+   "size": 8850,
+   "sha256": "c30e92acb94473d0895e6cc5d7b8808c4dd529b3f270a4da770c408d0342306f"
+  },
+  {
    "path": "murim-arts.js",
    "size": 13965,
    "sha256": "1c8e07c6c940081c8254040bcea17173e2eb0520e7dd760ffb8f955ddf201e94"
@@ -610,13 +615,13 @@
   },
   {
    "path": "murim.html",
-   "size": 8443,
-   "sha256": "714e5515d347f2617b34c0467afbfa879bae8b664e811fa746c5b3284dc2bac6"
+   "size": 8490,
+   "sha256": "6034f0a7406fbd6eb8d975c48bb6cc9fbc7e1d8721ddc2fc4d328074f7b2ab09"
   },
   {
    "path": "murim.js",
-   "size": 112129,
-   "sha256": "07f38c1310518d5bfb1af5bd322af9a8fb320ffcbdfc14d0cd9e3ba165818556"
+   "size": 113567,
+   "sha256": "f363eb41184938cf03eadd7f245f38b9b176314e9275f3e9f46c5b1829db2565"
   },
   {
    "path": "music/README.txt",
@@ -750,8 +755,8 @@
   },
   {
    "path": "sw.js",
-   "size": 7425,
-   "sha256": "ae582321d1b0c9664e898fc4714315329a60892cbd45fc17482a0faf8c63a15b"
+   "size": 7440,
+   "sha256": "2a46bf2cb7e3b454eebc9a094bb754f1181c3daba2fda86e2e14f445adb9d1b2"
   },
   {
    "path": "tycoon.js",
@@ -930,13 +935,13 @@
   },
   {
    "path": "vector3d.html",
-   "size": 13439,
-   "sha256": "384f5ddb4d8d2df571746487ca95215de2fd65a7337cce95649b4d710fc3d4d9"
+   "size": 13486,
+   "sha256": "8640a4c89865e902d6ed38e1fd6764fa41a5ac71ec9cbac1e127485e8ecafcec"
   },
   {
    "path": "vector3d.js",
-   "size": 166522,
-   "sha256": "e577f80468b85eeae600d0098bc1a902f3fef48d0e3f7b05edd634f6ab94a4c8"
+   "size": 168651,
+   "sha256": "a46b2a7fbfca83874edeac4b98fea5837ebf1aac839dbaf7a97e0f9b870c2a1e"
   },
   {
    "path": "vendor/three.LICENSE",

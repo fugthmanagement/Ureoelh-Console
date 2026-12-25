@@ -1,7 +1,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore,collection,getDocs,doc,getDoc,setDoc,runTransaction,addDoc,updateDoc,query,where,serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-const app=initializeApp({apiKey:"AIzaSyAF6jofYWSsLG5SVAM0e9wOxIdCPFLxWY",authDomain:"ureoelh-console.firebaseapp.com",databaseURL:"https://ureoelh-console-default-rtdb.firebaseio.com",projectId:"ureoelh-console",storageBucket:"ureoelh-console.firebasestorage.app",messagingSenderId:"458976835791",appId:"1:458976835791:web:0b6485ca7ee33fa3abdfba"});
+const app=initializeApp({apiKey:"AIzaSyAF6jofYWSsLG5SVZAM0e9wOxIdCPFLxWY",authDomain:"ureoelh-console.firebaseapp.com",databaseURL:"https://ureoelh-console-default-rtdb.firebaseio.com",projectId:"ureoelh-console",storageBucket:"ureoelh-console.firebasestorage.app",messagingSenderId:"458976835791",appId:"1:458976835791:web:0b6485ca7ee33fa3abdfba"});
 const auth=getAuth(app),db=getFirestore(app);let queue=Promise.resolve();
 const user=()=>auth.currentUser;
 window.UreoelhCloud={
