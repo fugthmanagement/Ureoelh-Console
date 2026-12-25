@@ -2,6 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
+dependencies {
+    implementation 'com.caverock:androidsvg-aar:1.4'
+}
+
 android {
     namespace 'com.ureoelh.starland'
     compileSdk 34
