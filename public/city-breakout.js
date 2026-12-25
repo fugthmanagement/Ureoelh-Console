@@ -1,4 +1,5 @@
 /* CITY BREAKOUT — original Ureoelh open-city simulation. 800x450 logical canvas. */
+// Phase 1 vertical slice: release-to-home chapter, open exploration, starter economy and weather-reactive residents.
 (()=>{const U=window.Ureoelh,old=U.enginesFor,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),TAU=Math.PI*2;
 U.catalog.push({id:'citybreakout',title:'City Breakout',genre:'Open World',color:'#45e6ff',description:'Fresh out of prison, build a new life in a neon city. Explore freely, meet people, earn cash and shape your next move.',controls:'Move with the joystick or arrows. Tap A / Action near people, stores and activities. Tap the city to interact with nearby points.',art:'city'});
 function make(ctx,api){
