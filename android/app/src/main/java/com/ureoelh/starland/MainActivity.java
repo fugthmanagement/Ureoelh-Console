@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
     private ScrollView home;
     private LinearLayout list;
     private String activeShelf = "store";
+    private String selectedGenre = "All";
     private EditText search;
     private Switch liveSwitch;
     private ProgressBar progress;
@@ -158,6 +159,13 @@ public class MainActivity extends Activity {
         storeTab.setOnClickListener(v -> { activeShelf="store"; fillList(); });
         libraryTab.setOnClickListener(v -> { activeShelf="library"; fillList(); });
         shelves.addView(storeTab,new LinearLayout.LayoutParams(0,-2,1f)); shelves.addView(libraryTab,new LinearLayout.LayoutParams(0,-2,1f)); page.addView(shelves,spaced());
+        LinearLayout categoryRow = new LinearLayout(this);
+        for (String genre : new String[]{"All","RPG","Action","Racing","Arcade","Sports","Puzzle","Simulation"}) {
+            TextView chip=text(genre,12,selectedGenre.equals(genre)?"#071018":"#dce9f7"); chip.setTypeface(Typeface.DEFAULT_BOLD); chip.setPadding(dp(13),dp(9),dp(13),dp(9)); chip.setBackground(box(selectedGenre.equals(genre)?"#8bd8ff":"#1b2a40",20));
+            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2); cp.rightMargin=dp(7); categoryRow.addView(chip,cp);
+            chip.setOnClickListener(v->{selectedGenre=genre;fillList();});
+        }
+        HorizontalScrollView categoryScroll=new HorizontalScrollView(this); categoryScroll.setHorizontalScrollBarEnabled(false); categoryScroll.addView(categoryRow); page.addView(categoryScroll,spaced());
         list = column(); page.addView(list);
 
         ScrollView scroll = new ScrollView(this);
@@ -186,18 +194,18 @@ public class MainActivity extends Activity {
                 else if (id.equals("soccer") || id.equals("hoops") || id.equals("football") || id.equals("tennis"))
                     path = "sports.html?game=" + id;
                 else path = "play.html?game=" + Uri.encode(id);
-                addCard(q, g.getString("title"), g.getString("genre"), g.getString("description"), g.getString("color"), path);
+                if (!selectedGenre.equals("All") && !selectedGenre.equals(g.getString("genre"))) continue;
+                addCard(id, q, g.getString("title"), g.getString("genre"), g.getString("description"), g.getString("color"), path);
             }
         } catch (Exception e) {
             list.addView(text("Could not read the game list: " + e.getMessage(), 13, "#ff8a8a"));
         }
-        addCard(q, "Little Explorers", "Kids", "Toddler activities.", "#ffdb9d", "kids.html");
-        addCard(q, "Full web console", "More", "Records, favorites, account and everything else.", "#a7ff54", "index.html");
+        addCard("kids", q, "Little Explorers", "Kids", "Toddler activities.", "#ffdb9d", "kids.html");
+        addCard("web", q, "Full web console", "More", "Records, favorites, account and everything else.", "#a7ff54", "index.html");
     }
 
-    private void addCard(String query, String title, String genre, String description, String accent, String path) {
+    private void addCard(String id, String query, String title, String genre, String description, String accent, String path) {
         if (!query.isEmpty() && !(title + " " + genre).toLowerCase(Locale.ROOT).contains(query)) return;
-        String id = path.equals("city.html") ? "citybreakout" : path.equals("qicube.html") ? "qicube" : path.equals("murim.html") ? "murim" : title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "");
         java.util.Set<String> owned = prefs.getStringSet("owned_games", java.util.Collections.emptySet());
         boolean has = owned.contains(id) || path.equals("kids.html") || path.equals("index.html");
         LinearLayout card = new LinearLayout(this); card.setBackground(box("#111a2b",18)); card.setPadding(dp(12),dp(12),dp(12),dp(12)); card.setGravity(Gravity.CENTER_VERTICAL);
