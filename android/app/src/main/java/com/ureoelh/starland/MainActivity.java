@@ -200,7 +200,7 @@ public class MainActivity extends Activity {
 
     private void addCard(String query, String title, String genre, String description, String accent, String path) {
         if (!query.isEmpty() && !(title + " " + genre).toLowerCase(Locale.ROOT).contains(query)) return;
-        String id = gameIdForTitle(title, path);\n        boolean has = prefs.getStringSet("owned_games", java.util.Collections.emptySet()).contains(id) || path.equals("kids.html") || path.equals("index.html");
+        String id = path.equals("city.html") ? "citybreakout" : path.equals("qicube.html") ? "qicube" : path.equals("murim.html") ? "murim" : title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "");
         java.util.Set<String> owned = prefs.getStringSet("owned_games", java.util.Collections.emptySet());
         boolean has = owned.contains(id) || path.equals("kids.html") || path.equals("index.html");
         LinearLayout card = new LinearLayout(this); card.setBackground(box("#111a2b",18)); card.setPadding(dp(12),dp(12),dp(12),dp(12)); card.setGravity(Gravity.CENTER_VERTICAL);
