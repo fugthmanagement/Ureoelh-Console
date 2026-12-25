@@ -4,6 +4,8 @@ options:
   deploymentTarget:
     iOS: "15.0" # iPhone 7 / iOS 15.8.8 and newer
   createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "15.0"
 targets:
   Ureoelh:
     type: application
