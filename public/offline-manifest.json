@@ -1,7 +1,7 @@
 {
- "version": "32.0+4940e7f472fe",
+ "version": "32.0+b19e109754cc",
  "count": 222,
- "bytes": 48756631,
+ "bytes": 48756977,
  "files": [
   {
    "path": "advanced-games.js",
@@ -30,8 +30,8 @@
   },
   {
    "path": "city-breakout.js",
-   "size": 16273,
-   "sha256": "b16086dc3207f53e498fdc12030ef3dd14d5189132a547032fba83f66090a157"
+   "size": 16566,
+   "sha256": "6503193923f9aa152dad1edc21b978f137704fbb21b97260b3d6c49a176697b6"
   },
   {
    "path": "cloud.js",
@@ -111,7 +111,7 @@
   {
    "path": "index.html",
    "size": 5825,
-   "sha256": "7c1bd16570660f95ff9fc5cd80fa88eecd537e0dbc1b0bd4db9ea8bb1b3877e9"
+   "sha256": "047feedda5621617b132f51760ffa780a106b765d7d4ea4673767836d4da6a87"
   },
   {
    "path": "ios-install.html",
@@ -666,7 +666,7 @@
   {
    "path": "play.html",
    "size": 4010,
-   "sha256": "02bc3e1e9ac0b16ee825954fa589fecb2622f98828f1b139e9e9baddb0050be3"
+   "sha256": "99346ddae06a12a36259348e21e784cdb906c87b3a1b71824ede74af6a43c43d"
   },
   {
    "path": "play.js",
@@ -775,8 +775,8 @@
   },
   {
    "path": "sw.js",
-   "size": 8060,
-   "sha256": "a3449e0c0c72bfa3c2baca264f1864427e8ee08eac4bd17fe6c1b99ebd0e11d1"
+   "size": 8113,
+   "sha256": "39164d71ff2d9bef16affc9a737209865985b833b28c9b777df2c0bc4fdd167e"
   },
   {
    "path": "thumbs/blocks.svg",
