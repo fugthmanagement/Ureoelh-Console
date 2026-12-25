@@ -1,6 +1,30 @@
 {
   "rules": {
     ".read": false,
-    ".write": false
+    ".write": false,
+    "mp": {
+      ".read": "auth != null",
+      "$game": {
+        "rooms": {
+          "$code": {
+            ".write": "auth != null"
+          }
+        },
+        "players": {
+          "$code": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid"
+            }
+          }
+        },
+        "hits": {
+          "$code": {
+            "$uid": {
+              ".write": "auth != null"
+            }
+          }
+        }
+      }
+    }
   }
 }
