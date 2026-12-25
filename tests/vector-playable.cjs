@@ -11,7 +11,7 @@ const {serve,root}=require('./vector-browser.cjs');
   async function route(page){await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());await page.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({path:require('node:path').join(root,'vendor','three.module.js'),contentType:'text/javascript'}))}
   for(const mode of list){const page=await browser.newPage({viewport:{width:900,height:420},hasTouch:true,isMobile:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));await route(page);
    await page.goto('http://127.0.0.1:'+port+'/vector3d.html?debug');await page.waitForFunction(()=>window.__vs,null,{timeout:30000});
-   await page.evaluate(m=>{document.getElementById('mode').value=m;document.getElementById('mode').dispatchEvent(new Event('change'));document.getElementById('deploy').click()},mode);
+   await page.evaluate(m=>{document.getElementById('mode').value=m;document.getElementById('mode').dispatchEvent(new Event('change'));if(m==='Zombie Survival')document.getElementById('map').value='Green Valley';document.getElementById('deploy').click()},mode);
    await page.waitForTimeout(2500);
    await page.evaluate(()=>{const b=document.getElementById('briefGo');if(b&&b.offsetParent)b.click()});
    await page.waitForFunction(()=>['air','match'].includes(window.__vs.stage),null,{timeout:30000}).catch(()=>{});

@@ -7,7 +7,7 @@ async function open(browser,port,mode='Frontline',mapName=null){const page=await
  await page.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({path:path.join(root,'vendor','three.module.js'),contentType:'text/javascript'}));
  await page.goto('http://127.0.0.1:'+port+'/vector3d.html?debug',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__vs,null,{timeout:30000});
- await page.evaluate(([m,mapName])=>{const sel=document.getElementById('mode');sel.value=m;if(mapName)document.getElementById('map').value=mapName;document.getElementById('deploy').click()},[mode,mapName]);
+ await page.evaluate(([m,mapName])=>{const sel=document.getElementById('mode');sel.value=m;sel.dispatchEvent(new Event('change'));if(m==='Zombie Survival'&&!mapName)mapName='Green Valley';if(mapName)document.getElementById('map').value=mapName;document.getElementById('deploy').click()},[mode,mapName]);
  await page.waitForFunction(()=>window.__vs.stage==='match',null,{timeout:30000});
  await page.evaluate(()=>{window.__vs.update(.05)});return {page,errors}}
 module.exports={serve,open,root};
