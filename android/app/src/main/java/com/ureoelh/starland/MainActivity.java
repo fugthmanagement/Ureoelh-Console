@@ -7,6 +7,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.widget.ImageView;
+import com.caverock.androidsvg.SVG;
 import com.caverock.androidsvg.SVG;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -61,6 +65,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ScrollView home;
     private LinearLayout list;
+    private String activeShelf = "store";
     private EditText search;
     private Switch liveSwitch;
     private ProgressBar progress;
@@ -144,8 +149,17 @@ public class MainActivity extends Activity {
         });
         page.addView(search, spaced());
 
-        list = column();
-        page.addView(list);
+        LinearLayout shelves = new LinearLayout(this);
+        TextView storeTab = text("GAME STORE",13,"#071018");
+        TextView libraryTab = text("MY LIBRARY",13,"#dce9f7");
+        storeTab.setGravity(Gravity.CENTER); libraryTab.setGravity(Gravity.CENTER);
+        storeTab.setTypeface(Typeface.DEFAULT_BOLD); libraryTab.setTypeface(Typeface.DEFAULT_BOLD);
+        storeTab.setPadding(dp(16),dp(12),dp(16),dp(12)); libraryTab.setPadding(dp(16),dp(12),dp(16),dp(12));
+        storeTab.setBackground(box("#8bd8ff",22)); libraryTab.setBackground(box("#1b2a40",22));
+        storeTab.setOnClickListener(v -> { activeShelf="store"; fillList(); });
+        libraryTab.setOnClickListener(v -> { activeShelf="library"; fillList(); });
+        shelves.addView(storeTab,new LinearLayout.LayoutParams(0,-2,1f)); shelves.addView(libraryTab,new LinearLayout.LayoutParams(0,-2,1f)); page.addView(shelves,spaced());
+        list = column(); page.addView(list);
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(page);
@@ -164,8 +178,12 @@ public class MainActivity extends Activity {
             for (int i = 0; i < games.length(); i++) {
                 JSONObject g = games.getJSONObject(i);
                 String id = g.getString("id");
+                boolean owned = prefs.getStringSet("owned_games", java.util.Collections.emptySet()).contains(id);
+                if (activeShelf.equals("library") && !owned) continue;
                 String path;
                 if (id.equals("murim")) path = "murim.html";
+                else if (id.equals("qicube")) path = "qicube.html";
+                else if (id.equals("citybreakout")) path = "city.html";
                 else if (id.equals("citybreakout")) path = "city.html";
                 else if (id.equals("qicube")) path = "qicube.html";
                 else if (id.equals("soccer") || id.equals("hoops") || id.equals("football") || id.equals("tennis"))
