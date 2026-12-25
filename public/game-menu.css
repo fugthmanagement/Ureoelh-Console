@@ -1,0 +1,13 @@
+/* Shared Ureoelh game menu foundation — applies to every game launched through play.html. */
+#panel{background:radial-gradient(ellipse at 50% 30%,#263d5bdb 0%,#0a1220f2 65%,#050913f5 100%);backdrop-filter:blur(14px)}
+.sheet{width:min(560px,100%);padding:clamp(20px,4vw,34px);gap:12px;background:linear-gradient(145deg,#1d3048f5,#0b1728f8);border:1px solid #8fb7df55;border-radius:26px;box-shadow:0 28px 100px #000a}
+.sheet h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.055em}
+.sheet #note{font-size:14px;color:#bdcce0;line-height:1.5}
+.sheet button,.sheet .button,.sheet a{min-height:48px;border-radius:13px;background:#1b2e46;border-color:#7894b755}
+.sheet #resume{min-height:58px;background:linear-gradient(110deg,var(--accent),#d6c5ff);color:#111b2c;border:0;font-size:17px}
+.sheet #continueSave{background:#233951}
+.sheet #progress{padding:13px 15px;border:1px solid #8aa9ca44;border-radius:13px;background:#091626;color:#c8d7e8}
+.sheet .actions{gap:9px}
+.sheet .actions button:first-child{background:#1c3d50}
+#feedback{min-height:18px}
+@media(max-width:520px){.sheet{border-radius:20px;padding:18px}.sheet .actions{grid-template-columns:1fr 1fr}}
