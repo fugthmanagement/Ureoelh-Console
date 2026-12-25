@@ -1,7 +1,7 @@
 {
- "version": "32.0+0acb69233b8e",
- "count": 229,
- "bytes": 48801281,
+ "version": "32.0+cc02c001150d",
+ "count": 230,
+ "bytes": 48805568,
  "files": [
   {
    "path": "advanced-games.js",
@@ -39,9 +39,14 @@
    "sha256": "a20bdb18239d4e160423921b7baf7c203d732ed7424781e5d7324edd53c57a3f"
   },
   {
+   "path": "city-story.js",
+   "size": 4232,
+   "sha256": "496f39aad25744e0742f04d614aa0bab2276f29626bc77a8c6994d63d65c65c7"
+  },
+  {
    "path": "city.html",
-   "size": 1983,
-   "sha256": "d860d66b93376c9f3ef9724a4bfff94db7bed430b7d0aebb5db40ce7b3c589c1"
+   "size": 2038,
+   "sha256": "58fe777576f656eb0b6d470846e17e6308e62cb05bdcde7e2d3375ca8b64bb39"
   },
   {
    "path": "city3d.js",
