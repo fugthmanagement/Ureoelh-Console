@@ -1,6 +1,13 @@
 // Search & Destroy: one side plants a bomb at A, B or C, the other side guards the sites and defuses.
 export function createObjectives(T,h){
  const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),FUSE=40,COL=['#4ab8ff','#ff6b55'];
+ let cut=null,fought=false;
+ /* short live cutscenes; the match is frozen while they run */
+ function play(shots,after){skip();const camera=new T.PerspectiveCamera(60,innerWidth/innerHeight,.1,500),o=document.createElement('div'),hud=document.getElementById('hud');o.id='objectiveCut';o.style.cssText='position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding:5vh 16px;color:#fff;font:900 22px system-ui;text-align:center;text-shadow:0 2px 8px #000;box-shadow:inset 0 9vh #000c,inset 0 -9vh #000c';o.innerHTML='<p style="margin:0"></p><button type="button" style="padding:8px 22px;border-radius:10px;border:2px solid #fff;background:#0009;color:#fff;font:800 14px system-ui">SKIP</button>';document.body.append(o);hud.style.visibility='hidden';
+  cut={camera,scene:h.scene(),t:0,i:0,o,after,tick(dt){this.t+=dt;let s=shots[this.i];while(s&&this.t>s.len){this.t-=s.len;s=shots[++this.i]}if(!s)return skip();const a=this.t*.35+this.i*2,d=s.dist||11;camera.position.set(s.at.x+Math.cos(a)*d,s.at.y+(s.up||6),s.at.z+Math.sin(a)*d);camera.lookAt(s.at.x,s.at.y+1,s.at.z);o.firstChild.textContent=s.text;s.run?.(this.t,dt)}};
+  o.lastChild.onclick=o.lastChild.onpointerdown=e=>{e.stopPropagation();e.preventDefault();skip()};cut.tick(0)}
+ function skip(){if(!cut)return;const after=cut.after;cut.o.remove();cut=null;document.getElementById('hud').style.visibility='';after?.()}
+ const tour=(points,first)=>[{at:h.player().pos.clone(),text:first,len:2.6,dist:5,up:2.6},...points.map(q=>({at:q.pos,text:q.text,len:1.7}))];
  let sites=[],bomb=null,round=0,intel=null,timers={plant:0,defuse:0},action=null,plan=null,hud=null,button=null;
  const mesh=(parent,geo,color,x,y,z)=>{const m=new T.Mesh(geo,new T.MeshLambertMaterial({color}));m.position.set(x,y,z);parent.add(m);return m};
  const box=(p,color,x,y,z,w,hh,d)=>mesh(p,new T.BoxGeometry(w,hh,d),color,x,y,z);
@@ -14,10 +21,12 @@ export function createObjectives(T,h){
   const carriers=alive(attack()),me=carriers.find(a=>a===h.player()),carrier=me||carriers[Math.floor(Math.random()*carriers.length)];
   const g=bombModel();scene.add(g);bomb={g,carrier,pos:carrier?carrier.pos.clone():h.spot(-L*.6,0,5),planted:false,site:null,fuse:FUSE,done:false};
   plan={site:sites[Math.floor(Math.random()*3)],decoy:null,lost:alive(attack()).length};plan.decoy=sites.find(s=>s!==plan.site);
+  const atk=attack()===h.player().team;play(tour(sites.map(s=>({pos:s.pos,text:`SITE ${s.id}`})),`ROUND ${round} · ${atk?'YOU ATTACK · plant the bomb':'YOU DEFEND · stop the bomb'}`));
   h.msg(attack()===h.player().team?(me?'ATTACK · you have the bomb · plant at A, B or C':'ATTACK · protect the bomb carrier'):'DEFEND · guard A, B and C')}
  function clear(){const scene=h.scene();for(const s of sites)scene.remove(s.g);if(bomb)scene.remove(bomb.g);sites=[];bomb=null;button?.remove();hud?.remove();button=hud=null}
- function plant(site){bomb.planted=true;bomb.site=site;bomb.carrier=null;bomb.pos.copy(site.pos);bomb.fuse=FUSE;action=null;h.noise(.3,.5,900);h.msg(`BOMB PLANTED AT ${site.id} · ${FUSE}s`);h.radio(`Bomb planted at ${site.id}.`);h.cine?.('planted',site,bomb)}
- function end(winner,why){if(bomb.done)return;bomb.done=true;action=null;h.msg(why);h.radio(why);button?.remove();button=null;h.cine?.('end',bomb.site,bomb,winner,why,()=>h.win(winner));if(!h.cine)h.win(winner)}
+ function plant(site){bomb.planted=true;bomb.site=site;bomb.carrier=null;bomb.pos.copy(site.pos);bomb.fuse=FUSE;action=null;h.noise(.3,.5,900);h.msg(`BOMB PLANTED AT ${site.id} · ${FUSE}s`);h.radio(`Bomb planted at ${site.id}.`);play([{at:site.pos,text:`BOMB PLANTED AT ${site.id}`,len:3,dist:5,up:3,run:t=>{bomb.g.visible=true;bomb.g.position.set(site.pos.x,site.pos.y+.25,site.pos.z);bomb.g.userData.led.visible=Math.sin(t*14)>0}}])}
+ function end(winner,why){if(bomb.done)return;bomb.done=true;action=null;h.msg(why);h.radio(why);button?.remove();button=null;const boom=why.includes('DESTROYED'),at=bomb.site?bomb.site.pos:h.player().pos.clone();let ball=null;
+  play([{at,text:why,len:3.4,dist:boom?20:8,up:boom?10:4,run:t=>{if(!boom)return;if(!ball){ball=new T.Mesh(new T.SphereGeometry(1,16,12),new T.MeshBasicMaterial({color:'#ff9a2a',transparent:true}));ball.position.copy(at);h.scene().add(ball);h.noise(1.6,.9,120)}ball.scale.setScalar(1+Math.min(1,t/1.2)*9);ball.material.opacity=Math.max(0,1-t/3)}}],()=>{if(ball)h.scene().remove(ball);h.win(winner)})}
  function ui(p,dt){const atk=attack();if(!hud){hud=document.createElement('div');hud.id='sndHud';hud.style.cssText='position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:6;padding:5px 14px;border-radius:14px;background:#0b1418d9;color:#fff;font:800 13px system-ui;white-space:nowrap;pointer-events:none';document.getElementById('hud').append(hud)}
   const role=p.team===atk?'ATTACK':'DEFEND',where=bomb.planted?`BOMB AT ${bomb.site.id} · ${Math.ceil(bomb.fuse)}s`:bomb.carrier===p?'YOU HAVE THE BOMB':bomb.carrier?(p.team===atk?`${bomb.carrier.name} has the bomb`:'Guard A · B · C'):(p.team===atk?'BOMB DROPPED · pick it up':'Guard A · B · C');
   hud.textContent=`${role} · ${where} · ${h.wins()[p.team]}-${h.wins()[1-p.team]}`;
@@ -48,13 +57,13 @@ export function createObjectives(T,h){
  /* Capture Territory: who holds A, B and C is always on screen, holding them scores, and both squads spread out to attack and defend */
  let score=[0,0],cap=null,held=[],warned={},capHud=null;
  function capture(dt){const zones=h.zones(),p=h.player();if(!zones.length)return;
-  if(cap!==zones){cap=zones;score=[0,0];held=zones.map(z=>z.owner);warned={};capHud?.remove();capHud=document.createElement('div');capHud.id='capHud';capHud.style.cssText='position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;color:#fff;font:900 14px system-ui;pointer-events:none;text-shadow:0 1px 3px #000';document.getElementById('hud').append(capHud);for(const z of zones){z.tag=null;z.seenOwner=undefined}}
+  if(cap!==zones){cap=zones;score=[0,0];held=zones.map(z=>z.owner);warned={};capHud?.remove();capHud=document.createElement('div');capHud.id='capHud';capHud.style.cssText='position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;color:#fff;font:900 14px system-ui;pointer-events:none;text-shadow:0 1px 3px #000';document.getElementById('hud').append(capHud);for(const z of zones){z.tag=null;z.seenOwner=undefined}play(tour(zones.map(z=>({pos:z.pos,text:`FLAG ${z.id}`})),'CAPTURE TERRITORY · hold A, B and C to score'))}
   zones.forEach((z,i)=>{if(z.seenOwner!==z.owner){z.seenOwner=z.owner;if(z.tag)z.g.remove(z.tag);z.tag=letter(z.id,z.owner<0?'#8a8570':COL[z.owner===p.team?0:1]);z.tag.position.y=5.4;z.g.add(z.tag);if(held[i]!==z.owner){h.msg(z.owner===p.team?`WE TOOK ${z.id}`:`ENEMY TOOK ${z.id}`);held[i]=z.owner}}
    if(z.owner>=0)score[z.owner]+=dt;
    const foe=h.all().some(a=>a.alive&&a.team!==p.team&&a.pos.distanceTo(z.pos)<8);if(foe&&z.owner===p.team&&!(warned[z.id]>h.elapsed())){warned[z.id]=h.elapsed()+12;h.msg(`ENEMY IS TAKING ${z.id}`)}});
   capHud.innerHTML=`<b style="color:#4ab8ff">${Math.floor(score[p.team])}</b>`+zones.map(z=>{const col=z.owner<0?'#6d6a58':COL[z.owner===p.team?0:1],pct=Math.min(100,Math.abs(z.progress)*20),into=(z.progress>0?0:1)===p.team?COL[0]:COL[1],here=p.pos.distanceTo(z.pos)<8;return `<span style="min-width:34px;padding:5px 9px;border-radius:9px;text-align:center;border:2px solid ${here?'#fff':'transparent'};background:linear-gradient(to top,${into} ${pct}%,${col} ${pct}%)">${z.id}</span>`}).join('')+`<b style="color:#ff6b55">${Math.floor(score[1-p.team])}</b><small>to 250</small>`;
   zoneOrders(zones,p);
-  if(score[0]>=250||score[1]>=250||h.elapsed()>=300)h.finish(score[p.team]>score[1-p.team]?'VICTORY':score[p.team]<score[1-p.team]?'DEFEAT':'DRAW')}
+  if(score[0]>=250||score[1]>=250||h.elapsed()>=300){const result=score[p.team]>score[1-p.team]?'VICTORY':score[p.team]<score[1-p.team]?'DEFEAT':'DRAW';play([{at:zones[1].pos,text:`${result} · ${Math.floor(score[p.team])} to ${Math.floor(score[1-p.team])}`,len:3}],()=>h.finish(result))}}
  function zoneOrders(zones,p){for(const team of [0,1]){const squad=alive(team).filter(b=>b!==p&&!b.order),foes=alive(1-team);
    const threatened=zones.filter(z=>z.owner===team&&foes.some(f=>f.pos.distanceTo(z.pos)<14));
    squad.forEach((b,i)=>{const open=zones.filter(z=>z.owner!==team),mine=zones.filter(z=>z.owner===team);
@@ -62,9 +71,12 @@ export function createObjectives(T,h){
     if(b.target?.alive&&b.pos.distanceTo(b.target.pos)<16&&b.pos.distanceTo(z.pos)>9)return;
     const a=(b.phase||i)+i*1.9;b.goal.set(z.pos.x+Math.cos(a)*4,0,z.pos.z+Math.sin(a)*4);b.state=(z.owner===team?'Defend ':'Capture ')+z.id;if(b.pos.distanceTo(b.goal)>6)b.stance=0})}}
  return {
-  capture,get score(){return score},
+  capture,get score(){return score},get cut(){return cut},skip,
+  step(dt){cut?.tick(dt)},
+  /* team deathmatch opener: your line, then theirs */
+  opener(){if(fought)return;fought=true;const foe=h.all().find(a=>a.team===1);play([{at:h.player().pos.clone(),text:'FRONTLINE · first team to 20 takes the round',len:2.8,dist:5,up:2.6},{at:foe?foe.pos.clone():h.player().pos.clone(),text:'THE ENEMY IS MOVING UP',len:2.4,dist:6,up:3}])},
   get sites(){return sites},get bomb(){return bomb},clear,
-  reset(){round=0;clear();cap=null;capHud?.remove();capHud=null},
+  reset(){if(cut){cut.after=null;skip()}fought=false;round=0;clear();cap=null;capHud?.remove();capHud=null},
   plant:id=>plant(sites.find(s=>s.id===id)),
   tick(dt){if(round!==h.round()||!bomb)setup();if(bomb.done)return;const p=h.player(),atk=attack();
    if(bomb.carrier&&(!bomb.carrier.alive||bomb.carrier.downed)){bomb.pos.copy(bomb.carrier.pos);bomb.pos.y=h.height(bomb.pos.x,bomb.pos.z);bomb.carrier=null;h.msg('BOMB DROPPED')}

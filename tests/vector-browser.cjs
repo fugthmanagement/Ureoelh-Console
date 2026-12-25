@@ -9,7 +9,7 @@ async function open(browser,port,mode='Frontline',mapName=null){const page=await
  await page.waitForFunction(()=>window.__vs,null,{timeout:30000});
  await page.evaluate(([m,mapName])=>{const sel=document.getElementById('mode');sel.value=m;sel.dispatchEvent(new Event('change'));if(m==='Zombie Survival'&&!mapName)mapName='Green Valley';if(mapName)document.getElementById('map').value=mapName;document.getElementById('deploy').click()},[mode,mapName]);
  await page.waitForFunction(()=>window.__vs.stage==='match',null,{timeout:30000});
- await page.evaluate(()=>{window.__vs.update(.05)});return {page,errors}}
+ await page.evaluate(()=>{window.__vs.snd?.skip();window.__vs.update(.05);window.__vs.snd?.skip()});return {page,errors}}
 module.exports={serve,open,root};
 if(require.main===module)(async()=>{const server=await serve(),port=server.address().port,browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{const {page,errors}=await open(browser,port);
