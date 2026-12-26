@@ -1,6 +1,6 @@
 // The city runs itself: GOAP police who ask what happened, homeless, hood life, gang drive-bys, heavier traffic.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,panel,say} from './city3d.js?v=11';
+import {G,person,walk,move,panel,say} from './city3d.js?v=12';
 import {spawnCar} from './city-cars.js?v=12';
 import {agent} from './goap.js?v=1';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],S=()=>G.s,HALF=166;
