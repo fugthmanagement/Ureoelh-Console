@@ -1,7 +1,7 @@
 {
- "version": "32.0+5a8f4f75d720",
- "count": 234,
- "bytes": 48849564,
+ "version": "32.0+2f8160d2cb9c",
+ "count": 235,
+ "bytes": 48854832,
  "files": [
   {
    "path": "advanced-games.js",
@@ -35,43 +35,48 @@
   },
   {
    "path": "city-cars.js",
-   "size": 10885,
-   "sha256": "76bf75d8c3dedd0b4a06a673e60cc1881f0618c6d5c5ee063977cacf8f5fc68b"
+   "size": 10892,
+   "sha256": "5e179a834046228fd3531529b5ca255812477e2e5de1b6032ee79be6abc85938"
   },
   {
    "path": "city-combat.js",
    "size": 8489,
-   "sha256": "c0e1c333a459f09acced882a5b9fcda1f6d9e156c93a0e7623ac93233b1ea11f"
+   "sha256": "5ccfcf7bc9be933035cfda3263c23ea03ed59e9d5e793c68cabc41c2bc5dd1bf"
   },
   {
    "path": "city-games.js",
    "size": 4258,
-   "sha256": "581499be1f7ffc20f7ea7b33295254ecade96a0d245594f1fe09719a9bb3e8a3"
+   "sha256": "4394927121ff5f5100d10aa7ae8698afc0cebcc0bceccdf405fbe6b6247f2dfe"
   },
   {
    "path": "city-life.js",
-   "size": 5196,
-   "sha256": "7b982b3d16256985fe03f0a17ec4d7e4565a212606394ae0a2adc98aa26754e8"
+   "size": 5212,
+   "sha256": "1f5066c391c3e344300684053114616d5b0d27898fa1925bf54d46b91d9e3598"
   },
   {
    "path": "city-more.js",
    "size": 12349,
-   "sha256": "526e0f03d1e23de482567937355b996a917da7baa64285d9f95b69af49330656"
+   "sha256": "ddf981fde506aa24be90fca4ce92c3ea3595f92684e8b24ca6b48018aac8fcd4"
+  },
+  {
+   "path": "city-plus.js",
+   "size": 5143,
+   "sha256": "536daf3fdecb7f271b7d8fc6d9e492240d5fc5fdf66c2ad6dbcd69bf0f6c1465"
   },
   {
    "path": "city-story.js",
    "size": 4307,
-   "sha256": "d305b26c8cee74ffd0679c01f1a91bcbcab6d13e6d3824557e4633d539ad8f7a"
+   "sha256": "6bfc5512e7beb24e641a1a4eae415eca2f5973c5332c6f059da32dcb8c4ad828"
   },
   {
    "path": "city.html",
-   "size": 3347,
-   "sha256": "0e67882e37b2cfce57e81c7a3652e88e6a40d4844d04530953849d58c61eeed5"
+   "size": 3401,
+   "sha256": "63e746c98e236b7bb8b89f549c5cc05c054d5a20ee527e9c671292faac8d2779"
   },
   {
    "path": "city3d.js",
-   "size": 16612,
-   "sha256": "e1521d4b1ede561206e8f43dcf7423304aa7c57be7408df1bb7734e24da3bfbf"
+   "size": 16662,
+   "sha256": "5b2eb6c5585a8bdaec510b51f98c1df0b15f847dc6de7e7e01117c423b8c864a"
   },
   {
    "path": "cloud.js",
@@ -835,8 +840,8 @@
   },
   {
    "path": "sw.js",
-   "size": 8116,
-   "sha256": "840af0bfff2fc8088175ccb2ba2af2908f3ddc27eb02e79b97079136b266e35a"
+   "size": 8114,
+   "sha256": "221a9135d2999be97fae2af59520d14b592b54ea3671306f962da53238b495bc"
   },
   {
    "path": "thumbs/blocks.svg",
