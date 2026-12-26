@@ -1,6 +1,6 @@
 // Trigger the repository's offline-manifest refresh after mission updates.
 // Mission journal: main story, side, contact, random and activity missions, completion screen, consequences.
-import {G,PLACES,panel,say,save} from './city3d.js?v=13';
+import {G,PLACES,panel,say,save} from './city3d.js?v=14';
 const S=()=>G.s,log=()=>S().log||={done:[],trust:{},live:null};
 const near=(p,r=8)=>Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r;
 const go=(x,z,text,on)=>({at:{x,z},text,on});
