@@ -1,5 +1,5 @@
 // CARDINAL: the city director. State -> District -> Street (city-goap) -> Agent. Shared events, records, residents, police budget.
-import {G,person,panel,say,save} from './city3d.js?v=13';
+import {G,person,panel,say,save} from './city3d.js?v=14';
 import {agent} from './goap.js?v=1';
 /* ---------- 700 residents with stable IDs, built from a seed; only what changes is saved ---------- */
 const rng=n=>{let x=Math.sin(n*9301+49297)*233280;return x-Math.floor(x)},of=(a,n)=>a[Math.floor(rng(n)*a.length)];
