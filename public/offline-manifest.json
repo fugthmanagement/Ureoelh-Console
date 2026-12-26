@@ -1,5 +1,5 @@
 {
- "version": "32.0+3e03eab788b8",
+ "version": "32.0+30baa5256d87",
  "count": 263,
  "bytes": 49135380,
  "files": [
@@ -171,17 +171,17 @@
   {
    "path": "city-story.js",
    "size": 4308,
-   "sha256": "73e55257f532f9b14e24bebcb2495b81bebdb0df3d2b0b466a2c88d83af88c3f"
+   "sha256": "ac0384e23d421f7e99b5576b5fac8a919c4c5dc706bfbe5daa18075fbf1a1eb2"
   },
   {
    "path": "city-street.js",
    "size": 6019,
-   "sha256": "169de9b245cf107cd55fa85ee46e58932c0ebe3562c222317bf8ad2f09485843"
+   "sha256": "de79f3a58598944956b84dcfcff051873c5018635ebfcd95a340326b2e7cbde7"
   },
   {
    "path": "city-world.js",
    "size": 8825,
-   "sha256": "68c9096c4544d90ebb53ff862f717d42166044ca71db5d7dc393019368a11e3f"
+   "sha256": "12fe1fb6db32876caee23688aa61fd28864648fa10c1ae20c9756962658b2a6a"
   },
   {
    "path": "city.html",
