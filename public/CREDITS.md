@@ -12,8 +12,8 @@ _No third-party GLB files have been imported yet._
 
 - **Downtown City MegaKit** — Quaternius; CC0-1.0. [Source](https://quaternius.com/packs/downtowncitymegakit.html) · [Download](https://quaternius.itch.io/downtown-city-megakit). Status: source_verified_pack_not_yet_imported.
 - **Universal Base Characters** — Quaternius; CC0-1.0. [Source](https://quaternius.com/packs/universalbasecharacters.html) · [Download](https://quaternius.itch.io/universal-base-characters). Status: source_verified_pack_not_yet_imported.
-- **Ultimate House Interior Pack** — Quaternius; CC0-1.0. [Source](https://quaternius.com/packs/ultimatehomeinterior.html) · [Download](https://quaternius.itch.io/ultimate-house-interior-pack). Status: source_verified_pack_not_yet_imported.
-- **Cars Pack** — Quaternius; CC0-1.0. [Source](https://quaternius.com/packs/cars.html) · [Download](https://quaternius.itch.io/cars). Status: source_verified_pack_not_yet_imported.
+- **Ultimate House Interior Pack** — Quaternius; CC0-1.0. [Source](https://quaternius.com/packs/ultimatehomeinterior.html) · [Download](https://poly.pizza/bundle/Ultimate-House-Interior-Pack-2SXnFbwFzm). Status: source_verified_pack_not_yet_imported.
+- **LowPoly Cars** — Quaternius; CC0-1.0. [Source and download](https://quaternius.itch.io/lowpoly-cars). Status: source_verified_CC0_conversion_to_GLB_required.
 - **City Pack** — Multiple creators; per-model attribution listed by bundle; Mixed CC0 and CC-BY; each item must be checked individually. [Source](https://poly.pizza/bundle/City-Pack-q11onRvPoJ) · [Download](https://poly.pizza/bundle/City-Pack-q11onRvPoJ). Status: catalogue_only_individual_asset_license_check_required.
 
 ## License rules
