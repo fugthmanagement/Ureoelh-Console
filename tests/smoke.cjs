@@ -231,17 +231,19 @@ require('./vectorstrike-hud.cjs');
 
 {
  const read=f=>fs.readFileSync('public/'+f,'utf8');
- const cars=read('city-cars.js'),police=read('city-police.js'),combat=read('city-combat.js'),cardinal=read('city-cardinal.js'),hustle=read('city-hustle.js'),life=read('city-life.js'),items=read('city-items.js'),html=read('city.html');
+ const cars=read('city-cars.js'),police=read('city-police.js'),combat=read('city-combat.js'),cardinal=read('city-cardinal.js'),goap=read('city-goap.js'),hustle=read('city-hustle.js'),life=read('city-life.js'),items=read('city-items.js'),html=read('city.html');
  assert.ok(cars.includes('G.lethal=()=>Date.now()<(G.deadlyForceUntil||0)'),'police lethal authority requires recent deadly action, not wanted stars or weapon possession');
  assert.ok(cars.includes('if(G.lethal?.()&&stars>=2'),'cruiser gunfire is gated by deadly-force state');
  assert.ok(police.includes('if(!G.lethal?.()||d>range'),'foot officers and SWAT use the same lethal-force gate');
  assert.ok(combat.includes("G.report?.('assault',n,n.g.position)")&&combat.includes("G.events?.emit('assault'"),'NPC attacks on player are reported to GOAP and CARDINAL');
+ assert.ok(goap.includes('Ask the officer to cite them')&&goap.includes('Officer cited'),'GOAP officer can cite or arrest an NPC attacker');
+ assert.ok(html.includes('city-goap.js?v=4'),'GOAP assault response cache is refreshed');
  assert.ok(cardinal.includes('Officer approaches')&&cardinal.includes('Here is the charge'),'citations use a staged explanation before choices');
  assert.ok(hustle.includes("['🧾','Citations'")&&hustle.includes("['🌐','Web'")&&hustle.includes('function citations()')&&hustle.includes('function web()'),'phone has citation ledger and preset Web apps');
  assert.ok(items.includes('INVENTORY')&&items.includes('Umbrella'),'utility inventory wheel includes the umbrella');
  assert.ok(html.includes('city-items.js?v=2'),'inventory wheel is loaded by City Breakout');
  assert.ok(life.includes("G.s.weapon==='Umbrella'&&(G.s.umbrella||o.includes('Umbrella'))"),'player umbrella only renders when owned and selected');
  assert.ok(hustle.includes('right:10px;bottom:220px;width:64px;height:64px'),'Sell button is moved above the touch-control wheels');
- for(const f of ['city-cars.js','city-police.js','city-combat.js','city-cardinal.js','city-hustle.js','city-life.js','city-items.js'])execFileSync(process.execPath,['--input-type=module','--check'],{input:read(f)});
+ for(const f of ['city-cars.js','city-police.js','city-combat.js','city-cardinal.js','city-goap.js','city-hustle.js','city-life.js','city-items.js'])execFileSync(process.execPath,['--input-type=module','--check'],{input:read(f)});
  console.log('PASS City Breakout law, NPC assault dispatch, citations, phone apps, inventory wheel, umbrella visibility, and mobile layout');
 }
