@@ -41,3 +41,13 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] E. Named districts shown on screen and map, with different police response and residents
 - [x] F. Five missions each with dialogue, objectives, completion screen, rewards and later consequences
 (The review was cut off mid-way through police tactics; ask the owner for the rest.)
+
+## GOAP / feel round (pushed; only checked for load errors, NOT play-tested)
+- [x] Umbrella on weapon wheel, police stop ramming you, missions inside the phone
+- [x] goap.js shared planner; city-goap.js: police take statements and arrest NPCs, homeless, hood upkeep, gang drive-bys, street fights, more traffic
+- [x] Hands up (wheel page 2) and surrender, ragdoll, hurt stagger, aim assist, held items in first person
+- [x] Story missions: meet contact, choice, lose police, deliver, checkpoint; two officers at stops; traffic officer
+- [ ] Play-test all of the above on a phone and tune
+- [ ] Move existing cop/civilian behaviour onto goap.js ("everything GOAP")
+- [ ] Mission replay, richer journal (rewards, location, unlock needs), better intro cinematic
+- [ ] Traffic officer actually stopping cars; fuller Euphoria-style physics; Vector Strike shooting port
