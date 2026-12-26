@@ -1,12 +1,12 @@
 {
- "version": "32.0+924e62376f86",
+ "version": "32.0+2febaeadc67c",
  "count": 266,
- "bytes": 49149317,
+ "bytes": 49151497,
  "files": [
   {
    "path": "CREDITS.json",
-   "size": 1813,
-   "sha256": "addd0808e9edf580f25571f167bc06c9c380757200113c89626d7092484b6e9b"
+   "size": 2191,
+   "sha256": "c11b537096246aa50103d325270ba1514cafbbfcddb131a33fb57c48e6266434"
   },
   {
    "path": "CREDITS.md",
@@ -55,8 +55,8 @@
   },
   {
    "path": "city-assets.json",
-   "size": 6016,
-   "sha256": "69fe308426edce4b200ea7af0a75ea44cb7a0d6c935b38f2d770c5b225916717"
+   "size": 7361,
+   "sha256": "4889a6c8fa23811925ffb1aa1a8fea09869a65a049fa3107bdcbc38f32cf24ae"
   },
   {
    "path": "city-breakout.js",
@@ -200,8 +200,8 @@
   },
   {
    "path": "city3d.js",
-   "size": 17636,
-   "sha256": "2778f8e5b6d4bc0b31892e404884c1e0b08ea43a06f31a788a8af8d7cc89509d"
+   "size": 18093,
+   "sha256": "b7de6d232f41a655d2b75cb4acfed7b23a06483d7ddf0d23f9a046a41b7db7e8"
   },
   {
    "path": "cloud.js",
