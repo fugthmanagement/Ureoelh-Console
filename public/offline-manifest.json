@@ -1,7 +1,7 @@
 {
- "version": "32.0+b2318ceccc18",
+ "version": "32.0+13b814d839fd",
  "count": 257,
- "bytes": 48991325,
+ "bytes": 48980459,
  "files": [
   {
    "path": "advanced-games.js",
@@ -85,8 +85,8 @@
   },
   {
    "path": "city-hustle.js",
-   "size": 22772,
-   "sha256": "847a23592840d282d263091c2a4aacbeded03b3a23c8cdfc8b95d7199a0a9133"
+   "size": 11906,
+   "sha256": "7f601ec425a0b1debec93eb1955ffc2eaa31949f871948e60ad01a02c7a7bd25"
   },
   {
    "path": "city-interiors.js",
