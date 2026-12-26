@@ -1,12 +1,12 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,solids,person,walk,move,say,save,panel} from './city3d.js?v=14';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=14';
 import {cars,spawnCar,leave} from './city-cars.js?v=14';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const W=new T.Group();G.scene.add(W);
-const block=(c,x,z,sx,sz,h)=>{bx(W,c,x,h/2,z,sx,h,sz);solids.push({x,z,w:sx/2,d:sz/2})};
+const block=(c,x,z,sx,sz,h)=>{bx(W,c,x,h/2,z,sx,h,sz);if(sx>=10&&sz>=10&&h>=4&&!(x===HALF+74&&z===-96)){const id='east-building-'+buildings.length,door={x,z:z+sz/2+1.15};buildings.push({id,x,z,w:sx,d:sz,h,color:c,door,kind:h>12?'apartment':sx>=18?'store':'house'});solids.push({x:x-sx/2+.45,z,w:.45,d:sz/2},{x:x+sx/2-.45,z,w:.45,d:sz/2},{x,z:z-sz/2+.45,w:sx/2,d:.45},{x:x-sx/4-.6,z:z+sz/2-.25,w:sx/4-.6,d:.25},{x:x+sx/4+.6,z:z+sz/2-.25,w:sx/4-.6,d:.25})}else solids.push({x,z,w:sx/2,d:sz/2})};
 /* East Side ground and streets */
 bx(W,'#77736a',HALF+79,.02,0,142,.1,240);for(const z of [-60,0,60]){bx(W,'#2e3036',HALF+79,.09,z,142,.06,12);for(let x=HALF+14;x<HALF+148;x+=9)bx(W,'#e8c53a',x,.13,z,4,.02,.3)}
 /* the projects (your home) */
