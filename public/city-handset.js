@@ -1,5 +1,5 @@
 // Missions live on the phone. The old phone only gets the main story and small hit-up calls.
-import {G,panel,say} from './city3d.js?v=11';
+import {G,panel,say} from './city3d.js?v=12';
 const S=()=>G.s,CALLS=[['Cousin Tay','Run to the Corner Store and back. Quick twenty.','store',20],['Big Ru','Drop something at Dice Alley. Do not look in it.','dice',35],['Miss Dee','Baby, bring me something from the court.','court',15]];
 G.oldPhone=()=>{const st=G.jobs?.story,n=S().mission||0,o=[];
  if(st&&n<5)o.push(st.live===n?[`📍 ${st.list[n].name} (mark it)`,()=>st.mark(n)]:[`▶ Story ${n+1}: ${st.list[n].name}`,()=>st.play(n)]);
