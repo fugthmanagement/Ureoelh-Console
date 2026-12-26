@@ -1,7 +1,7 @@
 {
- "version": "32.0+3790093dc6a0",
- "count": 237,
- "bytes": 48867358,
+ "version": "32.0+61dc703d9277",
+ "count": 238,
+ "bytes": 48872212,
  "files": [
   {
    "path": "advanced-games.js",
@@ -54,9 +54,14 @@
    "sha256": "1f5066c391c3e344300684053114616d5b0d27898fa1925bf54d46b91d9e3598"
   },
   {
+   "path": "city-metro.js",
+   "size": 4797,
+   "sha256": "aaea33eaa347135d402b963c0da0961e6bbe4d1e3212ae197210473514304dc5"
+  },
+  {
    "path": "city-more.js",
-   "size": 12349,
-   "sha256": "ddf981fde506aa24be90fca4ce92c3ea3595f92684e8b24ca6b48018aac8fcd4"
+   "size": 12351,
+   "sha256": "89b00bf3fb84d20f6097e4d69694de07359363d4fbdb07e91c7fe100ecf137c5"
   },
   {
    "path": "city-phone.js",
@@ -80,8 +85,8 @@
   },
   {
    "path": "city.html",
-   "size": 3512,
-   "sha256": "3094cde9b56f6b2972930e9e77382440579a38353489b3fc8e120bbd2ba15981"
+   "size": 3567,
+   "sha256": "76429fd0479f49b10d4f7a0cfe34c5e859ab1908a17c3cdbdd7e0992849917ef"
   },
   {
    "path": "city3d.js",
@@ -851,7 +856,7 @@
   {
    "path": "sw.js",
    "size": 8114,
-   "sha256": "2b5e44334648e93daacd925b16ecb842e9dd54fe24aac137565c94e84e699a20"
+   "sha256": "7c84e04f8709a40d4ec832a74d588ba5d1c59a3a5e471a5baffb3ae36be4711a"
   },
   {
    "path": "thumbs/blocks.svg",
