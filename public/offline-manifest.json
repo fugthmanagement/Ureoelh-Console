@@ -1,7 +1,7 @@
 {
- "version": "32.0+43625cad2262",
+ "version": "32.0+51664b992ccf",
  "count": 256,
- "bytes": 48976258,
+ "bytes": 48976453,
  "files": [
   {
    "path": "advanced-games.js",
@@ -45,8 +45,8 @@
   },
   {
    "path": "city-cars.js",
-   "size": 12998,
-   "sha256": "4024b2d8d5443e725bdb3d97e0c34692e288f4b0e3801b41bae40f144d386e0b"
+   "size": 13245,
+   "sha256": "5d4112924a8793e7ffcdc06a0815d55efb5fce756d0ca61ba763da37ddedb3d9"
   },
   {
    "path": "city-cinematic.js",
@@ -135,8 +135,8 @@
   },
   {
    "path": "city-police.js",
-   "size": 8335,
-   "sha256": "9f2bc11b10b8973e251c20a9e917d22839e5db45a50421a020108f15e7f6bc6f"
+   "size": 8283,
+   "sha256": "39facbf02f9d43effd6025490938acfde29bb6a88c2c64952c4db338c59dd0b6"
   },
   {
    "path": "city-stages.js",
