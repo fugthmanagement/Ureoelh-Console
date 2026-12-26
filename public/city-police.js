@@ -1,7 +1,7 @@
 // Officers on foot (patrol, SWAT, military), street patrols with chatter, police cars in traffic.
 import * as T from './vendor/three.module.js';
 import {G,person,walk,move,say,save} from './city3d.js?v=10';
-import {cops,spawnCar} from './city-cars.js?v=9';
+import {cops,spawnCar} from './city-cars.js?v=10';
 const unit=new T.BoxGeometry(1,1,1),pick=a=>a[Math.random()*a.length|0],mats={};
 const part=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const JOKES=['"I told him the donut was evidence." "Was it?" "Was."','"Twelve hours and not one crime." "Do not say that out loud."','"Your report has a smiley face on it." "It was a happy arrest."','"You drive like my grandma." "Your grandma outran me twice."','"Who ate my lunch?" "Fifth Amendment."'];

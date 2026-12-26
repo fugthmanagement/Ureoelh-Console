@@ -1,7 +1,7 @@
 {
- "version": "32.0+cdcbc9a5394d",
+ "version": "32.0+eadfd7380ec9",
  "count": 247,
- "bytes": 48940785,
+ "bytes": 48940869,
  "files": [
   {
    "path": "advanced-games.js",
@@ -40,8 +40,8 @@
   },
   {
    "path": "city-cars.js",
-   "size": 12746,
-   "sha256": "6d053a1954ae4c615a923999ccb2ebb517ae0e8988be77419d2683ba492825cd"
+   "size": 12823,
+   "sha256": "425156167e2098b3d02c5f4ad0f7292060e3edb8aadc148c98943c05392e43e8"
   },
   {
    "path": "city-combat.js",
@@ -60,8 +60,8 @@
   },
   {
    "path": "city-interiors.js",
-   "size": 12639,
-   "sha256": "c067abca100d7330de18c820dbbb44653b57cfcfe9941864727af077e0b9668e"
+   "size": 12640,
+   "sha256": "8faa004f098982200f1c56d58ee6bcd6bf0be9c033422ca5f9f118b0882c64b4"
   },
   {
    "path": "city-jobs.js",
@@ -75,8 +75,8 @@
   },
   {
    "path": "city-metro.js",
-   "size": 4798,
-   "sha256": "65c6b837e90b3f64b9fc46f1878235b53bf776c6e240fa8dbb1d27a8d2134aa7"
+   "size": 4799,
+   "sha256": "0b3da495ade12dbed18763c1e55398282e352720cc30bf3b67e089b503751d0a"
   },
   {
    "path": "city-missions.js",
@@ -90,18 +90,18 @@
   },
   {
    "path": "city-phone.js",
-   "size": 5126,
-   "sha256": "7dd9545e0ed5a5176ac1e27dfc87d295bf5214de7e0a082484339be72293e6d1"
+   "size": 5127,
+   "sha256": "737678f25d4adeb1d12baebda6416688b065b97b53d6788d23291cd5c87246fc"
   },
   {
    "path": "city-plus.js",
-   "size": 5144,
-   "sha256": "82f22a3763ce9b72387dc19dd65b703ff4b087ca7495c0759af155354739aa05"
+   "size": 5145,
+   "sha256": "0a23827ae844b6b2c11e3f1f11803aa59e32b3ff33c5d4bf14b04b77a94ad83e"
   },
   {
    "path": "city-police.js",
-   "size": 7762,
-   "sha256": "c20efc68f21de2dd21b25973d2b50282da3bf2e5a0010b842a6e88f3715be878"
+   "size": 7763,
+   "sha256": "92b109547713b098dfa2a91ce7f8bd50ebfde2a6d17008de6a0cd7a5c464f22d"
   },
   {
    "path": "city-story.js",
@@ -115,13 +115,13 @@
   },
   {
    "path": "city-world.js",
-   "size": 8824,
-   "sha256": "d915084064ec8c33889d103ef62b5915d2abed2450bb8d7c5624e91b6b7bae2d"
+   "size": 8825,
+   "sha256": "069047210f4063cdaeca8b515cfedad4b3ff27e7b63ba877a2d55f882e09ab87"
   },
   {
    "path": "city.html",
-   "size": 3960,
-   "sha256": "1d6cccc6873a322db52370c31010dc14c414b5d2dd36f316cd6f9fa099f2a3bd"
+   "size": 3961,
+   "sha256": "b6ab7fe0aa9a8c2f57589d44cc1c1dfb3381009d663adc3a3cd996e3b03d1844"
   },
   {
    "path": "city3d.js",
