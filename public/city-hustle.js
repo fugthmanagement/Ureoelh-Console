@@ -1,5 +1,5 @@
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=9';
+import {G,person,say,save,panel} from './city3d.js?v=10';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
@@ -11,7 +11,7 @@ const CONNECTS=['Big Ru','Peanut','Tasha G','Old Man Cole'];
 function offer(){const h=H(),who=pick(CONNECTS.filter(c=>!h.cut.includes(c)));if(!who||h.who)return;const oz=rnd(1,3),owe=oz*170;
  panel('📲 '+who,`"I got ${oz} ounce${oz>1?'s':''}. You want to help me push it? Bring me back $${owe}."`,[['Take the front',()=>{h.g+=oz*28;h.who=who;h.debt=owe;h.left=900;S().contacts.includes(who)||S().contacts.push(who);say(`${oz} oz fronted. Bag it up in your phone → Stash.`,5)}],['Not right now',()=>{}]])}
 function payUp(){const h=H();if(!h.who)return;if(S().cash<h.debt)return say(`You need $${h.debt} cash for ${h.who}.`);S().cash-=h.debt;say(`${h.who}: "That is what I like to see."`);h.who=null;h.debt=0;S().rep+=3}
-function fighters(count,why){const me=G.hero.position;if(me.x>500||!G.people)return;for(let i=0;i<count;i++){const g=person(pick(['#5a2430','#333a4d']));g.position.set(me.x+Math.cos(i*2+1)*14,0,me.z+Math.sin(i*2+1)*14);const n={name:'Rival',g,tx:g.position.x,tz:g.position.z,speed:2,angry:true,brave:true,temp:45};G.people.push(n)}say(why,4)}
+function fighters(count,why){const me=G.hero.position;if(me.x>500||!G.people)return;for(let i=0;i<count;i++){const g=person(pick(['#5a2430','#333a4d']));g.position.set(me.x+Math.cos(i*2+1)*14,0,me.z+Math.sin(i*2+1)*14);const n={name:'Rival',g,tx:g.position.x,tz:g.position.z,speed:2,angry:true,brave:true,temp:45,um:{visible:false,rotation:{},position:{}},hasUm:false};G.people.push(n)}say(why,4)}
 function cutOff(){const h=H();if(!h.who)return;h.cut.push(h.who);say(`You and ${h.who} are done. They are sending people.`,4);h.who=null;h.debt=0;fighters(3,'Their people pulled up. Handle it.')}
 function sell(n){const h=H(),p=profile(n),each=h.size*10;if(!h.bags)return say('No bags ready. Break it down in your phone → Stash.');n.dealt=(n.dealt||0)+1;if(n.dealt>1)return say(`${n.name}: "I am good."`);
  if(p.type==='square')return say(`${n.name}: "Get away from me with that."`);
