@@ -1,17 +1,17 @@
 {
- "version": "32.0+46be4c4efa50",
+ "version": "32.0+06d300adb885",
  "count": 265,
- "bytes": 49145415,
+ "bytes": 49145583,
  "files": [
   {
    "path": "CREDITS.json",
-   "size": 1782,
-   "sha256": "fe22ccb83608dfabf66e703131a86bc9e6d699cc6a0c0b0c2013e2e76cb8f380"
+   "size": 1813,
+   "sha256": "addd0808e9edf580f25571f167bc06c9c380757200113c89626d7092484b6e9b"
   },
   {
    "path": "CREDITS.md",
-   "size": 2111,
-   "sha256": "3c914d55f9f0932e3a6f4f574d496f5da2217ff9cbc807a5f2bf9e227868af2e"
+   "size": 2100,
+   "sha256": "019b1b9a10f26f6c08ceb2221b5982bacbdd9aa508f1e49fad6c32a6d4f23473"
   },
   {
    "path": "advanced-games.js",
@@ -50,8 +50,8 @@
   },
   {
    "path": "city-assets.json",
-   "size": 5868,
-   "sha256": "3404dc9676e651b3e734c91e9209119ca1f0cf144d61f599114296d16d395b11"
+   "size": 6016,
+   "sha256": "69fe308426edce4b200ea7af0a75ea44cb7a0d6c935b38f2d770c5b225916717"
   },
   {
    "path": "city-breakout.js",
