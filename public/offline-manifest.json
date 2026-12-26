@@ -1,7 +1,7 @@
 {
- "version": "32.0+105aff43e52d",
+ "version": "32.0+74e773db9c20",
  "count": 368,
- "bytes": 83459381,
+ "bytes": 83459587,
  "files": [
   {
    "path": "CREDITS.json",
@@ -550,8 +550,8 @@
   },
   {
    "path": "city-buildings.js",
-   "size": 4632,
-   "sha256": "7928a7322680496732392daf38af4360cad82ed34ff325bb4f5d9a954b325056"
+   "size": 4838,
+   "sha256": "eef5499c49b5fcf5ad11edd034bc43130f9dad8d6e8071af1426e96e9e47fb9d"
   },
   {
    "path": "city-cardinal.js",
