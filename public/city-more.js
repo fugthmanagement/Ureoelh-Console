@@ -1,6 +1,6 @@
 // Robbery, ATMs, the phone bank.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,panel,say,save} from './city3d.js?v=10';
+import {G,PLACES,person,walk,move,panel,say,save} from './city3d.js?v=11';
 const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a)),pick=a=>a[Math.random()*a.length|0];
 const acts=document.getElementById('acts'),rob=document.createElement('button');rob.textContent='Rob';rob.hidden=true;acts.append(rob);
 const transfer=(from,to,n)=>{const s=G.s;s.bank??=0;const amt=Math.min(n,from==='cash'?s.cash:s.bank);if(amt<=0)return say('Nothing to move.');s[from]-=amt;s[to]+=amt;say(`${to==='bank'?'Deposited':'Withdrew'} $${amt}.`);save()};
@@ -75,6 +75,7 @@ const radar=document.getElementById('radar');radar.style.pointerEvents='auto';
 function openMap(){const s=G.s,seen=s.seen||=['prison','home'],size=Math.min(innerHeight-16,innerWidth*.62,520),c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),X=v=>(v+185)/500*size;
  g.fillStyle='#1f6f9e';g.fillRect(0,0,size,size);g.fillStyle='#d9bd84';g.fillRect(X(-177),X(-177),X(177)-X(-177),X(177)-X(-177));g.fillStyle='#3a3d46';g.fillRect(X(-166),X(-166),X(166)-X(-166),X(166)-X(-166));g.fillStyle='#8d8578';for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)g.fillRect(X(a*44-15),X(b*44-15),30/370*size,30/370*size);
  const dot=(x,z,col,r,t)=>{g.fillStyle=col;g.beginPath();g.arc(X(x),X(z),r,0,7);g.fill();if(t){g.font='700 10px system-ui';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText(t,X(x),X(z)-9);g.fillText(t,X(x),X(z)-9)}};
+ G.drawMapRoute?.(g,X);c.onclick=e=>{const r=c.getBoundingClientRect(),w=v=>v/r.width*500-185;G.nav?.set(w(e.clientX-r.left),w(e.clientY-r.top),'Waypoint');sheet.hidden=true};
  for(const [k,p] of Object.entries(PLACES))seen.includes(k)?dot(p.door.x,p.door.z,p.c,6,p.name):dot(p.door.x,p.door.z,'#555',5,'?');
  for(const a of G.atms||[])dot(a.x,a.z,'#7dffb0',3);dot(G.hero.position.x,G.hero.position.z,'#fff',5,'YOU');
  const list=document.createElement('div');list.style.cssText='display:grid;gap:5px;max-height:96vh;overflow:auto;min-width:200px';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;list.append(b)};

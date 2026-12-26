@@ -1,5 +1,5 @@
 // Mission journal: main story, side, contact, random and activity missions, completion screen, consequences.
-import {G,PLACES,panel,say,save} from './city3d.js?v=10';
+import {G,PLACES,panel,say,save} from './city3d.js?v=11';
 const S=()=>G.s,log=()=>S().log||={done:[],trust:{},live:null};
 const near=(p,r=6)=>Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r;
 const go=(x,z,text,on)=>({at:{x,z},text,on});

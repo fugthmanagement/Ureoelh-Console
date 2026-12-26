@@ -77,7 +77,7 @@ const rad=$('radar').getContext('2d');
 function radar(){const h=(G.car?G.car.g:hero).position,k=.75,pt=(x,z,col,r)=>{let dx=(x-h.x)*k,dz=(z-h.z)*k,u=dx*Math.cos(yaw)-dz*Math.sin(yaw),v=dx*Math.sin(yaw)+dz*Math.cos(yaw);const l=Math.hypot(u,v);if(l>54){u*=54/l;v*=54/l}rad.fillStyle=col;rad.fillRect(60+u-r,60+v-r,r*2,r*2)};
  rad.clearRect(0,0,120,120);rad.save();rad.beginPath();rad.arc(60,60,58,0,7);rad.clip();rad.fillStyle='#1f6f9e';rad.fillRect(0,0,120,120);rad.translate(60,60);rad.rotate(yaw);rad.translate(-h.x*k,-h.z*k);rad.fillStyle='#4a4d55';rad.fillRect(-HALF*k,-HALF*k,HALF*2*k,HALF*2*k);rad.fillStyle='#8d8578';for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)rad.fillRect((a*44-15)*k,(b*44-15)*k,30*k,30*k);rad.restore();
  if(G.zone){const z=G.zone;let dx=(z.x-h.x)*k,dz=(z.z-h.z)*k;rad.save();rad.beginPath();rad.arc(60,60,58,0,7);rad.clip();rad.fillStyle='#ff2a3c44';rad.strokeStyle='#ff2a3c';rad.beginPath();rad.arc(60+dx*Math.cos(yaw)-dz*Math.sin(yaw),60+dx*Math.sin(yaw)+dz*Math.cos(yaw),z.r*k,0,7);rad.fill();rad.stroke();rad.restore()}
- for(const p of Object.values(PLACES))pt(p.door.x,p.door.z,p.c,2.5);for(const m of G.blips||[])pt(m.x,m.z,m.c,3);const goal=G.objective.at&&PLACES[G.objective.at];if(goal)pt(goal.door.x,goal.door.z,'#ff3b3b',4.5);pt(h.x,h.z,'#fff',3.5)}
+ for(const p of Object.values(PLACES))pt(p.door.x,p.door.z,p.c,2.5);for(const m of G.blips||[])pt(m.x,m.z,m.c,3);const goal=G.objective.at&&PLACES[G.objective.at];if(G.drawRoute)G.drawRoute(pt);else if(goal)pt(goal.door.x,goal.door.z,'#ff3b3b',4.5);pt(h.x,h.z,'#fff',3.5)}
 /* ---------- loop ---------- */
 let last=performance.now(),t=0,saveT=0;const cam=new T.Vector3();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
