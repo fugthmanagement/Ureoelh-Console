@@ -231,7 +231,11 @@ require('./vectorstrike-hud.cjs');
 
 {
  const read=f=>fs.readFileSync('public/'+f,'utf8');
- const cars=read('city-cars.js'),police=read('city-police.js'),combat=read('city-combat.js'),cardinal=read('city-cardinal.js'),goap=read('city-goap.js'),hustle=read('city-hustle.js'),life=read('city-life.js'),items=read('city-items.js'),html=read('city.html');
+ const cars=read('city-cars.js'),police=read('city-police.js'),combat=read('city-combat.js'),cardinal=read('city-cardinal.js'),goap=read('city-goap.js'),hustle=read('city-hustle.js'),life=read('city-life.js'),items=read('city-items.js'),html=read('city.html'),core=read('city3d.js'),models=read('city-models.js'),assets=JSON.parse(fs.readFileSync('public/city-assets.json','utf8')),credits=JSON.parse(fs.readFileSync('public/CREDITS.json','utf8'));
+ assert.ok(core.includes("title:'MAVERICK CITY'")&&core.includes('Mael Elijah Lawrence'),'Maverick City and Mael Elijah Lawrence are the game identity');
+ assert.ok(core.includes('room.g.visible=room===activeRoom'),'only the active far-away interior room is rendered');
+ assert.ok(models.includes('new GLTFLoader()')&&models.includes('fallback(error)'),'GLB loader supports local assets and primitive fallback');
+ assert.ok(assets.sources.some(x=>x.license==='CC0-1.0')&&credits.protagonist==='Mael Elijah Lawrence','asset sources and protagonist credits are recorded');
  assert.ok(cars.includes('G.lethal=()=>Date.now()<(G.deadlyForceUntil||0)'),'police lethal authority requires recent deadly action, not wanted stars or weapon possession');
  assert.ok(cars.includes('if(G.lethal?.()&&stars>=2'),'cruiser gunfire is gated by deadly-force state');
  assert.ok(police.includes('if(!G.lethal?.()||d>range'),'foot officers and SWAT use the same lethal-force gate');
