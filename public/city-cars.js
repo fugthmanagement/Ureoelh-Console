@@ -24,6 +24,9 @@ function ring(stars,c){rg.clearRect(0,0,80,80);rc.hidden=!stars;if(!stars)return
 // line of sight: walls block bullets and eyes
 G.los=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(Math.hypot(dx,dz)/1.2);for(let i=1;i<n;i++)if(G.blocked(a.x+dx*i/n,a.z+dz*i/n,.1))return false;return true};
 G.crime=(stars,why)=>{G.wanted=Math.min(6,(G.wanted||0)+stars);G.s.heat++;heatT=0;const at=(G.car?G.car.g:G.hero).position;G.zone={x:at.x,z:at.z,r:34+G.wanted*11};if(why)say(why+' Police are looking for you.')};
+// Deadly force is a behavior flag, never a wanted-star threshold. Minor crimes alone cannot authorize gunfire.
+G.deadlyForceUntil=0;
+G.lethal=()=>((G.s.weapon==='Pistol'||G.s.weapon==='Uzi')&&(G.s.ammo||0)>0)||G.deadlyForceUntil>0;
 G.busted=(why='BUSTED.')=>{leave(true);G.wanted=0;caught=0;const lost=Math.ceil(G.s.cash*.3);G.s.cash-=lost;G.s.hp=100;G.s.weapon='Fists';G.s.owned=['Fists'];G.s.ammo=0;G.hero.position.set(PLACES.prison.door.x,0,PLACES.prison.door.z+2);say(`${why} Back outside County, $${lost} lighter. The mission is still on.`,7);save();G.cutscene?.([why+' Booked and processed.',`They kept $${lost} and your weapons.`,'Released. Again.'],PLACES.prison.door.x,PLACES.prison.door.z)};
 G.hospital=why=>{leave(true);G.wanted=0;caught=0;const bill=Math.min(G.s.cash,25);G.s.cash-=bill;G.s.hp=100;const d=PLACES.hospital.door;G.hero.position.set(d.x,0,d.z+12);save();G.cutscene?.([why,`Doctors patched you up. Bill: $${bill}.`,'Back on your feet.'],d.x,d.z+10)};
 /* ---------- getting in and out ---------- */
@@ -61,7 +64,7 @@ G.hooks.push((dt,t)=>{const h=G.hero.position,me=G.car?G.car.g.position:h;
  // police
  const stars=Math.ceil(G.wanted||0);if(stars){heatT+=dt;let seen=false;
   cops.forEach((k,i)=>{const on=i<Math.min(G.units?.cruisers??9,[0,2,3,4,6,7,9][stars]),tier=stars>=6?['#4d5a32',1.5]:stars===5?['#9a8456',1.3]:stars===4?['#1b2a55',1.25]:['#101418',1];k.g.children[0].material.color.set(tier[0]);k.g.scale.setScalar(tier[1]);if(on&&!k.g.visible){k.g.visible=true;k.g.position.set(me.x+Math.cos(i*2.3)*55,0,me.z+Math.sin(i*2.3)*55)}if(!on){k.g.visible=false;return}const p=k.g.position,dx=me.x-p.x,dz=me.z-p.z,d=Math.hypot(dx,dz)||1;if(d<30&&(!G.los||G.los(p,me))){seen=true;G.zone={x:me.x,z:me.z,r:34+stars*11}}
-   if(stars>=2&&d<24&&G.los(p,me)&&(k.fire=(k.fire||1.5)-dt)<0){k.fire=Math.max(.6,2.4-stars*.3);if(Math.random()<.45){if(G.car){G.car.hp-=3+stars*2}else{G.s.hp=(G.s.hp??100)-stars*1.5;if(G.s.hp<=0)G.hospital?.('Shot by the police.')}say(stars>=6?'MILITARY OPEN FIRE!':stars===5?'State troopers firing!':stars===4?'SWAT is shooting!':'Shots from the cruiser!',.8)}}
+   if(G.lethal?.()&&stars>=2&&d<24&&G.los(p,me)&&(k.fire=(k.fire||1.5)-dt)<0){k.fire=Math.max(.6,2.4-stars*.3);if(Math.random()<.45){if(G.car){G.car.hp-=3+stars*2}else{G.s.hp=(G.s.hp??100)-stars*1.5;if(G.s.hp<=0)G.hospital?.('Shot by the police.')}say(stars>=6?'MILITARY OPEN FIRE!':stars===5?'State troopers firing!':stars===4?'SWAT is shooting!':'Shots from the cruiser!',.8)}}
    /* on foot the cruiser slows, stops short and officers walk in; it never runs you over */
    const sp=(9+stars*2)*dt*(!G.car&&d<30?.45:1);const hold=G.car?4.6:12+i%3*2.5;for(const o of [...cars,...cops]){if(o===k||o===G.car||!o.g.visible)continue;const ax=p.x-o.g.position.x,az=p.z-o.g.position.z,g=Math.hypot(ax,az);if(g<3.4&&g>0)move(p,ax/g*(3.4-g),az/g*(3.4-g))}if(d>hold){const bx=p.x,bz=p.z;move(p,dx/d*sp,dz/d*sp);if(Math.hypot(p.x-bx,p.z-bz)<sp*.3)move(p,-dz/d*sp,dx/d*sp)}k.g.rotation.y=Math.atan2(dx,dz);k.light.material.color.set((t*6|0)%2?'#2f6fff':'#ff2a3c');});
   // the arrest circle: police have to stay on you; move away and it drains
