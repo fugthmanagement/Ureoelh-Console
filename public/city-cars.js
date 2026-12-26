@@ -26,7 +26,7 @@ G.los=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(Math.hypot(dx,dz)/1.2);for
 G.crime=(stars,why)=>{G.wanted=Math.min(6,(G.wanted||0)+stars);G.s.heat++;heatT=0;const at=(G.car?G.car.g:G.hero).position;G.zone={x:at.x,z:at.z,r:34+G.wanted*11};if(why)say(why+' Police are looking for you.')};
 // Deadly force is a behavior flag, never a wanted-star threshold. Minor crimes alone cannot authorize gunfire.
 G.deadlyForceUntil=0;
-G.lethal=()=>((G.s.weapon==='Pistol'||G.s.weapon==='Uzi')&&(G.s.ammo||0)>0)||G.deadlyForceUntil>0;
+G.lethal=()=>((G.s.weapon==='Pistol'||G.s.weapon==='Uzi')&&(G.s.ammo||0)>0)||Date.now()<(G.deadlyForceUntil||0);
 G.busted=(why='BUSTED.')=>{leave(true);G.wanted=0;caught=0;const lost=Math.ceil(G.s.cash*.3);G.s.cash-=lost;G.s.hp=100;G.s.weapon='Fists';G.s.owned=['Fists'];G.s.ammo=0;G.hero.position.set(PLACES.prison.door.x,0,PLACES.prison.door.z+2);say(`${why} Back outside County, $${lost} lighter. The mission is still on.`,7);save();G.cutscene?.([why+' Booked and processed.',`They kept $${lost} and your weapons.`,'Released. Again.'],PLACES.prison.door.x,PLACES.prison.door.z)};
 G.hospital=why=>{leave(true);G.wanted=0;caught=0;const bill=Math.min(G.s.cash,25);G.s.cash-=bill;G.s.hp=100;const d=PLACES.hospital.door;G.hero.position.set(d.x,0,d.z+12);save();G.cutscene?.([why,`Doctors patched you up. Bill: $${bill}.`,'Back on your feet.'],d.x,d.z+10)};
 /* ---------- getting in and out ---------- */
