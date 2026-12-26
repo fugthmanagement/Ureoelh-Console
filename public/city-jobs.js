@@ -50,11 +50,14 @@ const M=[
  {name:'First City',intro:['One vault. One code. No second try.','Rob First City Bank, then lose every star.'],to:()=>DOORS[1],done:()=>S().did?.bank&&!inside&&!G.wanted,pay:1500}];
 const near=(p,r)=>Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r;
 let live=-1;
-function missions(){const n=S().mission||0;panel('🎬 Missions & crew',n>=5?'All five done. The city knows your name.':`Mission ${n+1}/5: ${M[n].name}`,[...(n<5&&live!==n?[['Play mission',()=>{live=n;const m=M[n];if(n>=3&&S().did)S().did[n===3?'jewels':'bank']=false;m.start?.();const p=m.to?.()||G.hero.position;G.cutscene(m.intro,p.x,p.z);if(m.to){G.manual=true;G.objective={text:m.name,x:p.x,z:p.z,at:n===0?'home':undefined};G.s.way={x:p.x,z:p.z}}}]]:[]),['📞 Call / dismiss crew',callCrew]])}
-const btn=document.createElement('button');btn.textContent='🎬';btn.style.cssText='position:fixed;right:176px;top:10px;width:44px;height:40px;border-radius:10px;border:1px solid #fc6;background:#0b1424cc;font-size:18px;z-index:6';btn.onclick=missions;btn.hidden=true;document.body.append(btn);
+const DIALOG=['Mama: You came home. Do not make me lose you twice.','Landlord: Friday. Not Saturday.','Big Ru: Move it quiet and you eat with us.','Tay: One guard. He got kids. Think about that.','Tay: After this, the whole city knows your face.'];
+function markStory(n){const m=M[n],p=m.to?.();if(p){G.manual=true;G.objective={text:m.name,x:p.x,z:p.z,at:n===0?'home':undefined};G.s.way={x:p.x,z:p.z}}}
+function playStory(n){const m=M[n];live=n;if(n>=3&&S().did)S().did[n===3?'jewels':'bank']=false;m.start?.();const p=m.to?.()||G.hero.position;G.cutscene([...m.intro,DIALOG[n]],p.x,p.z);markStory(n)}
+function missions(){const n=S().mission||0;panel('🎬 Missions & crew',n>=5?'All five done. The city knows your name.':`Mission ${n+1}/5: ${M[n].name}`,[...(n<5&&live!==n?[['Play mission',()=>playStory(n)]]:[]),['📞 Call / dismiss crew',callCrew]])}
+const btn=document.createElement('button');btn.textContent='🎬';btn.style.cssText='position:fixed;right:176px;top:10px;width:44px;height:40px;border-radius:10px;border:1px solid #fc6;background:#0b1424cc;font-size:18px;z-index:6';btn.onclick=()=>(G.missionMenu||missions)();btn.hidden=true;document.body.append(btn);
 G.hooks.push((dt,t)=>{btn.hidden=!G.playing;if(!G.playing)return;const h=G.hero.position;
  crew.update(dt,t);
- if(live>=0&&M[live].done()){const m=M[live];S().cash+=m.pay;S().mission=live+1;S().rep+=2;live=-1;G.manual=false;S().way=null;G.cutscene([m.name+' complete.',`Payout $${m.pay}.`,'The streets are talking.'],h.x,h.z);save()}
+ if(live>=0&&M[live].done()){const m=M[live];S().cash+=m.pay;S().mission=live+1;S().rep+=2;live=-1;G.manual=false;S().way=null;if(G.missionDone)G.missionDone(m.name,m.pay,2,['Your block knows you are back.','Rent is paid. The landlord nods.','Big Ru counts you in.','Jewelers hire a second guard now.','Police will know your face.'][S().mission-1]);save()}
  /* police drop whoever is attacking you before they worry about you */
  for(const o of G.police?.squad||[])if(!o.down)for(const n of G.people||[])if(n.angry&&!n.down&&n.g.position.distanceTo(o.g.position)<18){if((o.pcool=(o.pcool||0)-dt)<=0){o.pcool=1;G.hurt(n,45);o.g.rotation.y=Math.atan2(n.g.position.x-o.g.position.x,n.g.position.z-o.g.position.z)}break}
  const beat=Math.floor(t*3);if(inside==='club'||inside==='lounge'){tiles.forEach((m,i)=>m.material=hues[(i+beat)%4]);dancers.forEach((g,i)=>{const s=Math.sin(t*5+i*2);g.arms[0].rotation.x=-2+s;g.arms[1].rotation.x=-2-s;g.rotation.y=s});if(dance>0){dance-=dt;G.hero.rotation.y=t*5;G.hero.arms[0].rotation.x=G.hero.arms[1].rotation.x=-2.5+Math.sin(t*9)}}
@@ -67,4 +70,4 @@ G.hooks.push((dt,t)=>{btn.hidden=!G.playing;if(!G.playing)return;const h=G.hero.
  if(!job)return;
  if(job.hot&&!job.off&&job.alarm>0){job.alarm-=dt;say(`Alarm in ${Math.ceil(job.alarm)}s`,.3);if(job.alarm<=0){job.door=job.locked?15:5;say('Alarm! Police are on the way.',3)}}
  else if(job.door>0){job.door-=dt;say(job.locked?`They are busting the door… ${Math.ceil(job.door)}s`:`Police arriving… ${Math.ceil(job.door)}s`,.3);if(job.door<=0){leaveRoom();G.crime?.(1,'Police breached!')}}});
-G.jobs={enter:id=>enter(DOORS.find(d=>d.id===id)),crew,callCrew,missions};
+G.jobs={story:{list:M,play:playStory,mark:markStory,get live(){return live}},enter:id=>enter(DOORS.find(d=>d.id===id)),crew,callCrew,missions};
