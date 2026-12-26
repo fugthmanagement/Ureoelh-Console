@@ -1,7 +1,7 @@
 // Mission journal: main story, side, contact, random and activity missions, completion screen, consequences.
 import {G,PLACES,panel,say,save} from './city3d.js?v=11';
 const S=()=>G.s,log=()=>S().log||={done:[],trust:{},live:null};
-const near=(p,r=6)=>Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r;
+const near=(p,r=8)=>Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r;
 const go=(x,z,text,on)=>({at:{x,z},text,on});
 const at=k=>({x:PLACES[k].door.x,z:PLACES[k].door.z});
 /* each step: where to go, what you are told on arrival */
@@ -21,8 +21,13 @@ G.missionPoint=(k,name)=>point(at(k),name);
 function begin(id){const l=log();if(l.live)return say('Finish or drop your current job first.');l.live={id,step:0};const j=JOBS[id];point(at(j.steps[0][0]),j.name);say(`${j.who} hits you up.`);save()}
 function finish(id,pay,note){const j=JOBS[id],l=log();S().cash+=pay;S().rep+=j.rep;l.done.push(j.name);l.live=null;G.manual=false;S().way=null;complete(j.name,pay,j.rep,note);save()}
 function arrive(){const l=log(),j=JOBS[l.live.id],[,line]=j.steps[l.live.step],id=l.live.id,last=l.live.step===j.steps.length-1;
+ l.live.asked=l.live.step;
+ if(id==='cousin'&&l.live.step===1)return panel('Threads · Debt collection','Tay sent you here to collect a debt. You are not here to shop. The man offers half. Choose how you handle the conversation.',[
+  ['Take the $60 he offers · keep it quiet',()=>{l.trust.block=(l.trust.block||0)+1;finish(id,60,'You took the partial payment. The man remembers you kept it calm.')}],
+  ['Demand the full amount · risk heat',()=>{G.crime?.(1,'A debt collection argument was reported.');l.trust.tay=(l.trust.tay||0)+1;finish(id,j.pay,'You pressed for the full debt. Tay is satisfied, but the block is talking.')}]
+ ]);
  const next=()=>{if(last){if(j.choice)return panel(j.who,'What do you do with the money?',[['Take it all back to Tay',()=>{l.trust.tay=(l.trust.tay||0)+1;finish(id,j.pay,'Tay trusts you more.')}],['Let the man keep some',()=>{l.trust.block=(l.trust.block||0)+1;finish(id,60,'The block saw mercy. Tay noticed too.')}]]);return finish(id,j.pay,j.who+' will remember this.')}l.live.step++;point(at(j.steps[l.live.step][0]),j.name);save()};
- l.live.asked=l.live.step;panel(j.who,line,[['Continue',next]])}
+ panel(j.who,line,[['Continue',next]])}
 function random(){const [text,k,pay]=RANDOM[Math.random()*RANDOM.length|0],l=log();panel('Random encounter',text,[['Help out',()=>{if(l.live)return say('You are already on a job.');l.live={random:{k,pay,text}};point(at(k),'Favor')}],['Keep walking',()=>{}]])}
 const sec=(t)=>[`— ${t} —`,()=>G.missionMenu()];
 G.missionMenu=()=>{const s=S(),l=log(),st=G.jobs?.story,n=s.mission||0,o=[];
@@ -35,5 +40,5 @@ G.missionMenu=()=>{const s=S(),l=log(),st=G.jobs?.story,n=s.mission||0,o=[];
 let next=150;
 G.hooks.push(dt=>{if(!G.playing||G.car)return;const l=log(),open=document.getElementById('panel').hidden;
  if(l.live&&open){if(l.live.random){const r=l.live.random;if(near(at(r.k),5)){S().cash+=r.pay;S().rep++;l.live=null;G.manual=false;S().way=null;complete('Favor done',r.pay,1,'Word travels.');save()}}
-  else{const j=JOBS[l.live.id],p=at(j.steps[l.live.step][0]);if(near(p,5)){if(l.live.asked!==l.live.step)arrive()}else l.live.asked=null}}
+  else{const j=JOBS[l.live.id],p=at(j.steps[l.live.step][0]),distance=Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z);if(distance<11){G.action={label:'Meet '+j.who,run:arrive};if(distance<8&&l.live.asked!==l.live.step)arrive()}else l.live.asked=null}}
  if((next-=dt)<0){next=180+Math.random()*120;if(open&&!l.live&&!G.wanted)random()}});
