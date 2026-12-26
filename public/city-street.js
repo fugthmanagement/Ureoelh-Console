@@ -35,8 +35,6 @@ G.hooks.push(dt=>{const h=(G.car?G.car.g:G.hero).position;show-=dt;tag.style.opa
 G.districtLabels=[['DOWNTOWN',0,-20],['THE YARDS',-120,-120],['THE STRIP',120,20],['WESTGATE',-110,70]];
 /* ---------- the projects: stairs, dumpsters, parked trouble, neighbors on the steps ---------- */
 const bx=(c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),new T.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);G.scene.add(m)};
-for(let i=0;i<3;i++){const x=HALF+34+i*40+14;for(let f=0;f<4;f++){for(let k=0;k<6;k++)bx('#55565e',x,f*2.8+k*.47+.2,-90-k*.9+(f%2?-4.5+k*1.8:0),2.2,.2,.8);bx('#3b3c43',x,f*2.8+2.8,-95,2.6,.15,3)}
- bx('#2f5d3a',x-30,.8,-82,2.6,1.6,1.6);bx('#1d1f24',x-30,1.7,-82,2.7,.2,1.7)}
 const talk=['Heard you just got home.','Your mama kept your room.','Watch them boys by the fence.','Police rolled through twice today.','You still owe me from before.'];
 const sitters=[[HALF+66,-86],[HALF+68,-86.6],[HALF+104,-84],[HALF+40,-85]].map(([x,z])=>{const g=person(['#8a1f2d','#2d6cc0','#3a3f4d','#b8862b'][Math.random()*4|0]);g.position.set(x,-.45,z);g.legs[0].rotation.x=g.legs[1].rotation.x=-1.35;return g});
 G.hooks.push(()=>{if(G.car)return;const h=G.hero.position;for(const g of sitters)if(Math.hypot(g.position.x-h.x,g.position.z-h.z)<2.6){G.action={label:'Neighbor',run:()=>say('Neighbor: '+talk[Math.random()*talk.length|0])};break}});

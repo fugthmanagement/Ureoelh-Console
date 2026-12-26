@@ -11,7 +11,6 @@ const block=(c,x,z,sx,sz,h)=>{bx(W,c,x,h/2,z,sx,h,sz);if(sx>=10&&sz>=10&&h>=4&&!
 bx(W,'#77736a',HALF+79,.02,0,142,.1,240);for(const z of [-60,0,60]){bx(W,'#2e3036',HALF+79,.09,z,142,.06,12);for(let x=HALF+14;x<HALF+148;x+=9)bx(W,'#e8c53a',x,.13,z,4,.02,.3)}
 /* the projects (your home) */
 for(let i=0;i<3;i++)for(const z of [-96,-30]){const x=HALF+34+i*40;block('#8a4b38',x,z,24,14,16+i%2*4);for(let f=0;f<5;f++)for(let w=-4;w<=4;w++)bx(W,(w+f+i)%3?'#232a36':'#e9c46a',x+w*2.4,2.6+f*2.8,z+(z<-60?7.05:-7.05),1.1,1.3,.08);bx(W,'#2b2b2b',x,1.1,z+(z<-60?7.1:-7.1),2,2.2,.1)}
-for(let x=HALF+16;x<HALF+140;x+=3){bx(W,'#59595f',x,.8,-13,.12,1.6,.12);if(x%2)bx(W,pick(['#c0262d','#2d6cc0','#e8c53a']),x,1.1,-112,2.4,1.4,.1)}
 for(const x of [HALF+54,HALF+94]){bx(W,'#a4532f',x,.12,-46,14,.06,10);bx(W,'#cccccc',x+6,2,-46,.25,4,.25);bx(W,'#ffffff',x+5.8,4,-46,.2,1.2,1.8)}
 /* suburbs */
 for(let i=0;i<5;i++)for(const z of [28,92]){const x=HALF+22+i*27,c=pick(['#d9b38c','#9fb8c9','#c9d1a0','#e0a7a0','#eeeae0']);bx(W,'#5d8a47',x,.1,z,23,.08,34);block(c,x,z,13,11,5);bx(W,'#7a3b2e',x,5.6,z,14,1.2,12);bx(W,'#5a3a22',x,1.2,z+(z>60?-5.55:5.55),1.8,2.4,.1);for(const s of [-4,4])bx(W,'#bfe4ff',x+s,2.5,z+(z>60?-5.55:5.55),2.2,1.6,.08)}
