@@ -1,7 +1,7 @@
 {
- "version": "32.0+e8a8cd985c25",
- "count": 368,
- "bytes": 83385753,
+ "version": "32.0+f9e8e58c5010",
+ "count": 369,
+ "bytes": 83390719,
  "files": [
   {
    "path": "CREDITS.json",
@@ -572,6 +572,11 @@
    "path": "city-combat.js",
    "size": 8953,
    "sha256": "fea8d61345a8a24ff70dd6fdb529b952979b6669bfb4b1c477243d387e5b358b"
+  },
+  {
+   "path": "city-contracts.js",
+   "size": 4966,
+   "sha256": "176df54420d41e7fc3b584fdd813cc44d0d7382065c533308bd62360733b93fc"
   },
   {
    "path": "city-dispatch.js",
