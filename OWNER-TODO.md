@@ -17,3 +17,12 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] More interaction when talking to villagers
 - [x] Raiders do not keep starting
 - [ ] Owner to confirm all three on his phone
+
+## Starland (2026-12-26, third message)
+- [x] Spar with every villager (not only Guard Hwan)
+- [x] I can help fix the buildings
+- [x] Villagers have more health than me, heal, and carry the badly hurt into a hut
+- [x] Get missions by talking to villagers
+- [x] Dark Mother learnable through trials (v1: altar, mercy, night meditation, Void Palm)
+- [ ] Villagers can do everything I can (aura, Void Palm, missions of their own)
+- [ ] "band that keeps you involved / not the old one, the new one" - ask owner what he meant
