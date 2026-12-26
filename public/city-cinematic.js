@@ -1,5 +1,5 @@
 // Shared cinematic arrival layer: clear waypoint state and reusable live meet-up scenes.
-import {G,PLACES,say} from './city3d.js?v=11';
+import {G,PLACES,say} from './city3d.js?v=12';
 const banner=document.createElement('div');
 banner.style.cssText='position:fixed;left:50%;top:132px;transform:translateX(-50%);z-index:7;max-width:90vw;padding:8px 13px;border:1px solid #ffd36a;border-radius:12px;background:#080d1bef;color:#fff0c2;font:900 12px system-ui;letter-spacing:.08em;text-align:center;pointer-events:none;box-shadow:0 0 18px #ffcf5a44;display:none';
 document.body.append(banner);
