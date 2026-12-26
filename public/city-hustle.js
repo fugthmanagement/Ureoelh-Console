@@ -63,4 +63,4 @@ G.hooks.push((dt)=>{if(!G.playing)return;const s=S(),h=H(),me=G.hero.position;bu
  if(h.who&&(h.left-=dt)<=0){say(`${h.who}: "Time is up."`,4);cutOff()}
  if(s.bankName&&(bankT+=dt)>120){bankT=0;s.bank=(s.bank||0)*(1+(BANKS.find(b=>b[0]===s.bankName)?.[2]||0))}
  for(let i=(G.people?.length||0)-1;i>=0;i--){const n=G.people[i];if(n.temp&&(n.temp-=dt)<=0){G.scene.remove(n.g);G.people.splice(i,1)}}});
-G.hustle={open,offer,profile,sell};
+G.hustle={open,offer,profile,sell,citations,web};
