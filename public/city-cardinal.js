@@ -22,11 +22,15 @@ G.events.on('hurt',n=>{const r=POP[n.rid],g=S().grudge;g[r.family]=(g[r.family]|
 function revenge(){const g=S().grudge,f=Object.keys(g).find(k=>g[k]>=2);if(f===undefined||G.car)return;const kin=POP[+f*4+1],p=me();g[f]=0;const n=(G.people||[]).find(n=>!n.down&&!n.angry&&n.g.position.distanceTo(p)<60);if(!n)return;n.rid=kin.id;n.name=kin.name;n.g.position.set(p.x+9,0,p.z+4);n.angry=true;n.brave=true;say(`${kin.name}: "You touched my family!"`,4)}
 /* ---------- the law: a petty offence gets a ticket or a court date, not a shootout ---------- */
 let ticketed=false;
-function citation(){const c=S();ticketed=true;const clear=()=>{G.wanted=0;G.zone=null};
- panel('Officer: "Stop right there. Minor offence."','Pay now, take a date, or walk off and make it worse.',[
-  ['Pay the $50 ticket',()=>{if(G.s.cash<50)return say('Not enough cash. Take the court date.');G.s.cash-=50;clear();log('Paid a $50 citation.');save()}],
-  ['Court date (pay later, +$25)',()=>{c.fines.push({amt:75,due:240});clear();log('Court date set: $75 due.');save()}],
-  ['Walk off',()=>G.crime(1,'Ignored a citation.')]])}
+function citation(){const c=S();ticketed=true;
+ panel('Officer approaches','The officer walks over, asks you to stop, and takes out a citation pad.',[
+  ['Wait and listen',()=>panel('Officer: "Here is the charge."','You are being cited for a minor public-order offence. This is a non-lethal stop; the officer explains the amount before you choose.',[
+   ['Pay $50 now',()=>{if(G.s.cash<50)return say('Not enough cash. You can request a court date.');G.s.cash-=50;G.wanted=0;G.zone=null;log('Paid a $50 citation.');save();say('Citation paid. You are free to go.',4)}],
+   ['Request court date — $75 due later',()=>{c.fines.push({amt:75,due:240,charge:'Public-order offence'});G.wanted=0;G.zone=null;log('Court date set: $75 due.');save();say('Court date recorded. Check Citations on your phone.',4)}],
+   ['Decline and walk away',()=>{say('Officer: "You are refusing the citation. That may escalate."',4);G.crime(1,'Ignored a citation.')}]
+  ])]
+ ])}
+
 function records(){const c=S(),due=c.fines.reduce((a,f)=>a+f.amt,0),d=district();
  panel('📋 City records',`${d} · officers ${U.officers}/40 · fines owed $${due} · population ${POP.length}`,[
   ...(due?[[`Pay fines $${due}`,()=>{if(G.s.cash<due)return say('Not enough cash.');G.s.cash-=due;c.fines=[];save();say('Fines cleared.')}]]:[]),
