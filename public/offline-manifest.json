@@ -1,5 +1,5 @@
 {
- "version": "32.0+fcc292c941d6",
+ "version": "32.0+c1f21b7ac5d9",
  "count": 263,
  "bytes": 49135380,
  "files": [
@@ -106,17 +106,17 @@
   {
    "path": "city-interiors.js",
    "size": 12640,
-   "sha256": "9928ca2caae23d89e5e363d8c65ce3952b6e83822468562e0ea2f0a6019e1840"
+   "sha256": "9630bb0230eb8c84b169e508a7e561a4516b98251c7b9e9ea238002447c2e0f4"
   },
   {
    "path": "city-items.js",
    "size": 2043,
-   "sha256": "a236bf8ccc66cb6c94f546cc5066df0c45d43240c64d62cf47def9806de1bf12"
+   "sha256": "b448d089de8d3f1e1bae32b02e64ab59b4e7b6bb6bc019342e8755cd56432870"
   },
   {
    "path": "city-jobs.js",
    "size": 12211,
-   "sha256": "27418f02159730b8a296206b27f6192c82c6b2b3f377391b497de73493a81858"
+   "sha256": "3a99158ec8f030bd28d171c020d1caee1d8781f634c02b4b9ed974fa049454ed"
   },
   {
    "path": "city-life.js",
