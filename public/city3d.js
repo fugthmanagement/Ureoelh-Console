@@ -2,50 +2,50 @@ import * as T from './vendor/three.module.js';
 import {startScreen} from './game-start.js?v=2';
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const KEY='ureoelh-citybreakout3d',renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.5,900);scene.background=new T.Color('#e79a6b');scene.fog=new T.Fog('#e79a6b',60,240);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.5,900);scene.background=new T.Color('#07101f');scene.fog=new T.Fog('#07101f',75,260);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const hemi=new T.HemisphereLight('#9fb4ff','#2a1f33',1.2),sun=new T.DirectionalLight('#ffd2a0',1.4);sun.position.set(60,80,20);scene.add(hemi,sun);
+const hemi=new T.HemisphereLight('#83cfff','#101827',1.45),sun=new T.DirectionalLight('#9bbcff',.72);sun.position.set(60,80,20);scene.add(hemi,sun);
 const unit=new T.BoxGeometry(1,1,1),ball=new T.SphereGeometry(1,10,8),M=new Map();
-const mat=(c,glow)=>{const k=c+(glow||'');if(!M.has(k))M.set(k,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.8}));return M.get(k)};
+const paletteTag=c=>({'#07101f':'night-structure','#182435':'asphalt','#526174':'concrete','#8795a8':'concrete-light','#26384e':'steel-blue','#153a58':'glass-cool','#39e8ff':'neon-cyan','#397bff':'neon-blue','#ff3fae':'neon-magenta','#a56bff':'neon-violet','#ffc66b':'warm-amber','#4dffd2':'neon-mint','#ff5b72':'warning','#246b67':'foliage'}[String(c).toLowerCase()]||'source-color');const mat=(c,glow)=>{const k=c+(glow||'');if(!M.has(k)){const m=glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.8});m.userData={cityPaletteTag:paletteTag(c),citySourceColor:c};M.set(k,m)}return M.get(k)};
 const box=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 function sign(text,color,x,y,z,w,ry=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#0b0d18';g.fillRect(0,0,512,96);g.font='800 54px system-ui';g.textAlign='center';g.textBaseline='middle';g.shadowColor=color;g.shadowBlur=18;g.strokeStyle=color;g.lineWidth=5;g.strokeRect(6,6,500,84);g.fillStyle=color;g.fillText(text,256,50);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(w,w*.19),new T.MeshBasicMaterial({map:t,fog:false}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m}
 /* ---------- the island: 7x7 blocks of 30 units with 14 unit streets, beach and ocean ---------- */
 const STEP=44,HALF=166,solids=[],CH=44,chunks=new Map();
 const chunk=(x,z)=>{const k=Math.round(x/CH)+','+Math.round(z/CH);let c=chunks.get(k);if(!c){c=new T.Group();c.cx=Math.round(x/CH)*CH;c.cz=Math.round(z/CH)*CH;chunks.set(k,c);scene.add(c)}return c};
-const sea=box(scene,'#1f6f9e',0,-2.2,0,1400,1,1400);
-box(scene,'#d9bd84',0,-1.3,0,HALF*2+22,2,HALF*2+22);box(scene,'#2a2c36',0,-.6,0,HALF*2,1.2,HALF*2);
-const windows=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,128);for(let y=6;y<120;y+=14)for(let x=6;x<60;x+=14)if(Math.random()<.55){g.fillStyle=pick(['#ffd98a','#ffe9b8','#8fe4ff','#fff1c0']);g.fillRect(x,y,7,8)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
-const towers=[];function building(x,z,w,d,h){const c=chunk(x,z),m=new T.Mesh(unit,new T.MeshStandardMaterial({color:pick(['#c98d64','#b4604a','#d9b38c','#7f8a94','#9a7aa0','#6f9a8d','#cfae6a']),emissive:'#ffffff',emissiveMap:windows,emissiveIntensity:.5,roughness:.85}));m.position.set(x,h/2,z);m.scale.set(w,h,d);c.add(m);towers.push(m);box(c,'#4b3b36',x,h+.3,z,w+.6,.6,d+.6);box(c,'#3a2f2c',x,1.6,z,w+.15,3.2,d+.15);solids.push({x,z,w:w/2,d:d/2})}
+const sea=box(scene,'#102d49',0,-2.2,0,1400,1,1400);
+box(scene,'#526174',0,-1.3,0,HALF*2+22,2,HALF*2+22);box(scene,'#182435',0,-.6,0,HALF*2,1.2,HALF*2);
+const windows=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,128);for(let y=6;y<120;y+=14)for(let x=6;x<60;x+=14)if(Math.random()<.55){g.fillStyle=pick(['#ffc66b','#ffe2a6','#39e8ff','#a8f4ff']);g.fillRect(x,y,7,8)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
+const towers=[];function building(x,z,w,d,h){const c=chunk(x,z),m=new T.Mesh(unit,new T.MeshStandardMaterial({color:pick(['#26384e','#344a66','#38516f','#3d5368','#34445e','#493d68','#24506a']),emissive:'#ffffff',emissiveMap:windows,emissiveIntensity:.5,roughness:.85}));m.position.set(x,h/2,z);m.scale.set(w,h,d);c.add(m);towers.push(m);box(c,'#182435',x,h+.3,z,w+.6,.6,d+.6);box(c,'#101a2a',x,1.6,z,w+.15,3.2,d+.15);solids.push({x,z,w:w/2,d:d/2})}
 function wall(c,col,x,z,w,d,h=5){box(c,col,x,h/2,z,w,h,d);solids.push({x,z,w:w/2,d:d/2})}
 const roofs=[];
 // a shop you can walk into: three walls, a doorway, a counter, and a roof that hides while you are inside
-function shop(p,x,z){const c=chunk(x,z),col=pick(['#c98d64','#d9b38c','#b4604a','#8fa6a0']);box(c,'#8b7a66',x,.2,z-4,22,.1,16);wall(c,col,x,z-12,22,.6);wall(c,col,x-11,z-4,.6,16);wall(c,col,x+11,z-4,.6,16);wall(c,col,x-7,z+4,8,.6);wall(c,col,x+7,z+4,8,.6);
+function shop(p,x,z){const c=chunk(x,z),col=pick(['#26384e','#344a66','#493d68','#24506a']);box(c,'#526174',x,.2,z-4,22,.1,16);wall(c,col,x,z-12,22,.6);wall(c,col,x-11,z-4,.6,16);wall(c,col,x+11,z-4,.6,16);wall(c,col,x-7,z+4,8,.6);wall(c,col,x+7,z+4,8,.6);
  wall(c,'#5b3d2a',x,z-8,9,1.4,1.3);box(c,p.c,x,1.36,z-8,9.2,.1,1.5,1);for(const s of [-8,8])wall(c,'#6b5342',x+s,z-7,2,6,2.2);
- const roof=box(c,'#4b3b36',x,5.2,z-4,22.6,.4,16.6);roofs.push({roof,x,z:z-4});p.door={x,z:z-5.5}}
+ const roof=box(c,'#101a2a',x,5.2,z-4,22.6,.4,16.6);roofs.push({roof,x,z:z-4});p.door={x,z:z-5.5}}
 export const PLACES={prison:{x:-88,z:88,name:'COUNTY LOCKUP',c:'#ff6b6b'},phone:{x:-44,z:44,name:'SIGNAL PHONES',c:'#45e6ff'},clothes:{x:0,z:44,name:'THREADS',c:'#ff5fd2'},store:{x:44,z:0,name:'CORNER STORE',c:'#7dff9b'},dice:{x:-44,z:0,name:'DICE ALLEY',c:'#ffe14d'},cards:{x:0,z:-44,name:'CARD ROOM',c:'#c49bff'},court:{x:44,z:44,name:'COMMUNITY COURT',c:'#ff9a4d'},home:{x:88,z:-88,name:'YOUR APARTMENT',c:'#ffffff'},guns:{x:88,z:44,name:'AMMO & SUPPLY',c:'#ff8a3d'},hospital:{x:-44,z:-88,name:'GENERAL HOSPITAL',c:'#ff4d6d'},chop:{x:-88,z:-88,name:'CHOP SHOP',c:'#b6ff4d'}};
 const blockKind={};for(const [k,p] of Object.entries(PLACES))blockKind[p.x+','+p.z]=k;
 function palm(c,x,z){box(c,'#7a5a3a',x,3,z,.45,6,.45);for(let i=0;i<6;i++){const l=box(c,'#2f7d3f',x+Math.cos(i*1.05)*1.3,6,z+Math.sin(i*1.05)*1.3,2.8,.12,.7);l.rotation.y=-i*1.05;l.rotation.z=-.25}solids.push({x,z,w:.3,d:.3})}
-for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){const x=bx*STEP,z=bz*STEP,kind=blockKind[x+','+z],c=chunk(x,z),park=!kind&&(Math.abs(bx)+Math.abs(bz))%5===3;box(c,park?'#5d8a47':'#9a948a',x,.05,z,32,.1,32);
+for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){const x=bx*STEP,z=bz*STEP,kind=blockKind[x+','+z],c=chunk(x,z),park=!kind&&(Math.abs(bx)+Math.abs(bz))%5===3;box(c,park?'#246b67':'#526174',x,.05,z,32,.1,32);
  if(kind){const p=PLACES[kind];
-  if(kind==='court'){box(c,'#a4532f',x,.15,z,22,.1,18);for(const s of [-9,9]){box(c,'#ccc',x+s,2,z,.3,4,.3);box(c,'#fff',x+s,4,z,.2,1.4,2.2)}p.door={x,z:z+12}}
+  if(kind==='court'){box(c,'#493d68',x,.15,z,22,.1,18);for(const s of [-9,9]){box(c,'#ccc',x+s,2,z,.3,4,.3);box(c,'#fff',x+s,4,z,.2,1.4,2.2)}p.door={x,z:z+12}}
   else if(kind==='prison'){building(x,z-4,22,16,9);p.door={x,z:z+7}}
-  else if(kind==='chop'){box(c,'#55504a',x,.15,z,24,.1,24);wall(c,'#6c7a52',x,z-12,24,.6);wall(c,'#6c7a52',x-12,z,.6,24);p.door={x,z}}
+  else if(kind==='chop'){box(c,'#182435',x,.15,z,24,.1,24);wall(c,'#246b67',x,z-12,24,.6);wall(c,'#6c7a52',x-12,z,.6,24);p.door={x,z}}
   else{shop(p,x,z);if(kind==='home')building(x,z-20,22,6,22)}
   const s=sign(p.name,p.c,x,kind==='court'?5.6:6.2,kind==='court'?z-9:kind==='chop'?z-11.6:z+4.4,14);c.add(s)}
  else if(park){for(let i=0;i<7;i++)palm(c,x+rnd(-13,13),z+rnd(-13,13))}
  else{for(const [dx,dz] of [[-7.5,-7.5],[7.5,-7.5],[-7.5,7.5],[7.5,7.5]]){const h=Math.abs(bx)<2&&Math.abs(bz)<2?rnd(12,34):rnd(5,13);building(x+dx,z+dz,12,12,h);if(Math.random()<.35)c.add(sign(pick(['BURGERS','24/7','PAWN','MOTEL','BARBER','PIZZA','LIQUOR','WASH','TACOS','DONUTS']),pick(['#45e6ff','#ff5fd2','#ffe14d','#7dff9b','#ff6b6b']),x+dx,4.2,z+dz+6.2,8))}palm(c,x-15,z+rnd(-8,8));palm(c,x+15,z+rnd(-8,8))}}
-for(let i=-4;i<=3;i++){const at=i*STEP+22;for(let t=-148;t<=148;t+=8){box(chunk(at,t),'#e8d36a',at,.02,t,.25,.02,3.4,1);box(chunk(t,at),'#e8d36a',t,.02,at,3.4,.02,.25,1)}}
+for(let i=-4;i<=3;i++){const at=i*STEP+22;for(let t=-148;t<=148;t+=8){box(chunk(at,t),'#39e8ff',at,.02,t,.25,.02,3.4,1);box(chunk(t,at),'#39e8ff',t,.02,at,3.4,.02,.25,1)}}
 for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){const x=bx*STEP+15.5,z=bz*STEP+15.5,c=chunk(x,z);box(c,'#3a3d46',x,2.5,z,.25,5,.25);box(c,'#ffe9b0',x,5.1,z,.9,.3,.9,1)}
 for(let i=0;i<60;i++){const e=i%4,t=rnd(-160,160),r=HALF+rnd(1,7),x=e<2?t:(e===2?r:-r),z=e>1?t:(e===0?r:-r);palm(chunk(x,z),x,z)}
 // only draw the blocks near the camera and in front of it
 const fwd=new T.Vector3();function cull(){camera.getWorldDirection(fwd);for(const c of chunks.values()){const dx=c.cx-camera.position.x,dz=c.cz-camera.position.z,d=Math.hypot(dx,dz);c.visible=d<70||(d<200&&(dx*fwd.x+dz*fwd.z)/d>.25)}const h=G.car?G.car.g.position:G.hero.position;let activeRoom=null;if(h.x>500){activeRoom=rooms.find(r=>Math.abs(h.x-r.x)<r.w+2&&Math.abs(h.z-r.z)<r.d+2)||null}for(const room of rooms){const dx=room.x-h.x,dz=-h.z,d=Math.hypot(dx,dz);room.g.visible=room===activeRoom&&d<100}for(const r of roofs){r.roof.visible=!(Math.abs(h.x-r.x)<11&&Math.abs(h.z-r.z)<8)}}
-const beacon=new T.Mesh(new T.CylinderGeometry(1.6,1.6,40,12,1,true),new T.MeshBasicMaterial({color:'#ff3b3b',transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false}));scene.add(beacon);
+const beacon=new T.Mesh(new T.CylinderGeometry(1.6,1.6,40,12,1,true),new T.MeshBasicMaterial({color:'#ff5b72',transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false}));scene.add(beacon);
 /* ---------- people ---------- */
 export function person(shirt){const g=new T.Group(),skin=pick(['#8d5a3b','#c68a5e','#e0ac7e','#6b4128']);box(g,shirt,0,1.25,0,.7,.85,.4);box(g,skin,0,1.9,0,.38,.4,.38);box(g,'#14100e',0,2.16,0,.42,.16,.42);
  const limb=(x,y,c,l,w)=>{const j=new T.Group();j.position.set(x,y,0);box(j,c,0,-l/2,0,w,l,w);g.add(j);return j};g.legs=[limb(-.2,.85,'#1d2233',.85,.26),limb(.2,.85,'#1d2233',.85,.26)];g.arms=[limb(-.48,1.62,shirt,.75,.2),limb(.48,1.62,shirt,.75,.2)];scene.add(g);return g}
 export function walk(g,moving,t){const s=moving?Math.sin(t*9)*.7:0;g.legs[0].rotation.x=s;g.legs[1].rotation.x=-s;g.arms[0].rotation.x=-s;g.arms[1].rotation.x=s}
-const hero=person('#d96b2b');
+const hero=person('#39e8ff');
 export const rooms=[];export{solids};
 export function blocked(x,z,r=.5){if(x>500)return !rooms.some(m=>Math.abs(x-m.x)<m.w-r&&Math.abs(z-m.z)<m.d-r&&!m.solids.some(o=>Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r));const main=Math.abs(x)<=HALF+8&&Math.abs(z)<=HALF+8,east=x>HALF&&x<HALF+150&&Math.abs(z)<120,sea=z>HALF&&z<HALF+70&&Math.abs(x)<=HALF;return !(main||east||sea)||solids.some(s=>Math.abs(x-s.x)<s.w+r&&Math.abs(z-s.z)<s.d+r)}
 export function move(o,dx,dz){if(o.x>500){if(!blocked(o.x+dx,o.z))o.x+=dx;if(!blocked(o.x,o.z+dz))o.z+=dz;return}if(blocked(o.x,o.z)){o.x+=dx;o.z+=dz;o.x=clamp(o.x,-HALF,HALF+150);o.z=clamp(o.z,-HALF,HALF+70);return}if(!blocked(o.x+dx,o.z))o.x+=dx;if(!blocked(o.x,o.z+dz))o.z+=dz}
