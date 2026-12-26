@@ -1,0 +1,57 @@
+{
+  "name": "Maverick City / Neon New York",
+  "version": 1,
+  "palette": {
+    "night": "07101F",
+    "asphalt": "182435",
+    "concrete": "526174",
+    "concreteLight": "8795A8",
+    "steel": "26384E",
+    "glass": "153A58",
+    "cyan": "39E8FF",
+    "electricBlue": "397BFF",
+    "magenta": "FF3FAE",
+    "violet": "A56BFF",
+    "amber": "FFC66B",
+    "mint": "4DFFD2",
+    "warning": "FF5B72",
+    "foliage": "246B67",
+    "skinPreserve": "preserve-source"
+  },
+  "rules": [
+    "Preserve source texture maps, UVs, vertex colors, alpha, and original material identity.",
+    "Tag each imported material with its source hex color and semantic palette role.",
+    "Tint neutral architecture toward midnight blue/steel; retain distinctive source colors when already within the palette.",
+    "Use cyan, magenta, violet, and amber as emissive accents only on signs, windows, screens, and light fixtures.",
+    "Never apply a global neon wash to skin, vehicle paint, road markings, or readable signage.",
+    "Coordinate building adjacency: alternate cool blue/steel facades with restrained violet/magenta feature facades; use consistent cyan window light and amber warm windows.",
+    "Keep roads dark asphalt with cool concrete sidewalks and cyan/magenta wayfinding accents."
+  ],
+  "tags": {
+    "architecture": [
+      "night-structure",
+      "steel-blue",
+      "glass-cool",
+      "feature-facade"
+    ],
+    "street": [
+      "asphalt",
+      "concrete",
+      "road-marking"
+    ],
+    "neon": [
+      "neon-cyan",
+      "neon-magenta",
+      "neon-violet",
+      "warm-amber"
+    ],
+    "character": [
+      "skin-preserve",
+      "wardrobe-accent"
+    ],
+    "vehicle": [
+      "paint-preserve",
+      "neon-trim"
+    ]
+  }
+}
