@@ -1,7 +1,7 @@
 {
- "version": "32.0+b7eef9266467",
+ "version": "32.0+e8a8cd985c25",
  "count": 368,
- "bytes": 83465298,
+ "bytes": 83385753,
  "files": [
   {
    "path": "CREDITS.json",
@@ -600,8 +600,8 @@
   },
   {
    "path": "city-hustle.js",
-   "size": 91893,
-   "sha256": "f47e22f116b0ab462074e1d0019f7c3a60595a121c1441035aad0efd6551b1ff"
+   "size": 12348,
+   "sha256": "556ada86b0f9b0403a964e08e48b79902d6f8387e0045b9bb62e1d21efca3ce6"
   },
   {
    "path": "city-interiors.js",
