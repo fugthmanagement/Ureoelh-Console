@@ -29,7 +29,8 @@ G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain
  disc.visible=sunny||(!wet&&h>=18.5&&h<19.5);const a=(h-6)/13*Math.PI;disc.position.set(hero.x-Math.cos(a)*160,Math.sin(a)*90+4,hero.z-200);
  rain.visible=wet;if(wet){rain.position.set(hero.x,0,hero.z);for(let i=1;i<pos.length;i+=6){pos[i]-=30*dt;pos[i+3]-=30*dt;if(pos[i]<0){pos[i]+=30;pos[i+3]+=30}}geo.attributes.position.needsUpdate=true}
  if(G.s.umColor&&heroUm.userData.c!==G.s.umColor){heroUm.userData.c=G.s.umColor;heroUm.traverse(o=>{if(o.isMesh){o.userData.own||=(o.material=o.material.clone());if(o.geometry.type!=='CylinderGeometry'&&(o.geometry.type==='ConeGeometry'||o.scale.x>.5))o.material.color.set(G.s.umColor)}})}
- shelter(G.hero,heroUm,G.s.umbrella&&G.hero.position.x<500,wet,sunny&&Math.hypot(0,0)===0&&(t%9<3));
+ /* umbrella is an item from the weapon wheel: never automatic, never in a car or on a bike */
+ {const o=G.s.owned||=['Fists'];if(G.s.umbrella&&!o.includes('Umbrella'))o.push('Umbrella');heroUm.visible=G.s.weapon==='Umbrella'&&!G.car;if(heroUm.visible)G.hero.arms[1].rotation.x=-2.3}
  let near=null,best=3;
  for(const n of npcs){if(n.down||n.angry||n.squat||n.crew)continue;const p=n.g.position,dx=n.tx-p.x,dz=n.tz-p.z,d=Math.hypot(dx,dz);let moving=false;
   if(n.wait>0)n.wait-=dt;else if(d<.5){if(!G.plan?.(n)){newGoal(n);n.wait=Math.random()<.4?rnd(1,4):0}}else{const s=n.speed*(wet&&!n.hasUm?1.9:1)*dt;p.x+=dx/d*s;p.z+=dz/d*s;n.g.rotation.y=Math.atan2(dx,dz);moving=true}
