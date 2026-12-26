@@ -118,7 +118,8 @@
       "triangles": 18000,
       "textures": "1024px",
       "source_id": "quaternius-universal-characters",
-      "status": "awaiting_download_and_character_customization"
+      "status": "awaiting_download_and_character_customization",
+      "visual_tag": "skin-preserve / wardrobe-accent"
     },
     {
       "key": "pedestrian_male",
@@ -127,7 +128,8 @@
       "triangles": 12000,
       "textures": "512px",
       "source_id": "quaternius-universal-characters",
-      "status": "awaiting_download"
+      "status": "awaiting_download",
+      "visual_tag": "skin-preserve / wardrobe-accent"
     },
     {
       "key": "pedestrian_female",
@@ -136,7 +138,8 @@
       "triangles": 12000,
       "textures": "512px",
       "source_id": "quaternius-universal-characters",
-      "status": "awaiting_download"
+      "status": "awaiting_download",
+      "visual_tag": "skin-preserve / wardrobe-accent"
     },
     {
       "key": "police_officer",
@@ -145,7 +148,8 @@
       "triangles": 15000,
       "textures": "1024px",
       "source_id": "quaternius-universal-characters",
-      "status": "awaiting_download_and_uniform_setup"
+      "status": "awaiting_download_and_uniform_setup",
+      "visual_tag": "skin-preserve / wardrobe-accent"
     },
     {
       "key": "city_storefront",
@@ -154,7 +158,8 @@
       "triangles": 30000,
       "textures": "1024px",
       "source_id": "quaternius-downtown-city",
-      "status": "awaiting_download"
+      "status": "awaiting_download",
+      "visual_tag": "night-structure / steel-blue / glass-cool"
     },
     {
       "key": "apartment_exterior",
@@ -163,7 +168,8 @@
       "triangles": 30000,
       "textures": "1024px",
       "source_id": "quaternius-downtown-city",
-      "status": "awaiting_download"
+      "status": "awaiting_download",
+      "visual_tag": "night-structure / steel-blue / glass-cool"
     },
     {
       "key": "sedan",
@@ -172,7 +178,8 @@
       "triangles": 25000,
       "textures": "1024px",
       "source_id": "quaternius-cars",
-      "status": "awaiting_download"
+      "status": "awaiting_download",
+      "visual_tag": "paint-preserve / neon-trim"
     },
     {
       "key": "police_cruiser",
@@ -181,7 +188,8 @@
       "triangles": 25000,
       "textures": "1024px",
       "source_id": "quaternius-cars",
-      "status": "awaiting_download"
+      "status": "awaiting_download",
+      "visual_tag": "paint-preserve / neon-trim"
     },
     {
       "key": "interior_furniture_set",
@@ -190,7 +198,29 @@
       "triangles": 12000,
       "textures": "512px",
       "source_id": "quaternius-ultimate-house-interior",
-      "status": "awaiting_download"
+      "status": "awaiting_download",
+      "visual_tag": "interior / warm-amber + cyan accents"
     }
-  ]
+  ],
+  "visual_direction": {
+    "file": "city-art-direction.json",
+    "palette_version": 1,
+    "theme": "bright neon New York at night",
+    "material_pipeline": "city-models.js harmonizeCityMaterials",
+    "preserve_source_textures": true,
+    "source_color_tags": true,
+    "adjacency_rules": [
+      "alternate cool steel-blue facades with restrained violet feature facades",
+      "cyan window accents repeat across blocks",
+      "amber windows and streetlights provide warm contrast",
+      "do not globally tint skin, vehicle paint, or road markings"
+    ],
+    "compatibility_checks": [
+      "same meter scale and Y-up convention",
+      "ground-center pivot",
+      "mobile triangle and texture budgets",
+      "preserve source materials and texture maps",
+      "fallback geometry remains active if GLB is missing"
+    ]
+  }
 }
