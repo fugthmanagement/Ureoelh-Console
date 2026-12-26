@@ -1,5 +1,5 @@
 {
- "version": "32.0+307e36064641",
+ "version": "32.0+783dea82a714",
  "count": 368,
  "bytes": 83459381,
  "files": [
@@ -621,12 +621,12 @@
   {
    "path": "city-life.js",
    "size": 5836,
-   "sha256": "12a4d4d9f44330725843640b8f7f29b0ed8081bf971a53baf9ba16a61337f51a"
+   "sha256": "77de7243d25aaa5633b108af56cf9ef4a3e1d04b6c461f16a6a4b3207e826710"
   },
   {
    "path": "city-life2.js",
    "size": 8730,
-   "sha256": "24d10998df918523271ff663c93c30334e14648257e7281be8e9e13212bc99a6"
+   "sha256": "b20569643e0091943dd7cdf7edf752418f42081145250989648dbd7e6e673abc"
   },
   {
    "path": "city-metro.js",
