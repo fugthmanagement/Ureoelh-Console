@@ -205,6 +205,14 @@ console.log('PASS weapons output split and reserve');}
 require('./missions.cjs');
 require('./living.cjs');
 
+{
+ const html=fs.readFileSync('public/city.html','utf8'),dispatch=fs.readFileSync('public/city-dispatch.js','utf8'),cardinal=fs.readFileSync('public/city-cardinal.js','utf8');
+ assert.ok(html.includes('city-cardinal.js')&&html.includes('city-dispatch.js?v=1'),'City Breakout loads CARDINAL before dispatch');
+ assert.ok(dispatch.includes('ETA={Downtown:3,Strip:5,Projects:6,Westgate:6,Yards:8,Suburbs:8}'),'dispatch travel times vary by district');
+ assert.ok(dispatch.includes('arrived')&&dispatch.includes('G.wanted'),'dispatch waits for wanted level and tracks arrived units');
+ assert.ok(cardinal.includes('officers:40,cruisers:9'),'CARDINAL retains finite police capacity');
+ console.log('PASS City Breakout delayed police dispatch integration');
+}
 require('./city-breakout.cjs');
 require('./vectorstrike-revive.cjs');
 require('./vectorstrike-hud.cjs');
