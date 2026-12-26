@@ -207,7 +207,7 @@ require('./living.cjs');
 
 {
  const html=fs.readFileSync('public/city.html','utf8'),dispatch=fs.readFileSync('public/city-dispatch.js','utf8'),cardinal=fs.readFileSync('public/city-cardinal.js','utf8');
- assert.ok(html.includes('city-cardinal.js')&&html.includes('city-dispatch.js?v=1'),'City Breakout loads CARDINAL before dispatch');
+ assert.ok(html.includes('city-cardinal.js')&&html.includes('city-dispatch.js?v=2'),'City Breakout loads CARDINAL before dispatch');
  assert.ok(dispatch.includes('ETA={Downtown:3,Strip:5,Projects:6,Westgate:6,Yards:8,Suburbs:8}'),'dispatch travel times vary by district');
  assert.ok(dispatch.includes('arrived')&&dispatch.includes('G.wanted'),'dispatch waits for wanted level and tracks arrived units');
  assert.ok(cardinal.includes('officers:40,cruisers:9'),'CARDINAL retains finite police capacity');
@@ -216,7 +216,7 @@ require('./living.cjs');
 
 {
  const html=fs.readFileSync('public/city.html','utf8'),core=fs.readFileSync('public/city3d.js','utf8'),missions=fs.readFileSync('public/city-missions.js','utf8'),stages=fs.readFileSync('public/city-stages.js','utf8'),cinematic=fs.readFileSync('public/city-cinematic.js','utf8');
- assert.ok(html.includes('city-cinematic.js?v=1'),'City Breakout loads the shared cinematic arrival layer');
+ assert.ok(html.includes('city-cinematic.js?v=2'),'City Breakout loads the shared cinematic arrival layer');
  assert.ok(core.includes('focusHero?hero.position')&&core.includes('focusHero:true'),'cutscenes use a close actor-focused camera');
  assert.ok(missions.includes('Threads · Debt collection')&&missions.includes('Take the $60 he offers')&&missions.includes('Demand the full amount'),'Threads mission explains the objective and offers clear choices');
  assert.ok(missions.includes('distance<11')&&missions.includes('distance<8'),'mission arrivals have a prompt radius and automatic trigger radius');
@@ -243,11 +243,11 @@ require('./vectorstrike-hud.cjs');
  assert.ok(police.includes('if(!G.lethal?.()||d>range'),'foot officers and SWAT use the same lethal-force gate');
  assert.ok(combat.includes("G.report?.('assault',n,n.g.position)")&&combat.includes("G.events?.emit('assault'"),'NPC attacks on player are reported to GOAP and CARDINAL');
  assert.ok(goap.includes('Ask the officer to cite them')&&goap.includes('Officer cited'),'GOAP officer can cite or arrest an NPC attacker');
- assert.ok(html.includes('city-goap.js?v=4'),'GOAP assault response cache is refreshed');
+ assert.ok(html.includes('city-goap.js?v=5'),'GOAP assault response cache is refreshed');
  assert.ok(cardinal.includes('Officer approaches')&&cardinal.includes('Here is the charge'),'citations use a staged explanation before choices');
  assert.ok(hustle.includes("['🧾','Citations'")&&hustle.includes("['🌐','Web'")&&hustle.includes('function citations()')&&hustle.includes('function web()'),'phone has citation ledger and preset Web apps');
  assert.ok(items.includes('INVENTORY')&&items.includes('Umbrella'),'utility inventory wheel includes the umbrella');
- assert.ok(html.includes('city-items.js?v=2'),'inventory wheel is loaded by City Breakout');
+ assert.ok(html.includes('city-items.js?v=3'),'inventory wheel is loaded by City Breakout');
  assert.ok(life.includes("G.s.weapon==='Umbrella'&&(G.s.umbrella||o.includes('Umbrella'))"),'player umbrella only renders when owned and selected');
  assert.ok(hustle.includes('right:10px;bottom:220px;width:64px;height:64px'),'Sell button is moved above the touch-control wheels');
  for(const f of ['city-cars.js','city-police.js','city-combat.js','city-cardinal.js','city-goap.js','city-hustle.js','city-life.js','city-items.js'])execFileSync(process.execPath,['--input-type=module','--check'],{input:read(f)});
