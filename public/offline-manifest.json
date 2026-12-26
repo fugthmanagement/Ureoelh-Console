@@ -1,8 +1,18 @@
 {
- "version": "32.0+6deb133f18d8",
- "count": 259,
- "bytes": 49122869,
+ "version": "32.0+3b49f3200d28",
+ "count": 263,
+ "bytes": 49135220,
  "files": [
+  {
+   "path": "CREDITS.json",
+   "size": 1782,
+   "sha256": "fe22ccb83608dfabf66e703131a86bc9e6d699cc6a0c0b0c2013e2e76cb8f380"
+  },
+  {
+   "path": "CREDITS.md",
+   "size": 2111,
+   "sha256": "3c914d55f9f0932e3a6f4f574d496f5da2217ff9cbc807a5f2bf9e227868af2e"
+  },
   {
    "path": "advanced-games.js",
    "size": 9396,
@@ -32,6 +42,11 @@
    "path": "city-aim.js",
    "size": 3483,
    "sha256": "3d3cdd9542ca4f2d0f43694ca4f9fb7dc58a406e40944e8cdfb43f8db4c14d7f"
+  },
+  {
+   "path": "city-assets.json",
+   "size": 5868,
+   "sha256": "3404dc9676e651b3e734c91e9209119ca1f0cf144d61f599114296d16d395b11"
   },
   {
    "path": "city-breakout.js",
@@ -117,6 +132,11 @@
    "path": "city-missions.js",
    "size": 6481,
    "sha256": "febc8992b403cda5c0ac65a7ddc7a1eaea8fe431386a8bf9e6e9cf0b95246c4d"
+  },
+  {
+   "path": "city-models.js",
+   "size": 2590,
+   "sha256": "5d1be0533307a443d77c9e24fbe43eb4fa6f055c99f7ebb7bce8288e5fa453e8"
   },
   {
    "path": "city-more.js",
