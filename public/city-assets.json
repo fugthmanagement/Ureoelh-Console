@@ -1,0 +1,188 @@
+{
+  "project": "Maverick City",
+  "protagonist": {
+    "full_name": "Mael Elijah Lawrence",
+    "short_name": "Mael"
+  },
+  "license_policy": "Only import assets whose individual pack/model license explicitly permits commercial use. CC0 preferred. CC-BY requires exact creator, title, source URL, license version, and attribution. Exclude NC, ND, unclear, and non-commercial-only assets.",
+  "runtime": {
+    "format": "glb",
+    "unit": "meters",
+    "up_axis": "Y",
+    "forward_axis": "-Z",
+    "pivot": "ground-center",
+    "max_texture_px": 1024,
+    "mobile_targets": {
+      "hero_character_triangles": 18000,
+      "pedestrian_triangles": 12000,
+      "vehicle_triangles": 25000,
+      "building_lod0_triangles": 30000,
+      "street_prop_triangles": 3000
+    }
+  },
+  "sources": [
+    {
+      "id": "quaternius-downtown-city",
+      "creator": "Quaternius",
+      "pack": "Downtown City MegaKit",
+      "license": "CC0-1.0",
+      "source_url": "https://quaternius.com/packs/downtowncitymegakit.html",
+      "download_url": "https://quaternius.itch.io/downtown-city-megakit",
+      "categories": [
+        "city_buildings",
+        "storefronts",
+        "facades",
+        "street_props",
+        "roads",
+        "signage"
+      ],
+      "status": "source_verified_pack_not_yet_imported"
+    },
+    {
+      "id": "quaternius-universal-characters",
+      "creator": "Quaternius",
+      "pack": "Universal Base Characters",
+      "license": "CC0-1.0",
+      "source_url": "https://quaternius.com/packs/universalbasecharacters.html",
+      "download_url": "https://quaternius.itch.io/universal-base-characters",
+      "categories": [
+        "player_character",
+        "pedestrians",
+        "shopkeepers",
+        "police_npcs"
+      ],
+      "status": "source_verified_pack_not_yet_imported"
+    },
+    {
+      "id": "quaternius-ultimate-house-interior",
+      "creator": "Quaternius",
+      "pack": "Ultimate House Interior Pack",
+      "license": "CC0-1.0",
+      "source_url": "https://quaternius.com/packs/ultimatehomeinterior.html",
+      "download_url": "https://quaternius.itch.io/ultimate-house-interior-pack",
+      "categories": [
+        "apartments",
+        "store_interiors",
+        "furniture",
+        "doors",
+        "kitchen",
+        "bathroom"
+      ],
+      "status": "source_verified_pack_not_yet_imported"
+    },
+    {
+      "id": "quaternius-cars",
+      "creator": "Quaternius",
+      "pack": "Cars Pack",
+      "license": "CC0-1.0",
+      "source_url": "https://quaternius.com/packs/cars.html",
+      "download_url": "https://quaternius.itch.io/cars",
+      "categories": [
+        "sedans",
+        "sports_cars",
+        "police_cars",
+        "traffic"
+      ],
+      "status": "source_verified_pack_not_yet_imported"
+    },
+    {
+      "id": "poly-pizza-city-pack",
+      "creator": "Multiple creators; per-model attribution listed by bundle",
+      "pack": "City Pack",
+      "license": "Mixed CC0 and CC-BY; each item must be checked individually",
+      "source_url": "https://poly.pizza/bundle/City-Pack-q11onRvPoJ",
+      "download_url": "https://poly.pizza/bundle/City-Pack-q11onRvPoJ",
+      "categories": [
+        "pedestrians",
+        "cars",
+        "buildings",
+        "roads",
+        "traffic_signs"
+      ],
+      "status": "catalogue_only_individual_asset_license_check_required"
+    }
+  ],
+  "asset_slots": [
+    {
+      "key": "mael_player",
+      "path": "assets/models/characters/mael_player.glb",
+      "category": "character",
+      "triangles": 18000,
+      "textures": "1024px",
+      "source_id": "quaternius-universal-characters",
+      "status": "awaiting_download_and_character_customization"
+    },
+    {
+      "key": "pedestrian_male",
+      "path": "assets/models/characters/pedestrian_male.glb",
+      "category": "character",
+      "triangles": 12000,
+      "textures": "512px",
+      "source_id": "quaternius-universal-characters",
+      "status": "awaiting_download"
+    },
+    {
+      "key": "pedestrian_female",
+      "path": "assets/models/characters/pedestrian_female.glb",
+      "category": "character",
+      "triangles": 12000,
+      "textures": "512px",
+      "source_id": "quaternius-universal-characters",
+      "status": "awaiting_download"
+    },
+    {
+      "key": "police_officer",
+      "path": "assets/models/characters/police_officer.glb",
+      "category": "character",
+      "triangles": 15000,
+      "textures": "1024px",
+      "source_id": "quaternius-universal-characters",
+      "status": "awaiting_download_and_uniform_setup"
+    },
+    {
+      "key": "city_storefront",
+      "path": "assets/models/city/storefront.glb",
+      "category": "building",
+      "triangles": 30000,
+      "textures": "1024px",
+      "source_id": "quaternius-downtown-city",
+      "status": "awaiting_download"
+    },
+    {
+      "key": "apartment_exterior",
+      "path": "assets/models/city/apartment_exterior.glb",
+      "category": "building",
+      "triangles": 30000,
+      "textures": "1024px",
+      "source_id": "quaternius-downtown-city",
+      "status": "awaiting_download"
+    },
+    {
+      "key": "sedan",
+      "path": "assets/models/vehicles/sedan.glb",
+      "category": "vehicle",
+      "triangles": 25000,
+      "textures": "1024px",
+      "source_id": "quaternius-cars",
+      "status": "awaiting_download"
+    },
+    {
+      "key": "police_cruiser",
+      "path": "assets/models/vehicles/police_cruiser.glb",
+      "category": "vehicle",
+      "triangles": 25000,
+      "textures": "1024px",
+      "source_id": "quaternius-cars",
+      "status": "awaiting_download"
+    },
+    {
+      "key": "interior_furniture_set",
+      "path": "assets/models/interiors/furniture_set.glb",
+      "category": "interior",
+      "triangles": 12000,
+      "textures": "512px",
+      "source_id": "quaternius-ultimate-house-interior",
+      "status": "awaiting_download"
+    }
+  ]
+}
