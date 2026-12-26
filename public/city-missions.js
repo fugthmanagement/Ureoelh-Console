@@ -17,6 +17,7 @@ const card=document.createElement('div');card.hidden=true;card.style.cssText='po
 export function complete(name,pay,rep,note){card.innerHTML=`<div style="border:2px solid #ffc93c;border-radius:18px;padding:22px;background:#111a2c"><div style="font:italic 900 30px Georgia;color:#ffc93c">MISSION COMPLETE</div><h3>${name}</h3><p>+$${pay} · Rep +${rep}</p><p style="color:#9fe8ff">${note}</p><small>tap to continue</small></div>`;card.hidden=false}
 G.missionDone=complete;
 function point(p,text){G.manual=true;G.objective={text,x:p.x,z:p.z};S().way={x:p.x,z:p.z}}
+G.missionPoint=(k,name)=>point(at(k),name);
 function begin(id){const l=log();if(l.live)return say('Finish or drop your current job first.');l.live={id,step:0};const j=JOBS[id];point(at(j.steps[0][0]),j.name);say(`${j.who} hits you up.`);save()}
 function finish(id,pay,note){const j=JOBS[id],l=log();S().cash+=pay;S().rep+=j.rep;l.done.push(j.name);l.live=null;G.manual=false;S().way=null;complete(j.name,pay,j.rep,note);save()}
 function arrive(){const l=log(),j=JOBS[l.live.id],[,line]=j.steps[l.live.step],id=l.live.id,last=l.live.step===j.steps.length-1;

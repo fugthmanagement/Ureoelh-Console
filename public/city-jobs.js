@@ -55,7 +55,7 @@ function markStory(n){const m=M[n],p=m.to?.();if(p){G.manual=true;G.objective={t
 function playStory(n){const m=M[n];live=n;if(n>=3&&S().did)S().did[n===3?'jewels':'bank']=false;m.start?.();const p=m.to?.()||G.hero.position;G.cutscene([...m.intro,DIALOG[n]],p.x,p.z);markStory(n)}
 function missions(){const n=S().mission||0;panel('🎬 Missions & crew',n>=5?'All five done. The city knows your name.':`Mission ${n+1}/5: ${M[n].name}`,[...(n<5&&live!==n?[['Play mission',()=>playStory(n)]]:[]),['📞 Call / dismiss crew',callCrew]])}
 const btn=document.createElement('button');btn.textContent='🎬';btn.style.cssText='position:fixed;right:176px;top:10px;width:44px;height:40px;border-radius:10px;border:1px solid #fc6;background:#0b1424cc;font-size:18px;z-index:6';btn.onclick=()=>(G.missionMenu||missions)();btn.hidden=true;document.body.append(btn);
-G.hooks.push((dt,t)=>{btn.hidden=!G.playing;if(!G.playing)return;const h=G.hero.position;
+G.hooks.push((dt,t)=>{btn.hidden=true;if(!G.playing)return;const h=G.hero.position;
  crew.update(dt,t);
  if(live>=0&&M[live].done()){const m=M[live];S().cash+=m.pay;S().mission=live+1;S().rep+=2;live=-1;G.manual=false;S().way=null;if(G.missionDone)G.missionDone(m.name,m.pay,2,['Your block knows you are back.','Rent is paid. The landlord nods.','Big Ru counts you in.','Jewelers hire a second guard now.','Police will know your face.'][S().mission-1]);save()}
  /* police drop whoever is attacking you before they worry about you */

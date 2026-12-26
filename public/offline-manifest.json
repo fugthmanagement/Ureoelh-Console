@@ -1,7 +1,7 @@
 {
- "version": "32.0+662270bb3b1f",
- "count": 247,
- "bytes": 48941590,
+ "version": "32.0+5f1afdd9b517",
+ "count": 248,
+ "bytes": 48943147,
  "files": [
   {
    "path": "advanced-games.js",
@@ -54,9 +54,14 @@
    "sha256": "38351585a034761911dbecc2cbf0ebad76ef8e86022928b3ae0a52693961ed2c"
   },
   {
+   "path": "city-handset.js",
+   "size": 1381,
+   "sha256": "5ffa4c3e896d4feda6db9c3dc65a0ca5fda22a1c00278fd3da72a72c3da1ec93"
+  },
+  {
    "path": "city-hustle.js",
-   "size": 10685,
-   "sha256": "cda72c0237648b347ece4265f3046d2be94f41f3238816fefbc94bc53d65ea6e"
+   "size": 10766,
+   "sha256": "c6c5f5a3a077a17a783db030cc420db73784b009b91b19154bb535236d2fe86f"
   },
   {
    "path": "city-interiors.js",
@@ -65,8 +70,8 @@
   },
   {
    "path": "city-jobs.js",
-   "size": 12217,
-   "sha256": "0ca51a8fbb12257624aaf16a222942baceb5c0141a4d4f82189c4d444abc2db0"
+   "size": 12211,
+   "sha256": "d2f657282513e0ed0120d116082f8af7235e1ddbc529275995f65857ac3e5c36"
   },
   {
    "path": "city-life.js",
@@ -80,8 +85,8 @@
   },
   {
    "path": "city-missions.js",
-   "size": 5629,
-   "sha256": "f5d6e0876516974e7087b1abe1c0f19a396b00471b30f6b7c193d57b69e3edd8"
+   "size": 5673,
+   "sha256": "a7a6924fa62614def58e35e8504e765db7e7dd9e3d065f18e87c50428ed43baf"
   },
   {
    "path": "city-more.js",
@@ -120,8 +125,8 @@
   },
   {
    "path": "city.html",
-   "size": 3961,
-   "sha256": "58c79477416c21d49547b12c55d8a7c5de1575a2a950fd5680d5eb10ae1f1887"
+   "size": 4018,
+   "sha256": "5a8cb6eb855b73e8b92d08c5b1de46f9bbd02cbb6fb4cccfd98c930e2d4191b2"
   },
   {
    "path": "city3d.js",
