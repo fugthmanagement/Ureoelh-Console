@@ -59,7 +59,7 @@
       "pack": "Ultimate House Interior Pack",
       "license": "CC0-1.0",
       "source_url": "https://quaternius.com/packs/ultimatehomeinterior.html",
-      "download_url": "https://quaternius.itch.io/ultimate-house-interior-pack",
+      "download_url": "https://poly.pizza/bundle/Ultimate-House-Interior-Pack-2SXnFbwFzm",
       "categories": [
         "apartments",
         "store_interiors",
@@ -68,22 +68,30 @@
         "kitchen",
         "bathroom"
       ],
-      "status": "source_verified_pack_not_yet_imported"
+      "status": "source_verified_pack_not_yet_imported",
+      "formats": [
+        "FBX",
+        "GLB"
+      ]
     },
     {
       "id": "quaternius-cars",
       "creator": "Quaternius",
-      "pack": "Cars Pack",
+      "pack": "LowPoly Cars",
       "license": "CC0-1.0",
-      "source_url": "https://quaternius.com/packs/cars.html",
-      "download_url": "https://quaternius.itch.io/cars",
+      "source_url": "https://quaternius.itch.io/lowpoly-cars",
+      "download_url": "https://quaternius.itch.io/lowpoly-cars",
       "categories": [
         "sedans",
         "sports_cars",
-        "police_cars",
-        "traffic"
+        "civilian_traffic"
       ],
-      "status": "source_verified_pack_not_yet_imported"
+      "status": "source_verified_CC0_conversion_to_GLB_required",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "Blend"
+      ]
     },
     {
       "id": "poly-pizza-city-pack",
