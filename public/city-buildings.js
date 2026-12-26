@@ -6,7 +6,7 @@ function mat(c,glow=false){const k=c+glow;if(!mats.has(k))mats.set(k,glow?new T.
 function box(g,c,x,y,z,sx,sy,sz,glow=false){const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
 function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function makeInterior(b,index){const saved=(S().buildingRooms||={})[b.id]||{},seed=saved.seed||((index+1)*7919+Math.floor(Math.abs(b.x*13+b.z*29))+1),r=rng(seed),kind=saved.kind||(b.kind==='apartment'?'apartment':r()<.25?'apartment':r()<.62?'store':r()<.82?'office':'hangout'),w=8+Math.floor(r()*3),d=7+Math.floor(r()*3),x=1100+index*42,z=0,g=new T.Group();g.position.set(x,0,z);G.scene.add(g);
- const room={id:b.id,x,z,w,d,solids:[],spots:[],g,seed,kind};rooms.push(room);
+ const room={id:b.id,x,z,w,d,solids:[],spots:[],g,seed,kind};rooms.push(room);const wallSolid=(px,pz,sx,sz)=>room.solids.push({x:x+px,z:z+pz,w:sx/2,d:sz/2});wallSolid(0,-d,w*2,.5);wallSolid(-w,0,.5,d*2);wallSolid(w,0,.5,d*2);wallSolid(-w/2-.65,d,w-.7,.5);wallSolid(w/2+.65,d,w-.7,.5);
  const floor=kind==='store'?'#34445a':kind==='apartment'?'#526174':kind==='office'?'#3b4657':'#302b4c',wall=kind==='store'?'#26384e':kind==='apartment'?'#34445e':kind==='office'?'#29384d':'#302044';
  box(g,floor,0,0,0,w*2,.12,d*2);box(g,wall,0,2,-d,w*2,4,.35);box(g,wall,-w,2,0,.35,4,d*2);box(g,wall,w,2,0,.35,4,d*2);box(g,wall,0,2,d,w*2,4,.35);
  box(g,'#07101f',0,4.1,0,w*2,.15,d*2);
