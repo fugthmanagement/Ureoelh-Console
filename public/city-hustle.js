@@ -52,7 +52,7 @@ function contacts(){const s=S(),f=s.follows||=[],body=frame('Contacts');if(!s.co
  for(const c of s.contacts)row(body,`${c} · ${f.includes(c)?'Following ✓':'Follow'}`,()=>{if(!f.includes(c)){f.push(c);s.followers=(s.followers||0)+1}contacts()})}
 const phoneBtn=[...document.querySelectorAll('button')].find(b=>b.textContent==='📱');
 if(phoneBtn){oldPhone=phoneBtn.onclick;phoneBtn.onclick=()=>{if(!G.playing)return;S().phone?open():(G.oldPhone||oldPhone)()}}
-const deal=el('button','position:fixed;right:160px;bottom:10px;width:64px;height:64px;border-radius:50%;border:2px solid #6f6;background:#062;color:#fff;font:700 13px system-ui;z-index:6','Sell');deal.hidden=true;document.body.append(deal);let buyer=null;deal.onclick=()=>buyer&&sell(buyer);
+const deal=el('button','position:fixed;right:10px;bottom:220px;width:64px;height:64px;border-radius:50%;border:2px solid #6f6;background:#062;color:#fff;font:700 13px system-ui;z-index:6','Sell');deal.hidden=true;document.body.append(deal);let buyer=null;deal.onclick=()=>buyer&&sell(buyer);
 let connectT=60,sec=0,bankT=0;
 G.hooks.push((dt)=>{if(!G.playing)return;const s=S(),h=H(),me=G.hero.position;buyer=null;let bd=4;
  if(h.bags&&!G.car)for(const n of G.people||[]){if(n.down||n.angry||n.temp)continue;const d=n.g.position.distanceTo(me);if(d<bd){bd=d;buyer=n}}deal.hidden=!buyer;
