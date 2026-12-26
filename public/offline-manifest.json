@@ -1,7 +1,7 @@
 {
- "version": "32.0+1ba2bf8acf63",
+ "version": "32.0+236720a644a6",
  "count": 257,
- "bytes": 48980543,
+ "bytes": 48980935,
  "files": [
   {
    "path": "advanced-games.js",
@@ -55,8 +55,8 @@
   },
   {
    "path": "city-combat.js",
-   "size": 8900,
-   "sha256": "40f0d30bc409da3e3f84f5468f5d088ecb25a88bb02b0d75187f0263313275db"
+   "size": 8953,
+   "sha256": "9f604ee492bad9fb3e190c65744a7a3f1668a36cf3b189b9d4397bdb0bacbf8c"
   },
   {
    "path": "city-dispatch.js",
@@ -75,8 +75,8 @@
   },
   {
    "path": "city-goap.js",
-   "size": 10008,
-   "sha256": "3f1b026c2518ac3ad9ed8b780bb30be665b86c2178a623701c697326a311ad27"
+   "size": 10346,
+   "sha256": "1e8491da80ad9c3c3987e4b89da6b9668856507599334b9a820ff85d9cb41c9c"
   },
   {
    "path": "city-handset.js",
@@ -165,8 +165,8 @@
   },
   {
    "path": "city.html",
-   "size": 4466,
-   "sha256": "8c52c8fb063167409e257ac54c5415b33d6fe934b62010917cb117e26f2b9121"
+   "size": 4467,
+   "sha256": "f01c9a8d50de0ebe21ed87e83a33e732a0d7abea4862f38582da99c8e8fda0c5"
   },
   {
    "path": "city3d.js",
