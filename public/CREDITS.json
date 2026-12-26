@@ -24,16 +24,16 @@
       "pack": "Ultimate House Interior Pack",
       "license": "CC0-1.0",
       "source_url": "https://quaternius.com/packs/ultimatehomeinterior.html",
-      "download_url": "https://quaternius.itch.io/ultimate-house-interior-pack",
+      "download_url": "https://poly.pizza/bundle/Ultimate-House-Interior-Pack-2SXnFbwFzm",
       "status": "source_verified_pack_not_yet_imported"
     },
     {
       "creator": "Quaternius",
-      "pack": "Cars Pack",
+      "pack": "LowPoly Cars",
       "license": "CC0-1.0",
-      "source_url": "https://quaternius.com/packs/cars.html",
-      "download_url": "https://quaternius.itch.io/cars",
-      "status": "source_verified_pack_not_yet_imported"
+      "source_url": "https://quaternius.itch.io/lowpoly-cars",
+      "download_url": "https://quaternius.itch.io/lowpoly-cars",
+      "status": "source_verified_CC0_conversion_to_GLB_required"
     },
     {
       "creator": "Multiple creators; per-model attribution listed by bundle",
