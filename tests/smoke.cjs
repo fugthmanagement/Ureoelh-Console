@@ -235,6 +235,8 @@ require('./vectorstrike-hud.cjs');
  assert.ok(core.includes("title:'MAVERICK CITY'")&&core.includes('Mael Elijah Lawrence'),'Maverick City and Mael Elijah Lawrence are the game identity');
  assert.ok(core.includes('room.g.visible=room===activeRoom'),'only the active far-away interior room is rendered');
  assert.ok(models.includes('new GLTFLoader()')&&models.includes('fallback(error)'),'GLB loader supports local assets and primitive fallback');
+ for(const file of ['public/city-models.js','public/vendor/GLTFLoader.js','public/vendor/BufferGeometryUtils.js','public/vendor/SkeletonUtils.js'])execFileSync(process.execPath,['--check',file]);
+ assert.ok(models.includes('cloneSkinned')&&models.includes('SkeletonUtils.js'),'skinned GLB clones use independent skeletons');
  assert.ok(assets.sources.some(x=>x.license==='CC0-1.0')&&credits.protagonist==='Mael Elijah Lawrence','asset sources and protagonist credits are recorded');
  assert.ok(cars.includes('G.lethal=()=>Date.now()<(G.deadlyForceUntil||0)'),'police lethal authority requires recent deadly action, not wanted stars or weapon possession');
  assert.ok(cars.includes('if(G.lethal?.()&&stars>=2'),'cruiser gunfire is gated by deadly-force state');
