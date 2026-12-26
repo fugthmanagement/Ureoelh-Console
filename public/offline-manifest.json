@@ -1,5 +1,5 @@
 {
- "version": "32.0+3dfff5bf4aa8",
+ "version": "32.0+b2318ceccc18",
  "count": 257,
  "bytes": 48991325,
  "files": [
@@ -166,7 +166,7 @@
   {
    "path": "city.html",
    "size": 4466,
-   "sha256": "3414f8d833af60859b792b004b55a39b477c30c5a23da2be8600ac736c54ef37"
+   "sha256": "89363e26f1a71f564ad6c87a03bc55699c043c9dbcbcf4efcd2aab5afd0b5b1f"
   },
   {
    "path": "city3d.js",
