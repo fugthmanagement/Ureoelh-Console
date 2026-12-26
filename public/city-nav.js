@@ -1,6 +1,6 @@
 // One navigation manager: every mission, phone destination and map tap ends up here. Routes follow the streets.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,say} from './city3d.js?v=13';
+import {G,PLACES,say} from './city3d.js?v=14';
 const road=v=>Math.max(-4,Math.min(3,Math.round((v-22)/44)))*44+22,me=()=>(G.car?G.car.g:G.hero).position;
 function target(){const o=G.objective||{},p=o.at&&PLACES[o.at];if(p)return{x:p.door.x,z:p.door.z,name:o.text||p.name};if(o.x!==undefined)return{x:o.x,z:o.z,name:o.text};const w=G.s?.way;return w?{x:w.x,z:w.z,name:'Waypoint'}:null}
 function route(a,b){const ax=road(a.x),bz=road(b.z);return [[a.x,a.z],[ax,a.z],[ax,bz],[b.x,bz],[b.x,b.z]]}
