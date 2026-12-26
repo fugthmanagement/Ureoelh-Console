@@ -43,5 +43,11 @@
       "download_url": "https://poly.pizza/bundle/City-Pack-q11onRvPoJ",
       "status": "catalogue_only_individual_asset_license_check_required"
     }
-  ]
+  ],
+  "art_direction": {
+    "name": "Maverick City Neon New York palette",
+    "source": "Original project art direction; palette values and material harmonization authored for Maverick City",
+    "file": "city-art-direction.json"
+  },
+  "asset_import_status": "No external model binaries imported yet; source packs below are verified candidates, not credits for bundled models."
 }
