@@ -239,7 +239,7 @@ require('./vectorstrike-hud.cjs');
  assert.ok(cardinal.includes('Officer approaches')&&cardinal.includes('Here is the charge'),'citations use a staged explanation before choices');
  assert.ok(hustle.includes("['🧾','Citations'")&&hustle.includes("['🌐','Web'")&&hustle.includes('function citations()')&&hustle.includes('function web()'),'phone has citation ledger and preset Web apps');
  assert.ok(items.includes('INVENTORY')&&items.includes('Umbrella'),'utility inventory wheel includes the umbrella');
- assert.ok(html.includes('city-items.js?v=1'),'inventory wheel is loaded by City Breakout');
+ assert.ok(html.includes('city-items.js?v=2'),'inventory wheel is loaded by City Breakout');
  assert.ok(life.includes("G.s.weapon==='Umbrella'&&(G.s.umbrella||o.includes('Umbrella'))"),'player umbrella only renders when owned and selected');
  assert.ok(hustle.includes('right:10px;bottom:220px;width:64px;height:64px'),'Sell button is moved above the touch-control wheels');
  for(const f of ['city-cars.js','city-police.js','city-combat.js','city-cardinal.js','city-hustle.js','city-life.js','city-items.js'])execFileSync(process.execPath,['--input-type=module','--check'],{input:read(f)});
