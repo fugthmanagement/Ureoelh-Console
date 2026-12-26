@@ -1,7 +1,7 @@
 {
- "version": "32.0+39ed9eb851e8",
+ "version": "32.0+51feed8a720a",
  "count": 370,
- "bytes": 83401864,
+ "bytes": 83401885,
  "files": [
   {
    "path": "CREDITS.json",
@@ -610,8 +610,8 @@
   },
   {
    "path": "city-hustle.js",
-   "size": 12535,
-   "sha256": "55657dac2ebef6be01e94fb9c7fe0a114e0ae50be3a4f33786589b9394d3d949"
+   "size": 12556,
+   "sha256": "cac0c222b80e12adde2e94eb6b8192e7ccf825bf824c2453b34f562d7517603c"
   },
   {
    "path": "city-interiors.js",
@@ -706,7 +706,7 @@
   {
    "path": "city.html",
    "size": 5433,
-   "sha256": "4bba9245315c828d37e64a8eea0ae95f7a5fbcefa13583cacc1f1286c736acb7"
+   "sha256": "4fb9d383c2284411c74cbee9c7149a9252292dd7067d46c2825324bb7276e140"
   },
   {
    "path": "city3d.js",
@@ -1496,7 +1496,7 @@
   {
    "path": "sw.js",
    "size": 8173,
-   "sha256": "6a1e19c19b4a2d9f22d45b43c0e99e11db7bb7d7bc87d650e99c38884cf63a1d"
+   "sha256": "6e79c4422f76a7a167050aaf27154517bd34d520fca5a2096cd272b46337750c"
   },
   {
    "path": "thumbs/blocks.svg",
