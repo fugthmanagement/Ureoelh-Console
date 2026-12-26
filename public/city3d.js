@@ -47,12 +47,12 @@ export function person(shirt){const g=new T.Group(),skin=pick(['#8d5a3b','#c68a5
 export function walk(g,moving,t){const s=moving?Math.sin(t*9)*.7:0;g.legs[0].rotation.x=s;g.legs[1].rotation.x=-s;g.arms[0].rotation.x=-s;g.arms[1].rotation.x=s}
 const hero=person('#39e8ff');
 export const rooms=[];export{solids};
-G.buildings=buildings;
 export function blocked(x,z,r=.5){if(x>500)return !rooms.some(m=>Math.abs(x-m.x)<m.w-r&&Math.abs(z-m.z)<m.d-r&&!m.solids.some(o=>Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r));const main=Math.abs(x)<=HALF+8&&Math.abs(z)<=HALF+8,east=x>HALF&&x<HALF+150&&Math.abs(z)<120,sea=z>HALF&&z<HALF+70&&Math.abs(x)<=HALF;return !(main||east||sea)||solids.some(s=>Math.abs(x-s.x)<s.w+r&&Math.abs(z-s.z)<s.d+r)}
 export function move(o,dx,dz){if(o.x>500){if(!blocked(o.x+dx,o.z))o.x+=dx;if(!blocked(o.x,o.z+dz))o.z+=dz;return}if(blocked(o.x,o.z)){o.x+=dx;o.z+=dz;o.x=clamp(o.x,-HALF,HALF+150);o.z=clamp(o.z,-HALF,HALF+70);return}if(!blocked(o.x+dx,o.z))o.x+=dx;if(!blocked(o.x,o.z+dz))o.z+=dz}
 /* ---------- state, controls ---------- */
 const fresh=()=>({hp:100,weapon:'Fists',ammo:0,owned:['Fists'],cash:12,phone:false,fit:'Release fit',umbrella:false,contacts:[],rep:0,heat:0,jobs:0,licks:0,chapter:1,clock:0,x:-88,z:97,savedAt:0});
 export const G={joy:null,keys:null,car:null,wanted:0,s:fresh(),hero,scene,camera,hemi,sun,towers,playing:false,hooks:[],action:null,objective:{text:'Get to your apartment',at:'home'}};
+G.buildings=buildings;
 export function save(){G.s.x=hero.position.x;G.s.z=hero.position.z;G.s.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(G.s))}catch{}}
 let sayT=0;export function say(t,s=4){$('say').textContent=t;$('say').hidden=false;sayT=s}
 export function panel(title,text,choices){const p=$('panel');p.replaceChildren();p.hidden=false;const h=document.createElement('h3');h.textContent=title;p.append(h);if(text){const d=document.createElement('p');d.textContent=text;p.append(d)}for(const [label,fn] of [...choices,['Close',()=>{}]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{p.hidden=true;fn();save()};p.append(b)}}
