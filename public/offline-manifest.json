@@ -1,7 +1,7 @@
 {
- "version": "32.0+5f1afdd9b517",
- "count": 248,
- "bytes": 48943147,
+ "version": "32.0+db193185fa91",
+ "count": 250,
+ "bytes": 48954387,
  "files": [
   {
    "path": "advanced-games.js",
@@ -52,6 +52,11 @@
    "path": "city-games.js",
    "size": 4259,
    "sha256": "38351585a034761911dbecc2cbf0ebad76ef8e86022928b3ae0a52693961ed2c"
+  },
+  {
+   "path": "city-goap.js",
+   "size": 10008,
+   "sha256": "c386efce76dd3ee5c099042c1eb383095bc90bd5563d053b47a3ec7d25901492"
   },
   {
    "path": "city-handset.js",
@@ -125,8 +130,8 @@
   },
   {
    "path": "city.html",
-   "size": 4018,
-   "sha256": "5a8cb6eb855b73e8b92d08c5b1de46f9bbd02cbb6fb4cccfd98c930e2d4191b2"
+   "size": 4072,
+   "sha256": "ba70dd229d93e7bef4c4ef4a9601bab46711fcdb9705ed94a5ff049299b8ef46"
   },
   {
    "path": "city3d.js",
@@ -222,6 +227,11 @@
    "path": "genesis.js",
    "size": 652,
    "sha256": "90804babecae498314c1b8b8d7016feaae6f0b2f3b7dc0f64fc90e625748aadc"
+  },
+  {
+   "path": "goap.js",
+   "size": 1178,
+   "sha256": "f1feb559a041527fb66406c766bbdd8f465007b7d7216b252ec8fbce1c4bee4a"
   },
   {
    "path": "harvest-empire.js",
