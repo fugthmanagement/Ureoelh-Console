@@ -3,13 +3,13 @@ import * as T from './vendor/three.module.js';
 import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=8';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
-const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32},{name:'Motorcycle',price:70,max:30,bike:true}];
+const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
 function build(k,color){const g=new T.Group();if(k.bike){mesh(g,unit,color,0,.8,0,.35,.4,1.5);for(const z of [-.8,.8])mesh(g,wheel,'#111',0,.42,z).rotation.z=Math.PI/2;mesh(g,unit,'#bbb',0,1.15,.6,.9,.08,.08)}
  else{const low=k.name!=='Sedan'?-.12:0;mesh(g,unit,color,0,.8+low,0,2,.7,4.2);mesh(g,unit,'#1a2233',0,1.38+low,-.3,1.8,.55,2);for(const x of [-.95,.95])for(const z of [-1.35,1.35])mesh(g,wheel,'#111',x,.42,z).rotation.z=Math.PI/2;for(const x of [-.65,.65]){mesh(g,unit,'#fff6c0',x,.85+low,2.12,.45,.2,.05);mesh(g,unit,'#ff2a3c',x,.85+low,-2.12,.45,.2,.05)}}
  G.scene.add(g);return g}
 function seated(shirt){const p=person(shirt);p.legs[0].rotation.x=p.legs[1].rotation.x=-1.4;p.arms[0].rotation.x=p.arms[1].rotation.x=-1.1;return p}
 export const cars=Array.from({length:22},(_,i)=>{const kind=KINDS[i%7===3?2:i%4===1?3:i%5===2?1:0],g=build(kind,pick(['#c4323f','#2f6fd0','#e0b030','#1f9b8b','#7a3fa0','#d8d8e0','#222831'])),vertical=i%2===0,dir=i%4<2?1:-1,road=(i%7-4)*44+22+dir*3,p=rnd(-150,150);
- const c={g,kind,vertical,dir,road,p,speed:rnd(9,15),v:0,hp:100,driver:null,hot:false,parked:i>=18};
+ const c={g,kind,kindIndex:KINDS.indexOf(kind),vertical,dir,road,p,speed:rnd(9,15),v:0,hp:100,driver:null,hot:false,parked:i>=18};
  if(!c.parked){c.driver=seated(pick(['#ffad72','#76d9ff','#74d6a0','#e8e8f0']));g.add(c.driver);c.driver.position.set(kind.bike?0:-.4,kind.bike?.25:-.05,0)}
  place(c);return c});
 function place(c){c.g.position.set(c.vertical?c.road:c.p,0,c.vertical?c.p:c.road);c.g.rotation.y=c.vertical?(c.dir>0?0:Math.PI):c.dir*Math.PI/2}
@@ -28,13 +28,14 @@ for(const b of drive.children){const k=b.dataset.k;b.onpointerdown=()=>G.keys[k]
 let gas=0,brake=0;const hold=(el,set)=>{el.addEventListener('pointerdown',()=>set(1));for(const e of ['pointerup','pointerleave','pointercancel'])el.addEventListener(e,()=>set(0))};hold(act,v=>gas=v);hold(run,v=>brake=v);
 let oldRun='';
 function ui(on){drive.hidden=!on;stick.hidden=on;exitBtn.hidden=!on;if(on){oldRun=run.textContent;run.textContent='Brake';act.textContent='Gas'}else run.textContent=oldRun||'Run';gas=brake=0;G.keys.a=G.keys.d=0}
-function enter(c){if(c.driver){const d=c.driver;c.g.remove(d);G.scene.add(d);d.position.copy(c.g.position);d.position.x+=2;d.legs[0].rotation.x=d.legs[1].rotation.x=0;d.arms[0].rotation.x=d.arms[1].rotation.x=0;flee.push({g:d,t:6});c.driver=null;c.hot=true;say(pick(['Driver: HEY! That is my ride!','Driver: Somebody call the police!','Driver: You picked the wrong one!']));if(Math.random()<.6)G.crime(1,'Carjacking.')}
+export function spawnCar(i,color,x,z){const kind=KINDS[i]||KINDS[0],g=build(kind,color);g.position.set(x,0,z);const c={g,kind,kindIndex:i,vertical:true,dir:1,road:x,p:z,speed:0,v:0,hp:100,driver:null,hot:false,parked:true};cars.push(c);return c}
+export function enter(c){if(c.driver){const d=c.driver;c.g.remove(d);G.scene.add(d);d.position.copy(c.g.position);d.position.x+=2;d.legs[0].rotation.x=d.legs[1].rotation.x=0;d.arms[0].rotation.x=d.arms[1].rotation.x=0;flee.push({g:d,t:6});c.driver=null;c.hot=true;say(pick(['Driver: HEY! That is my ride!','Driver: Somebody call the police!','Driver: You picked the wrong one!']));if(Math.random()<.6)G.crime(1,'Carjacking.')}
  else if(!c.mine){c.hot=true;if(Math.random()<.3)G.crime(1,'Someone saw you take it.')}
  c.mine=true;c.v=0;G.car=c;G.hero.visible=true;c.g.add(G.hero);G.hero.position.set(c.kind.bike?0:-.4,c.kind.bike?.25:-.05,0);G.hero.rotation.set(0,0,0);G.hero.legs[0].rotation.x=G.hero.legs[1].rotation.x=-1.4;ui(true)}
-function leave(quiet){const c=G.car;if(!c)return;G.car=null;G.scene.add(G.hero);const a=c.g.rotation.y,x=c.g.position.x,z=c.g.position.z;G.hero.position.set(x,0,z);for(const s of [2.2,-2.2]){const nx=x+Math.cos(a)*s,nz=z-Math.sin(a)*s;if(!G.blocked(nx,nz)){G.hero.position.set(nx,0,nz);break}}G.hero.legs[0].rotation.x=G.hero.legs[1].rotation.x=0;ui(false)}
+export function leave(quiet){const c=G.car;if(!c)return;G.car=null;G.scene.add(G.hero);const a=c.g.rotation.y,x=c.g.position.x,z=c.g.position.z;G.hero.position.set(x,0,z);for(const s of [2.2,-2.2]){const nx=x+Math.cos(a)*s,nz=z-Math.sin(a)*s;if(!G.blocked(nx,nz)){G.hero.position.set(nx,0,nz);break}}G.hero.legs[0].rotation.x=G.hero.legs[1].rotation.x=0;ui(false)}
 exitBtn.onclick=()=>leave();
 function sell(c){if(G.wanted>0)return say('Chop shop: You are too hot. Lose the police first.');const value=Math.round(c.kind.price*(c.hp/100)*(c.hot?.6:1));
- panel('Chop Shop',`${c.kind.name}, ${Math.round(c.hp)}% condition${c.hot?', reported stolen (pays less)':''}.`,[[`Sell for $${value}`,()=>{leave();G.s.cash+=value;c.mine=c.hot=false;c.hp=100;c.parked=true;c.g.position.set(rnd(-150,150),0,(Math.random()<.5?-1:1)*(44*(1+Math.random()*2|0))+19);say('Sold: +$'+value)}]])}
+ panel('Chop Shop',`${c.kind.name}, ${Math.round(c.hp)}% condition${c.hot?', reported stolen (pays less)':''}.`,[['📝 Register to me — $20',()=>G.register?.(c)],[`Sell for $${value}`,()=>{if(c.reg!=null)return say('That one is registered to you. It is not for sale.');leave();G.s.cash+=value;c.mine=c.hot=false;c.hp=100;c.parked=true;c.g.position.set(rnd(-150,150),0,(Math.random()<.5?-1:1)*(44*(1+Math.random()*2|0))+19);say('Sold: +$'+value)}]])}
 let chopAsked=false;
 G.hooks.push((dt,t)=>{const h=G.hero.position,me=G.car?G.car.g.position:h;
  // traffic
