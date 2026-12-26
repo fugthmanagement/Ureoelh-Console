@@ -1,7 +1,7 @@
 {
- "version": "32.0+7625289d2928",
+ "version": "32.0+1f5babfb5a52",
  "count": 369,
- "bytes": 83391774,
+ "bytes": 83394081,
  "files": [
   {
    "path": "CREDITS.json",
@@ -550,8 +550,8 @@
   },
   {
    "path": "city-buildings.js",
-   "size": 5135,
-   "sha256": "766c0881ae07fd784de2897d19a4069fe6a2a53633a7d93a54e2bd86c19272da"
+   "size": 7442,
+   "sha256": "87385a77a4fe80766509777e926f4a5f22bdc817329b17ad40d33f0767540867"
   },
   {
    "path": "city-cardinal.js",
@@ -701,7 +701,7 @@
   {
    "path": "city.html",
    "size": 5377,
-   "sha256": "4e8e8dcf2cb5cd0e93d24d4f701db0ed8705f7eeb1130e9a2e7d486a5a235656"
+   "sha256": "2825b5929b27796cbd5173f16b984cb858afeaf1f6812d9d8b6e1985c9231302"
   },
   {
    "path": "city3d.js",
