@@ -1,7 +1,7 @@
 {
- "version": "32.0+05dfeb5b7bf1",
+ "version": "32.0+5a8f4f75d720",
  "count": 234,
- "bytes": 48849214,
+ "bytes": 48849564,
  "files": [
   {
    "path": "advanced-games.js",
@@ -115,13 +115,13 @@
   },
   {
    "path": "games.js",
-   "size": 15322,
-   "sha256": "e222c990661dc02005959402d888afc49ff0ff7fd21198d34169cc4e1f9577b1"
+   "size": 15497,
+   "sha256": "f614433ab67562324487179c4e03331a087f4910c76f2337c8bfb0a782f24d51"
   },
   {
    "path": "games.json",
-   "size": 2172,
-   "sha256": "1ca5ba61a59115b29842256d5e81375f76d8316e4cf76c29bb9a6f196c63c5a0"
+   "size": 2347,
+   "sha256": "a76ac2c38669501cffe39046c69c2a138e4e135c1dd794a26c0704f8ee13998f"
   },
   {
    "path": "genesis-civilization.js",

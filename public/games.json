@@ -89,5 +89,12 @@
   "genre": "Puzzle",
   "color": "#ff70d6",
   "description": "Swap adjacent gems to create lines of three."
+ },
+ {
+  "id": "citybreakout",
+  "title": "City Breakout",
+  "genre": "Action",
+  "color": "#4fe2ff",
+  "description": "Build a new life after release in a living open city."
  }
 ]
