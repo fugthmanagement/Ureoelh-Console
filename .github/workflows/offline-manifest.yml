@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
 
 concurrency:
   group: offline-manifest
@@ -22,8 +21,6 @@ jobs:
           node-version: '20'
       - run: node tools/make-offline-manifest.js
       - name: Commit and redeploy if it changed
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$(git status --porcelain public)" ]; then exit 0; fi
           git config user.name "github-actions[bot]"
@@ -33,4 +30,3 @@ jobs:
           # Other public-file pushes may land while the manifest is being built.
           git pull --rebase origin main
           git push
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
