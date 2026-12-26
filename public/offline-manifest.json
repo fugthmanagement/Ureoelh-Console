@@ -1,5 +1,5 @@
 {
- "version": "32.0+236720a644a6",
+ "version": "32.0+82ccc327b447",
  "count": 257,
  "bytes": 48980935,
  "files": [
@@ -86,7 +86,7 @@
   {
    "path": "city-hustle.js",
    "size": 11990,
-   "sha256": "e2d366dd34f82302a299bbacfd111ebe718177cd3c5176f82a282971e0e51474"
+   "sha256": "a09fb8a7c85655ea3139766414f224331c83a5d8098bd8bf9c4e1318ecc1c195"
   },
   {
    "path": "city-interiors.js",
