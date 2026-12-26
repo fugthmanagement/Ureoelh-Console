@@ -1,5 +1,5 @@
 // Ride app: cabs, a waypoint you pick on the map, your registered vehicles (track / call) and self-driving.
-import {G,PLACES,say,panel,save} from './city3d.js?v=11';
+import {G,PLACES,say,panel,save} from './city3d.js?v=12';
 import {cars,spawnCar,enter,leave} from './city-cars.js?v=12';
 const road=v=>Math.round((v-22)/44)*44+22;
 const route=(a,b)=>[{x:road(a.x),z:a.z},{x:road(a.x),z:road(b.z)},{x:b.x,z:road(b.z)},{x:b.x,z:b.z}];
