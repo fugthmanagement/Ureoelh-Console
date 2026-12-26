@@ -1,7 +1,7 @@
 {
- "version": "32.0+b9761467afce",
- "count": 241,
- "bytes": 48894744,
+ "version": "32.0+f0349d2ae7db",
+ "count": 242,
+ "bytes": 48905429,
  "files": [
   {
    "path": "advanced-games.js",
@@ -54,6 +54,11 @@
    "sha256": "9e3e9959186a17c5931d2dfcbf3d304a77cbbcd46b08b0468d9e4859ba5e90f2"
   },
   {
+   "path": "city-hustle.js",
+   "size": 10629,
+   "sha256": "38fd258414f726900a03c9e3fa7f0bdfa286ee8a15440c0930aa2073ff2a99a5"
+  },
+  {
    "path": "city-interiors.js",
    "size": 12620,
    "sha256": "7ab1ddb38d9d00d20c83c5c85f6c2585a2f1c44fca739245a054d28fe8486a6f"
@@ -95,8 +100,8 @@
   },
   {
    "path": "city.html",
-   "size": 3680,
-   "sha256": "d10c2caf7682c65991a3d1753d70f6b2609d5ade2a52d4a64310dcf94659e7c1"
+   "size": 3736,
+   "sha256": "62d8b5a795b4ac7c6babf0cbdfcf4929f73e5ed693ac61381848706676ce6356"
   },
   {
    "path": "city3d.js",
@@ -871,7 +876,7 @@
   {
    "path": "sw.js",
    "size": 8157,
-   "sha256": "2b262a6329b447bd52199dfa3b0df0b756f8eb98c2deef4276214d3ae430bda1"
+   "sha256": "f2fff4d01dd5a2fedb6cb12f126a247a4dad00ddc4b33d60fe40f0383ca00a18"
   },
   {
    "path": "thumbs/blocks.svg",
