@@ -1,7 +1,7 @@
 {
- "version": "32.0+61dc703d9277",
- "count": 238,
- "bytes": 48872212,
+ "version": "32.0+2e948717013a",
+ "count": 239,
+ "bytes": 48876263,
  "files": [
   {
    "path": "advanced-games.js",
@@ -117,6 +117,11 @@
    "path": "game-menu.css",
    "size": 1160,
    "sha256": "3da2dd2338085f089667c4ae851947ee6d9718602857397a8bc1fcb580665a85"
+  },
+  {
+   "path": "game-menu.js",
+   "size": 3962,
+   "sha256": "aafc2142ad5d7596a89724df6ae8ac4ac9297bd363c13a4b36ab661380dc5d9c"
   },
   {
    "path": "game-sound.js",
@@ -740,8 +745,8 @@
   },
   {
    "path": "play.html",
-   "size": 5001,
-   "sha256": "660f279f936aafcf5600462e4fec60fe9f75a96bdf23f28146a85f88495e7a1f"
+   "size": 5047,
+   "sha256": "f38a6e783fdd2fcdfeb5d4a33c383d0e02c01ccc5d2d6bc56d415e22860b02a2"
   },
   {
    "path": "play.js",
@@ -855,8 +860,8 @@
   },
   {
    "path": "sw.js",
-   "size": 8114,
-   "sha256": "7c84e04f8709a40d4ec832a74d588ba5d1c59a3a5e471a5baffb3ae36be4711a"
+   "size": 8157,
+   "sha256": "994b471f9c45cbf1c14f8d8c64d23553b2015c773abfce00bdb666a46052d745"
   },
   {
    "path": "thumbs/blocks.svg",
