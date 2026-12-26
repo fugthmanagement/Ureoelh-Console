@@ -1,5 +1,5 @@
 // Each story mission continues after its first job: meet the contact, make a call, shake the heat, bring it home.
-import {G,person,panel,say} from './city3d.js?v=13';
+import {G,person,panel,say} from './city3d.js?v=14';
 const NAMES=['Dre','Tasha','Old Man Pope','Kiko','Simone'],SPOTS=[[-22,22],[66,-22],[-66,-66],[22,66],[-22,-110]],HOME=[215,-40];
 let contact=null,asked=false;
 function aim(x,z,text){G.manual=true;G.objective={text,x,z};G.s.way={x,z}}
