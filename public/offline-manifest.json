@@ -1,7 +1,7 @@
 {
- "version": "32.0+68d69c5e98a9",
- "count": 243,
- "bytes": 48913030,
+ "version": "32.0+129036f010f1",
+ "count": 245,
+ "bytes": 48926329,
  "files": [
   {
    "path": "advanced-games.js",
@@ -60,8 +60,13 @@
   },
   {
    "path": "city-interiors.js",
-   "size": 12621,
-   "sha256": "714d120d78fcced7fe45b19acafa1c96adb89a7175ef6ea44a4dcb2df9bf53ea"
+   "size": 12639,
+   "sha256": "c067abca100d7330de18c820dbbb44653b57cfcfe9941864727af077e0b9668e"
+  },
+  {
+   "path": "city-jobs.js",
+   "size": 11637,
+   "sha256": "d7025c4ae47a73289509339b005d67b56b0001d869aae3bbfc7f9d455db66837"
   },
   {
    "path": "city-life.js",
@@ -105,8 +110,8 @@
   },
   {
    "path": "city.html",
-   "size": 3792,
-   "sha256": "e61890a4835c40746b938db7a172b8d3481e874a9f52555cacfd36d8d18220f8"
+   "size": 3846,
+   "sha256": "a6c2117f8174872acd5b97a0e10db7442515a0564fe5a064de74ce3b5d20ed36"
   },
   {
    "path": "city3d.js",
@@ -127,6 +132,11 @@
    "path": "console-webgl.js",
    "size": 12383,
    "sha256": "a740bb86f30b74ff4bbb2cb4a7ea61d87f74889b7f46f934faed8a4143ab00c9"
+  },
+  {
+   "path": "crew.js",
+   "size": 1574,
+   "sha256": "f016f565d5bc33cdd24fef54e897c6148de54763e27df34dc1bfa0f32511f50b"
   },
   {
    "path": "game-account.js",
@@ -880,8 +890,8 @@
   },
   {
    "path": "sw.js",
-   "size": 8157,
-   "sha256": "c5b3fd1ed51b76f03d435b0383adc411245fcc43e567719b06a2086fbe3ef074"
+   "size": 8173,
+   "sha256": "29da7f0f43c3041244050185ae8a5fa81ce6619481b2ab7e0e985febee3f318c"
   },
   {
    "path": "thumbs/blocks.svg",

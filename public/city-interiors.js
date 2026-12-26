@@ -83,7 +83,7 @@ function exit(){const h=G.hero.position,go=()=>{h.set(back?.x??G.s.x,0,back?.z??
  panel('You have not paid',b.map(i=>i.name).join(', '),[['🏃 Run out with it',()=>{go();loot=b.slice();cart=loot.length>2?loot:null;hand=cart?[]:loot;G.crime?.(loot.length>2?2:1,'Shoplifting!');say('Get it to your car! Unload it there.',5)}]])}
 G.hooks.push((dt,t)=>{const h=G.hero.position;bagBtn.hidden=!G.playing;if(!G.playing)return;dress();
  /* never save a position inside a room */
- if(h.x>500){const m=rooms.find(r=>Math.abs(h.x-r.x)<r.w);if(!m||G.car)return;G.action=null;const near=m.spots.find(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8);if(near)G.action={label:near.label,run:near.run};else if(h.z>m.d-1.7&&back)G.action={label:'Exit',run:exit};else if(!back&&h.x>500){h.set(PLACES.home.door.x,0,PLACES.home.door.z+2)}}
+ if(h.x>850){}else if(h.x>500){const m=rooms.find(r=>Math.abs(h.x-r.x)<r.w);if(!m||G.car)return;G.action=null;const near=m.spots.find(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8);if(near)G.action={label:near.label,run:near.run};else if(h.z>m.d-1.7&&back)G.action={label:'Exit',run:exit};else if(!back&&h.x>500){h.set(PLACES.home.door.x,0,PLACES.home.door.z+2)}}
  else{for(const id of ['home','clothes','store']){const d=PLACES[id].door;if(!G.car&&Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.action={label:id==='home'?'Go inside':'Shop',run:()=>enter(id)}}
   if(back&&!G.car){back=null}
   if(loot.length){const c=nearCar();if(c&&!G.car)G.action={label:'Unload into car',run:()=>{for(const i of loot){if(i.type==='food')trunk().push(i);else give(i)}loot=[];cart=null;hand=[];shown='';dress();say('Unloaded. Now get out of here.')}};if(!(cart||hand.length))loot=[]}}
