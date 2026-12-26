@@ -213,6 +213,18 @@ require('./living.cjs');
  assert.ok(cardinal.includes('officers:40,cruisers:9'),'CARDINAL retains finite police capacity');
  console.log('PASS City Breakout delayed police dispatch integration');
 }
+
+{
+ const html=fs.readFileSync('public/city.html','utf8'),core=fs.readFileSync('public/city3d.js','utf8'),missions=fs.readFileSync('public/city-missions.js','utf8'),stages=fs.readFileSync('public/city-stages.js','utf8'),cinematic=fs.readFileSync('public/city-cinematic.js','utf8');
+ assert.ok(html.includes('city-cinematic.js?v=1'),'City Breakout loads the shared cinematic arrival layer');
+ assert.ok(core.includes('focusHero?hero.position')&&core.includes('focusHero:true'),'cutscenes use a close actor-focused camera');
+ assert.ok(missions.includes('Threads · Debt collection')&&missions.includes('Take the $60 he offers')&&missions.includes('Demand the full amount'),'Threads mission explains the objective and offers clear choices');
+ assert.ok(missions.includes('distance<11')&&missions.includes('distance<8'),'mission arrivals have a prompt radius and automatic trigger radius');
+ assert.ok(stages.includes('near(x,z,8)'),'story meet-ups trigger within a forgiving arrival radius');
+ assert.ok(cinematic.includes('ARRIVED · ')&&cinematic.includes('APPROACHING · '),'waypoints show approach and arrival feedback');
+ console.log('PASS City Breakout cinematic mission arrival and Threads choices');
+}
+
 require('./city-breakout.cjs');
 require('./vectorstrike-revive.cjs');
 require('./vectorstrike-hud.cjs');
