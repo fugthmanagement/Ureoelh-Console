@@ -60,7 +60,7 @@ G.hooks.push((dt)=>{if(!G.playing)return;const s=S(),h=H(),me=G.hero.position;bu
  if(h.who&&(h.left-=dt)<=0){say(`${h.who}: "Time is up."`,4);cutOff()}
  if(s.bankName&&(bankT+=dt)>120){bankT=0;s.bank=(s.bank||0)*(1+(BANKS.find(b=>b[0]===s.bankName)?.[2]||0))}
  for(let i=(G.people?.length||0)-1;i>=0;i--){const n=G.people[i];if(n.temp&&(n.temp-=dt)<=0){G.scene.remove(n.g);G.people.splice(i,1)}}});
-G.hustle={open,offer,profile,sell};
+G.hustle={open,offer,profile,sell,citations,web};
 +x.amt+' · '+(x.warrant?'WARRANT':due+' game-min left')));row(body,'Pay 
  for(const [icon,name,c,fn] of [['🎬','Missions','#ff375f',()=>{close();G.missionMenu?.()}],['📞','Calls','#35c759',()=>{close();G.oldPhone?.()}],['🏦','Bank','#0a84ff',bank],['💬','Buzz','#ff2d55',social],['📷','Camera','#8e8e93',camera],['🌿','Stash','#30a46c',stashApp],['👥','Contacts','#ff9f0a',contacts],['✖','Close','#555',close]]){const b=el('button','background:none;border:0;color:#fff;font:600 11px system-ui;display:grid;justify-items:center;gap:4px;padding:0');b.append(el('span',`width:54px;height:54px;border-radius:14px;background:${c};display:grid;place-items:center;font-size:27px`,icon),el('span','',name));b.onclick=fn;grid.append(b)}}
 function bank(){const s=S(),body=frame('Bank');if(!s.bankName){body.append(el('div','','Open an account:'));for(const [name,info,,fee=0] of BANKS)row(body,`${name} — ${info}`,()=>{if(s.cash<fee)return say('You need $'+fee+' to open that.');s.cash-=fee;s.bankName=name;bank()});return}
