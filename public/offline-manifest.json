@@ -1,5 +1,5 @@
 {
- "version": "32.0+6f13c6520f4b",
+ "version": "32.0+df0830beff6c",
  "count": 263,
  "bytes": 49135380,
  "files": [
@@ -71,32 +71,32 @@
   {
    "path": "city-combat.js",
    "size": 8953,
-   "sha256": "9f604ee492bad9fb3e190c65744a7a3f1668a36cf3b189b9d4397bdb0bacbf8c"
+   "sha256": "ef8c1195c627647dcfc7c134b5888ab9cb23c678947af562e1fdee8f2b1353c8"
   },
   {
    "path": "city-dispatch.js",
    "size": 1765,
-   "sha256": "9637cf8254b764e1a1330f106b277d1e6be3bbee75068b8f2b7bab34f926f816"
+   "sha256": "196733d1edf5354e9ca067e667f352447ffcb1c19b9317b09280421e63f6f5af"
   },
   {
    "path": "city-feel.js",
    "size": 4824,
-   "sha256": "cc1f5403694326fbdb74ced8ada0e2e5841bf245804ced4418de441e12e1ca02"
+   "sha256": "495605b22b49c516a8d9838872c9bf516b65e8eadad515575d11d87f1027afcf"
   },
   {
    "path": "city-games.js",
    "size": 4259,
-   "sha256": "6c81341f6a5a21268004f63efba8d7d5bae6061902f7245716ed34652ae94bd0"
+   "sha256": "2ef8f242f1bbb081b19af9d59e82a1efd0257a8b88c52e178b70c51946d2d47b"
   },
   {
    "path": "city-goap.js",
    "size": 10346,
-   "sha256": "1e8491da80ad9c3c3987e4b89da6b9668856507599334b9a820ff85d9cb41c9c"
+   "sha256": "ec848db046dbe71d3f76dc29a848ea6f0a6013e3aadd8cb8cb2c76e5970b7c46"
   },
   {
    "path": "city-handset.js",
    "size": 1381,
-   "sha256": "705ce235d5c0e6eeb505d58f3a5bf4ee628bfd364f06e755529c29e9275fbd97"
+   "sha256": "0931f389a0f0b0d417bf44921db467e023ac79fd619adafa7b64660dbc12d9c5"
   },
   {
    "path": "city-hustle.js",
