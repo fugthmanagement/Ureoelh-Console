@@ -11,3 +11,9 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 ## City Breakout
 - [ ] Everything unchecked in CITY-BREAKOUT-TODO.md
 - [ ] Play-test the GOAP / GPS / CARDINAL work on a phone
+
+## Starland (2026-12-26, second message)
+- [x] Visible path to the mission
+- [x] More interaction when talking to villagers
+- [x] Raiders do not keep starting
+- [ ] Owner to confirm all three on his phone

@@ -165,13 +165,25 @@ function moveStick(e){const r=stick.getBoundingClientRect(),x=e.clientX-r.left-5
 stick.onpointerdown=e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)};stick.onpointermove=e=>{if(e.pointerId===stickId)moveStick(e)};stick.onpointerup=stick.onpointercancel=()=>{stickId=null;joy={x:0,y:0};knob.style.transform=''};
 renderer.domElement.onpointerdown=e=>{look=[e.pointerId,e.clientX,e.clientY];sound()};addEventListener('pointermove',e=>{if(look?.[0]!==e.pointerId)return;yaw-=(e.clientX-look[1])*.006;pitch=clamp(pitch+(e.clientY-look[2])*.004,.08,1.1);look=[e.pointerId,e.clientX,e.clientY]});addEventListener('pointerup',e=>{if(look?.[0]===e.pointerId)look=null});
 const nearest=()=>folk.filter(n=>n.pos.distanceTo(hero.pos)<3.2).sort((a,b)=>a.pos.distanceTo(hero.pos)-b.pos.distanceTo(hero.pos))[0];
-const press={attack:()=>{meditating=false;attack(hero)},talk:()=>{const n=nearest();if(!n)return say('No one is close enough to hear you.',2);n.face=Math.atan2(n.pos.x-hero.pos.x,n.pos.z-hero.pos.z);say(`${n.name} (${rankName(n.rank)}): "${n.line}"`,6)},
+const chatBox=document.createElement('div');chatBox.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:min(440px,92vw);max-height:92vh;overflow:auto;background:#101318f2;border:2px solid #ffd34d;border-radius:14px;padding:12px;color:#fff;font:600 14px system-ui;display:none';document.body.append(chatBox);
+const shut=()=>chatBox.style.display='none';
+function chat(n,text){chatBox.replaceChildren();chatBox.style.display='block';const h=document.createElement('div');h.textContent=`${n.name} (${rankName(n.rank)}): "${text}"`;chatBox.append(h);
+ const opt=(label,f)=>{const b=document.createElement('button');b.textContent=label;b.style.cssText='display:block;width:100%;margin-top:7px;min-height:40px;border-radius:9px;border:1px solid #fff5;background:#1d222c;color:#fff;font:700 14px system-ui';b.onclick=f;chatBox.append(b)};
+ const day=Math.floor(state.time/DAY),m=MISSIONS[state.mission||0],bad=(state.shame||0)>1;
+ opt('Who are you?',()=>chat(n,`I am ${n.name}. ${n.task?'Today I am '+n.task.toLowerCase()+'.':'I keep this village alive.'}`));
+ opt('What should I do?',()=>chat(n,m?`${m[1]}. Follow the gold lights down the road.`:'The road is free. Grow stronger.'));
+ opt('Tell me about the raiders',()=>chat(n,'They hold camps down the mountain, each stronger than the last. Some will yield. A yielded man is not yours to kill.'));
+ opt('Share a meal (5 silver)',()=>{if((state.silver||0)<5)return chat(n,'You have no silver, child.');state.silver-=5;hero.hp=hero.max;n.bond=(n.bond||0)+1;save();chat(n,'Eat. You look better already.')});
+ opt('Train with me',()=>{shut();rival=n;sparring=true;arm(n,true);n.rank=Math.max(0,state.step);n.max=100*power(n.rank);n.hp=n.max;say(n.name+': "Guard up!"')});
+ opt('Teach me',()=>{const l=(state.lessons||={});if(bad)return chat(n,'I do not teach a criminal.');if(l[n.name]===day)return chat(n,'Enough for today. Come tomorrow.');l[n.name]=day;gain(20+(n.bond||0)*5);save();chat(n,'Breathe low. Let the qi settle. Good.')});
+ opt('Goodbye',shut)}
+const press={attack:()=>{meditating=false;attack(hero)},talk:()=>{const n=nearest();if(!n)return say('No one is close enough to hear you.',2);n.face=Math.atan2(n.pos.x-hero.pos.x,n.pos.z-hero.pos.z);chat(n,n.line)},
  meditate:()=>{meditating=!meditating;say(meditating?'You sit and draw in qi. Move to stop.':'You rise.',2)},weapon:()=>{hero.armed=!hero.armed;hero.sword.visible=hero.armed;$('weapon').textContent=hero.armed?'Sword':'Fists'},
  spar:()=>{if(sparring){sparring=false;rival.block=false;return say(rival.name+' lowers their guard.')}const n=nearest()||(hwan.pos.distanceTo(hero.pos)<6?hwan:null);if(!n||n.down)return say('Get close to someone to spar.',2.5);rival=n;sparring=true;arm(n,true);n.rank=Math.max(0,state.step);n.max=100*power(n.rank);n.hp=n.max;say(n.name+': "Guard up!"')}};
 for(const k of ['attack','talk','meditate','weapon','spar'])$(k).onpointerdown=press[k];
 $('block').onpointerdown=()=>keys.k=true;$('block').onpointerup=$('block').onpointercancel=$('block').onpointerleave=()=>keys.k=false;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(mode==='play'){if(k==='j'||k===' ')press.attack();if(k==='e')press.talk()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-$('new').onclick=()=>{if(load()&&!confirm('Start over? Your QI Cube save will be replaced.'))return;if(huts.some(h=>h.done))return location.reload();state={step:0,qi:0,time:0,x:-3,z:13,raid:150,started:false,shame:0,mission:0};startCut()};
+$('new').onclick=()=>{if(load()&&!confirm('Start over? Your QI Cube save will be replaced.'))return;if(huts.some(h=>h.done))return location.reload();state={step:0,qi:0,time:0,x:-3,z:13,raid:420,started:false,shame:0,mission:0};startCut()};
 if(load()){$('cont').hidden=false;$('cont').onclick=()=>{state={...state,...load()};sound();begin()}}$('skip').onclick=begin;
 /* ---------- main loop ---------- */
 /* safe spawn: clear of walls and enemies, with a few seconds of protection */
@@ -183,11 +195,14 @@ stick.style.touchAction=renderer.domElement.style.touchAction='none';stick.addEv
 const MISSIONS=[['Elder Mok','Clear the Road Bandit camp',0,30],['Seo Rin','Break the Pass Raiders',1,60],['Elder Mok','Hunt the Valley Wolves',2,110],['Guard Hwan','Kill or humble the Bandit Chief',3,250]];
 function missionLine(){const m=MISSIONS[state.mission||0];if(!m)return'All expeditions complete';return `📜 ${m[1]} (${Math.max(0,Math.round(CAMPS[m[2]].x-hero.pos.x))}m down)`}
 function missionTick(){const m=MISSIONS[state.mission||0];if(!m||state.cleared?.[m[2]]===undefined)return;state.mission=(state.mission||0)+1;state.silver=(state.silver||0)+m[3];gain(m[3]);const n=MISSIONS[state.mission];say(`Mission complete: +${m[3]} silver and qi.`+(n?` ${n[0]}: "${n[1]}."`:' The mountain is yours.'),7);save()}
-function play(dt){state.time+=dt;missionTick();if(safeT>0){safeT-=dt;hero.hp=hero.max}
+const trail=[...Array(24)].map(()=>{const m=new T.Mesh(ball,new T.MeshBasicMaterial({color:'#ffd34d'}));m.scale.setScalar(.2);m.visible=false;scene.add(m);return m}),beam=new T.Mesh(new T.CylinderGeometry(.7,.7,50,10,1,true),new T.MeshBasicMaterial({color:'#ffd34d',transparent:true,opacity:.35,depthWrite:false,side:T.DoubleSide,fog:false}));scene.add(beam);
+function guide(){const m=MISSIONS[state.mission||0],c=m&&CAMPS[m[2]];beam.visible=!!c;trail.forEach(d=>d.visible=false);if(!c)return;const cz=roadZ(c.x);beam.position.set(c.x,ground(c.x)+25,cz);let x=hero.pos.x,z=hero.pos.z;
+ for(let i=0;i<trail.length;i++){const tx=x<50?52:Math.min(c.x,x+3),tz=x<50?0:roadZ(tx),dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz);if(d<.5&&x>=c.x-.5)break;const k=Math.min(1,2.6/(d||1));x+=dx*k;z+=dz*k;if(x>49&&x<52&&d<3)x=52;const o=trail[i];o.position.set(x,ground(x)+.45+Math.sin(clock*5-i*.7)*.15,z);o.visible=true}}
+function play(dt){state.time+=dt;missionTick();guide();if(safeT>0){safeT-=dt;hero.hp=hero.max}
  let x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0);const len=Math.hypot(x,y);hero.block=!!keys.k&&!hero.down;
  if(len>.12&&!hero.down&&hero.stun<=0){meditating=false;const k=Math.min(1,len)/len,s=(hero.block?2:4.8)*dt*k,dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*s,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*s;step(hero,dx,dz);const ox=hero.pos.x,oz=hero.pos.z;separate([hero]);/* stuck against something: slide, then pop free */if(Math.hypot(hero.pos.x-ox+dx,hero.pos.z-oz+dz)<s*.15){stuckT+=dt;step(hero,-dz,dx);if(stuckT>1){stuckT=0;const [px,pz]=safeSpawn(hero.pos.x,hero.pos.z);hero.pos.set(px,ground(px),pz)}}else stuckT=0;if(!hero.swing)hero.face=Math.atan2(-dx,-dz)}
  if(meditating){gain(dt*(4+state.step*.6));hero.hp=Math.min(hero.max,hero.hp+dt*8);hero.body.position.y=-.45}else hero.body.position.y=0;
- if((state.raid-=dt)<0&&!raiders.length){state.raid=200;spawnRaiders()}
+ if((state.raid-=dt)<0&&!raiders.length&&state.time>DAY){state.raid=600;spawnRaiders()}
  camps();if(auraOn){state.qi=Math.max(0,state.qi-dt*2);aura.position.set(hero.pos.x,hero.pos.y+1.1,hero.pos.z);aura.scale.set(.9+Math.sin(clock*9)*.06,1.45+Math.sin(clock*7)*.08,.9)}
  const foes=raiders.filter(r=>!r.down&&!r.yielded),yielded=raiders.filter(r=>r.yielded);for(const r of yielded){r.body.position.y=-.45;r.arms[0].rotation.x=r.arms[1].rotation.x=2.8}folk.forEach(sync);const alarm=foes.some(r=>r.pos.x<50);for(const n of folk){n.act='';n.body.rotation.x=0;n.body.position.y=0;n.defend=alarm||foes.some(r=>r.pos.distanceTo(n.pos)<14);if(n.defend){arm(n,true);n.task='Defending the village'}}const friends=[hero,...folk.filter(n=>n===hwan||n.defend)].filter(a=>!a.down);
  // a swing turns toward the closest opponent, so a committed blow lands on them
