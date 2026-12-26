@@ -1,6 +1,6 @@
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=13';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=14';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=1';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
