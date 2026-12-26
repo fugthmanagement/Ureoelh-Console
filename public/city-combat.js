@@ -12,7 +12,7 @@ function bark(n,text){speaker=n;bubble.textContent=text;bubbleT=2.6}
 G.hurt=(n,dmg,car)=>{n.hp=(n.hp??100)-dmg;n.brave??=Math.random()<.45;
  if(n.hp<=0){n.down=8;n.angry=false;n.g.rotation.x=-1.5;n.g.position.y=.3;bark(n,'Ughh…');if(car)G.crime?.(1,'Hit and run.')}
  else if(n.brave){n.angry=true;bark(n,pick(['Oh, you want smoke?','Big mistake!','Catch these hands!']))}else{n.angry=false;n.speed=6;bark(n,'Help! Somebody!')}};
-function attack(){if(!G.playing||G.car||cool>0)return;if(G.swim==='moving')return say('Tread still to shoot.',1);const w=fists[G.s.weapon||'Fists'],h=G.hero.position,face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face);
+function attack(){if(!G.playing||G.car||cool>0)return;if(G.swim==='moving')return say('Tread still to shoot.',1);G.assist?.(fists[G.s.weapon||'Fists']);const w=fists[G.s.weapon||'Fists'],h=G.hero.position,face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face);
  if(w.gun){if(!G.s.ammo)return say('Out of ammo. Ammo & Supply sells more.',2);G.s.ammo--}cool=w.rate||(w.gun?.45:.4);swing=.28;
  let best=null,bd=w.reach;for(const n of G.people||[]){if(n.down)continue;const dx=n.g.position.x-h.x,dz=n.g.position.z-h.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/(d||1)>(w.gun?.96:.3)){bd=d;best=n}}
  if(w.gun){const end=best?best.g.position:{x:h.x+fx*w.reach,z:h.z+fz*w.reach};tracer.geometry.setFromPoints([new T.Vector3(h.x,1.6,h.z),new T.Vector3(end.x,1.6,end.z)]);tracer.visible=true;shotT=.08;G.crime?.(1,'Shots fired.')}

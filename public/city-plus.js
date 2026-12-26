@@ -12,6 +12,8 @@ document.getElementById('say').style.top='56px';
 const hands=new T.Group(),skin=lit('#a56f4a'),sleeve=lit('#d96b2b'),steel=lit('#1c1f25');
 for(const s of [-1,1]){const a=new T.Group();a.position.set(.36*s,-.36,-.72);box(a,sleeve,0,0,.2,.1,.1,.45);box(a,skin,0,0,-.1,.08,.08,.15);a.rotation.y=.18*s;hands.add(a)}
 const gun=new T.Group();box(gun,steel,0,0,-.18,.07,.1,.46);box(gun,steel,0,-.1,0,.06,.16,.08);gun.position.set(.27,-.26,-.72);hands.add(gun);
+const bat=new T.Group();box(bat,lit('#c99a5b'),0,0,-.3,.08,.08,.75);bat.position.set(.27,-.24,-.72);bat.rotation.x=.45;hands.add(bat);
+const brolly=new T.Group();box(brolly,steel,0,.2,0,.03,.7,.03);box(brolly,lit('#2b4a8a'),0,.58,0,.7,.08,.7);brolly.position.set(.3,-.3,-.85);hands.add(brolly);
 G.scene.add(G.camera);G.camera.add(hands);hands.visible=false;G.camera.near=.08;G.camera.updateProjectionMatrix();
 /* explosions */
 const booms=[],ball=new T.SphereGeometry(1,14,10),glow=c=>new T.MeshBasicMaterial({color:c,transparent:true});
@@ -33,7 +35,7 @@ G.hooks.push(dt=>{const ammo=G.s.ammo||0;if(lastAmmo!==null&&ammo===lastAmmo-1&&
  for(let i=booms.length-1;i>=0;i--){const b=booms[i];b.t+=dt;const k=b.t/b.life;if(b.v){b.v.y-=18*dt;b.m.position.addScaledVector(b.v,dt);if(b.m.position.y<.2){b.m.position.y=.2;b.v.set(0,0,0)}}else{b.m.scale.setScalar(.5+b.r*Math.min(1,k*1.6));b.m.position.y+=dt*(b.r>6?3:1)}b.m.material.opacity=Math.max(0,1-k);if(k>=1){G.scene.remove(b.m);booms.splice(i,1)}}});
 /* runs after the normal follow camera and replaces it when needed */
 G.view=(dt,at,yaw,pitch)=>{if(mode===2&&!G.car){mode=0;label()}
- const first=mode===1,h=G.hero,cam=G.camera;for(const part of h.children)part.visible=!first||h.legs.includes(part);h.visible=!(first&&G.car);hands.visible=first&&!G.car;gun.visible=!!G.car===false&&(G.s.weapon==='Pistol'||G.s.weapon==='Uzi');
+ const first=mode===1,h=G.hero,cam=G.camera;for(const part of h.children)part.visible=!first||h.legs.includes(part);h.visible=!(first&&G.car);hands.visible=first&&!G.car;bat.visible=G.s.weapon==='Bat';brolly.visible=G.s.weapon==='Umbrella';gun.visible=!!G.car===false&&(G.s.weapon==='Pistol'||G.s.weapon==='Uzi');
  recoil=Math.max(0,recoil-dt*6);gun.position.z=-.72+recoil*.16;gun.rotation.x=recoil*.5;if(!G.car&&recoil)h.arms[1].rotation.x=-1.45-recoil*.55;
  if(first){const up=-(pitch-.38)+recoil*.05,fx=-Math.sin(yaw),fz=-Math.cos(yaw),a=G.car?G.car.g.rotation.y:0,y=G.car?(G.car.kind.bike?2.1:1.75):2.25;
   cam.position.set(at.x+(G.car?Math.sin(a)*.25+Math.cos(a)*-.35:fx*.25),y,at.z+(G.car?Math.cos(a)*.25-Math.sin(a)*-.35:fz*.25));cam.lookAt(cam.position.x+fx*Math.cos(up),cam.position.y+Math.sin(up),cam.position.z+fz*Math.cos(up));if(!G.car&&(recoil||G.joy.y||G.joy.x))h.rotation.y=Math.atan2(fx,fz)}

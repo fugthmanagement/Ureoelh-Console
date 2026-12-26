@@ -27,6 +27,7 @@ G.hooks.push((dt,t)=>{if(!cars)patrolSetup();const stars=Math.ceil(G.wanted||0),
  for(const o of squad){const p=o.g.position,d=p.distanceTo(me);
   if(o.down){o.down-=dt;continue}
   if(!stars){o.leave=(o.leave||0)+dt;toward(o,p.x*2-me.x,p.z*2-me.z,3,dt);walk(o.g,true,t);continue}
+  if(G.handsUp&&!G.car){if(d>1.8){toward(o,me.x,me.z,1.3,dt);walk(o.g,true,t)}else{G.handsUp=false;G.busted?.('You put your hands up and surrendered.')}continue}
   let moving=false;if(o.retreat>0){o.retreat-=dt;const cx=o.car.position.x+(o.car.position.x-me.x>0?2:-2),cz=o.car.position.z+(o.car.position.z-me.z>0?2:-2);if(Math.hypot(cx-p.x,cz-p.z)>1){toward(o,cx,cz,3.2,dt);moving=true}
     if(o.drag&&!o.drag.down){o.drag.g.position.lerp(p,Math.min(1,dt*2.5))}if(o.retreat<=0){o.drag=null;o.hp=Math.max(o.hp,60)}}
   else{const sees=G.los(p,me);if(sees&&d<6&&stars<4&&(!G.car||Math.abs(G.car.v)<2)){G.held=true;say('"HANDS UP! Do not move!" Run or get busted.',.6)}const lead=squad.filter(q=>!q.down&&q.g.position.distanceTo(me)<d).length;const want=!sees?1:stars<4?(lead<1?4:lead<2?7:10+lead):o.shotgun?6+lead%3*2:11+lead%4*2;// squad tactics at 3+ stars: take turns advancing, others hold from cover or swing around the sides
