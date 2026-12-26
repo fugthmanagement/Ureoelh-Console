@@ -1,6 +1,6 @@
 // Feel: hands-up wheel page, ragdoll hits, stagger, aim assist, things you hold are visible.
 import * as T from './vendor/three.module.js';
-import {G,say} from './city3d.js?v=13';
+import {G,say} from './city3d.js?v=14';
 const GUN=()=>['Pistol','Uzi'].includes(G.s?.weapon);
 /* ---------- umbrella in your hand ---------- */
 const brolly=new T.Group(),rod=new T.Mesh(new T.CylinderGeometry(.03,.03,1.3,6),new T.MeshStandardMaterial({color:'#222'}));rod.position.y=-.4;const top=new T.Mesh(new T.ConeGeometry(.55,.3,8),new T.MeshStandardMaterial({color:'#2b4a8a'}));top.position.y=-1.05;top.rotation.x=Math.PI;brolly.add(rod,top);brolly.position.set(0,-.7,.1);G.hero.arms[1].add(brolly);
