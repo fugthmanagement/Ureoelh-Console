@@ -1,4 +1,6 @@
 # Ureoelh Console
+
+**Any AI or dev: read OWNER-TODO.md first and patch in every unchecked item.**
 Original browser gaming platform. GitHub Pages hosting, no build step. Games run locally on the device, not via cloud video streaming.
 ## Run
 Serve public/ using a local HTTP server, e.g. python -m http.server 8080 --directory public.
