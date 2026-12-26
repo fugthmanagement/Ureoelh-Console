@@ -2,8 +2,8 @@
 Rule from the owner: everything he asks for goes here. Check it only when done. Any unchecked item must be patched in during the next upgrade. Push section by section. See also CITY-BREAKOUT-TODO.md and QICUBE-ROADMAP.md.
 
 ## Starland / QI Cube (2026-12-26)
-- [ ] Fix movement (cannot get stuck / unable to move)
-- [ ] Better spawns (no spawn killing, safe spawn)
+- [x] Fix movement (cannot get stuck / unable to move)
+- [x] Better spawns (no spawn killing, safe spawn)
 - [ ] Spar with anybody (heard as "score with anybody" - confirm with owner)
 - [ ] Shame level with a sword icon: killing someone who admits defeat sets you back and marks you a criminal
 - [ ] Down-the-mountain expeditions and missions

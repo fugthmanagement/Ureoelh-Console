@@ -86,7 +86,7 @@ let cut=0,shot=-1;
 function startCut(){sound();mode='cut';cut=0;shot=-1;$('title').hidden=true;$('cap').hidden=$('skip').hidden=false;soul.visible=true;hero.g.position.set(body.x,.25,body.z);hero.g.rotation.set(-1.55,0,.6);boom(1);flash=1}
 function cutTick(dt){cut+=dt;let i=SHOTS.findIndex((s,n)=>cut>=s[0]&&cut<(SHOTS[n+1]?.[0]??1e9));if(i>=SHOTS.length-1)return begin();if(i!==shot){shot=i;$('cap').textContent=SHOTS[i][4];if(i){flash=1;boom(.9)}}
  const [t,a,b,s]=SHOTS[i],u=(cut-t)/(SHOTS[i+1][0]-t),e=u*u*(3-2*u),next=SHOTS[i+1][3]||s;camera.position.lerpVectors(V(...a),V(...b),e);soul.position.lerpVectors(V(...s),V(...next),e);soul.position.y+=Math.sin(cut*2.4)*.25;soul.rotation.y=cut;camera.lookAt(i>=3&&i<5?V(-6,1,4):V(soul.position.x,soul.position.y+1,soul.position.z));if(i===6)soul.scale.setScalar(1-e*.9)}
-function begin(){mode='play';applyBuilt();setAura(false);soul.visible=false;soul.scale.setScalar(1);$('cap').hidden=$('skip').hidden=true;$('title').hidden=true;$('hud').hidden=$('play').hidden=false;hero.g.rotation.set(0,0,0);hero.pos.set(state.x,ground(state.x),state.z);hero.rank=state.step;hero.max=100*power(state.step);hero.hp=hero.max;yaw=0;
+function begin(){mode='play';applyBuilt();setAura(false);soul.visible=false;soul.scale.setScalar(1);$('cap').hidden=$('skip').hidden=true;$('title').hidden=true;$('hud').hidden=$('play').hidden=false;hero.g.rotation.set(0,0,0);hero.pos.set(state.x,ground(state.x),state.z);hero.rank=state.step;hero.max=100*power(state.step);hero.hp=hero.max;yaw=0;revive(state.x,state.z);
  if(!state.started){state.started=true;say('Elder Mok: "You... you are breathing again?"',6)}save()}
 /* ---------- combat: a blow only counts when the blade or fist actually touches ---------- */
 function attack(a){if(a.cool>0||a.stun>0||a.down>0)return;a.swing=.001;a.cool=a.armed?.75:.45;a.hit.clear()}
@@ -115,7 +115,7 @@ function pose(a,dt){a.cool=Math.max(0,a.cool-dt);a.stun=Math.max(0,a.stun-dt);co
   if(a.swing>=1)a.swing=0}
  if(a.block){a.arms[0].rotation.set(1.9,0,.6);a.arms[1].rotation.set(1.6,.9,0)}
  if(a.working){a.arms[1].rotation.set(1.5+Math.sin(clock*9+a.pos.x)*.9,0,0)}a.g.rotation.set(0,a.face,0);a.body.rotation.x=a.stun>0?.18:0;
- if(a.down>0){a.down-=dt;a.g.rotation.x=-1.5;a.pos.y=ground(a.pos.x)+.2;if(a.down<=0){a.pos.y=ground(a.pos.x);if(a.enemy){a.tag.remove();scene.remove(a.g);raiders=raiders.filter(r=>r!==a)}else{a.hp=a.max;if(a===hero)a.pos.set(-3,0,13)}}}}
+ if(a.down>0){a.down-=dt;a.g.rotation.x=-1.5;a.pos.y=ground(a.pos.x)+.2;if(a.down<=0){a.pos.y=ground(a.pos.x);if(a.enemy){a.tag.remove();scene.remove(a.g);raiders=raiders.filter(r=>r!==a)}else{a.hp=a.max;if(a===hero)revive(-3,13)}}}}
 /* ---------- camps down the mountain, each stronger than the last ---------- */
 const CAMPS=[{x:66,n:2,rank:1,name:'Road Bandit'},{x:86,n:3,rank:4,name:'Pass Raider'},{x:118,n:4,rank:7,name:'Valley Wolf'},{x:150,n:1,rank:11,name:'Bandit Chief',boss:true}];
 function camps(){const day=Math.floor(state.time/DAY);CAMPS.forEach((c,i)=>{const done=(state.cleared||={})[i];if(c.live){if(!raiders.some(r=>r.camp===i)){c.live=false;state.cleared[i]=day+1;say(c.boss?'The Bandit Chief is dead. The road is free!':c.name+' camp cleared. Stronger ones wait below.',5);save()}}else if((!done||day>=done)&&Math.abs(hero.pos.x-c.x)<13){c.live=true;for(let k=0;k<c.n;k++){const r=person(c.boss?'#5a1020':'#2a2226',c.name),x=c.x+4+k*1.6;r.pos.set(x,ground(x),x<108?roadZ(x)+(k%2?1.5:-1.5):(k-2)*3);r.rank=c.rank;r.max=(c.boss?220:55)*power(c.rank);r.hp=r.max;r.enemy=true;r.camp=i;r.boss=c.boss;if(c.boss)r.g.scale.setScalar(1.25);raiders.push(r)}say(c.name+'s · '+rankName(c.rank),3)}})}
@@ -170,9 +170,14 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(mode=
 $('new').onclick=()=>{if(load()&&!confirm('Start over? Your QI Cube save will be replaced.'))return;if(huts.some(h=>h.done))return location.reload();state={step:0,qi:0,time:0,x:-3,z:13,raid:150,started:false};startCut()};
 if(load()){$('cont').hidden=false;$('cont').onclick=()=>{state={...state,...load()};sound();begin()}}$('skip').onclick=begin;
 /* ---------- main loop ---------- */
-function play(dt){state.time+=dt;
+/* safe spawn: clear of walls and enemies, with a few seconds of protection */
+let safeT=0,stuckT=0;const clearAt=(x,z)=>!solids.some(s=>Math.hypot(x-s.x,z-s.z)<s.r+.8)&&!raiders.some(r=>!r.down&&Math.hypot(x-r.pos.x,z-r.pos.z)<10);
+function safeSpawn(x=-3,z=13){for(let r=0;r<24;r+=1.5)for(let a=0;a<6.28;a+=.5){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(clearAt(px,pz)&&(px>52||Math.hypot(px-8,pz)<43))return[px,pz]}return[x,z]}
+function revive(x,z){const [px,pz]=safeSpawn(x,z);hero.pos.set(px,ground(px),pz);hero.down=0;hero.stun=0;hero.cool=0;hero.swing=0;hero.g.rotation.set(0,hero.face||0,0);keys={};joy={x:0,y:0};stickId=null;knob.style.transform='';safeT=6}
+stick.style.touchAction=renderer.domElement.style.touchAction='none';stick.addEventListener('lostpointercapture',()=>{stickId=null;joy={x:0,y:0};knob.style.transform=''});addEventListener('blur',()=>{keys={};joy={x:0,y:0}});
+function play(dt){state.time+=dt;if(safeT>0){safeT-=dt;hero.hp=hero.max}
  let x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0);const len=Math.hypot(x,y);hero.block=!!keys.k&&!hero.down;
- if(len>.12&&!hero.down&&hero.stun<=0){meditating=false;const k=Math.min(1,len)/len,s=(hero.block?2:4.8)*dt*k,dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*s,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*s;step(hero,dx,dz);if(!hero.swing)hero.face=Math.atan2(-dx,-dz)}
+ if(len>.12&&!hero.down&&hero.stun<=0){meditating=false;const k=Math.min(1,len)/len,s=(hero.block?2:4.8)*dt*k,dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*s,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*s;step(hero,dx,dz);const ox=hero.pos.x,oz=hero.pos.z;separate([hero]);/* stuck against something: slide, then pop free */if(Math.hypot(hero.pos.x-ox+dx,hero.pos.z-oz+dz)<s*.15){stuckT+=dt;step(hero,-dz,dx);if(stuckT>1){stuckT=0;const [px,pz]=safeSpawn(hero.pos.x,hero.pos.z);hero.pos.set(px,ground(px),pz)}}else stuckT=0;if(!hero.swing)hero.face=Math.atan2(-dx,-dz)}
  if(meditating){gain(dt*(4+state.step*.6));hero.hp=Math.min(hero.max,hero.hp+dt*8);hero.body.position.y=-.45}else hero.body.position.y=0;
  if((state.raid-=dt)<0&&!raiders.length){state.raid=200;spawnRaiders()}
  camps();if(auraOn){state.qi=Math.max(0,state.qi-dt*2);aura.position.set(hero.pos.x,hero.pos.y+1.1,hero.pos.z);aura.scale.set(.9+Math.sin(clock*9)*.06,1.45+Math.sin(clock*7)*.08,.9)}
