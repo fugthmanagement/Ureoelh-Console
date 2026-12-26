@@ -1,7 +1,7 @@
 {
- "version": "32.0+a833b6c46be6",
+ "version": "32.0+13936ffd0d3f",
  "count": 368,
- "bytes": 83375887,
+ "bytes": 83381262,
  "files": [
   {
    "path": "CREDITS.json",
@@ -635,8 +635,8 @@
   },
   {
    "path": "city-missions.js",
-   "size": 6481,
-   "sha256": "d53b65c397420e54e74fa57f60048ba87701cab3b9dd8ba3b692062cc553f5cf"
+   "size": 11856,
+   "sha256": "c4a4a5717bebcbcf86a8991672655d17fa9806b0f3c29a9b2b19c00a882e3ed1"
   },
   {
    "path": "city-models.js",
