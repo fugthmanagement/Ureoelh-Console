@@ -26,5 +26,5 @@ assert.match(game,/environment\.update\(dt,p\)/,'player movement drives surface 
 assert.match(game,/vector-environment\.js\?v=3/,'game imports the refreshed environment module');
 assert.match(html,/vector3d\.js\?v=101/,'game entry point refreshes its cache key');
 assert.match(sw,/vector-environment\.js\?v=3/,'offline cache includes biome module');
-assert.match(sw,/ureoelh-v203/,'service worker cache version is bumped');
+assert.match(sw,/ureoelh-v204/,'service worker cache version is bumped');
 console.log('PASS Vector Strike biome surfaces, vegetation, puddle entry splashes, ripples, footsteps, map coverage, and offline integration');

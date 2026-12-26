@@ -45,3 +45,15 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;if(!crowd&&G.people)makeCrowd();const
  const wet=!G.car&&h.z>HALF+9&&h.x<500;if(wet){const moving=Math.hypot(G.joy.x,G.joy.y)>.1;G.swim=moving?'moving':'still';h.y=-.95+Math.sin(t*3)*.08;G.hero.legs[0].rotation.x=Math.sin(t*6)*.5;G.hero.legs[1].rotation.x=-G.hero.legs[0].rotation.x;if(moving){G.hero.arms[0].rotation.x=t*7;G.hero.arms[1].rotation.x=t*7+3.14}}else{if(G.swim)h.y=0;G.swim=null}
  for(const o of [...(G.police?.squad||[]),...(G.people||[])])if(!o.down)o.g.position.y=o.g.position.z>HALF+9&&o.g.position.x<500?-.95:0;
  for(const n of crowd||[]){const p=n.g.position;n.g.visible=p.distanceTo(h)<110;if(!n.g.visible||n.down||n.angry||n.held)continue;const dx=n.tx-p.x,dz=n.tz-p.z,m=Math.hypot(dx,dz);if(m<1||(n.wait=(n.wait||0)+dt)>14){n.wait=0;if(Math.random()<.5){n.tx=p.x+(Math.random()*40-20);n.tz=p.z}else{n.tx=p.x;n.tz=p.z+(Math.random()*40-20)}}else{move(p,dx/m*n.speed*dt,dz/m*n.speed*dt);n.g.rotation.y=Math.atan2(dx,dz);walk(n.g,true,t)}}});
+/* cocky people, real punches, weapons, and a gas station shop */
+const TALK=['"You looking at something?"','"Watch where you walking."','"Say it with your chest."','"This MY block."','"Keep it moving, tough guy."'];
+let talkT=6;
+const gas={x:HALF+116,z:17};
+G.hooks.push((dt,t)=>{if(!G.playing)return;const h=G.hero.position;talkT-=dt;
+ for(const n of G.people||[]){if(n.down||n.held)continue;const d=n.g.position.distanceTo(h);
+  if(n.angry){if(n.armed===undefined){n.armed=Math.random()<.3;if(n.armed)bx(n.g.arms[1],'#9aa2ad',0,-.95,.25,.08,.08,.65)}
+   const c=n.cool||0,wind=c>.6?0:c>.2?1:2; /* guard up, pull back, swing */
+   n.g.arms[0].rotation.x=wind===2?-.6:-1.3;n.g.arms[1].rotation.x=wind===0?-1.1:wind===1?.9:-1.9;n.g.rotation.x=wind===2?.18:0;
+   if(n.armed&&d<2.2&&c>0&&c<.05){G.s.hp=(G.s.hp??100)-8;if(G.s.hp<=0)G.hospital?.('Lost that fight.')}}
+  else{if(n.g.rotation.x===.18)n.g.rotation.x=0;if(talkT<=0&&d<3&&!G.car){talkT=14;say(`${n.name}: ${pick(TALK)}`,2.5);if(Math.random()<.12)n.angry=n.brave=true}}}
+ if(!G.car&&Math.hypot(gas.x-h.x,gas.z-h.z)<5)G.action={label:'Gas station',run:()=>panel('Fuel & Go','Snacks and car care.',[['Snack and drink — $6',()=>{if(G.s.cash<6)return say('Short on cash.');G.s.cash-=6;G.s.hp=Math.min(100,(G.s.hp??100)+35);say('+35 health')}],['Repair nearest car — $40',()=>{const c=cars.find(c=>!c.dead&&c.g.position.distanceTo(h)<20);if(!c)return say('Park your car closer.');if(G.s.cash<40)return say('You need $40.');G.s.cash-=40;c.hp=Math.max(c.hp,100);say('Car fixed.')}]])}});

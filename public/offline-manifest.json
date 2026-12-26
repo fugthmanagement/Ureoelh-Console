@@ -1,7 +1,7 @@
 {
- "version": "32.0+129036f010f1",
+ "version": "32.0+673c54196527",
  "count": 245,
- "bytes": 48926329,
+ "bytes": 48927871,
  "files": [
   {
    "path": "advanced-games.js",
@@ -105,13 +105,13 @@
   },
   {
    "path": "city-world.js",
-   "size": 7282,
-   "sha256": "e541f36f5921baa292f989a8e8b0fa93c8d7a450b1e6477ef484420c180385c4"
+   "size": 8824,
+   "sha256": "d915084064ec8c33889d103ef62b5915d2abed2450bb8d7c5624e91b6b7bae2d"
   },
   {
    "path": "city.html",
    "size": 3846,
-   "sha256": "a6c2117f8174872acd5b97a0e10db7442515a0564fe5a064de74ce3b5d20ed36"
+   "sha256": "5525b7f629f978885fc466c41a8285905152d6ed5ed634af3b038c6a7fef6aaa"
   },
   {
    "path": "city3d.js",
@@ -891,7 +891,7 @@
   {
    "path": "sw.js",
    "size": 8173,
-   "sha256": "29da7f0f43c3041244050185ae8a5fa81ce6619481b2ab7e0e985febee3f318c"
+   "sha256": "d459c025db008a320e05b18d3b652287c2c50ff9d0dafa7643cd484d331d4f8e"
   },
   {
    "path": "thumbs/blocks.svg",
