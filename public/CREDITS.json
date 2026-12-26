@@ -1,0 +1,47 @@
+{
+  "project": "Maverick City",
+  "protagonist": "Mael Elijah Lawrence",
+  "assets": [],
+  "source_packs": [
+    {
+      "creator": "Quaternius",
+      "pack": "Downtown City MegaKit",
+      "license": "CC0-1.0",
+      "source_url": "https://quaternius.com/packs/downtowncitymegakit.html",
+      "download_url": "https://quaternius.itch.io/downtown-city-megakit",
+      "status": "source_verified_pack_not_yet_imported"
+    },
+    {
+      "creator": "Quaternius",
+      "pack": "Universal Base Characters",
+      "license": "CC0-1.0",
+      "source_url": "https://quaternius.com/packs/universalbasecharacters.html",
+      "download_url": "https://quaternius.itch.io/universal-base-characters",
+      "status": "source_verified_pack_not_yet_imported"
+    },
+    {
+      "creator": "Quaternius",
+      "pack": "Ultimate House Interior Pack",
+      "license": "CC0-1.0",
+      "source_url": "https://quaternius.com/packs/ultimatehomeinterior.html",
+      "download_url": "https://quaternius.itch.io/ultimate-house-interior-pack",
+      "status": "source_verified_pack_not_yet_imported"
+    },
+    {
+      "creator": "Quaternius",
+      "pack": "Cars Pack",
+      "license": "CC0-1.0",
+      "source_url": "https://quaternius.com/packs/cars.html",
+      "download_url": "https://quaternius.itch.io/cars",
+      "status": "source_verified_pack_not_yet_imported"
+    },
+    {
+      "creator": "Multiple creators; per-model attribution listed by bundle",
+      "pack": "City Pack",
+      "license": "Mixed CC0 and CC-BY; each item must be checked individually",
+      "source_url": "https://poly.pizza/bundle/City-Pack-q11onRvPoJ",
+      "download_url": "https://poly.pizza/bundle/City-Pack-q11onRvPoJ",
+      "status": "catalogue_only_individual_asset_license_check_required"
+    }
+  ]
+}
