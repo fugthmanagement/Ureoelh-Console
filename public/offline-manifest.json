@@ -1,5 +1,5 @@
 {
- "version": "32.0+9b27d7eaaa4b",
+ "version": "32.0+7d6d0766e2e4",
  "count": 368,
  "bytes": 83459381,
  "files": [
@@ -656,17 +656,17 @@
   {
    "path": "city-phone.js",
    "size": 5127,
-   "sha256": "dd9ec0d5e12b55552ddbe6af8751957cc1952ff6e10971209c68c5be63dd6b27"
+   "sha256": "5d1e257a628d4b20eff99240cf30656147c5ae5ec7eb5c4cb5731a9c494c6d62"
   },
   {
    "path": "city-plus.js",
    "size": 5746,
-   "sha256": "7fcd08297fcf1eaa5be5e6222ffbb951275bda58e7586f88a1187347e2a0ea10"
+   "sha256": "371f9699132aee651a9d31716f3935153ed77801d32e6481a098880d0075a44b"
   },
   {
    "path": "city-police.js",
    "size": 8283,
-   "sha256": "7309f2631a55c6dacfcd89366731b0424cfa3e8447f00f9f23ba3d1f185fc11c"
+   "sha256": "0200c334cdd726da98cda431ddebbfa95dcc94d69ba5a99dcf637b09ca2e4bf8"
   },
   {
    "path": "city-skins.js",
