@@ -1,7 +1,7 @@
 {
- "version": "32.0+7a703cf94974",
- "count": 263,
- "bytes": 49135398,
+ "version": "32.0+287c43e99aeb",
+ "count": 264,
+ "bytes": 49143831,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1302,6 +1302,11 @@
    "path": "vendor/GLTFLoader.js",
    "size": 109836,
    "sha256": "0e341dba8e06543c062a8b71c0196f680dfc5d2a3f27e1ab441ee8798f92af77"
+  },
+  {
+   "path": "vendor/SkeletonUtils.js",
+   "size": 8433,
+   "sha256": "d201dd4908df9ee1b408da04b1623b6e4b92cdb077a93549cca9a0457480962d"
   },
   {
    "path": "vendor/three.LICENSE",
