@@ -1,7 +1,7 @@
 {
- "version": "32.0+287c43e99aeb",
- "count": 264,
- "bytes": 49143831,
+ "version": "32.0+46be4c4efa50",
+ "count": 265,
+ "bytes": 49145415,
  "files": [
   {
    "path": "CREDITS.json",
@@ -22,6 +22,11 @@
    "path": "app.js",
    "size": 20420,
    "sha256": "a00011de0b7eb6f63d4f0a0f5460c264c9f3d0ef5c58985a108c035977087c80"
+  },
+  {
+   "path": "assets/models/README.md",
+   "size": 1517,
+   "sha256": "c0ea1a6b82632c7e4ab6e15cee7be323078f56b55180e128a4a55cf0fd270e1b"
   },
   {
    "path": "audio.js",
@@ -135,8 +140,8 @@
   },
   {
    "path": "city-models.js",
-   "size": 2608,
-   "sha256": "fed9192d89eafdd8b90c2b9314c85bd8b910e46b4993edbf69599a464fc95245"
+   "size": 2675,
+   "sha256": "840b8dd6fff30545188f9cf19049604b1d24ea7adc6c2b08b0a2f251697b69b0"
   },
   {
    "path": "city-more.js",
