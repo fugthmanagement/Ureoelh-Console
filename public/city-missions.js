@@ -29,7 +29,38 @@ function arrive(){const l=log(),j=JOBS[l.live.id],[,line]=j.steps[l.live.step],i
  ]);
  const next=()=>{if(last){if(j.choice)return panel(j.who,'What do you do with the money?',[['Take it all back to Tay',()=>{l.trust.tay=(l.trust.tay||0)+1;finish(id,j.pay,'Tay trusts you more.')}],['Let the man keep some',()=>{l.trust.block=(l.trust.block||0)+1;finish(id,60,'The block saw mercy. Tay noticed too.')}]]);return finish(id,j.pay,j.who+' will remember this.')}l.live.step++;point(at(j.steps[l.live.step][0]),j.name);save()};
  panel(j.who,line,[['Continue',next]])}
-function random(){const [text,k,pay]=RANDOM[Math.random()*RANDOM.length|0],l=log();panel('Random encounter',text,[['Help out',()=>{if(l.live)return say('You are already on a job.');l.live={random:{k,pay,text}};point(at(k),'Favor')}],['Keep walking',()=>{}]])}
+function random(){const [text,k,pay]=RANDOM[Math.random()*RANDOM.length|0],l=log();panel('Incoming city favor',text+'\n\nThis is a small optional contract. Accepting adds a destination and a clear task; declining leaves your current plans alone.',[['Accept favor · 
+const sec=(t)=>[`— ${t} —`,()=>G.missionMenu()];
+G.missionMenu=()=>{const s=S(),l=log(),st=G.jobs?.story,n=s.mission||0,o=[];
+ o.push(sec(`MAIN STORY ${n}/5`));if(st&&n<5)o.push(st.live===n?[`Active: ${st.list[n].name} (tap to mark)`,()=>st.mark(n)]:[`▶ ${n+1}. ${st.list[n].name}`,()=>st.play(n)]);
+ for(const cat of ['side','contact']){o.push(sec(cat.toUpperCase()+' MISSIONS'));for(const [id,j] of Object.entries(JOBS))if(j.cat===cat&&!l.done.includes(j.name))o.push([l.live?.id===id?`Active: ${j.name}`:`${j.name} · ${j.who} · $${j.pay}`,()=>l.live?.id===id?point(at(j.steps[l.live.step][0]),j.name):begin(id)])}
+ o.push(sec('RANDOM & ACTIVITIES'),['📡 Request a city favor',random],['⚙️ Mission setup · '+(s.randomFavors?'ON':'OFF'),()=>panel('Mission setup','Control optional incoming random favors. They never start while you are already working a contract.',[['Turn random favors '+(s.randomFavors?'OFF':'ON'),()=>{s.randomFavors=!s.randomFavors;save();G.missionMenu()}],['Set incoming frequency: rare',()=>{s.randomFrequency='rare';save();say('Incoming favors set to rare.') }],['Set incoming frequency: normal',()=>{s.randomFrequency='normal';save();say('Incoming favors set to normal.') }]])],['Dice Alley',()=>point(at('dice'),'Dice Alley')],['Five-card draw',()=>point(at('cards'),'Card Room')],['Day job',()=>point(at('court'),'Community Court')]);
+ if(l.live)o.push(['Drop current job',()=>{l.live=null;G.manual=false;s.way=null}]);
+ if(st)o.push(['📞 Call / dismiss crew',()=>G.jobs.callCrew()]);
+ panel('🎬 Mission journal',`Completed: ${[...(st?st.list.slice(0,n).map(m=>m.name):[]),...l.done].join(', ')||'nothing yet'}`,o)};
+let next=150;
+G.hooks.push(dt=>{if(!G.playing||G.car)return;const l=log(),open=document.getElementById('panel').hidden;
+ if(l.live&&open){if(l.live.random){const r=l.live.random;if(near(at(r.k),5)){G.action={label:'Check in · read the favor',run:()=>panel('Contract check-in',r.text+'\n\nYou made it to the right place. Check in to complete this favor and collect the agreed payment.',[['Check in · collect 
+  else{const j=JOBS[l.live.id],p=at(j.steps[l.live.step][0]),distance=Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z);if(distance<11){G.action={label:'Meet '+j.who,run:arrive};if(distance<8&&l.live.asked!==l.live.step)arrive()}else l.live.asked=null}}
+ if((next-=dt)<0){next=(S().randomFrequency==='rare'?420:180)+Math.random()*180;if(S().randomFavors&&open&&!l.live&&!G.wanted)random()}});
++pay,()=>{if(l.live)return say('Finish or drop your current job first.');l.live={random:{k,pay,text},step:0};point(at(k),'Favor: '+text);say('Contract accepted. Reach the marker and tap Action to check in.',4);save()}],['Decline',()=>{}]])}
+const sec=(t)=>[`— ${t} —`,()=>G.missionMenu()];
+G.missionMenu=()=>{const s=S(),l=log(),st=G.jobs?.story,n=s.mission||0,o=[];
+ o.push(sec(`MAIN STORY ${n}/5`));if(st&&n<5)o.push(st.live===n?[`Active: ${st.list[n].name} (tap to mark)`,()=>st.mark(n)]:[`▶ ${n+1}. ${st.list[n].name}`,()=>st.play(n)]);
+ for(const cat of ['side','contact']){o.push(sec(cat.toUpperCase()+' MISSIONS'));for(const [id,j] of Object.entries(JOBS))if(j.cat===cat&&!l.done.includes(j.name))o.push([l.live?.id===id?`Active: ${j.name}`:`${j.name} · ${j.who} · $${j.pay}`,()=>l.live?.id===id?point(at(j.steps[l.live.step][0]),j.name):begin(id)])}
+ o.push(sec('RANDOM & ACTIVITIES'),['Look for trouble (random encounter)',random],['Dice Alley',()=>point(at('dice'),'Dice Alley')],['Five-card draw',()=>point(at('cards'),'Card Room')],['Day job',()=>point(at('court'),'Community Court')]);
+ if(l.live)o.push(['Drop current job',()=>{l.live=null;G.manual=false;s.way=null}]);
+ if(st)o.push(['📞 Call / dismiss crew',()=>G.jobs.callCrew()]);
+ panel('🎬 Mission journal',`Completed: ${[...(st?st.list.slice(0,n).map(m=>m.name):[]),...l.done].join(', ')||'nothing yet'}`,o)};
+let next=150;
+G.hooks.push(dt=>{if(!G.playing||G.car)return;const l=log(),open=document.getElementById('panel').hidden;
+ if(l.live&&open){if(l.live.random){const r=l.live.random;if(near(at(r.k),5)){S().cash+=r.pay;S().rep++;l.live=null;G.manual=false;S().way=null;complete('Favor done',r.pay,1,'Word travels.');save()}}
+  else{const j=JOBS[l.live.id],p=at(j.steps[l.live.step][0]),distance=Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z);if(distance<11){G.action={label:'Meet '+j.who,run:arrive};if(distance<8&&l.live.asked!==l.live.step)arrive()}else l.live.asked=null}}
+ if((next-=dt)<0){next=180+Math.random()*120;if(open&&!l.live&&!G.wanted)random()}});
++r.pay,()=>{S().cash+=r.pay;S().rep++;l.live=null;G.manual=false;S().way=null;complete('Favor done',r.pay,1,'Word travels.');save()}],['Review details',()=>say(r.text,5)],['Cancel contract',()=>{l.live=null;G.manual=false;S().way=null;save()}]])}}}
+  else{const j=JOBS[l.live.id],p=at(j.steps[l.live.step][0]),distance=Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z);if(distance<11){G.action={label:'Meet '+j.who,run:arrive};if(distance<8&&l.live.asked!==l.live.step)arrive()}else l.live.asked=null}}
+ if((next-=dt)<0){next=180+Math.random()*120;if(open&&!l.live&&!G.wanted)random()}});
++pay,()=>{if(l.live)return say('Finish or drop your current job first.');l.live={random:{k,pay,text},step:0};point(at(k),'Favor: '+text);say('Contract accepted. Reach the marker and tap Action to check in.',4);save()}],['Decline',()=>{}]])}
 const sec=(t)=>[`— ${t} —`,()=>G.missionMenu()];
 G.missionMenu=()=>{const s=S(),l=log(),st=G.jobs?.story,n=s.mission||0,o=[];
  o.push(sec(`MAIN STORY ${n}/5`));if(st&&n<5)o.push(st.live===n?[`Active: ${st.list[n].name} (tap to mark)`,()=>st.mark(n)]:[`▶ ${n+1}. ${st.list[n].name}`,()=>st.play(n)]);
