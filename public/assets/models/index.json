@@ -1,0 +1,1946 @@
+{
+ "license": "Believed CC0 (Quaternius, via poly.pizza); confirm on each download page",
+ "models": [
+  {
+   "id": "post/axe",
+   "file": "assets/models/post/axe.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "axe",
+    "melee",
+    "post",
+    "prop",
+    "weapon"
+   ]
+  },
+  {
+   "id": "post/barrel",
+   "file": "assets/models/post/barrel.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "barrel",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/big-arm",
+   "file": "assets/models/post/big-arm.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "arm",
+    "big",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/blood-splat",
+   "file": "assets/models/post/blood-splat.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "blood",
+    "post",
+    "prop",
+    "splat"
+   ]
+  },
+  {
+   "id": "post/blood-splat-2",
+   "file": "assets/models/post/blood-splat-2.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "blood",
+    "post",
+    "prop",
+    "splat"
+   ]
+  },
+  {
+   "id": "post/blood",
+   "file": "assets/models/post/blood.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "blood",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/characters-matt",
+   "file": "assets/models/post/characters-matt.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "character",
+    "characters",
+    "human",
+    "matt",
+    "npc",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/characters-pug",
+   "file": "assets/models/post/characters-pug.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "animal",
+    "character",
+    "characters",
+    "dog",
+    "human",
+    "npc",
+    "post",
+    "prop",
+    "pug"
+   ]
+  },
+  {
+   "id": "post/characters-sam",
+   "file": "assets/models/post/characters-sam.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "character",
+    "characters",
+    "human",
+    "npc",
+    "post",
+    "prop",
+    "sam"
+   ]
+  },
+  {
+   "id": "post/characters-shaun",
+   "file": "assets/models/post/characters-shaun.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "character",
+    "characters",
+    "human",
+    "npc",
+    "post",
+    "prop",
+    "shaun"
+   ]
+  },
+  {
+   "id": "post/chest",
+   "file": "assets/models/post/chest.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "chest",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/chest-2",
+   "file": "assets/models/post/chest-2.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "chest",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/cinder-block",
+   "file": "assets/models/post/cinder-block.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "block",
+    "cinder",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/container-green",
+   "file": "assets/models/post/container-green.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "container",
+    "green",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/container-red",
+   "file": "assets/models/post/container-red.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "container",
+    "post",
+    "prop",
+    "red"
+   ]
+  },
+  {
+   "id": "post/cross-walk",
+   "file": "assets/models/post/cross-walk.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "cross",
+    "post",
+    "prop",
+    "walk"
+   ]
+  },
+  {
+   "id": "post/damaged-couch",
+   "file": "assets/models/post/damaged-couch.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "couch",
+    "damaged",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/fire-hydrant",
+   "file": "assets/models/post/fire-hydrant.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "fire",
+    "hydrant",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/german-shepard",
+   "file": "assets/models/post/german-shepard.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "animal",
+    "dog",
+    "german",
+    "post",
+    "prop",
+    "shepard"
+   ]
+  },
+  {
+   "id": "post/guitar",
+   "file": "assets/models/post/guitar.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "guitar",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/knife",
+   "file": "assets/models/post/knife.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "knife",
+    "melee",
+    "post",
+    "prop",
+    "weapon"
+   ]
+  },
+  {
+   "id": "post/lis",
+   "file": "assets/models/post/lis.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "character",
+    "human",
+    "lis",
+    "npc",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/pallet-broken",
+   "file": "assets/models/post/pallet-broken.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "broken",
+    "pallet",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/pallet",
+   "file": "assets/models/post/pallet.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "pallet",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/pipes",
+   "file": "assets/models/post/pipes.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "pipes",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/pistol",
+   "file": "assets/models/post/pistol.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "gun",
+    "pistol",
+    "post",
+    "prop",
+    "weapon"
+   ]
+  },
+  {
+   "id": "post/plastic-barrier",
+   "file": "assets/models/post/plastic-barrier.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "barrier",
+    "plastic",
+    "post",
+    "prop"
+   ]
+  },
+  {
+   "id": "post/rifle",
+   "file": "assets/models/post/rifle.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "gun",
+    "post",
+    "prop",
+    "rifle",
+    "weapon"
+   ]
+  },
+  {
+   "id": "post/shotgun",
+   "file": "assets/models/post/shotgun.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "gun",
+    "post",
+    "prop",
+    "shotgun",
+    "weapon"
+   ]
+  },
+  {
+   "id": "post/smg",
+   "file": "assets/models/post/smg.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "gun",
+    "post",
+    "prop",
+    "smg",
+    "weapon"
+   ]
+  },
+  {
+   "id": "post/spear",
+   "file": "assets/models/post/spear.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "melee",
+    "post",
+    "prop",
+    "spear",
+    "weapon"
+   ]
+  },
+  {
+   "id": "post/street-light",
+   "file": "assets/models/post/street-light.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "light",
+    "post",
+    "prop",
+    "road",
+    "street"
+   ]
+  },
+  {
+   "id": "post/street-straight-crack",
+   "file": "assets/models/post/street-straight-crack.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "crack",
+    "post",
+    "prop",
+    "road",
+    "straight",
+    "street"
+   ]
+  },
+  {
+   "id": "post/street-straight-crack-2",
+   "file": "assets/models/post/street-straight-crack-2.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "crack",
+    "post",
+    "prop",
+    "road",
+    "straight",
+    "street"
+   ]
+  },
+  {
+   "id": "post/street-straight",
+   "file": "assets/models/post/street-straight.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "post",
+    "prop",
+    "road",
+    "straight",
+    "street"
+   ]
+  },
+  {
+   "id": "post/street-t",
+   "file": "assets/models/post/street-t.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "post",
+    "prop",
+    "road",
+    "street",
+    "t"
+   ]
+  },
+  {
+   "id": "post/street-turn",
+   "file": "assets/models/post/street-turn.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "post",
+    "prop",
+    "road",
+    "street",
+    "turn"
+   ]
+  },
+  {
+   "id": "post/town-sign",
+   "file": "assets/models/post/town-sign.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "post",
+    "prop",
+    "sign",
+    "town"
+   ]
+  },
+  {
+   "id": "post/traffic-barrier",
+   "file": "assets/models/post/traffic-barrier.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "barrier",
+    "city",
+    "post",
+    "prop",
+    "road",
+    "traffic"
+   ]
+  },
+  {
+   "id": "post/traffic-barrier-2",
+   "file": "assets/models/post/traffic-barrier-2.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "barrier",
+    "city",
+    "post",
+    "prop",
+    "road",
+    "traffic"
+   ]
+  },
+  {
+   "id": "post/traffic-cone",
+   "file": "assets/models/post/traffic-cone.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "cone",
+    "post",
+    "prop",
+    "road",
+    "traffic"
+   ]
+  },
+  {
+   "id": "post/traffic-cone-2",
+   "file": "assets/models/post/traffic-cone-2.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "cone",
+    "post",
+    "prop",
+    "road",
+    "traffic"
+   ]
+  },
+  {
+   "id": "post/traffic-light",
+   "file": "assets/models/post/traffic-light.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "light",
+    "post",
+    "prop",
+    "road",
+    "traffic"
+   ]
+  },
+  {
+   "id": "post/traffic-light-2",
+   "file": "assets/models/post/traffic-light-2.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "city",
+    "light",
+    "post",
+    "prop",
+    "road",
+    "traffic"
+   ]
+  },
+  {
+   "id": "post/trash-bag",
+   "file": "assets/models/post/trash-bag.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "bag",
+    "post",
+    "prop",
+    "trash"
+   ]
+  },
+  {
+   "id": "post/trash-bags",
+   "file": "assets/models/post/trash-bags.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "bags",
+    "post",
+    "prop",
+    "trash"
+   ]
+  },
+  {
+   "id": "post/water-tower",
+   "file": "assets/models/post/water-tower.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "post",
+    "prop",
+    "tower",
+    "water"
+   ]
+  },
+  {
+   "id": "post/wheel",
+   "file": "assets/models/post/wheel.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "post",
+    "prop",
+    "wheel"
+   ]
+  },
+  {
+   "id": "post/wheels-stack",
+   "file": "assets/models/post/wheels-stack.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "post",
+    "prop",
+    "stack",
+    "wheels"
+   ]
+  },
+  {
+   "id": "post/wooden-bat-barbed",
+   "file": "assets/models/post/wooden-bat-barbed.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "barbed",
+    "bat",
+    "melee",
+    "post",
+    "prop",
+    "weapon",
+    "wooden"
+   ]
+  },
+  {
+   "id": "post/wooden-bat-saw",
+   "file": "assets/models/post/wooden-bat-saw.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "bat",
+    "melee",
+    "post",
+    "prop",
+    "saw",
+    "weapon",
+    "wooden"
+   ]
+  },
+  {
+   "id": "post/zombie-half",
+   "file": "assets/models/post/zombie-half.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "character",
+    "enemy",
+    "half",
+    "post",
+    "prop",
+    "zombie"
+   ]
+  },
+  {
+   "id": "post/zombie",
+   "file": "assets/models/post/zombie.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "character",
+    "enemy",
+    "post",
+    "prop",
+    "zombie"
+   ]
+  },
+  {
+   "id": "post/zombie-2",
+   "file": "assets/models/post/zombie-2.glb",
+   "pack": "Post Apocalypse Pack",
+   "tags": [
+    "character",
+    "enemy",
+    "post",
+    "prop",
+    "zombie"
+   ]
+  },
+  {
+   "id": "cars/car",
+   "file": "assets/models/cars/car.glb",
+   "pack": "Cars Bundle",
+   "tags": [
+    "car",
+    "cars",
+    "vehicle"
+   ]
+  },
+  {
+   "id": "cars/car-2",
+   "file": "assets/models/cars/car-2.glb",
+   "pack": "Cars Bundle",
+   "tags": [
+    "car",
+    "cars",
+    "vehicle"
+   ]
+  },
+  {
+   "id": "cars/police-car",
+   "file": "assets/models/cars/police-car.glb",
+   "pack": "Cars Bundle",
+   "tags": [
+    "car",
+    "cars",
+    "police",
+    "vehicle"
+   ]
+  },
+  {
+   "id": "cars/suv",
+   "file": "assets/models/cars/suv.glb",
+   "pack": "Cars Bundle",
+   "tags": [
+    "car",
+    "cars",
+    "suv",
+    "vehicle"
+   ]
+  },
+  {
+   "id": "cars/sports-car",
+   "file": "assets/models/cars/sports-car.glb",
+   "pack": "Cars Bundle",
+   "tags": [
+    "car",
+    "cars",
+    "sports",
+    "vehicle"
+   ]
+  },
+  {
+   "id": "cars/sports-car-2",
+   "file": "assets/models/cars/sports-car-2.glb",
+   "pack": "Cars Bundle",
+   "tags": [
+    "car",
+    "cars",
+    "sports",
+    "vehicle"
+   ]
+  },
+  {
+   "id": "cars/taxi",
+   "file": "assets/models/cars/taxi.glb",
+   "pack": "Cars Bundle",
+   "tags": [
+    "car",
+    "cars",
+    "taxi",
+    "vehicle"
+   ]
+  },
+  {
+   "id": "guns/assault-rifle",
+   "file": "assets/models/guns/assault-rifle.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "assault",
+    "gun",
+    "guns",
+    "rifle",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/assault-rifle-2",
+   "file": "assets/models/guns/assault-rifle-2.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "assault",
+    "gun",
+    "guns",
+    "rifle",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/assault-rifle-3",
+   "file": "assets/models/guns/assault-rifle-3.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "assault",
+    "gun",
+    "guns",
+    "rifle",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/bayonet",
+   "file": "assets/models/guns/bayonet.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "bayonet",
+    "guns"
+   ]
+  },
+  {
+   "id": "guns/bipod",
+   "file": "assets/models/guns/bipod.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "bipod",
+    "guns"
+   ]
+  },
+  {
+   "id": "guns/bullpup",
+   "file": "assets/models/guns/bullpup.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "bullpup",
+    "gun",
+    "guns",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/pistol",
+   "file": "assets/models/guns/pistol.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "pistol",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/pistol-2",
+   "file": "assets/models/guns/pistol-2.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "pistol",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/pistol-3",
+   "file": "assets/models/guns/pistol-3.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "pistol",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/pistol-4",
+   "file": "assets/models/guns/pistol-4.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "pistol",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/revolver",
+   "file": "assets/models/guns/revolver.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "revolver",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/revolver-2",
+   "file": "assets/models/guns/revolver-2.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "revolver",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/revolver-3",
+   "file": "assets/models/guns/revolver-3.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "revolver",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/scope",
+   "file": "assets/models/guns/scope.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "guns",
+    "scope"
+   ]
+  },
+  {
+   "id": "guns/shotgun-sawed-off",
+   "file": "assets/models/guns/shotgun-sawed-off.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "off",
+    "sawed",
+    "shotgun",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/shotgun-short-stock",
+   "file": "assets/models/guns/shotgun-short-stock.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "short",
+    "shotgun",
+    "stock",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/shotgun",
+   "file": "assets/models/guns/shotgun.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "shotgun",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/shotgun-2",
+   "file": "assets/models/guns/shotgun-2.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "shotgun",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/sniper-rifle",
+   "file": "assets/models/guns/sniper-rifle.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "rifle",
+    "sniper",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/sniper-rifle-2",
+   "file": "assets/models/guns/sniper-rifle-2.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "rifle",
+    "sniper",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/sniper-rifle-3",
+   "file": "assets/models/guns/sniper-rifle-3.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "rifle",
+    "sniper",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/sniper-rifle-4",
+   "file": "assets/models/guns/sniper-rifle-4.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "rifle",
+    "sniper",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/submachine-gun",
+   "file": "assets/models/guns/submachine-gun.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "submachine",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/submachine-gun-2",
+   "file": "assets/models/guns/submachine-gun-2.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "gun",
+    "guns",
+    "submachine",
+    "weapon"
+   ]
+  },
+  {
+   "id": "guns/tripod",
+   "file": "assets/models/guns/tripod.glb",
+   "pack": "Ultimate Guns Pack",
+   "tags": [
+    "guns",
+    "tripod"
+   ]
+  },
+  {
+   "id": "survival/axe",
+   "file": "assets/models/survival/axe.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "axe",
+    "melee",
+    "prop",
+    "survival",
+    "weapon"
+   ]
+  },
+  {
+   "id": "survival/backpack",
+   "file": "assets/models/survival/backpack.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "backpack",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/battery",
+   "file": "assets/models/survival/battery.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "battery",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/battery-2",
+   "file": "assets/models/survival/battery-2.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "battery",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/bear-trap",
+   "file": "assets/models/survival/bear-trap.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "bear",
+    "prop",
+    "survival",
+    "trap"
+   ]
+  },
+  {
+   "id": "survival/bonfire",
+   "file": "assets/models/survival/bonfire.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "bonfire",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/can-broken",
+   "file": "assets/models/survival/can-broken.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "broken",
+    "can",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/can-red",
+   "file": "assets/models/survival/can-red.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "can",
+    "prop",
+    "red",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/can",
+   "file": "assets/models/survival/can.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "can",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/compass",
+   "file": "assets/models/survival/compass.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "compass",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/first-aid-kit",
+   "file": "assets/models/survival/first-aid-kit.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "aid",
+    "first",
+    "kit",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/first-aid-kit-2",
+   "file": "assets/models/survival/first-aid-kit-2.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "aid",
+    "first",
+    "kit",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/flare-gun",
+   "file": "assets/models/survival/flare-gun.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "flare",
+    "gun",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/gas-can",
+   "file": "assets/models/survival/gas-can.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "can",
+    "gas",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/knife",
+   "file": "assets/models/survival/knife.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "knife",
+    "melee",
+    "prop",
+    "survival",
+    "weapon"
+   ]
+  },
+  {
+   "id": "survival/match-burnt",
+   "file": "assets/models/survival/match-burnt.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "burnt",
+    "match",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/match",
+   "file": "assets/models/survival/match.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "match",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/matchbox",
+   "file": "assets/models/survival/matchbox.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "matchbox",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/pan",
+   "file": "assets/models/survival/pan.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "pan",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/phone",
+   "file": "assets/models/survival/phone.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "phone",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/pot",
+   "file": "assets/models/survival/pot.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "pot",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/pot-2",
+   "file": "assets/models/survival/pot-2.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "pot",
+    "prop",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/propane-tank",
+   "file": "assets/models/survival/propane-tank.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "prop",
+    "propane",
+    "survival",
+    "tank"
+   ]
+  },
+  {
+   "id": "survival/radio",
+   "file": "assets/models/survival/radio.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "prop",
+    "radio",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/raft-paddle",
+   "file": "assets/models/survival/raft-paddle.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "paddle",
+    "prop",
+    "raft",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/raft",
+   "file": "assets/models/survival/raft.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "prop",
+    "raft",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/shovel",
+   "file": "assets/models/survival/shovel.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "prop",
+    "shovel",
+    "survival"
+   ]
+  },
+  {
+   "id": "survival/tent",
+   "file": "assets/models/survival/tent.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "prop",
+    "survival",
+    "tent"
+   ]
+  },
+  {
+   "id": "survival/torch",
+   "file": "assets/models/survival/torch.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "prop",
+    "survival",
+    "torch"
+   ]
+  },
+  {
+   "id": "survival/water-bottle",
+   "file": "assets/models/survival/water-bottle.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "bottle",
+    "prop",
+    "survival",
+    "water"
+   ]
+  },
+  {
+   "id": "survival/wood-log",
+   "file": "assets/models/survival/wood-log.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "log",
+    "prop",
+    "survival",
+    "wood"
+   ]
+  },
+  {
+   "id": "survival/wooden-torch",
+   "file": "assets/models/survival/wooden-torch.glb",
+   "pack": "Survival Pack",
+   "tags": [
+    "prop",
+    "survival",
+    "torch",
+    "wooden"
+   ]
+  },
+  {
+   "id": "fish/anglerfish",
+   "file": "assets/models/fish/anglerfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "anglerfish",
+    "animal",
+    "fish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/armored-catfish",
+   "file": "assets/models/fish/armored-catfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "armored",
+    "catfish",
+    "fish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/betta",
+   "file": "assets/models/fish/betta.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "betta",
+    "fish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/black-lion-fish",
+   "file": "assets/models/fish/black-lion-fish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "black",
+    "fish",
+    "lion",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/blobfish",
+   "file": "assets/models/fish/blobfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "blobfish",
+    "fish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/blue-goldfish",
+   "file": "assets/models/fish/blue-goldfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "blue",
+    "fish",
+    "goldfish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/blue-tang",
+   "file": "assets/models/fish/blue-tang.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "blue",
+    "fish",
+    "tang",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/boat",
+   "file": "assets/models/fish/boat.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "boat",
+    "fish",
+    "vehicle",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/butterfly-fish",
+   "file": "assets/models/fish/butterfly-fish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "butterfly",
+    "fish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/cardinal-fish",
+   "file": "assets/models/fish/cardinal-fish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "cardinal",
+    "fish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/clownfish",
+   "file": "assets/models/fish/clownfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "clownfish",
+    "fish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/coral-grouper",
+   "file": "assets/models/fish/coral-grouper.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "coral",
+    "fish",
+    "grouper",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/cowfish",
+   "file": "assets/models/fish/cowfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "cowfish",
+    "fish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/dock-long-no-rope",
+   "file": "assets/models/fish/dock-long-no-rope.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "dock",
+    "fish",
+    "long",
+    "no",
+    "prop",
+    "rope",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/dock-long",
+   "file": "assets/models/fish/dock-long.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "dock",
+    "fish",
+    "long",
+    "prop",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/dock-stairs",
+   "file": "assets/models/fish/dock-stairs.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "dock",
+    "fish",
+    "prop",
+    "stairs",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/dock-wide",
+   "file": "assets/models/fish/dock-wide.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "dock",
+    "fish",
+    "prop",
+    "water",
+    "wide"
+   ]
+  },
+  {
+   "id": "fish/fishing-rod",
+   "file": "assets/models/fish/fishing-rod.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "fishing",
+    "rod",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/fishing-rod-2",
+   "file": "assets/models/fish/fishing-rod-2.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "fishing",
+    "rod",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/fishing-rod-3",
+   "file": "assets/models/fish/fishing-rod-3.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "fishing",
+    "rod",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/fishing-rod-4",
+   "file": "assets/models/fish/fishing-rod-4.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "fishing",
+    "rod",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/fishing-rod-5",
+   "file": "assets/models/fish/fishing-rod-5.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "fishing",
+    "rod",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/flatfish",
+   "file": "assets/models/fish/flatfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "flatfish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/flower-horn",
+   "file": "assets/models/fish/flower-horn.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "flower",
+    "horn",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/goblin-shark",
+   "file": "assets/models/fish/goblin-shark.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "goblin",
+    "shark",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/goldfish",
+   "file": "assets/models/fish/goldfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "goldfish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/humphead",
+   "file": "assets/models/fish/humphead.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "humphead",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/koi",
+   "file": "assets/models/fish/koi.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "koi",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/lionfish",
+   "file": "assets/models/fish/lionfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "lionfish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/lure",
+   "file": "assets/models/fish/lure.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "lure",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/lure-2",
+   "file": "assets/models/fish/lure-2.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "lure",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/lure-3",
+   "file": "assets/models/fish/lure-3.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "lure",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/lure-4",
+   "file": "assets/models/fish/lure-4.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "lure",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/lure-5",
+   "file": "assets/models/fish/lure-5.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "lure",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/lure-6",
+   "file": "assets/models/fish/lure-6.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "lure",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/mandarin-fish",
+   "file": "assets/models/fish/mandarin-fish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "mandarin",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/moorish-idol",
+   "file": "assets/models/fish/moorish-idol.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "idol",
+    "moorish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/parrot-fish",
+   "file": "assets/models/fish/parrot-fish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "parrot",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/piranha",
+   "file": "assets/models/fish/piranha.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "piranha",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/puffer",
+   "file": "assets/models/fish/puffer.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "puffer",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/red-snapper",
+   "file": "assets/models/fish/red-snapper.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "red",
+    "snapper",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/royal-gramma",
+   "file": "assets/models/fish/royal-gramma.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "gramma",
+    "royal",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/shark",
+   "file": "assets/models/fish/shark.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "shark",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/sunfish",
+   "file": "assets/models/fish/sunfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "sunfish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/swordfish",
+   "file": "assets/models/fish/swordfish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "swordfish",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/tang",
+   "file": "assets/models/fish/tang.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "tang",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/tetra",
+   "file": "assets/models/fish/tetra.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "tetra",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/tuna",
+   "file": "assets/models/fish/tuna.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "tuna",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/turbot",
+   "file": "assets/models/fish/turbot.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "turbot",
+    "water"
+   ]
+  },
+  {
+   "id": "fish/worm",
+   "file": "assets/models/fish/worm.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "water",
+    "worm"
+   ]
+  },
+  {
+   "id": "fish/yellow-tang",
+   "file": "assets/models/fish/yellow-tang.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "fish",
+    "tang",
+    "water",
+    "yellow"
+   ]
+  },
+  {
+   "id": "fish/zebra-clown-fish",
+   "file": "assets/models/fish/zebra-clown-fish.glb",
+   "pack": "Animated Fish Bundle",
+   "tags": [
+    "animal",
+    "clown",
+    "fish",
+    "water",
+    "zebra"
+   ]
+  }
+ ]
+}

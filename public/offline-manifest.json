@@ -1,7 +1,7 @@
 {
- "version": "32.0+178052dd4511",
- "count": 266,
- "bytes": 49153678,
+ "version": "32.0+74bb767ab914",
+ "count": 438,
+ "bytes": 69315448,
  "files": [
   {
    "path": "CREDITS.json",
@@ -24,9 +24,869 @@
    "sha256": "a00011de0b7eb6f63d4f0a0f5460c264c9f3d0ef5c58985a108c035977087c80"
   },
   {
+   "path": "assets/models/CREDITS.md",
+   "size": 497,
+   "sha256": "36b20da0d8bb57dc0851f582cb2153c99fcf497b0586ffa1e94f3caeba616080"
+  },
+  {
    "path": "assets/models/README.md",
    "size": 1517,
    "sha256": "c0ea1a6b82632c7e4ab6e15cee7be323078f56b55180e128a4a55cf0fd270e1b"
+  },
+  {
+   "path": "assets/models/cars/car-2.glb",
+   "size": 164752,
+   "sha256": "bf00f2f0386a25aa310abc0424d22586e46a59ee6c737e6b375c97c9f01bd462"
+  },
+  {
+   "path": "assets/models/cars/car.glb",
+   "size": 174320,
+   "sha256": "e5f5fa41c4434383b20287725c0e9d757cbd0f059eedc342ec265d32a195fe39"
+  },
+  {
+   "path": "assets/models/cars/police-car.glb",
+   "size": 180512,
+   "sha256": "2ad6705f58bae2acf806eddb28acd9fc2ff6dc65a726575be5c180631b3132d0"
+  },
+  {
+   "path": "assets/models/cars/sports-car-2.glb",
+   "size": 171300,
+   "sha256": "2878182e9a17b809d45b0a184f51560eab755b2d7e3058bf02acbd5fcd0ca78b"
+  },
+  {
+   "path": "assets/models/cars/sports-car.glb",
+   "size": 175100,
+   "sha256": "bbb1c718d2aaf5f4344e9fb2cd66d8332a998a515b09ddd4dfa14698d787124e"
+  },
+  {
+   "path": "assets/models/cars/suv.glb",
+   "size": 181608,
+   "sha256": "1a9ce2bba813dca5005abab09715b01b8b5f4a9c48d7260463afdfeb876aa8b6"
+  },
+  {
+   "path": "assets/models/cars/taxi.glb",
+   "size": 181084,
+   "sha256": "14b2f982f8a501565702ecb56f917c82e9abae914fa3f76d2f622a8670598af1"
+  },
+  {
+   "path": "assets/models/fish/anglerfish.glb",
+   "size": 182328,
+   "sha256": "cf839231b3e84a88ca9b57163c9e67183ba8ff12ef3823638137ddfda37434c0"
+  },
+  {
+   "path": "assets/models/fish/armored-catfish.glb",
+   "size": 158376,
+   "sha256": "a4a03f5f7a8c55523217902f6fd966df0e2a0fd043e5262e0489a80fe2f3d8fc"
+  },
+  {
+   "path": "assets/models/fish/betta.glb",
+   "size": 156632,
+   "sha256": "d30ea870577baf047c364f0913801702f543c2b9a8c3c798d5ced5adcaadd1d4"
+  },
+  {
+   "path": "assets/models/fish/black-lion-fish.glb",
+   "size": 213880,
+   "sha256": "3d500fac3e7dcbe405a57c07d703936d8037831badf7362fe7254529457d54de"
+  },
+  {
+   "path": "assets/models/fish/blobfish.glb",
+   "size": 145016,
+   "sha256": "2d3aedd5e8238fece631c94fa97d2bfa6897e884fd613d9e9aeecf95301687be"
+  },
+  {
+   "path": "assets/models/fish/blue-goldfish.glb",
+   "size": 177432,
+   "sha256": "c44e989a0cf9f703594bc80bab227355d71d7d30f7f6e773c87e15b2d49ccea0"
+  },
+  {
+   "path": "assets/models/fish/blue-tang.glb",
+   "size": 148440,
+   "sha256": "c1572e188ffa73ed61b2512acf1ee2231b83dc18b7f4d8b326edac320dfcbd93"
+  },
+  {
+   "path": "assets/models/fish/boat.glb",
+   "size": 13720,
+   "sha256": "263e5d46f79e8b37afecd0db9056b22dc33c6456074d260589285d1891192335"
+  },
+  {
+   "path": "assets/models/fish/butterfly-fish.glb",
+   "size": 151748,
+   "sha256": "d43e7f55ae3fff23dd48c09661382836b1498f773c561f486d9a0277d0590853"
+  },
+  {
+   "path": "assets/models/fish/cardinal-fish.glb",
+   "size": 150832,
+   "sha256": "33753dc7fbff96825b2e2721cd659c11289598e0474f1d26130dfdcff67647bb"
+  },
+  {
+   "path": "assets/models/fish/clownfish.glb",
+   "size": 166084,
+   "sha256": "d1d0b1f83848337299ef163b7ec5b207b5c34e3933da1367000e1dcd6d856bf1"
+  },
+  {
+   "path": "assets/models/fish/coral-grouper.glb",
+   "size": 170948,
+   "sha256": "b569df4b15d5a7444888b57718a653ada9f5c5e00c80f8879ec7669d2adf8c60"
+  },
+  {
+   "path": "assets/models/fish/cowfish.glb",
+   "size": 152816,
+   "sha256": "4c5c9d0644c7f2d338e4912b980ef8bc8b5eb3914f6e8521ce034b893c3c746e"
+  },
+  {
+   "path": "assets/models/fish/dock-long-no-rope.glb",
+   "size": 80968,
+   "sha256": "93e52de778766727c7876d6a2b064a03d7dbc07cc10297016b4e8475029ad99e"
+  },
+  {
+   "path": "assets/models/fish/dock-long.glb",
+   "size": 93012,
+   "sha256": "5a519a1fa1e61787f54b0884794d94ab65f607ccc9c28a86fa969979ac6b65c7"
+  },
+  {
+   "path": "assets/models/fish/dock-stairs.glb",
+   "size": 35792,
+   "sha256": "a493db1b554d66097e7de11256ff292176f966292cc3ae984db1548c82d136c2"
+  },
+  {
+   "path": "assets/models/fish/dock-wide.glb",
+   "size": 93012,
+   "sha256": "46d3640be8a3210fc90f6463adc845decd624a3e202ecdfbc1c9899ec4ccd37b"
+  },
+  {
+   "path": "assets/models/fish/fishing-rod-2.glb",
+   "size": 49816,
+   "sha256": "b23d13d09e0c943f12e782e3a7ebac3edbed9e3f142e52df67796a631f2e664a"
+  },
+  {
+   "path": "assets/models/fish/fishing-rod-3.glb",
+   "size": 64656,
+   "sha256": "c8e5adc1b834ed50db7873d30737baab126d453f15ad55ae600e9550f465351f"
+  },
+  {
+   "path": "assets/models/fish/fishing-rod-4.glb",
+   "size": 50928,
+   "sha256": "7095eaaf41c40e14b752322d3321ed85d9222a882ebadd881a756943624c2560"
+  },
+  {
+   "path": "assets/models/fish/fishing-rod-5.glb",
+   "size": 18244,
+   "sha256": "e9a09a7b068a6930fa0e2056ca7b667cf3d95aa06a61485a533da837e956fc87"
+  },
+  {
+   "path": "assets/models/fish/fishing-rod.glb",
+   "size": 29596,
+   "sha256": "6d5bd9d93d74b61c68bd053f8b94f5d594df998938d1a71d38119e2832f8fdb5"
+  },
+  {
+   "path": "assets/models/fish/flatfish.glb",
+   "size": 160064,
+   "sha256": "56e85614f9a28b06455e875f43d9317e506465882bf724ac4e84d9fbdcd1c443"
+  },
+  {
+   "path": "assets/models/fish/flower-horn.glb",
+   "size": 162276,
+   "sha256": "adefc7304787d2f23352be7c1ae819214effc51257a0d615618eee32d4a1f830"
+  },
+  {
+   "path": "assets/models/fish/goblin-shark.glb",
+   "size": 141216,
+   "sha256": "9a734db6ca0a262e661944ad5f3fc1aad7c71d8d0da3fbe4a92c0bb648a9cbe0"
+  },
+  {
+   "path": "assets/models/fish/goldfish.glb",
+   "size": 177416,
+   "sha256": "028b880bf2df64237748d1173d6df1eaa1b23b3c01d35e936c3b76cf032cb35b"
+  },
+  {
+   "path": "assets/models/fish/humphead.glb",
+   "size": 154540,
+   "sha256": "1a9c5d1df3c6627a6da00e5b16c739212f0d2650c164fdc1c1c690aab47ff76b"
+  },
+  {
+   "path": "assets/models/fish/koi.glb",
+   "size": 164800,
+   "sha256": "b80d4ef576d6b632439ecf5a4cd40541186ad9005e34c0ac312dd02e1d13a71f"
+  },
+  {
+   "path": "assets/models/fish/lionfish.glb",
+   "size": 207308,
+   "sha256": "a5f3a720efcec68d34afd1677b6e30a7d7577aeb020ace127f561ad3527ab2e2"
+  },
+  {
+   "path": "assets/models/fish/lure-2.glb",
+   "size": 50844,
+   "sha256": "d2c3f7c8d75e861d0d0e4c75a3ee377a69da2588007fbddd301939544d612f53"
+  },
+  {
+   "path": "assets/models/fish/lure-3.glb",
+   "size": 52800,
+   "sha256": "abdc4fbc85aafa36bd6ed53b8e1bb06d85807f45863948a14a74c81e5e9679f8"
+  },
+  {
+   "path": "assets/models/fish/lure-4.glb",
+   "size": 53980,
+   "sha256": "c98ec1ff5186f8c883720a72dabf3c09040fd568adbb80d38b3b14b5d852d9ff"
+  },
+  {
+   "path": "assets/models/fish/lure-5.glb",
+   "size": 54008,
+   "sha256": "11b21b66b4be073a06f760532355c37a2b82c6b9e2dfbd53cd7cf18e4d203941"
+  },
+  {
+   "path": "assets/models/fish/lure-6.glb",
+   "size": 52788,
+   "sha256": "4b5d6e37965554a908642a2ef7e6549863325af1ecc731ba61b11af09b5d4a6d"
+  },
+  {
+   "path": "assets/models/fish/lure.glb",
+   "size": 50836,
+   "sha256": "9e92e6f31831e258adf72564349d733edcb6b4aa4aded04a60401f69687ac250"
+  },
+  {
+   "path": "assets/models/fish/mandarin-fish.glb",
+   "size": 181204,
+   "sha256": "b747a9e0e82ddddf7c785eb66b264d343e7c6c2d14befb812a540dcddd0afce1"
+  },
+  {
+   "path": "assets/models/fish/moorish-idol.glb",
+   "size": 154404,
+   "sha256": "c3d0a6f7f71f22ff1474abc792512c7b202970bfbf5d6776ca3f868d408455ac"
+  },
+  {
+   "path": "assets/models/fish/parrot-fish.glb",
+   "size": 149812,
+   "sha256": "328931f51055a7deb1d44dbb6a16c9973fc83718ff2fa82550a3c0cda8306f76"
+  },
+  {
+   "path": "assets/models/fish/piranha.glb",
+   "size": 174408,
+   "sha256": "bca92fec1795ca802faa66c381d897e03005b738b7337f9e7b1d7c1d02551bce"
+  },
+  {
+   "path": "assets/models/fish/puffer.glb",
+   "size": 238584,
+   "sha256": "6495c2e5197323838449587677b0a29f1301677c259d875efb968701f0eeded7"
+  },
+  {
+   "path": "assets/models/fish/red-snapper.glb",
+   "size": 155068,
+   "sha256": "0d73784e52fd3c1c5a12a91f8926707697ae4ac2768d5035e3f51100c4859c17"
+  },
+  {
+   "path": "assets/models/fish/royal-gramma.glb",
+   "size": 148208,
+   "sha256": "3d811bd8d331eff1c6f8a80e27d4ddcd1d2cb4ca0afc5832ee8b9ea3c47fff50"
+  },
+  {
+   "path": "assets/models/fish/shark.glb",
+   "size": 142700,
+   "sha256": "c6a8b6e3baefd2a8e324e11c449366ca14d1be152c65643d2347baf50e243ba6"
+  },
+  {
+   "path": "assets/models/fish/sunfish.glb",
+   "size": 157276,
+   "sha256": "b5d2b005dd2dd2c6d3c9f544cbafc700b18818a84f75be871ef41c2556f92530"
+  },
+  {
+   "path": "assets/models/fish/swordfish.glb",
+   "size": 150640,
+   "sha256": "db7771638680c54c012fda0de84e2ab264bcb5a50e06d8b811ffcc30b75c19fa"
+  },
+  {
+   "path": "assets/models/fish/tang.glb",
+   "size": 165600,
+   "sha256": "95389c5d4199e4cec3d49f56eb0d7cd274caa03e128b7282ae50fac7f2823e44"
+  },
+  {
+   "path": "assets/models/fish/tetra.glb",
+   "size": 186412,
+   "sha256": "a7492b7fda83752e0326fdddfecb2d0ef81d52c25b713d429067380ba1e14149"
+  },
+  {
+   "path": "assets/models/fish/tuna.glb",
+   "size": 190904,
+   "sha256": "cd4a8651fb0eea5ec23efeccd9a9adeeef927863bceeeb0655fef5c742b8e552"
+  },
+  {
+   "path": "assets/models/fish/turbot.glb",
+   "size": 157336,
+   "sha256": "0dde362a33fe13d87561222b012dd6389c7a9b5f0abb8d4823728462d56468c5"
+  },
+  {
+   "path": "assets/models/fish/worm.glb",
+   "size": 16628,
+   "sha256": "5a2f5b7bcd7a826000a8af57c204a6510effc82626fa61de62d7f708714d2370"
+  },
+  {
+   "path": "assets/models/fish/yellow-tang.glb",
+   "size": 146644,
+   "sha256": "c5724eae43799510667e24d2f32508363cb52e5f57853880257e148bfaaadbcf"
+  },
+  {
+   "path": "assets/models/fish/zebra-clown-fish.glb",
+   "size": 164472,
+   "sha256": "b358221099c35258ad9b9a7d479c144522d838a03ca388ca48f2690287887534"
+  },
+  {
+   "path": "assets/models/guns/assault-rifle-2.glb",
+   "size": 78616,
+   "sha256": "34f9ea1e664444b024e29c3ad5e910912716b570fe803ce965df19c8ce6907a1"
+  },
+  {
+   "path": "assets/models/guns/assault-rifle-3.glb",
+   "size": 74028,
+   "sha256": "5cdb78109f81e2f31cd657bbd133c2c63c3bc0d55a4e7ba4264f09456452a5d7"
+  },
+  {
+   "path": "assets/models/guns/assault-rifle.glb",
+   "size": 133980,
+   "sha256": "a6b90047927c65d0026bb19b5d4625b5ed3270e4ea5e39619cc50f0770aa6259"
+  },
+  {
+   "path": "assets/models/guns/bayonet.glb",
+   "size": 17448,
+   "sha256": "bc98c48701beb01c9bada351b959efdf06ccbff2a6ecaee383de730cbac381cb"
+  },
+  {
+   "path": "assets/models/guns/bipod.glb",
+   "size": 27300,
+   "sha256": "9b4e3a8f54054e4b770d48af106af49a69b3277289472e5a27ea6e2666795ff1"
+  },
+  {
+   "path": "assets/models/guns/bullpup.glb",
+   "size": 141252,
+   "sha256": "55d2040d95e550f0debd9104d8e470ae430ecf5f1fec5334bef937ff03fb61f9"
+  },
+  {
+   "path": "assets/models/guns/pistol-2.glb",
+   "size": 53776,
+   "sha256": "4622ab2909aa0f4e88b74a13f52f9e28183a6ff5fca5896fc7e98d44008f2148"
+  },
+  {
+   "path": "assets/models/guns/pistol-3.glb",
+   "size": 79648,
+   "sha256": "6dc98cf2e44dc8cd052e402d72b5fe21af70afbfc48a70f3139e22008991fd47"
+  },
+  {
+   "path": "assets/models/guns/pistol-4.glb",
+   "size": 60144,
+   "sha256": "267c2dc0652798aeac335e89c739111ace0ba1090a361c1de16d7bf09ab1b472"
+  },
+  {
+   "path": "assets/models/guns/pistol.glb",
+   "size": 96000,
+   "sha256": "dd03cc48a55e4b95dabc513d494e5d1516f6b6b5a37f9ecc824850b5784f7acb"
+  },
+  {
+   "path": "assets/models/guns/revolver-2.glb",
+   "size": 73808,
+   "sha256": "3d24e4743b9043e3d2f932b15e9bc558ffb491c04bc63b0384853bf13da02ee9"
+  },
+  {
+   "path": "assets/models/guns/revolver-3.glb",
+   "size": 58204,
+   "sha256": "d1260ba6e241d589f7a48d88b0350d4c3bb7000b0d81b8b3dadc45d790b7b141"
+  },
+  {
+   "path": "assets/models/guns/revolver.glb",
+   "size": 79988,
+   "sha256": "3e661102b0c277625559316b6d5b6762536e70ac2b071fb9ef0f5f96f4d22158"
+  },
+  {
+   "path": "assets/models/guns/scope.glb",
+   "size": 28488,
+   "sha256": "fa163559e4073db4bc7b0d29d8e34b59e904f1216d9a5f0edc3f8429be3b75f9"
+  },
+  {
+   "path": "assets/models/guns/shotgun-2.glb",
+   "size": 43684,
+   "sha256": "cc6e3dee173d845a032d6e12c9261caadaf47f7c56c34d4f780f472aa663f7f9"
+  },
+  {
+   "path": "assets/models/guns/shotgun-sawed-off.glb",
+   "size": 55864,
+   "sha256": "b5d9d6ef843eea412e6422cbed55ac5325e5bd1f8a688c702d51f5cd88dea190"
+  },
+  {
+   "path": "assets/models/guns/shotgun-short-stock.glb",
+   "size": 86348,
+   "sha256": "3392d33d4a4df0821f52a87b83659e057a13b12973a23deffc200bb396a3fcb4"
+  },
+  {
+   "path": "assets/models/guns/shotgun.glb",
+   "size": 55352,
+   "sha256": "128a0075192f82582e2e2acc363108cabcb32335086f16b1fa2f5e1186b2ff43"
+  },
+  {
+   "path": "assets/models/guns/sniper-rifle-2.glb",
+   "size": 95356,
+   "sha256": "7cdce34dec9a9b1aae6c9e2ef554c88ecdc19554407decc239b159e13d295f3f"
+  },
+  {
+   "path": "assets/models/guns/sniper-rifle-3.glb",
+   "size": 95200,
+   "sha256": "095e918bd89823b1ca726eac0016d7c9daee15cc6f71010ab251fb0365819f02"
+  },
+  {
+   "path": "assets/models/guns/sniper-rifle-4.glb",
+   "size": 74692,
+   "sha256": "c69b8d4088176580819c20f44fc80d7742e6ad00ba1ca09cd064d8677b1c4be5"
+  },
+  {
+   "path": "assets/models/guns/sniper-rifle.glb",
+   "size": 76652,
+   "sha256": "a780e291a22babe8c3472ae9fd0c0f4b98f22382e25c7da3f5507a5761dffc5b"
+  },
+  {
+   "path": "assets/models/guns/submachine-gun-2.glb",
+   "size": 70976,
+   "sha256": "69df22d1aa8603d66366d20c46755cca2a19e1cabe8c1db1b72edb491ae48699"
+  },
+  {
+   "path": "assets/models/guns/submachine-gun.glb",
+   "size": 83140,
+   "sha256": "c71d4c083e296cd8cbbbebb70d7016d399cd551af5aa293617443df765b54c40"
+  },
+  {
+   "path": "assets/models/guns/tripod.glb",
+   "size": 36396,
+   "sha256": "b9af94d1da83eabece1dd282f625d7200722cb2da79f376449a24fa9fb79dc8a"
+  },
+  {
+   "path": "assets/models/index.json",
+   "size": 32889,
+   "sha256": "00a264f64221b52c41ed8b25f3ccade7ae29207fc63f25c60c3f8431494b0dc8"
+  },
+  {
+   "path": "assets/models/post/axe.glb",
+   "size": 43160,
+   "sha256": "1ee2794b0ff7e9dbb602133e9161878564aef1fe97de6adf2bd29d9c51b3d516"
+  },
+  {
+   "path": "assets/models/post/barrel.glb",
+   "size": 44640,
+   "sha256": "0f21493c781b05915051fb857600b24e4d9c154e4b19099e2d5932c296fb4834"
+  },
+  {
+   "path": "assets/models/post/big-arm.glb",
+   "size": 640560,
+   "sha256": "537c50a6061235c5f7e75b618a9571388c0af533ce9ef64ae5d17511fdbb19b4"
+  },
+  {
+   "path": "assets/models/post/blood-splat-2.glb",
+   "size": 12184,
+   "sha256": "33ea6ef7eaf5492f3850416723f21c288f2556402c5a9c5336b3acf420d64973"
+  },
+  {
+   "path": "assets/models/post/blood-splat.glb",
+   "size": 10792,
+   "sha256": "7ff3f2b54e9e375af1a0b447272e0381312721701dd35e32a929dec7b05b74c8"
+  },
+  {
+   "path": "assets/models/post/blood.glb",
+   "size": 11000,
+   "sha256": "f6d028c2f3b177b3c192c8d27148bf56dbcfbd7e7a575142c82508fe6aeaf393"
+  },
+  {
+   "path": "assets/models/post/characters-matt.glb",
+   "size": 666032,
+   "sha256": "9160b2192a6b87466561693e19a6e325b1b8e168f05175a4f0b549f051d20082"
+  },
+  {
+   "path": "assets/models/post/characters-pug.glb",
+   "size": 460496,
+   "sha256": "31ec7b2dcece73228760fbce8b1520883c13f7b2bcb94dee0d755c201f87c149"
+  },
+  {
+   "path": "assets/models/post/characters-sam.glb",
+   "size": 733936,
+   "sha256": "88ce6ffde7dff68057c1b4562a2ce01d313ac07e4999e48e89433035d14b6ace"
+  },
+  {
+   "path": "assets/models/post/characters-shaun.glb",
+   "size": 860624,
+   "sha256": "16633fc8b960b025247b6016f0199f848f38c0c6bb2c91c37b81fadc9005d5a5"
+  },
+  {
+   "path": "assets/models/post/chest-2.glb",
+   "size": 151776,
+   "sha256": "725f9dbac57062de4bbe34e2582672ee9665f905e62785a1b1e6bfd6e0e3e055"
+  },
+  {
+   "path": "assets/models/post/chest.glb",
+   "size": 162464,
+   "sha256": "8270bbc44966c5f8a777a3c9b125deea3cb934bea43d6c1b583fc8c259b17cb4"
+  },
+  {
+   "path": "assets/models/post/cinder-block.glb",
+   "size": 21756,
+   "sha256": "f2b7e5fff9e593dface32de10c03af65cca13834d4a445a518ecdaac357da074"
+  },
+  {
+   "path": "assets/models/post/container-green.glb",
+   "size": 71732,
+   "sha256": "9ccd564236d2dede543cfc210b103f95b26efa6f66471e33197d51c671403f27"
+  },
+  {
+   "path": "assets/models/post/container-red.glb",
+   "size": 58932,
+   "sha256": "60abcf371ea46aab91dea672b04945b1ff306c5e6f86aa0e3a77f3e4de6a22a3"
+  },
+  {
+   "path": "assets/models/post/cross-walk.glb",
+   "size": 18540,
+   "sha256": "3c74672173a90e6f957fb9d2082cc9d51d0a7d975c5a22f55249ea58532a97e9"
+  },
+  {
+   "path": "assets/models/post/damaged-couch.glb",
+   "size": 123164,
+   "sha256": "2e08a6c0c4cc441ebea28894a708e3cdd83c4731c38053f3198551f2e36b16d8"
+  },
+  {
+   "path": "assets/models/post/fire-hydrant.glb",
+   "size": 45216,
+   "sha256": "15a7d2d6f462b2d819b0c8df22980a91e04233499b49b4c908b934df672a09cc"
+  },
+  {
+   "path": "assets/models/post/german-shepard.glb",
+   "size": 914220,
+   "sha256": "ca9925e5aeb95242dd77a7474f6b54db93ad5de4beb45de290024cf6447ccd65"
+  },
+  {
+   "path": "assets/models/post/guitar.glb",
+   "size": 131612,
+   "sha256": "7122adbbad2c126cf56c1398514415c40655551d718548262b717d3123f57d99"
+  },
+  {
+   "path": "assets/models/post/knife.glb",
+   "size": 43168,
+   "sha256": "00a5df084cca65adbfb3f5c604944a878e3ce88285f488d4df7cc612a275f5a2"
+  },
+  {
+   "path": "assets/models/post/lis.glb",
+   "size": 774188,
+   "sha256": "518afdbccde9ce91b44dd90c5d74bd350c03cac22f474dcb6ff693b0eb93644e"
+  },
+  {
+   "path": "assets/models/post/pallet-broken.glb",
+   "size": 23472,
+   "sha256": "ab76bec38409bfa03e759da2fa6f50efb6b30db16c34425886b1237ef2709919"
+  },
+  {
+   "path": "assets/models/post/pallet.glb",
+   "size": 25140,
+   "sha256": "5f4d74d00ad2a8eb5dbd887d645a794b7e8cecc280335215a274844fee75d383"
+  },
+  {
+   "path": "assets/models/post/pipes.glb",
+   "size": 59496,
+   "sha256": "b48dda9bf9c0f91b6d70122a2efca78964d1af2addc9943584ca00d6e019fedf"
+  },
+  {
+   "path": "assets/models/post/pistol.glb",
+   "size": 70240,
+   "sha256": "27461616829690f1dc65c8351f1c8ecb8ab51a3ab65a09c8a768e7722239970e"
+  },
+  {
+   "path": "assets/models/post/plastic-barrier.glb",
+   "size": 46016,
+   "sha256": "69b52543e2b8620ae87301c95c126ab0a9f92706d785ed2cb552e6c6d12102ea"
+  },
+  {
+   "path": "assets/models/post/rifle.glb",
+   "size": 107656,
+   "sha256": "69592a6da5da02a5c67f9312d50baf00b2dd2c36437f33ab3ea4faaefd8c4747"
+  },
+  {
+   "path": "assets/models/post/shotgun.glb",
+   "size": 76768,
+   "sha256": "96b88bd1b60ca70e22b6015873d5668f74cf16a955329c2de2a1fac8824c460c"
+  },
+  {
+   "path": "assets/models/post/smg.glb",
+   "size": 133152,
+   "sha256": "55c72e9ea9f215fb8131ad8ff3ea571c1e1622fc327837e08e02979bdcaf4bc4"
+  },
+  {
+   "path": "assets/models/post/spear.glb",
+   "size": 152028,
+   "sha256": "849dd95db71ce13e52c2ecd53c118012b45a6edf8b8f019f9f2ebb51bfa27bb1"
+  },
+  {
+   "path": "assets/models/post/street-light.glb",
+   "size": 23324,
+   "sha256": "38b165340c9037a2f42ac379dbf99901b56b03c313c054c9723e34cf2176e7f9"
+  },
+  {
+   "path": "assets/models/post/street-straight-crack-2.glb",
+   "size": 30844,
+   "sha256": "d5ab48d58f1aa2f2e96a7a8a3597362951b6232eb879808a74c2bb2f4b1d478d"
+  },
+  {
+   "path": "assets/models/post/street-straight-crack.glb",
+   "size": 37232,
+   "sha256": "9d568a3b9988c430db49b73244d41cda4efa2fbb8be34949812ee9ce9d6c8b31"
+  },
+  {
+   "path": "assets/models/post/street-straight.glb",
+   "size": 18468,
+   "sha256": "48e14ec8e7cd5892926791761bc557cbbf97e26039eb25ff0bb69b90b7809374"
+  },
+  {
+   "path": "assets/models/post/street-t.glb",
+   "size": 17432,
+   "sha256": "9d2e007acbdba63d4e75c023cc14be4b28cd49385cb4d74925758ef55c6023c4"
+  },
+  {
+   "path": "assets/models/post/street-turn.glb",
+   "size": 18284,
+   "sha256": "f41d9dcc5ea5df4b54c8cac4b1d2bfa33c8dbb73276a9d54be910f45f5c31c15"
+  },
+  {
+   "path": "assets/models/post/town-sign.glb",
+   "size": 68796,
+   "sha256": "0c40f085a16fd07febc025df3df7d0bcf9f2061d5a74a8f0719f13ee7468c7a1"
+  },
+  {
+   "path": "assets/models/post/traffic-barrier-2.glb",
+   "size": 25904,
+   "sha256": "51a0323aedbbb9b2eef7d67d7a55d4a03d271a787b7f7b9b4114fea000450bc0"
+  },
+  {
+   "path": "assets/models/post/traffic-barrier.glb",
+   "size": 43984,
+   "sha256": "ab4be6a054a10d5c54159653c85e65f47dce780039ec7bb7086e211b3a0984b2"
+  },
+  {
+   "path": "assets/models/post/traffic-cone-2.glb",
+   "size": 13796,
+   "sha256": "d643acdf12ec8bae33bcdca9ed90fb9aac5a230dbacbd3c21d21d4bf5c68cf3a"
+  },
+  {
+   "path": "assets/models/post/traffic-cone.glb",
+   "size": 25516,
+   "sha256": "d8a19391522e72031c7c8e89f422fa581e410a4c3fb55684882f71b4b6d2c3aa"
+  },
+  {
+   "path": "assets/models/post/traffic-light-2.glb",
+   "size": 44940,
+   "sha256": "95c345e7ed3a906facbef94d64c0f213bc48611e3491cd7c98e8812def186f2d"
+  },
+  {
+   "path": "assets/models/post/traffic-light.glb",
+   "size": 63648,
+   "sha256": "948cae85241d59b35bde0e585e6da6894055da791efa37a06cd75eac82786079"
+  },
+  {
+   "path": "assets/models/post/trash-bag.glb",
+   "size": 42968,
+   "sha256": "f75937b8d8b438dfae718ceff6acc269319be0d37684bad3f8ffc24e043c1bfe"
+  },
+  {
+   "path": "assets/models/post/trash-bags.glb",
+   "size": 79540,
+   "sha256": "01fdade3dd549fcaa0715134f42bc049a12e478659599afcf7ef541bd5a42cca"
+  },
+  {
+   "path": "assets/models/post/water-tower.glb",
+   "size": 63428,
+   "sha256": "d340f6c9d872bdd2eb8cba3f1192c1a745910eddd99fadcf90294cf61c5d141d"
+  },
+  {
+   "path": "assets/models/post/wheel.glb",
+   "size": 26672,
+   "sha256": "93ef0d62f7981db9a21ca7927b07dc1c6a5afc772460d70d2545c5da3ac8aa4c"
+  },
+  {
+   "path": "assets/models/post/wheels-stack.glb",
+   "size": 69320,
+   "sha256": "fb51f837aed438f6e179835cda457be46e3146e51f81a2b03429b69915e9f551"
+  },
+  {
+   "path": "assets/models/post/wooden-bat-barbed.glb",
+   "size": 115164,
+   "sha256": "af41d49d11ade8dd9b38b2e002edf2e61f45e9a4d658e5883fbdceba25f33096"
+  },
+  {
+   "path": "assets/models/post/wooden-bat-saw.glb",
+   "size": 79744,
+   "sha256": "51c46b39678f5563bcb513997e7cd3b39f622a19acee555d51bfad44fc782591"
+  },
+  {
+   "path": "assets/models/post/zombie-2.glb",
+   "size": 681436,
+   "sha256": "a56b9e79cdf979363977c8252bf2d870061fce36a86595e9d90631ecd8687a1f"
+  },
+  {
+   "path": "assets/models/post/zombie-half.glb",
+   "size": 274224,
+   "sha256": "e78d4dbd37c87c305ae6eaa99b2c483d4045863d975ee0edc1a43a4dca4b3583"
+  },
+  {
+   "path": "assets/models/post/zombie.glb",
+   "size": 981672,
+   "sha256": "3afd2837b117f264afd037a350759b96d6f837fc9b381cca35cf6796b4bab09d"
+  },
+  {
+   "path": "assets/models/survival/axe.glb",
+   "size": 16196,
+   "sha256": "0dd80ed77a80d71bf3210410f1bfd7f1d0f1ac14feb4974cc4b4e540cbea57bb"
+  },
+  {
+   "path": "assets/models/survival/backpack.glb",
+   "size": 99444,
+   "sha256": "315a559dc389f0a3a98395222d56c2db45b4bd505c93db282c7e34011f6e5c0f"
+  },
+  {
+   "path": "assets/models/survival/battery-2.glb",
+   "size": 9024,
+   "sha256": "f5d0d274f6fc00cb183ac60a73ff89aa56c360f06e5a9b3d2591b6d35ce01039"
+  },
+  {
+   "path": "assets/models/survival/battery.glb",
+   "size": 10764,
+   "sha256": "3b6abff3aefbaed8fb10d5b85b88266624106f3ab8f249523b0cc472bf47d8ea"
+  },
+  {
+   "path": "assets/models/survival/bear-trap.glb",
+   "size": 35196,
+   "sha256": "bb7ecd20cc7503f4244e8696fad55267f97d1a9ddc39d520ac171a2584310784"
+  },
+  {
+   "path": "assets/models/survival/bonfire.glb",
+   "size": 43676,
+   "sha256": "2d14eb6c59776a0f43fb3e3158793e2fad59b1360c150fc138e6f8216947462c"
+  },
+  {
+   "path": "assets/models/survival/can-broken.glb",
+   "size": 25460,
+   "sha256": "017e37b32959e82aad954514bcc3b658b9e501d5b5f433ccce35a20a0faa6a0a"
+  },
+  {
+   "path": "assets/models/survival/can-red.glb",
+   "size": 21304,
+   "sha256": "233a200beb5ff9e36b0e6ac52415d64db506a2600cc7f8b0b0c83376a9f7b642"
+  },
+  {
+   "path": "assets/models/survival/can.glb",
+   "size": 25460,
+   "sha256": "66ea638e8c12f1c9efca4f6081ff864e689c5499ae654ecc86c7940256ea21ee"
+  },
+  {
+   "path": "assets/models/survival/compass.glb",
+   "size": 40552,
+   "sha256": "02b285836b276a907019df65f51674c3975364316b58fe859863921838867c7d"
+  },
+  {
+   "path": "assets/models/survival/first-aid-kit-2.glb",
+   "size": 18568,
+   "sha256": "6d665861ec5f79224ed1c99e5eb685015e053b3f73b1216def773a1afa9fd816"
+  },
+  {
+   "path": "assets/models/survival/first-aid-kit.glb",
+   "size": 44444,
+   "sha256": "69ba229801c2156228389ba4498f75ddc8663a768d794668e29780de4e803b5e"
+  },
+  {
+   "path": "assets/models/survival/flare-gun.glb",
+   "size": 31312,
+   "sha256": "0ceb763bef74624c710a278c3415f00469af9cbfb954781787b42615138872ec"
+  },
+  {
+   "path": "assets/models/survival/gas-can.glb",
+   "size": 45724,
+   "sha256": "cb193ac5fe3c8154f291fba8a7b5d02d995956d163cd1db7a03a2da5125d1108"
+  },
+  {
+   "path": "assets/models/survival/knife.glb",
+   "size": 28692,
+   "sha256": "0b211bc51a86df64193d738b1ac13ad8f1bda3d03e2009fbf9c60203af247425"
+  },
+  {
+   "path": "assets/models/survival/match-burnt.glb",
+   "size": 5808,
+   "sha256": "79848a4edcf7ceea3d2ce165d0679e4aceab8c78af7902e8fc483582bbef656d"
+  },
+  {
+   "path": "assets/models/survival/match.glb",
+   "size": 4232,
+   "sha256": "b1fcb4d5ea39384205f5b333a68c4a5ea5f820b1cff3d9bd0c2b2b57005f13f4"
+  },
+  {
+   "path": "assets/models/survival/matchbox.glb",
+   "size": 26220,
+   "sha256": "73b12749bf739353c64447b3560a3a6b8e5b87386c54122b0668d91b5d5bf42d"
+  },
+  {
+   "path": "assets/models/survival/pan.glb",
+   "size": 16756,
+   "sha256": "9dd43116c063db40bdf367935b9a47e0ae464f5ebdca7a83b8035bb597f9d94a"
+  },
+  {
+   "path": "assets/models/survival/phone.glb",
+   "size": 15180,
+   "sha256": "7fcaf1ebff050a793f4083e5c4daacd4a7708a4938a97ac2b33b3677e9e0c2e8"
+  },
+  {
+   "path": "assets/models/survival/pot-2.glb",
+   "size": 20072,
+   "sha256": "9f061a0d008a27b5d77ad7ae25141052324ed3d7214dfd848c98670187a037a9"
+  },
+  {
+   "path": "assets/models/survival/pot.glb",
+   "size": 19900,
+   "sha256": "ca861c30c58a59ae9b5b00e3faa6ba65ae22738d9f1cc7754fb60ff13acf7c34"
+  },
+  {
+   "path": "assets/models/survival/propane-tank.glb",
+   "size": 31956,
+   "sha256": "d38fa01373ffb00c255a877bc59686bbf7ab89ba63752a556c6e440483381bea"
+  },
+  {
+   "path": "assets/models/survival/radio.glb",
+   "size": 28996,
+   "sha256": "9e5c7934f44ee538446e6f54cbe9c09d4e49a7e78ee2e7f16d4cc7483c43e710"
+  },
+  {
+   "path": "assets/models/survival/raft-paddle.glb",
+   "size": 16792,
+   "sha256": "077215574dd537a1951e4faaeb0ed9742545388530d460d426d10ba3a2238a94"
+  },
+  {
+   "path": "assets/models/survival/raft.glb",
+   "size": 58392,
+   "sha256": "722c09e839edb2a300208cccb324a11f4d93f8946f7270e2daed54df306cc77d"
+  },
+  {
+   "path": "assets/models/survival/shovel.glb",
+   "size": 32448,
+   "sha256": "768f33c6bcd41e65208c7f0513d2a7010313fa44a932b4f5327a5bc66d22149b"
+  },
+  {
+   "path": "assets/models/survival/tent.glb",
+   "size": 45036,
+   "sha256": "2f3519156ebbd28ab47a3d8600cecfcbbea63cc25eba044effa154b280d87d48"
+  },
+  {
+   "path": "assets/models/survival/torch.glb",
+   "size": 37188,
+   "sha256": "62c1f1e63e889716480ac5484e342e82650461aab9a0158b65e2c3516a522d3c"
+  },
+  {
+   "path": "assets/models/survival/water-bottle.glb",
+   "size": 18792,
+   "sha256": "abdb532223cc06545a893eef3edcfb16df5fffc994a6927e74249dd2326b799c"
+  },
+  {
+   "path": "assets/models/survival/wood-log.glb",
+   "size": 13904,
+   "sha256": "7c3489a6d7f39025dc86278f17ba005a62466061067a385fec88a61f79d03844"
+  },
+  {
+   "path": "assets/models/survival/wooden-torch.glb",
+   "size": 27932,
+   "sha256": "70e30cc0576c263a2107ab7f2528dea98ed06e45761fb1a0e931efdd745ad281"
   },
   {
    "path": "audio.js",
