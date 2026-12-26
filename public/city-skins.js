@@ -1,5 +1,5 @@
 // Maverick City: draws downloaded models over the existing people and cars. Rules and animation logic stay the same.
-import {G} from './city3d.js?v=13';
+import {G} from './city3d.js?v=14';
 import {cars,cops} from './city-cars.js?v=13';
 import * as MK from './model-kit.js?v=4';
 /* phones can only animate a few skinned people at once: the nearest get the model, the rest stay simple */
