@@ -1,7 +1,7 @@
 {
- "version": "32.0+54d97f781f74",
- "count": 239,
- "bytes": 48877968,
+ "version": "32.0+1e1e9edc071e",
+ "count": 240,
+ "bytes": 48881503,
  "files": [
   {
    "path": "advanced-games.js",
@@ -27,6 +27,11 @@
    "path": "chunk-cull.js",
    "size": 1748,
    "sha256": "0f54765bc26de23628bdf0208b391009eae83af602842f7a0becb4dc3bcabd58"
+  },
+  {
+   "path": "city-aim.js",
+   "size": 3482,
+   "sha256": "eb0b1e6a4266a8ad1b6497eb1bc7d0006f9daf95887be4c7ce35dec512dcb37a"
   },
   {
    "path": "city-breakout.js",
@@ -85,8 +90,8 @@
   },
   {
    "path": "city.html",
-   "size": 3567,
-   "sha256": "62d31d66d61732636563072d9133aedafb01fd2aaba121218e527de705a1186b"
+   "size": 3620,
+   "sha256": "fe20f1dffd4dab498c8a19a29d550246b34dcfe29ba7aa91f0d883c8f901efd1"
   },
   {
    "path": "city3d.js",
@@ -861,7 +866,7 @@
   {
    "path": "sw.js",
    "size": 8157,
-   "sha256": "60f8a704299a7be5d89bd4ee76c8d01e4c21e8a1915370c97f33aca9aa5be2b7"
+   "sha256": "18b7f3c240fb7c1e6c34bc1239feb87e80ae11bdceea753f1fe648741031fe00"
   },
   {
    "path": "thumbs/blocks.svg",
