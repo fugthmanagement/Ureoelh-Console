@@ -1,6 +1,6 @@
 // Officers on foot (patrol, SWAT, military), street patrols with chatter, police cars in traffic.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,save} from './city3d.js?v=11';
+import {G,person,walk,move,say,save} from './city3d.js?v=12';
 import {cops,spawnCar} from './city-cars.js?v=12';
 const unit=new T.BoxGeometry(1,1,1),pick=a=>a[Math.random()*a.length|0],mats={};
 const part=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
