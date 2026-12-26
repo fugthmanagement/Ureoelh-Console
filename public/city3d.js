@@ -16,7 +16,7 @@ const chunk=(x,z)=>{const k=Math.round(x/CH)+','+Math.round(z/CH);let c=chunks.g
 const sea=box(scene,'#102d49',0,-2.2,0,1400,1,1400);
 box(scene,'#526174',0,-1.3,0,HALF*2+22,2,HALF*2+22);box(scene,'#182435',0,-.6,0,HALF*2,1.2,HALF*2);
 const windows=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,128);for(let y=6;y<120;y+=14)for(let x=6;x<60;x+=14)if(Math.random()<.55){g.fillStyle=pick(['#ffc66b','#ffe2a6','#39e8ff','#a8f4ff']);g.fillRect(x,y,7,8)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
-const towers=[];function building(x,z,w,d,h){const c=chunk(x,z),m=new T.Mesh(unit,new T.MeshStandardMaterial({color:pick(['#26384e','#344a66','#38516f','#3d5368','#34445e','#493d68','#24506a']),emissive:'#ffffff',emissiveMap:windows,emissiveIntensity:.5,roughness:.85}));m.position.set(x,h/2,z);m.scale.set(w,h,d);c.add(m);towers.push(m);box(c,'#182435',x,h+.3,z,w+.6,.6,d+.6);box(c,'#101a2a',x,1.6,z,w+.15,3.2,d+.15);solids.push({x,z,w:w/2,d:d/2})}
+export const buildings=[];const towers=[];function building(x,z,w,d,h){const c=chunk(x,z),color=pick(['#26384e','#344a66','#38516f','#3d5368','#34445e','#493d68','#24506a']),m=new T.Mesh(unit,new T.MeshStandardMaterial({color,emissive:'#ffffff',emissiveMap:windows,emissiveIntensity:.5,roughness:.85}));m.position.set(x,h/2,z);m.scale.set(w,h,d);c.add(m);towers.push(m);box(c,'#182435',x,h+.3,z,w+.6,.6,d+.6);box(c,'#101a2a',x,1.6,z,w+.15,3.2,d+.15);const id='building-'+buildings.length,door={x,z:z+d/2+1.15};buildings.push({id,x,z,w,d,h,color,door,kind:h>24?'apartment':w>=12?'store':'house'});solids.push({x:x-w/2+.45,z,w:.45,d:d/2},{x:x+w/2-.45,z,w:.45,d:d/2},{x,z:z-d/2+.45,w:w/2,d:.45},{x:x-w/4-.6,z:z+d/2-.25,w:w/2-1.2,d:.25},{x:x+w/4+.6,z:z+d/2-.25,w:w/2-1.2,d:.25})}
 function wall(c,col,x,z,w,d,h=5){box(c,col,x,h/2,z,w,h,d);solids.push({x,z,w:w/2,d:d/2})}
 const roofs=[];
 // a shop you can walk into: three walls, a doorway, a counter, and a roof that hides while you are inside
@@ -47,6 +47,7 @@ export function person(shirt){const g=new T.Group(),skin=pick(['#8d5a3b','#c68a5
 export function walk(g,moving,t){const s=moving?Math.sin(t*9)*.7:0;g.legs[0].rotation.x=s;g.legs[1].rotation.x=-s;g.arms[0].rotation.x=-s;g.arms[1].rotation.x=s}
 const hero=person('#39e8ff');
 export const rooms=[];export{solids};
+G.buildings=buildings;
 export function blocked(x,z,r=.5){if(x>500)return !rooms.some(m=>Math.abs(x-m.x)<m.w-r&&Math.abs(z-m.z)<m.d-r&&!m.solids.some(o=>Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r));const main=Math.abs(x)<=HALF+8&&Math.abs(z)<=HALF+8,east=x>HALF&&x<HALF+150&&Math.abs(z)<120,sea=z>HALF&&z<HALF+70&&Math.abs(x)<=HALF;return !(main||east||sea)||solids.some(s=>Math.abs(x-s.x)<s.w+r&&Math.abs(z-s.z)<s.d+r)}
 export function move(o,dx,dz){if(o.x>500){if(!blocked(o.x+dx,o.z))o.x+=dx;if(!blocked(o.x,o.z+dz))o.z+=dz;return}if(blocked(o.x,o.z)){o.x+=dx;o.z+=dz;o.x=clamp(o.x,-HALF,HALF+150);o.z=clamp(o.z,-HALF,HALF+70);return}if(!blocked(o.x+dx,o.z))o.x+=dx;if(!blocked(o.x,o.z+dz))o.z+=dz}
 /* ---------- state, controls ---------- */
