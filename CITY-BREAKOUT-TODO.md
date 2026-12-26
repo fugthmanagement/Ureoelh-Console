@@ -32,3 +32,12 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] 3. NPC goals and schedules, dialogue, lick offers, crew, street dice crews
 - [x] 4. Real dice and card mini games
 - [x] 5. Visible save slot, full map with unlocks, release/hospital/arrest cutscenes
+
+## Living-city queue (from the owner's design review, push each)
+- [ ] A. Mission menu: main story, side, contact, random, activities, completed
+- [ ] B. Police traffic stops (patrol, violation, lights, pull over or run, warning/ticket/arrest), traffic yields
+- [ ] C. Tactical police squads (flank, take cover, one officer advances while others hold)
+- [ ] D. Apartment moves into the projects (stairs, lot, dumpsters, court, neighbors) with bed, couch, TV, kitchen, wardrobe, storage, mission board
+- [ ] E. Named districts shown on screen and map, with different police response and residents
+- [ ] F. Five missions each with dialogue, objectives, completion screen, rewards and later consequences
+(The review was cut off mid-way through police tactics; ask the owner for the rest.)
