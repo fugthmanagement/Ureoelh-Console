@@ -1,7 +1,7 @@
 {
- "version": "32.0+757667f2e9bd",
- "count": 236,
- "bytes": 48860444,
+ "version": "32.0+3790093dc6a0",
+ "count": 237,
+ "bytes": 48867358,
  "files": [
   {
    "path": "advanced-games.js",
@@ -35,8 +35,8 @@
   },
   {
    "path": "city-cars.js",
-   "size": 11324,
-   "sha256": "1a47a51d4206f48abed00813e3e7344a447e85749a16cd486e69dbf1e758ee71"
+   "size": 12404,
+   "sha256": "89891e7c62623cea014ae95efe2ee2a051385cd6d818677e5dff5c4905a00677"
   },
   {
    "path": "city-combat.js",
@@ -61,12 +61,17 @@
   {
    "path": "city-phone.js",
    "size": 5125,
-   "sha256": "6f73fa0af296918eee05b023d1121ee6373b73d68ddec531f3b7cf07cd3bb3f3"
+   "sha256": "d8748f486e5ed79c27902b139fe075af4a9b3b6bb1aa2f5fea755701700dbdac"
   },
   {
    "path": "city-plus.js",
    "size": 5143,
-   "sha256": "f316ce966233a81045776c6f6a45bae088ab12b9fb47c09e996a2a38bb34f013"
+   "sha256": "be9bdb260d9cb5dde14435587ea9e59eaad22b8910c2154437c50aa09fc19ee5"
+  },
+  {
+   "path": "city-police.js",
+   "size": 5778,
+   "sha256": "a1c62554410a56dc7ea0cf73e790c7430b2ef851c60de42a8d8f388ee4fe2ad5"
   },
   {
    "path": "city-story.js",
@@ -75,8 +80,8 @@
   },
   {
    "path": "city.html",
-   "size": 3456,
-   "sha256": "fff37a5c25940fab11198f01b65a3e78cba59b2d35eb41d4bc8c2b38498798dc"
+   "size": 3512,
+   "sha256": "3094cde9b56f6b2972930e9e77382440579a38353489b3fc8e120bbd2ba15981"
   },
   {
    "path": "city3d.js",
@@ -846,7 +851,7 @@
   {
    "path": "sw.js",
    "size": 8114,
-   "sha256": "1ac97732e74e084210b93b5550492c26d16b1cc09d99d8a5dae698dec1d17449"
+   "sha256": "2b5e44334648e93daacd925b16ecb842e9dd54fe24aac137565c94e84e699a20"
   },
   {
    "path": "thumbs/blocks.svg",
