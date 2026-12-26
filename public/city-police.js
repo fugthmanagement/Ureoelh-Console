@@ -18,7 +18,7 @@ const toward=(o,x,z,speed,dt)=>{const p=o.g.position,dx=x-p.x,dz=z-p.z,d=Math.hy
 function shot(h,face){const fx=Math.sin(face),fz=Math.cos(face);let best=null,bd=30;for(const o of [...squad,...patrols.flatMap(p=>p.men)]){if(o.down)continue;const dx=o.g.position.x-h.x,dz=o.g.position.z-h.z,d=Math.hypot(dx,dz)||1;if(d<bd&&(dx*fx+dz*fz)/d>.95&&G.los(h,o.g.position)){bd=d;best=o}}
  if(!best)return;best.hp-=G.s.weapon==='Uzi'?28:45;G.crime?.(1,'You shot an officer.');if(best.hp<=0){best.down=14;best.g.rotation.x=-1.5;best.g.position.y=.3}
  else if(best.hp<60){say('"I am hit!" "I got you, fall back!"',2);const buddy=squad.filter(o=>o!==best&&!o.down).sort((a,b)=>a.g.position.distanceTo(best.g.position)-b.g.position.distanceTo(best.g.position))[0];best.retreat=6;if(buddy){buddy.drag=best;buddy.retreat=6}}}
-function fire(o,d,dt){if((o.cool-=dt)>0)return;o.cool=o.shotgun?1.6:o.tier>=4?.6:1.1;const range=o.shotgun?9:o.tier>=4?24:16;if(o.tier<3&&!G.car&&(G.s.weapon==='Fists'||G.s.weapon==='Umbrella')||d>range||!G.los(o.g.position,(G.car?G.car.g:G.hero).position))return;o.g.arms[1].rotation.x=-1.9;
+function fire(o,d,dt){if((o.cool-=dt)>0)return;o.cool=o.shotgun?1.6:o.tier>=4?.6:1.1;const range=o.shotgun?9:o.tier>=4?24:16;if(!G.lethal?.()||d>range||!G.los(o.g.position,(G.car?G.car.g:G.hero).position))return;o.g.arms[1].rotation.x=-1.9;
  if(Math.random()<(o.shotgun?.55:.35)){const dmg=(o.shotgun?9:4)+(o.tier>=6?3:0);if(G.car)G.car.hp-=dmg;else{G.s.hp=(G.s.hp??100)-dmg;if(G.s.hp<=0){G.hospital?.('Shot by the police.')}}}}
 G.hooks.push((dt,t)=>{if(!cars)patrolSetup();const stars=Math.ceil(G.wanted||0),me=(G.car?G.car.g:G.hero).position;
  const ammo=G.s.ammo||0;if(lastAmmo!==null&&ammo===lastAmmo-1&&!G.car)shot(G.hero.position,G.hero.rotation.y);lastAmmo=ammo;
