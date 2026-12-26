@@ -1,7 +1,7 @@
 {
- "version": "32.0+290ab9d4f8dc",
- "count": 254,
- "bytes": 48971959,
+ "version": "32.0+43625cad2262",
+ "count": 256,
+ "bytes": 48976258,
  "files": [
   {
    "path": "advanced-games.js",
@@ -49,9 +49,19 @@
    "sha256": "4024b2d8d5443e725bdb3d97e0c34692e288f4b0e3801b41bae40f144d386e0b"
   },
   {
+   "path": "city-cinematic.js",
+   "size": 1409,
+   "sha256": "16c1452f3ea3aaf3987f6344229da65f1da8343a84eb1fb1cb180d2547bbf95a"
+  },
+  {
    "path": "city-combat.js",
    "size": 8634,
    "sha256": "ccf8710e5d8468b7da45ed7207ac6689b9d11f4ed2785567e22cebe359492c47"
+  },
+  {
+   "path": "city-dispatch.js",
+   "size": 1765,
+   "sha256": "9637cf8254b764e1a1330f106b277d1e6be3bbee75068b8f2b7bab34f926f816"
   },
   {
    "path": "city-feel.js",
@@ -100,8 +110,8 @@
   },
   {
    "path": "city-missions.js",
-   "size": 5673,
-   "sha256": "bc8f1d0d0a5ef8ebe7d8978459515b3527ed1caf726c637780aab6dcbcef9d18"
+   "size": 6481,
+   "sha256": "febc8992b403cda5c0ac65a7ddc7a1eaea8fe431386a8bf9e6e9cf0b95246c4d"
   },
   {
    "path": "city-more.js",
@@ -130,8 +140,8 @@
   },
   {
    "path": "city-stages.js",
-   "size": 2419,
-   "sha256": "ab9b87d4721e17cc7d0c7338fd39b6cba7a4bec8e4f3a56b4cf83a9d16fd2f67"
+   "size": 2418,
+   "sha256": "7b9c492c6bff1a9c653d1142b807494b1a4e7c6cd7cddcbf6ff76e58a1fc609a"
   },
   {
    "path": "city-story.js",
@@ -150,13 +160,13 @@
   },
   {
    "path": "city.html",
-   "size": 4294,
-   "sha256": "5e8c6352f3579d28ec3d6c93d97b9599e432a9701a706e7f6bb4dde23de0dd8b"
+   "size": 4411,
+   "sha256": "ffdb2d8c4df6165605d3afd29a8e1484db34efc1687018b7434092fefba6021a"
   },
   {
    "path": "city3d.js",
-   "size": 17082,
-   "sha256": "dfb4dd6c08ff3903e23282bdc15fe915528140f45b96662f6533634bd578cd28"
+   "size": 17283,
+   "sha256": "dc7068b68e2947ed15e924b946158d2384d5bf418ce6719b864509247e0960a1"
   },
   {
    "path": "cloud.js",
