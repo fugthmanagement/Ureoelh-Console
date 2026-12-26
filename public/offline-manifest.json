@@ -1,5 +1,5 @@
 {
- "version": "32.0+614ae61b3ae0",
+ "version": "32.0+8d34f5393451",
  "count": 368,
  "bytes": 83459381,
  "files": [
@@ -641,7 +641,7 @@
   {
    "path": "city-models.js",
    "size": 4673,
-   "sha256": "121d3843beb0db6e6658cf1448e93f1c1951145539acd31bf46ec736939d1d3e"
+   "sha256": "d91dea16f6aee1b82a63ded73023604d8a0c7aa25a9668b2970351d1ce90c44c"
   },
   {
    "path": "city-more.js",
@@ -671,7 +671,7 @@
   {
    "path": "city-skins.js",
    "size": 2568,
-   "sha256": "6c61469780e955cef889264496f9c96ee9698ca370a5eb7b31ee6e277ddc812c"
+   "sha256": "0624458a30867a6b1b682faff9a0c7bf50d5d833a55e2e3e72529332f7da1ae5"
   },
   {
    "path": "city-stages.js",
@@ -701,7 +701,7 @@
   {
    "path": "city3d.js",
    "size": 20387,
-   "sha256": "71442eb292217b6412b8d76098b0e02cf72d03b784e83bf19137d5c3e8e08423"
+   "sha256": "11086ad3b1edebf577a0cde22467a2331a0a392cb0bb4308418eaa6713feb82f"
   },
   {
    "path": "cloud.js",
