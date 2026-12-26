@@ -14,7 +14,7 @@ function walk(dir, base, out) {
     if (ent.name.startsWith('.')) continue;
     const abs = path.join(dir, ent.name);
     const rel = path.posix.join(base, ent.name);
-    if (/^assets\/models\/(women|farm|sea|fish|guns|survival)$/.test(rel)) continue; // library only: not used in a game yet
+    if (/^assets\/models\/(women|farm|fish|guns|survival)$/.test(rel)) continue; // library only: not used in a game yet
     if (ent.isDirectory()) walk(abs, rel, out);
     else if (ent.isFile() && !SKIP_FILES.has(ent.name)) out.push({ abs, rel });
   }

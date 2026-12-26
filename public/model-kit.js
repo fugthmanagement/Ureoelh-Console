@@ -24,7 +24,8 @@ export async function character(rig,id,{height=2.2,hide=null,yaw=0}={}){const g=
   update(dt){const d=Math.hypot(rig.position.x-px,rig.position.z-pz);px=rig.position.x;pz=rig.position.z;speed+=((d<4?d/Math.max(dt,.001):0)-speed)*Math.min(1,dt*10);if(!shown)return;
    const down=Math.abs(rig.rotation.x)>1,arm=rig.arms?.[1]?.rotation.x||0,gun=arm<-1&&arm>-1.9;wrap.rotation.x=down?-rig.rotation.x:0;wrap.position.y=down?-rig.position.y:0;
    if(!clips.Punch&&clips.Punch_Left)clips.Punch=clips.Punch_Left;if(!clips.Walk_Gun&&clips.Walk)clips.Walk_Gun=clips.Walk;
-   play(down?'Death':speed>4.5?(gun&&clips.Run_Gun?'Run_Gun':'Run'):speed>.4?(gun&&clips.Walk_Gun?'Walk_Gun':'Walk'):arm<=-1.9&&clips.Punch?'Punch':gun&&clips.Idle_Gun?'Idle_Gun':'Idle');mixer.update(dt)}};
+   /* a game can force a clip or lean the body (swimming) without touching its rig */
+   if(rig.userData.pitch){wrap.rotation.x=rig.userData.pitch;wrap.position.y=.9}play(rig.userData.anim||(down?'Death':speed>4.5?(gun&&clips.Run_Gun?'Run_Gun':'Run'):speed>.4?(gun&&clips.Walk_Gun?'Walk_Gun':'Walk'):arm<=-1.9&&clips.Punch?'Punch':gun&&clips.Idle_Gun?'Idle_Gun':'Idle'));mixer.update(dt)}};
  rig.userData.skin=skin;return skin}
 /* a car body drawn over a box car; front wheels decide which way it faces */
 export async function vehicle(group,id,{length=4.4}={}){const g=await load(id);if(!g||group.userData.skin)return group.userData.skin;const root=g.scene.clone(true);root.updateMatrixWorld(true);

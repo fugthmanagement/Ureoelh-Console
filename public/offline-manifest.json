@@ -1,7 +1,7 @@
 {
- "version": "32.0+0aec2f563863",
- "count": 359,
- "bytes": 82837230,
+ "version": "32.0+63872ff3b2ba",
+ "count": 367,
+ "bytes": 83370291,
  "files": [
   {
    "path": "CREDITS.json",
@@ -424,6 +424,41 @@
    "sha256": "3afd2837b117f264afd037a350759b96d6f837fc9b381cca35cf6796b4bab09d"
   },
   {
+   "path": "assets/models/sea/dolphin.glb",
+   "size": 60412,
+   "sha256": "3c8bdc0440b5585c15c753a6b6a07f57a80ce3f33f58333c804069c714dd9993"
+  },
+  {
+   "path": "assets/models/sea/fish-2.glb",
+   "size": 70268,
+   "sha256": "bfea34878b92eb05d9b2c584c3a9e97abe2b402141b9c7b4b3f1ecb55a29df02"
+  },
+  {
+   "path": "assets/models/sea/fish-3.glb",
+   "size": 63620,
+   "sha256": "6e04c645836f1ad6cabf1b999976fa74d50fd7dd23f504154ee03427eb194d51"
+  },
+  {
+   "path": "assets/models/sea/fish.glb",
+   "size": 81508,
+   "sha256": "9607de8de8a0ac2d857f271272e70e6d8d3fd19852d979c2cfbe9eafe1e4fcc5"
+  },
+  {
+   "path": "assets/models/sea/manta-ray.glb",
+   "size": 101788,
+   "sha256": "32597a7752bac30dfceec15d2702e1fe4065f1f5cccc7ddd8e8196cb6fc2d51b"
+  },
+  {
+   "path": "assets/models/sea/shark.glb",
+   "size": 77732,
+   "sha256": "6d5cf3cd7ea749583b622a306cfcae4de85432efcc74a1ec6f52e5430cf13aff"
+  },
+  {
+   "path": "assets/models/sea/whale.glb",
+   "size": 68764,
+   "sha256": "153d6814c67039378fce22d4c347ed35d7febf2bedac866de91cf9b5dd7945f2"
+  },
+  {
    "path": "assets/models/train/cargo-train-coal-conta.glb",
    "size": 127264,
    "sha256": "fbb8e8cefd12e4c290b24f5147f4c289dd17def0613b75b0b3d8539ab1a080e4"
@@ -584,6 +619,11 @@
    "sha256": "12a4d4d9f44330725843640b8f7f29b0ed8081bf971a53baf9ba16a61337f51a"
   },
   {
+   "path": "city-life2.js",
+   "size": 8730,
+   "sha256": "24d10998df918523271ff663c93c30334e14648257e7281be8e9e13212bc99a6"
+  },
+  {
    "path": "city-metro.js",
    "size": 4799,
    "sha256": "b35ba774af6bd2219d1578c97c25645cda17e94e55c20919b0cb8921450997fc"
@@ -626,7 +666,7 @@
   {
    "path": "city-skins.js",
    "size": 2568,
-   "sha256": "5fe09207feb6117e6d81dcebf8341604db16d797e406acc02ca1fbb836d497f4"
+   "sha256": "6c61469780e955cef889264496f9c96ee9698ca370a5eb7b31ee6e277ddc812c"
   },
   {
    "path": "city-stages.js",
@@ -650,8 +690,8 @@
   },
   {
    "path": "city.html",
-   "size": 4647,
-   "sha256": "bd2566536d7775f6760902fa6b099a9f5f322c3c4936b8b591737d51c35eed6d"
+   "size": 4702,
+   "sha256": "d9b3de6d226c880cd50d0bcb2fb27846b1fbacec78fa008b6fdf437db152dd0f"
   },
   {
    "path": "city3d.js",
@@ -995,8 +1035,8 @@
   },
   {
    "path": "model-kit.js",
-   "size": 4776,
-   "sha256": "658b3c13ff6b56012686500ab19c29051d24adc56bbedde1a59f35dcfa3f3504"
+   "size": 4960,
+   "sha256": "31664b6a47404c9299ab83e9afa5735118fc7a25eeac6d571262699e1e40a310"
   },
   {
    "path": "modern-arcade.js",
@@ -1441,7 +1481,7 @@
   {
    "path": "sw.js",
    "size": 8173,
-   "sha256": "3575d94e5c0d56ea337cdb5f7f55eb8e8412ea8f87e4755cc913b2fdcc56e68d"
+   "sha256": "9a454d50375f9c568be385223704dde90a96b881eccbb06d4ba2eb08aa942238"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -1721,7 +1761,7 @@
   {
    "path": "vector-skins.js",
    "size": 838,
-   "sha256": "c4f2f763853f94a3ceaba232d6cc99324d1ee94ef8f79aafe8cecfcfdaf5640e"
+   "sha256": "88f454f4626929e6faaaed2a97367e010da24a96feb572c456562f5057cbb337"
   },
   {
    "path": "vector-ui.css",
