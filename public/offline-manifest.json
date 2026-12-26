@@ -1,7 +1,7 @@
 {
- "version": "32.0+06d300adb885",
- "count": 265,
- "bytes": 49145583,
+ "version": "32.0+924e62376f86",
+ "count": 266,
+ "bytes": 49149317,
  "files": [
   {
    "path": "CREDITS.json",
@@ -47,6 +47,11 @@
    "path": "city-aim.js",
    "size": 3483,
    "sha256": "339ee11b6be1ccbb240e167a9dc0ed1a224c30074001a5afa10cdf896f65c044"
+  },
+  {
+   "path": "city-art-direction.json",
+   "size": 1736,
+   "sha256": "65ca842c4dc285e10187aebc879b962aa6d8be36bf68a5ac35975dcf3db769b9"
   },
   {
    "path": "city-assets.json",
@@ -140,8 +145,8 @@
   },
   {
    "path": "city-models.js",
-   "size": 2675,
-   "sha256": "840b8dd6fff30545188f9cf19049604b1d24ea7adc6c2b08b0a2f251697b69b0"
+   "size": 4673,
+   "sha256": "db23df2b63da69ee52dd7afbd82b9f469debeb4380c6fe11219f82c14421f2d3"
   },
   {
    "path": "city-more.js",
