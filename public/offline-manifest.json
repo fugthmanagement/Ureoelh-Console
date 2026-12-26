@@ -1,7 +1,7 @@
 {
- "version": "32.0+b4fff53ef47d",
+ "version": "32.0+5f761f5e602d",
  "count": 369,
- "bytes": 83390833,
+ "bytes": 83390893,
  "files": [
   {
    "path": "CREDITS.json",
@@ -700,8 +700,8 @@
   },
   {
    "path": "city.html",
-   "size": 5317,
-   "sha256": "96e0a088b5884a64754312d42ab11217837ce6968f5f5e9d64c16810762c826a"
+   "size": 5377,
+   "sha256": "8d42fff260c79b550e2427bc6b800775b65672b5ac63e1bdfeb46db972e67e10"
   },
   {
    "path": "city3d.js",
