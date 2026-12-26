@@ -1,6 +1,6 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=6';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=7';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -14,11 +14,11 @@ export const cars=Array.from({length:22},(_,i)=>{const kind=KINDS[i%7===3?2:i%4=
  place(c);return c});
 function place(c){c.g.position.set(c.vertical?c.road:c.p,0,c.vertical?c.p:c.road);c.g.rotation.y=c.vertical?(c.dir>0?0:Math.PI):c.dir*Math.PI/2}
 /* ---------- police ---------- */
-const cops=Array.from({length:3},()=>{const g=build(KINDS[0],'#101418');mesh(g,unit,'#e8ecf4',0,.82,0,2.03,.4,1.6);const l=mesh(g,unit,'#ff2a3c',0,1.75,-.3,1.2,.18,.4);g.visible=false;return {g,light:l,out:false}});
+const cops=Array.from({length:9},()=>{const g=build(KINDS[0],'#101418');mesh(g,unit,'#e8ecf4',0,.82,0,2.03,.4,1.6);const l=mesh(g,unit,'#ff2a3c',0,1.75,-.3,1.2,.18,.4);g.visible=false;return {g,light:l,out:false}});
 let heatT=0,caught=0,flee=[];
 const rc=document.createElement('canvas');rc.width=rc.height=80;rc.style.cssText='position:fixed;right:12px;top:150px;width:54px;height:54px;pointer-events:none';document.body.append(rc);const rg=rc.getContext('2d');
-function ring(stars,c){rg.clearRect(0,0,80,80);rc.hidden=!stars;if(!stars)return;const fill=Math.max(c,(G.wanted||0)/5),col=fill<.34?'#ffd23c':fill<.67?'#ff8a2a':'#ff2a3c';rg.lineWidth=10;rg.strokeStyle='#0008';rg.beginPath();rg.arc(40,40,32,0,7);rg.stroke();rg.strokeStyle=col;rg.beginPath();rg.arc(40,40,32,-1.57,-1.57+(G.wanted/5)*6.283);rg.stroke();rg.fillStyle=col;rg.globalAlpha=.85;rg.beginPath();rg.moveTo(40,40);rg.arc(40,40,25,-1.57,-1.57+c*6.283);rg.fill();rg.globalAlpha=1}
-G.crime=(stars,why)=>{G.wanted=Math.min(5,(G.wanted||0)+stars);G.s.heat++;heatT=0;if(why)say(why+' Police are looking for you.')};
+function ring(stars,c){rg.clearRect(0,0,80,80);rc.hidden=!stars;if(!stars)return;const fill=Math.max(c,(G.wanted||0)/6),col=fill<.34?'#ffd23c':fill<.67?'#ff8a2a':'#ff2a3c';rg.lineWidth=10;rg.strokeStyle='#0008';rg.beginPath();rg.arc(40,40,32,0,7);rg.stroke();rg.strokeStyle=col;rg.beginPath();rg.arc(40,40,32,-1.57,-1.57+(G.wanted/6)*6.283);rg.stroke();rg.fillStyle=col;rg.globalAlpha=.85;rg.beginPath();rg.moveTo(40,40);rg.arc(40,40,25,-1.57,-1.57+c*6.283);rg.fill();rg.globalAlpha=1}
+G.crime=(stars,why)=>{G.wanted=Math.min(6,(G.wanted||0)+stars);G.s.heat++;heatT=0;const at=(G.car?G.car.g:G.hero).position;G.zone={x:at.x,z:at.z,r:34+G.wanted*11};if(why)say(why+' Police are looking for you.')};
 G.busted=(why='BUSTED.')=>{leave(true);G.wanted=0;caught=0;const lost=Math.ceil(G.s.cash*.3);G.s.cash-=lost;G.s.hp=100;G.s.weapon='Fists';G.s.owned=['Fists'];G.s.ammo=0;G.hero.position.set(PLACES.prison.door.x,0,PLACES.prison.door.z+2);say(`${why} Back outside County, $${lost} lighter. The mission is still on.`,7);save();G.cutscene?.([why+' Booked and processed.',`They kept $${lost} and your weapons.`,'Released. Again.'],PLACES.prison.door.x,PLACES.prison.door.z)};
 G.hospital=why=>{leave(true);G.wanted=0;caught=0;const bill=Math.min(G.s.cash,25);G.s.cash-=bill;G.s.hp=100;const d=PLACES.hospital.door;G.hero.position.set(d.x,0,d.z+12);save();G.cutscene?.([why,`Doctors patched you up. Bill: $${bill}.`,'Back on your feet.'],d.x,d.z+10)};
 /* ---------- getting in and out ---------- */
@@ -52,12 +52,14 @@ G.hooks.push((dt,t)=>{const h=G.hero.position,me=G.car?G.car.g.position:h;
  else{let best=null,bd=3.6;for(const v of cars){const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best)G.action={label:best.driver?'Jack it':'Drive',run:()=>enter(best)}}
  // police
  const stars=Math.ceil(G.wanted||0);if(stars){heatT+=dt;let close=false,seen=false;
-  cops.forEach((k,i)=>{const on=i<Math.min(3,stars);if(on&&!k.g.visible){k.g.visible=true;k.g.position.set(me.x+(i-1)*40,0,me.z+55)}if(!on){k.g.visible=false;return}const p=k.g.position,dx=me.x-p.x,dz=me.z-p.z,d=Math.hypot(dx,dz)||1;if(d<55)seen=true;
-   const sp=(9+stars*2.2)*dt;const hold=G.car?4.6:2.4;for(const o of [...cars,...cops]){if(o===k||o===G.car||!o.g.visible)continue;const ax=p.x-o.g.position.x,az=p.z-o.g.position.z,g=Math.hypot(ax,az);if(g<3.4&&g>0)move(p,ax/g*(3.4-g),az/g*(3.4-g))}if(d>hold){const bx=p.x,bz=p.z;move(p,dx/d*sp,dz/d*sp);if(Math.hypot(p.x-bx,p.z-bz)<sp*.3)move(p,-dz/d*sp,dx/d*sp)}k.g.rotation.y=Math.atan2(dx,dz);k.light.material.color.set((t*6|0)%2?'#2f6fff':'#ff2a3c');if(d<(G.car?5.4:3.2))close=true});
+  cops.forEach((k,i)=>{const on=i<[0,2,3,4,6,7,9][stars],tier=stars>=6?['#4d5a32',1.5]:stars===5?['#9a8456',1.3]:stars===4?['#1b2a55',1.25]:['#101418',1];k.g.children[0].material.color.set(tier[0]);k.g.scale.setScalar(tier[1]);if(on&&!k.g.visible){k.g.visible=true;k.g.position.set(me.x+Math.cos(i*2.3)*55,0,me.z+Math.sin(i*2.3)*55)}if(!on){k.g.visible=false;return}const p=k.g.position,dx=me.x-p.x,dz=me.z-p.z,d=Math.hypot(dx,dz)||1;if(d<30){seen=true;G.zone={x:me.x,z:me.z,r:34+stars*11}}
+   if(stars>=4&&d<22&&(k.fire=(k.fire||1)-dt)<0){k.fire=stars>=6?.7:1.4;if(Math.random()<.4){if(G.car){G.car.hp-=stars*2}else{G.s.hp=(G.s.hp??100)-stars*1.5;if(G.s.hp<=0)G.hospital?.('Shot by the police.')}say(stars>=6?'MILITARY OPEN FIRE!':stars===5?'State troopers firing!':'SWAT is shooting!',.8)}}
+   const sp=(9+stars*2)*dt;const hold=G.car?4.6:2.4;for(const o of [...cars,...cops]){if(o===k||o===G.car||!o.g.visible)continue;const ax=p.x-o.g.position.x,az=p.z-o.g.position.z,g=Math.hypot(ax,az);if(g<3.4&&g>0)move(p,ax/g*(3.4-g),az/g*(3.4-g))}if(d>hold){const bx=p.x,bz=p.z;move(p,dx/d*sp,dz/d*sp);if(Math.hypot(p.x-bx,p.z-bz)<sp*.3)move(p,-dz/d*sp,dx/d*sp)}k.g.rotation.y=Math.atan2(dx,dz);k.light.material.color.set((t*6|0)%2?'#2f6fff':'#ff2a3c');if(d<(G.car?5.4:3.2))close=true});
   // the arrest circle: police have to stay on you; move away and it drains
   if(close&&(!G.car||Math.abs(G.car.v)<2))caught+=dt*(.14+stars*.035);else caught=Math.max(0,caught-dt*.35);if(caught>=1)G.busted();
-  if(seen)heatT=0;else if(heatT>9){G.wanted=0;say('You lost them.')}}
- else{for(const k of cops)k.g.visible=false;caught=0}
+  // they keep hunting while you are inside the red circle
+  const z=G.zone||={x:me.x,z:me.z,r:34+stars*11};if(seen||Math.hypot(me.x-z.x,me.z-z.z)<z.r)heatT=0;else{if(heatT>12){G.wanted=0;G.zone=null;say('You got away.')}else say(`Outside the search area… ${Math.ceil(12-heatT)}`,.3)}}
+ else{for(const k of cops)k.g.visible=false;caught=0;G.zone=null}
  ring(stars,caught);
  G.blips=cops.filter(k=>k.g.visible).map(k=>({x:k.g.position.x,z:k.g.position.z,c:'#2f6fff'}))});
 G.cars=cars;

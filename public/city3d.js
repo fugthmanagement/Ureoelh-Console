@@ -65,6 +65,8 @@ for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>touches.delet
 addEventListener('wheel',e=>{zoom=clamp(zoom+e.deltaY*.02,4,34)},{passive:true});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='e')$('act').click()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 $('run').onclick=()=>{if(G.car)return;run=!run;$('run').textContent=run?'Running':'Run'};
+// buttons must work while another finger holds the joystick (no click event for a second finger)
+$('acts').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!e.isPrimary&&b)b.click()});
 $('act').onclick=()=>{if(G.playing&&$('panel').hidden){if(G.action)G.action.run();else say('Walk up to a lit door and tap Action.')}};
 const screen=startScreen({id:'citybreakout',key:KEY,kicker:'UREOELH ORIGINAL · OPEN CITY',title:'CITY BREAKOUT',blurb:'Fresh out. Twelve dollars, an old phone, and a whole neon city between you and your apartment.',onNew:()=>begin(fresh()),onContinue:d=>begin({...fresh(),...d})});
 $('menuBtn').onclick=()=>{save();screen.sync();G.playing=false;screen.show()};
@@ -73,12 +75,13 @@ function begin(s){const first=!s.savedAt;G.s=s;hero.position.set(s.x,0,s.z);G.pl
 const rad=$('radar').getContext('2d');
 function radar(){const h=(G.car?G.car.g:hero).position,k=.75,pt=(x,z,col,r)=>{let dx=(x-h.x)*k,dz=(z-h.z)*k,u=dx*Math.cos(yaw)-dz*Math.sin(yaw),v=dx*Math.sin(yaw)+dz*Math.cos(yaw);const l=Math.hypot(u,v);if(l>54){u*=54/l;v*=54/l}rad.fillStyle=col;rad.fillRect(60+u-r,60+v-r,r*2,r*2)};
  rad.clearRect(0,0,120,120);rad.save();rad.beginPath();rad.arc(60,60,58,0,7);rad.clip();rad.fillStyle='#1f6f9e';rad.fillRect(0,0,120,120);rad.translate(60,60);rad.rotate(yaw);rad.translate(-h.x*k,-h.z*k);rad.fillStyle='#4a4d55';rad.fillRect(-HALF*k,-HALF*k,HALF*2*k,HALF*2*k);rad.fillStyle='#8d8578';for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)rad.fillRect((a*44-15)*k,(b*44-15)*k,30*k,30*k);rad.restore();
+ if(G.zone){const z=G.zone;let dx=(z.x-h.x)*k,dz=(z.z-h.z)*k;rad.save();rad.beginPath();rad.arc(60,60,58,0,7);rad.clip();rad.fillStyle='#ff2a3c44';rad.strokeStyle='#ff2a3c';rad.beginPath();rad.arc(60+dx*Math.cos(yaw)-dz*Math.sin(yaw),60+dx*Math.sin(yaw)+dz*Math.cos(yaw),z.r*k,0,7);rad.fill();rad.stroke();rad.restore()}
  for(const p of Object.values(PLACES))pt(p.door.x,p.door.z,p.c,2.5);for(const m of G.blips||[])pt(m.x,m.z,m.c,3);const goal=G.objective.at&&PLACES[G.objective.at];if(goal)pt(goal.door.x,goal.door.z,'#ff3b3b',4.5);pt(h.x,h.z,'#fff',3.5)}
 /* ---------- loop ---------- */
 let last=performance.now(),t=0,saveT=0;const cam=new T.Vector3();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  if(G.playing&&!G.cine){const x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(x,y),moving=len>.15&&$('panel').hidden&&!G.car;
-  if(moving){const v=(run||keys.shift?13:7)*dt/Math.max(1,len),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*v,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*v;move(hero.position,dx,dz);hero.rotation.y=Math.atan2(dx,dz)}walk(hero,moving,t);
+  if(moving){const v=(run||keys.shift?15:7)*dt/Math.max(1,len),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*v,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*v;move(hero.position,dx,dz);hero.rotation.y=Math.atan2(dx,dz)}walk(hero,moving,t);
   G.s.clock+=dt;G.action=null;for(const f of G.hooks)f(dt,t);
   const goal=G.objective.at&&PLACES[G.objective.at];beacon.visible=!!goal;if(goal)beacon.position.set(goal.door.x,20,goal.door.z+1);
   if((saveT+=dt)>8){saveT=0;save()}if((sayT-=dt)<0)$('say').hidden=true;
