@@ -69,9 +69,9 @@ $('run').onclick=()=>{if(G.car)return;run=!run;$('run').textContent=run?'Running
 // buttons must work while another finger holds the joystick (no click event for a second finger)
 $('acts').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!e.isPrimary&&b)b.click()});
 $('act').onclick=()=>{if(G.playing&&$('panel').hidden){if(G.action)G.action.run();else say('Walk up to a lit door and tap Action.')}};
-const screen=startScreen({id:'citybreakout',key:KEY,kicker:'UREOELH ORIGINAL · OPEN CITY',title:'CITY BREAKOUT',blurb:'Fresh out. Twelve dollars, an old phone, and a whole neon city between you and your apartment.',onNew:()=>begin(fresh()),onContinue:d=>begin({...fresh(),...d})});
+const screen=startScreen({id:'citybreakout',key:KEY,kicker:'UREOELH ORIGINAL · OPEN CITY',title:'MAVERICK CITY',blurb:'Mael Elijah Lawrence is free. Twelve dollars, an old phone, and a whole city between him and his next move.',onNew:()=>begin(fresh()),onContinue:d=>begin({...fresh(),...d})});
 $('menuBtn').onclick=()=>{save();screen.sync();G.playing=false;screen.show()};
-function begin(s){const first=!s.savedAt;G.s=s;hero.position.set(s.x,0,s.z);G.playing=true;if(first){save();G.cutscene(['The gate buzzes. Four years, done.','Twelve dollars. One old phone.','Get home. Do not come back.'],PLACES.prison.door.x,PLACES.prison.door.z)}say(s.chapter>1?'Welcome back.':'You are free. Follow the red marker home, or take your time.',6)}
+function begin(s){const first=!s.savedAt;G.s=s;hero.position.set(s.x,0,s.z);G.playing=true;if(first){save();G.cutscene(['Mael Elijah Lawrence. Four years behind the gate, now released.','Twelve dollars. One old phone. A city that kept moving without you.','Find your way home, Mael. This is your next chapter.'],PLACES.prison.door.x,PLACES.prison.door.z)}say(s.chapter>1?'Welcome back.':'You are free. Follow the red marker home, or take your time.',6)}
 /* ---------- radar ---------- */
 const rad=$('radar').getContext('2d');
 function radar(){const h=(G.car?G.car.g:hero).position,k=.75,pt=(x,z,col,r)=>{let dx=(x-h.x)*k,dz=(z-h.z)*k,u=dx*Math.cos(yaw)-dz*Math.sin(yaw),v=dx*Math.sin(yaw)+dz*Math.cos(yaw);const l=Math.hypot(u,v);if(l>54){u*=54/l;v*=54/l}rad.fillStyle=col;rad.fillRect(60+u-r,60+v-r,r*2,r*2)};
