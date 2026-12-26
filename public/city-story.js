@@ -1,5 +1,5 @@
 // Doors, shops, games, the smartphone and the mission director.
-import {G,PLACES,panel,say,save} from './city3d.js?v=11';
+import {G,PLACES,panel,say,save} from './city3d.js?v=12';
 const die=()=>1+(Math.random()*6|0),S=()=>G.s,pay=(n,fn)=>{if(S().cash<n)return say('You need $'+n+'.');S().cash-=n;fn()};
 function bet(game){const s=S();pay(5,()=>{const a=game==='dice'?die()+die():2+(Math.random()*13|0),b=game==='dice'?die()+die():2+(Math.random()*13|0);
  if(a>b){s.cash+=11;s.rep++}else if(a===b)s.cash+=5;
