@@ -1,5 +1,5 @@
 // Separate inventory wheel: utility items stay distinct from the weapon selector.
-import {G,say,save} from './city3d.js?v=11';
+import {G,say,save} from './city3d.js?v=12';
 const acts=document.getElementById('acts');
 const btn=document.createElement('button');btn.id='itemsWheelBtn';btn.textContent='Items';acts.append(btn);
 const wheel=document.createElement('div');wheel.hidden=true;wheel.style.cssText='position:fixed;inset:0;z-index:19;background:#000b;display:grid;place-items:center';document.body.append(wheel);
