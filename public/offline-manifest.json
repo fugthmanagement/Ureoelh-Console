@@ -1,5 +1,5 @@
 {
- "version": "32.0+c1f21b7ac5d9",
+ "version": "32.0+3e03eab788b8",
  "count": 263,
  "bytes": 49135380,
  "files": [
@@ -121,17 +121,17 @@
   {
    "path": "city-life.js",
    "size": 5836,
-   "sha256": "eaeb80a9e8b8a05b34b1d882e5c356ee9e76b87a7f6b69d3d09efc3617c59aff"
+   "sha256": "968691b4ef9d1a287bacef3ee3cb86abe5f145c61a430971096f2a475ab5c71b"
   },
   {
    "path": "city-metro.js",
    "size": 4799,
-   "sha256": "a1a74ecb009286f3088cd1f4a81396cb71a9c3aa7f204fd273491eadfa9534db"
+   "sha256": "ab7690038c5cbbbf0e8e86709af6521dbc82f5964b3d67aed0ac69016586f58c"
   },
   {
    "path": "city-missions.js",
    "size": 6481,
-   "sha256": "febc8992b403cda5c0ac65a7ddc7a1eaea8fe431386a8bf9e6e9cf0b95246c4d"
+   "sha256": "477ff5319e78c0a7a725f3aa65919417aed7a42ee3592590938f1b1303348082"
   },
   {
    "path": "city-models.js",
@@ -141,32 +141,32 @@
   {
    "path": "city-more.js",
    "size": 12673,
-   "sha256": "76844ca83fca335ba27ba1eb243d7751a39a9053fdf1094831c3fd6fa4654017"
+   "sha256": "fc25ff6f0a46257cceff1d9d0dda728cd24ee212725cfc529a02dc81913d10b9"
   },
   {
    "path": "city-nav.js",
    "size": 2995,
-   "sha256": "bca2c310ee08c0547e8ddd16f717ea7bb57936d404e24f3c8e8dab24ef528e1c"
+   "sha256": "9e28ce6ae2660cdb5586f2c35af635f39bec57b5b08a6b5d9e3c82548e67edf1"
   },
   {
    "path": "city-phone.js",
    "size": 5127,
-   "sha256": "ba8e25ac0add9d395feca42d0e6b7b69440295f3a4ae5aa9332d0bc8aa3e0e8c"
+   "sha256": "b2815c197bec25c3bf1a2cf2ad8c0224c6fcf79de29f6327b7060b3baeb0d8a5"
   },
   {
    "path": "city-plus.js",
    "size": 5510,
-   "sha256": "84e12a9336359d39f020bf2b06f791061f3bab9ed31943e03155abbe13473bba"
+   "sha256": "9af12b7b187dae23fc3dab9ae92fb3d326a4e12cf2d71d1c638c96878b7c7c98"
   },
   {
    "path": "city-police.js",
    "size": 8283,
-   "sha256": "39facbf02f9d43effd6025490938acfde29bb6a88c2c64952c4db338c59dd0b6"
+   "sha256": "a5fbfb67f70ea6b3bd16a1db90e7a0ebd3a585c2114ffeadaa0e6e8db2fcccbf"
   },
   {
    "path": "city-stages.js",
    "size": 2418,
-   "sha256": "7b9c492c6bff1a9c653d1142b807494b1a4e7c6cd7cddcbf6ff76e58a1fc609a"
+   "sha256": "82a123269655ab4fbba9bde7bb2dd7eaff44e08cdb5ad8fbb544488f6ae6bf9a"
   },
   {
    "path": "city-story.js",
