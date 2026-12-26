@@ -1,7 +1,7 @@
 {
- "version": "32.0+74bb767ab914",
- "count": 438,
- "bytes": 69315448,
+ "version": "32.0+c25edf9fc3ed",
+ "count": 440,
+ "bytes": 69322623,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1034,6 +1034,11 @@
    "sha256": "7309f2631a55c6dacfcd89366731b0424cfa3e8447f00f9f23ba3d1f185fc11c"
   },
   {
+   "path": "city-skins.js",
+   "size": 2568,
+   "sha256": "9614492ee6990b14a309d3ce2db36b9579ca51ec54b0468afa9b5322ace23b29"
+  },
+  {
    "path": "city-stages.js",
    "size": 2418,
    "sha256": "c42e6f2954d6da55f9ae8908ccfe9489f141dda320181bf26558220a2f6ecce2"
@@ -1055,8 +1060,8 @@
   },
   {
    "path": "city.html",
-   "size": 4592,
-   "sha256": "f0edadaf929946308a862b1dd84327b18c4267f0cdf2cf198492ceed10b9c946"
+   "size": 4647,
+   "sha256": "bd2566536d7775f6760902fa6b099a9f5f322c3c4936b8b591737d51c35eed6d"
   },
   {
    "path": "city3d.js",
@@ -1397,6 +1402,11 @@
    "path": "micah-world.js",
    "size": 8779,
    "sha256": "9811c0aa62ea4df34bb86c1eec5d95e68b688e054a11c858eafeb6d45dac71d3"
+  },
+  {
+   "path": "model-kit.js",
+   "size": 4552,
+   "sha256": "dc3810398de16eb12779392e2a11f88c6456fed752399cde0cc640020aad7cb1"
   },
   {
    "path": "modern-arcade.js",
@@ -1841,7 +1851,7 @@
   {
    "path": "sw.js",
    "size": 8173,
-   "sha256": "054505dadb5046d7293bdbf4fedea9d15bf5870699e8c35bc969cbe30dd396a1"
+   "sha256": "fe8810bb0064fcbb80c26d5bacb1adc6ca997582822c177b8fa9747d42d59dab"
   },
   {
    "path": "thumbs/blocks.svg",
