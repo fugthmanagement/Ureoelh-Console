@@ -4,7 +4,7 @@ import {G,PLACES,rooms,person,panel,say,save} from './city3d.js?v=10';
 const S=()=>G.s,HALF=166;
 /* ---------- traffic stops: patrol -> violation -> lights -> pull over or run -> warning, ticket or arrest ---------- */
 let stop=null,cool=20;
-function end(){if(!stop)return;const c=stop.cruiser;c.parked=false;c.road=stop.road;c.p=c.vertical?c.g.position.z:c.g.position.x;G.stopAt=null;if(stop.man)G.scene.remove(stop.man);stop=null;cool=45}
+function end(){if(!stop)return;const c=stop.cruiser;c.parked=false;c.road=stop.road;c.p=c.vertical?c.g.position.z:c.g.position.x;G.stopAt=null;if(stop.man)G.scene.remove(stop.man);if(stop.man2)G.scene.remove(stop.man2);stop=null;cool=45}
 function flee(why){end();G.crime?.(2,why)}
 function inspect(){const c=G.car,s=S(),stolen=c.hot&&!c.mine_reg,damaged=c.hp<50,armed=s.weapon&&s.weapon!=='Fists';
  const why=stolen?'This ride is not yours.':armed?'Is that a weapon?':damaged?'Your car is falling apart.':'You know how fast you were going?';
@@ -16,7 +16,7 @@ G.hooks.push(dt=>{const car=G.car;cool-=dt;
   const violation=Math.abs(car.v)>19||car.hp<40||(car.hot&&Math.abs(car.v)>4&&Math.random()<dt*.15);if(!violation)return;stop={cruiser,state:'lights',t:9,road:cruiser.road};cruiser.parked=true;say('🚨 Police behind you. Pull over (stop the car).',5);return}
  if(!car||car.dead){return flee('Ran from a traffic stop.')}
  const c=stop.cruiser.g,a=car.g.rotation.y,tx=car.g.position.x-Math.sin(a)*7,tz=car.g.position.z-Math.cos(a)*7,dx=tx-c.position.x,dz=tz-c.position.z,d=Math.hypot(dx,dz)||1,v=Math.min(d,24*dt);c.position.x+=dx/d*v;c.position.z+=dz/d*v;c.rotation.y=a;
- if(stop.state==='lights'){stop.t-=dt;if(Math.abs(car.v)<2){stop.state='walk';G.stopAt={x:car.g.position.x,z:car.g.position.z};stop.man=person('#1b2a55');stop.man.position.set(tx,0,tz)}else if(stop.t<0||c.position.distanceTo(car.g.position)>60)flee('You did not pull over.')}
+ if(stop.state==='lights'){stop.t-=dt;if(Math.abs(car.v)<2){stop.state='walk';G.stopAt={x:car.g.position.x,z:car.g.position.z};stop.man=person('#1b2a55');stop.man.position.set(tx,0,tz);stop.man2=person('#1b2a55');stop.man2.position.set(car.g.position.x-Math.cos(a)*2.4,0,car.g.position.z+Math.sin(a)*2.4);stop.man2.rotation.y=a+Math.PI/2}else if(stop.t<0||c.position.distanceTo(car.g.position)>60)flee('You did not pull over.')}
  else{if(Math.abs(car.v)>4)return flee('Drove off during a stop.');if(stop.state==='walk'){const p=stop.man.position,qx=car.g.position.x+Math.cos(a)*2,qz=car.g.position.z-Math.sin(a)*2,ex=qx-p.x,ez=qz-p.z,e=Math.hypot(ex,ez);if(e<.5)inspect();else{p.x+=ex/e*2.6*dt;p.z+=ez/e*2.6*dt;stop.man.rotation.y=Math.atan2(ex,ez)}}
   else if(document.getElementById('panel').hidden){say('Officer: Stay safe.');end()}}});
 /* ---------- districts ---------- */
