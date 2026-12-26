@@ -1,7 +1,7 @@
 {
- "version": "32.0+5f761f5e602d",
+ "version": "32.0+faf3f7f12582",
  "count": 369,
- "bytes": 83390893,
+ "bytes": 83391701,
  "files": [
   {
    "path": "CREDITS.json",
@@ -550,8 +550,8 @@
   },
   {
    "path": "city-buildings.js",
-   "size": 4838,
-   "sha256": "eef5499c49b5fcf5ad11edd034bc43130f9dad8d6e8071af1426e96e9e47fb9d"
+   "size": 5135,
+   "sha256": "766c0881ae07fd784de2897d19a4069fe6a2a53633a7d93a54e2bd86c19272da"
   },
   {
    "path": "city-cardinal.js",
@@ -560,8 +560,8 @@
   },
   {
    "path": "city-cars.js",
-   "size": 13381,
-   "sha256": "0773c576168fc76e82feef711e8cfccec1342c855df3d75c02fa7ad47fb13287"
+   "size": 13892,
+   "sha256": "ca438a72a706d0ea60f4206e450fc5da79255bebbdd9a3a3b32d975e9cee3bd6"
   },
   {
    "path": "city-cinematic.js",
