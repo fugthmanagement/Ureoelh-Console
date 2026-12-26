@@ -171,7 +171,7 @@ const press={attack:()=>{meditating=false;attack(hero)},talk:()=>{const n=neares
 for(const k of ['attack','talk','meditate','weapon','spar'])$(k).onpointerdown=press[k];
 $('block').onpointerdown=()=>keys.k=true;$('block').onpointerup=$('block').onpointercancel=$('block').onpointerleave=()=>keys.k=false;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(mode==='play'){if(k==='j'||k===' ')press.attack();if(k==='e')press.talk()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-$('new').onclick=()=>{if(load()&&!confirm('Start over? Your QI Cube save will be replaced.'))return;if(huts.some(h=>h.done))return location.reload();state={step:0,qi:0,time:0,x:-3,z:13,raid:150,started:false,shame:0};startCut()};
+$('new').onclick=()=>{if(load()&&!confirm('Start over? Your QI Cube save will be replaced.'))return;if(huts.some(h=>h.done))return location.reload();state={step:0,qi:0,time:0,x:-3,z:13,raid:150,started:false,shame:0,mission:0};startCut()};
 if(load()){$('cont').hidden=false;$('cont').onclick=()=>{state={...state,...load()};sound();begin()}}$('skip').onclick=begin;
 /* ---------- main loop ---------- */
 /* safe spawn: clear of walls and enemies, with a few seconds of protection */
@@ -179,7 +179,11 @@ let safeT=0,stuckT=0;const clearAt=(x,z)=>!solids.some(s=>Math.hypot(x-s.x,z-s.z
 function safeSpawn(x=-3,z=13){for(let r=0;r<24;r+=1.5)for(let a=0;a<6.28;a+=.5){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(clearAt(px,pz)&&(px>52||Math.hypot(px-8,pz)<43))return[px,pz]}return[x,z]}
 function revive(x,z){const [px,pz]=safeSpawn(x,z);hero.pos.set(px,ground(px),pz);hero.down=0;hero.stun=0;hero.cool=0;hero.swing=0;hero.g.rotation.set(0,hero.face||0,0);keys={};joy={x:0,y:0};stickId=null;knob.style.transform='';safeT=6}
 stick.style.touchAction=renderer.domElement.style.touchAction='none';stick.addEventListener('lostpointercapture',()=>{stickId=null;joy={x:0,y:0};knob.style.transform=''});addEventListener('blur',()=>{keys={};joy={x:0,y:0}});
-function play(dt){state.time+=dt;if(safeT>0){safeT-=dt;hero.hp=hero.max}
+/* expeditions: one mission at a time, further down the mountain each time */
+const MISSIONS=[['Elder Mok','Clear the Road Bandit camp',0,30],['Seo Rin','Break the Pass Raiders',1,60],['Elder Mok','Hunt the Valley Wolves',2,110],['Guard Hwan','Kill or humble the Bandit Chief',3,250]];
+function missionLine(){const m=MISSIONS[state.mission||0];if(!m)return'All expeditions complete';return `📜 ${m[1]} (${Math.max(0,Math.round(CAMPS[m[2]].x-hero.pos.x))}m down)`}
+function missionTick(){const m=MISSIONS[state.mission||0];if(!m||state.cleared?.[m[2]]===undefined)return;state.mission=(state.mission||0)+1;state.silver=(state.silver||0)+m[3];gain(m[3]);const n=MISSIONS[state.mission];say(`Mission complete: +${m[3]} silver and qi.`+(n?` ${n[0]}: "${n[1]}."`:' The mountain is yours.'),7);save()}
+function play(dt){state.time+=dt;missionTick();if(safeT>0){safeT-=dt;hero.hp=hero.max}
  let x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0);const len=Math.hypot(x,y);hero.block=!!keys.k&&!hero.down;
  if(len>.12&&!hero.down&&hero.stun<=0){meditating=false;const k=Math.min(1,len)/len,s=(hero.block?2:4.8)*dt*k,dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*s,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*s;step(hero,dx,dz);const ox=hero.pos.x,oz=hero.pos.z;separate([hero]);/* stuck against something: slide, then pop free */if(Math.hypot(hero.pos.x-ox+dx,hero.pos.z-oz+dz)<s*.15){stuckT+=dt;step(hero,-dz,dx);if(stuckT>1){stuckT=0;const [px,pz]=safeSpawn(hero.pos.x,hero.pos.z);hero.pos.set(px,ground(px),pz)}}else stuckT=0;if(!hero.swing)hero.face=Math.atan2(-dx,-dz)}
  if(meditating){gain(dt*(4+state.step*.6));hero.hp=Math.min(hero.max,hero.hp+dt*8);hero.body.position.y=-.45}else hero.body.position.y=0;
@@ -197,7 +201,7 @@ function play(dt){state.time+=dt;if(safeT>0){safeT-=dt;hero.hp=hero.max}
  for(const a of all)if(a.swing>.3&&a.swing<.85&&!a.down)strike(a,a.enemy?friends:a===hero?(sparring?foes.concat(rival,yielded):foes.concat(yielded)):a===rival&&sparring?[hero]:a.defend?foes:[]);
  
  const dist=8,cx=hero.pos.x+Math.sin(yaw)*Math.cos(pitch)*dist,cz=hero.pos.z+Math.cos(yaw)*Math.cos(pitch)*dist;camera.position.lerp(V(cx,hero.pos.y+1.5+Math.sin(pitch)*dist,cz),1-Math.exp(-dt*8));camera.lookAt(hero.pos.x,hero.pos.y+1.5,hero.pos.z);
- $('hud').innerHTML=`<b>${rankName(state.step)}</b><br>⚔️ ${shameName()} ${state.shame||0}<br>HP ${Math.ceil(hero.hp)}<div class="bar"><i style="width:${hero.hp/hero.max*100}%"></i></div>QI ${Math.floor(state.qi)} / ${need(state.step)}<div class="bar"><i id="qiBar" style="width:${Math.min(100,state.qi/need(state.step)*100)}%"></i></div>Day ${Math.floor(state.time/DAY)+1}`;
+ $('hud').innerHTML=`<b>${rankName(state.step)}</b><br>⚔️ ${shameName()} ${state.shame||0}<br>HP ${Math.ceil(hero.hp)}<div class="bar"><i style="width:${hero.hp/hero.max*100}%"></i></div>QI ${Math.floor(state.qi)} / ${need(state.step)}<div class="bar"><i id="qiBar" style="width:${Math.min(100,state.qi/need(state.step)*100)}%"></i></div>Day ${Math.floor(state.time/DAY)+1}<br>${missionLine()}`;
  if(Math.floor(state.time/10)!==Math.floor((state.time-dt)/10))save()}
 function tags(){for(const n of [...folk,...raiders]){const p=V(n.pos.x,n.pos.y+2.5,n.pos.z).project(camera),on=mode==='play'&&p.z<1&&n.pos.distanceTo(hero.pos)<22;n.tag.hidden=!on;if(!on)continue;n.tag.style.left=(p.x*.5+.5)*innerWidth+'px';n.tag.style.top=(.5-p.y*.5)*innerHeight+'px';n.tag.innerHTML=n.name+(n.ally?`<br><small>${n.task||''} · ${rankName(n.rank)}</small>`:'')+(n.hp<n.max?`<div class="bar"><i style="width:${Math.max(0,n.hp/n.max*100)}%"></i></div>`:'')}}
 let last=performance.now();

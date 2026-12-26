@@ -6,7 +6,7 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Better spawns (no spawn killing, safe spawn)
 - [x] Spar with anybody (heard as "score with anybody" - confirm with owner)
 - [x] Shame level with a sword icon: killing someone who admits defeat sets you back and marks you a criminal
-- [ ] Down-the-mountain expeditions and missions
+- [x] Down-the-mountain expeditions and missions (v1: 4 missions)
 - [ ] General Starland upgrade (+ everything unchecked in QICUBE-ROADMAP.md)
 ## City Breakout
 - [ ] Everything unchecked in CITY-BREAKOUT-TODO.md
