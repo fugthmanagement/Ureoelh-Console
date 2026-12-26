@@ -1,7 +1,7 @@
 {
- "version": "32.0+30baa5256d87",
+ "version": "32.0+7a703cf94974",
  "count": 263,
- "bytes": 49135380,
+ "bytes": 49135398,
  "files": [
   {
    "path": "CREDITS.json",
@@ -135,8 +135,8 @@
   },
   {
    "path": "city-models.js",
-   "size": 2590,
-   "sha256": "5d1be0533307a443d77c9e24fbe43eb4fa6f055c99f7ebb7bce8288e5fa453e8"
+   "size": 2608,
+   "sha256": "fed9192d89eafdd8b90c2b9314c85bd8b910e46b4993edbf69599a464fc95245"
   },
   {
    "path": "city-more.js",
@@ -246,12 +246,12 @@
   {
    "path": "games.js",
    "size": 15497,
-   "sha256": "f614433ab67562324487179c4e03331a087f4910c76f2337c8bfb0a782f24d51"
+   "sha256": "48ea7c05669e5a0a48efd213d1151ca90efcc8db315a1f5465cf03e0bdddef4a"
   },
   {
    "path": "games.json",
    "size": 2347,
-   "sha256": "a76ac2c38669501cffe39046c69c2a138e4e135c1dd794a26c0704f8ee13998f"
+   "sha256": "8ef2d8d8f6788905f331123345a09444e1e6889134616736080969754126ee79"
   },
   {
    "path": "genesis-civilization.js",
