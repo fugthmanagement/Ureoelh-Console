@@ -79,6 +79,7 @@ function openMap(){const s=G.s,seen=s.seen||=['prison','home'],size=Math.min(inn
  for(const a of G.atms||[])dot(a.x,a.z,'#7dffb0',3);dot(G.hero.position.x,G.hero.position.z,'#fff',5,'YOU');
  const list=document.createElement('div');list.style.cssText='display:grid;gap:5px;max-height:96vh;overflow:auto;min-width:200px';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;list.append(b)};
  add(`✕ Close (${seen.length}/${Object.keys(PLACES).length} found)`,()=>sheet.hidden=true);for(const k of seen)add(`${PLACES[k].name} · ${INFO[k]}`,()=>{G.objective={text:'Go to '+PLACES[k].name,at:k};G.manual=true;sheet.hidden=true});
+ for(const [n,x,z] of G.districtLabels||[]){g.font='italic 900 13px Georgia';g.textAlign='center';g.fillStyle='#ffe9a8';g.fillText(n,X(x),X(z))}
  sheet.replaceChildren(c,list);sheet.hidden=false}
 radar.onclick=()=>{if(G.playing)openMap()};
 G.hooks.push(()=>{const s=G.s,h=G.hero.position;s.seen||=['prison','home'];for(const [k,p] of Object.entries(PLACES))if(!s.seen.includes(k)&&Math.hypot(p.door.x-h.x,p.door.z-h.z)<22){s.seen.push(k);say('Unlocked on map: '+p.name)}

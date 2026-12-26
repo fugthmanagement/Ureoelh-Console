@@ -35,9 +35,9 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 
 ## Living-city queue (from the owner's design review, push each)
 - [x] A. Mission menu: main story, side, contact, random, activities, completed
-- [ ] B. Police traffic stops (patrol, violation, lights, pull over or run, warning/ticket/arrest), traffic yields
-- [ ] C. Tactical police squads (flank, take cover, one officer advances while others hold)
-- [ ] D. Apartment moves into the projects (stairs, lot, dumpsters, court, neighbors) with bed, couch, TV, kitchen, wardrobe, storage, mission board
-- [ ] E. Named districts shown on screen and map, with different police response and residents
+- [x] B. Police traffic stops (patrol, violation, lights, pull over or run, warning/ticket/arrest), traffic yields
+- [x] C. Tactical police squads (flank, take cover, one officer advances while others hold)
+- [x] D. Apartment moves into the projects (stairs, lot, dumpsters, court, neighbors) with bed, couch, TV, kitchen, wardrobe, storage, mission board
+- [x] E. Named districts shown on screen and map, with different police response and residents
 - [x] F. Five missions each with dialogue, objectives, completion screen, rewards and later consequences
 (The review was cut off mid-way through police tactics; ask the owner for the rest.)
