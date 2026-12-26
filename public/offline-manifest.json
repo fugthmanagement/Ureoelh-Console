@@ -1,7 +1,7 @@
 {
- "version": "32.0+f9213f7d8951",
- "count": 257,
- "bytes": 48981004,
+ "version": "32.0+6deb133f18d8",
+ "count": 259,
+ "bytes": 49122869,
  "files": [
   {
    "path": "advanced-games.js",
@@ -170,8 +170,8 @@
   },
   {
    "path": "city3d.js",
-   "size": 17283,
-   "sha256": "dc7068b68e2947ed15e924b946158d2384d5bf418ce6719b864509247e0960a1"
+   "size": 17532,
+   "sha256": "33507968c4b2163a1f626ba41f446f830c9f1a3b45c7c0d257b7598adf2bd0cf"
   },
   {
    "path": "cloud.js",
@@ -1272,6 +1272,16 @@
    "path": "vector3d.js",
    "size": 174656,
    "sha256": "c8e55c560c62e9f3b7feffea25cbc437b873bfcca5bde749b35348c0ea61e9f7"
+  },
+  {
+   "path": "vendor/BufferGeometryUtils.js",
+   "size": 31780,
+   "sha256": "3de832095679e56578beddf70f3e90846a47ec8a886fa8eb21c973cdaef88922"
+  },
+  {
+   "path": "vendor/GLTFLoader.js",
+   "size": 109836,
+   "sha256": "0e341dba8e06543c062a8b71c0196f680dfc5d2a3f27e1ab441ee8798f92af77"
   },
   {
    "path": "vendor/three.LICENSE",
