@@ -15,12 +15,12 @@ const show=(list,v)=>{for(const o of list)o.traverse(m=>m.layers.set(v?0:1))};
 function fit(root,size,axis){root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root,true),d=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),k=size/Math.max(.001,axis==='y'?d.y:Math.max(d.x,d.z));
  const hold=new T.Group(),wrap=new T.Group();root.position.set(-c.x,-b.min.y,-c.z);hold.add(root);hold.scale.setScalar(k);wrap.add(hold);return {wrap,hold,d}}
 /* a skinned character that follows a rig and picks its own animation from what the rig is doing */
-export async function character(rig,id,{height=2.2}={}){const g=await load(id);if(!g||rig.userData.skin)return rig.userData.skin;const root=clone(g.scene);root.traverse(o=>{if(o.isMesh)o.frustumCulled=false;/* packs ship with a weapon in hand; the game draws its own */if(/^(WoodenBat|Axe|Knife|Pistol)/i.test(o.name))o.visible=false});
- const {wrap}=fit(root,height,'y'),mixer=new T.AnimationMixer(root),clips={};for(const a of g.animations)clips[a.name.split('|').pop()]??=a;
+export async function character(rig,id,{height=2.2,hide=null,yaw=0}={}){const g=await load(id);if(!g||rig.userData.skin)return rig.userData.skin;const root=clone(g.scene);root.traverse(o=>{if(o.isMesh)o.frustumCulled=false;/* packs ship with a weapon in hand; the game draws its own */if(/^(WoodenBat|Axe|Knife|Pistol)/i.test(o.name))o.visible=false});
+ const {wrap,hold}=fit(root,height,'y');hold.rotation.y=yaw;const parts=()=>hide?hide():primitives(rig),mixer=new T.AnimationMixer(root),clips={};for(const a of g.animations)clips[a.name.split('|').pop()]??=a;
  let now='',active=null,px=rig.position.x,pz=rig.position.z,speed=0,shown=true;
  const play=name=>{const clip=clips[name]||clips.Idle;if(!clip||name===now)return;now=name;const next=mixer.clipAction(clip).reset();next.setLoop(name==='Death'?T.LoopOnce:T.LoopRepeat);next.clampWhenFinished=true;next.play();if(active)next.crossFadeFrom(active,.18,false);active=next};
- rig.add(wrap);show(primitives(rig),false);
- const skin={id,wrap,visible(v){if(v===shown)return;shown=v;wrap.visible=v;show(primitives(rig),!v)},
+ rig.add(wrap);show(parts(),false);
+ const skin={id,wrap,visible(v){if(v===shown)return;shown=v;wrap.visible=v;show(parts(),!v)},
   update(dt){const d=Math.hypot(rig.position.x-px,rig.position.z-pz);px=rig.position.x;pz=rig.position.z;speed+=((d<4?d/Math.max(dt,.001):0)-speed)*Math.min(1,dt*10);if(!shown)return;
    const down=Math.abs(rig.rotation.x)>1,arm=rig.arms?.[1]?.rotation.x||0,gun=arm<-1&&arm>-1.9;wrap.rotation.x=down?-rig.rotation.x:0;wrap.position.y=down?-rig.position.y:0;
    play(down?'Death':speed>4.5?(gun&&clips.Run_Gun?'Run_Gun':'Run'):speed>.4?(gun&&clips.Walk_Gun?'Walk_Gun':'Walk'):arm<=-1.9&&clips.Punch?'Punch':gun&&clips.Idle_Gun?'Idle_Gun':'Idle');mixer.update(dt)}};

@@ -1,7 +1,7 @@
 {
- "version": "32.0+c25edf9fc3ed",
- "count": 440,
- "bytes": 69322623,
+ "version": "32.0+fdf27bc87ba9",
+ "count": 441,
+ "bytes": 69323624,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1036,7 +1036,7 @@
   {
    "path": "city-skins.js",
    "size": 2568,
-   "sha256": "9614492ee6990b14a309d3ce2db36b9579ca51ec54b0468afa9b5322ace23b29"
+   "sha256": "0e5a33aeae3d49e603be9bc02483948d80af32dda34fb3d0f250ab2199fa7aa0"
   },
   {
    "path": "city-stages.js",
@@ -1405,8 +1405,8 @@
   },
   {
    "path": "model-kit.js",
-   "size": 4552,
-   "sha256": "dc3810398de16eb12779392e2a11f88c6456fed752399cde0cc640020aad7cb1"
+   "size": 4621,
+   "sha256": "6e026a19955cac9d219c0a8a3a30e482206034e86bb0a20b644c657b84009051"
   },
   {
    "path": "modern-arcade.js",
@@ -1851,7 +1851,7 @@
   {
    "path": "sw.js",
    "size": 8173,
-   "sha256": "fe8810bb0064fcbb80c26d5bacb1adc6ca997582822c177b8fa9747d42d59dab"
+   "sha256": "dcb8a5a72c23a8d6a3a00cecdc482d8e20362fe67da79de3ae1b2ce1adacd43d"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -2129,6 +2129,11 @@
    "sha256": "da68ab1a34447d337f3d2cf2ce08e17f0b10b512c40c1a00e381da1a762783c1"
   },
   {
+   "path": "vector-skins.js",
+   "size": 838,
+   "sha256": "37ae351af4ba63097e3edb66e04183487dcb9e4834972be26b25ccc61fb8d94c"
+  },
+  {
    "path": "vector-ui.css",
    "size": 5888,
    "sha256": "c056aa8c0fc80b6d46d624157a0b73a887a3795ece038c1b64f9f02de315f386"
@@ -2165,13 +2170,13 @@
   },
   {
    "path": "vector3d.html",
-   "size": 13539,
-   "sha256": "710aa0d14f8f1dfa3c9837edc3b246a67aeff8f7a41803eec30d531d6946ec63"
+   "size": 13596,
+   "sha256": "2293f7249a95a1736b144b8ebc6e4be70d6e96ee018af0cf1829900630e22171"
   },
   {
    "path": "vector3d.js",
-   "size": 174656,
-   "sha256": "c8e55c560c62e9f3b7feffea25cbc437b873bfcca5bde749b35348c0ea61e9f7"
+   "size": 174693,
+   "sha256": "ab2673c92b7c465974f82d4596cf9c8d1391960fea044f2b2efaf0b95c6c301d"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",
