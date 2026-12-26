@@ -11,9 +11,9 @@ function setup(){const M=G.jobs.story.list;M.forEach((m,n)=>{const first=m.done.
  m.done=()=>{const s=st();
   if(s.phase===0){if(!first())return false;s.phase=1;G.cutscene?.([`${who}: "You handled that. It ain't over, though."`,`${who}: "Come see me. Don't bring heat."`],x,z);return false}
   if(s.phase===1){if(!contact){contact=person('#3c6e4a');contact.position.set(x,0,z);aim(x,z,'Meet '+who)}
-    if(!asked&&!G.car&&near(x,z,3.5)&&!G.wanted&&document.getElementById('panel').hidden){asked=true;const pick=c=>{s.choice=c;s.phase=2;drop();if(c==='loud'){G.s.cash+=75;G.crime?.(2,'Shots reported after your meet.')}else G.s.rep++;aim(...HOME,'Lose the police, then bring it to the projects')};
+    if(!asked&&!G.car&&near(x,z,8)&&!G.wanted&&document.getElementById('panel').hidden){asked=true;const pick=c=>{s.choice=c;s.phase=2;drop();if(c==='loud'){G.s.cash+=75;G.crime?.(2,'Shots reported after your meet.')}else G.s.rep++;aim(...HOME,'Lose the police, then bring it to the projects')};
       panel(`${who}: "Dude from the other side saw you. How we playing it?"`,'Your choice changes how this ends.',[['Keep it quiet (+rep)',()=>pick('quiet')],['Make noise (+$75, police come)',()=>pick('loud')]])}
-    else if(asked&&!near(x,z,6))asked=false;return false}
+    else if(asked&&!near(x,z,10))asked=false;return false}
   if(G.wanted||!near(...HOME,7))return false;const c=s.choice;G.s.mp=null;G.cutscene?.([c==='quiet'?`${who}: "Clean. Nobody even knows your name. That's power."`:`${who}: "You loud. Whole block heard. Watch your back."`],...HOME);return true}})}
 /* an officer working the middle of a busy corner */
 let cop=null,ready=false;
