@@ -1,6 +1,6 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,solids,person,walk,move,say,save,panel} from './city3d.js?v=12';
+import {G,PLACES,solids,person,walk,move,say,save,panel} from './city3d.js?v=13';
 import {cars,spawnCar,leave} from './city-cars.js?v=12';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});

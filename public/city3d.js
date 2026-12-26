@@ -91,7 +91,21 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  const at=G.car?G.car.g.position:hero.position;looked-=dt;if(G.car&&looked<=0){const want=G.car.g.rotation.y+Math.PI;yaw+=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw))*Math.min(1,dt*3)}let d=zoom+(G.car?4:0);const flat=Math.cos(pitch);while(d>2.5&&blocked(at.x+Math.sin(yaw)*d*flat,at.z+Math.cos(yaw)*d*flat,.6))d-=.6;cam.set(at.x+Math.sin(yaw)*d*flat,Math.max(.7,2.4+Math.sin(pitch)*d),at.z+Math.cos(yaw)*d*flat);camera.position.lerp(cam,1-Math.exp(-dt*7));camera.lookAt(at.x,2.4+Math.max(0,-pitch)*18,at.z);cull();radar();
  if(G.cine){const c=G.cine;c.t+=dt;const a=c.t*.16+.72,r=8.5+Math.sin(c.t*.45)*.7,focus=c.focusHero?hero.position:null,fx=focus?focus.x:c.x,fz=focus?focus.z:c.z;camera.position.set(fx+Math.sin(a)*r,focus?4.1:7.5,fz+Math.cos(a)*r);camera.lookAt(fx,focus?1.45:2,fz);cull();if(c.t>c.dur)G.endCine()}
  if(!G.cine&&G.playing)G.view?.(dt,at,yaw,pitch);
- renderer.render(scene,camera);requestAnimationFrame(frame)}
+ draw();requestAnimationFrame(frame)}
+/* ---------- performance: a phone cannot draw thousands of separate boxes ---------- */
+let batched=false,playT=0,drawAt=performance.now(),slow=0,ratio=Math.min(devicePixelRatio,1.25);renderer.setPixelRatio(ratio);
+/* merge the parts of the city that never move into one draw call per material */
+function batch(){batched=true;const keep=new Set([...towers,...roofs.map(r=>r.roof)]),roomGroups=new Set(rooms.map(r=>r.g));
+ const statics=[...chunks.values(),...scene.children.filter(c=>c.isGroup&&!roomGroups.has(c)&&!c.position.x&&!c.position.z&&c.children.length>40)];
+ for(const g of new Set(statics)){const by=new Map();for(const m of g.children){if(!m.isMesh||m.isInstancedMesh||m.children.length||!m.visible||Array.isArray(m.material)||!m.material.isMeshStandardMaterial||m.material.transparent||keep.has(m))continue;const k=m.geometry.uuid+m.material.uuid;(by.get(k)||by.set(k,[]).get(k)).push(m)}
+  for(const list of by.values()){if(list.length<3)continue;const inst=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);list.forEach((m,i)=>{m.updateMatrix();inst.setMatrixAt(i,m.matrix);g.remove(m)});inst.computeBoundingSphere();g.add(inst)}}}
+/* people and cars far from the camera are skipped for this frame only, so game logic is untouched */
+const skipped=[];function draw(){const now=performance.now(),ms=now-drawAt;drawAt=now;
+ if(G.playing&&!batched&&(playT+=ms)>2500)batch();
+ /* still slow: lower the render resolution a step */
+ if(G.playing&&batched){slow=ms>45?slow+1:Math.max(0,slow-1);if(slow>90&&ratio>.75){ratio=Math.max(.75,ratio-.25);renderer.setPixelRatio(ratio);slow=0}}
+ const cx=camera.position.x,cz=camera.position.z;for(const o of scene.children){if(!o.visible||!o.isGroup||!(o.position.x||o.position.z)||o.children.length>40)continue;const dx=o.position.x-cx,dz=o.position.z-cz;if(dx*dx+dz*dz>8100){o.visible=false;skipped.push(o)}}
+ renderer.render(scene,camera);for(const o of skipped)o.visible=true;skipped.length=0}
 /* ---------- short cutscenes ---------- */
 const reel=document.createElement('div');reel.hidden=true;reel.style.cssText='position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;justify-content:space-between;pointer-events:auto';reel.innerHTML='<div style="height:11%;background:#000"></div><div style="background:#000;padding:14px;text-align:center;font:italic 700 17px Georgia,serif"><span></span><br><small style="opacity:.6">tap to skip</small></div>';document.body.append(reel);
 G.cutscene=(lines,x,z)=>{G.endCine();G.cine={t:0,dur:Math.max(3,lines.length*3.1),x,z,focusHero:true};reel.hidden=false;reel.querySelector('small').textContent='tap to skip';const cap=reel.querySelector('span');cap.textContent=lines[0]||'';G.cine.timer=setInterval(()=>{const i=Math.floor(G.cine.t/3.1);if(lines[i])cap.textContent=lines[i]},120)};
