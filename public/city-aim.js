@@ -1,6 +1,6 @@
 // Over-the-shoulder aiming with soft lock, and stick-ups ("run that money").
 import * as T from './vendor/three.module.js';
-import {G,move,say,save} from './city3d.js?v=8';
+import {G,move,say,save} from './city3d.js?v=9';
 let aim=false,mark=null,grab=0,tick=0,face=0;
 const GUNS=()=>['Pistol','Uzi'].includes(G.s.weapon);
 const b=document.createElement('button');b.textContent='Aim';b.style.cssText='position:fixed;right:86px;bottom:10px;width:64px;height:64px;border-radius:50%;border:2px solid #fff6;background:#0009;color:#fff;font:700 14px system-ui;z-index:6';

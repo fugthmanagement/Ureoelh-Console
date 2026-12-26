@@ -1,6 +1,6 @@
 // Camera button (third / first person / cinematic), first-person hands, gun recoil and exploding cars.
 import * as T from './vendor/three.module.js';
-import {G,say} from './city3d.js?v=8';
+import {G,say} from './city3d.js?v=9';
 import {cars,cops} from './city-cars.js?v=9';
 const unit=new T.BoxGeometry(1,1,1),lit=c=>new T.MeshStandardMaterial({color:c,roughness:.7});
 const box=(p,m,x,y,z,sx,sy,sz)=>{const b=new T.Mesh(unit,m);b.position.set(x,y,z);b.scale.set(sx,sy,sz);p.add(b);return b};

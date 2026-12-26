@@ -1,0 +1,92 @@
+// Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
+import * as T from './vendor/three.module.js';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=9';
+import {cars} from './city-cars.js?v=9';
+const unit=new T.BoxGeometry(1,1,1),mats={};
+const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
+const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];
+const CAP={none:4,backpack:14,duffel:30},cap=()=>CAP[S().bag||'none'];
+/* goods */
+const shirt=(name,c,price)=>({name,price,type:'shirt',c}),hat=(name,c,price)=>({name,price,type:'hat',c}),shades=(name,c,price)=>({name,price,type:'glasses',c}),bag=(name,id,c,price)=>({name,price,type:'bag',id,c}),um=(name,c,price)=>({name,price,type:'umbrella',c}),food=(name,c,price,hp)=>({name,price,type:'food',c,hp});
+const THREADS=[shirt('Black hoodie','#17181d',25),shirt('White tee','#e8e8e8',15),shirt('Red jersey','#c0242f',30),shirt('Designer jacket','#7a4bd1',80),hat('Black cap','#111111',12),hat('Red beanie','#b51f2a',10),shades('Dark shades','#050505',18),shades('Gold frames','#d4a72c',60),bag('Backpack','backpack','#2d5f9a',45),bag('Duffel bag','duffel','#3b4a2a',90)];
+const GOODS=[um('Blue umbrella','#1fa6e0',12),um('Black umbrella','#14141a',15),um('Pink umbrella','#ff5fb0',15),um('Gold umbrella','#e2b23a',35),food('Chips','#e8a22c',3,10),food('Soda','#c8253a',2,8),food('Sandwich','#c9a06a',7,30),food('Energy drink','#35d07f',5,18),bag('Backpack','backpack','#7a2d2d',45),shades('Cheap shades','#222222',6)];
+/* the look */
+const worn=new T.Group();G.hero.add(worn);let shown='';
+function dress(look){const l=look||S().look||{},key=JSON.stringify([l,S().bag]);if(key===shown)return;shown=key;worn.clear();
+ const torso=[G.hero.children[0],G.hero.arms[0].children[0],G.hero.arms[1].children[0]];for(const m of torso){if(!m?.material)continue;m.userData.base||=m.material;m.material=l.shirt?mats[l.shirt]||=new T.MeshStandardMaterial({color:l.shirt,roughness:.7}):m.userData.base}
+ if(l.hat){bx(worn,l.hat,0,2.3,0,.46,.16,.46);bx(worn,l.hat,0,2.25,.3,.4,.05,.2)}
+ if(l.glasses){for(const x of [-.1,.1])bx(worn,l.glasses,x,1.95,.2,.15,.08,.04);bx(worn,l.glasses,0,1.96,.2,.08,.02,.03)}
+ if(S().bag==='backpack'){bx(worn,'#2d5f9a',0,1.3,-.36,.55,.65,.3)}if(S().bag==='duffel'){bx(worn,'#3b4a2a',.45,.95,-.25,.4,.4,.9)}}
+/* rooms */
+const R={};
+function room(id,i,w,d,floor,walls){const m={id,x:600+i*60,z:0,w,d,solids:[],spots:[],g:new T.Group()};m.g.position.set(m.x,0,0);G.scene.add(m.g);rooms.push(m);R[id]=m;
+ bx(m.g,floor,0,0,0,w*2,.1,d*2);bx(m.g,walls,0,2,-d,w*2,4,.3);bx(m.g,walls,-w,2,0,.3,4,d*2);bx(m.g,walls,w,2,0,.3,4,d*2);bx(m.g,walls,0,.2,d,w*2,.4,.3);bx(m.g,'#2bd56f',0,.12,d-.8,2.2,.06,1.2);return m}
+const solid=(m,c,x,z,sx,sz,h,y)=>{bx(m.g,c,x,y??h/2,z,sx,h,sz);m.solids.push({x:m.x+x,z,w:sx/2,d:sz/2})};
+const spot=(m,x,z,label,run)=>m.spots.push({x:m.x+x,z,label,run});
+/* safehouse */
+const home=room('home',0,8,7,'#6b4a30','#8a7b68');
+bx(home.g,'#7a2630',0,.1,.5,6,.04,4);
+solid(home,'#3a2a1c',-6,-4.6,3.2,4,.5);bx(home.g,'#d9d4c8',-6,.65,-4.6,2.9,.35,3.7);bx(home.g,'#31589a',-6,.86,-3.8,2.95,.12,2.1);bx(home.g,'#f4f1ea',-6,.95,-6,1.9,.25,.8);
+solid(home,'#41553c',3.4,1.6,4,1.3,.7);bx(home.g,'#4d6647',3.4,1.1,2.1,4,1,.35);
+solid(home,'#2b2b2b',3.4,-5.8,3,1,.8);bx(home.g,'#0c0f16',3.4,1.8,-6,2.8,1.6,.15);bx(home.g,'#38a8ff',3.4,1.8,-5.9,2.5,1.35,.02);
+solid(home,'#8b6238',3.4,-1.6,2,1.2,.6);bx(home.g,'#c23b3b',3,.75,-1.6,.25,.3,.25);bx(home.g,'#b98c4a',3.9,.65,-1.5,.8,.1,.5);
+solid(home,'#5a3a22',-.5,-6.3,2.6,1,3.2);bx(home.g,'#c9a15a',-.5,1.6,-5.75,.08,2.6,.05);
+solid(home,'#4a4f58',6.9,-3,1.3,1.3,1.5);bx(home.g,'#c9ced8',6.2,.9,-3,.08,.35,.35);
+for(const [x,c] of [[-3.5,'#d8b23a'],[1.3,'#b5433f'],[6,'#3f8fb5']])bx(home.g,c,x,2.6,-6.8,1.3,1.7,.06);
+function sleep(){const s=S();s.heat=Math.max(0,(s.heat||0)-1);s.clock=(s.clock||0)+240;s.hp=100;save();try{localStorage.setItem('city-bed-save',JSON.stringify(s))}catch{}say('💾 You slept. Game saved to your bed file.',4)}
+spot(home,-4,-4,'Sleep',()=>panel('Your bed','Sleeping heals you and writes your file save. Autosave keeps running too.',[['😴 Sleep and save',sleep],['Load my bed save',()=>{try{const d=JSON.parse(localStorage.getItem('city-bed-save'));if(!d)return say('No bed save yet.');Object.assign(G.s,d);shown='';say('Bed save loaded.')}catch{say('No bed save yet.')}}]]));
+spot(home,-.5,-4.8,'Wardrobe',()=>{const s=S(),own=s.wardrobe||[];panel('Wardrobe',own.length?'Change your look. A new look helps lose the police.':'Nothing here yet. Buy clothes at Threads.',[...own.map(o=>[`${o.name}`,()=>wear(o)]),...(own.length?[['Take everything off',()=>{s.look={}}]]:[])])});
+spot(home,5.4,-3,'Stash',()=>stash('Home stash',S().stash||=[]));
+/* stores */
+const carts={};
+function store(id,i,title,goods,walls){const m=room(id,i,10,8,'#c9c3b6',walls);
+ goods.forEach((it,n)=>{const x=-6.5+(n%5)*3.25,z=n<5?-4.6:-.6;solid(m,'#8b8f98',x,z,2,.9,.9);
+  if(it.type==='shirt'){bx(m.g,it.c,x,1.65,z,.8,.9,.2);bx(m.g,it.c,x,1.95,z,1.4,.28,.18)}else if(it.type==='umbrella'){bx(m.g,'#444444',x,1.5,z,.06,1.2,.06);bx(m.g,it.c,x,2.1,z,1.3,.18,1.3)}else if(it.type==='glasses'){bx(m.g,it.c,x-.15,1.05,z,.22,.12,.1);bx(m.g,it.c,x+.15,1.05,z,.22,.12,.1)}else bx(m.g,it.c,x,1.2,z,it.type==='bag'?.8:.45,it.type==='bag'?.6:.55,.4);
+  spot(m,x,z+1.3,it.name+' $'+it.price,()=>look(m,it))});
+ bx(m.g,'#9aa2ad',-8.2,.7,4.5,1.4,1,2);spot(m,-7,4.5,'Cart',()=>{cart=cart?null:[];say(cart?'You grabbed a cart. Carry as much as you want.':'Cart returned.')});
+ solid(m,'#5b3b27',6.5,3.6,4,1.2,1.1);const clerk=person('#2f7d4a');clerk.position.set(m.x+6.5,0,2.3);spot(m,6.5,5.2,'Pay',pay);return m}
+store('clothes',1,'Threads',THREADS,'#5b3a63');store('store',2,'Corner Store',GOODS,'#3f6150');
+/* shopping */
+let cart=null,hand=[],cartMesh=new T.Group();bx(cartMesh,'#b9c0ca',0,.8,0,.9,.6,1.2);for(const x of [-.35,.35])for(const z of [-.45,.45])bx(cartMesh,'#222222',x,.2,z,.14,.3,.14);cartMesh.visible=false;G.scene.add(cartMesh);
+const basket=()=>cart||hand;
+function look(m,it){const s=S(),try_=['shirt','hat','glasses'].includes(it.type);
+ const keep=()=>{if(!cart&&hand.length>=2)return say('Your hands are full. Get a cart.');basket().push(it);say(`${it.name} is in your ${cart?'cart':'hands'}.`);dress()};
+ panel(it.name+' — $'+it.price,try_?'Try it on first if you want.':'Keep it or put it back.',[...(try_?[['👕 Try it on',()=>{dress({...(s.look||{}),[it.type]:it.c});setTimeout(()=>panel('How does it look?',it.name,[['Keep it',keep],['Put back',()=>{shown='';dress()}]]),900)}]]:[]),['Keep',keep],['Put back',()=>{dress()}]])}
+function wear(o){const s=S(),l=s.look||={};l[o.type]=o.c;dress();
+ const me=G.hero.position,seen=(G.police?.squad||[]).some(q=>q.g.position.distanceTo(me)<30);if(G.wanted>0&&!seen){G.wanted=Math.max(0,G.wanted-1);say('New look. The police description no longer fits as well.')}}
+function give(it){const s=S();if(it.type==='bag'){if(CAP[it.id]>cap())s.bag=it.id}else if(it.type==='umbrella'){s.umbrella=true;s.umColor=it.c}else if(it.type==='food'){if(inv().length<cap())inv().push(it);else trunk().push(it)}else{(s.wardrobe||=[]).push(it);(s.look||={})[it.type]=it.c}}
+function pay(){const b=basket();if(!b.length)return say('Nothing to pay for yet.');const total=b.reduce((a,i)=>a+i.price,0);panel('Checkout',b.map(i=>i.name).join(', '),[[`Pay $${total}`,()=>{if(S().cash<total)return say('You do not have $'+total+'.');S().cash-=total;b.forEach(give);cart=null;hand=[];shown='';dress();say('Paid. Enjoy.')}],['Put everything back',()=>{cart=null;hand=[];shown='';dress()}]])}
+/* bags, trunk, stash */
+const nearCar=()=>cars.find(c=>c.g.visible&&c.g.position.distanceTo(G.hero.position)<5);
+function stash(title,box){const s=S();panel(title,`On you: ${inv().length}/${cap()} · In here: ${box.length}`,[['Put everything in',()=>{box.push(...inv().splice(0))}],['Take what fits',()=>{inv().push(...box.splice(0,Math.max(0,cap()-inv().length)))}]])}
+let loot=[];
+function inventory(){const s=S(),list=inv(),n={};for(const i of list)n[i.name]=(n[i.name]||0)+1;const eat=list.find(i=>i.type==='food');
+ panel('🎒 '+(s.bag==='duffel'?'Duffel bag':s.bag==='backpack'?'Backpack':'Pockets')+` ${list.length}/${cap()}`,Object.entries(n).map(([k,v])=>`${k} x${v}`).join(', ')||'Empty.',[
+  ...(eat?[[`Eat ${eat.name}`,()=>{list.splice(list.indexOf(eat),1);s.hp=Math.min(100,(s.hp??100)+eat.hp);say('+'+eat.hp+' health')}]]:[]),
+  ...(!G.car&&nearCar()?[['🚗 Open the trunk',()=>setTimeout(()=>stash('Trunk',trunk()),50)]]:[]),
+  ...(s.bag&&s.bag!=='none'&&!G.car&&G.hero.position.x<500?[['Ditch the bag',ditch]]:[])])}
+const bagBtn=document.createElement('button');bagBtn.textContent='🎒';bagBtn.style.cssText='position:fixed;right:126px;top:10px;width:44px;height:40px;border-radius:10px;border:1px solid #7de;background:#0b1424cc;font-size:18px;z-index:6';bagBtn.onclick=inventory;bagBtn.hidden=true;document.body.append(bagBtn);
+/* ditched bag: come back for it, or chase the finder before they spend it */
+const dropped=new T.Group();bx(dropped,'#3b4a2a',0,.3,0,.9,.5,.6);dropped.visible=false;G.scene.add(dropped);let findT=0,thief=null;
+function ditch(){const s=S(),h=G.hero.position;s.ditched={x:h.x+1,z:h.z,bag:s.bag,items:inv().splice(0)};s.bag='none';shown='';dress();findT=45+Math.random()*45;say('Bag ditched. Come back before somebody finds it.',4)}
+function recover(){const s=S(),d=s.ditched;s.bag=d.bag;inv().push(...d.items);s.ditched=null;if(thief){G.scene.remove(thief.g);thief=null}shown='';dress();say('You got your bag back.')}
+function ditchTick(dt,t){const d=S().ditched,h=G.hero.position;dropped.visible=!!d&&!thief;if(!d)return;
+ if(!thief){dropped.position.set(d.x,0,d.z);const near=Math.hypot(h.x-d.x,h.z-d.z);if(near<2&&!G.car)G.action={label:'Grab bag',run:recover};
+  if(near>25&&(findT-=dt)<=0){if(Math.random()<.25){S().ditched=null;return say('Somebody turned your bag in to the police. It is gone.',5)}const g=person('#7d6a2c');g.position.set(d.x,0,d.z);thief={g,time:90,a:Math.random()*7};say('Somebody took your bag! You have 90 seconds to get it back.',5)}return}
+ const p=thief.g.position,dist=p.distanceTo(h);thief.time-=dt;const a=dist<18?Math.atan2(p.x-h.x,p.z-h.z):thief.a,bxp=p.x,bz=p.z;move(p,Math.sin(a)*(dist<18?4.6:1.2)*dt,Math.cos(a)*(dist<18?4.6:1.2)*dt);if(Math.hypot(p.x-bxp,p.z-bz)<.01)thief.a=Math.random()*7;thief.g.rotation.y=a;walk(thief.g,true,t);
+ say(`Catch the bag thief · ${Math.ceil(thief.time)}s · ${Math.round(dist)}m`,.3);if(dist<2.2&&!G.car)recover();else if(thief.time<=0){G.scene.remove(thief.g);thief=null;S().ditched=null;say('Too late. They are spending your stuff.',5)}}
+/* doors */
+let back=null;
+function enter(id){const m=R[id],h=G.hero.position;back={x:h.x,z:h.z};h.set(m.x,0,m.d-2);say(id==='home'?'Home sweet home.':'Browse around. Grab a cart if you are buying a lot.')}
+function exit(){const h=G.hero.position,go=()=>{h.set(back?.x??G.s.x,0,back?.z??G.s.z);back=null};
+ const b=basket();if(!b.length){cart=null;return go()}
+ panel('You have not paid',b.map(i=>i.name).join(', '),[['🏃 Run out with it',()=>{go();loot=b.slice();cart=loot.length>2?loot:null;hand=cart?[]:loot;G.crime?.(loot.length>2?2:1,'Shoplifting!');say('Get it to your car! Unload it there.',5)}]])}
+G.hooks.push((dt,t)=>{const h=G.hero.position;bagBtn.hidden=!G.playing;if(!G.playing)return;dress();
+ /* never save a position inside a room */
+ if(h.x>500){const m=rooms.find(r=>Math.abs(h.x-r.x)<r.w);if(!m||G.car)return;G.action=null;const near=m.spots.find(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8);if(near)G.action={label:near.label,run:near.run};else if(h.z>m.d-1.7&&back)G.action={label:'Exit',run:exit};else if(!back&&h.x>500){h.set(PLACES.home.door.x,0,PLACES.home.door.z+2)}}
+ else{for(const id of ['home','clothes','store']){const d=PLACES[id].door;if(!G.car&&Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.action={label:id==='home'?'Go inside':'Shop',run:()=>enter(id)}}
+  if(back&&!G.car){back=null}
+  if(loot.length){const c=nearCar();if(c&&!G.car)G.action={label:'Unload into car',run:()=>{for(const i of loot){if(i.type==='food')trunk().push(i);else give(i)}loot=[];cart=null;hand=[];shown='';dress();say('Unloaded. Now get out of here.')}};if(!(cart||hand.length))loot=[]}}
+ cartMesh.visible=!!cart&&!G.car;if(cartMesh.visible){const a=G.hero.rotation.y;cartMesh.position.set(h.x+Math.sin(a)*1.1,0,h.z+Math.cos(a)*1.1);cartMesh.rotation.y=a}
+ ditchTick(dt,t)});
+G.shop={enter,exit,rooms:R};

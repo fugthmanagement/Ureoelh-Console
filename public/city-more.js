@@ -1,6 +1,6 @@
 // Robbery, ATMs, the phone bank.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,panel,say,save} from './city3d.js?v=8';
+import {G,PLACES,person,walk,move,panel,say,save} from './city3d.js?v=9';
 const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a)),pick=a=>a[Math.random()*a.length|0];
 const acts=document.getElementById('acts'),rob=document.createElement('button');rob.textContent='Rob';rob.hidden=true;acts.append(rob);
 const transfer=(from,to,n)=>{const s=G.s;s.bank??=0;const amt=Math.min(n,from==='cash'?s.cash:s.bank);if(amt<=0)return say('Nothing to move.');s[from]-=amt;s[to]+=amt;say(`${to==='bank'?'Deposited':'Withdrew'} $${amt}.`);save()};
