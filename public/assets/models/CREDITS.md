@@ -7,3 +7,9 @@ Supplied by the project owner from poly.pizza bundles. They match Quaternius pac
 - Ultimate Guns Pack: 25 models in `guns/`
 - Survival Pack: 32 models in `survival/`
 - Animated Fish Bundle: 52 models in `fish/`
+- Ultimate Modular Women: 10 models in `women/`
+- Ultimate Modular Men: 11 models in `men/`
+- Animated Enemies: 5 models in `enemies/`
+- Farm Animal Pack: 7 models in `farm/`
+- Sea Animals: 7 models in `sea/`
+- Modular Train Pack: 11 models in `train/`

@@ -5,7 +5,7 @@ import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {clone} from './vendor/SkeletonUtils.js';
 const KEY='ureoelh-models',loader=new GLTFLoader(),cache=new Map(),url=id=>new URL(`./assets/models/${id}.glb`,import.meta.url).href;
 /* swap a skin by editing these names; see assets/models/index.json for every model */
-export const SKINS={hero:['post/characters-shaun'],people:['post/characters-sam','post/characters-matt','post/lis','post/characters-shaun'],police:['post/characters-matt'],zombie:['post/zombie','post/zombie-2'],
+export const SKINS={hero:['men/casual-character'],people:['men/business-man','men/casual-character','men/hoodie-character','men/punk','men/worker','men/beach-character','men/farmer'],police:['men/swat'],zombie:['post/zombie','post/zombie-2'],
  cars:['cars/car','cars/car-2','cars/suv','cars/taxi','cars/sports-car','cars/sports-car-2'],sports:['cars/sports-car','cars/sports-car-2'],policeCar:['cars/police-car']};
 export const on=()=>localStorage.getItem(KEY)!=='off';
 export const set=v=>localStorage.setItem(KEY,v?'on':'off');
@@ -23,6 +23,7 @@ export async function character(rig,id,{height=2.2,hide=null,yaw=0}={}){const g=
  const skin={id,wrap,visible(v){if(v===shown)return;shown=v;wrap.visible=v;show(parts(),!v)},
   update(dt){const d=Math.hypot(rig.position.x-px,rig.position.z-pz);px=rig.position.x;pz=rig.position.z;speed+=((d<4?d/Math.max(dt,.001):0)-speed)*Math.min(1,dt*10);if(!shown)return;
    const down=Math.abs(rig.rotation.x)>1,arm=rig.arms?.[1]?.rotation.x||0,gun=arm<-1&&arm>-1.9;wrap.rotation.x=down?-rig.rotation.x:0;wrap.position.y=down?-rig.position.y:0;
+   if(!clips.Punch&&clips.Punch_Left)clips.Punch=clips.Punch_Left;if(!clips.Walk_Gun&&clips.Walk)clips.Walk_Gun=clips.Walk;
    play(down?'Death':speed>4.5?(gun&&clips.Run_Gun?'Run_Gun':'Run'):speed>.4?(gun&&clips.Walk_Gun?'Walk_Gun':'Walk'):arm<=-1.9&&clips.Punch?'Punch':gun&&clips.Idle_Gun?'Idle_Gun':'Idle');mixer.update(dt)}};
  rig.userData.skin=skin;return skin}
 /* a car body drawn over a box car; front wheels decide which way it faces */

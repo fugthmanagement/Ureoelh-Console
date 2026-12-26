@@ -1,7 +1,7 @@
 // Maverick City: draws downloaded models over the existing people and cars. Rules and animation logic stay the same.
 import {G} from './city3d.js?v=13';
 import {cars,cops} from './city-cars.js?v=13';
-import * as MK from './model-kit.js?v=2';
+import * as MK from './model-kit.js?v=3';
 /* phones can only animate a few skinned people at once: the nearest get the model, the rest stay simple */
 const PEOPLE=9,CARS=12,pending=new Set;let pickT=0,near=new Set,rides=new Set;
 function want(obj,make){if(obj.userData.skin||pending.has(obj))return;pending.add(obj);make().finally(()=>pending.delete(obj))}
