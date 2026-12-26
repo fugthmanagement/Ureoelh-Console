@@ -13,6 +13,7 @@ function arrestNpc(n){n.angry=false;n.down=50;n.g.visible=false;setTimeout(()=>n
 function statement(c,inc){const n=inc.who,done=()=>{inc.done=true};
  panel('Officer: "What happened here?"',`${n.name||'Somebody'} was involved in a ${inc.type}. Close this if you want to handle it your own way.`,[
   ['"They started it. I was defending myself."',()=>{arrestNpc(n);S().rep++;done()}],
+  ['Ask the officer to cite them',()=>{const card=S().card||={};card.log||=[];card.log.unshift(`Officer cited ${n.name||'the attacker'} for assault.`);card.log.length=Math.min(card.log.length,12);n.angry=false;n.tx=n.g.position.x+18;n.tz=n.g.position.z+18;say(`Officer: ${n.name||'The attacker'} is being cited for assault.`,4);done()}],
   ['"I didn’t see nothing."',()=>{say('Officer: Sure you didn’t. Stay out of trouble.');n.angry=false;done()}],
   ['"Mind your business, officer."',()=>{G.crime?.(1,'You mouthed off.');done()}]]);setTimeout(done,9000)}
 const cops=[];
