@@ -1,7 +1,7 @@
 // Manhattan-style skyline, ATMs set into buildings, the military tank and random street encounters.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save} from './city3d.js?v=13';
-import {spawnCar} from './city-cars.js?v=12';
+import {G,say,panel,save} from './city3d.js?v=14';
+import {spawnCar} from './city-cars.js?v=14';
 const unit=new T.BoxGeometry(1,1,1),rnd=(a,b)=>a+Math.random()*(b-a);
 /* upper floors on the blocks you walk between */
 for(const m of [...G.towers]){if(Math.random()<.2)continue;let {x,z}=m.position,w=m.scale.x*.8,d=m.scale.z*.8,top=m.scale.y+.6;for(let i=0;i<(Math.random()<.45?2:1);i++){const h=rnd(12,34),t=new T.Mesh(unit,m.material);t.position.set(x,top+h/2,z);t.scale.set(w,h,d);m.parent.add(t);top+=h;w*=.66;d*=.66}
