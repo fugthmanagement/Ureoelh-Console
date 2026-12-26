@@ -1,7 +1,7 @@
 // Officers on foot (patrol, SWAT, military), street patrols with chatter, police cars in traffic.
 import * as T from './vendor/three.module.js';
 import {G,person,walk,move,say,save} from './city3d.js?v=11';
-import {cops,spawnCar} from './city-cars.js?v=11';
+import {cops,spawnCar} from './city-cars.js?v=12';
 const unit=new T.BoxGeometry(1,1,1),pick=a=>a[Math.random()*a.length|0],mats={};
 const part=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const JOKES=['"I told him the donut was evidence." "Was it?" "Was."','"Twelve hours and not one crime." "Do not say that out loud."','"Your report has a smiley face on it." "It was a happy arrest."','"You drive like my grandma." "Your grandma outran me twice."','"Who ate my lunch?" "Fifth Amendment."'];
@@ -31,7 +31,7 @@ G.hooks.push((dt,t)=>{if(!cars)patrolSetup();const stars=Math.ceil(G.wanted||0),
   let moving=false;if(o.retreat>0){o.retreat-=dt;const cx=o.car.position.x+(o.car.position.x-me.x>0?2:-2),cz=o.car.position.z+(o.car.position.z-me.z>0?2:-2);if(Math.hypot(cx-p.x,cz-p.z)>1){toward(o,cx,cz,3.2,dt);moving=true}
     if(o.drag&&!o.drag.down){o.drag.g.position.lerp(p,Math.min(1,dt*2.5))}if(o.retreat<=0){o.drag=null;o.hp=Math.max(o.hp,60)}}
   else{const sees=G.los(p,me);if(sees&&d<6&&stars<4&&(!G.car||Math.abs(G.car.v)<2)){G.held=true;say('"HANDS UP! Do not move!" Run or get busted.',.6)}const lead=squad.filter(q=>!q.down&&q.g.position.distanceTo(me)<d).length;const want=!sees?1:stars<4?(lead<1?4:lead<2?7:10+lead):o.shotgun?6+lead%3*2:11+lead%4*2;// squad tactics at 3+ stars: take turns advancing, others hold from cover or swing around the sides
-    const k=squad.indexOf(o),role=k%4,push=((t/3|0)+k)%2===0;let gx=me.x,gz=me.z,hold=false;
+    const k=squad.indexOf(o),role=k%4,push=((t/3|0)+k)%2===0;const known=sees?me:(G.zone||me);let gx=known.x,gz=known.z,hold=false;
     if(stars>=3){const ex=me.x-p.x,ez=me.z-p.z,l=Math.hypot(ex,ez)||1;if(role===1||role===2){const side=role===1?1:-1;gx+=-ez/l*9*side;gz+=ex/l*9*side}else if(!push&&o.car&&o.car!==o.g&&o.car.visible&&d<22){gx=o.car.position.x+(o.car.position.x-me.x>0?2:-2);gz=o.car.position.z+(o.car.position.z-me.z>0?2:-2);hold=true}}
     if((d>want&&Math.hypot(gx-p.x,gz-p.z)>1.5)||(hold&&Math.hypot(gx-p.x,gz-p.z)>1.5)){toward(o,gx,gz,!G.car&&d<16?2.2:o.tier>=4?5:4,dt);moving=true}else if(d<4&&G.car){toward(o,p.x*2-me.x,p.z*2-me.z,3,dt);moving=true}
     for(const q of squad){if(q===o||q.down)continue;const ax=p.x-q.g.position.x,az=p.z-q.g.position.z,g=Math.hypot(ax,az);if(g<2&&g>.01)move(p,ax/g*(2-g)*.5,az/g*(2-g)*.5)}}

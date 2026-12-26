@@ -51,3 +51,14 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [ ] Move existing cop/civilian behaviour onto goap.js ("everything GOAP")
 - [ ] Mission replay, richer journal (rewards, location, unlock needs), better intro cinematic
 - [ ] Traffic officer actually stopping cars; fuller Euphoria-style physics; Vector Strike shooting port
+
+## CARDINAL round (owner's design review; pushed, only load-checked)
+- [x] Shared GPS (city-nav.js): street routes on minimap, map, ground; tap map; smartphone only
+- [x] city-cardinal.js: 700-resident registry, event bus, district GOAP, finite police, family grudges, ticket/court date/warrant, records panel
+- [x] Police search the last seen spot, need line of sight
+- [ ] Residents with homes/schedules/wallets tied to the registry; NPC deaths that persist
+- [ ] Police threat priority (gangs shoot police, officers switch target); dispatch with travel time
+- [ ] Traffic yields around stops; full two-officer inspection; booking/hearing/jail time
+- [ ] Phone as stealable inventory item; pockets/backpack/trunk; shared economy
+- [ ] State map redesign: airport, county, entertainment district, highways, streamed chunks
+- [ ] Expand 5 missions with cinematics and ratings; journal rewards/unlocks
