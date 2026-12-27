@@ -145,8 +145,15 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Undead raised only from nearby dead (fresher = stronger), saved across reload, respawn and slowly heal
 - [x] Far people drawn as boxes (LOD); sharper colours
 - [x] Light far fog
-- [ ] Real bloom pass (only brighter colours so far)
+- [x] Real bloom pass
 - [x] NPC aura only shows in a fight and burns their qi; they recover it after
-- [ ] Move every NPC behaviour onto one shared GOAP planner
-- [ ] NPCs jump/sprint while travelling, not only while escaping
+- [x] Island people plan with GOAP: day schedule, personal ambition, faction mission
+- [ ] Starting villagers, raiders and undead on the same planner
+- [x] NPCs leap while travelling
 - [x] Close rival seats attack each other and can take over branches; undead assigned to a branch guard it
+
+## Game loop round (2026-12-27 evening) - not play-tested by owner
+- [x] Hits connect; enemies can hit undead; branch undead fight; rivals engage each other
+- [x] Every seat and branch names its own leader and creates its own missions
+- [x] Mission board (scout / hunt / guard), renown, silver, four campaign chapters
+- [ ] More mission kinds, story scenes per chapter, lose condition
