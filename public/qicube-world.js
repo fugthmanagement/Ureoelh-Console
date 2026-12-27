@@ -134,17 +134,20 @@ export function init(Q){
  function ash(dt){const bad=Q.raiders.filter(r=>!r.down&&!r.yielded),inv=S.recs.filter(r=>live(r)&&(r.side==='mainland'||r.angry)&&r.x<108),xs=[...bad.map(r=>r.pos.x),...inv.map(r=>r.x)];
   const lvl=xs.some(x=>x<44)?2:xs.some(x=>x<=108&&x<52+40)&&Q.raiders.some(r=>r.camp===undefined)||inv.length?1:0;
   if(lvl>W.alert)Q.say(lvl>1?'Guard Hwan: "On your left! Keep them off the huts!"':'Seo Rin: "Scouts on the bend! They are coming up!"',5);
-  if(lvl){W.was=true;W.clear=0}else if(W.was&&(W.clear+=dt)>10){W.was=false;S.ashMorale=clamp(S.ashMorale+(hero.down?-18:12),0,100);Q.say(hero.down?'The raiders broke through the village.':'The village holds. Survivors gather by the fire.',5)}
+  if(lvl){if(!W.was)W.shame0=Q.state.shame||0;W.was=true;W.clear=0;if(Q.raiders.some(r=>r.yielded))W.mercy=true}else if(W.was&&(W.clear+=dt)>10){W.was=false;S.ashMorale=clamp(S.ashMorale+(hero.down?-18:12),0,100);const spared=W.mercy&&(Q.state.shame||0)===W.shame0;W.mercy=false;S.outcome=hero.down?'raided':spared?'spared':'won';Q.say(hero.down?'The raiders broke through the village.':spared?'Sparing those who yielded earned quiet respect.':'The village holds. Survivors gather by the fire.',5)}
   W.alert=lvl;const shame=Q.state.shame||0;
-  folk.forEach(n=>{const L=LINES[n.name];if(!L)return;n.line=pick(shame>1?L[1]:L[0]);
+  folk.forEach(n=>{const L=LINES[n.name];if(!L)return;n.line=S.outcome==='spared'&&shame<2?'Mercy bought us breathing room today.':pick(shame>1?L[1]:L[0]);
    n.goap=lvl>0&&n.name!=='Guard Hwan'&&!n.down&&!n.hurtIn;if(n.goap){const p={'Elder Mok':[14,-18],'Seo Rin':lvl<2?[32,0]:[4,21],'Old Smith Bae':[1,8],'Little Dal':[6,9]}[n.name],d=hyp(p[0]-n.pos.x,p[1]-n.pos.z);n.working=false;if(d>.6){const k=Math.min(d,3*dt)/d;Q.step(n,(p[0]-n.pos.x)*k,(p[1]-n.pos.z)*k);n.face=Math.atan2(n.pos.x-p[0],n.pos.z-p[1])}n.cower=d<=.6&&lvl>1}else{n.cower=false;
     const d=hyp(n.pos.x-hero.pos.x,n.pos.z-hero.pos.z);if(shame>1&&!n.armed&&d<2.6&&d>.1)Q.step(n,(n.pos.x-hero.pos.x)/d*dt*1.6,(n.pos.z-hero.pos.z)/d*dt*1.6)}})}
  let crateT=0;
  function loot(){for(const [id,p] of W.props){const s=S.sites[id];if(!s||s.kind!=='camp'||s.status!=='active')continue;for(const c of p.crates){if(!c.visible)continue;if(hyp(s.x+c.position.x-hero.pos.x,s.z+c.position.z-hero.pos.z)>2.6)continue;
     s.supplies=Math.max(0,s.supplies-1);morale(s,-10);s.alert=1;const got=15+(Math.random()*12|0);Q.state.silver=(Q.state.silver||0)+got;Q.state.herbs=(Q.state.herbs||0)+1;Q.boom(.45,900);Q.say(`You take a supply crate from ${s.name}: +${got} silver, +1 herb.`,4);Q.save();return true}}return false}
  /* ---------- every frame ---------- */
- let was=false;
+ let was=false,fell=false,auraT=0;
  EX.tick.push(dt=>{if(Q.state!==cur||!S)reset();director(dt);ash(dt);
+  const close=Object.values(S.sites).filter(s=>s.status==='active'&&s.side!=='village'&&hyp(s.x-hero.pos.x,s.z-hero.pos.z)<28);
+  if(hero.down>0&&!fell)close.forEach(s=>morale(s,12));fell=hero.down>0;
+  if((auraT-=dt)<=0&&Q.aura){auraT=20;for(const s of close)if(membersOf(s.id).every(r=>r.rank<Q.state.step)){morale(s,-8);Q.say(`${s.name} feels your qi and wavers.`,3)}}
   const eye=(EX.view?.()&&EX.look)||hero.pos;
   for(const s of Object.values(S.sites)){const near=hyp(s.x-eye.x,s.z-eye.z)<130;let p=W.props.get(s.id);if(!p&&near){p=build(s);W.props.set(s.id,p)}if(!p)continue;const on=s.status==='active';p.g.visible=near&&on;p.ruin.visible=near&&!on&&s.status==='ruined';
    p.crates.forEach((c,i)=>c.visible=i<s.supplies);if(p.ruin.visible)p.puffs.forEach((m,i)=>{const t=(Q.clock*.16+i/5)%1;m.position.set(t*1.4,1+t*6,Math.sin(t*5+i)*.5);m.scale.setScalar(.4+t)})}
