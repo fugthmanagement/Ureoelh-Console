@@ -93,7 +93,7 @@ export function init(Q){
  function target(r){const s=r.obj&&S.sites[r.obj];if(s&&s.status==='active')return s;const list=Object.values(S.sites).filter(q=>q.status==='active'&&q.side!==r.side);list.sort((a,b)=>hyp(a.x-r.x,a.z-r.z)-hyp(b.x-r.x,b.z-r.z));r.obj=list[0]?.id||null;return list[0]||{x:6,z:0,id:null}}
  function act(r,g,dt){const s=siteOf(r);r.think=(r.think||0)-dt;
   if(r.think<=0){r.think=.8+Math.random()*.3;r.foe=seeFoe(r);const f=facts(r,s,r.foe);r.plan=plan(f,goalFor(r.side==='player'?'village':r.side,r.side==='player'?{...f,alert:f.hasFoe?1:0,fighter:true}:f),ACTIONS[r.side==='player'?'village':r.side])}
-  const id=r.plan?.[0];if(!id)return;const foe=r.foe==='hero'?hero:r.foe?W.rigs.get(r.foe.id):null;
+  const id=r.plan?.[0];if(!r.foe&&!['march','sack','plunder','yield','flee','retreat','hide','shelter','alarm'].includes(id)&&!(r.side==='mainland'&&r.obj)&&W.faction?.work(r,g,dt))return;if(!id)return;const foe=r.foe==='hero'?hero:r.foe?W.rigs.get(r.foe.id):null;
   if(id==='fight'&&r.foe){if(g&&foe){Q.fight(g,foe,dt,[g]);r.x=g.pos.x;r.z=g.pos.z}else if(r.foe!=='hero'){const o=r.foe;if(go(r,g,o.x,o.z,3,dt)||hyp(o.x-r.x,o.z-r.z)<2){o.hp-=dt*.12*Q.power(r.rank)/Q.power(o.rank);o.angry=true;if(o.hp<=0&&!o.dead)die(o,r)}}return}
   if(id==='yield'){r.yielded=true;r.angry=false;if(g){g.block=false;g.swing=0;g.foe=null}morale(s,-6);Q.say(`${r.name}: "I yield!"`,4);return}
   if(id==='flee'){const e=s?A(s,'escape'):{x:320,z:r.z};if(go(r,g,e.x,e.z,4.4,dt)){r.gone=true;if(g)unbody(r.id)}return}
@@ -114,7 +114,7 @@ export function init(Q){
   r.hp=Math.min(1,r.hp+dt*.02)}
  /* ---------- lifecycle ---------- */
  function ruin(s,by){if(s.status!=='active')return;s.status='ruined';s.ruinT=0;s.alert=0;for(const r of S.recs)if(r.site===s.id&&live(r)){r.site=null;r.gone=false}for(const r of S.recs)if(r.obj===s.id){r.obj=null;r.think=0}Q.say(`${s.name} has fallen into ruins.`,4.5);
-  if(by==='mainland'&&Math.random()<.6){const out=found('camp',{x:s.x,z:s.z},'mainland','Mainland Outpost',true);s.status='gone';out.morale=80}}
+  if(by==='mainland'&&Math.random()<.6&&Object.values(S.sites).filter(q=>q.status==='active'&&q.side==='mainland').length<6){const out=found('camp',{x:s.x,z:s.z},'mainland','Mainland Outpost',true);s.status='gone';out.morale=80}}
  /* mainland powers: the Emperor fears the champion. Army and Namgung tolerate each other; the Tang trust nobody */
  const HOUSES=['Imperial Army','Namgung Clan','Sichuan Tang Clan'],SPOTS=[[270,-70],[280,45],[210,-95],[255,100],[195,70],[290,-15],[170,-60]];
  const feud=(a,b)=>!!(a&&b&&a!==b&&(a==='Sichuan Tang Clan'||b==='Sichuan Tang Clan'));
@@ -122,7 +122,7 @@ export function init(Q){
   const s=found('camp',{x:spot[0],z:spot[1]},'mainland',`${house} ${mine.length?'Branch':'Main Seat'}`,true);s.house=house;for(const r of S.recs)if(r.site===s.id)r.house=house;Q.say(`The ${house} raises a ${mine.length?'branch':'main seat'} on the island!`,6)}
  function wave(){S.wave++;const house=HOUSES[(S.wave-1)%3];settle(house);const beach=BEACH[(S.wave-1)%3],n=Math.min(5,2+(S.wave>>1)),alive=S.recs.filter(r=>r.side==='mainland'&&live(r)).length;if(alive>9)return;
   const list=Object.values(S.sites).filter(s=>s.status==='active'&&s.side!=='mainland').sort((a,b)=>b.x-a.x),t=list[0];
-  for(let i=0;i<n;i++){const r=newRec(null,'mainland',i?'raider':'vanguard',beach.x-i*1.6,beach.z+(i-2)*2,Q.state.step+(S.wave/3|0),{obj:t?.id||null,house});r.boss=!i&&S.wave%3===0}
+  for(let i=0;i<n;i++){const r=newRec(null,'mainland',i?'raider':'vanguard',beach.x-i*1.6,beach.z+(i-2)*2,Q.state.step+Math.min(3,S.wave/3|0),{obj:t?.id||null,house});r.boss=!i&&S.wave%3===0}
   Q.say(`${house}: wave ${S.wave} lands on the east shore${t?' and marches on '+t.name:''}!`,6)}
  function director(dt){S.timer-=dt;if(S.timer<=0){wave();S.timer=Math.max(90,210-S.wave*8)}
   if((S.life+=dt)<2)return;const step=S.life;S.life=0;const sites=Object.values(S.sites);
@@ -177,5 +177,5 @@ export function init(Q){
   if(g&&(!n||g.pos.distanceTo(hero.pos)<n.pos.distanceTo(hero.pos))){g.face=Math.atan2(g.pos.x-hero.pos.x,g.pos.z-hero.pos.z);(W.talk||(q=>Q.say(`${q.rec.name}: "..."`,2)))(g);return true}
   if(n&&W.alert){const L=LINES[n.name];if(L){Q.say(`${n.name}: "${L[(Q.state.shame||0)>1&&W.alert>1?4:W.alert>1?3:2][0]}"`,4);return true}}return false};
  Object.assign(W,{live,siteOf,membersOf,newRec,found,die,go,A,morale,hostileRec,maxHp,unbody,wave,ruin,BEACH,LOW});
- for(const f of ['qicube-people.js?v=2','qicube-intel.js?v=1','qicube-screens.js?v=2','qicube-command.js?v=4','qicube-bands.js?v=4','qicube-power.js?v=1','qicube-sects.js?v=1','qicube-map.js?v=1','qicube-arts.js?v=1'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
+ for(const f of ['qicube-people.js?v=2','qicube-intel.js?v=1','qicube-screens.js?v=2','qicube-command.js?v=4','qicube-bands.js?v=4','qicube-power.js?v=1','qicube-sects.js?v=2','qicube-map.js?v=2','qicube-arts.js?v=1','qicube-factions.js?v=1'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
  if(location.search.includes('debug'))window.W=W}

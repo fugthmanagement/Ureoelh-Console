@@ -131,3 +131,10 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Undead can be sent on attacks/scouting and saved as teams
 - [x] Sparring teaches them; share arts with followers; arts and inventory pages in the pause menu
 - [ ] Owner phone test: spar with a follower to the end
+
+## Self-running factions (2026-12-27 3:10pm)
+- [x] Leaders assign work automatically: defend territory, chop wood, build huts (10 per hut), patrol, train
+- [x] Factions grow, and crowded stocked ones found their own branch; your staffed branches do too
+- [x] Territory limits on the map; fallen sects and villages return; mainland outposts capped
+- [ ] Owner phone test: speed, and whether sects now hold their ground
+- [ ] More jobs: hunting/food, herbs, mining, trading, escorts
