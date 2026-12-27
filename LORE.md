@@ -26,3 +26,8 @@
 - Bandits ("Band-Aids" in voice notes) persist; spared mainlanders become exile bandits.
 - The dead are cleared and burned. Idle people train.
 - Dark Mother Gift Art (from the other Starland game): Raise Undead, Undead Ascension, True Life, Infernal Summons, Recall to Domain, Void Beam. Rebuild, never copy-paste.
+
+## Invasion (demo stays on the island)
+- The Emperor fears the Dark Mother's champion will lead a revolution and take the land back, so the Imperial Army and mainland clans (Namgung, Sichuan Tang and others) cross over and try to plant main seats and branches. Not all are allies; some fight each other.
+- Every faction has one main location and may have branches.
+- No unorthodox or demonic cult factions exist on the mainland yet; the player creates them later.

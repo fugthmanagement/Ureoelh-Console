@@ -60,7 +60,7 @@ export function init(Q){
  function unbody(id){const g=W.rigs.get(id);if(!g)return;scene.remove(g.g);g.tag.remove();W.rigs.delete(id);EX.actors.splice(EX.actors.indexOf(g),1)}
  /* ---------- who fights whom ---------- */
  const sideOf=a=>a===hero?'hero':a.rec?a.rec.side:a.enemy?'bandit':'village';
- function hostile(r,t){const a=r.side,b=sideOf(t);if(t.rec&&(!live(t.rec)||t.rec===r))return false;if(t.down>0||a===b)return false;
+ function hostile(r,t){const a=r.side,b=sideOf(t);if(t.rec&&(!live(t.rec)||t.rec===r))return false;if(t.down>0)return false;if(a==='mainland'&&b==='mainland')return !!(t.rec&&feud(r.house,t.rec.house));if(a===b)return false;
   if(b==='hero')return !!r.angry;if(t.rec&&(r.org&&t.rec.org===r.org))return false;
   if(a==='player')return b==='mainland'||b==='bandit';if(b==='player')return a!=='village';return true}
  EX.targets=a=>{const out=[];for(const g of W.rigs.values()){if(g===a||g.down>0||!g.g.visible)continue;
@@ -115,10 +115,15 @@ export function init(Q){
  /* ---------- lifecycle ---------- */
  function ruin(s,by){if(s.status!=='active')return;s.status='ruined';s.ruinT=0;s.alert=0;for(const r of S.recs)if(r.site===s.id&&live(r)){r.site=null;r.gone=false}for(const r of S.recs)if(r.obj===s.id){r.obj=null;r.think=0}Q.say(`${s.name} has fallen into ruins.`,4.5);
   if(by==='mainland'&&Math.random()<.6){const out=found('camp',{x:s.x,z:s.z},'mainland','Mainland Outpost',true);s.status='gone';out.morale=80}}
- function wave(){S.wave++;const beach=BEACH[(S.wave-1)%3],n=Math.min(5,2+(S.wave>>1)),alive=S.recs.filter(r=>r.side==='mainland'&&live(r)).length;if(alive>9)return;
+ /* mainland powers: the Emperor fears the champion. Army and Namgung tolerate each other; the Tang trust nobody */
+ const HOUSES=['Imperial Army','Namgung Clan','Sichuan Tang Clan'],SPOTS=[[270,-70],[280,45],[210,-95],[255,100],[195,70],[290,-15],[170,-60]];
+ const feud=(a,b)=>!!(a&&b&&a!==b&&(a==='Sichuan Tang Clan'||b==='Sichuan Tang Clan'));
+ function settle(house){const mine=Object.values(S.sites).filter(s=>s.status==='active'&&s.house===house);if(mine.length>=2)return;const spot=SPOTS.find(([x,z])=>Object.values(S.sites).every(s=>s.status!=='active'||hyp(s.x-x,s.z-z)>38));if(!spot)return;
+  const s=found('camp',{x:spot[0],z:spot[1]},'mainland',`${house} ${mine.length?'Branch':'Main Seat'}`,true);s.house=house;for(const r of S.recs)if(r.site===s.id)r.house=house;Q.say(`The ${house} raises a ${mine.length?'branch':'main seat'} on the island!`,6)}
+ function wave(){S.wave++;const house=HOUSES[(S.wave-1)%3];settle(house);const beach=BEACH[(S.wave-1)%3],n=Math.min(5,2+(S.wave>>1)),alive=S.recs.filter(r=>r.side==='mainland'&&live(r)).length;if(alive>9)return;
   const list=Object.values(S.sites).filter(s=>s.status==='active'&&s.side!=='mainland').sort((a,b)=>b.x-a.x),t=list[0];
-  for(let i=0;i<n;i++){const r=newRec(null,'mainland',i?'raider':'vanguard',beach.x-i*1.6,beach.z+(i-2)*2,Q.state.step+(S.wave/3|0),{obj:t?.id||null});r.boss=!i&&S.wave%3===0}
-  Q.say(`Mainland wave ${S.wave} lands on the east shore${t?' and marches on '+t.name:''}!`,6)}
+  for(let i=0;i<n;i++){const r=newRec(null,'mainland',i?'raider':'vanguard',beach.x-i*1.6,beach.z+(i-2)*2,Q.state.step+(S.wave/3|0),{obj:t?.id||null,house});r.boss=!i&&S.wave%3===0}
+  Q.say(`${house}: wave ${S.wave} lands on the east shore${t?' and marches on '+t.name:''}!`,6)}
  function director(dt){S.timer-=dt;if(S.timer<=0){wave();S.timer=Math.max(90,210-S.wave*8)}
   if((S.life+=dt)<2)return;const step=S.life;S.life=0;const sites=Object.values(S.sites);
   for(const s of sites){if(s.status!=='active')continue;const foes=S.recs.filter(r=>live(r)&&r.side!==s.side&&hyp(r.x-s.x,r.z-s.z)<22),mine=membersOf(s.id);

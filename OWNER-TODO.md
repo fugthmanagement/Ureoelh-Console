@@ -81,3 +81,13 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [ ] Exiles form their own named bandit faction
 - [ ] Better pause menu and deeper skill creation
 - [ ] Cinematic polish
+
+## Starland settlements round (2026-12-27)
+- [x] Freeze guard: one error can no longer stop the game loop; Gift kills use real death rules
+- [x] Mainland powers: Imperial Army, Namgung, Sichuan Tang build main seats and branches; Tang feuds with the others
+- [x] Player branches (Seats button); cult level; core dedication; shared cultivation 2x-5x
+- [ ] Owner confirms the freeze is gone on his phone (ask for the glitch message if any)
+- [ ] Dedication meters and faction levels for EVERY faction
+- [ ] Branch features: garrison, orders per branch, raids on branches
+- [ ] Mainland house main/branch behaviour: trade, truces, wars between them
+- [ ] Mainland chapter (unorthodox and Heavenly Demon factions are founded there) - not yet; island only for this demo
