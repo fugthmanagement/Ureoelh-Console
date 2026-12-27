@@ -144,8 +144,9 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Sprint and Jump buttons; analog walk/run; sprint scales with rank; tree-to-tree leaps (NPCs use them to escape)
 - [x] Undead raised only from nearby dead (fresher = stronger), saved across reload, respawn and slowly heal
 - [x] Far people drawn as boxes (LOD); sharper colours
-- [ ] Real bloom pass; tune fog
-- [ ] NPC aura only spends qi (check the other aura code); qi strikes added in survival brain
+- [x] Light far fog
+- [ ] Real bloom pass (only brighter colours so far)
+- [x] NPC aura only shows in a fight and burns their qi; they recover it after
 - [ ] Move every NPC behaviour onto one shared GOAP planner
 - [ ] NPCs jump/sprint while travelling, not only while escaping
-- [ ] Branches attack nearby rival branches until taken over (check what factions update already does); undead guard your branches
+- [x] Close rival seats attack each other and can take over branches; undead assigned to a branch guard it

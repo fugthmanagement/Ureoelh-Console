@@ -21,6 +21,6 @@ export function init(Q,W){
   const flames=[];if(lv>=3){add(a.g,ball,0,1.1,0,.85+lv*.06,1.35+lv*.08,.85+lv*.06,.13);const n=3+(seed%4)+lv;for(let i=0;i<n;i++){const an=i/n*6.283,h=.7+((seed>>i)&3)*.3+(lv-3)*.3,m=add(a.g,seed%3===0?ball:cone,Math.cos(an)*.75,h*.5,Math.sin(an)*.75,.13+(seed%2)*.07,h,.13+(seed%2)*.07,.4);m.userData={an,h,seed,i};flames.push(m)}}
   return{parts,flames,lv}}
  const drop=(a,k)=>{for(const m of k.parts){m.removeFromParent();m.material.dispose()}kits.delete(a)};
- EX.after.push(()=>{const list=[hero,...folk,...Q.raiders,...EX.actors].filter(a=>a===hero?Q.aura&&Q.state.qi>0:a.g.visible&&!(a.down>0)&&(a.foe||(a.rank|0)>=12)&&realm(a)>0&&a.pos.distanceTo(hero.pos)<28).slice(0,10),want=new Set(list);
+ EX.after.push(()=>{const list=[hero,...folk,...Q.raiders,...EX.actors].filter(a=>a===hero?Q.aura&&Q.state.qi>0:a.g.visible&&!(a.down>0)&&(a.foe||Q.life?.mind.has(a))&&(a.mp??=60)>0&&realm(a)>0&&a.pos.distanceTo(hero.pos)<28).slice(0,10),want=new Set(list);
   for(const [a,k] of kits)if(!want.has(a)||k.lv!==realm(a))drop(a,k);
   for(const a of list){let k=kits.get(a);if(!k)kits.set(a,k=kit(a));for(const m of k.flames){const{an,h,seed,i}=m.userData,w=Q.clock*(1+seed%3*.6)+i;m.scale.y=h*(1+Math.sin(w*6)*.35);m.position.x=Math.cos(an+Q.clock*(seed%2?1:-1))*.75;m.position.z=Math.sin(an+Q.clock*(seed%2?1:-1))*.75}}})}

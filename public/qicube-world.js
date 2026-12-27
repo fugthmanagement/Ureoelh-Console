@@ -177,5 +177,5 @@ export function init(Q){
   if(g&&(!n||g.pos.distanceTo(hero.pos)<n.pos.distanceTo(hero.pos))){g.face=Math.atan2(g.pos.x-hero.pos.x,g.pos.z-hero.pos.z);(W.talk||(q=>Q.say(`${q.rec.name}: "..."`,2)))(g);return true}
   if(n&&W.alert){const L=LINES[n.name];if(L){Q.say(`${n.name}: "${L[(Q.state.shame||0)>1&&W.alert>1?4:W.alert>1?3:2][0]}"`,4);return true}}return false};
  Object.assign(W,{live,siteOf,membersOf,newRec,found,die,go,A,morale,hostileRec,maxHp,unbody,wave,ruin,BEACH,LOW});
- for(const f of ['qicube-people.js?v=2','qicube-intel.js?v=1','qicube-screens.js?v=2','qicube-command.js?v=4','qicube-bands.js?v=49','qicube-power.js?v=1','qicube-sects.js?v=2','qicube-map.js?v=2','qicube-arts.js?v=1','qicube-factions.js?v=1'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
+ for(const f of ['qicube-people.js?v=2','qicube-intel.js?v=1','qicube-screens.js?v=2','qicube-command.js?v=4','qicube-bands.js?v=49','qicube-power.js?v=2','qicube-sects.js?v=2','qicube-map.js?v=2','qicube-arts.js?v=1','qicube-factions.js?v=2'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
  if(location.search.includes('debug'))window.W=W}

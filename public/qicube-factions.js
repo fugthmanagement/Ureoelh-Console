@@ -40,6 +40,20 @@ export function init(Q,W){
  /* huts you can see */
  const built=new Map();
  function huts(e){const n=Math.max(0,(e.s.huts||1)-1),key=e.s.x+','+e.s.z,old=built.get(key);if(old?.n===n)return;if(old)scene.remove(old.g);const g=new T.Group();for(let i=0;i<n;i++){const a=i*2.4,k=9+i*.55,x=Math.cos(a)*k,z=Math.sin(a)*k;Q.box(g,'#6b4a30',x,.8,z,2,1.6,2);Q.box(g,'#3a241a',x,1.8,z,2.5,.35,2.5)}g.position.set(e.s.x,Q.ground(e.s.x),e.s.z);scene.add(g);built.set(key,{g,n,e})}
+ /* war: close rival seats keep attacking until one takes the other */
+ let warT=0;
+ function war(list){const move=(r,e)=>{r.order={x:e.s.x+rnd(-6,6),z:e.s.z+rnd(-6,6),until:Q.clock+40}};
+  for(const d of list){if(d.id==='home')continue;
+   for(const a of list){if(a===d||!foeOf(a.side,{side:d.side})||a.list.length<6||hyp(a.s.x-d.s.x,a.s.z-d.s.z)>110)continue;if(Q.clock>(a.s.nextWar||0)){a.s.nextWar=Q.clock+90;a.list.filter(r=>r.role!=='child'&&r.role!=='elder').slice(0,Math.ceil(a.list.length*.6)).forEach(r=>move(r,d));if(a.side==='player'||d.side==='player')say(`${a.s.name} marches on ${d.s.name}.`,4)}}
+   const near=r=>hyp(r.x-d.s.x,r.z-d.s.z)<d.R,att=recs().filter(r=>foeOf(d.side,r)&&near(r));if(!att.length)continue;
+   const def=d.list.filter(near),guard=d.side==='player'?(Q.undead||[]).filter(u=>'b'+u.branch===d.id).length:0;
+   if(hyp(d.s.x-hero.pos.x,d.s.z-hero.pos.z)>80){const pa=att.reduce((t,r)=>t+Q.power(r.rank),0),pd=def.reduce((t,r)=>t+Q.power(r.rank),guard*3);const lose=pa>pd*rnd(.7,1.4)?def:att,v=lose[Math.random()*lose.length|0];if(v){v.hp-=.25;if(v.hp<=0){v.hp=0;v.dead=true;W.unbody?.(v.id)}}}
+   if(att.length>=3&&!d.list.some(r=>!r.dead&&near(r))&&!guard)take(d,att)}}
+ function take(d,att){const win=att[0],owner=win.side,l=lore().branches||(lore().branches=[]),name=d.s.name;
+  if(d.side==='player'){const i=l.findIndex(b=>'b'+b.id===d.id);if(i<0)return;l.splice(i,1);d.list.forEach(r=>r.branch=null);(Q.undead||[]).forEach(u=>{if('b'+u.branch===d.id)u.branch=null});const id='s'+(++S().nid);S().sites[id]={id,kind:'camp',side:owner,x:d.s.x,z:d.s.z,name,status:'active',alert:0,morale:85,supplies:3,leaderAlive:true,reinf:2,raidCool:120,huts:d.s.huts||1,wood:d.s.wood||0};att.forEach(r=>r.site=id)}
+  else if(owner==='player'){d.s.status='taken';const id=Date.now();l.push({id,x:d.s.x,y:Q.ground(d.s.x),z:d.s.z,folk:[],name,huts:d.s.huts,wood:d.s.wood});att.forEach(r=>{r.branch=id;r.site=null})}
+  else{d.s.side=owner;d.s.house=S().sites[win.site]?.house;att.forEach(r=>r.site=d.id)}
+  att.forEach(r=>r.order=null);say(`${name} is taken over!`,6)}
  let t=0;Q.EX.tick.push(dt=>{const st=S();if(!st?.recs||(t-=dt)>0)return;t=1.5;const all=recs(),list=seats();
   for(const e of list){think(e,all);if(e.id!=='home'){grow(e);expand(e)}else if(e.cap<=e.list.length&&e.s.wood>=20&&!e.list.length){e.s.huts++}huts(e)}
-  cache=new Map(list.map(e=>[e.id,e]));offshoot();const live=new Set(list.map(e=>e.s.x+','+e.s.z));for(const [k,v] of built)if(!live.has(k)){scene.remove(v.g);built.delete(k)}})}
+  cache=new Map(list.map(e=>[e.id,e]));offshoot();if(Q.clock>warT){warT=Q.clock+3;war(list)}const live=new Set(list.map(e=>e.s.x+','+e.s.z));for(const [k,v] of built)if(!live.has(k)){scene.remove(v.g);built.delete(k)}})}
