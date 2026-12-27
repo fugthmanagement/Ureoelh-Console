@@ -145,11 +145,12 @@ export function init(Q){
  /* ---------- every frame ---------- */
  let was=false;
  EX.tick.push(dt=>{if(Q.state!==cur||!S)reset();director(dt);ash(dt);
-  for(const s of Object.values(S.sites)){const near=hyp(s.x-hero.pos.x,s.z-hero.pos.z)<130;let p=W.props.get(s.id);if(!p&&near){p=build(s);W.props.set(s.id,p)}if(!p)continue;const on=s.status==='active';p.g.visible=near&&on;p.ruin.visible=near&&!on&&s.status==='ruined';
+  const eye=(EX.view?.()&&EX.look)||hero.pos;
+  for(const s of Object.values(S.sites)){const near=hyp(s.x-eye.x,s.z-eye.z)<130;let p=W.props.get(s.id);if(!p&&near){p=build(s);W.props.set(s.id,p)}if(!p)continue;const on=s.status==='active';p.g.visible=near&&on;p.ruin.visible=near&&!on&&s.status==='ruined';
    p.crates.forEach((c,i)=>c.visible=i<s.supplies);if(p.ruin.visible)p.puffs.forEach((m,i)=>{const t=(Q.clock*.16+i/5)%1;m.position.set(t*1.4,1+t*6,Math.sin(t*5+i)*.5);m.scale.setScalar(.4+t)})}
   const soon=clamp(1-S.timer/15,0,1);for(const b of BEACH){const k=b.i===S.wave%3?1+soon:.7;b.flame.scale.set(.4*k,.7*k*(1+Math.sin(Q.clock*9+b.i)*.2),.4*k)}
   if(hero.swing>0&&!was&&(crateT-=0)<=0)loot();was=hero.swing>0;
-  const near=S.recs.filter(r=>!r.dead&&!r.gone&&hyp(r.x-hero.pos.x,r.z-hero.pos.z)<75&&Math.abs(ground(r.x)-ground(hero.pos.x))<20).sort((a,b)=>hyp(a.x-hero.pos.x,a.z-hero.pos.z)-hyp(b.x-hero.pos.x,b.z-hero.pos.z)).slice(0,16),keep=new Set(near.map(r=>r.id));
+  const near=S.recs.filter(r=>!r.dead&&!r.gone&&hyp(r.x-eye.x,r.z-eye.z)<75&&Math.abs(ground(r.x)-ground(eye.x))<20).sort((a,b)=>hyp(a.x-eye.x,a.z-eye.z)-hyp(b.x-eye.x,b.z-eye.z)).slice(0,16),keep=new Set(near.map(r=>r.id));
   for(const id of W.rigs.keys())if(!keep.has(id)&&!W.rigs.get(id).down&&Q.sparring!==W.rigs.get(id))unbody(id);
   for(const r of near)if(!W.rigs.has(r.id))body(r);
   for(const r of S.recs){if(r.dead||r.gone)continue;const g=W.rigs.get(r.id);r.pose='';
