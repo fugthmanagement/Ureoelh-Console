@@ -1,7 +1,7 @@
 {
- "version": "32.0+eb5e29508e8c",
- "count": 373,
- "bytes": 83444328,
+ "version": "32.0+9da6c8af4b60",
+ "count": 374,
+ "bytes": 83451341,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1399,14 +1399,19 @@
    "sha256": "0226bd4fd3adf5d0d4b73b12c19843ede45f0d82199433fa3308361dd9936e9f"
   },
   {
+   "path": "qicube-intel.js",
+   "size": 6796,
+   "sha256": "aee12fc158b964d7b84c66194c0e359e9ecf9520aa1f9da2133348e686b2ad00"
+  },
+  {
    "path": "qicube-people.js",
    "size": 14459,
    "sha256": "5e45790c2751c2547b935d4440e54aa5f7e4c237e7e17bb36f9da1a9ff38cc08"
   },
   {
    "path": "qicube-world.js",
-   "size": 24149,
-   "sha256": "c800c608707a0ec841a57f4fe01c6da95b67240d94ee721416e96d1f9196af74"
+   "size": 24366,
+   "sha256": "d383f377d7c182ba1bdd81d1abe750676256b388f40acfd7734b1e733473a617"
   },
   {
    "path": "qicube.html",
@@ -1511,7 +1516,7 @@
   {
    "path": "sw.js",
    "size": 8174,
-   "sha256": "2996f635f2d8f792cdbdd83e2f12d446672232fd85a1f178f19928e1b0fe1f81"
+   "sha256": "30d573ca8a3c4bcbe452f5ad2f9010d2caebf2a7e964205444141c23f284b65d"
   },
   {
    "path": "thumbs/blocks.svg",

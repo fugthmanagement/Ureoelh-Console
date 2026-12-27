@@ -50,9 +50,9 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] NPCs do what you do: spar, push-ups, cultivate, learn, inspect each other
 - [x] Shadow guards (1-2 ranks higher) follow mission teams; check mark to switch it on/off
 ### P3 intel + missions (branch qi/p3-intel)
-- [ ] Nobody knows things for free: seen or sensed first
-- [ ] Reports: stop 1-2s to write, travel time from distance, lost if the carrier falls
-- [ ] Missions generated from what is really happening; you go, send an elder, or send a team
-- [ ] NPC factions route and handle their own missions, also between each other
+- [x] Nobody knows things for free: seen or sensed first
+- [x] Reports: stop 1-2s to write, travel time from distance, lost if the carrier falls
+- [x] Missions generated from what is really happening; you go, send an elder, or send a team
+- [x] NPC factions route and handle their own missions, also between each other
 ### P4 screens (branch qi/p4-hud)
 - [ ] GOAP inspector, island panel with tap-to-look camera and ground ring, morale/alert readout

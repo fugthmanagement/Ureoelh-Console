@@ -158,6 +158,7 @@ export function init(Q){
    if(g&&(Q.sparring===g)){if(!hero.down)Q.fight(g,hero,dt,[g]);continue}
    if(g&&g.down>0)continue;
    if(r.obj&&r.side==='player'&&!r.foe){const t=S.sites[r.obj];if(t){go(r,g,t.x,t.z,3.4,dt);r.think=(r.think||0)-dt;if(r.think<=0){r.think=1;r.foe=seeFoe(r);r.plan=r.foe?['fight']:null}continue}}
+   if(r.order&&!r.foe){if(Q.clock>r.order.until)r.order=null;else{go(r,g,r.order.x+r.id%5-2,r.order.z+r.id%3-1,3.4,dt);if((r.think=(r.think||0)-dt)<=0){r.think=1;r.foe=seeFoe(r);r.plan=r.foe?['fight']:null}continue}}
    act(r,g,dt)}
   for(const f of W.hooks)f(dt)});
  EX.after=[()=>{for(const g of EX.actors){const r=g.rec,b=g.body;b.position.y=0;if(g.down>0)continue;const p=r.pose;
