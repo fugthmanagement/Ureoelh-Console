@@ -76,7 +76,7 @@ export function init(Q){
  EX.fall=(g,by)=>{const r=g.rec;g.hp=0;
   if(Q.sparring===g){Q.spar(null);g.hp=g.max;Q.say(`${r.name}: "Enough. Well fought."`,4);Q.gain(30+r.rank*8);r.bond=(r.bond||0)+10;return}
   if(by===hero&&r.subdue){r.yielded=true;r.subdued=true;r.angry=false;g.hp=g.max*.1;r.hp=.1;const s=siteOf(r);if(r.boss&&s){s.leaderAlive=false;s.morale=Math.min(s.morale,25)}Q.say(`You subdue ${r.name} without killing them.`,4);Q.gain(20+r.rank*10);Q.save();return}
-  if(r.yielded&&by===hero){const s=siteOf(r);Q.state.shame=(Q.state.shame||0)+1;Q.state.step=Math.max(0,Q.state.step-1);Q.state.qi=0;hero.rank=Q.state.step;hero.max=100*Q.power(Q.state.step);hero.hp=Math.min(hero.hp,hero.max);morale(s,s?.leaderAlive?10:-20);Q.say(`You killed someone who had yielded. Shame: ${Q.shameName()}. You fall back a step.`,6)}
+  if(r.yielded&&by===hero){const s=siteOf(r);Q.state.shame=(Q.state.shame||0)+1;Q.state.step=Math.max(Q.state.step&~3,Q.state.step-1);Q.state.qi=Math.floor((Q.state.qi||0)*.5);hero.rank=Q.state.step;hero.max=100*Q.power(Q.state.step);hero.hp=Math.min(hero.hp,hero.max);morale(s,s?.leaderAlive?10:-20);Q.say(`You killed someone who had yielded. Shame: ${Q.shameName()}. You lose some cultivation, never your realm.`,6)}
   else if(by===hero){Q.gain(25+r.rank*10);Q.state.silver=(Q.state.silver||0)+3+r.rank*2+(r.boss?60:0);if(Math.random()<.4||r.boss)Q.state.herbs=(Q.state.herbs||0)+1}
   die(r,by);g.down=4;setTimeout(()=>{if(r.dead)unbody(r.id)},4000);Q.save()};
  /* ---------- movement: the only way up the mountain is the road ---------- */
@@ -177,5 +177,5 @@ export function init(Q){
   if(g&&(!n||g.pos.distanceTo(hero.pos)<n.pos.distanceTo(hero.pos))){g.face=Math.atan2(g.pos.x-hero.pos.x,g.pos.z-hero.pos.z);(W.talk||(q=>Q.say(`${q.rec.name}: "..."`,2)))(g);return true}
   if(n&&W.alert){const L=LINES[n.name];if(L){Q.say(`${n.name}: "${L[(Q.state.shame||0)>1&&W.alert>1?4:W.alert>1?3:2][0]}"`,4);return true}}return false};
  Object.assign(W,{live,siteOf,membersOf,newRec,found,die,go,A,morale,hostileRec,maxHp,unbody,wave,ruin,BEACH,LOW});
- for(const f of ['qicube-people.js?v=1','qicube-intel.js?v=1','qicube-screens.js?v=2','qicube-command.js?v=2','qicube-bands.js?v=1'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
+ for(const f of ['qicube-people.js?v=1','qicube-intel.js?v=1','qicube-screens.js?v=2','qicube-command.js?v=2','qicube-bands.js?v=2','qicube-power.js?v=1'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
  if(location.search.includes('debug'))window.W=W}
