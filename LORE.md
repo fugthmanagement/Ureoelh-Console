@@ -17,3 +17,12 @@
 ## Systems the lore needs
 - Create skills and teach them. Help NPCs found factions (you lead or deputise, then hand over; they recruit and grow on their own). Join/own several factions plus your main one.
 - LATER (not now): the Empress and heirs, successor to Heavenly Demon, other children as elders or princes.
+
+## Opening (owner's rule)
+- The player wakes already powerful: "I am the Dark Mother's avatar and champion, I came to liberate you." Her aura shows, the survivors bow and show respect from then on.
+- First faction can only be a cult, always named INFERNO CULT; the five survivors are its core. Other faction types stay locked until then.
+- The player GIVES missions. Main / sub / random / faction orders, auto-generated from need, each with pass reward and fail penalty; NPCs act on them.
+- Killing a surrendered foe changes karma only. NEVER remove martial arts or cultivation for it.
+- Bandits ("Band-Aids" in voice notes) persist; spared mainlanders become exile bandits.
+- The dead are cleared and burned. Idle people train.
+- Dark Mother Gift Art (from the other Starland game): Raise Undead, Undead Ascension, True Life, Infernal Summons, Recall to Domain, Void Beam. Rebuild, never copy-paste.

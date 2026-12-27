@@ -67,3 +67,17 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [ ] Kidnapped-family rescue missions
 - [ ] Factions that NPCs run and grow on their own after hand-over (extend existing Faction screen)
 - [ ] Much later: heirs and succession
+
+## Starland awakening round (2026-12-27)
+- [x] Wake powerful with cinematic, bows, aura, Inferno Cult (locked name, 5 core)
+- [x] Orders with pass and fail; core five train when idle
+- [x] Dead cleared and burned
+- [x] Surrender kills change karma only
+- [x] Bandits from ruined camps no longer vanish; spared mainlanders become exiles
+- [x] Gift Art rebuilt (v1)
+- [ ] Orders for every faction member island-wide, auto protect/patrol
+- [ ] Village-to-village relations and recovery of ruined villages
+- [ ] Recruit from talk with hostile karma gates; targeted faction recruiting
+- [ ] Exiles form their own named bandit faction
+- [ ] Better pause menu and deeper skill creation
+- [ ] Cinematic polish

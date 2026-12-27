@@ -12,7 +12,7 @@ const LINES={
  'Guard Hwan':[['Want to learn not to die again? Spar beside any of us.','Footwork saves qi. Panic wastes it.'],['Your stance is sharp, kid, but your soul is turning crooked.'],['Sword out. Nobody crosses the choke without bleeding.'],['On your left! Keep them off the huts!'],['Save the executioner act. Fight like a martial artist!']]};
 export function init(Q){
  const {T,scene,box,put,unit,ball,V,hero,folk,EX}=Q;
- const W={rigs:new Map(),props:new Map(),hooks:[],onSeen:[],social:null,identity:null,onDeath:[],alert:0,ashMorale:60};
+ const W=Q.world={rigs:new Map(),props:new Map(),hooks:[],onSeen:[],social:null,identity:null,onDeath:[],alert:0,ashMorale:60};
  let cur=null,S=null;
  const ground=x=>Q.ground(x);
  /* ---------- the lower island ---------- */
@@ -113,7 +113,7 @@ export function init(Q){
   if(r.job!=='rest'&&r.job!=='stroll'){r.xp=(r.xp||0)+dt*(r.job==='cultivate'?1:.6);if(r.xp>90+r.rank*30&&r.rank<Q.maxStep){r.xp=0;r.rank++;if(g){g.rank=r.rank;g.max=maxHp(r)}}}
   r.hp=Math.min(1,r.hp+dt*.02)}
  /* ---------- lifecycle ---------- */
- function ruin(s,by){if(s.status!=='active')return;s.status='ruined';s.ruinT=0;s.alert=0;for(const r of S.recs)if(r.site===s.id&&live(r)){r.site=null;r.gone=r.role!=='captain'?Math.random()<.5:false}for(const r of S.recs)if(r.obj===s.id){r.obj=null;r.think=0}Q.say(`${s.name} has fallen into ruins.`,4.5);
+ function ruin(s,by){if(s.status!=='active')return;s.status='ruined';s.ruinT=0;s.alert=0;for(const r of S.recs)if(r.site===s.id&&live(r)){r.site=null;r.gone=false}for(const r of S.recs)if(r.obj===s.id){r.obj=null;r.think=0}Q.say(`${s.name} has fallen into ruins.`,4.5);
   if(by==='mainland'&&Math.random()<.6){const out=found('camp',{x:s.x,z:s.z},'mainland','Mainland Outpost',true);s.status='gone';out.morale=80}}
  function wave(){S.wave++;const beach=BEACH[(S.wave-1)%3],n=Math.min(5,2+(S.wave>>1)),alive=S.recs.filter(r=>r.side==='mainland'&&live(r)).length;if(alive>9)return;
   const list=Object.values(S.sites).filter(s=>s.status==='active'&&s.side!=='mainland').sort((a,b)=>b.x-a.x),t=list[0];

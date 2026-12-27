@@ -27,10 +27,10 @@ export function init(Q,W){
   opts.push(['Tell them your story',()=>{if(r.prestige)return say(`"I am of the ${r.clan}. Your story does not move my blood."`);r.bond+=r.told?0:8;r.told=true;const want=r.bond+(o?o.fame/2:0)+(r.yielded?25:0)+r.honor*30;if(!o)return say('"A sad tale. Raise a banner and maybe I would stand under it."');
     if(want<35)return say('"I hear you. I am not ready to follow."');Q.chat(dossier(r),'"I will follow you, if you will have me."',[['Take them in',()=>{join(r);r.spy=r.cunning>.85&&r.honor<.35;Q.say(`${r.name} joins ${o.name}.`,4);Q.save()}]])}]);
   if(o&&(r.yielded||r.subdued||r.bond>10))opts.push(['"Become my disciple"',()=>{if(r.prestige&&!(r.subdued&&r.bond>0))return say(`"A child of the ${r.clan} does not kneel so cheaply."`);join(r);r.spy=r.cunning>.8&&r.honor<.4;r.master='me';Q.say(`${r.name} bows: "Master." Whether they mean it, time will tell.`,5);fame(2,1);Q.save()}]);
-  if(r.yielded)opts.push(['Let them go',()=>{r.gone=true;W.unbody(r.id);fame(4,2);if(Math.random()<.4){Q.state.silver=(Q.state.silver||0)+12;Q.say('They leave 12 silver and the name of a hidden path.',4)}else Q.say('They swear not to return.',3);Q.save()}]);
+  if(r.yielded)opts.push(['Let them go',()=>{if(r.side==='mainland'){r.side='bandit';r.site=null;r.yielded=false;r.exile=1;r.hp=.5;r.name+=' (Exile)';r.hx=r.x;r.hz=r.z}else{r.gone=true;W.unbody(r.id)}fame(4,2);if(Math.random()<.4){Q.state.silver=(Q.state.silver||0)+12;Q.say('They leave 12 silver and the name of a hidden path.',4)}else Q.say('They swear not to return.',3);Q.save()}]);
   Q.chat(dossier(r),r.yielded?'"Spare me. I yield."':Q.state.step-r.rank>3?'"That pressure... who are you, senior?"':'"Speak, then. Friend or trouble?"',opts)};
  /* ---------- your organisation ---------- */
- function create(type){const name=(prompt(`Name your ${type}`)||`Starland ${type}`).slice(0,28);S().org={type,name,fame:0,loyalty:60,base:{x:-12,z:10},teams:[],escort:true,auto:true,subdue:false,nt:0};
+ function create(type){const name=type==='cult'?'Inferno Cult':(prompt(`Name your ${type}`)||`Starland ${type}`).slice(0,28);S().org={type,name,fame:0,loyalty:60,base:{x:-12,z:10},teams:[],escort:true,auto:true,subdue:false,nt:0};
   const clan=name;for(let i=0;i<3;i++){const r=W.newRec(null,'player','member',-12+i*2,11,Math.max(0,Q.state.step-1+i%2));r.org=true;identify(r);r.bond=10;r.clan=clan;r.prestige=false}Q.say(`${name} is founded. Three disciples answer your banner.`,5);Q.save();panel()}
  const elders=()=>mine().filter(r=>r.elder),disciples=id=>mine().filter(r=>r.master===id),guards=id=>mine().filter(r=>r.guardOf===id);
  function assign(e){let have=guards(e.id).length;for(const r of mine()){if(have>=e.nGuards)break;if(r!==e&&!r.elder&&!r.guardOf&&!r.master&&!r.team){r.guardOf=e.id;have++}}for(const r of guards(e.id).slice(e.nGuards))r.guardOf=null}
@@ -43,7 +43,7 @@ export function init(Q,W){
   const near=Object.entries(r.rel||{}).map(([id,v])=>[byId(+id),v]).filter(a=>a[0]).sort((a,b)=>b[1]-a[1]);
   opts.push(['Release from the '+o.type,()=>{r.side='bandit';r.org=false;r.gone=true;W.unbody(r.id);fame(-3,-4);panel()}],['Back to faction',panel]);
   Q.chat(dossier(r),`Bond with you ${r.bond}.${near.length?` Closest to ${near[0][0].name} (${near[0][1]}).`:''}${near.length>1&&near.at(-1)[1]<0?` Dislikes ${near.at(-1)[0].name}.`:''}`,opts)}
- function panel(){const o=org();if(!o)return Q.chat('Raise your banner','What will you found?',['cult','clan','family','sect'].map(t=>[`Found a ${t}`,()=>create(t)]));
+ function panel(){const o=org();if(!o)return Q.chat('Raise your banner','What will you found?',['cult','clan','family','sect'].map(t=>t==='cult'?['🔥 Found the Inferno Cult',()=>create(t)]:[`🔒 ${t} (cult first)`,()=>Q.say('The Inferno Cult must be founded first.',3)]));
   const box=(on,label,key)=>[`${on?'☑':'☐'} ${label}`,()=>{o[key]=!o[key];Q.save();panel()}],m=mine();
   Q.chat(`${o.name} (${o.type})`,`World reputation ${Math.round(o.fame)} · Loyalty ${Math.round(o.loyalty)} · ${m.length} members · ${elders().length} elders`,[
    ...(W.intelMenu?[['📨 Reports and missions',()=>W.intelMenu()]]:[]),
