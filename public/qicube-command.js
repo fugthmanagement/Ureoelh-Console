@@ -7,10 +7,11 @@ export function init(Q,W){
  const info=id=>{const s=site(id);return{dist:Math.round(hyp(s.x-Q.hero.pos.x,s.z-Q.hero.pos.z)),power:sitePower(id),count:crew(id).length,intel:s.intel}};
  /* who can be sent: the cult core, then faction members */
  const core=()=>folk.filter(n=>Q.state.lore?.cult?.includes(n.name)),busy=k=>trips().some(t=>t.keys.includes(k));
- function people(){return[...core().map(n=>({k:'f:'+n.name,name:n.name,rank:n.rank,team:null})),...S().recs.filter(r=>r.side==='player'&&!r.dead&&!r.yielded&&(!r.gone||r.away)).map(r=>({k:'r:'+r.id,name:r.name,rank:r.rank,team:r.team}))].filter(p=>!busy(p.k))}
- const rec=k=>S().recs.find(r=>'r:'+r.id===k),man=k=>folk.find(n=>'f:'+n.name===k),rankOf=k=>(rec(k)||man(k))?.rank||0;
- function hide(k){const n=man(k);if(n){n.away=true;n.g.visible=false;n.foe=null;n.pos.set(-500,n.pos.y,0);return}const r=rec(k);if(r&&!r.away){r.away=r.gone=true;r.order=r.obj=r.foe=null;W.unbody(r.id)}}
- function back(k){const n=man(k);if(n){n.away=false;n.g.visible=true;n.pos.set(HOME.x+Math.random()*6-3,n.pos.y,HOME.z+Math.random()*6-3);n.task='Back from the road';return}const r=rec(k);if(r&&r.away){r.away=r.gone=false;r.x=r.hx=HOME.x+Math.random()*6-3;r.z=r.hz=HOME.z+Math.random()*6-3}}
+ const UD=()=>Q.undead||[],uid=u=>u.uid||(u.uid=Math.random().toString(36).slice(2,8)),ud=k=>UD().find(u=>'u:'+uid(u)===k),uteams=()=>(Q.state.lore||{}).uteams||[];
+ function people(){return[...UD().filter(u=>!u.away).map(u=>({k:'u:'+uid(u),name:'Undead',rank:u.rank,team:null})),...core().map(n=>({k:'f:'+n.name,name:n.name,rank:n.rank,team:null})),...S().recs.filter(r=>r.side==='player'&&!r.dead&&!r.yielded&&(!r.gone||r.away)).map(r=>({k:'r:'+r.id,name:r.name,rank:r.rank,team:r.team}))].filter(p=>!busy(p.k))}
+ const rec=k=>S().recs.find(r=>'r:'+r.id===k),man=k=>folk.find(n=>'f:'+n.name===k),rankOf=k=>(rec(k)||man(k)||ud(k))?.rank||0;
+ function hide(k){const u=ud(k);if(u){u.away=true;u.g.visible=false;u.pos.set(-500,u.pos.y,0);return}const n=man(k);if(n){n.away=true;n.g.visible=false;n.foe=null;n.pos.set(-500,n.pos.y,0);return}const r=rec(k);if(r&&!r.away){r.away=r.gone=true;r.order=r.obj=r.foe=null;W.unbody(r.id)}}
+ function back(k){const u=ud(k);if(u){u.away=false;u.g.visible=true;u.pos.set(HOME.x+Math.random()*6-3,u.pos.y,HOME.z+Math.random()*6-3);return}const n=man(k);if(n){n.away=false;n.g.visible=true;n.pos.set(HOME.x+Math.random()*6-3,n.pos.y,HOME.z+Math.random()*6-3);n.task='Back from the road';return}const r=rec(k);if(r&&r.away){r.away=r.gone=false;r.x=r.hx=HOME.x+Math.random()*6-3;r.z=r.hz=HOME.z+Math.random()*6-3}}
  const kill=r=>{r.dead=true;r.gone=true;W.unbody(r.id)};
  function send(type,id,keys){const s=site(id);if(!s||!keys.length)return;const t=Math.max(10,Math.round(hyp(s.x-HOME.x,s.z-HOME.z)/SPEED));keys.forEach(hide);trips().push({type,site:id,name:s.name,keys,t,leg:t,phase:'out'});log(`${keys.length} set out to ${type==='scout'?'scout':'attack'} ${s.name}. ${t}s each way.`)}
  /* a hostile camp near the straight path: slip past it, or clash */
@@ -37,6 +38,9 @@ export function init(Q,W){
  function pick(type,id){const s=site(id),list=people(),f=info(id),teams=S().org?.teams||[],mine=[...picks].reduce((a,k)=>a+pw(rankOf(k)),0);
   Q.chat(`${type==='scout'?'👁 Scout':'⚔ Attack'} ${s.name}`,`${f.dist}m away · ${f.intel?`scouted: ${f.intel.count} people, ${f.intel.power.toLocaleString()} power`:`about ${f.count} people, ${f.power.toLocaleString()} power`} · chosen ${picks.size}: ${mine.toLocaleString()} power`,[
    [`▶ Send ${picks.size||'nobody yet'}`,()=>{if(!picks.size){say('Choose who goes first.');return pick(type,id)}send(type,id,[...picks]);picks.clear()}],
+   ['💀 Choose all undead',()=>{list.filter(p=>p.k[0]==='u').forEach(p=>picks.add(p.k));pick(type,id)}],
+   ...uteams().map(t=>[`💀 Team ${t.name}`,()=>{list.filter(p=>p.k[0]==='u'&&t.uids.includes(p.k.slice(2))).forEach(p=>picks.add(p.k));pick(type,id)}]),
+   ['💾 Save chosen undead as a team',()=>{const ids=[...picks].filter(k=>k[0]==='u').map(k=>k.slice(2));if(!ids.length)say('Choose some undead first.');else{const L=Q.state.lore||(Q.state.lore={skills:[],cult:[],flags:{}}),T=L.uteams||(L.uteams=[]);T.push({name:'Grave '+(T.length+1),uids:ids});Q.save();say('Undead team saved.')}pick(type,id)}],
    ['Choose everyone',()=>{list.forEach(p=>picks.add(p.k));pick(type,id)}],
    ...teams.map(t=>[`Team ${t.name}`,()=>{list.filter(p=>p.team===t.id).forEach(p=>picks.add(p.k));pick(type,id)}]),
    ...list.map(p=>[`${picks.has(p.k)?'✔':'○'} ${p.name} (${pw(p.rank).toLocaleString()} power)`,()=>{picks.has(p.k)?picks.delete(p.k):picks.add(p.k);pick(type,id)}])])}

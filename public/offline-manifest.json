@@ -1,7 +1,7 @@
 {
- "version": "32.0+44c6636a7563",
- "count": 382,
- "bytes": 83514834,
+ "version": "32.0+98d38ea4fae8",
+ "count": 383,
+ "bytes": 83519075,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1394,19 +1394,24 @@
    "sha256": "273f376a585e5a3e047da20fd2bd0af504ee77f7653be8279d9561f909478807"
   },
   {
+   "path": "qicube-arts.js",
+   "size": 2821,
+   "sha256": "3c857a0586db22d294babcf067a499b92a5a2521cace1f079bc9a5fece4c81f7"
+  },
+  {
    "path": "qicube-awake.js",
-   "size": 12490,
-   "sha256": "5d6389ea6faf17e468ec811afa162122abc1e5cb43be10de40949a451fb62b06"
+   "size": 12498,
+   "sha256": "1a53555e955a122087171f3820083a15c625d1f308af9f1ab2702b6733ea21bb"
   },
   {
    "path": "qicube-bands.js",
-   "size": 10148,
-   "sha256": "4d6c773ce9e5b450ca06f0a7458a972c91b958bfdbe321a6b52e643af1a272c1"
+   "size": 10213,
+   "sha256": "3a9a03ab449d548fdd0f282858dee21ce5d699022bfd5cca19580130c78c33ea"
   },
   {
    "path": "qicube-command.js",
-   "size": 7468,
-   "sha256": "17b92933292dc5a1ea59349f5a86cb5f4f1990bbe4d2eabaca12a596ac56eed4"
+   "size": 8550,
+   "sha256": "50d819dd867f3e874a9e82a3e6e6ffbbb20e03dc8161c34803d74fcc088b8cab"
   },
   {
    "path": "qicube-goap.js",
@@ -1430,8 +1435,8 @@
   },
   {
    "path": "qicube-people.js",
-   "size": 14751,
-   "sha256": "85560a4f72bee321706ff45b909b472ff141b63b78155ba94723244df8a841d3"
+   "size": 14792,
+   "sha256": "fe35725a0c8eb6e728ee3406e360c8c3a331aacc70d2b0e3b5abce170c2549b7"
   },
   {
    "path": "qicube-power.js",
@@ -1450,18 +1455,18 @@
   },
   {
    "path": "qicube-world.js",
-   "size": 26306,
-   "sha256": "4388ff4aa23ce66e64d0a4285185f6d3fab50d105d8a1f3425bb5602934f0c20"
+   "size": 26327,
+   "sha256": "8529ccd92599aaa7256a718a035c8fae2e4a86c74327737753dfbc995f01c2dc"
   },
   {
    "path": "qicube.html",
    "size": 8755,
-   "sha256": "7343eb35f26830a6415b54fe8d2e227727ffe29fb53ef4433149744f2b81e9d5"
+   "sha256": "f683932e73c4c088e24df863f118f985706cf1b01e34e2295473cc561b49d1c3"
   },
   {
    "path": "qicube.js",
-   "size": 49370,
-   "sha256": "62da96ad61f2a179d72904a647192f232b41e3e7f1b1602bc0e91c6ce44da548"
+   "size": 49573,
+   "sha256": "1939c0ca7e0498cc815de7a01943b7b36764fbdbbca2f38f098d66a1eed1c0dd"
   },
   {
    "path": "sports-3d.js",
@@ -1556,7 +1561,7 @@
   {
    "path": "sw.js",
    "size": 8174,
-   "sha256": "30b6805dfa3bb08ba3999e6833f301b9cb6ec9ee1c97b05b300dc90ac7a62516"
+   "sha256": "6054ca9387d0d06926bdc7e1a905a1287a52777452151af3aae79277c19c82fd"
   },
   {
    "path": "thumbs/blocks.svg",

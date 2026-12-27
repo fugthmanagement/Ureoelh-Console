@@ -124,3 +124,10 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] 2D map with territory colours and faction info
 - [ ] Owner phone test: speed with ~190 people on the island
 - [ ] Sect diplomacy, sect missions against mainlanders, building new camps from branches
+
+## Sparring and recruiting fixes (2026-12-27 2:50pm)
+- [x] Sparring crash fixed (ending a spar left an empty partner)
+- [x] "Join me" instead of disciple; they decide
+- [x] Undead can be sent on attacks/scouting and saved as teams
+- [x] Sparring teaches them; share arts with followers; arts and inventory pages in the pause menu
+- [ ] Owner phone test: spar with a follower to the end
