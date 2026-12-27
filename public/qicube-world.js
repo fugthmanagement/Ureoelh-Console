@@ -108,7 +108,7 @@ export function init(Q){
   if(id==='warn'||id==='rally'){const p=s?{x:s.x-12,z:s.z}:r;go(r,g,p.x,p.z,3.2,dt);if(s)s.alert=Math.max(s.alert,1);return}
   daily(r,g,s,dt)}
  /* calm life: the same things you can do (W.social adds sparring, lessons, inspecting) */
- function daily(r,g,s,dt){if(W.social?.(r,g,s,dt))return;r.t=(r.t||0)-dt;if(r.t<=0){r.t=rnd(14,34);r.job=pick(['cultivate','pushup','train','rest','stroll']);const c=s?{x:s.x,z:s.z}:{x:r.hx,z:r.hz};r.to={x:c.x+rnd(-7,7),z:c.z+rnd(-7,7)}}
+ function daily(r,g,s,dt){if(W.social?.(r,g,s,dt))return;if(W.schedule?.(r,g,s,dt))return;r.t=(r.t||0)-dt;if(r.t<=0){r.t=rnd(14,34);r.job=pick(['cultivate','pushup','train','rest','stroll']);const c=s?{x:s.x,z:s.z}:{x:r.hx,z:r.hz};r.to={x:c.x+rnd(-7,7),z:c.z+rnd(-7,7)}}
   if(r.to&&!go(r,g,r.to.x,r.to.z,1.8,dt))return;r.pose=r.job==='cultivate'||r.job==='rest'?'sit':r.job==='pushup'?'pushup':r.job==='train'?'train':'';
   if(r.job!=='rest'&&r.job!=='stroll'){r.xp=(r.xp||0)+dt*(r.job==='cultivate'?1:.6);if(r.xp>90+r.rank*30&&r.rank<Q.maxStep){r.xp=0;r.rank++;if(g){g.rank=r.rank;g.max=maxHp(r)}}}
   r.hp=Math.min(1,r.hp+dt*.02)}
@@ -177,5 +177,5 @@ export function init(Q){
   if(g&&(!n||g.pos.distanceTo(hero.pos)<n.pos.distanceTo(hero.pos))){g.face=Math.atan2(g.pos.x-hero.pos.x,g.pos.z-hero.pos.z);(W.talk||(q=>Q.say(`${q.rec.name}: "..."`,2)))(g);return true}
   if(n&&W.alert){const L=LINES[n.name];if(L){Q.say(`${n.name}: "${L[(Q.state.shame||0)>1&&W.alert>1?4:W.alert>1?3:2][0]}"`,4);return true}}return false};
  Object.assign(W,{live,siteOf,membersOf,newRec,found,die,go,A,morale,hostileRec,maxHp,unbody,wave,ruin,BEACH,LOW});
- for(const f of ['qicube-people.js?v=1','qicube-intel.js?v=1','qicube-screens.js?v=2','qicube-command.js?v=1'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
+ for(const f of ['qicube-people.js?v=1','qicube-intel.js?v=1','qicube-screens.js?v=2','qicube-command.js?v=2','qicube-bands.js?v=1'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
  if(location.search.includes('debug'))window.W=W}
