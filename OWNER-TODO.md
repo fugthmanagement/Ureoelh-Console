@@ -114,3 +114,13 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Orders to everyone: follow, guard, back to work
 - [ ] Owner phone test: speed with many undead
 - [ ] Gold and wood also for village and mainland sides
+
+## Sects and war round (2026-12-27 2:30pm)
+- [x] Jump, sprint; Qi shows per realm; master shields; attackers circle and take turns
+- [x] Never fall out of your realm; Master restored
+- [x] Ancient sects (high/mid/low) and bigger villages
+- [x] Branches: assign people and undead teams, auto missions, undead training
+- [x] War report; House Hebiupang as real people
+- [x] 2D map with territory colours and faction info
+- [ ] Owner phone test: speed with ~190 people on the island
+- [ ] Sect diplomacy, sect missions against mainlanders, building new camps from branches
