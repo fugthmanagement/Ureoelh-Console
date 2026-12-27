@@ -45,6 +45,7 @@ export function init(Q,W){
  const OLD=['⚔ Orders','🏯 Seats','⚑ Faction','📜 Destiny'],old=t=>[...document.querySelectorAll('button')].find(b=>b.textContent===t);
  const main=document.createElement('button');main.id='commandBtn';main.textContent='⚑ Command';main.style.cssText='position:fixed;right:92px;top:8px;z-index:4';main.hidden=true;document.body.append(main);
  function menu(){Q.chat('⚑ Command',trips().length?trips().map(t=>`${t.name}: ${t.phase==='out'?'going':'returning'} (${Math.ceil(t.t)}s)`).join(' · '):'Nobody is on the road.',[
+  ['📣 Everyone: follow me',()=>W.everyone?.('follow')],['📣 Everyone: guard the village',()=>W.everyone?.('guard')],['📣 Everyone: back to work',()=>W.everyone?.('')],['🌌 Domain plane',()=>Q.domain?.menu()],
   ...[['Village orders','⚔ Orders'],['Faction, teams and reports','⚑ Faction'],['Seats and branches','🏯 Seats'],['Destiny','📜 Destiny']].map(([label,t])=>[label,()=>old(t)?.click()]),
   ...Object.entries(S().sites).filter(([,s])=>s.status==='active'&&s.kind!=='village').map(([id,s])=>[`🎯 ${s.name} · ${info(id).dist}m · ${info(id).power.toLocaleString()} power`,()=>Q.chat(s.name,`${info(id).count} people`,[['👁 Scout it',()=>W.command.pick('scout',id)],['⚔ Attack it',()=>W.command.pick('attack',id)]])]),
   ...(S().tlog||[]).slice(0,4).map(t=>['• '+t,menu])])}

@@ -102,3 +102,15 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Off-screen travel and combat, clashes or slipping past camps on the road, core members always take an order
 - [ ] Owner tests on phone: Gift, altar, Command, sending scouts
 - [ ] Offscreen trips from branches, not only the village
+
+## Living world round (2026-12-27 2pm)
+- [x] Homeless bandits make a camp, gather wood and gold, train, level up, upgrade Camp > Hideout > Stronghold
+- [x] Daily schedule: wood, gold, training, cultivation, night sleep/guard
+- [x] One attacked, everyone nearby comes
+- [x] Levels and rank over everyone, undead included; no undead limit
+- [x] Aim (button or tap), target bar, death notices
+- [x] Domain plane: purple copy of the world with only you and your dead; send aimed enemy or undead there
+- [x] House Hebiupang brings soldiers and becomes your first sub-faction; your people fix homes
+- [x] Orders to everyone: follow, guard, back to work
+- [ ] Owner phone test: speed with many undead
+- [ ] Gold and wood also for village and mainland sides
