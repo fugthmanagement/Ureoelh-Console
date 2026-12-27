@@ -170,7 +170,7 @@ export function init(Q){
    if(r.order&&!r.foe){if(Q.clock>r.order.until)r.order=null;else{go(r,g,r.order.x+r.id%5-2,r.order.z+r.id%3-1,3.4,dt);if((r.think=(r.think||0)-dt)<=0){r.think=1;r.foe=seeFoe(r);r.plan=r.foe?['fight']:null}continue}}
    act(r,g,dt)}
   for(const f of W.hooks)f(dt)});
- EX.after=[()=>{for(const g of EX.actors){const r=g.rec,b=g.body;b.position.y=0;if(g.down>0)continue;const p=r.pose;
+ EX.after=[()=>{for(const g of EX.actors){const r=g.rec,b=g.body;if(!r)continue;b.position.y=0;if(g.down>0)continue;const p=r.pose;
     if(p==='kneel'){b.position.y=-.45;g.arms[0].rotation.x=g.arms[1].rotation.x=2.8;g.sword.visible=false}else{g.sword.visible=g.armed&&p!=='sit';if(p==='sit')b.position.y=-.45;else if(p==='cower'){b.position.y=-.35;b.rotation.x=.55;g.arms[0].rotation.x=g.arms[1].rotation.x=1.9}else if(p==='pushup'){b.rotation.x=-1.4;b.position.y=.3+Math.sin(Q.clock*5)*.14}else if(p==='train')g.arms[1].rotation.x=1.4+Math.sin(Q.clock*5+r.id)*1.1}}
   for(const n of folk)if(n.cower&&!n.down){n.body.position.y=-.35;n.body.rotation.x=.55}}];
  EX.talk=n=>{if(loot())return true;const g=[...W.rigs.values()].filter(q=>q.g.visible&&!q.rec.dead&&hyp(q.pos.x-hero.pos.x,q.pos.z-hero.pos.z)<4).sort((a,b)=>a.pos.distanceTo(hero.pos)-b.pos.distanceTo(hero.pos))[0];
