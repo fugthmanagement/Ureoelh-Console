@@ -1,5 +1,7 @@
 # Ureoelh Console
 
+**Read LORE.md before changing Starland.**
+
 **Any AI or dev: read OWNER-TODO.md first and patch in every unchecked item.**
 Original browser gaming platform. GitHub Pages hosting, no build step. Games run locally on the device, not via cloud video streaming.
 ## Run

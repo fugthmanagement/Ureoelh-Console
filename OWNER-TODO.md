@@ -56,3 +56,14 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] NPC factions route and handle their own missions, also between each other
 ### P4 screens (branch qi/p4-hud)
 - [x] GOAP inspector, island panel with tap-to-look camera and ground ring, morale/alert readout
+
+## Starland lore round (2026-12-27) - READ LORE.md
+- [x] Lore written to LORE.md
+- [x] Survivors are bitter, not righteous
+- [x] Destiny screen with the three main missions; descendant; Infernal Cult; Hebiupang; forge and teach arts
+- [ ] Mainland chapter and crowning the Emperor
+- [ ] Sealing magic; Murim / Throne law
+- [ ] Heavenly Demon Divine Cult, orthodox/unorthodox, nine families, Northern Sea Ice Palace
+- [ ] Kidnapped-family rescue missions
+- [ ] Factions that NPCs run and grow on their own after hand-over (extend existing Faction screen)
+- [ ] Much later: heirs and succession
