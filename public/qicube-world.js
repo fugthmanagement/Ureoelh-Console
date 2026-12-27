@@ -67,6 +67,7 @@ export function init(Q){
    if(a===hero){if(g.rec.side!=='player'&&!(g.rec.side==='village'&&!g.rec.angry))out.push(g);else if(Q.sparring===g)out.push(g)}
    else if(a.rec){if(Q.sparring===a?false:hostile(a.rec,g))out.push(g)}}
   if(a.rec){if(Q.sparring===a||a.rec.angry)out.push(hero);if(a.rec.side!=='village'&&a.rec.side!=='player')out.push(...folk,...Q.raiders.filter(()=>a.rec.side==='mainland'))}
+  if(a===hero?false:a.rec&&a.rec.side!=='village'&&a.rec.side!=='player')out.push(...(Q.undead||[]).filter(u=>!u.away&&!u.dom&&!(u.down>0)));
   return out};
  EX.foes=a=>[...W.rigs.values()].filter(g=>(g.rec.side==='mainland'||g.rec.side==='bandit')&&g.rec.angry&&live(g.rec));
  /* ---------- morale ---------- */

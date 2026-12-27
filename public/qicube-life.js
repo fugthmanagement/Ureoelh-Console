@@ -22,10 +22,13 @@ export function init(Q){const {T,EX,hero,folk,scene}=Q,S=()=>Q.state.lore||(Q.st
   {name:'evade',when:(a,m)=>m.dodge>0,run:(a,m,d,dt)=>{const x=m.t.pos.x-a.pos.x,z=m.t.pos.z-a.pos.z,l=Math.hypot(x,z)||1;Q.step(a,-z/l*5*dt*m.side,x/l*5*dt*m.side)}},
   {name:'fight',when:()=>true,run:(a,m,d,dt)=>{const x=m.t.pos.x-a.pos.x,z=m.t.pos.z-a.pos.z;a.face=Math.atan2(-x,-z);if(d>1.7){Q.step(a,x/d*4*dt,z/d*4*dt);if(d>6&&m.throw<=0){m.throw=3;toss(a,m.t)}}else if(m.hit<=0){m.hit=.9;Q.attack(a);const qi=(a.rank||0)>=4&&(a.mp??60)>=8;if(qi){a.mp=(a.mp??60)-8;Q.spark(a,'#8ddcff')}hurt(m.t,7*Q.power(a.rank||0)*(qi?1.4:1),a);if(Math.random()<.3){m.dodge=.35;m.side=Math.random()<.5?1:-1}}}}];
  function threaten(a,t){if(a===hero||a===t)return;const m=mind.get(a)||{hit:0,throw:1,hop:0,dodge:0,side:1,seed:Math.random()*9};m.t=t;m.left=8;mind.set(a,m)}
+ let engage=0;
  EX.tick.push(dt=>{const all=everyone();
   for(const a of [hero,...all]){const last=seen.get(a);seen.set(a,a.hp);if(last===undefined||a.hp>=last-.5)continue;a.calm=3;const mine=friendly(a);
    let t=null,best=9;for(const o of [hero,...all]){if(o===a||o.hp<=0||o.down>0||friendly(o)===mine)continue;const d=dist(o.pos,a.pos)-(o.swing>0?3:0);if(d<best){best=d;t=o}}if(!t)continue;threaten(a,t);
    for(const f of all)if(f!==a&&friendly(f)===mine&&!f.down&&dist(f.pos,a.pos)<16&&!mind.get(f)?.t)threaten(f,t)}
+  if((engage-=dt)<=0){engage=.7;const mine=all.filter(a=>friendly(a)&&!a.down&&!a.away&&!a.dom&&a.hp>0&&a!==hero),them=all.filter(a=>!friendly(a)&&!a.down&&a.hp>0&&!a.rec?.yielded);
+   for(const e of them)for(const f of mine){if(dist(e.pos,f.pos)>11||f.rec?.role==='child')continue;if(f.rec?.side==='village'&&!e.rec?.angry&&!e.enemy)continue;if(!mind.get(f))threaten(f,e);if(!mind.get(e))threaten(e,f);break}}
   for(const a of all)if(a.mp!==undefined){const m=mind.get(a);a.mp=m||a.foe?Math.max(0,a.mp-dt*((a.rank|0)>=12?2:0)):Math.min(60,a.mp+dt*4)}
   for(const [a,m] of mind){m.hit-=dt;m.throw-=dt;m.hop-=dt;m.dodge-=dt;m.left-=dt;if(m.left<=0||a.down>0||a.hp<=0||!m.t||m.t.hp<=0||m.t.down>0||m.t.yielded){mind.delete(a);continue}const d=dist(a.pos,m.t.pos)||.01;if(d>30){mind.delete(a);continue}if(d<6)m.left=Math.max(m.left,3);if(air.has(a))continue;const act=ACTIONS.find(x=>x.when(a,m,d));a.task=act.name;act.run(a,m,d,dt)}
   for(let i=rocks.length-1;i>=0;i--){const r=rocks[i],p=r.m.position,x=r.t.pos.x-p.x,y=r.t.pos.y+1.2-p.y,z=r.t.pos.z-p.z,l=Math.hypot(x,y,z),v=18*dt;r.life-=dt;if(l<.6||r.life<0){if(l<.9&&r.t.hp>0)hurt(r.t,r.d,r.by);scene.remove(r.m);rocks.splice(i,1)}else p.set(p.x+x/l*v,p.y+y/l*v,p.z+z/l*v)}});
