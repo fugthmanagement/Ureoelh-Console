@@ -138,3 +138,14 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Territory limits on the map; fallen sects and villages return; mainland outposts capped
 - [ ] Owner phone test: speed, and whether sects now hold their ground
 - [ ] More jobs: hunting/food, herbs, mining, trading, escorts
+
+## Starland survival round (2026-12-27 afternoon) - not play-tested by owner
+- [x] Anyone hit retaliates; allies nearby join; goal is to stay alive (fight / evade / flee with throws / climb)
+- [x] Sprint and Jump buttons; analog walk/run; sprint scales with rank; tree-to-tree leaps (NPCs use them to escape)
+- [x] Undead raised only from nearby dead (fresher = stronger), saved across reload, respawn and slowly heal
+- [x] Far people drawn as boxes (LOD); sharper colours
+- [ ] Real bloom pass; tune fog
+- [ ] NPC aura only spends qi (check the other aura code); qi strikes added in survival brain
+- [ ] Move every NPC behaviour onto one shared GOAP planner
+- [ ] NPCs jump/sprint while travelling, not only while escaping
+- [ ] Branches attack nearby rival branches until taken over (check what factions update already does); undead guard your branches
