@@ -17,7 +17,7 @@ const solids=[];/* {x,z,r} things nobody can walk through */
 const sea=box(scene,'#14304a',0,-30,0,900,1,900);
 const cliff=new T.CylinderGeometry(1,1.25,1,9);put(scene,cliff,'#4a4d52',8,-15.6,0,46,30,46);put(scene,cliff,'#4d5a3a',8,-.55,0,45.6,.9,45.6);
 for(let i=0;i<46;i++){const a=rnd(0,6.28),r=rnd(44,56);put(scene,new T.ConeGeometry(1,1,5),'#41454b',8+Math.cos(a)*r,rnd(-30,-22),Math.sin(a)*r,rnd(3,7),rnd(8,20),rnd(3,7))}
-for(let i=0;i<9;i++)put(scene,new T.ConeGeometry(1,1,6),'#34404a',75+rnd(0,60),rnd(-8,4),-90+i*22,rnd(18,30),rnd(30,55),rnd(18,30));
+for(let i=0;i<9;i++)put(scene,new T.ConeGeometry(1,1,6),'#34404a',40+i*36,rnd(-22,-12),(i%2?1:-1)*(170+rnd(0,30)),rnd(18,30),rnd(30,55),rnd(18,30));
 // the only way up: a switchback road on the landward side
 for(let i=0;i<22;i++){const x=52+i*2.6,z=Math.sin(i*.55)*11,y=-i*1.35-.1;const s=box(scene,'#8a7a5c',x,y,z,3.6,.5,7);s.rotation.y=Math.cos(i*.55)*.6;box(scene,'#4a4d52',x,y-4,z,3,8,5)}
 const roadZ=x=>Math.sin((x-52)/2.6*.55)*11*clamp((x-44)/8,0,1),ground=x=>x<52?0:-Math.min(29,(x-52)/2.6*1.35);
@@ -238,7 +238,7 @@ function play(dt){state.time+=dt;missionTick();guide();care(dt);dark(dt);fixBtn.
  for(const f of EX.after||[])f();
  for(const a of all)if(a.swing>.3&&a.swing<.85&&!a.down)strike(a,a.enemy?friends:a.rec?EX.targets(a):a===hero?(sparring?foes.concat(rival,yielded):foes.concat(yielded)).concat(EX.targets(a)):a===rival&&sparring?[hero]:a.defend||a.ally?foes.concat(EX.foes(a)):a.enemy?friends:[]);
  
- const dist=8,cx=hero.pos.x+Math.sin(yaw)*Math.cos(pitch)*dist,cz=hero.pos.z+Math.cos(yaw)*Math.cos(pitch)*dist;camera.position.lerp(V(cx,hero.pos.y+1.5+Math.sin(pitch)*dist,cz),1-Math.exp(-dt*8));camera.lookAt(hero.pos.x,hero.pos.y+1.5,hero.pos.z);
+ const dist=8,cx=hero.pos.x+Math.sin(yaw)*Math.cos(pitch)*dist,cz=hero.pos.z+Math.cos(yaw)*Math.cos(pitch)*dist;const view=EX.view?.();if(view){camera.position.lerp(view.p,1-Math.exp(-dt*5));camera.lookAt(view.l)}else{camera.position.lerp(V(cx,hero.pos.y+1.5+Math.sin(pitch)*dist,cz),1-Math.exp(-dt*8));camera.lookAt(hero.pos.x,hero.pos.y+1.5,hero.pos.z)}
  $('hud').innerHTML=`<b>${rankName(state.step)}</b><br>⚔️ ${shameName()} ${state.shame||0}<br>HP ${Math.ceil(hero.hp)}<div class="bar"><i style="width:${hero.hp/hero.max*100}%"></i></div>QI ${Math.floor(state.qi)} / ${need(state.step)}<div class="bar"><i id="qiBar" style="width:${Math.min(100,state.qi/need(state.step)*100)}%"></i></div>Day ${Math.floor(state.time/DAY)+1} · v11<br>${missionLine()}`;
  if(Math.floor(state.time/10)!==Math.floor((state.time-dt)/10))save()}
 function tags(){for(const n of [...folk,...raiders,...EX.actors]){const p=V(n.pos.x,n.pos.y+2.5,n.pos.z).project(camera),on=mode==='play'&&p.z<1&&n.pos.distanceTo(hero.pos)<22;n.tag.hidden=!on;if(!on)continue;n.tag.style.left=(p.x*.5+.5)*innerWidth+'px';n.tag.style.top=(.5-p.y*.5)*innerHeight+'px';n.tag.innerHTML=(n.label?(n.pos.distanceTo(hero.pos)<9?n.label:n.label.split('\n')[0]).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>'):n.name)+(n.ally?`<br><small>${n.task||''}</small>`:'')+(n.hp<n.max?`<div class="bar"><i style="width:${Math.max(0,n.hp/n.max*100)}%"></i></div>`:'')}}

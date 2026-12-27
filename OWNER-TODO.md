@@ -55,4 +55,4 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Missions generated from what is really happening; you go, send an elder, or send a team
 - [x] NPC factions route and handle their own missions, also between each other
 ### P4 screens (branch qi/p4-hud)
-- [ ] GOAP inspector, island panel with tap-to-look camera and ground ring, morale/alert readout
+- [x] GOAP inspector, island panel with tap-to-look camera and ground ring, morale/alert readout
