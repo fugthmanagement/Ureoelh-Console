@@ -29,15 +29,15 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 
 ## Starland Island War (2026-12-27: Gemini brainstorm + owner voice note). Check only when built.
 ### P1 world + GOAP (branch qi/p1-world)
-- [ ] Lower island, Iron Road camp: road gate, watchtower, campfire, supply crates, leader tent, raider tents, escape trail
-- [ ] Camp roles: lookout (short sight in storms), road patrol with waypoints and pauses, guards, captain
-- [ ] Camp/village blackboards, morale rules, surrender / retreat / flee / raid rules, spared men may leave silver
-- [ ] GOAP planner scoped per site and faction; no friendly fire
-- [ ] Villagers react to raid alerts (hide, shelter, warn, rally) and to high shame
-- [ ] Villager dialogue changes with alert and shame
-- [ ] Map sites scored for village or camp; new ones founded and old ones destroyed (ruins + smoke)
-- [ ] Mainland raiders land at beachheads (stakes, banners, signal fires) to take the island
-- [ ] Break / loot supply crates; captain falling shocks the camp; all of it saved
+- [x] Lower island, Iron Road camp: road gate, watchtower, campfire, supply crates, leader tent, raider tents, escape trail
+- [x] Camp roles: lookout (short sight in storms), road patrol with waypoints and pauses, guards, captain
+- [x] Camp/village blackboards, morale rules, surrender / retreat / flee / raid rules, spared men may leave silver
+- [x] GOAP planner scoped per site and faction; no friendly fire
+- [x] Villagers react to raid alerts (hide, shelter, warn, rally) and to high shame
+- [x] Villager dialogue changes with alert and shame
+- [x] Map sites scored for village or camp; new ones founded and old ones destroyed (ruins + smoke)
+- [x] Mainland raiders land at beachheads (stakes, banners, signal fires) to take the island
+- [x] Break / loot supply crates; captain falling shocks the camp; all of it saved
 ### P2 people + factions (branch qi/p2-factions)
 - [ ] Every member tagged: level, power, name, rank, clan and sub-faction
 - [ ] Great Murim/Wuxia families, nine sects, cults as main clans
