@@ -91,3 +91,12 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [ ] Branch features: garrison, orders per branch, raids on branches
 - [ ] Mainland house main/branch behaviour: trade, truces, wars between them
 - [ ] Mainland chapter (unorthodox and Heavenly Demon factions are founded there) - not yet; island only for this demo
+
+## Phone feedback (2026-12-27 afternoon)
+- [x] Dark Mother Gift broke the game (raised undead crashed the world update)
+- [x] Void Palm hits every enemy nearby and says how many
+- [x] Aura: you lose Qi instead of health, and hit twice as hard
+- [x] Dark Mother altar: Talk for blessings and a permanent damage pact
+- [ ] One Command button (orders, faction, seats, reports)
+- [ ] Camps numbered with distance and power; attack or scout them with a chosen person or team
+- [ ] Off-screen travel, fights on the road, everyone obeys orders
