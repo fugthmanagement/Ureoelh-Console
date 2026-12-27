@@ -65,7 +65,7 @@ export function init(Q,W){
  W.social=(r,g,s,dt)=>{const boss=r.shadow?byId(r.shadow):r.guardOf==='me'?{x:hero.pos.x,z:hero.pos.z}:r.guardOf?byId(r.guardOf):null;
   if(boss){W.go(r,g,boss.x+(r.id%3-1)*2-(r.shadow?3:0),boss.z+2+(r.id%2),r.guardOf==='me'?5:3.6,dt);return true}
   if(r.partner){const p=byId(r.partner);r.pt-=dt;if(!p||r.pt<=0){r.partner=null;return false}if(W.go(r,g,p.x+1.4,p.z,2,dt)&&g){g.face=Math.atan2(g.pos.x-p.x,g.pos.z-p.z);if(Math.random()<dt)Q.attack(g)}r.xp=(r.xp||0)+dt;return true}
-  if(Math.random()<dt*.03){const p=S().recs.find(o=>o!==r&&o.side===r.side&&W.live(o)&&!o.partner&&!o.obj&&hyp(o.x-r.x,o.z-r.z)<12);if(p){identify(p);const up=p.rank-r.rank;related(r,p,r.cunning>.8&&p.cunning>.8?-4:3);
+  if(Math.random()<dt*.03){const p=S().recs.find(o=>o!==r&&o.side===r.side&&W.live(o)&&!o.partner&&!o.obj&&hyp(o.x-r.x,o.z-r.z)<12);if(p){identify(p);(r.read||={})[p.id]=p.rank;const up=p.rank-r.rank;related(r,p,r.cunning>.8&&p.cunning>.8?-4:3);
      if(up>2){r.xp=(r.xp||0)+25;r.job='learn'}else{r.partner=p.id;r.pt=8;p.partner=r.id;p.pt=8}}}return false};
  /* ---------- hail first, fight later ---------- */
  let recruitT=0;
