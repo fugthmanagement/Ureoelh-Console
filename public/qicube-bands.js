@@ -26,17 +26,6 @@ export function init(Q,W){
  const lastHp=new Map();
  function alarm(){for(const r of recs()){const was=lastHp.get(r.id);lastHp.set(r.id,r.hp);if(was===undefined||r.hp>=was-.001)continue;const byYou=hyp(hero.pos.x-r.x,hero.pos.z-r.z)<14&&r.side!=='player';
    for(const m of recs()){if(m.side!==r.side||m.role==='child'||hyp(m.x-r.x,m.z-r.z)>45)continue;if(byYou)m.angry=true;m.order={x:r.x,z:r.z,until:Q.clock+15};m.think=0}if(r.site&&S().sites[r.site])S().sites[r.site].alert=2}}
- /* ---------- House Hebiupang ---------- */
- const soldiers=[],JIN=()=>({x:100,z:-3});
- function hebiupang(dt){const st=S(),jin=EX.actors.find(a=>!a.rec&&a.name==='Hebiupang Jin');
-  if(st.heb?.done){for(const a of [jin,...soldiers])if(a){a.g.visible=false;a.pos.x=-500}return}
-  if(!soldiers.length)for(let i=0;i<6;i++){const p=Q.person('#7a5a1e','Hebiupang Soldier'),x=JIN().x+2+(i%3)*1.6;p.pos.set(x,Q.ground(x),Q.roadZ(x)+(i<3?-4.5:-6));p.rank=Q.state.step-2;p.hp=p.max=100*Q.power(p.rank);soldiers.push(p)}
-  for(const p of soldiers)if(!EX.actors.includes(p))EX.actors.push(p);
-  if(!lore().flags.general)return;if(!st.heb){st.heb={t:30};say('Jin: "My house marches with you. Give me a moment to bring my soldiers to your village."',7)}
-  if((st.heb.t-=dt)>0)return;
-  const o=st.org||(st.org={type:'cult',name:'Inferno Cult',fame:0,loyalty:60,base:{x:-12,z:10},teams:[],escort:true,auto:true,subdue:false,nt:0}),team={id:++o.nt,name:'House Hebiupang'};o.teams.push(team);
-  for(let i=0;i<10;i++){const lead=!i,r=W.newRec(null,'player','member',rnd(12,24),rnd(-6,8),Q.state.step+(lead?0:i<3?-1:-3),{org:true,team:team.id,clan:'House Hebiupang',prestige:true,cunning:0,honor:1,bond:60,rel:{},elder:i>0&&i<3});if(lead){r.name='Hebiupang Jin';team.lead=r.id}}
-  st.heb.done=true;say('House Hebiupang arrives: Jin, two elders and seven soldiers. Your first sub-faction.',8);Q.save()}
  /* ---------- orders to everybody ---------- */
  const everyone=m=>{S().all=m;for(const r of recs())if(r.side==='player'){r.order=null;r.obj=null;r.task=null}say({follow:'Everyone: with me.',guard:'Everyone: hold the village.','':'Everyone: back to your work.'}[m]);Q.save()};
  W.everyone=everyone;
@@ -63,13 +52,13 @@ export function init(Q,W){
  function menu(){Q.chat('🌌 Domain',`${undead().length} undead · ${undead().filter(u=>u.dom).length} in the Domain`,[[inside?'Leave the Domain':'Enter the Domain',()=>enter(!inside)],[`Send my aimed target${aim?': '+aim.name:''}`,banish],['Send all my undead there',()=>{undead().forEach(toDomain);say('Your dead return to the Domain.')}],['Call my undead to me',()=>{for(const u of undead()){u.dom=false;u.pos.set(hero.pos.x+rnd(-4,4),hero.pos.y,hero.pos.z+rnd(-4,4))}}]])}
  Q.domain={menu};
  let restored=false;
- function undeadTick(dt){const st=S();if(!restored&&Q.raiseUndead){restored=true;for(const d of st.undead||[]){const u=Q.raiseUndead(d.rank);if(u&&d.dom)toDomain(u)}}if(restored)st.undead=undead().map(u=>({rank:u.rank,dom:!!u.dom}));
+ function undeadTick(dt){const st=S();if(!restored&&Q.raiseUndead){restored=true;for(const d of st.undead||[]){const u=Q.raiseUndead(d.rank);if(u&&d.branch){u.branch=d.branch;const h=(Q.state.lore?.branches||[]).find(b=>b.id===d.branch);if(h)u.pos.set(h.x,Q.ground(h.x),h.z)}if(u&&d.dom)toDomain(u)}}if(restored)st.undead=undead().map(u=>({rank:u.rank,dom:!!u.dom,branch:u.branch}));
   for(const u of undead()){u.undead=true;u.g.visible=!!u.dom===inside;if(u.dom){if(!u.to||u.pos.distanceTo(u.to)<1||(u.wt-=dt)<0){u.to=new T.Vector3(rnd(-14,24),u.pos.y,rnd(-16,18));u.wt=8}const d=u.pos.distanceTo(u.to)||1;Q.step(u,(u.to.x-u.pos.x)/d*1.4*dt,(u.to.z-u.pos.z)/d*1.4*dt);u.face=Math.atan2(u.pos.x-u.to.x,u.pos.z-u.to.z)}}}
  EX.after.push(()=>{if(!inside)return;for(const a of [...folk,...Q.raiders,...EX.actors])if(!a.undead){a.g.visible=false;a.tag.hidden=true;a.swing=0}});
  /* ---------- clock ---------- */
  let t=0,first=true;
  Q.EX.tick.push(dt=>{const st=S();if(!st?.recs)return;
-  undeadTick(dt);hebiupang(dt);aimTick();
+  undeadTick(dt);aimTick();
   for(const [id,s] of Object.entries(st.sites))if(s.status==='active'&&s.kind==='camp')fort(id,s);for(const [id,w] of walls){const s=st.sites[id];w.g.visible=s?.status==='active'}
   if(st.all==='follow')for(const r of recs())if(r.side==='player'&&!r.foe)r.order={x:hero.pos.x,z:hero.pos.z,until:Q.clock+2};
   if((t-=dt)>0)return;t=1;alarm();

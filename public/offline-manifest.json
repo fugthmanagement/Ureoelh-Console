@@ -1,7 +1,7 @@
 {
- "version": "32.0+203939c3f348",
- "count": 380,
- "bytes": 83502227,
+ "version": "32.0+5c1b25a018f7",
+ "count": 381,
+ "bytes": 83509963,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1395,18 +1395,18 @@
   },
   {
    "path": "qicube-awake.js",
-   "size": 12480,
-   "sha256": "6974514c0684d01d3d289fed091effc33bb94a45f93ec790cfcc524887952cca"
+   "size": 12490,
+   "sha256": "5d6389ea6faf17e468ec811afa162122abc1e5cb43be10de40949a451fb62b06"
   },
   {
    "path": "qicube-bands.js",
-   "size": 11398,
-   "sha256": "1c2b8e0d4e01bbd8dddfd547d16378f0b2be19ac3ea8ce2987634ec9e78e063d"
+   "size": 10148,
+   "sha256": "4d6c773ce9e5b450ca06f0a7458a972c91b958bfdbe321a6b52e643af1a272c1"
   },
   {
    "path": "qicube-command.js",
-   "size": 7355,
-   "sha256": "5e8fd8aa0f6544dba14e12735a062ab1550cd78d5e80817e35560fd804811a20"
+   "size": 7468,
+   "sha256": "17b92933292dc5a1ea59349f5a86cb5f4f1990bbe4d2eabaca12a596ac56eed4"
   },
   {
    "path": "qicube-goap.js",
@@ -1439,19 +1439,24 @@
    "sha256": "a11c1bcc75ec22797e0842685d388d42298bb2853f8fb16d4a20de458ccdb26b"
   },
   {
+   "path": "qicube-sects.js",
+   "size": 8841,
+   "sha256": "5c6f8655208c92b53842fde5f4c447b11b2ef4e518911d3c90b1f4e855060e5d"
+  },
+  {
    "path": "qicube-world.js",
-   "size": 26264,
-   "sha256": "c08f4175dcb513c04736ad166019c647730f690056d839db3652db12839f6cc3"
+   "size": 26286,
+   "sha256": "38f340472c033f41ff0641bf374c61f0795fea61f27d8d61cade9eddec4329c7"
   },
   {
    "path": "qicube.html",
    "size": 8755,
-   "sha256": "47ab753ed2b51853da335fffeb895a457b884c9421ca09316bcfc8615d2c37fc"
+   "sha256": "d38983b1a0360a1a91adf901e53a7978cad3d7e2647d10a0e82380e0fee9939f"
   },
   {
    "path": "qicube.js",
    "size": 49370,
-   "sha256": "92365bae1f69f261679d31590b0dd6c8a2237afcd04c22dddc5bdb932f3567dc"
+   "sha256": "b2748ed25eb6acbc47fcaa125a425aea73cdde64d61c790ef9eb4927cf0c5250"
   },
   {
    "path": "sports-3d.js",
@@ -1546,7 +1551,7 @@
   {
    "path": "sw.js",
    "size": 8174,
-   "sha256": "779615c74e4ed8ba17bf9b7de0711190818a6575648eaa196373bda777516177"
+   "sha256": "2ef2d906b2aeb26a8c99a6d8fed9cf3174f98d582d93d35eab13670d6f1f2b1b"
   },
   {
    "path": "thumbs/blocks.svg",
