@@ -97,6 +97,8 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Void Palm hits every enemy nearby and says how many
 - [x] Aura: you lose Qi instead of health, and hit twice as hard
 - [x] Dark Mother altar: Talk for blessings and a permanent damage pact
-- [ ] One Command button (orders, faction, seats, reports)
-- [ ] Camps numbered with distance and power; attack or scout them with a chosen person or team
-- [ ] Off-screen travel, fights on the road, everyone obeys orders
+- [x] One Command button (orders, faction, seats, reports, destiny)
+- [x] Camps numbered with distance and power; attack or scout them with chosen people or a team
+- [x] Off-screen travel and combat, clashes or slipping past camps on the road, core members always take an order
+- [ ] Owner tests on phone: Gift, altar, Command, sending scouts
+- [ ] Offscreen trips from branches, not only the village

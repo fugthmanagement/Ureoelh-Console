@@ -130,7 +130,7 @@ export function init(Q){
    if(foes.length){s.alert=2;morale(s,-step*.4)}else{s.alert=0;if(s.morale<(s.supplies>1?100:80))morale(s,step*.5)}
    if(!mine.length&&(s.ruinT=(s.ruinT||0)+step)>20)ruin(s,foes.some(f=>f.side==='mainland')?'mainland':'');
    if(s.kind==='camp'&&foes.length&&mine.length<3&&s.reinf>0){s.reinf--;const p=A(s,'escape');newRec(s.id,s.side,'patrol',p.x,p.z,Q.state.step)}}
-  S.recs=S.recs.filter(r=>!r.dead&&!r.gone||r.keep);
+  S.recs=S.recs.filter(r=>!r.dead&&!r.gone||r.keep||r.away&&!r.dead);
   const act=sites.filter(s=>s.status==='active');S.born=(S.born||0)+step;
   if(S.born>150){S.born=0;const kind=act.filter(s=>s.kind==='village').length<2&&(Q.state.shame||0)<3?'village':act.filter(s=>s.side==='bandit').length<2?'camp':null;
    if(kind){const best=NODES.map(n=>[score(n,kind),n]).sort((a,b)=>b[0]-a[0])[0];if(best&&best[0]>0)found(kind,best[1],kind==='village'?'village':'bandit')}}
@@ -177,5 +177,5 @@ export function init(Q){
   if(g&&(!n||g.pos.distanceTo(hero.pos)<n.pos.distanceTo(hero.pos))){g.face=Math.atan2(g.pos.x-hero.pos.x,g.pos.z-hero.pos.z);(W.talk||(q=>Q.say(`${q.rec.name}: "..."`,2)))(g);return true}
   if(n&&W.alert){const L=LINES[n.name];if(L){Q.say(`${n.name}: "${L[(Q.state.shame||0)>1&&W.alert>1?4:W.alert>1?3:2][0]}"`,4);return true}}return false};
  Object.assign(W,{live,siteOf,membersOf,newRec,found,die,go,A,morale,hostileRec,maxHp,unbody,wave,ruin,BEACH,LOW});
- for(const f of ['qicube-people.js?v=1','qicube-intel.js?v=1','qicube-screens.js?v=1'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
+ for(const f of ['qicube-people.js?v=1','qicube-intel.js?v=1','qicube-screens.js?v=2','qicube-command.js?v=1'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
  if(location.search.includes('debug'))window.W=W}
