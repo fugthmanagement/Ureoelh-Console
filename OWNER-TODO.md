@@ -26,3 +26,33 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Dark Mother learnable through trials (v1: altar, mercy, night meditation, Void Palm)
 - [ ] Villagers can do everything I can (aura, Void Palm, missions of their own)
 - [ ] "band that keeps you involved / not the old one, the new one" - ask owner what he meant
+
+## Starland Island War (2026-12-27: Gemini brainstorm + owner voice note). Check only when built.
+### P1 world + GOAP (branch qi/p1-world)
+- [ ] Lower island, Iron Road camp: road gate, watchtower, campfire, supply crates, leader tent, raider tents, escape trail
+- [ ] Camp roles: lookout (short sight in storms), road patrol with waypoints and pauses, guards, captain
+- [ ] Camp/village blackboards, morale rules, surrender / retreat / flee / raid rules, spared men may leave silver
+- [ ] GOAP planner scoped per site and faction; no friendly fire
+- [ ] Villagers react to raid alerts (hide, shelter, warn, rally) and to high shame
+- [ ] Villager dialogue changes with alert and shame
+- [ ] Map sites scored for village or camp; new ones founded and old ones destroyed (ruins + smoke)
+- [ ] Mainland raiders land at beachheads (stakes, banners, signal fires) to take the island
+- [ ] Break / loot supply crates; captain falling shocks the camp; all of it saved
+### P2 people + factions (branch qi/p2-factions)
+- [ ] Every member tagged: level, power, name, rank, clan and sub-faction
+- [ ] Great Murim/Wuxia families, nine sects, cults as main clans
+- [ ] Not attacked on sight: they shout, question, talk first; spar requests are respected
+- [ ] Subdue (not kill) leaders; inspect roots/power with consent; NPCs can lie
+- [ ] Non-prestigious invaders can hear your story and join; offer to become disciple
+- [ ] Create your own cult / clan / family / sect; reputation in the world and in the clan
+- [ ] Teams (sub-factions) with a team leader; relations between every member and with you
+- [ ] Elders with 1-5 personal guards, max 3 personal disciples, can recruit into the disciple pool
+- [ ] NPCs do what you do: spar, push-ups, cultivate, learn, inspect each other
+- [ ] Shadow guards (1-2 ranks higher) follow mission teams; check mark to switch it on/off
+### P3 intel + missions (branch qi/p3-intel)
+- [ ] Nobody knows things for free: seen or sensed first
+- [ ] Reports: stop 1-2s to write, travel time from distance, lost if the carrier falls
+- [ ] Missions generated from what is really happening; you go, send an elder, or send a team
+- [ ] NPC factions route and handle their own missions, also between each other
+### P4 screens (branch qi/p4-hud)
+- [ ] GOAP inspector, island panel with tap-to-look camera and ground ring, morale/alert readout
