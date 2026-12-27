@@ -1,7 +1,7 @@
 {
- "version": "32.0+98d38ea4fae8",
- "count": 383,
- "bytes": 83519075,
+ "version": "32.0+6217bbe9da1c",
+ "count": 384,
+ "bytes": 83525756,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1414,6 +1414,11 @@
    "sha256": "50d819dd867f3e874a9e82a3e6e6ffbbb20e03dc8161c34803d74fcc088b8cab"
   },
   {
+   "path": "qicube-factions.js",
+   "size": 5928,
+   "sha256": "bc0db96faa18ad50586f79b97da9bc7cd765e906380fad3e2fc83419cf84dee8"
+  },
+  {
    "path": "qicube-goap.js",
    "size": 2092,
    "sha256": "0226bd4fd3adf5d0d4b73b12c19843ede45f0d82199433fa3308361dd9936e9f"
@@ -1430,8 +1435,8 @@
   },
   {
    "path": "qicube-map.js",
-   "size": 4851,
-   "sha256": "c42d073f5193960e1d5330862568b216073131f7d7bdc88d42256b9e97976146"
+   "size": 5151,
+   "sha256": "9e85adfd2b91ac2af4d1f49c4e6ac2b79d4773c9b782ac8280e2749caa396466"
   },
   {
    "path": "qicube-people.js",
@@ -1450,23 +1455,23 @@
   },
   {
    "path": "qicube-sects.js",
-   "size": 8841,
-   "sha256": "5c6f8655208c92b53842fde5f4c447b11b2ef4e518911d3c90b1f4e855060e5d"
+   "size": 9009,
+   "sha256": "a2590beb34e75bd8a98b57f3ae17fb5b106976e80e1ed402f2d48c49eff4a5a3"
   },
   {
    "path": "qicube-world.js",
-   "size": 26327,
-   "sha256": "8529ccd92599aaa7256a718a035c8fae2e4a86c74327737753dfbc995f01c2dc"
+   "size": 26612,
+   "sha256": "d1ae4fb5d6a797e4d5672015977b03653835a7ea8c85d872b586f900925765a1"
   },
   {
    "path": "qicube.html",
    "size": 8755,
-   "sha256": "f683932e73c4c088e24df863f118f985706cf1b01e34e2295473cc561b49d1c3"
+   "sha256": "e2c9331d8521db117393f1921d47d6d83471a2ff987b26fe19557c7c5f80f47c"
   },
   {
    "path": "qicube.js",
    "size": 49573,
-   "sha256": "1939c0ca7e0498cc815de7a01943b7b36764fbdbbca2f38f098d66a1eed1c0dd"
+   "sha256": "2df4be38f9ef554a795f5ee56bf30b2ccc81fae1d9ec67ae1ca771135b03c23e"
   },
   {
    "path": "sports-3d.js",
@@ -1561,7 +1566,7 @@
   {
    "path": "sw.js",
    "size": 8174,
-   "sha256": "6054ca9387d0d06926bdc7e1a905a1287a52777452151af3aae79277c19c82fd"
+   "sha256": "ff762eeb81afd0594f7eae6fe5dde694f47f2d8c27234704e51ab47f30242b9e"
   },
   {
    "path": "thumbs/blocks.svg",

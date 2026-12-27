@@ -7,9 +7,9 @@ export function init(Q,W){
  const {folk,EX,hero}=Q,S=()=>W.S,say=(t,s=5)=>Q.say(t,s),recs=()=>S().recs.filter(W.live),lore=()=>Q.state.lore||(Q.state.lore={skills:[],cult:[],flags:{}});
  function people(name,x,z,roles,extra){const st=S(),id='s'+(++st.nid),s=st.sites[id]={id,kind:'village',side:'village',x,z,name,status:'active',alert:0,morale:90,supplies:3,leaderAlive:true,reinf:4,raidCool:120,...extra};
   roles.forEach(([role,rank,nm],i)=>{const a=i/roles.length*6.283*2,d=4+(i%5)*2.2,r=W.newRec(id,'village',role,x+Math.cos(a)*d,z+Math.sin(a)*d,rank);if(nm)r.name=nm;r.boss=i===0;if(extra?.sect)r.clan=name});return s}
- function seed(){const st=S();if(st.sects)return;st.sects=1;
-  for(const [name,tier,x,z] of SECTS){const t=TIER[tier];people(name,x,z,[...Array(t.n)].map((_,i)=>i===0?['captain',t.boss,'Sect Master '+pick(['Baek','Cheon','Seol','Gwak','Namra'])]:i<5?['guard',t.elder]:i===5?['scout',t.disc]:['guard',t.disc+(i%3)-1]),{sect:true,tier})}
-  for(const [name,x,z] of VILLAGES)people(name,x,z,[...Array(12)].map((_,i)=>i===0?['captain',Q.state.step]:i<6?['guard',Q.state.step-2+(i%4)]:i<8?['scout',Q.state.step-3]:i<10?['elder',Q.state.step+1]:['child',1]))}
+ function seed(){const st=S();if((st.sectT||0)>Q.clock&&st.sects)return;st.sectT=Q.clock+180;st.sects=1;const has=n=>Object.values(st.sites).some(s=>s.status==='active'&&s.name.startsWith(n));
+  for(const [name,tier,x,z] of SECTS){if(has(name))continue;const t=TIER[tier];people(name,x,z,[...Array(t.n)].map((_,i)=>i===0?['captain',t.boss,'Sect Master '+pick(['Baek','Cheon','Seol','Gwak','Namra'])]:i<5?['guard',t.elder]:i===5?['scout',t.disc]:['guard',t.disc+(i%3)-1]),{sect:true,tier})}
+  for(const [name,x,z] of VILLAGES)if(!has(name))people(name,x,z,[...Array(12)].map((_,i)=>i===0?['captain',Q.state.step]:i<6?['guard',Q.state.step-2+(i%4)]:i<8?['scout',Q.state.step-3]:i<10?['elder',Q.state.step+1]:['child',1]))}
  /* ---------- House Hebiupang: real people who think, then march home with you ---------- */
  function house(){const st=S();if(!st.house){st.house=1;if(!st.heb?.done){const s=people('House Hebiupang',100,-4,[...Array(10)].map((_,i)=>[i?'guard':'captain',i===0?14:i<3?13:9,i?null:'Hebiupang Jin']),{heb:true});for(const r of recs())if(r.site===s.id){r.clan='House Hebiupang';r.prestige=true}}}
   for(const a of EX.actors)if(!a.rec&&(a.name==='Hebiupang Jin'||a.name==='Hebiupang Soldier')){a.g.visible=false;a.pos.x=-500;a.undead=false}
