@@ -1,7 +1,7 @@
 {
- "version": "32.0+484b4952a50d",
+ "version": "32.0+b5481474e8a1",
  "count": 390,
- "bytes": 83563987,
+ "bytes": 83564292,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1575,8 +1575,8 @@
   },
   {
    "path": "sw.js",
-   "size": 9086,
-   "sha256": "9a2763248f227acd43d4894dbbb35c9546a0c0f5ff60b2c25dd9ab3a9b44aa0b"
+   "size": 9113,
+   "sha256": "62d3362b4685433b8d53fc4aaf6f8d804f4b86f63553b8e3490304f81c5bc36a"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -1805,8 +1805,8 @@
   },
   {
    "path": "vector-mountain.js",
-   "size": 17656,
-   "sha256": "1d65a3a1882ff222a886e6ec263d15795f2cfe203a957a1b93f8752f158c8f78"
+   "size": 17934,
+   "sha256": "a2fc107c98f7f6060ca8c6eb13f35d136039549c604d72f5e1107c005e9a18e5"
   },
   {
    "path": "vector-music/Carefree.mp3",
@@ -1916,12 +1916,12 @@
   {
    "path": "vector3d.html",
    "size": 13596,
-   "sha256": "a7a651940b7496eecae369d3375ccfea900e56e6c7d86fc43066469ffe4711a6"
+   "sha256": "c5e675ad39999bd92e87312f3404cc9e671514e0899c9c42cf86603713837d82"
   },
   {
    "path": "vector3d.js",
    "size": 175904,
-   "sha256": "190dde725a621c77be743044f4f495b257e9fe671d0553d33478f3ed6bdf3fa5"
+   "sha256": "8ce1c3d3a7047673af248e2b698684dbc7256af88770a88888f79b459801f309"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",
