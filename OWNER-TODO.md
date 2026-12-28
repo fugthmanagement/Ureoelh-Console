@@ -214,3 +214,5 @@ Still missing next to Call of Duty Mobile:
 - [ x] 7. Furnished stores with shoppers and carts
 - [x] 8. Ragdoll: knocked-down people and police tumble, bounce, limbs loose
 - [ ] 9. Long speed playtest, fix jiggle/breakage
+  - Done: random-input run (no script errors); fixed black building interiors, indoor distance/route, overlapping rooms, map route not updating.
+  - Left: play the story missions start to finish; test driving for a long stretch.

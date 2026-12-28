@@ -1,5 +1,5 @@
 // GTA-style full screen map: pauses the game, drag to pan, pinch or +/- to zoom, tap to set or remove waypoints.
-import {G,PLACES,say,save} from './city3d.js?v=14';
+import {G,PLACES,say,save} from './city3d.js?v=15';
 const HALF=166,ICON={prison:'🚓',phone:'📱',clothes:'👕',store:'🏪',dice:'🎲',cards:'🃏',court:'⚖️',home:'🏠',guns:'🔫',hospital:'🏥',chop:'🔧',diner:'🍔'};
 const css=document.createElement('style');css.textContent=`#bigmap{position:fixed;inset:0;z-index:60;background:#0b1a26;touch-action:none;font:700 13px system-ui;color:#fff}#bigmap[hidden]{display:none}#bigmap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #bigmap .side{position:absolute;right:0;top:0;bottom:0;width:min(230px,38vw);background:#000b;overflow:auto;padding:8px;touch-action:pan-y}#bigmap .side button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #fff2;border-radius:0;padding:10px 6px;color:#fff;font:700 12px system-ui}
