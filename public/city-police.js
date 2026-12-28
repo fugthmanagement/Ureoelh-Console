@@ -19,7 +19,7 @@ function shot(h,face){const fx=Math.sin(face),fz=Math.cos(face);let best=null,bd
  if(!best)return;best.hp-=G.s.weapon==='Uzi'?28:45;G.crime?.(1,'You shot an officer.',true);if(best.hp<=0){best.down=14;best.g.rotation.x=-1.5;best.g.position.y=.3}
  else if(best.hp<60){say('"I am hit!" "I got you, fall back!"',2);const buddy=squad.filter(o=>o!==best&&!o.down).sort((a,b)=>a.g.position.distanceTo(best.g.position)-b.g.position.distanceTo(best.g.position))[0];best.retreat=6;if(buddy){buddy.drag=best;buddy.retreat=6}}}
 function fire(o,d,dt){if((o.cool-=dt)>0)return;o.cool=o.shotgun?1.6:o.tier>=4?.6:1.1;const range=o.shotgun?9:o.tier>=4?24:16;if(!G.lethal?.()||d>range||!G.los(o.g.position,(G.car?G.car.g:G.hero).position))return;o.g.arms[1].rotation.x=-1.9;
- if(Math.random()<(o.shotgun?.55:.35)){const dmg=(o.shotgun?9:4)+(o.tier>=6?3:0);if(G.car)G.car.hp-=dmg;else{G.s.hp=(G.s.hp??100)-dmg;if(G.s.hp<=0){G.hospital?.('Shot by the police.')}}}}
+ if(Math.random()<(o.shotgun?.55:.35)){G.cityAudio?.sfx('gun',o.shotgun?'Shotgun':'Pistol');const dmg=(o.shotgun?9:4)+(o.tier>=6?3:0);if(G.car)G.car.hp-=dmg;else{G.s.hp=(G.s.hp??100)-dmg;if(G.s.hp<=0){G.hospital?.('Shot by the police.')}}}}
 G.hooks.push((dt,t)=>{if(!cars)patrolSetup();const stars=Math.ceil(G.wanted||0),me=(G.car?G.car.g:G.hero).position;
  const ammo=G.s.ammo||0;if(lastAmmo!==null&&ammo===lastAmmo-1&&!G.car)shot(G.hero.position,G.hero.rotation.y);lastAmmo=ammo;if(G.car&&squad.length){for(const o of squad){if(o.car)o.car.userData.officersOnFoot=false;gone(o)}squad=[];for(const k of cops)k.out=false;}
  /* officers step out of pursuit cars once they are close */
