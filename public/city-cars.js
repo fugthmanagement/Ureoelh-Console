@@ -23,10 +23,10 @@ const rc=document.createElement('canvas');rc.width=rc.height=80;rc.style.cssText
 function ring(stars,c){rg.clearRect(0,0,80,80);rc.hidden=!stars;if(!stars)return;const fill=Math.max(c,(G.wanted||0)/6),col=fill<.34?'#ffd23c':fill<.67?'#ff8a2a':'#ff2a3c';rg.lineWidth=10;rg.strokeStyle='#0008';rg.beginPath();rg.arc(40,40,32,0,7);rg.stroke();rg.strokeStyle=col;rg.beginPath();rg.arc(40,40,32,-1.57,-1.57+(G.wanted/6)*6.283);rg.stroke();rg.fillStyle=col;rg.globalAlpha=.85;rg.beginPath();rg.moveTo(40,40);rg.arc(40,40,25,-1.57,-1.57+c*6.283);rg.fill();rg.globalAlpha=1}
 // line of sight: walls block bullets and eyes
 G.los=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(Math.hypot(dx,dz)/1.2);for(let i=1;i<n;i++)if(G.blocked(a.x+dx*i/n,a.z+dz*i/n,.1))return false;return true};
-G.crime=(stars,why)=>{G.wanted=Math.min(6,(G.wanted||0)+stars);G.s.heat++;heatT=0;const at=(G.car?G.car.g:G.hero).position;G.zone={x:at.x,z:at.z,r:34+G.wanted*11};if(why)say(why+' Police are looking for you.')};
+G.crime=(stars,why,violent=false)=>{G.wanted=Math.min(6,(G.wanted||0)+stars);G.s.heat++;heatT=0;if(violent)G.deadlyForceUntil=Date.now()+12000;const at=(G.car?G.car.g:G.hero).position;G.zone={x:at.x,z:at.z,r:34+G.wanted*11};if(why)say(why+' Police are looking for you.')};
 // Deadly force is a behavior flag, never a wanted-star threshold. Minor crimes alone cannot authorize gunfire.
 G.deadlyForceUntil=0;
-G.lethal=()=>Date.now()<(G.deadlyForceUntil||0);
+G.lethal=()=>Date.now()<(G.deadlyForceUntil||0)&&!!G.aiming&&!(G.joy&&Math.hypot(G.joy.x||0,G.joy.y||0)>.25);
 G.busted=(why='BUSTED.')=>{leave(true);G.wanted=0;caught=0;const lost=Math.ceil(G.s.cash*.3);G.s.cash-=lost;G.s.hp=100;G.s.weapon='Fists';G.s.owned=['Fists'];G.s.ammo=0;G.hero.position.set(PLACES.prison.door.x,0,PLACES.prison.door.z+2);say(`${why} Back outside County, $${lost} lighter. The mission is still on.`,7);save();G.cutscene?.([why+' Booked and processed.',`They kept $${lost} and your weapons.`,'Released. Again.'],PLACES.prison.door.x,PLACES.prison.door.z)};
 G.hospital=why=>{leave(true);G.wanted=0;caught=0;const bill=Math.min(G.s.cash,25);G.s.cash-=bill;G.s.hp=100;const d=PLACES.hospital.door;G.hero.position.set(d.x,0,d.z+12);save();G.cutscene?.([why,`Doctors patched you up. Bill: $${bill}.`,'Back on your feet.'],d.x,d.z+10)};
 /* ---------- getting in and out ---------- */
