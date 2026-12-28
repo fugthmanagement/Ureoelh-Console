@@ -1,8 +1,13 @@
 {
-  "patch": "32.1",
+  "patch": "32.2",
   "updated": "2026-12-27T20:00:00-05:00",
   "branch": "main",
   "notes": [
+    "Vector Strike 32.2: sentry model selection now lives inside the SENTRY scorestreak; choose the platform and deploy it from the streak dock. Removed the separate headquarters sentry button.",
+    "Vector Strike 32.2: player and NPC bullet tracers originate at the weapon muzzle; shot rays and support fire respect building line-of-sight.",
+    "Vector Strike 32.2: synchronized aim/crosshair firing, held-and-charged grenade throws with pitch-based range, and Level 1–3 backpack capacity for ammo, grenades, tactical gear and medical supplies.",
+    "Vector Strike 32.2: helicopters fly with eased, speed-limited movement and fire only at visible targets; NPCs now receive randomized scorestreaks and earn points faster.",
+    "Vector Strike 32.2: removed the top-left mode panel, expanded the center match bar, compacted the square minimap, moved the kill feed clear of touch controls, and restored the map tap target.",
     "Android app: choose GitHub raw or Vercel as the live content update source; GitHub is the default fallback and Vercel remains selectable.",
     "Zombie mode: weapon buy spots around the map",
     "Grenades: instant kill up close, bleeding farther out",
@@ -77,9 +82,10 @@
       ]
     },
     "fps": {
-      "version": 78,
-      "updated": "2026-12-24T02:50:03-05:00",
+      "version": 79,
+      "updated": "2026-12-27T20:00:00-05:00",
       "notes": [
+        "Vector Strike 32.2 combat, sentry selection, helicopter, grenade, backpack and mobile HUD pass.",
         "Games: computer controls (mouse, WASD, arrows, number pad) and an 'I play on' setting",
         "Vector Strike: enemies drop all over the map, guns in crates, primary pickup covered by a test",
         "Vector Strike: bring Zombie Survival back and fix the zombie-mode freeze",
