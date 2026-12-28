@@ -1,6 +1,6 @@
 // Vector Strike III arena module: Nuketown + Crash maps, 20 perks (3 slots), killstreaks (UAV, helicopter, K9, flame), bot loadouts.
 // Pure data + helpers; vector3d.js passes a context object `c` with the pieces it needs.
-import {dressMap} from './vector-maps.js?v=1';
+import {dressMap} from './vector-maps.js?v=2';
 export const CUSTOM_MAPS={
   Nuketown:{limit:40,ground:'#b9a06a',sky:'#d8cfb6',flat:true},
   Crash:{limit:64,ground:'#c2a86e',sky:'#dcc9a0',flat:true},
