@@ -116,8 +116,8 @@ export function buildMap(name,c){
     for(const x of[-L*.38,L*.38])for(const z of[-L*.4,L*.4]){box(scene,'#697176',x,2.1,z,.22,4.2,.22);box(scene,'#f3d48a',x,4.35,z,.8,.28,.8)}
     for(const [x,z,c,a]of[[-18,-12,'#526b7c','x'],[17,16,'#7c4d42','z'],[-31,27,'#6e756b','z'],[32,-28,'#8a8b80','x']])car(x,z,c,a);
     for(const [x,z]of[[-9,-26],[9,26],[-29,-5],[29,5]])barrier(x,z,'x','#858b8d');
-    const crosswalk=(x,z)=>{for(let k=-4;k<=4;k++)box(scene,'#d7d8d0',x+k*1.2,.075,z,.65,.035,4.2)};
-    crosswalk(-L*.43,0);crosswalk(L*.43,0);
+    const cityCrosswalk=(x,z)=>{for(let k=-4;k<=4;k++)box(scene,'#d7d8d0',x+k*1.2,.075,z,.65,.035,4.2)};
+    cityCrosswalk(-L*.43,0);cityCrosswalk(L*.43,0);
     const signal=(x,z)=>{const g=new T.Group();g.position.set(x,0,z);box(g,'#343b40',0,2.4,0,.18,4.8,.18);box(g,'#272e33',0,4.35,0,.72,1.9,.48);for(const [y,col]of[[4.88,'#ed433b'],[4.35,'#eebc43'],[3.82,'#55c878']]){const lamp=new T.Mesh(new T.SphereGeometry(.2,10,8),new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.45}));lamp.position.set(0,y,.26);g.add(lamp)}scene.add(g);tag('traffic-light',x,z)};
     signal(-L*.48,-8);signal(L*.48,8);
     const coneProp=(x,z)=>{const base=new T.Mesh(new T.CylinderGeometry(.42,.52,.12,8),new T.MeshStandardMaterial({color:'#242a2d'}));base.position.set(x,.08,z);scene.add(base);const c=new T.Mesh(new T.CylinderGeometry(.06,.34,.9,8),new T.MeshStandardMaterial({color:'#f07828'}));c.position.set(x,.57,z);scene.add(c);const stripe=new T.Mesh(new T.CylinderGeometry(.19,.25,.13,8),new T.MeshStandardMaterial({color:'#f5e7cb'}));stripe.position.set(x,.55,z);scene.add(stripe);tag('cone',x,z,{w:.7,d:.7})};
