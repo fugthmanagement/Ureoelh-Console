@@ -175,5 +175,7 @@ Still missing next to Call of Duty Mobile:
 - [x] Pack guns fit the hands and sights; bigger muzzle flash
 - [x] Zombies run and sprint; no spawning facing a wall
 - [x] City maps dressed with street lights, traffic lights, cones, barriers, hydrants, trash, containers
-- [ ] Proper map redesign per district (downtown / suburb layouts from the city pack)
+- [x] Mid-City, Downtown, Subway, Neighborhood rebuilt from the City Pack (solid buildings, traffic, furniture)
+- [x] Bots and lobby operator carry pack guns
+- [ ] Other maps (Gray Mountain, Green Valley, etc.) rebuilt the same way; lobby weapon cards still drawn icons
 - [ ] Every other weapon checked one by one (only the starting rifle was checked on screen)
