@@ -1,7 +1,7 @@
 {
- "version": "32.5+ed9ebf2a2e2c",
- "count": 2122,
- "bytes": 211871222,
+ "version": "32.5+bdf6c7bb7072",
+ "count": 2123,
+ "bytes": 211878665,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9114,6 +9114,11 @@
    "sha256": "4889a6c8fa23811925ffb1aa1a8fea09869a65a049fa3107bdcbc38f32cf24ae"
   },
   {
+   "path": "city-bigmap.js",
+   "size": 6876,
+   "sha256": "92447fc6df7c3a4bf42ba8c2df21b1fc9a8cb94fadaeab8bbd36632ffd06604a"
+  },
+  {
    "path": "city-breakout.js",
    "size": 16684,
    "sha256": "43054e1159d1bfee8bc7a8054ba0ee11ce0bf1814adf2cb4cf150f12d932b93e"
@@ -9205,8 +9210,8 @@
   },
   {
    "path": "city-life.js",
-   "size": 6702,
-   "sha256": "c7ae5c45d8e6833d15a5c91dd907460d25c7fa9dd9c4f7d7933d2bbe298b8139"
+   "size": 7198,
+   "sha256": "29d46924b97e2f35cdc84320fbde99e5cd12feb2a4cdc2a1233ad131acc31661"
   },
   {
    "path": "city-life2.js",
@@ -9305,8 +9310,8 @@
   },
   {
    "path": "city-upgrade.js",
-   "size": 17253,
-   "sha256": "a6467b144bafd8020865408f2425ebfda050e5ad054cf6288eb3718a5f0f47cb"
+   "size": 17411,
+   "sha256": "f7e6c63801222dc51cc659c8797b4ff238c97c621e3b3897271e8377dfea0f8b"
   },
   {
    "path": "city-view.js",
@@ -9315,18 +9320,18 @@
   },
   {
    "path": "city-world.js",
-   "size": 9094,
-   "sha256": "38c1981f1411a725c5e6ae964bf2156e84b4063907afc19af4aaec7c2c80a0a6"
+   "size": 8895,
+   "sha256": "7dfd685945ea61a8aafc949efc2dde6482a44f5bb7114cb7b57dd0546db0eb02"
   },
   {
    "path": "city.html",
-   "size": 5834,
-   "sha256": "7e502ade5b88dd64df1cd5936a94a433266ada6f683726b530330d6e33b5dcd7"
+   "size": 5891,
+   "sha256": "3f36fffd7d114153c48e084cc2e1be32f86f58c322dc66b54fae21073c45e0c1"
   },
   {
    "path": "city3d.js",
-   "size": 21030,
-   "sha256": "ae342ab0e56311cb5f81f84c70d958370b8c46e48ca05f8a3900e169cc99cef4"
+   "size": 21084,
+   "sha256": "220b0a3f1310eaee10edcb962d5eafc39aa19d0258a5ad2ac90e48313df9c74c"
   },
   {
    "path": "cloud.js",
@@ -10210,8 +10215,8 @@
   },
   {
    "path": "sw.js",
-   "size": 12265,
-   "sha256": "b6403b04745b344673765bc997818935d92a98f3068144ebeca017136e03dfa1"
+   "size": 12266,
+   "sha256": "c9f5ba0c2ca1560b378849f785fc82a2545e90d5c3b4dee5cbd0643734cd2249"
   },
   {
    "path": "thumbs/blocks.svg",

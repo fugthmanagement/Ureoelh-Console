@@ -41,7 +41,7 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;if(!crowd&&G.people)makeCrowd();const
  const d=PLACES.chop.door,at=(G.car?G.car.g:G.hero).position,atChop=Math.hypot(d.x-at.x,d.z-at.z)<14;btn.hidden=!atChop;btn.textContent=G.car?'🎨 Customs':'🏎 Luxury lot';
  /* water */
  if(G.car&&G.car.g.position.z>HALF+11){const c=G.car;leave(true);c.hp=0;say('Your car went in the harbor! Swim for a ladder.',4)}
- const wet=!G.car&&h.z>HALF+9&&h.x<500;if(wet){const moving=Math.hypot(G.joy.x,G.joy.y)>.1;G.swim=moving?'moving':'still';h.y=-.95+Math.sin(t*3)*.08;G.hero.legs[0].rotation.x=Math.sin(t*6)*.5;G.hero.legs[1].rotation.x=-G.hero.legs[0].rotation.x;if(moving){G.hero.arms[0].rotation.x=t*7;G.hero.arms[1].rotation.x=t*7+3.14}}else{if(G.swim)h.y=0;G.swim=null}
+ const wet=!G.car&&h.z>HALF+9&&h.x<500;if(wet){const moving=Math.hypot(G.joy.x,G.joy.y)>.1;G.swim=moving?'moving':'still';}else{if(G.swim)h.y=0;G.swim=null}
  for(const o of [...(G.police?.squad||[]),...(G.people||[])])if(!o.down)o.g.position.y=o.g.position.z>HALF+9&&o.g.position.x<500?-.95:0;
  for(const n of crowd||[]){const p=n.g.position;n.g.visible=p.distanceTo(h)<110;if(!n.g.visible||n.down||n.angry||n.held)continue;const dx=n.tx-p.x,dz=n.tz-p.z,m=Math.hypot(dx,dz);if(m<1||(n.wait=(n.wait||0)+dt)>14){n.wait=0;if(Math.random()<.5){n.tx=p.x+(Math.random()*40-20);n.tz=p.z}else{n.tx=p.x;n.tz=p.z+(Math.random()*40-20)}}else{move(p,dx/m*n.speed*dt,dz/m*n.speed*dt);n.g.rotation.y=Math.atan2(dx,dz);walk(n.g,true,t)}}});
 /* cocky people, real punches, weapons, and a gas station shop */

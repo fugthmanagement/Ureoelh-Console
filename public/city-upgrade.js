@@ -48,7 +48,9 @@ const everyone=()=>[G.hero,...(G.people||[]).map(n=>n.g),...(G.police?.squad||[]
 let dressTick=0;function dressUp(){const on=cfg().character!=='Classic';for(const g of everyone()){if(!g.legs)continue;if(!g.userData.blob)blob(g,.55,.45);smooth(g,on)}blobMat.visible=cfg().shadows!==false}
 
 /* ---------- movement: sprint lean, swimming stroke ---------- */
-function animate(t,speed){const g=G.hero;if(G.swim){g.rotation.x=1.25;g.position.y=-.5;const s=t*(G.swim==='moving'?7:3);g.arms[0].rotation.x=-1.6+Math.sin(s)*1.6;g.arms[1].rotation.x=-1.6-Math.sin(s)*1.6;g.legs[0].rotation.x=Math.sin(s*2)*.35;g.legs[1].rotation.x=-g.legs[0].rotation.x;return}
+let swam=false;function animate(t,speed){const g=G.hero;if(G.swim){swam=true;const go=G.swim==='moving',s=t*(go?5:2.5);g.rotation.x=go?1.3:.12;g.position.y=(go?-.55:-1.35)+Math.sin(t*2.5)*.05;
+  g.arms[0].rotation.x=go?-(s%6.283):-1.3+Math.sin(s)*.4;g.arms[1].rotation.x=go?-((s+3.14)%6.283):-1.3-Math.sin(s)*.4;g.legs[0].rotation.x=Math.sin(s*2)*.3;g.legs[1].rotation.x=-g.legs[0].rotation.x;return}
+ if(swam){swam=false;g.rotation.x=0;g.position.y=0}
  if(g.userData.fall)return;if(speed>10&&!G.aiming){g.rotation.x=.18;const s=Math.sin(t*14)*1.15;g.legs[0].rotation.x=s;g.legs[1].rotation.x=-s;g.arms[0].rotation.x=-s;g.arms[1].rotation.x=s}else if(!G.aiming){g.rotation.x=0}}
 
 /* ---------- hits: knockback by weapon, stumble, the struck part jerks, falls slide and tumble ---------- */

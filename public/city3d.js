@@ -42,7 +42,7 @@ for(let i=0;i<60;i++){const e=i%4,t=rnd(-160,160),r=HALF+rnd(1,7),x=e<2?t:(e===2
 const fwd=new T.Vector3();function cull(){camera.getWorldDirection(fwd);for(const c of chunks.values()){const dx=c.cx-camera.position.x,dz=c.cz-camera.position.z,d=Math.hypot(dx,dz);c.visible=d<70||(d<200&&(dx*fwd.x+dz*fwd.z)/d>.25)}const h=G.car?G.car.g.position:G.hero.position;let activeRoom=null;if(h.x>500){activeRoom=rooms.find(r=>Math.abs(h.x-r.x)<r.w+2&&Math.abs(h.z-r.z)<r.d+2)||null}for(const room of rooms){const dx=room.x-h.x,dz=-h.z,d=Math.hypot(dx,dz);room.g.visible=room===activeRoom&&d<100}for(const r of roofs){r.roof.visible=!(Math.abs(h.x-r.x)<11&&Math.abs(h.z-r.z)<8)}}
 const beacon=new T.Mesh(new T.CylinderGeometry(1.6,1.6,40,12,1,true),new T.MeshBasicMaterial({color:'#ff5b72',transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false}));scene.add(beacon);
 /* ---------- people ---------- */
-export function person(shirt){const g=new T.Group(),skin=pick(['#8d5a3b','#c68a5e','#e0ac7e','#6b4128']);box(g,shirt,0,1.25,0,.7,.85,.4);box(g,skin,0,1.9,0,.38,.4,.38);box(g,'#14100e',0,2.16,0,.42,.16,.42);
+export function person(shirt){const g=new T.Group();g.rotation.order='YXZ';const skin=pick(['#8d5a3b','#c68a5e','#e0ac7e','#6b4128']);box(g,shirt,0,1.25,0,.7,.85,.4);box(g,skin,0,1.9,0,.38,.4,.38);box(g,'#14100e',0,2.16,0,.42,.16,.42);
  const limb=(x,y,c,l,w)=>{const j=new T.Group();j.position.set(x,y,0);box(j,c,0,-l/2,0,w,l,w);g.add(j);return j};g.legs=[limb(-.2,.85,'#1d2233',.85,.26),limb(.2,.85,'#1d2233',.85,.26)];g.arms=[limb(-.48,1.62,shirt,.75,.2),limb(.48,1.62,shirt,.75,.2)];scene.add(g);return g}
 export function walk(g,moving,t){const s=moving?Math.sin(t*9)*.7:0;g.legs[0].rotation.x=s;g.legs[1].rotation.x=-s;g.arms[0].rotation.x=-s;g.arms[1].rotation.x=s}
 const hero=person('#39e8ff');
@@ -52,7 +52,7 @@ export function move(o,dx,dz){if(o.x>500){if(!blocked(o.x+dx,o.z))o.x+=dx;if(!bl
 /* ---------- state, controls ---------- */
 const fresh=()=>({hp:100,weapon:'Fists',ammo:0,ammoByWeapon:{},attachments:{},owned:['Fists'],firstPerson:false,cash:12,phone:false,electronics:[],fit:'Release fit',umbrella:false,contacts:[],rep:0,heat:0,jobs:0,licks:0,chapter:1,clock:0,x:-88,z:97,savedAt:0});
 export const G={joy:null,keys:null,car:null,wanted:0,s:fresh(),hero,scene,camera,renderer,hemi,sun,towers,playing:false,firstPerson:false,aiming:false,recoil:0,hooks:[],action:null,objective:{text:'Get to your apartment',at:'home'}};
-G.buildings=buildings;
+G.buildings=buildings;G.roofs=roofs;
 export function save(){G.s.x=hero.position.x;G.s.z=hero.position.z;G.s.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(G.s))}catch{}}
 let sayT=0;export function say(t,s=4){$('say').textContent=t;$('say').hidden=false;sayT=s}
 export function panel(title,text,choices){const p=$('panel');p.replaceChildren();p.hidden=false;const h=document.createElement('h3');h.textContent=title;p.append(h);if(text){const d=document.createElement('p');d.textContent=text;p.append(d)}for(const [label,fn] of [...choices,['Close',()=>{}]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{p.hidden=true;fn();save()};p.append(b)}}
@@ -83,7 +83,7 @@ function radar(){const h=(G.car?G.car.g:(G.ride?G.ride.g:hero)).position,k=.75,p
 let last=performance.now(),t=0,saveT=0;const cam=new T.Vector3();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  if(G.playing&&!G.cine){const x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(x,y),moving=len>.15&&$('panel').hidden&&!G.car;
-  if(moving){const v=(run||keys.shift?15:7)*(G.s.settings?.moveSensitivity??1)*dt/Math.max(1,len),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*v,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*v;move(hero.position,dx,dz);hero.rotation.y=Math.atan2(dx,dz)}walk(hero,moving,t);
+  if(moving){const v=(G.swim?4.5:run||keys.shift?15:7)*(G.s.settings?.moveSensitivity??1)*dt/Math.max(1,len),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*v,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*v;move(hero.position,dx,dz);hero.rotation.y=Math.atan2(dx,dz)}walk(hero,moving,t);
   G.s.clock+=dt;G.action=null;for(const f of G.hooks)f(dt,t);
   const goal=G.objective.at&&PLACES[G.objective.at];beacon.visible=false;
   if((saveT+=dt)>8){saveT=0;save()}if((sayT-=dt)<0)$('say').hidden=true;
