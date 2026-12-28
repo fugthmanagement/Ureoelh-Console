@@ -11,7 +11,7 @@ let ringing=null;
 function offer(h){h={id:'h'+Date.now()+(Math.random()*999|0),left:300,pay:0,...h};if(list().length>=8)return;list().push({...h,status:'new'});const item=list().at(-1);ringing={item,left:20};
  ring.replaceChildren(el('font-weight:900','📱 '+h.from),el('margin:4px 0;opacity:.9',h.text));
  const row=el('display:flex;gap:6px');for(const [t,c,f] of [['I’m in','#1f8f4e',()=>accept(item)],['Later','#333c55',()=>{}],['Pass','#8f2c3a',()=>drop(item)]]){const b=el(`flex:1;padding:8px 4px;border:0;border-radius:10px;background:${c};color:#fff;font:800 12px system-ui`,t,'button');b.onclick=()=>{ringing=null;ring.hidden=true;f();save()};row.append(b)}ring.append(row);ring.hidden=false;return item}
-function accept(h){h.status='on';S().sideTrack=h.id;if(h.type==='lick'){h.stage='pickup';h.x=h.meet.x;h.z=h.meet.z}say(h.type==='lick'?`Pick ${h.from} up first. Your main mission stays put.`:'Added to your side hustles.',4);save()}
+function accept(h){h.status='on';S().sideTrack=h.id;G.nav?.clear();if(h.type==='lick'){h.stage='pickup';h.x=h.meet.x;h.z=h.meet.z}say(h.type==='lick'?`Pick ${h.from} up first. Your main mission stays put.`:'Added to your side hustles.',4);save()}
 function drop(h){const i=list().indexOf(h);if(i>=0)list().splice(i,1);if(S().sideTrack===h.id)S().sideTrack=null;if(h.type==='lick')gone();save()}
 function done(h,pay,line){S().cash+=pay;S().rep=(S().rep||0)+1;drop(h);say(line||`Side hustle done: +$${pay}`,5)}
 /* ---- the phone list ---- */
@@ -48,7 +48,7 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;const h=tracked();
  tag.hidden=!cur||!ring.hidden||!!G.cine;if(cur)tag.textContent=`SIDE · ${cur.title}\n${cur.stage==='away'?'Lose the heat':clock(cur.left)}${cur.x!==undefined&&cur.stage!=='away'?' · '+Math.round(dist(me(),cur))+'m':''}`;
  G.blips||=[];if(cur&&cur.x!==undefined&&cur.stage!=='away')G.blips.push({x:cur.x,z:cur.z,c:'#ff9f0a'})});
 /* a job you pick yourself: listed, followed on the side */
-function add(from,title,at,pay,left=600){const same=list().find(h=>h.title===title);const h=same||(list().push({id:'h'+Date.now(),from,title,x:at.x,z:at.z,pay,left,status:'on'}),list().at(-1));S().sideTrack=h.id;say(title+' is on your side list.',3);save();return h}
+function add(from,title,at,pay,left=600){const same=list().find(h=>h.title===title);const h=same||(list().push({id:'h'+Date.now(),from,title,x:at.x,z:at.z,pay,left,status:'on'}),list().at(-1));S().sideTrack=h.id;G.nav?.clear();say(title+' is on your side list.',3);save();return h}
 G.side={offer,add,open,lick,list,drop,blips:()=>{const c=tracked();return c&&c.x!==undefined?[{x:c.x,z:c.z,c:'#ff9f0a',t:c.title}]:[]}};
 /* ---- talking face to face: camera on you and your cousin, tap for the next line ---- */
 const box=el('position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(620px,94vw);z-index:19;background:#000d;border:1px solid #fff3;border-radius:14px;color:#fff;padding:12px 16px;font:700 16px Georgia');box.id='talkBox';box.hidden=true;document.body.append(box);
