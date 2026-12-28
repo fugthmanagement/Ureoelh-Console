@@ -64,6 +64,7 @@ assert.match(game,/clearLine\(actorMuzzle\(b,b\.weapon\),eyePt\(b\.target\)\)/,'
 assert.match(game,/window\.VSCloud\?\.save\(career\)/,'career progress is queued for account cloud sync');
 assert.match(arena,/packMuzzleAnchor/,'sentry and helicopter support use their actual packed-model muzzle anchors');
 assert.match(pack,/packMuzzleAnchor/,'packed model dressing exposes the model muzzle anchor');
+assert.match(pack,/muzzlePoint/,'packed sentry and helicopter models prefer named muzzle geometry when available');
 assert.match(pack,/proceduralGun\(cls,variant\)/,'LMG gets a real 3D procedural preview when the pack has no LMG GLB');
 const lmg=JSON.parse(fs.readFileSync('public/vector-models/lmg.json','utf8'));
 assert.ok(lmg.parts.length>=25,'LMG model contains detailed receiver, feed, belt, sights, bipod and barrel geometry');
