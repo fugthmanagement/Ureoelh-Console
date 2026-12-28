@@ -1,7 +1,7 @@
 {
- "version": "32.0+f727e88bba8d",
+ "version": "32.0+869d0feaad79",
  "count": 390,
- "bytes": 83563828,
+ "bytes": 83563960,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1735,8 +1735,8 @@
   },
   {
    "path": "vector-city-glb.js",
-   "size": 1712,
-   "sha256": "e7d7d1bd53fc7fe2bdf3be2c25423ad36573daa2061d06b3ce38ee2aeb3169f0"
+   "size": 1844,
+   "sha256": "277ce1b2704698203ddb78ff18febe2aec2859867dc62f202e90d02aa4ceda25"
   },
   {
    "path": "vector-environment.js",
@@ -1921,7 +1921,7 @@
   {
    "path": "vector3d.js",
    "size": 175904,
-   "sha256": "078d4b23c2633d4245442bd7bfe8eb9582ee5911c7b5ab28fcd4242b8177aed6"
+   "sha256": "190dde725a621c77be743044f4f495b257e9fe671d0553d33478f3ed6bdf3fa5"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",
