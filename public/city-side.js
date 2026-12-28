@@ -35,7 +35,7 @@ function runLick(h,dt,t){if(h.x===undefined)return;const p=me();
   if((hurt&&h.kind!=='Rider')||(h.kind==='Snake'&&far>35)){palRun=true;const lost=h.kind==='Snake';if(!lost)S().cash+=h.pay;say(lost?`${h.from} took the bag and ran!`:`${h.from} got scared and ran. You kept the bag: $${h.pay}.`,5);const i=list().indexOf(h);list().splice(i,1);S().sideTrack=null;save();return}
   if(d>60){say(`You left ${h.from}. No split, no friend.`,5);drop(h);return}
   if(!G.wanted&&far>55&&d<14){const cut=Math.ceil(h.pay*(h.kind==='Rider'?.6:.5));S().licks=(S().licks||0)+1;done(h,cut,`You and ${h.from} got away together. Your cut: $${cut}.`)}}}
-function hit(h,stars){h.stage='away';delete h.x;h.x=h.target.x;h.z=h.target.z;G.crime?.(stars===3?3:1,stars===3?'Home invasion!':'Somebody saw you.');say(`${h.from}: “Got it! Go go go!” Get far away and lose the heat, together.`,6);save()}
+function hit(h,stars){h.stage='away';delete h.x;h.x=h.target.x;h.z=h.target.z;G.crime?.(stars===3?3:1,stars===3?'Home invasion!':'Somebody saw you.',stars===3);say(`${h.from}: “Got it! Go go go!” Get far away and lose the heat, together.`,6);save()}
 /* ---- marker, timers, arrival ---- */
 let sync=0;
 G.hooks.push((dt,t)=>{if(!G.playing)return;const h=tracked();
