@@ -31,10 +31,10 @@ async function openSentryPicker(){
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px';
  const note=document.createElement('p');note.style.cssText='min-height:18px;color:#ffcf87;font-size:11px;margin:10px 0 0';
  for(const row of pack.SENTRIES){
-  const id=row[0],name=row[1],level=row[2],cost=row[3],lock={key:'sentry:'+id,level,cost},unlocked=pack.isOpen(lock),selected=pack.sentrySkin()===id;
+  const id=row[0],name=row[1],level=row[2],cost=row[3],lock={key:'sentry:'+id,level,cost},unlocked=pack.isOpen(lock),selected=pack.sentrySkin()===id,stats=pack.SENTRY_STATS?.[id];
   const b=document.createElement('button');b.type='button';b.style.cssText='position:relative;min-height:126px;padding:8px;background:#1a2b35;color:#fff;border:1px solid '+(selected?'#f4d15c':'#ffffff44')+';text-align:left';b.setAttribute('aria-pressed',String(selected));
   const title=document.createElement('strong');title.textContent=name;b.append(title);
-  const meta=document.createElement('small');meta.style.cssText='display:block;margin-top:5px;color:#c4d0cf';meta.textContent=unlocked?'UNLOCKED · READY':'LOCKED · LEVEL '+level+' / COST '+cost;b.append(meta);
+  const meta=document.createElement('small');meta.style.cssText='display:block;margin-top:5px;color:#c4d0cf';meta.textContent=(unlocked?'UNLOCKED · READY':'LOCKED · LEVEL '+level+' / COST '+cost)+(stats?' · '+stats.damage+' DMG · '+stats.range+'M RANGE':'');b.append(meta);if(stats){const detail=document.createElement('small');detail.style.cssText='display:block;margin-top:4px;color:#8fd7df';detail.textContent=stats.role+' · '+stats.hp+' HP · '+stats.ammo+' rounds+';b.append(detail)}
   if(selected){const tag=document.createElement('small');tag.style.cssText='display:block;color:#f4d15c;margin-top:4px';tag.textContent='CURRENT MODEL';b.append(tag)}
   if(pack.sentryPicture){const img=document.createElement('img');img.alt=name+' 3D model';img.style.cssText='display:block;width:100%;height:72px;object-fit:contain;margin-top:4px;background:linear-gradient(135deg,#202e38,#0b1218)';b.append(img);pack.sentryPicture(id).then(src=>{img.src=src}).catch(()=>{img.alt=name+' preview unavailable'})}
   b.onclick=()=>{if(!pack.selectSentry(id)){note.textContent='Not enough cash to unlock '+name+'.';return}modal.remove();vs.useStreak('sentry')};
