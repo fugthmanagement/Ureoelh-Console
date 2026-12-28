@@ -20,41 +20,26 @@ ready(()=>{
  squadCheck();setInterval(squadCheck,700);
 });
 function openSentryPicker(){
- const pack=window.VSPack,vs=window.VS;if(!pack?.SENTRIES||!vs)return;
+ const pack=window.VSPack,vs=window.VS;
+ if(!pack||!Array.isArray(pack.SENTRIES)||!vs){vs?.useStreak('sentry');return}
  document.getElementById('vsSentryPicker')?.remove();
  const modal=document.createElement('section');modal.id='vsSentryPicker';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Choose sentry gun');
  modal.style.cssText='position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:14px;background:#050a10ed;color:#fff;font:700 13px system-ui';
  const card=document.createElement('div');card.style.cssText='width:min(680px,96vw);max-height:88vh;overflow:auto;padding:14px;background:#111d26;border:1px solid #d8c46b;box-shadow:0 18px 60px #000c';
  const head=document.createElement('header');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#f3d56a;font-size:16px';head.textContent='SELECT SENTRY PLATFORM';
- const close=document.createElement('button');close.textContent='CLOSE ✕';close.style.cssText='padding:8px 12px;background:#283a43;color:#fff;border:1px solid #ffffff55';close.onclick=()=>modal.remove();head.append(close);
+ const close=document.createElement('button');close.textContent='CLOSE';close.style.cssText='padding:8px 12px;background:#283a43;color:#fff;border:1px solid #ffffff55';close.onclick=()=>modal.remove();head.append(close);
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px';
- for(const row of pack.SENTRIES){const[id,name,level,cost]=row,l={key:'sentry:'+id,level,cost},open=pack.isOpen(l),b=document.createElement('button');b.type='button';b.style.cssText='position:relative;min-height:104px;padding:8px;background:#1a2b35;color:#fff;border:1px solid '+(pack.sentrySkin()===id?'#f4d15c':'#ffffff44')+';text-align:left';
- const title=document.createElement('strong');title.textContent=name;b.append(title);
- const meta=document.createElement('small');meta.style.cssText='display:block;margin-top:5px;color:#c4d0cf';meta.textContent=open?'READY':'LEVEL '+level+' OR 
- if($('hud')?.hidden)return;
- const els=CONTROLS.flatMap(s=>[...document.querySelectorAll(s)]).filter(e=>e.getClientRects().length>0);
- for(const e of els){offsets.delete(e);e.style.translate=''}
- const anchor=e=>ANCHORS.some(s=>e.matches(s)),GAP=10;
- for(let pass=0;pass<10;pass++){let moved=false;for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){
-  const a=els[i].getBoundingClientRect(),b=els[j].getBoundingClientRect(),ox=Math.min(a.right,b.right)-Math.max(a.left,b.left)+GAP,oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)+GAP;
-  if(ox<=0||oy<=0)continue;const mover=anchor(els[j])?els[i]:els[j],ref=mover===els[j]?a:b,mr=mover===els[j]?b:a;if(anchor(mover))continue;
-  const o=offsets.get(mover)||{x:0,y:0},mc=(mr.left+mr.right)/2,rc=(ref.left+ref.right)/2,mcy=(mr.top+mr.bottom)/2,rcy=(ref.top+ref.bottom)/2;
-  if(ox<oy)o.x+=(mc>=rc?ox:-ox);else o.y+=(mcy>=rcy?oy:-oy);offsets.set(mover,o);mover.style.translate=o.x+'px '+o.y+'px';moved=true;
- }if(!moved)break}
-}
-const scheduleSpace=()=>{clearTimeout(spaceTimer);spaceTimer=setTimeout(spaceOut,120)};
-ready(()=>{window.addEventListener('resize',scheduleSpace);const h=$('hud');if(h)new MutationObserver(scheduleSpace).observe(h,{attributes:true,attributeFilter:['hidden']});const b=$('briefing');if(b)new MutationObserver(scheduleSpace).observe(b,{attributes:true,attributeFilter:['hidden']});setTimeout(scheduleSpace,700)});
-ready(()=>{
- const h=$('hud');if(!h)return;
- let b=$('vsAllBtn');if(!b){b=document.createElement('button');b.id='vsAllBtn';b.type='button';b.hidden=true;b.textContent='MAP';b.setAttribute('aria-label','Open full tactical map');h.append(b)}
- b.onclick=()=>{if(window.VS?.openTacticalMap)window.VS.openTacticalMap();else $('radar')?.click()};
-});
-
-})();+cost;b.append(meta);
- if(pack.sentrySkin()===id){const selected=document.createElement('small');selected.style.cssText='display:block;color:#f4d15c;margin-top:4px';selected.textContent='CURRENT MODEL';b.append(selected)}
- if(pack.sentryPicture){const img=document.createElement('img');img.alt=name;img.style.cssText='display:block;width:100%;height:54px;object-fit:contain;margin-top:4px';b.append(img);pack.sentryPicture(id).then(src=>{img.src=src}).catch(()=>{})}
- b.onclick=()=>{if(!pack.selectSentry(id)){const note=modal.querySelector('[data-error]');if(note)note.textContent='Not enough cash to unlock '+name+'.';return}modal.remove();vs.useStreak('sentry')};grid.append(b)}
- const note=document.createElement('p');note.dataset.error='1';note.style.cssText='min-height:18px;color:#ffcf87;font-size:11px;margin:10px 0 0';
+ const note=document.createElement('p');note.style.cssText='min-height:18px;color:#ffcf87;font-size:11px;margin:10px 0 0';
+ for(const row of pack.SENTRIES){
+  const id=row[0],name=row[1],level=row[2],cost=row[3],lock={key:'sentry:'+id,level,cost},unlocked=pack.isOpen(lock);
+  const b=document.createElement('button');b.type='button';b.style.cssText='position:relative;min-height:104px;padding:8px;background:#1a2b35;color:#fff;border:1px solid '+(pack.sentrySkin()===id?'#f4d15c':'#ffffff44')+';text-align:left';
+  const title=document.createElement('strong');title.textContent=name;b.append(title);
+  const meta=document.createElement('small');meta.style.cssText='display:block;margin-top:5px;color:#c4d0cf';meta.textContent=unlocked?'READY':'LEVEL '+level+' / COST '+cost;b.append(meta);
+  if(pack.sentrySkin()===id){const selected=document.createElement('small');selected.style.cssText='display:block;color:#f4d15c;margin-top:4px';selected.textContent='CURRENT MODEL';b.append(selected)}
+  if(pack.sentryPicture){const img=document.createElement('img');img.alt=name;img.style.cssText='display:block;width:100%;height:54px;object-fit:contain;margin-top:4px';b.append(img);pack.sentryPicture(id).then(src=>{img.src=src}).catch(()=>{})}
+  b.onclick=()=>{if(!pack.selectSentry(id)){note.textContent='Not enough cash to unlock '+name+'.';return}modal.remove();vs.useStreak('sentry')};
+  grid.append(b);
+ }
  card.append(head,grid,note);modal.append(card);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.append(modal);
 }
 function spaceOut(){
