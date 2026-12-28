@@ -212,5 +212,5 @@ Still missing next to Call of Duty Mobile:
 - [x] 5. Side hustles: phone list with timers; calls never interrupt main mission
 - [x] 6. Licks: partner joins and gets away with you (or runs)
 - [ ] 7. Furnished stores with shoppers and carts
-- [ ] 8. Ragdoll physics
+- [x] 8. Ragdoll: knocked-down people and police tumble, bounce, limbs loose
 - [ ] 9. Long speed playtest, fix jiggle/breakage
