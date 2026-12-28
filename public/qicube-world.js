@@ -69,7 +69,7 @@ export function init(Q){
   if(a.rec){if(Q.sparring===a||a.rec.angry)out.push(hero);if(a.rec.side!=='village'&&a.rec.side!=='player')out.push(...folk,...Q.raiders.filter(()=>a.rec.side==='mainland'))}
   if(a===hero?false:a.rec&&a.rec.side!=='village'&&a.rec.side!=='player')out.push(...(Q.undead||[]).filter(u=>!u.away&&!u.dom&&!(u.down>0)));
   return out};
- EX.foes=a=>[...W.rigs.values()].filter(g=>(g.rec.side==='mainland'||g.rec.side==='bandit')&&g.rec.angry&&live(g.rec));
+ EX.foes=a=>[...W.rigs.values()].filter(g=>(g.rec.side==='mainland'||g.rec.side==='bandit')&&live(g.rec));
  /* ---------- morale ---------- */
  const morale=(s,d)=>{if(s)s.morale=clamp(s.morale+d,0,100)};
  function die(r,by){const s=siteOf(r);r.dead=true;r.hp=0;if(s){if(r.boss){s.leaderAlive=false;morale(s,-35);Q.say(`${r.name}, captain of ${s.name}, falls! Their nerve breaks.`,4.5)}else morale(s,-15)}
@@ -94,7 +94,9 @@ export function init(Q){
  function target(r){const s=r.obj&&S.sites[r.obj];if(s&&s.status==='active')return s;const list=Object.values(S.sites).filter(q=>q.status==='active'&&q.side!==r.side);list.sort((a,b)=>hyp(a.x-r.x,a.z-r.z)-hyp(b.x-r.x,b.z-r.z));r.obj=list[0]?.id||null;return list[0]||{x:6,z:0,id:null}}
  function act(r,g,dt){const s=siteOf(r);r.think=(r.think||0)-dt;
   if(r.think<=0){r.think=.8+Math.random()*.3;r.foe=seeFoe(r);const f=facts(r,s,r.foe);r.plan=plan(f,goalFor(r.side==='player'?'village':r.side,r.side==='player'?{...f,alert:f.hasFoe?1:0,fighter:true}:f),ACTIONS[r.side==='player'?'village':r.side])}
-  const id=r.plan?.[0];if(!r.foe&&!['march','sack','plunder','yield','flee','retreat','hide','shelter','alarm'].includes(id)&&!(r.side==='mainland'&&r.obj)&&W.faction?.work(r,g,dt))return;if(!id)return;const foe=r.foe==='hero'?hero:r.foe?W.rigs.get(r.foe.id):null;
+  if(r.hp<(r.seen??r.hp)-.001&&!r.foe){r.think=0;let bd=20;for(const o of S.recs)if(o!==r&&live(o)&&o.side!==r.side&&hostileRec(r,o)){const d=hyp(o.x-r.x,o.z-r.z);if(d<bd){bd=d;r.foe=o}}}r.seen=r.hp;
+  if(r.foe&&r.foe!=='hero'&&!live(r.foe))r.foe=null;
+  let id=r.plan?.[0];if(r.foe&&r.role!=='child'&&id!=='yield'&&id!=='flee'&&id!=='alarm')id='fight';if(!r.foe&&!['march','sack','plunder','yield','flee','retreat','hide','shelter','alarm'].includes(id)&&!(r.side==='mainland'&&r.obj)&&W.faction?.work(r,g,dt))return;if(!id)return;const foe=r.foe==='hero'?hero:r.foe?W.rigs.get(r.foe.id):null;
   if(id==='fight'&&r.foe){if(g&&foe){Q.fight(g,foe,dt,[g]);r.x=g.pos.x;r.z=g.pos.z}else if(r.foe!=='hero'){const o=r.foe;if(go(r,g,o.x,o.z,3,dt)||hyp(o.x-r.x,o.z-r.z)<2){o.hp-=dt*.12*Q.power(r.rank)/Q.power(o.rank);o.angry=true;if(o.hp<=0&&!o.dead)die(o,r)}}return}
   if(id==='yield'){r.yielded=true;r.angry=false;if(g){g.block=false;g.swing=0;g.foe=null}morale(s,-6);Q.say(`${r.name}: "I yield!"`,4);return}
   if(id==='flee'){const e=s?A(s,'escape'):{x:320,z:r.z};if(go(r,g,e.x,e.z,4.4,dt)){r.gone=true;if(g)unbody(r.id)}return}
@@ -143,7 +145,7 @@ export function init(Q){
   if(lvl){if(!W.was)W.shame0=Q.state.shame||0;W.was=true;W.clear=0;if(Q.raiders.some(r=>r.yielded))W.mercy=true}else if(W.was&&(W.clear+=dt)>10){W.was=false;S.ashMorale=clamp(S.ashMorale+(hero.down?-18:12),0,100);const spared=W.mercy&&(Q.state.shame||0)===W.shame0;W.mercy=false;S.outcome=hero.down?'raided':spared?'spared':'won';Q.say(hero.down?'The raiders broke through the village.':spared?'Sparing those who yielded earned quiet respect.':'The village holds. Survivors gather by the fire.',5)}
   W.alert=lvl;const shame=Q.state.shame||0;
   folk.forEach(n=>{const L=LINES[n.name];if(!L)return;n.line=S.outcome==='spared'&&shame<2?'Mercy bought us breathing room today.':pick(shame>1?L[1]:L[0]);
-   n.goap=lvl>0&&n.name!=='Guard Hwan'&&!n.down&&!n.hurtIn;if(n.goap){const p={'Elder Mok':[14,-18],'Seo Rin':lvl<2?[32,0]:[4,21],'Old Smith Bae':[1,8],'Little Dal':[6,9]}[n.name],d=hyp(p[0]-n.pos.x,p[1]-n.pos.z);n.working=false;if(d>.6){const k=Math.min(d,3*dt)/d;Q.step(n,(p[0]-n.pos.x)*k,(p[1]-n.pos.z)*k);n.face=Math.atan2(n.pos.x-p[0],n.pos.z-p[1])}n.cower=d<=.6&&lvl>1}else{n.cower=false;
+   n.goap=lvl>0&&!n.foe&&n.name!=='Guard Hwan'&&!n.down&&!n.hurtIn;if(n.goap){const p={'Elder Mok':[14,-18],'Seo Rin':lvl<2?[32,0]:[4,21],'Old Smith Bae':[1,8],'Little Dal':[6,9]}[n.name],d=hyp(p[0]-n.pos.x,p[1]-n.pos.z);n.working=false;if(d>.6){const k=Math.min(d,3*dt)/d;Q.step(n,(p[0]-n.pos.x)*k,(p[1]-n.pos.z)*k);n.face=Math.atan2(n.pos.x-p[0],n.pos.z-p[1])}n.cower=d<=.6&&lvl>1}else{n.cower=false;
     const d=hyp(n.pos.x-hero.pos.x,n.pos.z-hero.pos.z);if(shame>1&&!n.armed&&d<2.6&&d>.1)Q.step(n,(n.pos.x-hero.pos.x)/d*dt*1.6,(n.pos.z-hero.pos.z)/d*dt*1.6)}})}
  let crateT=0;
  function loot(){for(const [id,p] of W.props){const s=S.sites[id];if(!s||s.kind!=='camp'||s.status!=='active')continue;for(const c of p.crates){if(!c.visible)continue;if(hyp(s.x+c.position.x-hero.pos.x,s.z+c.position.z-hero.pos.z)>2.6)continue;
