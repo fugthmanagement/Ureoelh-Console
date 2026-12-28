@@ -64,12 +64,12 @@ ready(()=>{
 ready(()=>{const radar=$('radar');if(radar&&!radar.dataset.mapTapBound){radar.dataset.mapTapBound='1';radar.addEventListener('click',()=>window.VS?.openTacticalMap?.())}});
 })();ready(()=>{const style=document.createElement('style');style.textContent=`
 #stats,#tally,#tripButton{display:none!important}
-#topBar{left:50%!important;right:auto!important;top:8px!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 16px)!important;flex-wrap:wrap!important;justify-content:center!important;border-radius:3px!important;gap:0!important}
-#topBar span{padding:5px 9px!important;min-width:52px!important}
+#topBar{left:50%!important;right:auto!important;top:8px!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 166px)!important;flex-wrap:wrap!important;justify-content:center!important;border-radius:3px!important;gap:0!important}
+#topBar span{padding:5px 7px!important;min-width:46px!important}
 #radar{left:auto!important;right:10px!important;top:10px!important;width:88px!important;height:88px!important;border-radius:2px!important;border:2px solid #dce5e1!important;box-shadow:0 0 0 3px #1018209c,0 6px 18px #0009!important;pointer-events:auto!important;cursor:zoom-in!important}
 #feed{left:auto!important;right:10px!important;top:108px!important;bottom:auto!important;width:min(160px,30vw)!important;max-height:92px!important;overflow:hidden!important;padding:5px 7px!important;border-radius:4px!important;background:#07121cb8!important;font-size:10px!important;line-height:1.25!important;text-align:right!important;white-space:pre-line!important}
 #tacticalMap .mapTop{border-radius:2px!important}
 #mapLarge{border-radius:2px!important}
 #vsSentryPicker button{touch-action:manipulation}
-@media(max-width:700px){#topBar{top:6px!important;max-width:calc(100vw - 12px)!important}#topBar span{padding:4px 6px!important;min-width:42px!important}#topBar small{font-size:7px!important}#topBar b{font-size:11px!important}#radar{width:76px!important;height:76px!important;right:7px!important;top:7px!important}#feed{top:90px!important;right:7px!important;width:128px!important;max-height:76px!important;font-size:9px!important}}
+@media(max-width:700px){#topBar{top:6px!important;max-width:calc(100vw - 166px)!important}#topBar span{padding:4px 5px!important;min-width:42px!important}#topBar small{font-size:7px!important}#topBar b{font-size:11px!important}#radar{width:76px!important;height:76px!important;right:7px!important;top:7px!important}#feed{top:90px!important;right:7px!important;width:128px!important;max-height:76px!important;font-size:9px!important}}
 `;document.head.append(style)});
