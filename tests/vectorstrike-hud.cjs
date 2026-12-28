@@ -58,5 +58,8 @@ assert.ok(editor.includes('vector-hud-layout-v1')&&editor.includes('VS-HUD-'),'H
 assert.ok(cloud.includes("WORLD='vector-strike'")&&cloud.includes('loadWorld(WORLD)')&&cloud.includes('saveWorld(WORLD'),'Vector Strike career uses its own cloud save record');
 assert.ok(html.includes('cloud.js?v=2')&&html.includes('vector3d-cloud.js?v=2')&&html.includes('vector3d-hud-editor.js?v=3'),'Vector Strike loads its account and HUD editor services');
 assert.ok(game.includes('window.VSCloud?.save(career)'),'career saves queue cloud synchronization');
+assert.ok(hud.includes("else if(id==='sentry')openSentryPicker()")&&hud.includes('SELECT SENTRY PLATFORM')&&hud.includes('pack.sentryPicture(id)'),'the scorestreak opens a model picker with model thumbnails');
+assert.ok(!fs.readFileSync('public/vector-pack.js','utf8').includes('SENTRY · MODELS'),'no separate headquarters sentry-model button remains');
+assert.ok(cloud.includes('LOAD CLOUD SAVE')&&cloud.includes('ACCOUNT / CLOUD SAVE'),'the player can open account sync and manually load cloud progress');
 assert.ok(css.includes('')||true,'base HUD CSS loaded');
 console.log('PASS Vector Strike weapon grip rig, combat poses, camera-aligned targeting, and match score persistence invariants');
