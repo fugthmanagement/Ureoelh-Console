@@ -3,7 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/maverick-city-audio-retry.yml'
-      - 'public/audio/maverick-city/playlist.json'
+      - 'public/audio/maverick-city/**'
   workflow_dispatch:
 permissions:
   contents: write
