@@ -1,7 +1,7 @@
 {
- "version": "32.5+3ed29d0447b0",
- "count": 2129,
- "bytes": 211939880,
+ "version": "32.5+1bb61a0fa34c",
+ "count": 2131,
+ "bytes": 211940070,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9087,6 +9087,16 @@
    "path": "audio.js",
    "size": 2443,
    "sha256": "ca89b9cc98513714cdd0537661c4f364ebb8eabb80163fc2097045645ba65def"
+  },
+  {
+   "path": "audio/maverick-city/IMPORT-RETRY.txt",
+   "size": 67,
+   "sha256": "3bef16f5f92a0d9f6be2294120ac60e58a5c0983e22a18cb2cf3508d245801a4"
+  },
+  {
+   "path": "audio/maverick-city/IMPORT.txt",
+   "size": 123,
+   "sha256": "80ca99ecc5122162fe22868ed79b2b78612cdd9383c9d98e044185466ff91b3c"
   },
   {
    "path": "audio/maverick-city/playlist.json",
