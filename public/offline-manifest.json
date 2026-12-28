@@ -1,7 +1,7 @@
 {
- "version": "32.0+c0d9cbe2c2b6",
- "count": 388,
- "bytes": 83558806,
+ "version": "32.0+a5bd38764de8",
+ "count": 389,
+ "bytes": 83561188,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1744,6 +1744,11 @@
    "sha256": "1a100803cdc852b5283fcae475d2e5f224c32305c32fd381f48a70db735e5fe5"
   },
   {
+   "path": "vector-glb-weapons.js",
+   "size": 2066,
+   "sha256": "27e53b22877493faf2cc0d8e9aea9ff94ed9218852b08f3a4117ac53204db026"
+  },
+  {
    "path": "vector-guns.js",
    "size": 5629,
    "sha256": "95f9241185213eee56608815434209ae7994f8fc5a2bab80429c20a55d86a5d7"
@@ -1910,8 +1915,8 @@
   },
   {
    "path": "vector3d.js",
-   "size": 175324,
-   "sha256": "8f6b85b9d707570bc90270c04c91136da0d1f25e3aa5e967fe20e20f4ee1f79e"
+   "size": 175640,
+   "sha256": "ba9842494065f1cf961e56f701599c22412a3eb977b00e608b0849dd5fd97ca2"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",
