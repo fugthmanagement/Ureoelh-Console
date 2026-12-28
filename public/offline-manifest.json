@@ -1,7 +1,7 @@
 {
- "version": "32.5+3f9f111fdd1b",
- "count": 2131,
- "bytes": 211940095,
+ "version": "32.5+7867463c06bb",
+ "count": 2152,
+ "bytes": 259648858,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9089,6 +9089,106 @@
    "sha256": "ca89b9cc98513714cdd0537661c4f364ebb8eabb80163fc2097045645ba65def"
   },
   {
+   "path": "audio/maverick-city/01-first-snow.mp3",
+   "size": 2438413,
+   "sha256": "5cb03dc523783af004c2b66ac66cb78398529aef3a40d17eb1f44c12902129c4"
+  },
+  {
+   "path": "audio/maverick-city/02-laundry-on-the-wire.mp3",
+   "size": 2520342,
+   "sha256": "c6de11aeecb49ff8b2243a81fac4689404c63c1d76e2f5c2f2491ff1cf14a09c"
+  },
+  {
+   "path": "audio/maverick-city/03-everything-you-ever-dreamed.mp3",
+   "size": 3081700,
+   "sha256": "db7d89725da92e0b71e349fd120adf0964e2daf97a3d9185b24f3eed5844f612"
+  },
+  {
+   "path": "audio/maverick-city/04-keeping-cool.mp3",
+   "size": 2144747,
+   "sha256": "2002e0030efce406894dddf0edb34b59610ac803ee74976c06de33f20056f8f6"
+  },
+  {
+   "path": "audio/maverick-city/05-snow-drift.mp3",
+   "size": 2431465,
+   "sha256": "f2244eef6333479a5cc3648d21f35b99d8e7b2568684b006da7dc4b04d8336d1"
+  },
+  {
+   "path": "audio/maverick-city/06-windows-down.mp3",
+   "size": 2321752,
+   "sha256": "d714dee6107149799e27b724fe1f03988dfa2ab3facd7c5896349c541297d483"
+  },
+  {
+   "path": "audio/maverick-city/07-2-hour-delay.mp3",
+   "size": 1848518,
+   "sha256": "0d82e92d92b33a6a8dde89bb5fdc2413a6b115a5f2986607f67f43288afacb62"
+  },
+  {
+   "path": "audio/maverick-city/08-glad-to-be-stuck-inside.mp3",
+   "size": 2253740,
+   "sha256": "4888d442d8cc7dcb9f8b2d2b03924d5bb66fd89d5c306b30ac26dd14eb89a77b"
+  },
+  {
+   "path": "audio/maverick-city/09-vintage.mp3",
+   "size": 2436582,
+   "sha256": "abb0ac84ec64b262b349744033800413b3f691f6bf842c6a3dce735ae7969936"
+  },
+  {
+   "path": "audio/maverick-city/10-morning-coffee.mp3",
+   "size": 2688566,
+   "sha256": "f1ebe73e53938f29ff878796ec603c4eada6117869319af3c76ac6b002272e8a"
+  },
+  {
+   "path": "audio/maverick-city/11-a-little-shade.mp3",
+   "size": 2500589,
+   "sha256": "1d529d290d5442b73eaf0f5feeaa650044b0688515027df1e204d6d308ae58b1"
+  },
+  {
+   "path": "audio/maverick-city/12-ghosts.mp3",
+   "size": 1265198,
+   "sha256": "d9548a5a2267e5b701929efb3d86af995c74d7e530d6aede454a72a1151d788d"
+  },
+  {
+   "path": "audio/maverick-city/13-whatever.mp3",
+   "size": 3318320,
+   "sha256": "b0cbeb190d9cb30792aeaef010b4f209564c2ba9209cb92a9359d6cbdf30a6ab"
+  },
+  {
+   "path": "audio/maverick-city/14-ramen.mp3",
+   "size": 1581540,
+   "sha256": "188714dd79ff3c324085fc96d9bf1a9ba031edb0a898ee3582111860fc9a0228"
+  },
+  {
+   "path": "audio/maverick-city/15-pretty-little-lies.mp3",
+   "size": 2940547,
+   "sha256": "ab687556eced214f6615c8b06a98f9a3d6e4e65a7726b4207458fa8154f72542"
+  },
+  {
+   "path": "audio/maverick-city/16-so-broke.mp3",
+   "size": 3108400,
+   "sha256": "f3b49f3e4c8a3a664e1bb43159b3668017aa4c092b4c1a630f78cf8e9d8e5d38"
+  },
+  {
+   "path": "audio/maverick-city/17-come-again.mp3",
+   "size": 2562390,
+   "sha256": "4da1c4b0f4ecf8fa29065f38325f906fd1c44e56990b3dbce4bc3f9049b528fc"
+  },
+  {
+   "path": "audio/maverick-city/18-something-in-the-air.mp3",
+   "size": 1848526,
+   "sha256": "bc814c8d26a272725543d85da1f4cb6720b5a93f12335f10ff507e7985e8218f"
+  },
+  {
+   "path": "audio/maverick-city/19-waves.mp3",
+   "size": 1968465,
+   "sha256": "7075eacb859627273326b3087d1df4bd6a5e4beac79dab4a046ee9d57b6ca00d"
+  },
+  {
+   "path": "audio/maverick-city/20-creature-comforts.mp3",
+   "size": 2448660,
+   "sha256": "b42e934f7ffa5462730af6d9f5c88ff136e70910b6b5936b0a606669ad2d57f4"
+  },
+  {
    "path": "audio/maverick-city/IMPORT-RETRY.txt",
    "size": 67,
    "sha256": "3bef16f5f92a0d9f6be2294120ac60e58a5c0983e22a18cb2cf3508d245801a4"
@@ -9097,6 +9197,11 @@
    "path": "audio/maverick-city/IMPORT.txt",
    "size": 123,
    "sha256": "80ca99ecc5122162fe22868ed79b2b78612cdd9383c9d98e044185466ff91b3c"
+  },
+  {
+   "path": "audio/maverick-city/README.txt",
+   "size": 303,
+   "sha256": "0a7f63874b905988a2b86d3c8ed7075c39c72844636b853b18d0a9ea484aec16"
   },
   {
    "path": "audio/maverick-city/playlist.json",
