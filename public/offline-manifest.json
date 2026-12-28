@@ -1,7 +1,7 @@
 {
- "version": "32.0+b2ad9dad64cd",
+ "version": "32.0+d3b448dd2a04",
  "count": 388,
- "bytes": 83552789,
+ "bytes": 83552823,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1910,8 +1910,8 @@
   },
   {
    "path": "vector3d.js",
-   "size": 175223,
-   "sha256": "f1a024e9b3f8e96bcf7ffd72e922e6379a3c955b72b16e405068c565d5a79fc3"
+   "size": 175257,
+   "sha256": "6043d9f2a3d06a3c5cc2c1f852ec0eadd398a19cb8498f26ef9549a099e828ef"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",
