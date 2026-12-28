@@ -62,7 +62,7 @@ stick.onpointerdown=e=>{stickId=e.pointerId;drag(e);stick.setPointerCapture(e.po
 // one finger on the world looks around (up/down too), two fingers zoom
 let pitch=.38,zoom=11,pinch=0,looked=0;const touches=new Map(),cv=renderer.domElement,gap=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 cv.onpointerdown=e=>{touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touches.size===2)pinch=gap()};
-addEventListener('pointermove',e=>{const p=touches.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;looked=2.5;const sens=G.s.settings?.lookSensitivity??1;if(touches.size>1){const g=gap();zoom=clamp(zoom-(g-pinch)*.06,4,34);pinch=g}else{yaw-=dx*.008*sens;pitch=clamp(pitch+dy*.006*sens*(G.s.settings?.invertY?-1:1),-.55,1.35)}});
+addEventListener('pointermove',e=>{const p=touches.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;looked=2.5;const sens=G.s.settings?.lookSensitivity??1,aimSens=G.aiming?(G.s.settings?.aimSensitivity??1):1;if(touches.size>1){const g=gap();zoom=clamp(zoom-(g-pinch)*.06,4,34);pinch=g}else{yaw-=dx*.008*sens*aimSens;pitch=clamp(pitch+dy*.006*sens*aimSens*(G.s.settings?.invertY?-1:1),-.55,1.35)}});
 for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>touches.delete(e.pointerId));
 addEventListener('wheel',e=>{zoom=clamp(zoom+e.deltaY*.02,4,34)},{passive:true});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='e')$('act').click()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
