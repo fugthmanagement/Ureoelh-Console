@@ -2,7 +2,7 @@
 import {G,PLACES,say} from './city3d.js?v=15';
 const road=v=>Math.max(-4,Math.min(3,Math.round((v-22)/44)))*44+22,me=()=>(G.car?G.car.g:G.hero).position;
 const ways=()=>G.s.ways||=[];
-function target(){const w=ways()[0];if(w)return{x:w.x,z:w.z,name:'Waypoint',way:true};const side=G.side?.blips?.()[0];if(side)return{x:side.x,z:side.z,name:side.t||'Side mission',side:true};const o=G.objective||{},p=o.at&&PLACES[o.at];if(p)return{x:p.door.x,z:p.door.z,name:o.text||p.name};return o.x!==undefined?{x:o.x,z:o.z,name:o.text}:null}
+function target(){const side=G.side?.blips?.()[0];if(side)return{x:side.x,z:side.z,name:side.t||'Side mission',side:true};const w=ways()[0];if(w)return{x:w.x,z:w.z,name:'Waypoint',way:true};const o=G.objective||{},p=o.at&&PLACES[o.at];if(p)return{x:p.door.x,z:p.door.z,name:o.text||p.name};return o.x!==undefined?{x:o.x,z:o.z,name:o.text}:null}
 function route(a,b){const ax=road(a.x),bz=road(b.z);return [[a.x,a.z],[ax,a.z],[ax,bz],[b.x,bz],[b.x,b.z]]}
 let path=[],goal=null;
 // several waypoints, visited in the order placed; tap one again to remove it. They only show on the radar and map.
