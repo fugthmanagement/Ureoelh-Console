@@ -200,7 +200,7 @@ Still missing next to Call of Duty Mobile:
 - [x] Smooth/Classic character setting (Settings > Graphics), blob shadows, swim/sprint animation, hit knockback
 - [x] Planned (GOAP) mission line after chapter 1
 - [ ] Full ragdoll physics (now: knockback, stumble, limb jerk, tumbling falls)
-- [ ] Shopping carts + furnished interiors with shoppers in every store (carts: Threads, Corner Store only)
+- [ x] Shopping carts + furnished interiors with shoppers in every store (carts: Threads, Corner Store only)
 - [ ] Rebuild of side missions; pause-menu options with no system behind them (language, color blind, dialogue volume)
 - [ ] HUD/aim to match the GTA screenshots more closely
 
@@ -211,6 +211,6 @@ Still missing next to Call of Duty Mobile:
 - [x] 4. Cousin talks before each story mission; side jobs and calls no longer take the main waypoint
 - [x] 5. Side hustles: phone list with timers; calls never interrupt main mission
 - [x] 6. Licks: partner joins and gets away with you (or runs)
-- [ ] 7. Furnished stores with shoppers and carts
+- [ x] 7. Furnished stores with shoppers and carts
 - [x] 8. Ragdoll: knocked-down people and police tumble, bounce, limbs loose
 - [ ] 9. Long speed playtest, fix jiggle/breakage
