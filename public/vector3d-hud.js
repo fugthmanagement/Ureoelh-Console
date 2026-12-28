@@ -38,4 +38,5 @@ ready(()=>{
  let b=$('vsAllBtn');if(!b){b=document.createElement('button');b.id='vsAllBtn';b.type='button';b.hidden=true;b.textContent='MAP';b.setAttribute('aria-label','Open full tactical map');h.append(b)}
  b.onclick=()=>{if(window.VS?.openTacticalMap)window.VS.openTacticalMap();else $('radar')?.click()};
 });
+ready(()=>{const radar=$('radar');if(radar&&!radar.dataset.mapTapBound){radar.dataset.mapTapBound='1';radar.addEventListener('click',()=>window.VS?.openTacticalMap?.())}});
 })();
