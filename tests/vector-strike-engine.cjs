@@ -12,6 +12,7 @@ assert.match(hud,/PLAY NOW/,'lobby has a direct play action');
 assert.match(arena,/function buildMap/,'arena map builder remains available');
 const maps=fs.readFileSync('public/vector-maps.js','utf8');
 const glb=fs.readFileSync('public/vector-glb-weapons.js','utf8');
+const cityGlb=fs.readFileSync('public/vector-city-glb.js','utf8');
 assert.match(arena,/'Mid-City':\{limit:58/,'Mid-City arena is registered');
 assert.match(arena,/'Downtown':\{limit:66/,'Downtown arena is registered');
 assert.match(arena,/'Subway':\{limit:54/,'Subway arena is registered');
@@ -20,6 +21,9 @@ assert.match(arena,/A sunken station throat/,'subway includes a playable tunnel 
 assert.match(maps,/single front-facing atlas/,'distant city backdrop is rendered as static billboards');
 assert.match(glb,/GLTFLoader/,'uploaded GLB weapon pack is loaded through GLTFLoader');
 assert.match(glb,/assets\/models\/guns/,'weapon variants resolve to committed GLB assets');
+assert.match(cityGlb,/assets\/models\/cars/,'urban traffic resolves to committed car GLBs');
+assert.match(game,/mapObject:o=>mapObjects\.push\(o\)/,'city map props enter the static map registry');
+assert.match(game,/attachCityTraffic\(scene,mapObjects\)/,'city traffic GLBs attach after map generation');
 assert.match(game,/loadWeaponAsset\(i,career\.variants\?\.\[i\]\)/,'weapon equip uses the selected GLB with procedural fallback');
 assert.match(game,/if\(\(cullFrame\+\+%3\)===0\)chunkCull\(\)/,'camera-aware culling runs during gameplay');
 assert.match(game,/!o\.isMesh\|\|o\.isInstancedMesh\|\|o\.userData\.noCull\|\|!o\.geometry/,'large instanced fields are not culled using invalid single-mesh bounds');
