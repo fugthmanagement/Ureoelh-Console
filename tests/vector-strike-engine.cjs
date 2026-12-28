@@ -21,7 +21,7 @@ assert.match(game,/rayBlock\(muzzle,forward,w\.range\)/,'player shots collide fr
 assert.match(game,/throwPitch=clamp\(pitch,-\.35,1\.15\)/,'grenade trajectory follows vertical aim');
 assert.match(game,/lethalBtn\.onpointerdown/,'grenade can be held and charged before release');
 assert.match(game,/const holder=third\?p\.g:camera/,'held grenade is visible in first-person and third-person');
-assert.match(game,/lethalAimId!==null\?'THROW'/,'grenade charge remains visible while the player holds the throw control');
+assert.match(game,/lethalAimId!==null\?'THROW /,'grenade charge remains visible while the player holds the throw control');
 assert.match(game,/backpackLevel\(\)/,'loadout backpack level scales carrying capacity');
 assert.match(html,/presetBackpack/,'backpack level is selectable in loadout presets');
 assert.match(arena,/randomStreak/,'bots receive randomized scorestreaks');
