@@ -3,6 +3,7 @@
   "updated": "2026-12-28T23:30:00-05:00",
   "branch": "main",
   "notes": [
+    "Vector Strike 32.5: bumped the offline cache and module URLs so the corrected ADS sight and ten sentry profiles are fetched instead of stale cached scripts.",
     "Vector Strike 32.5: first-person ADS sight height is recalculated from the fitted GLB sight/optic geometry instead of the old procedural cube weapon, aligning the visible sight with the camera aim axis.",
     "Vector Strike 32.5: all ten sentry platforms now have distinct damage, fire rate, range, health and ammunition, with specialized splash, chain/piercing, burn, EMP stun and team armor support effects. The existing scorestreak picker now displays each platform's combat stats and role.",
     "Vector Strike 32.5: each sentry has a distinct block-built silhouette when optional 3D model packs are disabled; the existing 3D model path remains unchanged.",
