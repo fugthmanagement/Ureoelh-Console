@@ -10,7 +10,7 @@ export function createEnvironment({ T, scene, rand = Math.random }) {
     Pinewood: { ground: '#536b42', wet: '#354d39', rock: '#68695e', grass: '#61794b', puddles: 24, rocks: 58, shrubs: 110, logs: 26, trees: 52, fog: 0.012 },
     'Iron District': { ground: '#727978', wet: '#384b50', rock: '#62696a', grass: '#65705d', puddles: 15, rocks: 18, shrubs: 12, logs: 0, trees: 0, fog: 0.007 },
     'Coastal Port': { ground: '#9a927d', wet: '#385d6c', rock: '#777d79', grass: '#8b9879', puddles: 22, rocks: 42, shrubs: 32, logs: 5, trees: 12, fog: 0.009 },
-    'Neon District': { ground: '#353746', wet: '#263a4b', rock: '#555767', grass: '#505c55', puddles: 20, rocks: 10, shrubs: 8, logs: 0, trees: 0, fog: 0.006 },
+    'Mid-City':{surface:'concrete',wet:false,foliage:0},'Downtown':{surface:'concrete',wet:false,foliage:0},'Subway':{surface:'metal',wet:true,foliage:0},'Neighborhood':{surface:'concrete',wet:false,foliage:1},'Neon District': { ground: '#353746', wet: '#263a4b', rock: '#555767', grass: '#505c55', puddles: 20, rocks: 10, shrubs: 8, logs: 0, trees: 0, fog: 0.006 },
     Nuketown: { ground: '#a99a70', wet: '#566b70', rock: '#77766c', grass: '#7c9256', puddles: 9, rocks: 12, shrubs: 36, logs: 0, trees: 10, fog: 0.006 },
     Crash: { ground: '#b29a6b', wet: '#685b48', rock: '#8a795e', grass: '#8d8758', puddles: 7, rocks: 76, shrubs: 24, logs: 3, trees: 4, fog: 0.006 },
     Highlands: { ground: '#647b59', wet: '#3e5a50', rock: '#73786e', grass: '#738b60', puddles: 36, rocks: 120, shrubs: 140, logs: 38, trees: 44, fog: 0.004 },
