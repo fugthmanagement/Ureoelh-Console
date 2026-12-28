@@ -8,6 +8,8 @@ on:
       - 'public/vector3d.html'
       - 'public/vector3d.css'
       - 'public/vector3d-presentation.js'
+      - 'public/vector3d-hud.js'
+      - 'public/vector-pack.js'
       - 'public/vector-arena.js'
       - 'public/vector-maps.js'
       - 'public/vector-glb-weapons.js'
@@ -42,6 +44,8 @@ jobs:
           node --input-type=module --check < public/vector-mountain.js
           node --input-type=module --check < public/vector-environment.js
           node --check public/vector3d-presentation.js
+          node --check public/vector3d-hud.js
+          node --input-type=module --check < public/vector-pack.js
           node --check public/sw.js
       - name: Verify engine invariants
         run: node tests/vector-strike-engine.cjs
