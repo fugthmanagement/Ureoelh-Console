@@ -8,8 +8,8 @@ function build(k,color){const g=new T.Group();if(k.bike){mesh(g,unit,color,0,.8,
  else{const low=k.name!=='Sedan'?-.12:0;mesh(g,unit,color,0,.8+low,0,2,.7,4.2);mesh(g,unit,'#1a2233',0,1.38+low,-.3,1.8,.55,2);for(const x of [-.95,.95])for(const z of [-1.35,1.35])mesh(g,wheel,'#111',x,.42,z).rotation.z=Math.PI/2;for(const x of [-.65,.65]){mesh(g,unit,'#fff6c0',x,.85+low,2.12,.45,.2,.05);mesh(g,unit,'#ff2a3c',x,.85+low,-2.12,.45,.2,.05)}}
  G.scene.add(g);return g}
 function seated(shirt){const p=person(shirt);p.legs[0].rotation.x=p.legs[1].rotation.x=-1.4;p.arms[0].rotation.x=p.arms[1].rotation.x=-1.1;return p}
-export const cars=Array.from({length:22},(_,i)=>{const kind=KINDS[i%7===3?2:i%4===1?3:i%5===2?1:0],g=build(kind,pick(['#c4323f','#2f6fd0','#e0b030','#1f9b8b','#7a3fa0','#d8d8e0','#222831'])),vertical=i%2===0,dir=i%4<2?1:-1,road=(i%7-4)*44+22+dir*3,p=rnd(-150,150);
- const c={g,kind,kindIndex:KINDS.indexOf(kind),vertical,dir,road,baseRoad:road,p,speed:rnd(9,15),v:0,hp:100,driver:null,hot:false,parked:i>=18};
+export const cars=Array.from({length:22},(_,i)=>{const taxi=i%8===0,kind=KINDS[i%7===3?2:i%4===1?3:i%5===2?1:0],g=build(kind,taxi?'#e4bd35':pick(['#c4323f','#2f6fd0','#e0b030','#1f9b8b','#7a3fa0','#d8d8e0','#222831'])),vertical=i%2===0,dir=i%4<2?1:-1,road=(i%7-4)*44+22+dir*3,p=rnd(-150,150);if(taxi){mesh(g,unit,'#fff2b2',0,1.82,0,.8,.16,.55);mesh(g,unit,'#111',0,1.94,0,.34,.08,.3)}
+ const c={g,kind,kindIndex:KINDS.indexOf(kind),vertical,dir,road,baseRoad:road,p,speed:rnd(9,15),v:0,hp:100,driver:null,hot:false,taxi,parked:i>=18};
  if(!c.parked){c.driver=seated(pick(['#ffad72','#76d9ff','#74d6a0','#e8e8f0']));g.add(c.driver);c.driver.position.set(kind.bike?0:-.4,kind.bike?.25:-.05,0)}
  place(c);return c});
 function place(c){c.g.position.set(c.vertical?c.road:c.p,0,c.vertical?c.p:c.road);c.g.rotation.y=c.vertical?(c.dir>0?0:Math.PI):c.dir*Math.PI/2}
@@ -45,13 +45,18 @@ exitBtn.onclick=()=>leave();
 function sell(c){if(G.wanted>0)return say('Chop shop: You are too hot. Lose the police first.');const value=Math.round(c.kind.price*(c.hp/100)*(c.hot?.6:1));
  panel('Chop Shop',`${c.kind.name}, ${Math.round(c.hp)}% condition${c.hot?', reported stolen (pays less)':''}.`,[['📝 Register to me — $20',()=>G.register?.(c)],[`Sell for $${value}`,()=>{if(c.reg!=null)return say('That one is registered to you. It is not for sale.');leave();G.s.cash+=value;c.mine=c.hot=false;c.hp=100;c.parked=true;c.g.position.set(rnd(-150,150),0,(Math.random()<.5?-1:1)*(44*(1+Math.random()*2|0))+19);say('Sold: +$'+value)}]])}
 let chopAsked=false;
-G.hooks.push((dt,t)=>{const h=G.hero.position,me=G.car?G.car.g.position:h;
+function leaveRide(){const c=G.ride;if(!c)return;G.ride=null;G.scene.add(G.hero);const a=c.g.rotation.y;G.hero.position.set(c.g.position.x+Math.cos(a)*2,0,c.g.position.z-Math.sin(a)*2);G.hero.visible=true;say('Ride ended. Thanks for the lift.',2);save()}
+G.leaveRide=leaveRide;
+function requestRide(c){const taxi=!!c.taxi,fee=taxi?15:0;panel(taxi?'Taxi service':'Ask for a ride',taxi?'Need a lift? A local taxi will take you across town for $15.':'Ask the driver if they can give you a lift.',[['Ask for a ride'+(fee?' — $15':''),()=>{if(G.s.cash<fee)return say('You need $15 for the taxi.');if(!taxi&&Math.random()>.38)return say(pick(['Nah, I do not know you like that.','Sorry, I am already late.','Not today, boss.']),3);if(taxi&&Math.random()>.92)return say('Taxi is off duty. Try another one.');G.s.cash-=fee;G.ride=c;c.rideTime=10+Math.random()*5;G.scene.remove(G.hero);c.g.add(G.hero);G.hero.position.set(-.55,.82,-.15);G.hero.rotation.set(0,0,0);G.hero.visible=true;say(taxi?'Taxi driver: Where to? Enjoy the ride.':'Driver: Hop in. I am heading that way.',3);save()}],['Never mind',()=>{}]])}
+
+G.hooks.push((dt,t)=>{const h=G.ride?G.ride.g.position:G.hero.position,me=G.car?G.car.g.position:h;
  // traffic
  const phase=(t/9|0)%2;lampA.color.set(phase?'#ff2a3c':'#2bff6a');lampB.color.set(phase?'#2bff6a':'#ff2a3c');
  for(const c of cars){if(c===G.car||c.parked||!c.driver)continue;const x=c.g.position.x,z=c.g.position.z,ahead=c.vertical?(me.z-z)*c.dir:(me.x-x)*c.dir,side=c.vertical?Math.abs(me.x-x):Math.abs(me.z-z);const fx=Math.sin(c.g.rotation.y),fz=Math.cos(c.g.rotation.y),jam=[...cars,...cops].some(o=>{if(o===c||!o.g.visible)return false;const dx=o.g.position.x-x,dz=o.g.position.z-z,f=dx*fx+dz*fz;return f>0&&f<7&&Math.abs(dx*fz-dz*fx)<2.4});c.stuck=jam?(c.stuck||0)+dt:0;if(c.stuck>2.2&&!c.laneShift){c.laneShift=(Math.random()<.5?-1:1)*2.6;c.road=c.baseRoad+c.laneShift}else if(!jam&&c.laneShift&&c.stuck>0.8){c.road=c.baseRoad;c.laneShift=0}
   const inWay=side<2.2&&ahead>0&&ahead<9;c.wait=inWay?(c.wait||0)+dt:0;if(c.wait>2.5&&c.wait-dt<=2.5&&Math.hypot(me.x-x,me.z-z)<12)say('🚗 HONK! HONK! "Move!"',1.6);if(c.wait>5)c.swerve=2.5;c.swerve=Math.max(0,(c.swerve||0)-dt);
   const next=((c.p*c.dir-22)%44+44)%44,red=(c.vertical?phase===1:phase===0)&&next>35&&next<39;const goal=((inWay&&!c.swerve)||(jam&&c.stuck<=5)||red)?0:c.speed*(G.stopAt&&c.g.position.distanceTo({x:G.stopAt.x,y:0,z:G.stopAt.z})<25?.3:1);c.roll=(c.roll??goal)+(goal-(c.roll??goal))*Math.min(1,dt*(goal?1.5:6));c.p+=c.roll*c.dir*dt;if(c.p*c.dir>160)c.p=-160*c.dir;place(c);if(c.swerve){const k=Math.sin(Math.min(1,c.swerve/2.5)*Math.PI)*3.2*c.dir;if(c.vertical)c.g.position.x-=k;else c.g.position.z+=k}}
  for(const f of flee){f.t-=dt;move(f.g.position,6*dt,3*dt);f.g.rotation.y=1.1;walk(f.g,true,t);if(f.t<0)G.scene.remove(f.g)}flee=flee.filter(f=>f.t>0);
+ if(G.ride){G.ride.rideTime-=dt;if(G.ride.rideTime<=0)leaveRide()}
  const c=G.car;
  if(c){const k=G.keys,throttle=(gas||k.w||k[' '])?1:(brake||k.s)?-1:0,steer=(k.a?1:0)-(k.d?1:0);c.v+=throttle*(throttle<0&&c.v>0?30:14)*dt;c.v*=1-dt*(throttle?.35:1.4);c.v=Math.max(-8,Math.min(c.kind.max,c.v));c.g.rotation.y+=steer*dt*(c.kind.bike?2.4:1.8)*Math.max(-1,Math.min(1,c.v/7));
   const a=c.g.rotation.y,p=c.g.position,bx=p.x,bz=p.z;move(p,Math.sin(a)*c.v*dt,Math.cos(a)*c.v*dt);if(Math.hypot(p.x-bx,p.z-bz)<Math.abs(c.v)*dt*.6){if(Math.abs(c.v)>10){c.hp=Math.max(20,c.hp-Math.abs(c.v)*.6);say('Crash!',1.5)}c.v*=.3}
@@ -60,7 +65,7 @@ G.hooks.push((dt,t)=>{const h=G.hero.position,me=G.car?G.car.g.position:h;
   for(const n of G.people||[])if(!n.down&&Math.abs(c.v)>6&&n.g.position.distanceTo(p)<2){G.hurt(n,100,true);c.v*=.7}
   G.action={label:'Gas',run(){}};
   const d=PLACES.chop.door,inShop=Math.hypot(p.x-d.x,p.z-d.z)<9&&Math.abs(c.v)<3;if(inShop&&!chopAsked)sell(c);chopAsked=inShop}
- else{let best=null,bd=3.6;for(const v of cars){const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best)G.action={label:best.driver?'Jack it':'Drive',run:()=>enter(best)}}
+ else{let best=null,bd=3.6;for(const v of cars){const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best)G.action=best.driver?{label:best.taxi?'Taxi':'Ride',run:()=>requestRide(best)}:{label:'Drive',run:()=>enter(best)}}
  // police
  const stars=Math.ceil(G.wanted||0);if(stars){heatT+=dt;let seen=false;
   cops.forEach((k,i)=>{const on=i<Math.min(G.units?.cruisers??9,[0,2,3,4,6,7,9][stars]),tier=stars>=6?['#4d5a32',1.5]:stars===5?['#9a8456',1.3]:stars===4?['#1b2a55',1.25]:['#101418',1];k.g.children[0].material.color.set(tier[0]);k.g.scale.setScalar(tier[1]);if(on&&!k.g.visible){k.g.visible=true;k.g.position.set(me.x+Math.cos(i*2.3)*55,0,me.z+Math.sin(i*2.3)*55)}if(!on){k.g.visible=false;return}const p=k.g.position,dx=me.x-p.x,dz=me.z-p.z,d=Math.hypot(dx,dz)||1;if(d<30&&(!G.los||G.los(p,me))){seen=true;G.zone={x:me.x,z:me.z,r:34+stars*11}}
