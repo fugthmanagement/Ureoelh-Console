@@ -6,12 +6,14 @@ One APK that runs the whole Ureoelh site inside a WebView, fully offline, with a
 
 - **Whole site in one app.** The entire `public/` folder is bundled into the APK (`assets/site`). The first launch works with no network.
 - **Offline (slider left).** The WebView is blocked from the network. Everything runs from the local copy.
-- **Live (slider past halfway, then released).** The app fetches `offline-manifest.json` from the published site, compares SHA-256 hashes, and downloads only files that are new or changed. Each file is verified before it replaces the old one. Files the site no longer ships are removed. Then the page reloads on the fresh copy with network allowed (cloud features work).
+- **Live / Offline switch.** Live enables network access and starts a verified content sync; Offline blocks network access and runs the installed copy.
+- **Update source switch.** Choose **GitHub Pages** or **Vercel** independently of Live / Offline. The choice is remembered. GitHub Pages is the default fallback; choose Vercel again when it is healthy.
+- Sync downloads `offline-manifest.json`, compares SHA-256 hashes, downloads only changed files, verifies each file before replacing it, and removes files no longer published.
 - The last Live/Offline choice is remembered. If Live was on at launch, a sync starts automatically.
 
 ## App screens
 
-- Native home screen (game cards, search, Live switch, sync progress, settings).
+- Native home screen (game cards, search, Live / Offline switch, GitHub Pages / Vercel source switch, sync progress, settings).
 - Games open full screen with system bars hidden; the Android back gesture returns home.
 
 ## Signing
@@ -36,8 +38,8 @@ Requires Android 7.0 (API 24) or newer.
 
 ## Things to check
 
-- `SITE_URL` in `app/build.gradle` is set to `https://fugthmanagement.github.io/Ureoelh-Console/public/`. Change it if the Pages address differs.
-- The live sync only sees what is published. After changing `public/`, run `node tools/make-offline-manifest.js` and push, so `offline-manifest.json` on the site matches the files. Otherwise Live will not pick up the change.
+- `GITHUB_PAGES_SITE_URL` and `VERCEL_SITE_URL` in `app/build.gradle` are the two selectable sync origins. GitHub Pages publishes the contents of `public/` at `https://fugthmanagement.github.io/Ureoelh-Console/`.
+- GitHub Pages is published automatically by `.github/workflows/github-pages.yml` from `main`; it regenerates `offline-manifest.json` before publishing. The Vercel option remains available for when that deployment is healthy.
 - The APK is about 46 MB because `vector-music/` is bundled. Audio seeking inside the cached copy may be limited because range requests are answered with the full file.
 - Cloud sign-in and Firebase need the network, so they only work in Live mode.
 - The build was not compiled in the environment where it was written (no Android SDK available there). Build it in Android Studio and report any error.
