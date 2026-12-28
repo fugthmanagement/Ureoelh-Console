@@ -1,7 +1,7 @@
 {
- "version": "32.2+045c8bd3f926",
+ "version": "32.2+2edadda4da2a",
  "count": 450,
- "bytes": 89398392,
+ "bytes": 89398445,
  "files": [
   {
    "path": "CREDITS.json",
@@ -2205,8 +2205,8 @@
   },
   {
    "path": "vector3d-presentation.js",
-   "size": 8932,
-   "sha256": "4b9947250b5aaba834325484105a2fdcd614c6ae6041236f3331fe08626fd89d"
+   "size": 8985,
+   "sha256": "b1b35b24bf9488dfe970715b20181ab2c7ca85057b45dcf88622f2cee5fea877"
   },
   {
    "path": "vector3d.css",
