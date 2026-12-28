@@ -21,6 +21,8 @@ assert.match(arena,/A sunken station throat/,'subway includes a playable tunnel 
 assert.match(maps,/single front-facing atlas/,'distant city backdrop is rendered as static billboards');
 assert.match(glb,/GLTFLoader/,'uploaded GLB weapon pack is loaded through GLTFLoader');
 assert.match(glb,/assets\/models\/guns/,'weapon variants resolve to committed GLB assets');
+assert.match(glb,/\[\], \/\/ No LMG GLBs exist/,'LMG keeps its purpose-built procedural model when the pack has no LMG GLB');
+assert.match(glb,/if\(!list\.length\)return null/,'missing GLB classes do not request an unrelated weapon model');
 assert.match(cityGlb,/assets\/models\/cars/,'urban traffic resolves to committed car GLBs');
 assert.match(game,/mapObject:o=>mapObjects\.push\(o\)/,'city map props enter the static map registry');
 assert.match(game,/attachCityTraffic\(scene,mapObjects\)/,'city traffic GLBs attach after map generation');
