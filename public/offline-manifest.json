@@ -1,7 +1,7 @@
 {
- "version": "32.5+17c9a6e0d673",
+ "version": "32.5+86e3414fcd61",
  "count": 2116,
- "bytes": 211765233,
+ "bytes": 211765811,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9130,8 +9130,8 @@
   },
   {
    "path": "city-cars.js",
-   "size": 15263,
-   "sha256": "dab0d60839f1bb87b8c32b36873e678faa742c827c9d61b7839b97c55a36eea1"
+   "size": 15446,
+   "sha256": "12745d6d8383deb5d158a76e6535fabb80649044055be3c5d382526511c1b212"
   },
   {
    "path": "city-cinematic.js",
@@ -9240,8 +9240,8 @@
   },
   {
    "path": "city-pause.js",
-   "size": 11583,
-   "sha256": "b56d3091a6a94c037e83203300e3c0e5adc1b7ce1fc735bb39181f36343ca7df"
+   "size": 11968,
+   "sha256": "01cdbd9c897b2308eea24304ce0d316de1d4b41ddee937d0be7c8db132452666"
   },
   {
    "path": "city-phone.js",
@@ -9280,8 +9280,8 @@
   },
   {
    "path": "city-view.js",
-   "size": 4445,
-   "sha256": "75531d5be964e0502af2bb6db0e627a47fc65a769c573a595604b113c3319f9b"
+   "size": 4455,
+   "sha256": "bc9819e817fc8d14cff174f3ae56546a524c65e9403b116fcf5343d99aa90d77"
   },
   {
    "path": "city-world.js",
@@ -10181,7 +10181,7 @@
   {
    "path": "sw.js",
    "size": 12264,
-   "sha256": "f313da878ddfe27462a164a68228cc4a004279794eb9f49242bea07c05531407"
+   "sha256": "cfdd18a88dadd9dffefaf8899832f490e63889290f353404280879ff68977f69"
   },
   {
    "path": "thumbs/blocks.svg",
