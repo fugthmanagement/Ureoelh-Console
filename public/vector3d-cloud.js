@@ -7,8 +7,9 @@ function currentLayout(){try{return window.VSHudLayout?.get?.()||JSON.parse(loca
 function snapshot(){const career=JSON.parse(JSON.stringify(window.VS?.career||{}));career.savedAt=Date.now();return {schema:'vector-strike-career-v1',savedAt:Date.now(),career,hudLayout:currentLayout()}}
 async function flush(){if(!uid||!cloud||hydrating||!window.VS)return;try{await cloud.saveWorld(WORLD,snapshot());status('Cloud save synced · '+new Date().toLocaleTimeString())}catch(e){status('Cloud save pending · '+(e.code||e.message||'connection issue'))}}
 function queue(){if(!uid||hydrating)return;clearTimeout(timer);timer=setTimeout(flush,1800)}
-async function hydrate(){if(!uid||!cloud||!window.VS)return;hydrating=true;status('Checking cloud save…');try{
- const remote=await cloud.loadWorld(WORLD),here=local(),valid=remote?.schema==='vector-strike-career-v1'&&remote.career&&typeof remote.career==='object';
+function setPlayEnabled(enabled){const nodes=[document.getElementById('deploy'),...document.querySelectorAll('#vsx [data-a="play"]')].filter(Boolean);for(const n of nodes){n.disabled=!enabled;n.style.opacity=enabled?'':'0.55';n.style.pointerEvents=enabled?'':'none'}}
+async function hydrate(){if(!uid||!cloud||!window.VS)return;hydrating=true;setPlayEnabled(false);status('Checking cloud save…');try{
+ let remote=await cloud.loadWorld(WORLD);if(!remote){const legacy=await cloud.loadWorld('fps');if(legacy?.schema==='vector-strike-career-v1'||legacy?.career?.presets&&legacy?.career?.level)remote=legacy}const here=local(),valid=remote?.schema==='vector-strike-career-v1'&&remote.career&&typeof remote.career==='object'||!!(remote?.career?.presets&&remote?.career?.level);
  if(valid&&(!here||(remote.savedAt||0)>(here.savedAt||0))){
   Object.assign(window.VS.career,remote.career);window.VS.career.savedAt=remote.savedAt||Date.now();localStorage.setItem(LOCAL,JSON.stringify(window.VS.career));window.VS.refresh?.();
   if(remote.hudLayout?.version===1){layout=remote.hudLayout;window.VSHudLayout?.load?.(layout);localStorage.setItem('vector-hud-layout-v1',JSON.stringify(layout))}
@@ -16,7 +17,7 @@ async function hydrate(){if(!uid||!cloud||!window.VS)return;hydrating=true;statu
  }else if(valid){if(here&&(here.savedAt||0)>(remote.savedAt||0))await cloud.saveWorld(WORLD,snapshot());status('Latest local progress retained · cloud connected')}
  else if(remote){status('A cloud record exists in another format; it was left untouched')}
  else{await cloud.saveWorld(WORLD,snapshot());status(here?'This device save uploaded to your account':'Cloud save initialized')}
- }catch(e){status('Could not load cloud save · local progress is safe')}finally{hydrating=false}}
+ }catch(e){status('Could not load cloud save · local progress is safe')}finally{hydrating=false;setPlayEnabled(true)}}
 function createUi(){if($('vsCloudOpen'))return;const brand=document.querySelector('#lobby .brand');if(!brand)return;
  const b=document.createElement('button');b.id='vsCloudOpen';b.type='button';b.textContent='ACCOUNT / CLOUD SAVE';b.onclick=()=>$('vsCloudDialog').showModal();brand.append(b);
  const d=document.createElement('dialog');d.id='vsCloudDialog';d.innerHTML='<form method="dialog" class="vsCloudCard"><header><b>PLAYER ACCOUNT</b><button id="vsCloudClose" type="submit">✕</button></header><p id="vsCloudStatus">Guest · progress saves on this device.</p><label>Email<input id="vsCloudEmail" type="email" autocomplete="username" placeholder="you@example.com"></label><label>Password<input id="vsCloudPassword" type="password" autocomplete="current-password" placeholder="Account password"></label><div class="vsCloudActions"><button id="vsCloudSignIn" type="button">SIGN IN</button><button id="vsCloudRegister" type="button">CREATE ACCOUNT</button><button id="vsCloudLoad" type="button">LOAD CLOUD SAVE</button><button id="vsCloudSignOut" type="button">SIGN OUT</button></div><small>Vector Strike career and HUD layout are saved to this account. Local progress remains on this device too.</small></form>';
