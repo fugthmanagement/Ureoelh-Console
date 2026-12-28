@@ -37,7 +37,7 @@ assert.match(arena, /tag\('container'/, 'container symbols are supported on the 
 assert.match(arena, /type:'sentry'/, 'deployed sentries are registered on the tactical map');
 assert.match(game, /visible=dist<68/, 'enemy map visibility is constrained by proximity and line of sight');
 assert.match(arena, /e\.pos\.distanceTo\(q\.g\.position\)<\(q\.range\|\|58\)/, 'sentry scans a useful local radius');
-assert.match(arena, /streakDamage\(tgt,15\*api\.flak\(tgt\),q\.owner,'sentry'\)/, 'sentry kills are attributed to the calling player or NPC');
+assert.match(arena, /streakDamage\(tgt,st\.damage\*api\.flak\(tgt\),q\.owner,'sentry'\)/, 'sentry damage and kill attribution use the selected platform profile');
 assert.match(html, /id="reviveButton"/, 'touch HUD exposes the revive hold control');
 assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the in-match scorestreak picker');
 assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invokes the real game action');
