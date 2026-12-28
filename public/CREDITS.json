@@ -49,5 +49,137 @@
     "source": "Original project art direction; palette values and material harmonization authored for Maverick City",
     "file": "city-art-direction.json"
   },
-  "asset_import_status": "No external model binaries imported yet; source packs below are verified candidates, not credits for bundled models."
+  "asset_import_status": "No external model binaries imported yet; source packs below are verified candidates, not credits for bundled models.",
+  "audio_sources": [
+    {
+      "artist": "HoliznaCC0",
+      "collection": "Lo-Fi and Chill (Collection)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://opengameart.org/content/lo-fi-and-chill-collection",
+      "mirror_url": "https://github.com/zuujis-cc0/opengameart-music-19",
+      "tracks": [
+        {
+          "title": "First Snow",
+          "file": "01-first-snow.mp3",
+          "source_sha256": "855a35d81441ec653ceb36b44dbdbd1f750b62a2b530d8ccf2f03172349f6ee8",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Laundry On The Wire",
+          "file": "02-laundry-on-the-wire.mp3",
+          "source_sha256": "931d01538e8f72adb390ccc49c50dd8c482c5aae33b9e39d7b7b8e0037a82102",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Everything You Ever Dreamed",
+          "file": "03-everything-you-ever-dreamed.mp3",
+          "source_sha256": "c5a2e0aa16cd92df54bb76322ab49e83b0bff5c30e751fe74d3a603e3ddb030f",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Keeping Cool",
+          "file": "04-keeping-cool.mp3",
+          "source_sha256": "229c07722dad8ecbdd82a683c5fe7f691cf07fe3d109df9d870d9b09b4a6784b",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Snow Drift",
+          "file": "05-snow-drift.mp3",
+          "source_sha256": "7e7b7f7adeebf4c0da4e309488b1c30d4c50ec9d98b9907086bd735cb911f58a",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Windows Down",
+          "file": "06-windows-down.mp3",
+          "source_sha256": "54dc5dfb84c8ea71fa16866c4ad14d10ae4063e68d03f0f284156826ad882fac",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "2 Hour Delay",
+          "file": "07-2-hour-delay.mp3",
+          "source_sha256": "92d93af6fd4c2e88cf3ae9c3578074cefa7def8a955d92806fc6851b71d748e7",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Glad To Be Stuck Inside",
+          "file": "08-glad-to-be-stuck-inside.mp3",
+          "source_sha256": "22eff9485adec756ca44ee5171f9abda70d3bda7983da355a82ae7f3347dd88a",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Vintage",
+          "file": "09-vintage.mp3",
+          "source_sha256": "42039b4362a0c8fac40fabba2c63de75e7e21d092b58ba00a701283824f3ebf7",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Morning Coffee",
+          "file": "10-morning-coffee.mp3",
+          "source_sha256": "91de2d8f409730a7fa9b0d94f52d5637d7f913e8cee11d54e462a99b06a86758",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "A Little Shade",
+          "file": "11-a-little-shade.mp3",
+          "source_sha256": "89958d422cac586da882319e9129ce0b737a6aa65839970002df0cbb1cdced8f",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Ghosts",
+          "file": "12-ghosts.mp3",
+          "source_sha256": "0a5afb8e48704973f1853a351aad9f560ba68b46728cffe948c67ff457c3b1ac",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Whatever",
+          "file": "13-whatever.mp3",
+          "source_sha256": "2cfda866e25cd05e3c18d32d7f52555bcb8495a49d2c3c43afa8cf4c39227954",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Ramen",
+          "file": "14-ramen.mp3",
+          "source_sha256": "d72b98943805e4f37c3d7c4ee3b82cd912fbe4a993ea7b6b6d926810635ff202",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Pretty Little Lies",
+          "file": "15-pretty-little-lies.mp3",
+          "source_sha256": "54c93ff8236fc19d4060cddb5d21a6f4a9cb6113aaa9f97200c2ca0730175aff",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "So Broke",
+          "file": "16-so-broke.mp3",
+          "source_sha256": "0216026edf40002188977b4bc2301aa1c5621b96d61e42e44ee2bff908d53255",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Come Again",
+          "file": "17-come-again.mp3",
+          "source_sha256": "a4531887f504e8b26b0d9827ee00d2b87a6a15112467433fad309755cd92a52e",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Something In The Air",
+          "file": "18-something-in-the-air.mp3",
+          "source_sha256": "934f53a409b4178b86055cbea80936ce084d5820e26db6034d625175a4200a02",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Waves",
+          "file": "19-waves.mp3",
+          "source_sha256": "cc3ae08b3099d700204e84e6868eba1add9c07b64e21153d14ba6907b46d6ab4",
+          "license": "CC0-1.0"
+        },
+        {
+          "title": "Creature Comforts",
+          "file": "20-creature-comforts.mp3",
+          "source_sha256": "07982da35ea272ff4c4dab555f024816d34c341bc079640dcbc372228cc5572b",
+          "license": "CC0-1.0"
+        }
+      ]
+    }
+  ]
 }
