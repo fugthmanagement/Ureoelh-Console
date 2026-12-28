@@ -1,7 +1,7 @@
 {
- "version": "32.5+ec4ff38c9437",
- "count": 2111,
- "bytes": 204092121,
+ "version": "32.5+2669ef20aef7",
+ "count": 2113,
+ "bytes": 211734967,
  "files": [
   {
    "path": "CREDITS.json",
@@ -32,6 +32,11 @@
    "path": "assets/models/README.md",
    "size": 1517,
    "sha256": "c0ea1a6b82632c7e4ab6e15cee7be323078f56b55180e128a4a55cf0fd270e1b"
+  },
+  {
+   "path": "assets/models/animals/guardian-dog-lite.glb",
+   "size": 7638796,
+   "sha256": "ea4a46108f5ee645a61e6518042e0646741fc8232c477cb643a2d8a30bf9c8ba"
   },
   {
    "path": "assets/models/animals/guardian-dog.glb",
@@ -830,8 +835,8 @@
   },
   {
    "path": "assets/models/index.json",
-   "size": 281854,
-   "sha256": "6eb788e45c8964b03371e8bbaadd2eff3935ffdad4c74ba116c5796adedb22e3"
+   "size": 282207,
+   "sha256": "f6d60f4fc89240b55c35904bd6f9c5d7e2902765aedb2d58403bd99ed6b0a77e"
   },
   {
    "path": "assets/models/interior/bed-8.glb",
@@ -10160,8 +10165,8 @@
   },
   {
    "path": "sw.js",
-   "size": 11344,
-   "sha256": "4c26e45654c1ff8595f1dfd52531fb8a29fcdd2800f445c19425ce0ff7566a46"
+   "size": 11414,
+   "sha256": "6207989c9d448361ffa609e0f4d5551adc9a343304b5f5b6b5a1bd5e6414b794"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -10327,6 +10332,11 @@
    "path": "vector-city.js",
    "size": 6342,
    "sha256": "dcfcc550e79d07c8e58ad4e5269010092c4807ff12a8601880b1991df07d1a86"
+  },
+  {
+   "path": "vector-dog.js",
+   "size": 3403,
+   "sha256": "ca426179bb7c7a74fab105a6aeeb5520694c83ed40c7832bcd8b929285bc6018"
   },
   {
    "path": "vector-environment.js",
@@ -10521,12 +10531,12 @@
   {
    "path": "vector3d.html",
    "size": 14231,
-   "sha256": "2e2528ec92ae8cc9a6566a598b15a722d1142d0926f24e67c975128c03ac0633"
+   "sha256": "edf334bfc897872fc3c4d920b473a4a25dacbfedf3bed46835886145267bbf33"
   },
   {
    "path": "vector3d.js",
-   "size": 183221,
-   "sha256": "88a694c177e20109002697d49a3baa47414cc175582110017de0ca6e4f7ed927"
+   "size": 183445,
+   "sha256": "7a63e483d32814c2ba6ed53b878b70f573f39251c0e4c81ef1624ddcc5e3ecd7"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",
