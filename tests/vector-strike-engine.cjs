@@ -89,6 +89,11 @@ assert.match(arena,/OFFENSE · hunt enemies/,'helicopter mode picker offers offe
 assert.match(arena,/DEFENSE · protect me/,'helicopter mode picker offers defense');
 assert.match(arena,/kind==='mortar'/,'mortar strike scorestreak is registered');
 assert.match(arena,/kind==='sentry'/,'deployable sentry scorestreak is registered');
+assert.match(pack,/SENTRY_STATS/,'all sentry platforms have distinct combat-stat profiles');
+assert.match(arena,/stats\.damage/,'sentry damage is read from its selected platform profile');
+assert.match(arena,/st\.splash|st\.chain|st\.pierce|st\.burn|st\.stun/,'special sentry platforms apply their own combat effects');
+assert.match(arena,/q\.stats\?\.armor/,'shield sentry restores nearby team armor independently of firing');
+assert.match(game,/sightBounds/,'ADS sight alignment is derived from fitted 3D weapon sight geometry');
 assert.match(arena,/d\.waypoint&&d\.waypoint\.distanceTo/,'K9 retains a detour waypoint after encountering an obstacle');
 assert.match(game,/a\.downedTimer=22/,'player and NPCs share a recoverable downed window');
 assert.match(game,/DOWNED · HOLD REVIVE OR WAIT FOR A TEAMMATE/,'player receives clear downed-state instructions');
