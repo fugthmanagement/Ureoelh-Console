@@ -1,7 +1,7 @@
 {
- "version": "32.5+57abb932ac58",
+ "version": "32.5+93342f047262",
  "count": 2126,
- "bytes": 211892951,
+ "bytes": 211896884,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9250,8 +9250,8 @@
   },
   {
    "path": "city-missions.js",
-   "size": 7538,
-   "sha256": "d2f8944a1b27c005cf544fa6a637921ed52af3585b8f79320e5b918f4360d1ec"
+   "size": 10019,
+   "sha256": "7f8455c47ba27b2a77813673c2e5d25a48bb445b0a07f920590bb7ebdd8731d0"
   },
   {
    "path": "city-models.js",
@@ -9265,18 +9265,18 @@
   },
   {
    "path": "city-nav.js",
-   "size": 2057,
-   "sha256": "1103a0ff9be807077686dfb1b6b0dcc335d4134aa4c67351bc1df881fc1fa43f"
+   "size": 2161,
+   "sha256": "530faff7adb8456c6264152989d5fd70fdc6b3ce918e43a1b32fa709a0e4aba8"
   },
   {
    "path": "city-pause.js",
-   "size": 12064,
-   "sha256": "cfffce439fe559e687b05fcbb5fdf2190cbd2958c824f0aa68e3a8ed7721d64f"
+   "size": 12920,
+   "sha256": "73436c76b9d8c32d64ee9d96787931143f6848da974c7783a720e290b9b995e5"
   },
   {
    "path": "city-phone.js",
-   "size": 5130,
-   "sha256": "40907793c58ca0b88a50bfeafccce9db45f55e516bd4b3a361e44434da73c7a8"
+   "size": 5622,
+   "sha256": "075d68a38fcdac3b192f833bef577d3b0a7c63d7f889ebcdf8b4a129d363dcc3"
   },
   {
    "path": "city-plus.js",
