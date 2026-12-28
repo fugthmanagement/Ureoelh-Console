@@ -254,3 +254,6 @@ require('./vectorstrike-hud.cjs');
  for(const f of ['city-cars.js','city-police.js','city-combat.js','city-cardinal.js','city-goap.js','city-hustle.js','city-life.js','city-items.js'])execFileSync(process.execPath,['--input-type=module','--check'],{input:read(f)});
  console.log('PASS City Breakout law, NPC assault dispatch, citations, phone apps, inventory wheel, umbrella visibility, and mobile layout');
 }
+
+// Run the Maverick City first-person, weapon, S.A.E. and Genesis/Cardinal regression checks.
+require('./maverick-city-systems.cjs');
