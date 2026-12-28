@@ -2,7 +2,11 @@
 import * as T from './vendor/three.module.js';
 import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=14';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
-const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Pistol:{dmg:60,reach:32,gun:true},Uzi:{dmg:35,reach:28,gun:true,rate:.14},Umbrella:{dmg:14,reach:2.6}};
+const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Pistol:{dmg:60,reach:32,gun:true,rate:.42},Revolver:{dmg:72,reach:38,gun:true,rate:.62},Uzi:{dmg:35,reach:28,gun:true,rate:.14},SMG:{dmg:38,reach:30,gun:true,rate:.12},Shotgun:{dmg:82,reach:19,gun:true,rate:.82},Carbine:{dmg:58,reach:42,gun:true,rate:.22},Umbrella:{dmg:14,reach:2.6}};
+const FIREARMS=['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'];
+function ammoFor(w=G.s.weapon){G.s.ammoByWeapon??={};if(G.s.ammoByWeapon[w]==null)G.s.ammoByWeapon[w]=w===G.s.weapon?(G.s.ammo||0):0;return G.s.ammoByWeapon[w]}
+function addAmmo(w,n){G.s.ammoByWeapon??={};G.s.ammoByWeapon[w]=(G.s.ammoByWeapon[w]??(w===G.s.weapon?G.s.ammo||0:0))+n;if(w===G.s.weapon)G.s.ammo=G.s.ammoByWeapon[w]}
+function spendAmmo(w){G.s.ammoByWeapon[w]=Math.max(0,ammoFor(w)-1);if(w===G.s.weapon)G.s.ammo=G.s.ammoByWeapon[w]}
 const acts=document.getElementById('acts'),btn=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;acts.append(b);return b};
 const hitBtn=btn('Punch',attack),swapBtn=btn('Weapon',()=>{const o=G.s.owned||['Fists'];G.s.weapon=o[(o.indexOf(G.s.weapon||'Fists')+1)%o.length];save()});
 const bubble=document.createElement('div');bubble.style.cssText='position:fixed;transform:translate(-50%,-100%);background:#000c;border-radius:9px;padding:4px 9px;font:700 12px system-ui;pointer-events:none;white-space:nowrap';bubble.hidden=true;document.body.append(bubble);
@@ -13,14 +17,16 @@ G.hurt=(n,dmg,car)=>{n.hp=(n.hp??100)-dmg;n.brave??=Math.random()<.45;
  if(n.hp<=0){n.down=8;n.angry=false;n.g.rotation.x=-1.5;n.g.position.y=.3;bark(n,'Ughh…');if(car)G.crime?.(1,'Hit and run.')}
  else if(n.brave){n.angry=true;bark(n,pick(['Oh, you want smoke?','Big mistake!','Catch these hands!']))}else{n.angry=false;n.speed=6;bark(n,'Help! Somebody!')}};
 function attack(){if(!G.playing||G.car||cool>0)return;if(G.swim==='moving')return say('Tread still to shoot.',1);G.assist?.(fists[G.s.weapon||'Fists']);const w=fists[G.s.weapon||'Fists'],h=G.hero.position,face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face);
- if(w.gun){if(!G.s.ammo)return say('Out of ammo. Ammo & Supply sells more.',2);G.s.ammo--;G.deadlyForceUntil=Date.now()+15000}cool=w.rate||(w.gun?.45:.4);swing=.28;
+ if(w.gun){if(!ammoFor())return say('Out of ammo. Ammo & Supply sells more.',2);spendAmmo(G.s.weapon);G.deadlyForceUntil=Date.now()+15000;G.recoil=1}cool=w.rate||(w.gun?.45:.4);swing=.28;
  let best=null,bd=w.reach;for(const n of G.people||[]){if(n.down)continue;const dx=n.g.position.x-h.x,dz=n.g.position.z-h.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/(d||1)>(w.gun?.96:.3)){bd=d;best=n}}
  if(w.gun){const end=best?best.g.position:{x:h.x+fx*w.reach,z:h.z+fz*w.reach};tracer.geometry.setFromPoints([new T.Vector3(h.x,1.6,h.z),new T.Vector3(end.x,1.6,end.z)]);tracer.visible=true;shotT=.08;G.crime?.(1,'Shots fired.')}
  if(best){G.hurt(best,w.dmg);if(w.gun||G.s.weapon==='Bat')G.deadlyForceUntil=Date.now()+15000;if(!w.gun&&Math.random()<.12)G.crime?.(1,'Assault.')}}
 addEventListener('keydown',e=>{if(e.key==='f')attack()});
-const shop=()=>panel('Ammo & Supply','Fictional gear for this city.',[['Bat — $20',()=>buy('Bat',20)],['Pistol + 24 rounds — $120',()=>buy('Pistol',120,24)],['Uzi + 60 rounds — $220',()=>buy('Uzi',220,60)],['🎯 Shooting range — $5',()=>range()],['24 rounds — $25',()=>buy(null,25,24)],['Snack (restore health) — $5',()=>{if(G.s.cash<5)return say('Not enough cash.');G.s.cash-=5;G.s.hp=100}]]);
-function buy(item,cost,ammo=0){if(G.s.cash<cost)return say('You need $'+cost+'.');const o=G.s.owned||=['Fists'];if(item&&o.includes(item)&&!ammo)return say('You already have it.');G.s.cash-=cost;if(item){if(!o.includes(item))o.push(item);G.s.weapon=item}G.s.ammo=(G.s.ammo||0)+ammo;say((item||'Ammo')+' purchased.')}
-G.hooks.push((dt,t)=>{cool-=dt;const h=G.hero.position;hitBtn.hidden=swapBtn.hidden=!!G.car;hitBtn.textContent=fists[G.s.weapon]?.gun?'Shoot':G.s.weapon==='Bat'?'Swing':'Punch';
+const shop=()=>panel('AMMO & SUPPLY','Firearms, ammunition and optional sight upgrades. Every firearm includes usable iron sights at no extra cost.',[
+ ['Pistol + 24 rounds — $120',()=>buy('Pistol',120,24)],['Revolver + 18 rounds — $160',()=>buy('Revolver',160,18)],['Uzi + 60 rounds — $220',()=>buy('Uzi',220,60)],['SMG + 60 rounds — $285',()=>buy('SMG',285,60)],['Shotgun + 24 rounds — $280',()=>buy('Shotgun',280,24)],['Carbine + 90 rounds — $360',()=>buy('Carbine',360,90)],['Bat — $20',()=>buy('Bat',20)],['Ammo for equipped firearm — $25',()=>buy(null,25,24)],['Red-dot optic — $95',()=>buyAttachment('optic','Red Dot',95)],['2× optic — $160',()=>buyAttachment('optic','2× Scope',160)],['Holographic sight — $125',()=>buyAttachment('optic','Holographic',125)],['🎯 Shooting range — $5',()=>range()],['Snack (restore health) — $5',()=>{if(G.s.cash<5)return say('Not enough cash.');G.s.cash-=5;G.s.hp=100;save()}]]);
+function buy(item,cost,ammo=0){if(G.s.cash<cost)return say('You need $'+cost+'.');const target=item||G.s.weapon;if(ammo&&!FIREARMS.includes(target))return say('Buy a firearm before purchasing ammunition.');const o=G.s.owned||=['Fists'];if(item&&o.includes(item)&&!ammo)return say('You already have it.');G.s.cash-=cost;if(item){if(!o.includes(item))o.push(item);if(FIREARMS.includes(item))G.s.weapon=item}if(ammo)addAmmo(target,ammo);G.s.ammo=ammoFor();save();say((item||'Ammo for '+target)+' purchased.')}
+function buyAttachment(slot,value,cost){const w=G.s.weapon;if(!FIREARMS.includes(w)||!(G.s.owned||[]).includes(w))return say('Buy and equip a firearm first.');if(G.s.cash<cost)return say('You need $'+cost+'.');G.s.attachments??={};G.s.attachments[w]??={optic:'Iron Sights'};if(G.s.attachments[w][slot]===value)return say('That upgrade is already installed.');G.s.cash-=cost;G.s.attachments[w][slot]=value;save();say(value+' installed on your '+w+'.')}
+G.hooks.push((dt,t)=>{cool-=dt;const h=G.hero.position;hitBtn.hidden=swapBtn.hidden=!!G.car;hitBtn.textContent=fists[G.s.weapon]?.gun?'Shoot':G.s.weapon==='Bat'?'Swing':'Punch';G.s.ammo=ammoFor();if(models[held]){const idle=Math.sin(t*1.35)*.035,two=['Uzi','SMG','Shotgun','Carbine'].includes(held);G.hero.arms[1].rotation.x=(two?-1.05:-1.35)+idle;G.hero.arms[0].rotation.x=two?-.8+idle*.6:0}
  const held=G.car?'':G.s.weapon;for(const k in models)models[k].visible=k===held;if(models[held])G.hero.arms[1].rotation.x=held==='Bat'?-.7:-1.35;if(swing>0){swing-=dt;G.hero.arms[1].rotation.x=-1.6}if(shotT>0&&(shotT-=dt)<=0)tracer.visible=false;
  if(!G.car){const d=PLACES.guns.door;if(Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.action={label:'Shop',run:shop}}
  let near=null,nd=7;for(const n of G.people||[]){const p=n.g.position;
@@ -32,18 +38,16 @@ G.hooks.push((dt,t)=>{cool-=dt;const h=G.hero.position;hitBtn.hidden=swapBtn.hid
  if((G.s.hp??100)<100&&!(G.people||[]).some(n=>n.angry))G.s.hp=Math.min(100,(G.s.hp??100)+dt*2);
  bubbleT-=dt;bubble.hidden=bubbleT<=0||!speaker;if(!bubble.hidden){const v=speaker.g.position.clone();v.y+=2.8;v.project(G.camera);bubble.hidden=v.z>1;bubble.style.left=(v.x*.5+.5)*innerWidth+'px';bubble.style.top=(.5-v.y*.5)*innerHeight+'px'}});
 
-/* ---------- weapons you can actually see ---------- */
-const part=(g,c,y,z,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}));m.position.set(0,y,z);g.add(m)};
-const models={Bat:new T.Group(),Pistol:new T.Group(),Uzi:new T.Group()};
-part(models.Bat,'#c99a5b',-.8,.65,.18,.18,1.3);
-part(models.Pistol,'#d5dbe6',-1.05,.04,.16,.6,.2);part(models.Pistol,'#2a2f3a',-.82,-.14,.14,.2,.34);
-part(models.Uzi,'#59616f',-1.1,.06,.24,.8,.28);part(models.Uzi,'#20242c',-.95,-.3,.14,.22,.55);part(models.Uzi,'#d5dbe6',-1.62,.06,.1,.3,.1);
-for(const g of Object.values(models)){g.visible=false;G.hero.arms[1].add(g)}
+/* ---------- visible, hand-fitted third-person weapon models ---------- */
+const part=(g,c,x,y,z,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:c,metalness:.35,roughness:.55}));m.position.set(x,y,z);g.add(m);return m};
+const models={};
+function makeModel(name){const g=new T.Group(),metal='#394452',dark='#171d27',wood='#8b6847';if(name==='Bat'){part(g,wood,0,-.45,.15,.18,.18,1.15);part(g,'#d4b27a',0,.1,.15,.26,.25,.28)}else if(name==='Umbrella'){part(g,'#444',0,-.35,.1,.08,.08,.8);part(g,'#222',0,.08,.1,.5,.08,.5)}else{const long=['Shotgun','Carbine'].includes(name),smg=['Uzi','SMG'].includes(name),len=long?1.15:smg?.72:.48;part(g,metal,0,-.12,-.12,smg?.3:.24,.2,len);part(g,dark,0,-.28,-.02,.16,.28,.22);part(g,metal,0,-.08,-.12,.08,.08,len+.35);part(g,dark,0,-.39,-.02,.09,.28,.12);part(g,metal,0,-.02,-len*.48,.13,.08,.1);if(long)part(g,wood,0,-.12,.38,.22,.18,.48);if(name==='Revolver')part(g,dark,0,-.06,.04,.24,.2,.2);if(name==='Shotgun')part(g,dark,0,-.28,.15,.12,.25,.28)}return g}
+for(const n of ['Bat','Pistol','Revolver','Uzi','SMG','Shotgun','Carbine','Umbrella']){models[n]=makeModel(n);models[n].visible=false;G.hero.arms[1].add(models[n])}
 /* ---------- San Andreas style weapon wheel ---------- */
 const wheel=document.createElement('div');wheel.hidden=true;wheel.style.cssText='position:fixed;inset:0;z-index:16;background:#000a';document.body.append(wheel);
-const ICON={Fists:'👊',Bat:'🏏',Pistol:'🔫',Uzi:'💥',Umbrella:'☂️'};
+const ICON={Fists:'👊',Bat:'🏏',Pistol:'🔫',Revolver:'🎯',Uzi:'💥',SMG:'⚡',Shotgun:'🛡️',Carbine:'🎯',Umbrella:'☂️'};
 swapBtn.onclick=()=>{if(G.car||!G.playing)return;const own=G.s.owned||['Fists'],names=Object.keys(ICON);wheel.replaceChildren();
- const mid=document.createElement('div');mid.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font:800 13px system-ui';mid.innerHTML=`${G.s.weapon||'Fists'}<br>Ammo ${G.s.ammo||0}`;wheel.append(mid);
+ const mid=document.createElement('div');mid.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font:800 13px system-ui';mid.innerHTML=`${G.s.weapon||'Fists'}<br>Ammo ${ammoFor()}`;wheel.append(mid);
  names.forEach((n,i)=>{const a=i/names.length*6.283-1.571,b=document.createElement('button'),has=own.includes(n);b.style.cssText=`position:absolute;left:calc(50% + ${Math.cos(a)*120}px - 40px);top:calc(50% + ${Math.sin(a)*120}px - 40px);width:80px;height:80px;border-radius:50%;font-size:12px;opacity:${has?1:.4};border:3px solid ${n===(G.s.weapon||'Fists')?'#ffc93c':'#fff5'}`;b.innerHTML=`<span style="font-size:26px">${ICON[n]}</span><br>${n}`;b.onclick=e=>{e.stopPropagation();if(!has)return say('Buy the '+n+' at Ammo & Supply (orange light).');G.s.weapon=n;wheel.hidden=true;save()};wheel.append(b)});
  wheel.hidden=false};
 wheel.onclick=()=>wheel.hidden=true;

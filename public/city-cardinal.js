@@ -8,7 +8,9 @@ export const POP=[...Array(700)].map((_,i)=>{const role=i<100?'named':i<500?'res
 const S=()=>{const c=G.s.card||={};c.grudge||={};c.log||=[];c.fines||=[];return c};
 const log=t=>{const l=S().log;l.unshift(t);l.length=Math.min(l.length,12)};
 /* ---------- shared event network ---------- */
-const listeners={};G.events={on:(k,f)=>(listeners[k]||=[]).push(f),emit:(k,d={})=>{for(const f of listeners[k]||[])f(d)}};
+const listeners={},systemFeed=(()=>{try{return new BroadcastChannel('ureoelh-systems')}catch{return null}})();
+const plain=d=>{try{return JSON.parse(JSON.stringify(d,(k,v)=>{if(k==='g'||k==='mesh'||k==='scene'||k==='camera')return undefined;if(v&&v.isVector3)return{x:v.x,y:v.y,z:v.z};if(v&&v.isObject3D)return undefined;return v}))}catch{return{summary:String(d?.why||d?.event||'City event')}}};
+G.events={on:(k,f)=>(listeners[k]||=[]).push(f),emit:(k,d={})=>{for(const f of listeners[k]||[])f(d);systemFeed?.postMessage({type:'cardinal',game:'Maverick City',event:k,t:Date.now(),data:plain(d)})}};
 const me=()=>(G.car?G.car.g:G.hero).position,district=()=>{const p=me();return p.x>166?(p.z<-10?'Projects':'Suburbs'):p.z<-66?'Yards':p.x>66?'Strip':p.x<-66?'Westgate':'Downtown'};
 /* ---------- State level: finite police ---------- */
 const U=G.units={officers:40,cruisers:9,out:[]};let tick=0,revengeT=0;
@@ -46,3 +48,7 @@ G.hooks.push(dt=>{if(!G.playing)return;const c=S();
  if(!G.wanted)ticketed=false;else if(G.wanted===1&&!ticketed&&!G.car&&document.getElementById('panel').hidden&&(G.police?.squad||[]).some(o=>!o.down&&o.g.visible&&o.g.position.distanceTo(me())<4&&G.los(o.g.position,me())))citation();
  if((tick-=dt)<0){tick=4;for(const d of districts){d.heat=Math.max(0,d.heat-.3);if(d.heat<1&&d.patrols>1)d.brain.facts.covered=false;d.brain.update(4)}}
  if((revengeT-=dt)<0){revengeT=45;revenge()}});
+
+/* ---------- Genesis actor bridge + live Cardinal telemetry ---------- */
+const genesisTools=globalThis.Genesis?.tools,genesisWorld=genesisTools?.init(G.genesisState||(G.genesisState={}));let feedClock=0;
+G.hooks.push(dt=>{if(!G.playing||!systemFeed)return;if((feedClock-=dt)>0)return;feedClock=2;const actors=(G.people||[]).map((n,i)=>{const id=String(n.rid??n.id??i);if(genesisTools){try{genesisTools.run('entity.ensure',genesisWorld,{id,name:n.name||id,traits:{persona:n.persona||'resident',job:n.job||'resident'}})}catch{}}return{id,kind:'human',hp:n.down?0:n.hp??100,max:100,alive:!n.down,brain:'Genesis / Cardinal',goal:n.angry?'confront':n.tx!==undefined?'daily-routine':'idle'}});systemFeed.postMessage({type:'genesis',game:'Maverick City',actors,stats:{residents:actors.length,active:actors.filter(a=>a.alive).length,down:actors.filter(a=>!a.alive).length,officers:U.officers}})});
