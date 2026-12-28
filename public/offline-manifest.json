@@ -1,7 +1,7 @@
 {
- "version": "32.5+6c8fcef753f2",
- "count": 2128,
- "bytes": 211919203,
+ "version": "32.5+2c8a395ef444",
+ "count": 2129,
+ "bytes": 211929788,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9117,6 +9117,11 @@
    "path": "city-assets.json",
    "size": 7361,
    "sha256": "4889a6c8fa23811925ffb1aa1a8fea09869a65a049fa3107bdcbc38f32cf24ae"
+  },
+  {
+   "path": "city-audio.js",
+   "size": 10585,
+   "sha256": "fab61894be5613f14354d32fdfb7837cd1b23565941f408390891d28f492b755"
   },
   {
    "path": "city-bigmap.js",
