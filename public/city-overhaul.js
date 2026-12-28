@@ -29,7 +29,7 @@ let opening=null,doorTimer=0;
 function animate(door,done){if(opening)return;G.joy.x=G.joy.y=0;opening={door,done,t:0,closing:false};G.doorBusy=true}
 function enterPlace(id){const r=namedRooms.get(id);if(!r)return;const h=G.hero.position;returnStack.push({x:h.x,z:h.z,id});animate(doorMap.get(id),()=>{h.set(r.x,0,r.d-2);G.action=null;G.doorBusy=false;say((PLACES[id]?.name||id)+' · inside',2);save()})}
 function exitRoom(id){const back=returnStack.pop();if(!back)return;animate(doorMap.get(id),()=>{G.hero.position.set(back.x,0,back.z);G.action=null;G.doorBusy=false;say('Back outside.',2);save()})}
-function modTick(dt){const m=S().settings?.mods||{};if(m.godMode)S().hp=100;if(m.infiniteAmmo){S().ammo=999;S().ammoByWeapon??={};for(const w of S().owned||[])S().ammoByWeapon[w]=999}if(m.noWanted){G.wanted=0;G.zone=null}if(m.vehicleGodMode&&G.car)G.car.hp=100;if(m.infiniteCash)S().cash=999999;if(m.allWeapons){S().owned=[...new Set([...(S().owned||[]),'Fists','Pistol','Uzi','Revolver','Shotgun','Carbine','SMG'])]} }
+function modTick(dt){const m=S().settings?.mods||{};if(m.godMode)S().hp=100;if(m.infiniteAmmo||m.noReload){S().ammo=999;S().ammoByWeapon??={};for(const w of S().owned||[])S().ammoByWeapon[w]=999}if(m.noWanted){G.wanted=0;G.zone=null}if(m.vehicleGodMode&&G.car)G.car.hp=100;if(m.infiniteCash)S().cash=999999;if(m.allWeapons){S().owned=[...new Set([...(S().owned||[]),'Fists','Pistol','Uzi','Revolver','Shotgun','Carbine','SMG'])]} }
 G.hooks.push((dt,t)=>{
  modTick(dt);
  if(opening){opening.t+=dt;const p=Math.min(1,opening.t/.58),ease=p*p*(3-2*p);opening.door.rotation.y=(opening.closing?1.2: -1.2)*ease;if(p>=1){const done=opening.done;opening=null;G.doorBusy=false;done?.();doorTimer=1.1}return}
