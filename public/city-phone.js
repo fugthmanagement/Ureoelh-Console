@@ -7,7 +7,8 @@ let trip=null,track=null,cab=null;
 const btn=document.createElement('button');btn.id='rideBtn';btn.textContent='🚕 Ride';btn.style.cssText='position:fixed;left:calc(50% + 62px);top:10px;z-index:5';document.body.append(btn);
 document.getElementById('say').style.top='56px';
 const here=()=>(G.car?G.car.g:G.hero).position;
-function drive(c,to,done){trip={c,pts:route(c.g.position,to),done}}
+function safeTarget(to){if(!G.blocked?.(to.x,to.z,.8))return to;let best=null,bd=1e9;for(let r=2;r<=16;r+=2)for(let a=0;a<Math.PI*2;a+=Math.PI/8){const p={x:to.x+Math.cos(a)*r,z:to.z+Math.sin(a)*r};if(G.blocked?.(p.x,p.z,.8))continue;const d=Math.hypot(p.x-to.x,p.z-to.z);if(d<bd){best=p;bd=d}}return best||to}
+function drive(c,to,done){to=safeTarget(to);trip={c,pts:route(c.g.position,to),done}}
 /* tap anywhere on the city map */
 function pickSpot(then){const cv=document.createElement('canvas'),size=Math.min(innerWidth,innerHeight)-24,k=size/340;cv.width=cv.height=size;cv.id='pickMap';cv.style.cssText=`position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;border:3px solid #45e6ff;border-radius:14px;background:#4a4d55`;document.body.append(cv);const g=cv.getContext('2d'),at=(x,z)=>[(x+170)*k,(z+170)*k];
  g.fillStyle='#8d8578';for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)g.fillRect(...at(a*44-15,b*44-15),30*k,30*k);
