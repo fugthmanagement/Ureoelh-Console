@@ -25,7 +25,7 @@ assert.match(cityGlb,/assets\/models\/cars/,'urban traffic resolves to committed
 assert.match(game,/mapObject:o=>mapObjects\.push\(o\)/,'city map props enter the static map registry');
 assert.match(game,/attachCityTraffic\(scene,mapObjects\)/,'city traffic GLBs attach after map generation');
 assert.match(game,/\$\('deploy'\)\.onclick=\(\)=>\{try\{start\(\)\}catch\(error\)/,'failed deployment is caught and returned to a playable lobby');
-assert.match(arena,/const signal=\(x,z\)/,'city maps include modeled traffic signals');
+assert.match(arena,/const citySignal=\(x,z\)/,'city maps include modeled traffic signals');
 assert.match(arena,/const coneProp=\(x,z\)/,'city maps include road cones');
 assert.match(arena,/const rubble=\(x,z\)/,'city maps include collapsed-building rubble');
 const environment=fs.readFileSync('public/vector-environment.js','utf8');
