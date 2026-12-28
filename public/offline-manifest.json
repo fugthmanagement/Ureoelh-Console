@@ -1,7 +1,7 @@
 {
- "version": "32.0+1bbb51b6926b",
+ "version": "32.1+345c7037170d",
  "count": 450,
- "bytes": 89390416,
+ "bytes": 89390562,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1655,8 +1655,8 @@
   },
   {
    "path": "patch.json",
-   "size": 14810,
-   "sha256": "5bd222508e8bf093269355ea2ddd4a77527225bdbc99b9c44eb080a3f9cd8e29"
+   "size": 14956,
+   "sha256": "196ed377bd0ff59f22bdeba910cffd2c63bdfb67ce19ad7e02e9e8ccafa027ed"
   },
   {
    "path": "pc-controls.js",
