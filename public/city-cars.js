@@ -44,7 +44,7 @@ export function leave(quiet){const c=G.car;if(!c)return;G.car=null;G.scene.add(G
 exitBtn.onclick=()=>leave();
 function sell(c){if(G.wanted>0)return say('Chop shop: You are too hot. Lose the police first.');const value=Math.round(c.kind.price*(c.hp/100)*(c.hot?.6:1));
  panel('Chop Shop',`${c.kind.name}, ${Math.round(c.hp)}% condition${c.hot?', reported stolen (pays less)':''}.`,[['📝 Register to me — $20',()=>G.register?.(c)],[`Sell for $${value}`,()=>{if(c.reg!=null)return say('That one is registered to you. It is not for sale.');leave();G.s.cash+=value;c.mine=c.hot=false;c.hp=100;c.parked=true;c.g.position.set(rnd(-150,150),0,(Math.random()<.5?-1:1)*(44*(1+Math.random()*2|0))+19);say('Sold: +$'+value)}]])}
-let chopAsked=false;
+let chopAsked=false,lastRideOffer=null;
 function leaveRide(){const c=G.ride;if(!c)return;G.ride=null;G.scene.add(G.hero);const a=c.g.rotation.y;G.hero.position.set(c.g.position.x+Math.cos(a)*2,0,c.g.position.z-Math.sin(a)*2);G.hero.visible=true;say('Ride ended. Thanks for the lift.',2);save()}
 G.leaveRide=leaveRide;
 function requestRide(c){const taxi=!!c.taxi,fee=taxi?15:0;panel(taxi?'Taxi service':'Ask for a ride',taxi?'Need a lift? A local taxi will take you across town for $15.':'Ask the driver if they can give you a lift.',[['Ask for a ride'+(fee?' — $15':''),()=>{if(G.s.cash<fee)return say('You need $15 for the taxi.');if(!taxi&&Math.random()>.38)return say(pick(['Nah, I do not know you like that.','Sorry, I am already late.','Not today, boss.']),3);if(taxi&&Math.random()>.92)return say('Taxi is off duty. Try another one.');G.s.cash-=fee;G.ride=c;c.rideTime=10+Math.random()*5;G.scene.remove(G.hero);c.g.add(G.hero);G.hero.position.set(-.55,.82,-.15);G.hero.rotation.set(0,0,0);G.hero.visible=true;say(taxi?'Taxi driver: Where to? Enjoy the ride.':'Driver: Hop in. I am heading that way.',3);save()}],['Never mind',()=>{}]])}
@@ -65,7 +65,7 @@ G.hooks.push((dt,t)=>{const h=G.ride?G.ride.g.position:G.hero.position,me=G.car?
   for(const n of G.people||[])if(!n.down&&Math.abs(c.v)>6&&n.g.position.distanceTo(p)<2){G.hurt(n,100,true);c.v*=.7}
   G.action={label:'Gas',run(){}};
   const d=PLACES.chop.door,inShop=Math.hypot(p.x-d.x,p.z-d.z)<9&&Math.abs(c.v)<3;if(inShop&&!chopAsked)sell(c);chopAsked=inShop}
- else{let best=null,bd=3.6;for(const v of cars){const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best)G.action=best.driver?{label:best.taxi?'Taxi':'Ride',run:()=>requestRide(best)}:{label:'Drive',run:()=>enter(best)}}
+ else{let best=null,bd=3.6;for(const v of cars){const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best){G.action=best.driver?{label:best.taxi?'Taxi':'Ride',run:()=>requestRide(best)}:{label:'Drive',run:()=>enter(best)};if(lastRideOffer!==best){lastRideOffer=best;say(best.taxi?'🚕 Taxi nearby · tap TAXI to request a ride.':'🚗 Driver nearby · tap RIDE to ask for a lift.',2.2)}}else lastRideOffer=null}
  // police
  const stars=Math.ceil(G.wanted||0);if(stars){heatT+=dt;let seen=false;
   cops.forEach((k,i)=>{const on=i<Math.min(G.units?.cruisers??9,[0,2,3,4,6,7,9][stars]),tier=stars>=6?['#4d5a32',1.5]:stars===5?['#9a8456',1.3]:stars===4?['#1b2a55',1.25]:['#101418',1];k.g.children[0].material.color.set(tier[0]);k.g.scale.setScalar(tier[1]);if(on&&!k.g.visible){k.g.visible=true;k.g.position.set(me.x+Math.cos(i*2.3)*55,0,me.z+Math.sin(i*2.3)*55)}if(!on){k.g.visible=false;return}const p=k.g.position,dx=me.x-p.x,dz=me.z-p.z,d=Math.hypot(dx,dz)||1;if(d<30&&(!G.los||G.los(p,me))){seen=true;G.zone={x:me.x,z:me.z,r:34+stars*11}}
