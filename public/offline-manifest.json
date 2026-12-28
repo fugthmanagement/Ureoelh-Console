@@ -1,7 +1,7 @@
 {
- "version": "32.2+1a5c33d3cdad",
+ "version": "32.3+cca5b60697a0",
  "count": 452,
- "bytes": 89424218,
+ "bytes": 89425947,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1655,8 +1655,8 @@
   },
   {
    "path": "patch.json",
-   "size": 15991,
-   "sha256": "74c8df2c2a6f614737dbfd5593668ee439d1c744ff39405a5cd6bbd8c1e03829"
+   "size": 17191,
+   "sha256": "fc39c7547a5fc83c363625813760cc4dbd399081f238b4f0f48032541a1e5a7c"
   },
   {
    "path": "pc-controls.js",
@@ -2185,8 +2185,8 @@
   },
   {
    "path": "vector3d-cloud.js",
-   "size": 6040,
-   "sha256": "49d3674e7a66e32fe3c5ef08e67e289effe4d16146ccce8eadfc816a52119232"
+   "size": 6569,
+   "sha256": "06470cf8c9b2a5d494d36f7a332e57332c98705a5cb0e8f8fea57bcf8a7aedb6"
   },
   {
    "path": "vector3d-hud-editor.js",
