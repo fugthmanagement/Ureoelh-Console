@@ -13,11 +13,11 @@ const bubble=document.createElement('div');bubble.style.cssText='position:fixed;
 const tracer=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:'#fff2a0'}));tracer.visible=false;tracer.frustumCulled=false;G.scene.add(tracer);
 let cool=0,swing=0,shotT=0,speaker=null,bubbleT=0,quiet=3;
 function bark(n,text){speaker=n;bubble.textContent=text;bubbleT=2.6}
-G.hurt=(n,dmg,car)=>{n.hp=(n.hp??100)-dmg;n.brave??=Math.random()<.45;
+G.hurt=(n,dmg,car)=>{G.cityAudio?.sfx('hit');n.hp=(n.hp??100)-dmg;n.brave??=Math.random()<.45;
  if(n.hp<=0){n.down=8;n.angry=false;n.g.rotation.x=-1.5;n.g.position.y=.3;bark(n,'Ughh…');if(car)G.crime?.(1,'Hit and run.')}
  else if(n.brave){n.angry=true;bark(n,pick(['Oh, you want smoke?','Big mistake!','Catch these hands!']))}else{n.angry=false;n.speed=6;bark(n,'Help! Somebody!')}};
 function attack(){if(!G.playing||G.car||cool>0)return;if(G.swim==='moving')return say('Tread still to shoot.',1);G.assist?.(fists[G.s.weapon||'Fists']);const w=fists[G.s.weapon||'Fists'],h=G.hero.position,face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face);
- if(w.gun){if(!ammoFor())return say('Out of ammo. Ammo & Supply sells more.',2);spendAmmo(G.s.weapon);G.deadlyForceUntil=Date.now()+15000;G.recoil=1}cool=w.rate||(w.gun?.45:.4);swing=.28;
+ if(w.gun){if(!ammoFor())return say('Out of ammo. Ammo & Supply sells more.',2);spendAmmo(G.s.weapon);G.deadlyForceUntil=Date.now()+15000;G.recoil=1;G.cityAudio?.sfx('gun',G.s.weapon)}else G.cityAudio?.sfx('punch');cool=w.rate||(w.gun?.45:.4);swing=.28;
  let best=null,bd=w.reach;for(const n of G.people||[]){if(n.down)continue;const dx=n.g.position.x-h.x,dz=n.g.position.z-h.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/(d||1)>(w.gun?.96:.3)){bd=d;best=n}}
  if(w.gun){const end=best?best.g.position:{x:h.x+fx*w.reach,z:h.z+fz*w.reach};tracer.geometry.setFromPoints([new T.Vector3(h.x,1.6,h.z),new T.Vector3(end.x,1.6,end.z)]);tracer.visible=true;shotT=.08;G.crime?.(1,'Shots fired.',true)}
  if(best){G.hurt(best,w.dmg);if(w.gun||G.s.weapon==='Bat')G.deadlyForceUntil=Date.now()+15000;if(!w.gun&&Math.random()<.12)G.crime?.(1,'Assault.')}}
@@ -27,7 +27,7 @@ const shop=()=>panel('AMMO & SUPPLY','Firearms, ammunition and optional sight up
 function buy(item,cost,ammo=0){if(G.s.cash<cost)return say('You need $'+cost+'.');const target=item||G.s.weapon;if(ammo&&!FIREARMS.includes(target))return say('Buy a firearm before purchasing ammunition.');const o=G.s.owned||=['Fists'];if(item&&o.includes(item)&&!ammo)return say('You already have it.');G.s.cash-=cost;if(item){if(!o.includes(item))o.push(item);if(FIREARMS.includes(item))G.s.weapon=item}if(ammo)addAmmo(target,ammo);G.s.ammo=ammoFor();save();say((item||'Ammo for '+target)+' purchased.')}
 function buyAttachment(slot,value,cost){const w=G.s.weapon;if(!FIREARMS.includes(w)||!(G.s.owned||[]).includes(w))return say('Buy and equip a firearm first.');if(G.s.cash<cost)return say('You need $'+cost+'.');G.s.attachments??={};G.s.attachments[w]??={optic:'Iron Sights'};if(G.s.attachments[w][slot]===value)return say('That upgrade is already installed.');G.s.cash-=cost;G.s.attachments[w][slot]=value;save();say(value+' installed on your '+w+'.')}
 G.hooks.push((dt,t)=>{cool-=dt;const h=G.hero.position;hitBtn.hidden=swapBtn.hidden=true;G.combatLabel=fists[G.s.weapon]?.gun?'Shoot':G.s.weapon==='Bat'?'Swing':'Punch';G.s.ammo=ammoFor();
- const held=G.car?'':G.s.weapon;for(const k in models)models[k].visible=k===held;if(models[held]){const idle=Math.sin(t*1.35)*.035,two=['Uzi','SMG','Shotgun','Carbine'].includes(held);G.hero.arms[1].rotation.x=(held==='Bat'?-.7:two?-1.05:-1.35)+idle;G.hero.arms[0].rotation.x=two?-.8+idle*.6:0;}if(swing>0){swing-=dt;G.hero.arms[1].rotation.x=-1.6}if(shotT>0&&(shotT-=dt)<=0)tracer.visible=false;
+ const held=G.car?'':G.s.weapon;for(const k in models)models[k].visible=k===held;if(models[held]){const idle=Math.sin(t*1.35)*.035,two=['Uzi','SMG','Shotgun','Carbine'].includes(held);G.hero.arms[1].rotation.x=(held==='Bat'?-.7:two?-1.05:-1.35)+idle;G.hero.arms[0].rotation.x=two?-.95+idle*.5:0;G.hero.arms[0].rotation.y=two?-.28:0;G.hero.arms[0].rotation.z=two?-.12:0;models[held].position.y=-.16+Math.sin(t*1.35)*.012;models[held].position.z=-.12+(G.recoil||0)*.055;models[held].rotation.z=Math.sin(t*1.35)*.008;G.recoil=Math.max(0,(G.recoil||0)-dt*5)}if(swing>0){swing-=dt;G.hero.arms[1].rotation.x=-1.6}if(shotT>0&&(shotT-=dt)<=0)tracer.visible=false;
  if(!G.car){const d=PLACES.guns.door;if(Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.action={label:'Shop',run:shop}}
  let near=null,nd=7;for(const n of G.people||[]){const p=n.g.position;
   if(n.down){if((n.down-=dt)<=0){n.down=0;n.hp=100;n.g.rotation.x=0;p.y=0;n.tx=p.x;n.tz=p.z}continue}
@@ -42,8 +42,28 @@ G.hooks.push((dt,t)=>{cool-=dt;const h=G.hero.position;hitBtn.hidden=swapBtn.hid
 /* ---------- visible, hand-fitted third-person weapon models ---------- */
 const part=(g,c,x,y,z,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:c,metalness:.35,roughness:.55}));m.position.set(x,y,z);g.add(m);return m};
 const models={};
-function makeModel(name){const g=new T.Group(),metal='#394452',dark='#171d27',wood='#8b6847';if(name==='Bat'){part(g,wood,0,-.45,.15,.18,.18,1.15);part(g,'#d4b27a',0,.1,.15,.26,.25,.28)}else if(name==='Umbrella'){part(g,'#444',0,-.35,.1,.08,.08,.8);part(g,'#222',0,.08,.1,.5,.08,.5)}else{const long=['Shotgun','Carbine'].includes(name),smg=['Uzi','SMG'].includes(name),len=long?1.15:smg?.72:.48;part(g,metal,0,-.12,-.12,smg?.3:.24,.2,len);part(g,dark,0,-.28,-.02,.16,.28,.22);part(g,metal,0,-.08,-.12,.08,.08,len+.35);part(g,dark,0,-.39,-.02,.09,.28,.12);part(g,metal,0,-.02,-len*.48,.13,.08,.1);if(long)part(g,wood,0,-.12,.38,.22,.18,.48);if(name==='Revolver')part(g,dark,0,-.06,.04,.24,.2,.2);if(name==='Shotgun')part(g,dark,0,-.28,.15,.12,.25,.28)}return g}
-for(const n of ['Bat','Pistol','Revolver','Uzi','SMG','Shotgun','Carbine','Umbrella']){models[n]=makeModel(n);models[n].visible=false;G.hero.arms[1].add(models[n])}
+function makeModel(name){
+ const g=new T.Group(),metal='#3d4b5a',steel='#77899a',dark='#171d27',poly='#252e3b',wood='#8b6847',accent='#39aee8';
+ const p=(partName,c,x,y,z,w,h,d)=>{const m=part(g,c,x,y,z,w,h,d);m.name=partName;return m};
+ const rail=(z,len)=>{p('top-rail',dark,0,.055,z,.12,.055,len);for(let i=0;i<5;i++)p('rail-notch-'+i,steel,0,.09,z-len*.42+i*len*.21,.16,.025,.035)};
+ if(name==='Bat'){p('wood-bat',wood,0,-.38,.12,.16,.16,1.05);p('taped-grip',dark,0,-.12,.12,.18,.18,.2);p('barrel-cap','#c9a36c',0,.14,.12,.21,.21,.24);return g}
+ if(name==='Umbrella'){p('umbrella-shaft','#525e6b',0,-.3,.08,.055,.055,.82);p('umbrella-canopy','#202a38',0,.12,.08,.62,.12,.62);p('umbrella-handle','#aebdca',0,-.68,.08,.17,.16,.2);return g}
+ if(name==='Pistol'){
+  p('pistol-slide',metal,0,-.015,-.29,.2,.17,.58);p('pistol-barrel',steel,0,-.005,-.67,.095,.085,.23);p('pistol-frame',poly,0,-.14,-.22,.18,.14,.47);p('pistol-grip',dark,0,-.34,.015,.15,.34,.19);p('pistol-mag-base',steel,0,-.51,.04,.17,.045,.22);p('pistol-trigger-guard',dark,0,-.25,-.12,.16,.045,.2);p('pistol-trigger',steel,0,-.28,-.2,.035,.1,.04);p('pistol-front-sight',dark,0,.09,-.55,.055,.045,.07);p('pistol-rear-sight',dark,0,.09,-.04,.12,.045,.06);p('pistol-slide-serration-a',dark,-.105,.0,-.04,.018,.11,.07);p('pistol-slide-serration-b',dark,.105,.0,-.04,.018,.11,.07);
+ }else if(name==='Revolver'){
+  p('revolver-barrel',steel,0,-.005,-.56,.13,.13,.62);p('revolver-muzzle',dark,0,-.005,-.9,.15,.15,.08);p('revolver-frame',metal,0,-.13,-.2,.22,.19,.35);p('revolver-cylinder',steel,0,-.12,-.36,.25,.22,.24);p('revolver-cylinder-band',dark,0,-.12,-.24,.26,.235,.035);p('revolver-grip',wood,0,-.34,.035,.16,.34,.2);p('revolver-trigger-guard',dark,0,-.27,-.08,.18,.05,.17);p('revolver-trigger',steel,0,-.3,-.13,.035,.09,.04);p('revolver-hammer',dark,0,.005,.0,.09,.13,.09);p('revolver-front-sight',dark,0,.09,-.79,.05,.045,.07);
+ }else if(name==='Uzi'){
+  p('uzi-receiver',metal,0,-.07,-.28,.27,.22,.58);p('uzi-upper-cover',steel,0,.055,-.3,.25,.045,.52);p('uzi-barrel',steel,0,-.045,-.69,.095,.095,.28);p('uzi-muzzle',dark,0,-.045,-.84,.14,.12,.07);p('uzi-vertical-magazine',dark,0,-.32,-.12,.17,.39,.19);p('uzi-mag-floorplate',steel,0,-.52,-.12,.19,.045,.21);p('uzi-pistol-grip',poly,0,-.34,.12,.16,.31,.17);p('uzi-rear-stock',dark,0,-.08,.22,.22,.17,.34);p('uzi-front-sight',dark,0,.12,-.58,.055,.07,.06);rail(-.3,.48);
+ }else if(name==='SMG'){
+  p('smg-receiver',metal,0,-.07,-.25,.25,.2,.64);p('smg-handguard',poly,0,-.065,-.56,.21,.18,.34);p('smg-barrel',steel,0,-.035,-.78,.09,.09,.32);p('smg-muzzle',dark,0,-.035,-.96,.14,.12,.09);p('smg-magazine',dark,0,-.31,-.18,.15,.36,.2);p('smg-mag-floorplate',steel,0,-.5,-.18,.17,.04,.21);p('smg-grip',poly,0,-.32,.08,.16,.29,.17);p('smg-folding-stock',dark,0,-.08,.3,.2,.16,.46);p('smg-foregrip',dark,0,-.24,-.53,.12,.2,.14);p('smg-optic',accent,0,.14,-.24,.15,.12,.2);rail(-.3,.62);
+ }else if(name==='Shotgun'){
+  p('shotgun-wood-stock',wood,0,-.12,.47,.2,.2,.58);p('shotgun-receiver',metal,0,-.1,-.1,.22,.2,.38);p('shotgun-barrel',steel,0,-.015,-.68,.105,.105,.98);p('shotgun-muzzle',dark,0,-.015,-1.18,.15,.14,.08);p('shotgun-tube-magazine',dark,0,-.17,-.65,.085,.085,.9);p('shotgun-pump',wood,0,-.19,-.48,.17,.16,.32);p('shotgun-grip',wood,0,-.32,.05,.16,.3,.18);p('shotgun-trigger-guard',dark,0,-.27,-.08,.18,.045,.18);p('shotgun-front-bead',steel,0,.07,-1.04,.04,.045,.05);
+ }else if(name==='Carbine'){
+  p('carbine-adjustable-stock',dark,0,-.09,.48,.2,.18,.54);p('carbine-buffer-tube',steel,0,-.06,.2,.14,.12,.28);p('carbine-receiver',metal,0,-.08,-.12,.23,.2,.46);p('carbine-handguard',poly,0,-.055,-.53,.19,.18,.43);p('carbine-barrel',steel,0,-.02,-.93,.08,.08,.48);p('carbine-muzzle',dark,0,-.02,-1.19,.13,.12,.12);p('carbine-magazine',dark,0,-.32,-.12,.15,.42,.22);p('carbine-mag-floorplate',steel,0,-.54,-.12,.17,.04,.23);p('carbine-pistol-grip',poly,0,-.31,.08,.16,.3,.17);p('carbine-optic',accent,0,.13,-.19,.17,.12,.2);p('carbine-front-sight',dark,0,.1,-.82,.06,.11,.06);p('carbine-rear-sight',dark,0,.1,-.02,.06,.11,.06);rail(-.3,.76);
+ }
+ return g
+}
+for(const n of ['Bat','Pistol','Revolver','Uzi','SMG','Shotgun','Carbine','Umbrella']){models[n]=makeModel(n);models[n].visible=false;models[n].position.set(0,-.16,-.12);G.hero.arms[1].add(models[n])}
 /* ---------- San Andreas style weapon wheel ---------- */
 const wheel=document.createElement('div');wheel.hidden=true;wheel.style.cssText='position:fixed;inset:0;z-index:16;background:#000a';document.body.append(wheel);
 const ICON={Fists:'👊',Bat:'🏏',Pistol:'🔫',Revolver:'🎯',Uzi:'💥',SMG:'⚡',Shotgun:'🛡️',Carbine:'🎯',Umbrella:'☂️'};
