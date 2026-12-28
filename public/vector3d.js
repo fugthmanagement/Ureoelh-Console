@@ -2,7 +2,7 @@ import {createObjectives} from './vector-objectives.js?v=5';
 import * as T from './vendor/three.module.js';
 import {loadWeaponAsset} from './vector-glb-weapons.js?v=1';
 import {DESIGNS,FINISHES,buildWeapon} from './vector-guns.js?v=1';
-import {CUSTOM_MAPS,buildMap,createArena} from './vector-arena.js?v=18';import {createPlus} from './vector-plus.js?v=1';const PLUS=createPlus();
+import {CUSTOM_MAPS,buildMap,createArena} from './vector-arena.js?v=19';import {createPlus} from './vector-plus.js?v=1';const PLUS=createPlus();
 import {createAI} from './vector-ai.js?v=1';
 import {MOUNTAIN,SIZE as MOUNTAIN_SIZE,mountainHeight,createMountain} from './vector-mountain.js?v=7';
 import {HANDLING,PELLET_SHARE,falloff,statBars,shotSound,createFeedback,mergeStatic,createScaler} from './vector-fx.js?v=1';
