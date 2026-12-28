@@ -24,7 +24,7 @@ export async function loadWeaponAsset(index,variant){
  const path=weaponAssetPath(index,variant);if(!path)throw new Error('No matching GLB in committed pack for weapon class '+index+'; retain procedural weapon.');
  if(!cache.has(path))cache.set(path,loader.loadAsync(path).then(g=>g.scene).catch(e=>{cache.delete(path);throw e}));
  const source=await cache.get(path),root=source.clone(true),bounds=new T.Box3().setFromObject(root),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
- root.position.sub(center);const length=Math.max(size.x,size.y,size.z,.001);root.scale.setScalar(.78/length);root.rotation.y=Math.PI/2;
+ const length=Math.max(size.x,size.y,size.z,.001);root.scale.setScalar(.78/length);root.rotation.y=Math.PI/2;
  root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){m.side=T.FrontSide;m.needsUpdate=true}}}});
  root.userData={...(root.userData||{}),vectorWeaponAsset:path,vectorWeaponLength:.78};return root;
 }
