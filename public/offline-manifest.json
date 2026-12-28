@@ -1,7 +1,7 @@
 {
- "version": "32.0+869d0feaad79",
+ "version": "32.0+484b4952a50d",
  "count": 390,
- "bytes": 83563960,
+ "bytes": 83563987,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1575,8 +1575,8 @@
   },
   {
    "path": "sw.js",
-   "size": 9059,
-   "sha256": "03e492ebe38f53a61f3acef06f595e52b70fe0c14e0f1d951892efd6ae9aaa6b"
+   "size": 9086,
+   "sha256": "9a2763248f227acd43d4894dbbb35c9546a0c0f5ff60b2c25dd9ab3a9b44aa0b"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -1916,7 +1916,7 @@
   {
    "path": "vector3d.html",
    "size": 13596,
-   "sha256": "7d0846cead3e59c90d9e7ac75b23429d8914a768eca3b1f0b611cecc86014462"
+   "sha256": "a7a651940b7496eecae369d3375ccfea900e56e6c7d86fc43066469ffe4711a6"
   },
   {
    "path": "vector3d.js",
