@@ -11,6 +11,7 @@ on:
       - 'public/vector-arena.js'
       - 'public/vector-maps.js'
       - 'public/vector-glb-weapons.js'
+      - 'public/vector-city-glb.js'
       - 'public/vendor/GLTFLoader.js'
       - 'public/vector-environment.js'
       - 'public/sw.js'
@@ -36,6 +37,7 @@ jobs:
           node --input-type=module --check < public/vector-arena.js
           node --input-type=module --check < public/vector-maps.js
           node --input-type=module --check < public/vector-glb-weapons.js
+          node --input-type=module --check < public/vector-city-glb.js
           node --input-type=module --check < public/vector-environment.js
           node --check public/vector3d-presentation.js
           node --check public/sw.js
