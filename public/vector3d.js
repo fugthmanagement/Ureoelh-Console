@@ -1,4 +1,4 @@
-import {dress,bind as bindPack} from './vector-pack.js?v=4';
+import {dress,bind as bindPack} from './vector-pack.js?v=5';
 import {createObjectives} from './vector-objectives.js?v=5';
 import * as T from './vendor/three.module.js';
 import {loadWeaponAsset} from './vector-glb-weapons.js?v=3';
