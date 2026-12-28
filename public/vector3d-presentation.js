@@ -7,7 +7,8 @@ const $=s=>document.querySelector(s);
 const style=document.createElement('style');
 style.textContent=`
 :root{--vs-gold:#e8c84e;--vs-panel:#111923eF;--vs-line:#d9e0dc66;--vs-blue:#69bce9}
-#lobby{display:block!important;overflow:auto!important;padding:clamp(14px,3vw,42px)!important;background:linear-gradient(90deg,#0b1119ed 0%,#101923a8 42%,#0b1119df 100%)!important}
+#lobby:not([hidden]){display:block!important;overflow:auto!important;padding:clamp(14px,3vw,42px)!important;background:linear-gradient(90deg,#0b1119ed 0%,#101923a8 42%,#0b1119df 100%)!important}
+#lobby[hidden]{display:none!important}
 #lobby:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 42%,#9bb1bd22,transparent 48%),linear-gradient(0deg,#05090dcc,transparent 45%)}
 #lobby .brand{position:absolute;left:4%;top:5%;z-index:2;align-self:auto;max-width:36vw}
 #lobby .brand h1{font-size:clamp(36px,6vw,82px);letter-spacing:-.07em;text-shadow:0 4px 22px #000}
