@@ -21,6 +21,7 @@ export function weaponAssetPath(index,variant){
  return './assets/models/guns/'+list[pick%list.length];
 }
 export async function loadWeaponAsset(index,variant){
+ try{if(localStorage.getItem('vsModels')==='art')throw new Error('original art selected')}catch(e){if(e.message==='original art selected')throw e}
  const path=weaponAssetPath(index,variant);if(!path)throw new Error('No matching GLB in committed pack for weapon class '+index+'; retain procedural weapon.');
  if(!cache.has(path))cache.set(path,loader.loadAsync(path).then(g=>g.scene).catch(e=>{cache.delete(path);throw e}));
  const source=await cache.get(path),root=source.clone(true),bounds=new T.Box3().setFromObject(root),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());

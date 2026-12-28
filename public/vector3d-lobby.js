@@ -94,11 +94,12 @@ ready(()=>{
   const cur=q()[slot];
   sheet((slot==='primary'?'PRIMARY':'SECONDARY')+' · CHOOSE WEAPON',
    `<nav class="vsxTabs">${CLASS.map((n,i)=>`<button type="button" data-a="cls" data-v="${i}" class="${i===cls?'on':''}">${n}</button>`).join('')}</nav>`+
-   guns.DESIGNS[cls].map(([id,name])=>{const w=guns.build(W[cls],cls,id,career.finishes[cls]),on=cur===cls&&PW(cls).design===id;
-    return `<div class="vsxGun${on?' on':''}"><img src="${gunArt(cls,id)}" alt=""><b>${name}</b>${stats(w)}<span class="vsxBtns"><button type="button" data-a="equip" data-v="${id}">${on?'✓ EQUIPPED':'SELECT'}</button><button type="button" data-a="edit" data-v="${id}">EDIT ✎</button></span></div>`}).join(''));
+   guns.DESIGNS[cls].map(([id,name],index)=>{const lock=window.VSPack?.lockFor(cls,index,id),shut=!!lock&&!on0(cur,cls,id)&&!window.VSPack.isOpen(lock);const w=guns.build(W[cls],cls,id,career.finishes[cls]),on=cur===cls&&PW(cls).design===id;
+    return `<div class="vsxGun${on?' on':''}"><img src="${gunArt(cls,id)}" alt=""><b>${name}</b>${stats(w)}<span class="vsxBtns"><button type="button" data-a="equip" data-v="${id}">${shut?'🔒 Lv '+lock.level+' or $'+lock.cost:on?'✓ EQUIPPED':'SELECT'}</button><button type="button" data-a="edit" data-v="${id}">EDIT ✎</button></span></div>`}).join(''));
   $('vsxSheet').classList.add('armory');
  }
- function equipDesign(id){career.variants[cls]=id;const s=q();if(slot==='primary')fire($('weapon'),cls);else{s.secondary=cls;save();refresh()}save()}
+ function on0(cur,c,id){return cur===c&&PW(c).design===id}
+ function equipDesign(id){const index=guns.DESIGNS[cls].findIndex(d=>d[0]===id),lock=window.VSPack?.lockFor(cls,index,id);if(lock&&!on0(q()[slot],cls,id)&&!window.VSPack.buy(lock))return;career.variants[cls]=id;const s=q();if(slot==='primary')fire($('weapon'),cls);else{s.secondary=cls;save();refresh()}save()}
  function editor(){
   const w=PW(cls),gear=career.gear[cls]??={},owned=(career.owned??={})[cls]??={};
   sheet('EDIT · '+w.name,
@@ -122,8 +123,8 @@ ready(()=>{
   if(a==='play'){close();$('deploy').click();return}
   if(a==='custom'){e.stopPropagation();const k=t.closest('[data-v="secondary"]')?'secondary':'primary';selectedWeaponSlot=slot=k;cls=s[k];editor();return}
   if(a==='cls'){cls=+v;showArmory();return}
-  if(a==='equip'){equipDesign(v);showArmory();draw();return}
-  if(a==='edit'){equipDesign(v);draw();editor();return}
+  if(a==='equip'){equipDesign(v);if(career.variants[cls]!==v)return;showArmory();draw();return}
+  if(a==='edit'){equipDesign(v);if(career.variants[cls]!==v)return;draw();editor();return}
   if(a==='back'){showArmory();draw();return}
   if(a==='finish'){career.finishes[cls]=v;refresh();save();draw();editor();return}
   if(a==='gear'){toggleGear(v);draw();editor();return}

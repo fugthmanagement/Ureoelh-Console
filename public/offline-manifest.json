@@ -1,7 +1,7 @@
 {
- "version": "32.0+ede0f2532afa",
- "count": 430,
- "bytes": 86570303,
+ "version": "32.0+f7c89dea8eba",
+ "count": 450,
+ "bytes": 89387909,
  "files": [
   {
    "path": "CREDITS.json",
@@ -347,6 +347,51 @@
    "path": "assets/models/men/worker.glb",
    "size": 1344928,
    "sha256": "9c28614f465b7dc105f908c20c22fc045f4b07caf8c5ef0e9f8049eceb6dd38d"
+  },
+  {
+   "path": "assets/models/military/ambulance-car.glb",
+   "size": 150448,
+   "sha256": "7af06b4a44219e331ae677c8ea15fc1fc462f586894616ffe778390aac7c34f8"
+  },
+  {
+   "path": "assets/models/military/bike.glb",
+   "size": 161208,
+   "sha256": "55aa7cfd177b143ed29d1b9a7cad2756fee4c9534016381bf8015738ec225ba4"
+  },
+  {
+   "path": "assets/models/military/helicopter.glb",
+   "size": 80752,
+   "sha256": "08894cd4be8a628420657ad5c7fbceaa75a658450c33a757018c06a99c6fb4ae"
+  },
+  {
+   "path": "assets/models/military/jeep.glb",
+   "size": 138740,
+   "sha256": "edb8d57bb7ec61358a34d53d2e484fa9fcdfb8f9b90ddecd576ed272b48a1e50"
+  },
+  {
+   "path": "assets/models/military/light-tank.glb",
+   "size": 211128,
+   "sha256": "194039a02ed3dbef65156865b030c4da6880fc834702f214c6096beadd79d733"
+  },
+  {
+   "path": "assets/models/military/military-boat.glb",
+   "size": 69892,
+   "sha256": "9ecd83a706781ae61f2760c612604cb01a644ba97be41e2ff7598737209165b1"
+  },
+  {
+   "path": "assets/models/military/military-motorbike.glb",
+   "size": 200064,
+   "sha256": "cd49ea6e852b313b6c6f6f0448f5efdd1e464c97d2f1ae8f716046606b3ada0e"
+  },
+  {
+   "path": "assets/models/military/tank.glb",
+   "size": 189148,
+   "sha256": "fe96f67313efd79b79a6188969b4a8d0ba5ea00c06a8251c06335e64ec62a6ca"
+  },
+  {
+   "path": "assets/models/military/truck.glb",
+   "size": 131072,
+   "sha256": "6404000da8683e9f0bc3adeffe92151d223e0b78ad6b823e52aa9da9a702f616"
   },
   {
    "path": "assets/models/post/axe.glb",
@@ -707,6 +752,56 @@
    "path": "assets/models/train/railway-track-straight.glb",
    "size": 76832,
    "sha256": "b71ed49b5d1eaa30409bd331975a3109262464041583bbc8a9b6eae3dc795aa9"
+  },
+  {
+   "path": "assets/models/turrets/emp.glb",
+   "size": 54568,
+   "sha256": "653eaaf027eb220b25095c2fcd7d7e804b52c1f257b6afaf1446090c0be03c6b"
+  },
+  {
+   "path": "assets/models/turrets/flamethrower.glb",
+   "size": 172972,
+   "sha256": "68251ecc1b6e3c8f6153f1eff723546b304cea0abc2894685ce8d127df6933f7"
+  },
+  {
+   "path": "assets/models/turrets/gatelng-gun.glb",
+   "size": 536660,
+   "sha256": "8bdeda61bde0e3a43a0aea9f8994046aa2023d246f108c31675e0269b3aa55d9"
+  },
+  {
+   "path": "assets/models/turrets/gun-cannon.glb",
+   "size": 81948,
+   "sha256": "af4bccfea466c9c2c426bfcf41cbad953af20c2a7af840ae318e2f468a9b1c82"
+  },
+  {
+   "path": "assets/models/turrets/hive.glb",
+   "size": 76480,
+   "sha256": "ae1646619efa79336083704c7949912612b8e2cd6e496107f01519b7c8761e92"
+  },
+  {
+   "path": "assets/models/turrets/lighting.glb",
+   "size": 63760,
+   "sha256": "97a28c7aaeb819459e5b929d64fcd4293c6ad1d8ca1755fe422eb83d0d83467d"
+  },
+  {
+   "path": "assets/models/turrets/missile.glb",
+   "size": 131380,
+   "sha256": "98f200d23cbb88aa2ea36f122af8b8008eee825ee4aac8fbc1ad5268f2d764b2"
+  },
+  {
+   "path": "assets/models/turrets/plasma.glb",
+   "size": 198276,
+   "sha256": "51f5c4b3872bc7762d4897b0bbe1d61dba9be71cd0266447039bbf360c86cc7a"
+  },
+  {
+   "path": "assets/models/turrets/rail-gun.glb",
+   "size": 82596,
+   "sha256": "b31f595ff18e5bd4300bf3e2f3cc44b806a89ece0171196efb5360e331a8d51c"
+  },
+  {
+   "path": "assets/models/turrets/shield.glb",
+   "size": 80028,
+   "sha256": "30e149d793e7f7b52918efd9e32de66d9afc6f623b59869bbdc6614881fbb28b"
   },
   {
    "path": "audio.js",
@@ -1770,8 +1865,8 @@
   },
   {
    "path": "sw.js",
-   "size": 10443,
-   "sha256": "9a604430eae1a785953862ca2aefcf21e0c4ee17a80509949cc4b0aca33493af"
+   "size": 11220,
+   "sha256": "f5ffb2ebaec7cb9217546322e7868ff2822d477f13ca7e1836edc17601ade5fb"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -1920,8 +2015,8 @@
   },
   {
    "path": "vector-arena.js",
-   "size": 39388,
-   "sha256": "773a2faa49960101392eff78a033acaf4d8608cf8889b49b7b5796c4c9e75627"
+   "size": 39625,
+   "sha256": "96cbe62f9774b8b0878c0b201363fd28acaa74f4dbac5878d55dc5224e923bb1"
   },
   {
    "path": "vector-beasts.js",
@@ -1935,8 +2030,8 @@
   },
   {
    "path": "vector-city.js",
-   "size": 6079,
-   "sha256": "211516a27c74add57988d4aa6e0157ada6927e68f282229e8f2c0a5caa7cbbaf"
+   "size": 6342,
+   "sha256": "dcfcc550e79d07c8e58ad4e5269010092c4807ff12a8601880b1991df07d1a86"
   },
   {
    "path": "vector-environment.js",
@@ -1950,8 +2045,8 @@
   },
   {
    "path": "vector-glb-weapons.js",
-   "size": 2250,
-   "sha256": "022d9d6b312cf9e3f44bf51e4fcfe793670436cd64c1a0d818912627b3cb23f4"
+   "size": 2397,
+   "sha256": "e71ad07d983339b3d348bf774beb97300060d1328b52969b2963b3edb5272d71"
   },
   {
    "path": "vector-guns.js",
@@ -2069,6 +2164,11 @@
    "sha256": "da68ab1a34447d337f3d2cf2ce08e17f0b10b512c40c1a00e381da1a762783c1"
   },
   {
+   "path": "vector-pack.js",
+   "size": 4404,
+   "sha256": "2ef2dad9e8afd30915a3ddc220050ea738895b1d0cc8fc14ba2d4576d3a274db"
+  },
+  {
    "path": "vector-plus.js",
    "size": 1312,
    "sha256": "af13ad39b0b4eb0a91226dd60ab70ab14bf8a093efb7194af6534808c9621916"
@@ -2100,8 +2200,8 @@
   },
   {
    "path": "vector3d-lobby.js",
-   "size": 15467,
-   "sha256": "605641ca8bbe46538d8c50d2b10c0ade1c3aa89c96d2289bda45df2287efcddc"
+   "size": 15915,
+   "sha256": "991a2679c11c5e77cd1f6a4b31a67844bcae2b3618378d154220bd68c29320cc"
   },
   {
    "path": "vector3d-presentation.js",
@@ -2116,12 +2216,12 @@
   {
    "path": "vector3d.html",
    "size": 13596,
-   "sha256": "9af3b97027ee530cd9cc760ec06b9db2d2c5b33749257c964795c4dd85ae6b22"
+   "sha256": "460b690bd5b9b471de02a2ed3575c575e8ab0cc9514aabd78720cd7b54421d09"
   },
   {
    "path": "vector3d.js",
-   "size": 178783,
-   "sha256": "ef045d55003435b4cc771555fb88e5bf485841eb60a01a438a36b6b09f326d7c"
+   "size": 178993,
+   "sha256": "40d02b28bc12e51489f89e70e13e409bc2806bf10c9a6cd3431fb55fe7784a2f"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",

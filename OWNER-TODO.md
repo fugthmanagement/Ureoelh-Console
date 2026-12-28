@@ -179,3 +179,11 @@ Still missing next to Call of Duty Mobile:
 - [x] Bots and lobby operator carry pack guns
 - [ ] Other maps (Gray Mountain, Green Valley, etc.) rebuilt the same way; lobby weapon cards still drawn icons
 - [ ] Every other weapon checked one by one (only the starting rifle was checked on screen)
+
+## Vector Strike vehicles / turrets round (2026-12-27 late) - not play-tested by owner
+- [x] Pack helicopter for drop-in and support; pack jeeps and military vehicles
+- [x] Black pack turret for the sentry, 10 skins with level/cash unlocks
+- [x] Weapon designs locked by level or cash
+- [x] 3D model packs ON/OFF switch (OFF = original art)
+- [ ] Tank, boat, motorbike as drivable vehicles; turret skins with different firing styles
+- [ ] Weapon/sentry preview pictures in menus

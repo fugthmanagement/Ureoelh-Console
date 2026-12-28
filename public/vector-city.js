@@ -37,12 +37,12 @@ export function buildCity(name,c,limit){const {scene,box,obstacle,addLoot,V}=c,S
  for(const [x,z,along] of[[-L*.62,4.6,1],[-L*.3,-4.6,1],[L*.34,4.6,1],[L*.66,-4.6,1],[-L*.45,-back-2.2,1],[L*.5,back+2.2,1],[3.4,-L*.32,0],[-3.4,L*.34,0],[-3.4,-L*.8,0],[3.4,L*.8,0]])solid(cars[ci++%cars.length],x,z,4.4,!!along);
  solid('bus',L*.5,4.4,9,true,2.6);solid('bus',-L*.2,back-2.2,9,true,2.6);solid('moto',-L*.14,5,2,true,.8);
  for(const [x,z] of[[-13,0],[13,-1.5],[-L*.75,-back],[L*.75,back],[1,-back],[-1,back]])solid('dumpster',x,z,2.4,false,1.4);
+ for(const [k,x,z,len,dp] of[['jeep',-L*.8,4.4,4.2,2.2],['truck',L*.8,-4.6,6,2.4],['light-tank',-4,-L*.55,5.5,2.8],['ambulance-car',L*.2,-back-2.4,4.6,2.2]]){const along=k!=='light-tank',w=along?len:dp,d=along?dp:len;obstacle(x,z,w,d);tag('cover',x,z,{w,d,h:2});place(scene,build,'../military/'+k,{x,z,len,ry:along?0:Math.PI/2})}
  /* street furniture on the kerbs */
  const prop=(key,x,z,height,ry=0)=>place(scene,build,key,{x,z,height,ry});
  for(const sx of[-1,1])for(const sz of[-1,1]){prop('light',sx*7.2,sz*7.2,5.2,sx>0?Math.PI:0);prop('stop',sx*7.2,sz*(back-4.8),2.6,sz>0?Math.PI:0);prop('hydrant',sx*12,sz*7.4,.8);prop('manhole',sx*4,sz*16,.05);
   prop('busstop',sx*L*.4,sz*(inner+.2),2.8,sz>0?Math.PI:0);prop('billboard',sx*(L-2.5),sz*back,6,sx>0?-Math.PI/2:Math.PI/2);
   ['bench','mail','trash','planter','atm','power','bag','box','planter','trash'].forEach((k,i)=>prop(k,sx*(11+i*(L-16)/10),sz*(i%2?inner+.3:outer-.3),{bench:.9,mail:1.3,trash:1,planter:1,atm:1.9,power:1.2,bag:.6,box:.7}[k],sz>0?Math.PI:0));
   for(let i=0;i<4;i++)prop('cone',sx*(6+i*.2),sz*(L*.42+i*1.6),.8);
-  for(let i=0;i<3;i++)prop(name==='Neighborhood'?'tree':'pot',sx*5.8,sz*(12+i*6),name==='Neighborhood'?4:.8);prop('debris',sx*3,sz*22,.04,i2(sx,sz))}
+  for(let i=0;i<3;i++)prop(name==='Neighborhood'?'tree':'pot',sx*5.8,sz*(12+i*6),name==='Neighborhood'?4:.8);}
  for(const [x,z] of[[-22,2],[24,-3],[2,30],[-2,-30]])addLoot(V(x,0,z),2,true)}
-const i2=(a,b)=>a*1.3+b*.7;
