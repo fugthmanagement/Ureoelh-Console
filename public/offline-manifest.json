@@ -1,7 +1,7 @@
 {
- "version": "32.5+2e3c5ff02e6c",
+ "version": "32.5+a732a0c4322c",
  "count": 2127,
- "bytes": 211907942,
+ "bytes": 211908301,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9145,8 +9145,8 @@
   },
   {
    "path": "city-combat.js",
-   "size": 12014,
-   "sha256": "29f992e48ea0d59bcc4cab9e5faba60f4d7292d8d4606b7679675a0fa7da4b48"
+   "size": 12019,
+   "sha256": "b938cfddd4458cae61e4a9c1c57f24b15f1b3caeb5955a77b589df34d38c6975"
   },
   {
    "path": "city-contracts.js",
@@ -9266,12 +9266,12 @@
   {
    "path": "city-nav.js",
    "size": 2161,
-   "sha256": "530faff7adb8456c6264152989d5fd70fdc6b3ce918e43a1b32fa709a0e4aba8"
+   "sha256": "e540e526c37325d5193610fe0179d8ba2ee79b1516cb827564cb9667cffe6b99"
   },
   {
    "path": "city-overhaul.js",
-   "size": 10617,
-   "sha256": "64b3d03a29b0b107991d8be9052beb6f7dd80701778bfd5e5347821ff2e69476"
+   "size": 10629,
+   "sha256": "7a2e4c9e3de0c305c4cea0d24961645503b27bc5b83e15da7bfc3f9357a4ae23"
   },
   {
    "path": "city-pause.js",
@@ -9280,8 +9280,8 @@
   },
   {
    "path": "city-phone.js",
-   "size": 5625,
-   "sha256": "b8d2d17cee1810b6d268486f9a364cc551285f0a35da8a494eb558e65b4b7f53"
+   "size": 5954,
+   "sha256": "93efa8f61eb48768f6bf3bc2fc0423c2be2c73dc7716889886a36c825bba3d36"
   },
   {
    "path": "city-plus.js",
@@ -9350,8 +9350,8 @@
   },
   {
    "path": "city3d.js",
-   "size": 21180,
-   "sha256": "0640e0a6cfe9cb3693eec718404da6e82bb76caa9f3bc4b3593db7b83b7dca4c"
+   "size": 21193,
+   "sha256": "dc3b7070dd409843cc0987df9da92b2de4283f24a0ebfb112d2eda718f22d18d"
   },
   {
    "path": "cloud.js",
