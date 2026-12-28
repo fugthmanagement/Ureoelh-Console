@@ -47,7 +47,8 @@ const ALL=[...PERKS[1],...PERKS[2],...PERKS[3]].map(p=>p[0]);
 export const perkCount=()=>ALL.length;
 
 export function buildMap(name,c){
-  dressMap(name,c,CUSTOM_MAPS[name]?.limit||46);
+  const limit=CUSTOM_MAPS[name]?.limit||46;
+  dressMap(name,c,limit);
   const {T,scene,box,wall,obstacle,addLoot,V}=c;const tag=(type,x,z,props={})=>c.mapObject?.({type,x,z,...props});
   const slab=(x,z,w,d,h,col)=>{wall(scene,x,h/2,z,w,h,d,col)};
   const gap=2.6;
