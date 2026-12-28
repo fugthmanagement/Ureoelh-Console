@@ -12,3 +12,5 @@ html,body{touch-action:auto}#world canvas,#hud button,#stick{touch-action:none}#
 
 #tally,#tripButton{display:none!important}
 @media(max-width:700px){#radar{right:7px;top:7px;width:76px;height:76px}#feed{right:7px;top:90px;width:128px;max-height:76px;font-size:9px}}
+
+@media(max-height:450px) and (orientation:landscape){#actions{right:8px;bottom:8px;gap:4px}#actions button{width:46px;height:46px;font-size:9px}#actions #fire{width:60px;height:60px}#stick{left:10px;bottom:10px;width:86px;height:86px}#stick i{left:24px;top:24px}#hip{left:104px;bottom:100px;width:54px;height:54px;font-size:9px}#equipControls{left:8px;bottom:150px;grid-template-columns:repeat(2,62px);gap:4px}#equipControls button{min-height:29px;padding:0 3px;font-size:8px}#streakDock button{min-width:44px;padding:5px 6px;font-size:8px}}
