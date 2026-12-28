@@ -1,7 +1,7 @@
 {
- "version": "32.0+a3962539df85",
+ "version": "32.0+2a8567ece95c",
  "count": 390,
- "bytes": 83567989,
+ "bytes": 83568199,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1750,8 +1750,8 @@
   },
   {
    "path": "vector-glb-weapons.js",
-   "size": 2066,
-   "sha256": "27e53b22877493faf2cc0d8e9aea9ff94ed9218852b08f3a4117ac53204db026"
+   "size": 2276,
+   "sha256": "0d617ceb6783b2d601435af52ac470d286a25c4d878757df97ce9013f620fd32"
   },
   {
    "path": "vector-guns.js",
