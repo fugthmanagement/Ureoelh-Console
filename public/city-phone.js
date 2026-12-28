@@ -2,7 +2,7 @@
 import {G,PLACES,say,panel,save} from './city3d.js?v=15';
 import {cars,spawnCar,enter,leave} from './city-cars.js?v=16';
 const road=v=>Math.round((v-22)/44)*44+22;
-const route=(a,b)=>[{x:road(a.x),z:a.z},{x:road(a.x),z:road(b.z)},{x:b.x,z:road(b.z)},{x:b.x,z:b.z}];
+const route=(a,b)=>{const sx=road(a.x),sz=road(a.z),tx=road(b.x),tz=road(b.z),pts=[a,{x:sx,z:a.z},{x:sx,z:sz},{x:tx,z:sz},{x:tx,z:tz},{x:b.x,z:tz},b],out=[];for(const p of pts)if(!out.length||Math.hypot(p.x-out.at(-1).x,p.z-out.at(-1).z)>.8)out.push(p);return out};
 let trip=null,track=null,cab=null;
 const btn=document.createElement('button');btn.id='rideBtn';btn.textContent='🚕 Ride';btn.style.cssText='position:fixed;left:calc(50% + 62px);top:10px;z-index:5';document.body.append(btn);
 document.getElementById('say').style.top='56px';
@@ -14,7 +14,8 @@ function pickSpot(then){const cv=document.createElement('canvas'),size=Math.min(
  g.font='700 11px system-ui';g.textAlign='center';for(const p of Object.values(PLACES)){const [x,y]=at(p.door.x,p.door.z);g.fillStyle=p.c;g.fillRect(x-5,y-5,10,10);g.fillStyle='#fff';g.fillText(p.name||'',x,y-8)}
  const [hx,hy]=at(here().x,here().z);g.fillStyle='#fff';g.beginPath();g.arc(hx,hy,6,0,7);g.fill();g.fillText('Tap to set a waypoint',size/2,14);
  cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*340-170,z=(e.clientY-r.top)/r.height*340-170;cv.remove();G.s.way={x,z};save();then(G.s.way)}}
-function destinations(title,go){panel(title,'Where to?',[...(G.s.way?[['📍 My waypoint',()=>go(G.s.way)]]:[]),['🗺 Pick on the map',()=>pickSpot(go)],...Object.entries(PLACES).map(([id,p])=>[p.name||id,()=>go({x:p.door.x,z:p.door.z+4})])])}
+function curb(id,p){const shop=['phone','clothes','store','dice','cards','diner','guns','hospital'].includes(id);if(shop)return{x:p.door.x,z:p.door.z-7};if(id==='court'||id==='prison')return{x:p.door.x,z:p.door.z+6};if(id==='home')return{x:p.door.x,z:p.door.z-7};if(id==='chop')return{x:p.door.x-8,z:p.door.z};return{x:p.door.x,z:p.door.z+6}}
+function destinations(title,go){panel(title,'Where to?',[...(G.s.way?[['📍 My waypoint',()=>go(G.s.way)]]:[]),['🗺 Pick on the map',()=>pickSpot(go)],...Object.entries(PLACES).map(([id,p])=>[p.name||id,()=>go(curb(id,p))])])}
 function callCab(to){const h=here(),fare=5+Math.round(Math.hypot(to.x-h.x,to.z-h.z)/25);if(G.s.cash<fare)return say(`The ride is $${fare}. Not enough cash.`);
  if(!cab){cab=spawnCar(0,'#f2c318',0,0);cab.cab=true}cab.dead=0;cab.hp=100;cab.g.visible=true;cab.g.position.set(road(h.x),0,h.z+28);say(`Cab on the way. Fare $${fare}.`);
  drive(cab,{x:h.x,z:h.z},()=>{cab.mine=true;enter(cab);G.s.cash-=fare;say('Driver: Hop in. Sit back.');drive(cab,to,()=>{leave();say('Driver: You are here.');setTimeout(()=>{if(G.car!==cab){cab.g.visible=false}},6000)})})}
