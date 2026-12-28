@@ -1,7 +1,7 @@
 {
- "version": "32.2+c9111cabd50d",
+ "version": "32.2+7f4fb1f0f904",
  "count": 450,
- "bytes": 89398097,
+ "bytes": 89398098,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1865,8 +1865,8 @@
   },
   {
    "path": "sw.js",
-   "size": 11221,
-   "sha256": "4e96b1124f423af76aaee199c8de4e5276d5ff66673e764fc3a47cbdf95269cf"
+   "size": 11222,
+   "sha256": "c17c0a9083502e66c33c4a97745fca927afd34ce69e64c2b11fa80165a345be6"
   },
   {
    "path": "thumbs/blocks.svg",
