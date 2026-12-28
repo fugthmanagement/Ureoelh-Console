@@ -1,7 +1,7 @@
 {
- "version": "32.5+ddf69d538c99",
- "count": 2125,
- "bytes": 211890460,
+ "version": "32.5+c80b9e72dce7",
+ "count": 2126,
+ "bytes": 211892796,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9125,8 +9125,8 @@
   },
   {
    "path": "city-buildings.js",
-   "size": 5891,
-   "sha256": "26c1be5ed6b280c706b66b50e6ae87e88d0f46387d6fe14deeb6761a4b943f2e"
+   "size": 5892,
+   "sha256": "48b1605e1f3c0cf834a6f2645fd11b4b76133fd88ad0b44f1e0ab07449d31312"
   },
   {
    "path": "city-cardinal.js",
@@ -9294,6 +9294,11 @@
    "sha256": "e64eca03f0d309d459e5da071c96d1c5adf67784432563869691191c61bc481d"
   },
   {
+   "path": "city-shoppers.js",
+   "size": 2252,
+   "sha256": "361769a45bcb9b01f85e2cd131ce4d61cbee813371d3ad5ea70289fb968e3843"
+  },
+  {
    "path": "city-side.js",
    "size": 8600,
    "sha256": "43a34cc4f7282d70e36cf61125d7be7d92c18d6a3e13677eee1e3f39a1c48f6b"
@@ -9335,8 +9340,8 @@
   },
   {
    "path": "city.html",
-   "size": 6002,
-   "sha256": "cccf81fb7c11246619d1aff2e8f282f4fd6710d28835a4330b26c7e7dc3f37ba"
+   "size": 6060,
+   "sha256": "507db915d2a77dfd6ad3ecfcd2fe98bc50e7030541b2d936bee39e80320a1f2e"
   },
   {
    "path": "city3d.js",
@@ -10225,8 +10230,8 @@
   },
   {
    "path": "sw.js",
-   "size": 12311,
-   "sha256": "8a31c1fd82a87c35966222c04cf7cd89c032753253aebff02355e47f9fa2f977"
+   "size": 12336,
+   "sha256": "f84dcf5785b975a0c555bde28910d47be371428c6db3c6460875d98a24939d4e"
   },
   {
    "path": "thumbs/blocks.svg",
