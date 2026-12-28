@@ -251,7 +251,7 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle("Settings")
                 .setMessage("App " + BuildConfig.VERSION_NAME + "\nUpdate source: "
-                        + (githubSource ? "GitHub Pages" : "Vercel") + "\nSynced content: "
+                        + (githubSource ? "GitHub" : "Vercel") + "\nSynced content: "
                         + (version == null ? "built-in copy" : version))
                 .setPositiveButton("Download latest APK", (d, w) -> openExternal(Uri.parse(BuildConfig.APK_URL)))
                 .setNeutralButton("Sync now", (d, w) -> { live = false; setLive(true); })
@@ -346,7 +346,7 @@ public class MainActivity extends Activity {
     // ---- live / offline ----
 
     private String selectedSourceUrl() {
-        return githubSource ? BuildConfig.GITHUB_PAGES_SITE_URL : BuildConfig.VERCEL_SITE_URL;
+        return githubSource ? BuildConfig.GITHUB_RAW_SITE_URL : BuildConfig.VERCEL_SITE_URL;
     }
 
     private void setSource(boolean useGithub) {
@@ -360,7 +360,7 @@ public class MainActivity extends Activity {
         sync = new SiteSync(store, selectedSourceUrl());
         applyMode();
         if (live) startSync();
-        else status.setText("Source set to " + (githubSource ? "GitHub Pages" : "Vercel") + " · turn Live on to sync.");
+        else status.setText("Source set to " + (githubSource ? "GitHub" : "Vercel") + " · turn Live on to sync.");
     }
 
     private void setLive(boolean wantLive) {
@@ -377,13 +377,13 @@ public class MainActivity extends Activity {
         liveSwitch.setChecked(live);
         liveSwitch.setText(live ? "Live · network on" : "Offline · local copy");
         sourceSwitch.setChecked(githubSource);
-        sourceSwitch.setText("Update source: " + (githubSource ? "GitHub Pages" : "Vercel"));
-        status.setText(live ? "Online features on · " + (githubSource ? "GitHub Pages" : "Vercel") : "Playing from this phone. Turn Live on to sync.");
+        sourceSwitch.setText("Update source: " + (githubSource ? "GitHub" : "Vercel"));
+        status.setText(live ? "Online features on · " + (githubSource ? "GitHub" : "Vercel") : "Playing from this phone. Turn Live on to sync.");
     }
 
     private void startSync() {
         if (sync.isRunning()) return;
-        status.setText("Checking " + (githubSource ? "GitHub Pages" : "Vercel") + " for updates…");
+        status.setText("Checking " + (githubSource ? "GitHub" : "Vercel") + " for updates…");
         sourceSwitch.setEnabled(false);
         progress.setIndeterminate(true);
         progress.setVisibility(View.VISIBLE);
@@ -400,7 +400,7 @@ public class MainActivity extends Activity {
             public void onDone(int downloaded, int total, String version) {
                 progress.setVisibility(View.GONE);
                 sourceSwitch.setEnabled(true);
-                status.setText("Up to date from " + (githubSource ? "GitHub Pages" : "Vercel") + " · " + downloaded + " file(s) updated");
+                status.setText("Up to date from " + (githubSource ? "GitHub" : "Vercel") + " · " + downloaded + " file(s) updated");
                 fillList();
             }
 
@@ -408,7 +408,7 @@ public class MainActivity extends Activity {
             public void onError(String message) {
                 progress.setVisibility(View.GONE);
                 sourceSwitch.setEnabled(true);
-                status.setText((githubSource ? "GitHub Pages" : "Vercel") + " sync failed, using the copy on this phone: " + message);
+                status.setText((githubSource ? "GitHub" : "Vercel") + " sync failed, using the copy on this phone: " + message);
             }
         });
     }
