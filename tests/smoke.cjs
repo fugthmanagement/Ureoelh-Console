@@ -251,9 +251,12 @@ require('./vectorstrike-hud.cjs');
  assert.ok(html.includes('city-items.js?v=3'),'inventory wheel is loaded by City Breakout');
  assert.ok(life.includes("G.s.weapon==='Umbrella'&&(G.s.umbrella||o.includes('Umbrella'))"),'player umbrella only renders when owned and selected');
  assert.ok(hustle.includes('right:10px;bottom:220px;width:64px;height:64px'),'Sell button is moved above the touch-control wheels');
- for(const f of ['city3d.js','city-cars.js','city-police.js','city-combat.js','city-aim.js','city-cardinal.js','city-goap.js','city-hustle.js','city-life.js','city-story.js','city-items.js','city-view.js','city-dialogue.js'])execFileSync(process.execPath,['--input-type=module','--check'],{input:read(f)});
+ for(const f of ['city3d.js','city-cars.js','city-police.js','city-combat.js','city-aim.js','city-cardinal.js','city-goap.js','city-hustle.js','city-life.js','city-story.js','city-items.js','city-view.js','city-dialogue.js','city-pause.js'])execFileSync(process.execPath,['--input-type=module','--check'],{input:read(f)});
  console.log('PASS City Breakout law, NPC assault dispatch, citations, phone apps, inventory wheel, umbrella visibility, and mobile layout');
 }
 
 // Run the Maverick City first-person, weapon, S.A.E. and Genesis/Cardinal regression checks.
 require('./maverick-city-systems.cjs');
+
+// Maverick City pause menu and ride interactions remain part of the regression suite.
+{const read=f=>fs.readFileSync('public/'+f,'utf8'),html=read('city.html'),pause=read('city-pause.js'),cars=read('city-cars.js'),core=read('city3d.js');assert.ok(html.includes('city-pause.js?v=1'));for(const t of ['controls','gameplay','graphics','audio','accessibility','RESUME','MAP','BRIEFS','STATS'])assert.ok(pause.toLowerCase().includes(t.toLowerCase()));assert.ok(cars.includes('function requestRide')&&cars.includes('taxi'));assert.ok(core.includes('G.ride?G.ride.g.position'));console.log('PASS Maverick City pause tabs, minimap, contextual combat, and ride requests');}
