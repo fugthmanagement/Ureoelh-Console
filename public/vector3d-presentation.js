@@ -50,13 +50,7 @@ style.textContent=`
 #weaponDock button{min-height:34px!important}
 #squadToggle{position:absolute;left:14px;top:122px;pointer-events:auto}
 #squad{z-index:8}
-#vsMapOverlay{position:fixed;inset:0;z-index:50;background:#050a10f2;display:none;align-items:center;justify-content:center;padding:4vw;touch-action:pan-y}
-#vsMapOverlay.open{display:flex}
-#vsMapOverlay .mapFrame{width:min(92vw,900px);max-height:92vh;background:#17232d;border:1px solid #c3d0d0;box-shadow:0 20px 80px #000;padding:14px;display:flex;flex-direction:column;gap:10px}
-#vsMapOverlay header{display:flex;justify-content:space-between;align-items:center;color:#f1d45b;letter-spacing:.12em;font-weight:900}
-#vsMapOverlay canvas{width:100%;height:auto;max-height:76vh;object-fit:contain;background:#283b38;border:1px solid #fff5;image-rendering:auto}
-#vsMapOverlay button{border-radius:2px;background:#35434d}
-#radar{cursor:zoom-in}
+
 @media(max-width:700px){
  #lobby .brand{left:4%;top:3%;max-width:50vw}
  #preview{left:5%;top:18%;width:45%;height:54%!important}
