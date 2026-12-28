@@ -1,7 +1,7 @@
 {
- "version": "32.5+ad1c741814e2",
- "count": 2127,
- "bytes": 211908587,
+ "version": "32.5+6c8fcef753f2",
+ "count": 2128,
+ "bytes": 211919203,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9087,6 +9087,11 @@
    "path": "audio.js",
    "size": 2443,
    "sha256": "ca89b9cc98513714cdd0537661c4f364ebb8eabb80163fc2097045645ba65def"
+  },
+  {
+   "path": "audio/maverick-city/playlist.json",
+   "size": 10616,
+   "sha256": "13d4bbf1c73d2be5945bab7f4dd326b7e59b8ca98c0a1af534ec885263c9463e"
   },
   {
    "path": "casual.js",
