@@ -1,8 +1,9 @@
 {
-  "patch": "32.0",
-  "updated": "2026-12-24T03:30:00-05:00",
+  "patch": "32.1",
+  "updated": "2026-12-27T20:00:00-05:00",
   "branch": "main",
   "notes": [
+    "Android app: choose GitHub raw or Vercel as the live content update source; GitHub is the default fallback and Vercel remains selectable.",
     "Zombie mode: weapon buy spots around the map",
     "Grenades: instant kill up close, bleeding farther out",
     "Vector Strike: Zombie Survival is back, and its freeze is fixed",
