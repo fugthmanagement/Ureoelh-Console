@@ -1,5 +1,6 @@
 // Vector Strike III arena module: Nuketown + Crash maps, 20 perks (3 slots), killstreaks (UAV, helicopter, K9, flame), bot loadouts.
 // Pure data + helpers; vector3d.js passes a context object `c` with the pieces it needs.
+import {dressMap} from './vector-maps.js?v=1';
 export const CUSTOM_MAPS={
   Nuketown:{limit:40,ground:'#b9a06a',sky:'#d8cfb6',flat:true},
   Crash:{limit:64,ground:'#c2a86e',sky:'#dcc9a0',flat:true},
@@ -42,6 +43,7 @@ const ALL=[...PERKS[1],...PERKS[2],...PERKS[3]].map(p=>p[0]);
 export const perkCount=()=>ALL.length;
 
 export function buildMap(name,c){
+  dressMap(name,c,CUSTOM_MAPS[name]?.limit||46);
   const {T,scene,box,wall,obstacle,addLoot,V}=c;const tag=(type,x,z,props={})=>c.mapObject?.({type,x,z,...props});
   const slab=(x,z,w,d,h,col)=>{wall(scene,x,h/2,z,w,h,d,col)};
   const gap=2.6;

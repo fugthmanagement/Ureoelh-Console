@@ -1,7 +1,7 @@
 {
- "version": "32.0+682458bf37de",
- "count": 386,
- "bytes": 83547313,
+ "version": "32.0+b2ad9dad64cd",
+ "count": 388,
+ "bytes": 83552789,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1576,7 +1576,7 @@
   {
    "path": "sw.js",
    "size": 8174,
-   "sha256": "75b9af58e4bc4b7d002b5a2ce317a7ea156664faeb339b5ca3fdfb78cdf16a09"
+   "sha256": "0533cb48a8a1f9c97612847e0d140c325f50947c35b2b3bd0065935a9e3fc14b"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -1725,8 +1725,8 @@
   },
   {
    "path": "vector-arena.js",
-   "size": 33120,
-   "sha256": "4d5ff8006d2322f6c54ab4c981168d2834b7624f9240676887b3ee90b9f5755a"
+   "size": 33216,
+   "sha256": "6cd7bf474cbc73e20ede84a7016647799f443bfec1ea412baa8a5297d885ba12"
   },
   {
    "path": "vector-beasts.js",
@@ -1757,6 +1757,11 @@
    "path": "vector-loading.svg",
    "size": 2543,
    "sha256": "ed64c9ea2be4b040f5b61f2a2672d2172a7f0de34631e6c0e60c641d81fd4dbf"
+  },
+  {
+   "path": "vector-maps.js",
+   "size": 3538,
+   "sha256": "92799cc669e1060134669ac08b1ca323cb0edd1f109b61da4384afc71326304a"
   },
   {
    "path": "vector-models/assault.json",
@@ -1854,6 +1859,11 @@
    "sha256": "da68ab1a34447d337f3d2cf2ce08e17f0b10b512c40c1a00e381da1a762783c1"
   },
   {
+   "path": "vector-plus.js",
+   "size": 1312,
+   "sha256": "af13ad39b0b4eb0a91226dd60ab70ab14bf8a093efb7194af6534808c9621916"
+  },
+  {
    "path": "vector-skins.js",
    "size": 838,
    "sha256": "88f454f4626929e6faaaed2a97367e010da24a96feb572c456562f5057cbb337"
@@ -1896,12 +1906,12 @@
   {
    "path": "vector3d.html",
    "size": 13596,
-   "sha256": "2293f7249a95a1736b144b8ebc6e4be70d6e96ee018af0cf1829900630e22171"
+   "sha256": "b5e9b2a3971cb9624cdebb54cb22d07540372ab0bbb751f4549b17374f30cf24"
   },
   {
    "path": "vector3d.js",
-   "size": 174693,
-   "sha256": "ab2673c92b7c465974f82d4596cf9c8d1391960fea044f2b2efaf0b95c6c301d"
+   "size": 175223,
+   "sha256": "f1a024e9b3f8e96bcf7ffd72e922e6379a3c955b72b16e405068c565d5a79fc3"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",
