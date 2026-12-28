@@ -1,7 +1,13 @@
 import {createBeasts} from './vector-beasts.js?v=1';
 /* Gray Mountain: a storm map for Zombie Survival. Round 1: helicopter crash, then climb to camp 1. */
 export const MOUNTAIN='Gray Mountain',SIZE=120,GOAL_X=92;
-export const mountainHeight=(x,z)=>Math.max(0,x+120)/240*26+Math.max(0,Math.abs(z)-46)*.45+Math.sin(x*.045)*Math.cos(z*.06)*1.2;
+export const mountainHeight=(x,z)=>{
+ const t=Math.max(0,Math.min(1,(x+120)/212)),smooth=t*t*(3-2*t);
+ const climb=30*smooth,summit=17*Math.exp(-Math.pow((x-90)/36,2));
+ const ridges=3.8*Math.exp(-Math.pow((x-36)/16,2))+2.2*Math.exp(-Math.pow((x-8)/12,2));
+ const shoulders=Math.max(0,Math.abs(z)-35)*.52,rock=Math.sin(x*.045)*Math.cos(z*.06)*1.2;
+ return Math.max(0,climb+summit+ridges+shoulders+rock);
+};
 export function createMountain(T,h){
  const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),rand=(a,b)=>a+Math.random()*(b-a);
  const mat=c=>new T.MeshLambertMaterial({color:c}),part=(parent,color,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);parent.add(m);return m};
