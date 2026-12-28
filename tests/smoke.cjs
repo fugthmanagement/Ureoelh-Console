@@ -251,7 +251,7 @@ require('./vectorstrike-hud.cjs');
  assert.ok(html.includes('city-items.js?v=3'),'inventory wheel is loaded by City Breakout');
  assert.ok(life.includes("G.s.weapon==='Umbrella'&&(G.s.umbrella||o.includes('Umbrella'))"),'player umbrella only renders when owned and selected');
  assert.ok(hustle.includes('right:10px;bottom:220px;width:64px;height:64px'),'Sell button is moved above the touch-control wheels');
- for(const f of ['city-cars.js','city-police.js','city-combat.js','city-cardinal.js','city-goap.js','city-hustle.js','city-life.js','city-items.js'])execFileSync(process.execPath,['--input-type=module','--check'],{input:read(f)});
+ for(const f of ['city3d.js','city-cars.js','city-police.js','city-combat.js','city-aim.js','city-cardinal.js','city-goap.js','city-hustle.js','city-life.js','city-story.js','city-items.js','city-view.js','city-dialogue.js'])execFileSync(process.execPath,['--input-type=module','--check'],{input:read(f)});
  console.log('PASS City Breakout law, NPC assault dispatch, citations, phone apps, inventory wheel, umbrella visibility, and mobile layout');
 }
 
