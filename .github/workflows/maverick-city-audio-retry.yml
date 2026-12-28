@@ -94,7 +94,8 @@ jobs:
       - name: Package APK
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Ureoelh-${GITHUB_SHA::7}.apk
+          BUILD_SHA=$(git rev-parse HEAD)
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Ureoelh-${BUILD_SHA::7}.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/Ureoelh-latest.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -108,8 +109,8 @@ jobs:
         run: |
           TAG=apk-latest
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Ureoelh APK (latest build)" --notes "Maverick City Radio: 20 CC0 tracks bundled offline. Commit ${GITHUB_SHA::7}." --prerelease --target "$GITHUB_SHA"
+            gh release create "$TAG" --title "Ureoelh APK (latest build)" --notes "Maverick City Radio: 20 CC0 tracks bundled offline. Commit ${BUILD_SHA::7}." --prerelease --target "$BUILD_SHA"
           else
             gh release edit "$TAG" --notes "APK includes Maverick City Radio with 20 CC0 tracks. Commit ${GITHUB_SHA::7}."
           fi
-          gh release upload "$TAG" dist/Ureoelh-latest.apk dist/Ureoelh-${GITHUB_SHA::7}.apk --clobber
+          gh release upload "$TAG" dist/Ureoelh-latest.apk dist/Ureoelh-${BUILD_SHA::7}.apk --clobber
