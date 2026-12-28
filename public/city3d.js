@@ -22,7 +22,7 @@ const roofs=[];
 // a shop you can walk into: three walls, a doorway, a counter, and a roof that hides while you are inside
 function shop(p,x,z){const c=chunk(x,z),col=pick(['#26384e','#344a66','#493d68','#24506a']);box(c,'#526174',x,.2,z-4,22,.1,16);wall(c,col,x,z-12,22,.6);wall(c,col,x-11,z-4,.6,16);wall(c,col,x+11,z-4,.6,16);wall(c,col,x-7,z+4,8,.6);wall(c,col,x+7,z+4,8,.6);
  wall(c,'#5b3d2a',x,z-8,9,1.4,1.3);box(c,p.c,x,1.36,z-8,9.2,.1,1.5,1);for(const s of [-8,8])wall(c,'#6b5342',x+s,z-7,2,6,2.2);
- const roof=box(c,'#101a2a',x,5.2,z-4,22.6,.4,16.6);roofs.push({roof,x,z:z-4});p.door={x,z:z-5.5}}
+ const roof=box(c,'#101a2a',x,5.2,z-4,22.6,.4,16.6);roofs.push({roof,x,z:z-4});p.door={x,z:z+5.5}}
 export const PLACES={prison:{x:-88,z:88,name:'COUNTY LOCKUP',c:'#ff6b6b'},phone:{x:-44,z:44,name:'S.A.E. ELECTRONICS',c:'#45e6ff'},clothes:{x:0,z:44,name:'THREADS',c:'#ff5fd2'},store:{x:44,z:0,name:'CORNER STORE',c:'#7dff9b'},dice:{x:-44,z:0,name:'DICE ALLEY',c:'#ffe14d'},cards:{x:0,z:-44,name:'CARD ROOM',c:'#c49bff'},diner:{x:44,z:-44,name:'BURGER STOP',c:'#ffb13d'},court:{x:44,z:44,name:'COMMUNITY COURT',c:'#ff9a4d'},home:{x:88,z:-88,name:'YOUR APARTMENT',c:'#ffffff'},guns:{x:88,z:44,name:'AMMO & SUPPLY',c:'#ff8a3d'},hospital:{x:-44,z:-88,name:'GENERAL HOSPITAL',c:'#ff4d6d'},chop:{x:-88,z:-88,name:'CHOP SHOP',c:'#b6ff4d'}};
 const blockKind={};for(const [k,p] of Object.entries(PLACES))blockKind[p.x+','+p.z]=k;
 function palm(c,x,z){box(c,'#7a5a3a',x,3,z,.45,6,.45);for(let i=0;i<6;i++){const l=box(c,'#2f7d3f',x+Math.cos(i*1.05)*1.3,6,z+Math.sin(i*1.05)*1.3,2.8,.12,.7);l.rotation.y=-i*1.05;l.rotation.z=-.25}solids.push({x,z,w:.3,d:.3})}
