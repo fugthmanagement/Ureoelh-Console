@@ -1,7 +1,7 @@
 {
- "version": "32.5+b5b6b4ad9b1f",
+ "version": "32.5+46c84d0f6c6d",
  "count": 2115,
- "bytes": 211751028,
+ "bytes": 211751120,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9100,8 +9100,8 @@
   },
   {
    "path": "city-aim.js",
-   "size": 3721,
-   "sha256": "9caff88da64531377fdccb817d8af014d11364a4e2636d9bbd9389e0ece449a9"
+   "size": 3769,
+   "sha256": "2f78ccec25c093a6ad3b96cb48da3433d4735bda7b63b8937d3ecae89459ca62"
   },
   {
    "path": "city-art-direction.json",
@@ -9180,8 +9180,8 @@
   },
   {
    "path": "city-handset.js",
-   "size": 1381,
-   "sha256": "1dff54f104570a6a64f8bda72a1789abd21cdb70a31852a4c45fc14b5d0b6d3d"
+   "size": 1399,
+   "sha256": "a356de2d7f856138c4b6d394fd4b62b9d2e199801ec04bc24f8c42cf6a4b1965"
   },
   {
    "path": "city-hustle.js",
@@ -9275,8 +9275,8 @@
   },
   {
    "path": "city-view.js",
-   "size": 4391,
-   "sha256": "e153de319ad60682f9d76e905000679dedd10eb66fc14d3f6435c801c40f095d"
+   "size": 4417,
+   "sha256": "9e1d1eb0bd3f5d1e1370f458f0c2ba32f9dc465706536e39743454377da8ab30"
   },
   {
    "path": "city-world.js",
