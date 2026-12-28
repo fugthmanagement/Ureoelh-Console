@@ -26,6 +26,9 @@ pack('guardian-dog', 'Guardian Dog', 'owner upload', 'unknown, confirm with sell
 g = glob.glob(f'{EX}/Guardian_Dog_GLB/**/*.glb', recursive=True)[0]; cp(g, f'{MOD}/animals/guardian-dog.glb')
 add('animals/guardian-dog', 'assets/models/animals/guardian-dog.glb', 'guardian-dog', 'animals', ['dog', 'guardian', 'animal', 'companion', 'ally', 'animated'])
 
+lite = f'{MOD}/animals/guardian-dog-lite.glb'  # made by tools/lite-glb.py (7.6 MB game copy of the 26 MB original)
+if os.path.exists(lite): add('animals/guardian-dog-lite', 'assets/models/animals/guardian-dog-lite.glb', 'guardian-dog', 'animals', ['dog', 'guardian', 'animal', 'companion', 'lite', 'game-ready'], notes='Game copy used by Vector Strike: base colour only, 1024 texture')
+
 # ---- 2. City Kit buildings
 pack('city-kit', 'City Kit (buildings)', 'owner upload', 'unknown (Kenney-style kit), confirm', 'low-poly', 'adds buildings to the existing city props in models/city')
 n = {}
