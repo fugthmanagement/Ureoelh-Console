@@ -1,7 +1,7 @@
 {
- "version": "32.0+fd7927a78956",
+ "version": "32.0+c0d9cbe2c2b6",
  "count": 388,
- "bytes": 83557325,
+ "bytes": 83558806,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1760,8 +1760,8 @@
   },
   {
    "path": "vector-maps.js",
-   "size": 3538,
-   "sha256": "92799cc669e1060134669ac08b1ca323cb0edd1f109b61da4384afc71326304a"
+   "size": 4952,
+   "sha256": "96edc5032b0773d325ab76701e3153ff50c0cea6ef1bead8ba8c5dc4811f4db6"
   },
   {
    "path": "vector-models/assault.json",
@@ -1910,8 +1910,8 @@
   },
   {
    "path": "vector3d.js",
-   "size": 175257,
-   "sha256": "6043d9f2a3d06a3c5cc2c1f852ec0eadd398a19cb8498f26ef9549a099e828ef"
+   "size": 175324,
+   "sha256": "8f6b85b9d707570bc90270c04c91136da0d1f25e3aa5e967fe20e20f4ee1f79e"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",
