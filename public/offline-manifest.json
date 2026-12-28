@@ -1,7 +1,7 @@
 {
- "version": "32.0+854206862319",
+ "version": "32.0+b526698d404c",
  "count": 390,
- "bytes": 83566514,
+ "bytes": 83569135,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1725,8 +1725,8 @@
   },
   {
    "path": "vector-arena.js",
-   "size": 39197,
-   "sha256": "65d95d93f992dfc7cc2ba3787d760fca9d3ac1f99c1cd08fc409949dc31c2652"
+   "size": 40798,
+   "sha256": "fee041f6c70e15a72575686fd152795d9cd2d07efea8f0c7eab2f42645d197a4"
   },
   {
    "path": "vector-beasts.js",
@@ -1770,8 +1770,8 @@
   },
   {
    "path": "vector-maps.js",
-   "size": 4952,
-   "sha256": "96edc5032b0773d325ab76701e3153ff50c0cea6ef1bead8ba8c5dc4811f4db6"
+   "size": 5972,
+   "sha256": "d424467eceb5705db9528476ede22ad81254e5e10c49b2e90942a5005cc22bfc"
   },
   {
    "path": "vector-models/assault.json",
