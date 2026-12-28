@@ -24,6 +24,13 @@ assert.match(glb,/assets\/models\/guns/,'weapon variants resolve to committed GL
 assert.match(cityGlb,/assets\/models\/cars/,'urban traffic resolves to committed car GLBs');
 assert.match(game,/mapObject:o=>mapObjects\.push\(o\)/,'city map props enter the static map registry');
 assert.match(game,/attachCityTraffic\(scene,mapObjects\)/,'city traffic GLBs attach after map generation');
+assert.match(game,/\$\('deploy'\)\.onclick=\(\)=>\{try\{start\(\)\}catch\(error\)/,'failed deployment is caught and returned to a playable lobby');
+assert.match(arena,/const signal=\(x,z\)/,'city maps include modeled traffic signals');
+assert.match(arena,/const coneProp=\(x,z\)/,'city maps include road cones');
+assert.match(arena,/const rubble=\(x,z\)/,'city maps include collapsed-building rubble');
+const environment=fs.readFileSync('public/vector-environment.js','utf8');
+assert.match(environment,/'Mid-City':\{ground:/,'urban biome profile has complete visual parameters');
+assert.match(environment,/'Subway':\{ground:/,'subway biome profile has complete visual parameters');
 assert.match(game,/loadWeaponAsset\(i,career\.variants\?\.\[i\]\)/,'weapon equip uses the selected GLB with procedural fallback');
 assert.match(game,/if\(\(cullFrame\+\+%3\)===0\)chunkCull\(\)/,'camera-aware culling runs during gameplay');
 assert.match(game,/!o\.isMesh\|\|o\.isInstancedMesh\|\|o\.userData\.noCull\|\|!o\.geometry/,'large instanced fields are not culled using invalid single-mesh bounds');
