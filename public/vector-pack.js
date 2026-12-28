@@ -14,6 +14,18 @@ export function dress(host,url,{len,height,max,yaw=0,y=0,tint,keep,hide}={}){if(
  g.traverse(o=>{if(!o.isMesh)return;const mats=[].concat(o.material).map(mat=>{const n=mat.clone();n.side=T.DoubleSide;if(n.metalness>.3)n.metalness=.3;if(tint){n.map=null;n.color=new T.Color(tint);n.emissive=new T.Color(0);n.metalness=.55;n.roughness=.4}return n});o.material=Array.isArray(o.material)?mats:mats[0]});
  for(const child of host.children)if(child!==hide&&!keep?.(child))child.visible=false;if(hide)hide.visible=false;host.add(g)}).catch(()=>{})}
 export const SENTRIES=[['gun-cannon','Gun Cannon',1,0],['gatelng-gun','Gatling',3,600],['rail-gun','Rail Gun',5,900],['missile','Missile',8,1400],['plasma','Plasma',11,1800],['flamethrower','Flamethrower',14,2200],['lighting','Lightning',17,2600],['emp','EMP',20,3000],['shield','Shield',24,3500],['hive','Hive',30,5000]];
+export const SENTRY_STATS={
+ 'gun-cannon':{damage:15,rate:.22,range:64,hp:300,ammo:180,role:'Balanced cannon'},
+ 'gatelng-gun':{damage:7,rate:.075,range:50,hp:280,ammo:480,role:'Rapid-fire Gatling'},
+ 'rail-gun':{damage:86,rate:1.15,range:90,hp:250,ammo:38,pierce:2,role:'Long-range piercing rail'},
+ missile:{damage:48,rate:1.15,range:70,hp:360,ammo:34,splash:5,role:'Explosive area damage'},
+ plasma:{damage:24,rate:.32,range:58,hp:320,ammo:150,splash:2.4,role:'Plasma burst'},
+ flamethrower:{damage:6,rate:.075,range:14,hp:420,ammo:520,burn:2.4,splash:2.2,role:'Close-range burn'},
+ lighting:{damage:19,rate:.48,range:46,hp:310,ammo:125,chain:3,role:'Chain lightning'},
+ emp:{damage:10,rate:.58,range:42,hp:340,ammo:105,splash:3.2,stun:1.8,role:'EMP disruption'},
+ shield:{damage:9,rate:.34,range:40,hp:680,ammo:160,armor:5,role:'Armored support platform'},
+ hive:{damage:12,rate:.27,range:62,hp:440,ammo:300,chain:5,role:'Multi-target drone hive'}
+};
 export const sentrySkin=()=>SENTRIES.some(s=>s[0]===get('vsSentry'))?get('vsSentry'):'gun-cannon';
 /* weapon designs: the first in each class opens with the class, later ones need more levels or cash */
 const CLASS_LV=[1,1,6,8,1,3];
@@ -27,7 +39,7 @@ function panel(){document.getElementById('vsPack')?.remove();const o=document.cr
  h(`SENTRY GUN · Level ${career?.level||1} · $${career?.cash||0}`);
  for(const[id,name,level,cost]of SENTRIES){const l={key:'sentry:'+id,level,cost},open=isOpen(l),on=sentrySkin()===id;b(on?`✓ ${name}`:open?name:`🔒 ${name} · Lv ${level} or $${cost}`,()=>{if(!buy(l)){h('Not enough cash yet.');return}set('vsSentry',id);panel()},on);if(usePack()){const tile=o.lastChild,i=new Image();i.style.cssText='display:block;width:140px;height:70px;pointer-events:none';tile.prepend(i);sentryPicture(id).then(u=>i.src=u).catch(()=>{})}}
  document.body.append(o)}
-export function bind(c,s){career=c;save=s;window.VSPack={lockFor,isOpen,buy,panel,SENTRIES,sentrySkin,sentryPicture,selectSentry(id){const row=SENTRIES.find(x=>x[0]===id);if(!row)return false;if(!buy({key:'sentry:'+id,level:row[2],cost:row[3]}))return false;set('vsSentry',id);return true}}}
+export function bind(c,s){career=c;save=s;window.VSPack={lockFor,isOpen,buy,panel,SENTRIES,SENTRY_STATS,sentrySkin,sentryPicture,selectSentry(id){const row=SENTRIES.find(x=>x[0]===id);if(!row)return false;if(!buy({key:'sentry:'+id,level:row[2],cost:row[3]}))return false;set('vsSentry',id);return true}}}
 
 /* menu pictures taken from the real pack models */
 let shot=null;const pics=new Map();
