@@ -1,13 +1,13 @@
 // Maverick City Radio: CC0 local soundtrack, streaming player, downloads, offline caching and original procedural SFX.
 import {G,say,save} from './city3d.js?v=15';
 const BASE='./audio/maverick-city/',CACHE='maverick-city-radio-v1',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let tracks=[],index=0,unlocked=false,ctx=null,master=null,musicGain=null,sfxGain=null,loading=false,lastMaster=-1,lastMusic=-1,lastSfx=-1;
+let tracks=[],index=0,unlocked=false,ctx=null,master=null,sfxGain=null,loading=false,lastMaster=-1,lastSfx=-1;
 const audio=new Audio();audio.preload='metadata';audio.loop=false;audio.volume=.7;
 const settings=()=>G.s.settings||{};
 const musicLevel=()=>clamp((Number(settings().master??100)/100)*(Number(settings().music??70)/100),0,1);
-const sfxLevel=()=>clamp((Number(settings().master??100)/100)*(Number(settings().sfx??85)/100),0,1);
-function volumes(){const m=Number(settings().master??100)/100,mu=Number(settings().music??70)/100,sx=sfxLevel();audio.volume=clamp(m*mu,0,1);if(ctx&&Math.abs(m-lastMaster)>.002){master.gain.setTargetAtTime(m,ctx.currentTime,.04);lastMaster=m}if(ctx&&Math.abs(mu-lastMusic)>.002){musicGain.gain.setTargetAtTime(mu,ctx.currentTime,.04);lastMusic=mu}if(ctx&&Math.abs(sx-lastSfx)>.002){sfxGain.gain.setTargetAtTime(sx,ctx.currentTime,.04);lastSfx=sx}}
-function audioContext(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();master=ctx.createGain();musicGain=ctx.createGain();sfxGain=ctx.createGain();musicGain.connect(master);sfxGain.connect(master);master.connect(ctx.destination);volumes();return ctx}
+const sfxLevel=()=>clamp(Number(settings().sfx??85)/100,0,1);
+function volumes(){const m=Number(settings().master??100)/100,mu=Number(settings().music??70)/100,sx=sfxLevel();audio.volume=clamp(m*mu,0,1);if(ctx&&Math.abs(m-lastMaster)>.002){master.gain.setTargetAtTime(m,ctx.currentTime,.04);lastMaster=m}if(ctx&&Math.abs(sx-lastSfx)>.002){sfxGain.gain.setTargetAtTime(sx,ctx.currentTime,.04);lastSfx=sx}}
+function audioContext(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();master=ctx.createGain();sfxGain=ctx.createGain();sfxGain.connect(master);master.connect(ctx.destination);volumes();return ctx}
 async function unlock(){unlocked=true;const c=audioContext();if(c?.state==='suspended')await c.resume().catch(()=>{});if(!audio.src&&tracks.length)loadTrack(index,false);if(audio.paused&&tracks.length&&musicLevel()>0)audio.play().catch(()=>{})}
 async function load(){if(loading||tracks.length)return;loading=true;try{const r=await fetch(BASE+'playlist.json',{cache:'no-cache'});if(!r.ok)throw Error('playlist unavailable');const data=await r.json();tracks=Array.isArray(data.tracks)?data.tracks:[];const saved=JSON.parse(localStorage.getItem('maverick-city-radio-state')||'{}');index=clamp(Number(saved.index)||0,0,Math.max(0,tracks.length-1));if(tracks.length)loadTrack(index,false);renderList()}catch(e){console.warn('Maverick City Radio:',e)}finally{loading=false}}
 function persist(){try{localStorage.setItem('maverick-city-radio-state',JSON.stringify({index,time:audio.currentTime||0,volume:audio.volume}))}catch{}}
