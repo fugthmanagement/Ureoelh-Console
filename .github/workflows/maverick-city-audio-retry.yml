@@ -1,12 +1,6 @@
 name: Publish Maverick City CC0 soundtrack
 on:
-  push:
-    paths:
-      - '.github/workflows/maverick-city-audio-retry.yml'
-      - 'public/audio/maverick-city/**'
   workflow_dispatch:
-  schedule:
-    - cron: '*/5 * * * *'
 permissions:
   contents: write
 jobs:
