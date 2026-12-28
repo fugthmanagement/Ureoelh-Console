@@ -48,7 +48,7 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;const h=tracked();
  tag.hidden=!cur||!ring.hidden||!!G.cine;if(cur)tag.textContent=`SIDE · ${cur.title}\n${cur.stage==='away'?'Lose the heat':clock(cur.left)}${cur.x!==undefined&&cur.stage!=='away'?' · '+Math.round(dist(me(),cur))+'m':''}`;
  G.blips||=[];if(cur&&cur.x!==undefined&&cur.stage!=='away')G.blips.push({x:cur.x,z:cur.z,c:'#ff9f0a'})});
 /* a job you pick yourself: listed, followed on the side */
-function add(from,title,at,pay,left=600){const same=list().find(h=>h.title===title);const h=same||(list().push({id:'h'+Date.now(),from,title,x:at.x,z:at.z,pay,left,status:'on'}),list().at(-1));S().sideTrack=h.id;G.nav?.clear();say(title+' is on your side list.',3);save();return h}
+function add(from,title,at,pay,left=600){const same=list().find(h=>h.title===title);const h=same||(list().push({id:'h'+Date.now(),from,title,x:at.x,z:at.z,pay,left,status:'on'}),list().at(-1));h.x=at.x;h.z=at.z;h.pay=pay;h.left=left;h.status='on';h.stage=null;S().sideTrack=h.id;G.nav?.clear();say(title+' is on your side list.',3);save();return h}
 G.side={offer,add,open,lick,list,drop,blips:()=>{const c=tracked();return c&&c.x!==undefined?[{x:c.x,z:c.z,c:'#ff9f0a',t:c.title}]:[]}};
 /* ---- talking face to face: camera on you and your cousin, tap for the next line ---- */
 const box=el('position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(620px,94vw);z-index:19;background:#000d;border:1px solid #fff3;border-radius:14px;color:#fff;padding:12px 16px;font:700 16px Georgia');box.id='talkBox';box.hidden=true;document.body.append(box);
