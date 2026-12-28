@@ -1,7 +1,7 @@
 {
- "version": "32.0+f0b685cfd04f",
- "count": 390,
- "bytes": 83571583,
+ "version": "32.0+b839f3028fdd",
+ "count": 430,
+ "bytes": 86569694,
  "files": [
   {
    "path": "CREDITS.json",
@@ -67,6 +67,201 @@
    "path": "assets/models/cars/taxi.glb",
    "size": 181084,
    "sha256": "14b2f982f8a501565702ecb56f917c82e9abae914fa3f76d2f622a8670598af1"
+  },
+  {
+   "path": "assets/models/city/ac.glb",
+   "size": 29928,
+   "sha256": "3c3f83c02a593b771d8ddbcbaaa2f43085cf297217192b87b5ee3073318bb5b1"
+  },
+  {
+   "path": "assets/models/city/atm.glb",
+   "size": 56052,
+   "sha256": "c2a9de7147a36d1d1625aa099759f6da324ca6d002a2f5ba0949cea01c4719e4"
+  },
+  {
+   "path": "assets/models/city/bag.glb",
+   "size": 20368,
+   "sha256": "52e18d9b314c7a2d6abfd0e9fdb4d7afc0a62abaeff79150f190e6e06b421ebc"
+  },
+  {
+   "path": "assets/models/city/bench.glb",
+   "size": 12140,
+   "sha256": "99d354d2b6edba326f772fcc65b4c9ad77184883431d83e3b0c4aa2e55745c24"
+  },
+  {
+   "path": "assets/models/city/big.glb",
+   "size": 353968,
+   "sha256": "d3b2454f1adb22db87345cb3d5e903593b76b55640f288de1fecf327086b1549"
+  },
+  {
+   "path": "assets/models/city/billboard.glb",
+   "size": 66696,
+   "sha256": "dece50ba1ae265df28d55aacff220b00e24aee681e6bf7ef58e1cbc5ef220804"
+  },
+  {
+   "path": "assets/models/city/box.glb",
+   "size": 24228,
+   "sha256": "4b6f7b2d17997f75192c706b28e2f894b6dff691bced17963470d2b2ceddbff9"
+  },
+  {
+   "path": "assets/models/city/brown.glb",
+   "size": 63100,
+   "sha256": "983bd8d5b61908cce244d73480e07aeafc9ed5aa13e25a6d136b48fb516dc6a1"
+  },
+  {
+   "path": "assets/models/city/bus.glb",
+   "size": 46072,
+   "sha256": "594f1e515bd1882467f50bbc3588df5009338e2ec8bbc31eee36c85774207a76"
+  },
+  {
+   "path": "assets/models/city/busstop.glb",
+   "size": 34220,
+   "sha256": "8c45977779f6bbd241109840298b489b9fcbb10beed65b8e5e034dcbc4768201"
+  },
+  {
+   "path": "assets/models/city/car.glb",
+   "size": 164752,
+   "sha256": "bf00f2f0386a25aa310abc0424d22586e46a59ee6c737e6b375c97c9f01bd462"
+  },
+  {
+   "path": "assets/models/city/cone.glb",
+   "size": 21244,
+   "sha256": "efc165ae30ad49f4175373975ac4d5d0ec5a281cbd87db8781fd0d1f8b3fddfb"
+  },
+  {
+   "path": "assets/models/city/corner.glb",
+   "size": 145076,
+   "sha256": "aec6e49c3ec3ed7261be791805d027bf362293642b6a12d0193cea3d4a22b9b4"
+  },
+  {
+   "path": "assets/models/city/debris.glb",
+   "size": 2616,
+   "sha256": "a91e8a6cbb0341c32dce875a6c6ea1c6d9d0bed80c15e394f39f5d9c1b582c3d"
+  },
+  {
+   "path": "assets/models/city/dumpster.glb",
+   "size": 19784,
+   "sha256": "028d71f23ffae44192c45b729603c6b5b92c1f4d77e60a237972ca92f96eecd7"
+  },
+  {
+   "path": "assets/models/city/fence.glb",
+   "size": 52836,
+   "sha256": "26fe262d96f4482351390df040fe8c0c7fd37e3fc33e08524bbc2acb0aacf096"
+  },
+  {
+   "path": "assets/models/city/fireexit.glb",
+   "size": 78404,
+   "sha256": "db8a645caa6aa4b6bf1198b1e66622d5f231bad97a5da400158184b8f6fdc241"
+  },
+  {
+   "path": "assets/models/city/glass.glb",
+   "size": 31800,
+   "sha256": "311dd65a182f3d6d0f39afb2d827131f4e0b95dcb01be2319ac79a487079d9a2"
+  },
+  {
+   "path": "assets/models/city/green.glb",
+   "size": 130308,
+   "sha256": "7a823bc7f106e52fa36526910d7bcbd5beb456b35f29f2b302e5b1b3e33e016a"
+  },
+  {
+   "path": "assets/models/city/hydrant.glb",
+   "size": 13080,
+   "sha256": "4e4cf07aef98fbad1edeb3bfe0de8e309f216ff3d8147155fa1442a7447a5fe6"
+  },
+  {
+   "path": "assets/models/city/light.glb",
+   "size": 63648,
+   "sha256": "948cae85241d59b35bde0e585e6da6894055da791efa37a06cd75eac82786079"
+  },
+  {
+   "path": "assets/models/city/mail.glb",
+   "size": 24008,
+   "sha256": "c7cc21716a92087bee9c12dae8667bbc3208832ab8d9715cf6ba79ad0e777413"
+  },
+  {
+   "path": "assets/models/city/manhole.glb",
+   "size": 13084,
+   "sha256": "42dacf2105b01499dcf05be846d15bbd79369389447347e5748327d6b16fdc99"
+  },
+  {
+   "path": "assets/models/city/moto.glb",
+   "size": 109608,
+   "sha256": "a20a32a457e76cec52eb6c65919f3be8dbbe02d9b4a8ec5e789f11a07a4f39fc"
+  },
+  {
+   "path": "assets/models/city/pickup.glb",
+   "size": 273012,
+   "sha256": "9d6b2e33af0d37bf42b2e7af850949f4efd0ddbb9a88077812d152d8b4c1c3eb"
+  },
+  {
+   "path": "assets/models/city/pizza.glb",
+   "size": 169160,
+   "sha256": "dbe28d57a7981f752be2834aae6eb341af5d6c046410f62afec38a77e532aa73"
+  },
+  {
+   "path": "assets/models/city/planter.glb",
+   "size": 53232,
+   "sha256": "07430fef272800cd70ef3f5be00e09cbd1bfc1cf93d8fcbd0b5e9e1bbea124f6"
+  },
+  {
+   "path": "assets/models/city/police.glb",
+   "size": 180512,
+   "sha256": "2ad6705f58bae2acf806eddb28acd9fc2ff6dc65a726575be5c180631b3132d0"
+  },
+  {
+   "path": "assets/models/city/pot.glb",
+   "size": 23260,
+   "sha256": "87eca384af4af3d18dfebd5fe8bf0f6cab91c79d19ccb17ab64ce9dced5db308"
+  },
+  {
+   "path": "assets/models/city/power.glb",
+   "size": 18252,
+   "sha256": "ec3b3b40ffed1d36462aa8b5bb79bf6c58bd75dc55b05173017f024657f9b84f"
+  },
+  {
+   "path": "assets/models/city/red.glb",
+   "size": 150868,
+   "sha256": "0c6734d818b89af863f581960a35356b31b8ff726c2f30541427bebaefbbcd8b"
+  },
+  {
+   "path": "assets/models/city/roofexit.glb",
+   "size": 19556,
+   "sha256": "511866f60941549a361e3ac90d79a0e8356656a30483f0d07dcba41d0469b9f3"
+  },
+  {
+   "path": "assets/models/city/sign.glb",
+   "size": 99648,
+   "sha256": "40727083e35b17e6516a8e7397e7e2870a72b81854d85ae2820401b336febc63"
+  },
+  {
+   "path": "assets/models/city/sports.glb",
+   "size": 175100,
+   "sha256": "bbb1c718d2aaf5f4344e9fb2cd66d8332a998a515b09ddd4dfa14698d787124e"
+  },
+  {
+   "path": "assets/models/city/stop.glb",
+   "size": 7888,
+   "sha256": "c1717a9fff896de589c3ab99979c521eb5b708b0eab2e705ab522a92a7c746d4"
+  },
+  {
+   "path": "assets/models/city/suv.glb",
+   "size": 181608,
+   "sha256": "1a9ce2bba813dca5005abab09715b01b8b5f4a9c48d7260463afdfeb876aa8b6"
+  },
+  {
+   "path": "assets/models/city/trash.glb",
+   "size": 11816,
+   "sha256": "845e2cdb8275a521f49c8b65a8006d5e906f32dc12b100ab7cf7a6620bc730f9"
+  },
+  {
+   "path": "assets/models/city/tree.glb",
+   "size": 5396,
+   "sha256": "c2fb03e8dd4686082222e3faf0fc248bfd0e333289138133579ba6dc7e7d1cbd"
+  },
+  {
+   "path": "assets/models/city/van.glb",
+   "size": 44152,
+   "sha256": "21e57a7be6afbea279ed9acd91e2e0bb0ea0543100778386363eec9ccf9f6f5d"
   },
   {
    "path": "assets/models/enemies/frog.glb",
@@ -1575,8 +1770,8 @@
   },
   {
    "path": "sw.js",
-   "size": 9136,
-   "sha256": "ba39e87f79c4445b28c1b25fcfb2d78a609545202761194feea0ce7e9ca1143e"
+   "size": 10443,
+   "sha256": "cc236fbd720677c34ad7482806433f6a004f2943aa1eab11026ed293b03e3076"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -1725,8 +1920,8 @@
   },
   {
    "path": "vector-arena.js",
-   "size": 39240,
-   "sha256": "8755958f14686d4ecd31ad35b282746de8630ea7ce1ced5de45f8e79fa1ef480"
+   "size": 39388,
+   "sha256": "773a2faa49960101392eff78a033acaf4d8608cf8889b49b7b5796c4c9e75627"
   },
   {
    "path": "vector-beasts.js",
@@ -1737,6 +1932,11 @@
    "path": "vector-city-glb.js",
    "size": 3485,
    "sha256": "5a553727b29cb607bf673e99b83ecfe0607823b9f2882c7c2b32f0520ded5134"
+  },
+  {
+   "path": "vector-city.js",
+   "size": 6079,
+   "sha256": "211516a27c74add57988d4aa6e0157ada6927e68f282229e8f2c0a5caa7cbbaf"
   },
   {
    "path": "vector-environment.js",
@@ -1916,12 +2116,12 @@
   {
    "path": "vector3d.html",
    "size": 13596,
-   "sha256": "53a7ac7f9ba88a0c307dfa64176aa1f65224b11de3d9ccb34f6f9e6bace735ae"
+   "sha256": "c4e3dd3102da070eacec3b5204aa0fb7011530da4cbdcca8b9828255f2606344"
   },
   {
    "path": "vector3d.js",
-   "size": 178077,
-   "sha256": "9e80af2b3953de48aee6331953dc1047fb67538996b9c88d6ca5c2023ab54b73"
+   "size": 178174,
+   "sha256": "1061eaeb4b18b3e6db446c5010fddcd16a69a69f3b1f128794c047a6f62713ef"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",
