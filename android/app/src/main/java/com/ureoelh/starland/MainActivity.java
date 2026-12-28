@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
 
     private static final String PREFS = "ureoelh";
     private static final String KEY_LIVE = "live";
+    private static final String KEY_GITHUB_SOURCE = "github_source";
     private static final String BASE = "https://" + SiteResolver.HOST + "/";
 
     private SiteStore store;
@@ -60,6 +61,7 @@ public class MainActivity extends Activity {
     private SiteSync sync;
     private SharedPreferences prefs;
     private boolean live;
+    private boolean githubSource = true;
 
     private WebView webView;
     private ScrollView home;
@@ -68,6 +70,7 @@ public class MainActivity extends Activity {
     private String selectedGenre = "All";
     private EditText search;
     private Switch liveSwitch;
+    private Switch sourceSwitch;
     private ProgressBar progress;
     private TextView status;
     private boolean playing;
@@ -79,9 +82,10 @@ public class MainActivity extends Activity {
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(color("#080b12")));
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         live = prefs.getBoolean(KEY_LIVE, false);
+        githubSource = prefs.getBoolean(KEY_GITHUB_SOURCE, true);
         store = new SiteStore(this);
         resolver = new SiteResolver(store);
-        sync = new SiteSync(store, BuildConfig.SITE_URL);
+        sync = new SiteSync(store, selectedSourceUrl());
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(color("#080b12"));
@@ -128,6 +132,11 @@ public class MainActivity extends Activity {
         liveSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         liveSwitch.setOnCheckedChangeListener((b, on) -> { if (on != live) setLive(on); });
         syncCard.addView(liveSwitch, new LinearLayout.LayoutParams(-1, dp(44)));
+        sourceSwitch = new Switch(this);
+        sourceSwitch.setTextColor(color("#eef4ff"));
+        sourceSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        sourceSwitch.setOnCheckedChangeListener((b, on) -> { if (on != githubSource) setSource(on); });
+        syncCard.addView(sourceSwitch, new LinearLayout.LayoutParams(-1, dp(42)));
         status = text("", 12, "#93a4bd");
         syncCard.addView(status);
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -241,7 +250,8 @@ public class MainActivity extends Activity {
         String version = sync.installedVersion();
         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle("Settings")
-                .setMessage("App " + BuildConfig.VERSION_NAME + "\nSynced content: "
+                .setMessage("App " + BuildConfig.VERSION_NAME + "\nUpdate source: "
+                        + (githubSource ? "GitHub Pages" : "Vercel") + "\nSynced content: "
                         + (version == null ? "built-in copy" : version))
                 .setPositiveButton("Download latest APK", (d, w) -> openExternal(Uri.parse(BuildConfig.APK_URL)))
                 .setNeutralButton("Sync now", (d, w) -> { live = false; setLive(true); })
@@ -335,6 +345,24 @@ public class MainActivity extends Activity {
 
     // ---- live / offline ----
 
+    private String selectedSourceUrl() {
+        return githubSource ? BuildConfig.GITHUB_PAGES_SITE_URL : BuildConfig.VERCEL_SITE_URL;
+    }
+
+    private void setSource(boolean useGithub) {
+        if (sync.isRunning()) {
+            sourceSwitch.setChecked(githubSource);
+            status.setText("Wait for the current sync to finish before changing source.");
+            return;
+        }
+        githubSource = useGithub;
+        prefs.edit().putBoolean(KEY_GITHUB_SOURCE, githubSource).apply();
+        sync = new SiteSync(store, selectedSourceUrl());
+        applyMode();
+        if (live) startSync();
+        else status.setText("Source set to " + (githubSource ? "GitHub Pages" : "Vercel") + " · turn Live on to sync.");
+    }
+
     private void setLive(boolean wantLive) {
         if (wantLive == live) return;
         live = wantLive;
@@ -347,13 +375,16 @@ public class MainActivity extends Activity {
         // Offline = the WebView may not touch the network at all.
         webView.getSettings().setBlockNetworkLoads(!live);
         liveSwitch.setChecked(live);
-        liveSwitch.setText(live ? "Live" : "Offline");
-        status.setText(live ? "Online features on" : "Playing from this phone. Slide to sync.");
+        liveSwitch.setText(live ? "Live · network on" : "Offline · local copy");
+        sourceSwitch.setChecked(githubSource);
+        sourceSwitch.setText("Update source: " + (githubSource ? "GitHub Pages" : "Vercel"));
+        status.setText(live ? "Online features on · " + (githubSource ? "GitHub Pages" : "Vercel") : "Playing from this phone. Turn Live on to sync.");
     }
 
     private void startSync() {
         if (sync.isRunning()) return;
-        status.setText("Checking for updates…");
+        status.setText("Checking " + (githubSource ? "GitHub Pages" : "Vercel") + " for updates…");
+        sourceSwitch.setEnabled(false);
         progress.setIndeterminate(true);
         progress.setVisibility(View.VISIBLE);
         sync.start(new SiteSync.Listener() {
@@ -368,14 +399,16 @@ public class MainActivity extends Activity {
             @Override
             public void onDone(int downloaded, int total, String version) {
                 progress.setVisibility(View.GONE);
-                status.setText("Up to date · " + downloaded + " file(s) updated");
+                sourceSwitch.setEnabled(true);
+                status.setText("Up to date from " + (githubSource ? "GitHub Pages" : "Vercel") + " · " + downloaded + " file(s) updated");
                 fillList();
             }
 
             @Override
             public void onError(String message) {
                 progress.setVisibility(View.GONE);
-                status.setText("Sync failed, using the copy on this phone: " + message);
+                sourceSwitch.setEnabled(true);
+                status.setText((githubSource ? "GitHub Pages" : "Vercel") + " sync failed, using the copy on this phone: " + message);
             }
         });
     }
