@@ -1,0 +1,39 @@
+name: Maverick City radio and weapon regression checks
+on:
+  push:
+    paths:
+      - '.github/workflows/maverick-city-checks.yml'
+      - 'public/city-audio.js'
+      - 'public/city-combat.js'
+      - 'public/city-pause.js'
+      - 'public/city.html'
+      - 'public/sw.js'
+      - 'public/audio/maverick-city/**'
+      - 'tests/smoke.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check radio module syntax
+        run: node --input-type=module --check < public/city-audio.js
+      - name: Run full repository regression suite
+        run: node tests/smoke.cjs
+      - name: Verify offline asset manifest includes soundtrack
+        run: |
+          node tools/make-offline-manifest.js
+          node - <<'NODE'
+          const fs=require('fs');
+          const m=JSON.parse(fs.readFileSync('public/offline-manifest.json','utf8'));
+          const names=fs.readdirSync('public/audio/maverick-city');
+          const mp3=names.filter(n=>n.endsWith('.mp3'));
+          if(mp3.length!==20)throw new Error('Expected 20 bundled radio MP3s, found '+mp3.length);
+          for(const n of mp3)if(!m.files.some(f=>f.path==='audio/maverick-city/'+n))throw new Error('Offline manifest missing '+n);
+          console.log('PASS APK offline manifest includes all 20 tracks');
+          NODE
