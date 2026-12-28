@@ -44,7 +44,7 @@ assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invoke
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
 assert.match(sw, /ureoelh-v\d+/, 'offline cache is invalidated for this release');
 assert.ok(/vector3d\.js\?v=\d+/.test(sw), 'offline manifest precaches the new engine');
-assert.ok(sw.includes('vector-arena.js?v=34'), 'offline manifest precaches the new sentry module');
+assert.ok(sw.includes('vector-arena.js?v=35'), 'offline manifest precaches the new sentry module');
 
 console.log('PASS Vector Strike downed/revive, close-range pistol defense, sentry ammo/targeting, and cache invariants');
 
