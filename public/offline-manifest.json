@@ -1,7 +1,7 @@
 {
- "version": "32.0+9d04562c57a9",
+ "version": "32.0+97975b972e98",
  "count": 390,
- "bytes": 83569654,
+ "bytes": 83569678,
  "files": [
   {
    "path": "CREDITS.json",
@@ -1576,7 +1576,7 @@
   {
    "path": "sw.js",
    "size": 9113,
-   "sha256": "20358cfa328aa6d27a88febaf0b1e35e167ffd302e3a7d70cd4007f694fa54ed"
+   "sha256": "a928121e4f019077d873d20d195353dc398f935a406fe1613b46e5826a8b2f8f"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -1725,8 +1725,8 @@
   },
   {
    "path": "vector-arena.js",
-   "size": 40810,
-   "sha256": "11b758fc24d58c3d0b21301a69deb3fbe6fc66f39e78e6488820546b397a1a70"
+   "size": 40834,
+   "sha256": "eaa95174a5df7f093842e118d3d8fbeb9d87d10b9ca3b48448b48ff1e71d750d"
   },
   {
    "path": "vector-beasts.js",
@@ -1921,7 +1921,7 @@
   {
    "path": "vector3d.js",
    "size": 176426,
-   "sha256": "4c0918d2d3b0936d72f8832d6a4e66d9f062488b17087785e1588a0bd2608b25"
+   "sha256": "f913fa9eaa491f2627821de14e30d87c4e58f6e1a8123e8c0a1890805dffd9e3"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",
