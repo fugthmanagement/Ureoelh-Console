@@ -55,7 +55,7 @@ assert.ok(editor.includes('pointerdown',true)&&editor.includes('pointermove')&&e
 assert.ok(editor.includes('vsHudItemScale')&&editor.includes('pref-hudScale'),'HUD has both global and per-control size sliders');
 assert.ok(editor.includes('vector-hud-layout-v1')&&editor.includes('VS-HUD-'),'HUD layout persists with its own UID');
 assert.ok(cloud.includes("WORLD='vector-strike'")&&cloud.includes('loadWorld(WORLD)')&&cloud.includes('saveWorld(WORLD'),'Vector Strike career uses its own cloud save record');
-assert.ok(html.includes('cloud.js?v=2')&&html.includes('vector3d-cloud.js?v=1')&&html.includes('vector3d-hud-editor.js?v=1'),'Vector Strike loads its account and HUD editor services');
+assert.ok(html.includes('cloud.js?v=2')&&html.includes('vector3d-cloud.js?v=2')&&html.includes('vector3d-hud-editor.js?v=2'),'Vector Strike loads its account and HUD editor services');
 assert.ok(game.includes('window.VSCloud?.save(career)'),'career saves queue cloud synchronization');
 assert.ok(css.includes('')||true,'base HUD CSS loaded');
 console.log('PASS Vector Strike weapon grip rig, combat poses, camera-aligned targeting, and match score persistence invariants');
