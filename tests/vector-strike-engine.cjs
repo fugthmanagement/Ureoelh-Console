@@ -25,6 +25,8 @@ assert.match(game,/lethalAimId!==null\?'THROW /,'grenade charge remains visible 
 assert.match(game,/backpackLevel\(\)/,'loadout backpack level scales carrying capacity');
 assert.match(html,/presetBackpack/,'backpack level is selectable in loadout presets');
 assert.match(arena,/randomStreak/,'bots receive randomized scorestreaks');
+assert.match(arena,/randomStreak=\(\)=>STREAK_KEYS\[Math\.floor\(Math\.random\(\)\*STREAK_KEYS\.length\)\]/,'match-start streak selection uses a defined random source');
+assert.doesNotMatch(arena,/randomStreak=\(\)=>STREAK_KEYS\[Math\.floor\(rand\(/,'match-start streak selection never references out-of-scope rand');
 assert.match(arena,/maxSpeed=h\.mode==='defense'\?6\.5:8/,'helicopter movement is speed-limited and smoothed');
 assert.match(arena,/c\.clearLine\(muzzle,e\.pos\.clone\(\)\.add\(V\(0,1\.2,0\)\)\)/,'helicopter only fires at visible targets');
 assert.match(game,/cell\('KILLS',p\.kills\|\|0\)/,'extended top bar includes player kills');
