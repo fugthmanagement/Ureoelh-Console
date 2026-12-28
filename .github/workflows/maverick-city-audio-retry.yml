@@ -68,6 +68,12 @@ jobs:
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
+      - name: Check radio module syntax
+        run: node --input-type=module --check < public/city-audio.js
+      - name: Run full repository regression suite
+        run: node tests/smoke.cjs
+      - name: Generate APK offline asset manifest
+        run: node tools/make-offline-manifest.js
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
