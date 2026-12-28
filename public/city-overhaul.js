@@ -37,8 +37,8 @@ G.hooks.push((dt,t)=>{
  const h=G.hero.position,inside=namedIds.find(id=>{const r=namedRooms.get(id);return Math.abs(h.x-r.x)<r.w&&Math.abs(h.z)<r.d});
  if(inside){const r=namedRooms.get(inside),near=r.spots.find(q=>Math.hypot(q.x-h.x,q.z-h.z)<2.8);G.action=near?{label:near.label,run:near.run}:null;return}
  if(!G.playing||G.car)return;
- for(const id of namedIds){const p=PLACES[id],d=Math.hypot(h.x-p.door.x,h.z-p.door.z);if(d<5.5){G.action={label:'Open '+p.name,run:()=>enterPlace(id)};return}}
- if(G.action&&!G.action.__doorWrapped&&/^Enter\b|^Open\b|^Shop\b|^Go inside\b/.test(G.action.label||'')){const action=G.action,best=(G.buildings||[]).reduce((a,b)=>{const d=Math.hypot(h.x-b.door.x,h.z-b.door.z);return d<a.d?{b,d}:a},{d:6});if(best.b){const d=doorMap.get(best.b.id)||makeDoor(best.b.id,best.b,'#9b6944');action.__doorWrapped=true;const run=action.run;action.run=()=>animate(d,run)}}
+ for(const id of namedIds){const p=PLACES[id],d=Math.hypot(h.x-p.door.x,h.z-p.door.z);if(d<5.5){G.action={label:'Open '+p.name,run:()=>enterPlace(id),__doorWrapped:true};return}}
+ if(G.action&&!G.action.__doorWrapped&&/^Enter\b|^Open\b|^Shop\b|^Go inside\b/.test(G.action.label||'')){const action=G.action,candidates=[...Object.entries(PLACES).map(([id,p])=>({id,door:p.door})),...(G.buildings||[]).map(b=>({id:b.id,door:b.door}))],best=candidates.reduce((a,b)=>{const d=Math.hypot(h.x-b.door.x,h.z-b.door.z);return d<a.d?{b,d}:a},{d:6});if(best.b){const d=doorMap.get(best.b.id)||makeDoor(best.b.id,best.b,'#9b6944');action.__doorWrapped=true;const run=action.run;action.run=()=>animate(d,run)}}
 });
 const phoneBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='📱');
 if(phoneBtn)phoneBtn.onclick=()=>{if(!G.playing)return;if(!S().phone)G.oldPhone?.();else if(G.hustle?.open)G.hustle.open();else panel('Phone','Your apps are loading.',(G.phoneApps||[]).map(([i,n,c,fn])=>[n,fn]))};
