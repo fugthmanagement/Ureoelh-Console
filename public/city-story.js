@@ -20,6 +20,7 @@ let working=0;function job(){if(working)return;working=6;say('Working your shift
 const dress=()=>{G.hero.children[0].material=G.hero.children[0].material.clone();G.hero.children[0].material.color.set({Streetwear:'#22b8a6',Designer:'#d9b23a'}[S().fit]||'#d96b2b')};
 function nextChapter(){const s=S(),options=[['licks',s.licks,'Somebody heard about your lick. Meet the crew at Dice Alley.','dice'],['jobs',s.jobs,'The court boss wants you full time. Report to the court.','court'],['contacts',s.contacts.length,'Your new contact has a plan. Meet at Threads.','clothes']].sort((a,b)=>b[1]-a[1]);
  return options[0][1]?options[0]:['start',0,'Get on your feet: buy a smartphone.','phone']}
+G.completeHome=()=>home();G.doors=DOORS;
 function home(){const s=S();if(s.chapter===1){const [,,text,at]=nextChapter();s.chapter=2;s.next={text,at};say('CHAPTER 1 COMPLETE. Next: '+text,8)}else{s.heat=Math.max(0,s.heat-1);s.clock+=240;say('You slept it off.')}save()}
 const phoneBtn=document.createElement('button');phoneBtn.textContent='📱';phoneBtn.style.cssText='position:fixed;right:64px;top:10px';document.body.append(phoneBtn);
 phoneBtn.onclick=()=>{const s=S();if(!G.playing)return;if(!s.phone)return panel('Old phone','Emergency calls only. Buy a smartphone at Signal Phones.',[]);

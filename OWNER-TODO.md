@@ -187,3 +187,19 @@ Still missing next to Call of Duty Mobile:
 - [x] 3D model packs ON/OFF switch (OFF = original art)
 - [ ] Tank, boat, motorbike as drivable vehicles; turret skins with different firing styles
 - [x] Weapon cards and sentry skins show real model pictures
+
+## 12-28 · Maverick City fix pass 1
+- [x] Frozen screen after ride update (name clash) and car system loading 3x
+- [x] Buildings no longer throw you back to your apartment; entering your apartment completes chapter 1
+- [x] Multiple waypoints, radar/map only, no beams
+- [x] Aim no longer spins you; tap an NPC with a gun to lock on; NPCs cower, back away, fight or shoot
+- [x] Loading screen, synthesized music + 3 radio stations (car/phone), sound effects
+- [x] Weapon button (opens wheel) top right, camera button under it
+- [x] Citations for misdemeanors, stars for felonies
+- [x] Burger Stop + walk-in gun store, electronics, hospital; food menu
+- [x] Smooth/Classic character setting (Settings > Graphics), blob shadows, swim/sprint animation, hit knockback
+- [x] Planned (GOAP) mission line after chapter 1
+- [ ] Full ragdoll physics (now: knockback, stumble, limb jerk, tumbling falls)
+- [ ] Shopping carts + furnished interiors with shoppers in every store (carts: Threads, Corner Store only)
+- [ ] Rebuild of side missions; pause-menu options with no system behind them (language, color blind, dialogue volume)
+- [ ] HUD/aim to match the GTA screenshots more closely
