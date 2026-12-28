@@ -1,8 +1,13 @@
 {
-  "patch": "32.3",
-  "updated": "2026-12-28T20:00:00-05:00",
+  "patch": "32.4",
+  "updated": "2026-12-28T21:00:00-05:00",
   "branch": "main",
   "notes": [
+    "Vector Strike 32.4: Bulwark LMG has a detailed 3D model and preview even with optional model packs disabled; muzzle points use the actual barrel or muzzle attachment.",
+    "Vector Strike 32.4: HUD layout UID, draggable controls, per-control resize, global HUD size slider, copy/reset and cloud layout persistence.",
+    "Vector Strike 32.4: signed-in cloud restore now gates Play only while checking a cloud save, supports recognizable legacy FPS career records, and keeps device saves safe.",
+    "Vector Strike 32.4: fixed lobby visibility after deployment; added visible deployment errors, so a failed start no longer looks like a dead Play button.",
+    "Vector Strike 32.4: rebuilt the mobile HUD support module cleanly, removed duplicate picker/spacing code, and verified the sentry picker parses and renders as a single flow.",
     "Vector Strike 32.3: fixed the Play transition. The lobby now respects its hidden state and no longer covers the match after deployment.",
     "Vector Strike 32.3: sentry and helicopter support fire from muzzle anchors derived from their actual packed models; sentry line-of-sight is checked from the muzzle.",
     "Vector Strike 32.3: third-person player and NPC tracers originate at the correct weapon-class barrel exit, including the detailed Bulwark LMG.",
@@ -89,9 +94,10 @@
       ]
     },
     "fps": {
-      "version": 80,
-      "updated": "2026-12-28T20:00:00-05:00",
+      "version": 81,
+      "updated": "2026-12-28T21:00:00-05:00",
       "notes": [
+        "Vector Strike 32.4 launch, sentry picker, HUD editor, cloud-save restore, LMG and muzzle repairs.",
         "Vector Strike 32.3 Play repair, HUD layout editor, cloud career sync, LMG and muzzle-origin fixes.",
         "Vector Strike 32.2 combat, sentry selection, helicopter, grenade, backpack and mobile HUD pass.",
         "Games: computer controls (mouse, WASD, arrows, number pad) and an 'I play on' setting",
