@@ -43,7 +43,7 @@ async function openSentryPicker(){
  card.append(head,grid,note);modal.append(card);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.append(modal);
 }
 function spaceOut(){
- if($('hud')?.hidden||document.body.classList.contains('vs-hud-edit')||localStorage.getItem('vector-hud-layout-v1'))return;
+ let hasSavedLayout=false;try{hasSavedLayout=!!localStorage.getItem('vector-hud-layout-v1')}catch{}if($('hud')?.hidden||document.body.classList.contains('vs-hud-edit')||hasSavedLayout)return;
  const els=CONTROLS.flatMap(s=>[...document.querySelectorAll(s)]).filter(e=>e.getClientRects().length>0);
  for(const e of els){offsets.delete(e);e.style.translate=''}
  const anchor=e=>ANCHORS.some(s=>e.matches(s)),GAP=10;
