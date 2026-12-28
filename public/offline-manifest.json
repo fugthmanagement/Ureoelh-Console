@@ -1,7 +1,7 @@
 {
- "version": "32.5+4d677da89353",
+ "version": "32.5+b637bdb8d609",
  "count": 452,
- "bytes": 89431367,
+ "bytes": 89431387,
  "files": [
   {
    "path": "CREDITS.json",
@@ -2015,8 +2015,8 @@
   },
   {
    "path": "vector-arena.js",
-   "size": 42884,
-   "sha256": "450e2d2d1ea87956e170c450a310edc2f7f2f24c2bdca4b7f2add5d4c3616dd3"
+   "size": 42904,
+   "sha256": "6826cde7a61f18e491b4cd780da7875740e387e016919a74dc5d175293507ac7"
   },
   {
    "path": "vector-beasts.js",
