@@ -1,7 +1,7 @@
 {
- "version": "32.5+af231bc6bb02",
- "count": 2107,
- "bytes": 203836252,
+ "version": "32.5+ec4ff38c9437",
+ "count": 2111,
+ "bytes": 204092121,
  "files": [
   {
    "path": "CREDITS.json",
@@ -830,8 +830,8 @@
   },
   {
    "path": "assets/models/index.json",
-   "size": 43323,
-   "sha256": "437a0cc230655d196c4c2e2c3d90d78c57ab881183b337a0a2c196c36267649b"
+   "size": 281854,
+   "sha256": "6eb788e45c8964b03371e8bbaadd2eff3935ffdad4c74ba116c5796adedb22e3"
   },
   {
    "path": "assets/models/interior/bed-8.glb",
@@ -9299,6 +9299,21 @@
    "sha256": "f016f565d5bc33cdd24fef54e897c6148de54763e27df34dc1bfa0f32511f50b"
   },
   {
+   "path": "dev.css",
+   "size": 3249,
+   "sha256": "04eef99f8321f78d1826b2bf76e3c46ceee54e8804c4b4f027842dbf2115b65c"
+  },
+  {
+   "path": "dev.html",
+   "size": 2441,
+   "sha256": "d2c610b39658797d7ab6409be351e5da723822accf68b6de06236bba345ea6ae"
+  },
+  {
+   "path": "dev.js",
+   "size": 9474,
+   "sha256": "f657cb0de861f77c89c5087872c9d9715795572a2edecd889e9a2c34cfaae4e7"
+  },
+  {
    "path": "game-account.js",
    "size": 2245,
    "sha256": "1f6fa5a456fc102ac5780e0c39e92a8e5734d6f2a6d55dc6b8ad588418de20c6"
@@ -9385,8 +9400,8 @@
   },
   {
    "path": "index.html",
-   "size": 5825,
-   "sha256": "047feedda5621617b132f51760ffa780a106b765d7d4ea4673767836d4da6a87"
+   "size": 5870,
+   "sha256": "668e8adb94908bd0a92a32bb8544b787a6ecb4bd32b5c36174f63f5db2f50276"
   },
   {
    "path": "ios-install.html",
@@ -10049,6 +10064,11 @@
    "sha256": "d2161c7e422baa3260fea47eec903eefc0905d37be8ebf3cc850f9eec74a44e7"
   },
   {
+   "path": "settings.js",
+   "size": 2065,
+   "sha256": "8c983ae7beb52c7116d2cbb25a14f7102fe223d4abe9f9fa89ef930c77f13552"
+  },
+  {
    "path": "sports-3d.js",
    "size": 19657,
    "sha256": "62a5b459ae1c9f10a237c857c7f582d528b0eee4a736b1fb6c853f217ff5ade8"
@@ -10140,8 +10160,8 @@
   },
   {
    "path": "sw.js",
-   "size": 11280,
-   "sha256": "e5a21e804a47c35ef030e9c61671df7df5fef496bf495b89d6a89e68e1bd80d1"
+   "size": 11344,
+   "sha256": "4c26e45654c1ff8595f1dfd52531fb8a29fcdd2800f445c19425ce0ff7566a46"
   },
   {
    "path": "thumbs/blocks.svg",
