@@ -1,0 +1,67 @@
+name: Publish Maverick City CC0 soundtrack
+on:
+  push:
+    paths:
+      - '.github/workflows/maverick-city-audio-retry.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Fetch and verify source music
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,urllib.parse,urllib.request
+          root=pathlib.Path("public/audio/maverick-city");root.mkdir(parents=True,exist_ok=True)
+          p=json.loads((root/"playlist.json").read_text())
+          base="https://raw.githubusercontent.com/zuujis-cc0/opengameart-music-19/main/"
+          for t in p["tracks"]:
+            url=base+urllib.parse.quote(t["sourcePath"],safe="/")
+            tmp=root/(t["file"]+".source")
+            req=urllib.request.Request(url,headers={"User-Agent":"MaverickCityAudioImporter/1.0"})
+            with urllib.request.urlopen(req,timeout=120) as r,tmp.open("wb") as o:
+              while True:
+                b=r.read(1024*1024)
+                if not b:break
+                o.write(b)
+            got=hashlib.sha256(tmp.read_bytes()).hexdigest()
+            if got!=t["sourceSha256"]:raise SystemExit("Source hash mismatch: "+t["title"])
+            tmp.rename(root/(t["file"]+".verified-source"))
+          PY
+      - name: Encode all 20 tracks for streaming and APK
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,subprocess
+          root=pathlib.Path("public/audio/maverick-city")
+          p=json.loads((root/"playlist.json").read_text())
+          for t in p["tracks"]:
+            src=root/(t["file"]+".verified-source");out=root/t["file"]
+            subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(src),"-vn","-codec:a","libmp3lame","-b:a","112k","-ar","44100","-ac","2","-metadata","title="+t["title"],"-metadata","artist=HoliznaCC0","-metadata","album=Maverick City Radio","-metadata","comment=CC0 1.0 Universal; see playlist.json",str(out)],check=True)
+            src.unlink()
+            print("Ready:",t["file"],out.stat().st_size)
+          PY
+      - name: Add license record
+        run: |
+          cat > public/audio/maverick-city/README.txt <<'EOF'
+          MAVERICK CITY RADIO — 20 TRACKS
+          Artist: HoliznaCC0
+          Source: OpenGameArt — Lo-Fi and Chill Collection
+          https://opengameart.org/content/lo-fi-and-chill-collection
+          License: CC0 1.0 Universal
+          https://creativecommons.org/publicdomain/zero/1.0/
+          Original source SHA-256 hashes are recorded in playlist.json.
+          EOF
+      - name: Rebase and publish audio files to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/audio/maverick-city/*.mp3 public/audio/maverick-city/README.txt
+          git commit -m "Bundle 20 optimized CC0 tracks for Maverick City Radio" || true
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
