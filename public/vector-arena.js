@@ -107,7 +107,7 @@ export function buildMap(name,c){
       for(let k=0;k<3;k++)box(scene,'#262d32',x-w/2+1.3+k*1.15,.95,z-d/2-.3,.7,1.85,.08);
       tag('building',x,z,{w,d,h,style:hood?3:2});
     };
-    const car=(x,z,col,along='x')=>{const w=along==='x'?4.4:2.2,d=along==='x'?2.2:4.4;tag('vehicle',x,z,{w,d});box(scene,col,x,.55,z,w,.7,d);box(scene,'#354a55',x,1.05,z,along==='x'?2.25:1.55,.55,along==='x'?1.5:2.5);for(const side of[-1,1]){box(scene,'#e7d8ad',x+(along==='x'?side*1.7:0),.55,z+(along==='z'?side*1.7:0),along==='x'?.35:.08,.18,along==='z'?.35:.08)}obstacle(x,z,w,d)};
+    const car=(x,z,col,along='x')=>{const w=along==='x'?4.4:2.2,d=along==='x'?2.2:4.4;tag('vehicle',x,z,{w,d,rotation:along==='x'?Math.PI/2:0});obstacle(x,z,w,d)};
     for(const side of[-1,1])for(const z of[-L*.62,L*.02,L*.62]){
       const x=side*(downtown?L*.62:L*.58),w=downtown?15:hood?12:13,d=hood?13:14,h=hood?7:downtown?22:13;
       tower(x,z,w,d,h,hood?'#9b8b73':side<0?'#777d80':'#8b8980',side<0?'e':'w');
