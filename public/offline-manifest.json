@@ -1,7 +1,7 @@
 {
- "version": "32.5+18ce621bc014",
+ "version": "32.5+5835ebf20ed2",
  "count": 2115,
- "bytes": 211751756,
+ "bytes": 211751831,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9140,8 +9140,8 @@
   },
   {
    "path": "city-combat.js",
-   "size": 11644,
-   "sha256": "3df6083c518d150bb4fe9cd954a9e621263248c89b407d65b38a0c50266595f4"
+   "size": 11691,
+   "sha256": "e2b0bf629583242b87122f8a104529428e02719ca1a474d7cde83976303aa6d9"
   },
   {
    "path": "city-contracts.js",
@@ -9275,8 +9275,8 @@
   },
   {
    "path": "city-view.js",
-   "size": 4417,
-   "sha256": "9e1d1eb0bd3f5d1e1370f458f0c2ba32f9dc465706536e39743454377da8ab30"
+   "size": 4445,
+   "sha256": "75531d5be964e0502af2bb6db0e627a47fc65a769c573a595604b113c3319f9b"
   },
   {
    "path": "city-world.js",
