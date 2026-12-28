@@ -19,6 +19,7 @@ assert.match(game,/const cameraWall=rayBlock\(origin,aimDir,w\.range\)/,'camera 
 assert.match(game,/rayBlock\(muzzle,forward,w\.range\)/,'player shots collide from the weapon muzzle, not the camera');
 assert.match(game,/throwPitch=clamp\(pitch,-\.35,1\.15\)/,'grenade trajectory follows vertical aim');
 assert.match(game,/lethalBtn\.onpointerdown/,'grenade can be held and charged before release');
+assert.match(game,/const holder=third\?p\.g:camera/,'held grenade is visible in first-person and third-person');
 assert.match(game,/backpackLevel\(\)/,'loadout backpack level scales carrying capacity');
 assert.match(html,/presetBackpack/,'backpack level is selectable in loadout presets');
 assert.match(arena,/randomStreak/,'bots receive randomized scorestreaks');
