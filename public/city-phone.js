@@ -1,6 +1,6 @@
 // Ride app: cabs, a waypoint you pick on the map, your registered vehicles (track / call) and self-driving.
 import {G,PLACES,say,panel,save} from './city3d.js?v=14';
-import {cars,spawnCar,enter,leave} from './city-cars.js?v=14';
+import {cars,spawnCar,enter,leave} from './city-cars.js?v=16';
 const road=v=>Math.round((v-22)/44)*44+22;
 const route=(a,b)=>[{x:road(a.x),z:a.z},{x:road(a.x),z:road(b.z)},{x:b.x,z:road(b.z)},{x:b.x,z:b.z}];
 let trip=null,track=null,cab=null;
@@ -33,4 +33,4 @@ G.hooks.push(dt=>{sync();
  for(const c of garage)if(c!==G.car&&!c.dead){const r=G.s.garage[c.reg];if(r){r.x=c.g.position.x;r.z=c.g.position.z}}
  const w=G.s.way;if(w&&Math.hypot(w.x-here().x,w.z-here().z)<6)G.s.way=null;
  if(G.s.way)G.blips.push({x:G.s.way.x,z:G.s.way.z,c:'#c04bff'});if(track)G.blips.push({x:track.g.position.x,z:track.g.position.z,c:'#3dff6a'})});
-G.ride={drive,callCab,get trip(){return trip}};
+G.rideApp={drive,callCab,get trip(){return trip}};

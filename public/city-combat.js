@@ -32,6 +32,7 @@ G.hooks.push((dt,t)=>{cool-=dt;const h=G.hero.position;hitBtn.hidden=swapBtn.hid
  let near=null,nd=7;for(const n of G.people||[]){const p=n.g.position;
   if(n.down){if((n.down-=dt)<=0){n.down=0;n.hp=100;n.g.rotation.x=0;p.y=0;n.tx=p.x;n.tz=p.z}continue}
   const dx=h.x-p.x,dz=h.z-p.z,d=Math.hypot(dx,dz)||1;
+  if(n.angry&&n.armed&&d<16&&!G.car){n.g.rotation.y=Math.atan2(dx,dz);n.g.arms[1].rotation.x=-1.55;walk(n.g,false,t);n.cool=(n.cool||1)-dt;if(n.cool<=0){n.cool=1.4;if(Math.random()<.55){G.s.hp=(G.s.hp??100)-9;say('Shots! You are hit.',1)}else say('A shot flies past.',1)}continue}
   if(n.angry){if(d>24||G.car){n.angry=false;n.tx=p.x;n.tz=p.z;continue}n.g.rotation.y=Math.atan2(dx,dz);if(d>1.6)move(p,dx/d*5.5*dt,dz/d*5.5*dt);walk(n.g,d>1.6,t);n.cool=(n.cool||0)-dt;n.g.arms[1].rotation.x=n.cool>.7?-1.6:-.9;if(d<=1.9&&n.cool<=0){n.cool=1;G.s.hp=(G.s.hp??100)-5;say('You got hit!',1);G.report?.('assault',n,n.g.position);G.events?.emit('crime',{stars:1,why:`${n.name||'An NPC'} assaulted the player.`,source:'npc-assault'});G.events?.emit('assault',{attacker:n,victim:'player',position:{x:h.x,z:h.z}});if(G.s.hp<=0){n.angry=false;G.hospital?.('You got knocked out.')}}}
   else if(d<nd){nd=d;near=n}}
  if((quiet-=dt)<0&&near){bark(near,pick(barks));quiet=5+Math.random()*6}
@@ -50,7 +51,7 @@ swapBtn.onclick=()=>{if(G.car||!G.playing)return;const own=G.s.owned||['Fists'],
  const mid=document.createElement('div');mid.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font:800 13px system-ui';mid.innerHTML=`${G.s.weapon||'Fists'}<br>Ammo ${ammoFor()}`;wheel.append(mid);
  names.forEach((n,i)=>{const a=i/names.length*6.283-1.571,b=document.createElement('button'),has=own.includes(n);b.style.cssText=`position:absolute;left:calc(50% + ${Math.cos(a)*120}px - 40px);top:calc(50% + ${Math.sin(a)*120}px - 40px);width:80px;height:80px;border-radius:50%;font-size:12px;opacity:${has?1:.4};border:3px solid ${n===(G.s.weapon||'Fists')?'#ffc93c':'#fff5'}`;b.innerHTML=`<span style="font-size:26px">${ICON[n]}</span><br>${n}`;b.onclick=e=>{e.stopPropagation();if(!has)return say('Buy the '+n+' at Ammo & Supply (orange light).');G.s.weapon=n;wheel.hidden=true;save()};wheel.append(b)});
  wheel.hidden=false};
-wheel.onclick=()=>wheel.hidden=true;
+wheel.onclick=()=>wheel.hidden=true;G.openWheel=()=>swapBtn.onclick();
 /* ---------- the gun store you can see from anywhere ---------- */
 {const d=PLACES.guns.door,col=new T.Mesh(new T.CylinderGeometry(.9,.9,44,10,1,true),new T.MeshBasicMaterial({color:'#ff8a3d',transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false,fog:false}));col.position.set(d.x,28,d.z);G.scene.add(col)}
 /* ---------- shooting range mini game ---------- */

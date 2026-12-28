@@ -62,7 +62,7 @@ G.hooks.push((dt,t)=>{btn.hidden=true;if(!G.playing)return;const h=G.hero.positi
  for(const o of G.police?.squad||[])if(!o.down)for(const n of G.people||[])if(n.angry&&!n.down&&n.g.position.distanceTo(o.g.position)<18){if((o.pcool=(o.pcool||0)-dt)<=0){o.pcool=1;G.hurt(n,45);o.g.rotation.y=Math.atan2(n.g.position.x-o.g.position.x,n.g.position.z-o.g.position.z)}break}
  const beat=Math.floor(t*3);if(inside==='club'||inside==='lounge'){tiles.forEach((m,i)=>m.material=hues[(i+beat)%4]);dancers.forEach((g,i)=>{const s=Math.sin(t*5+i*2);g.arms[0].rotation.x=-2+s;g.arms[1].rotation.x=-2-s;g.rotation.y=s});if(dance>0){dance-=dt;G.hero.rotation.y=t*5;G.hero.arms[0].rotation.x=G.hero.arms[1].rotation.x=-2.5+Math.sin(t*9)}}
  if(h.x<850){if(inside){inside=null;if(job){for(const g of job.guards)G.scene.remove(g.g);job=null}}for(const d of DOORS)if(!G.car&&near(d,4))G.action={label:'Enter',run:()=>enter(d)};return}
- if(!inside)return h.set(PLACES.home.door.x,0,PLACES.home.door.z);
+ if(!inside){if(Object.values(H).some(r=>Math.abs(h.x-r.x)<(r.w||8)))h.set(PLACES.home.door.x,0,PLACES.home.door.z);return}
  G.action=null;const s=spots().find(s=>Math.hypot(s.x-h.x,s.z-h.z)<2.2);if(s)G.action={label:s.label,run:s.run};else if(h.z>7.3)G.action={label:'Exit',run:leaveRoom};
  if(!job)return;
  const ammo=S().ammo||0;if(job.ammo!=null&&ammo===job.ammo-1){const f=G.hero.rotation.y,g=job.guards.find(g=>{const dx=g.g.position.x-h.x,dz=g.g.position.z-h.z,d=Math.hypot(dx,dz)||1;return !g.down&&(dx*Math.sin(f)+dz*Math.cos(f))/d>.9});if(g)hitGuard(g,50)}job.ammo=ammo;

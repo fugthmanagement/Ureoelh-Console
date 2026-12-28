@@ -1,7 +1,7 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
 import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=14';
-import {cars} from './city-cars.js?v=14';
+import {cars} from './city-cars.js?v=16';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];
@@ -77,13 +77,13 @@ function ditchTick(dt,t){const d=S().ditched,h=G.hero.position;dropped.visible=!
  say(`Catch the bag thief · ${Math.ceil(thief.time)}s · ${Math.round(dist)}m`,.3);if(dist<2.2&&!G.car)recover();else if(thief.time<=0){G.scene.remove(thief.g);thief=null;S().ditched=null;say('Too late. They are spending your stuff.',5)}}
 /* doors */
 let back=null;
-function enter(id){const m=R[id],h=G.hero.position;back={x:h.x,z:h.z};h.set(m.x,0,m.d-2);say(id==='home'?'Home sweet home.':'Browse around. Grab a cart if you are buying a lot.')}
+function enter(id){const m=R[id],h=G.hero.position;back={x:h.x,z:h.z};h.set(m.x,0,m.d-2);if(id==='home'&&G.s.chapter===1)G.completeHome?.();else say(id==='home'?'Home sweet home.':'Browse around. Grab a cart if you are buying a lot.')}
 function exit(){const h=G.hero.position,go=()=>{h.set(back?.x??G.s.x,0,back?.z??G.s.z);back=null};
  const b=basket();if(!b.length){cart=null;return go()}
  panel('You have not paid',b.map(i=>i.name).join(', '),[['🏃 Run out with it',()=>{go();loot=b.slice();cart=loot.length>2?loot:null;hand=cart?[]:loot;G.crime?.(loot.length>2?2:1,'Shoplifting!');say('Get it to your car! Unload it there.',5)}]])}
 G.hooks.push((dt,t)=>{const h=G.hero.position;bagBtn.hidden=!G.playing;if(!G.playing)return;dress();
  /* never save a position inside a room */
- if(h.x>850){}else if(h.x>500){const m=rooms.find(r=>Math.abs(h.x-r.x)<r.w);if(!m||G.car)return;G.action=null;const near=m.spots.find(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8);if(near)G.action={label:near.label,run:near.run};else if(h.z>m.d-1.7&&back)G.action={label:'Exit',run:exit};else if(!back&&h.x>500){h.set(PLACES.home.door.x,0,PLACES.home.door.z+2)}}
+ if(h.x>850){}else if(h.x>500){const m=rooms.find(r=>Math.abs(h.x-r.x)<r.w);if(!m||G.car)return;G.action=null;const near=m.spots.find(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8);if(near)G.action={label:near.label,run:near.run};else if(h.z>m.d-1.7&&back)G.action={label:'Exit',run:exit};else if(!back&&R[m.id]===m){h.set(PLACES.home.door.x,0,PLACES.home.door.z+2)}}
  else{for(const id of ['home','clothes','store']){const d=PLACES[id].door;if(!G.car&&Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.action={label:id==='home'?'Go inside':'Shop',run:()=>enter(id)}}
   if(back&&!G.car){back=null}
   if(loot.length){const c=nearCar();if(c&&!G.car)G.action={label:'Unload into car',run:()=>{for(const i of loot){if(i.type==='food')trunk().push(i);else give(i)}loot=[];cart=null;hand=[];shown='';dress();say('Unloaded. Now get out of here.')}};if(!(cart||hand.length))loot=[]}}
