@@ -6,10 +6,11 @@ function target(){const w=ways()[0];if(w)return{x:w.x,z:w.z,name:'Waypoint',way:
 function route(a,b){const ax=road(a.x),bz=road(b.z);return [[a.x,a.z],[ax,a.z],[ax,bz],[b.x,bz],[b.x,b.z]]}
 let path=[],goal=null;
 // several waypoints, visited in the order placed; tap one again to remove it. They only show on the radar and map.
-G.nav={get target(){return goal},get path(){return path},get list(){return ways()},
+const refresh=()=>{goal=target();path=goal?route(me(),goal):[]};
+G.nav={refresh,get target(){return goal},get path(){return path},get list(){return ways()},
  set(x,z,name='Waypoint'){const w=ways(),i=w.findIndex(q=>Math.hypot(q.x-x,q.z-z)<9);if(i>=0){w.splice(i,1);say('Waypoint removed.',1.5)}else{w.push({x,z});if(w.length>8)w.shift();say(name+' '+w.length+' set.',1.5)}G.s.way=w[0]||null},
  clear(){G.s.ways=[];G.s.way=null;G.manual=false}};
 const walkPath=(step,f)=>{for(let i=1;i<path.length;i++){const [x,z]=path[i-1],[u,v]=path[i],d=Math.hypot(u-x,v-z);for(let s=0;s<d;s+=step)f(x+(u-x)*s/d,z+(v-z)*s/d)}};
 G.drawRoute=pt=>{if(!goal)return;walkPath(5,(x,z)=>pt(x,z,'#c04bff',1.6));ways().forEach((w,i)=>pt(w.x,w.z,i?'#c04bff':'#ff3b3b',i?3.5:4.5));if(!goal.way)pt(goal.x,goal.z,'#ffd23b',4.5)};
 G.drawMapRoute=(g,X)=>{if(!goal)return;g.strokeStyle='#c04bff';g.lineWidth=4;g.beginPath();path.forEach(([x,z],i)=>i?g.lineTo(X(x),X(z)):g.moveTo(X(x),X(z)));g.stroke();ways().forEach((w,i)=>{g.fillStyle=i?'#c04bff':'#ff3b3b';g.beginPath();g.arc(X(w.x),X(w.z),6,0,7);g.fill()})};
-G.hooks.push(()=>{if(!G.playing)return;const p=me(),w=ways();if(w[0]&&Math.hypot(w[0].x-p.x,w[0].z-p.z)<5){w.shift();G.s.way=w[0]||null;say('Waypoint reached.',1.5)}goal=target();path=goal?route(p,goal):[]});
+G.hooks.push(()=>{if(!G.playing)return;const p=me(),w=ways();if(w[0]&&Math.hypot(w[0].x-p.x,w[0].z-p.z)<5){w.shift();G.s.way=w[0]||null;say('Waypoint reached.',1.5)}refresh()});
