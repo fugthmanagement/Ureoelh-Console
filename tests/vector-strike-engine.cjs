@@ -56,6 +56,7 @@ assert.match(game,/\$\('deploy'\)\.onclick=\(\)=>\{try\{start\(\)\}catch\(error\
 assert.match(hud,/#lobby\[hidden\]\{display:none!important\}/,'Play transition hides the lobby instead of leaving it over the match');
 assert.match(game,/actorMuzzle\(p,weapon\)/,'third-person player fire starts at the equipped weapon muzzle');
 assert.match(game,/actorMuzzle\(b,b\.weapon\)/,'NPC fire starts at the correct weapon muzzle');
+assert.match(game,/clearLine\(actorMuzzle\(b,b\.weapon\),eyePt\(b\.target\)\)/,'NPC fire is blocked by buildings from the actual weapon muzzle');
 assert.match(game,/window\.VSCloud\?\.save\(career\)/,'career progress is queued for account cloud sync');
 assert.match(arena,/packMuzzleAnchor/,'sentry and helicopter support use their actual packed-model muzzle anchors');
 assert.match(pack,/packMuzzleAnchor/,'packed model dressing exposes the model muzzle anchor');
