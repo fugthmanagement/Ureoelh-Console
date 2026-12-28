@@ -1,0 +1,1 @@
+Maverick City Radio asset directory. The publisher workflow verifies and bundles the 20 CC0 tracks listed in playlist.json.
