@@ -1,7 +1,7 @@
 // Competitive-shooter dressing for every arena: lanes, lettered sites, mid doors, arches, trim, lamps, stacks and a town skyline.
 // Original layouts and art. Only low stacks and door leaves block movement; everything else is scenery.
 export function dressMap(name,c,limit){
- const {scene,box,obstacle}=c,L=limit-2,night=name==='Neon District';
+ const {scene,box,obstacle,T}=c,L=limit-2,night=name==='Neon District';
  const P={Nuketown:['#cdb98a','#8f7d5a','#d8cdb0'],Crash:['#cfb47e','#9a7f52','#e0cfa4'],'Green Valley':['#b7a882','#7c6e50','#cfc6a6'],Pinewood:['#9a8768','#665640','#b6a98a'],'Iron District':['#8d908c','#585d5c','#b9bcb6'],'Coastal Port':['#aaa28e','#6e6a5d','#d5cdb8'],'Neon District':['#3a3d52','#22243a','#5a5e80']}[name]||['#b3a284','#776a52','#cfc4a8'],[stone,dark,light]=P;
  const flat=(x,z,w,d,col,y=.03)=>box(scene,col,x,y,z,w,.02,d);
  /* three lanes and a crossing, so routes read at a glance */
@@ -25,4 +25,17 @@ export function dressMap(name,c,limit){
  for(let i=0;i<40;i++){const side=i%4,t=-limit+((i/4|0)+.5)*(limit/5),h=8+(i*7)%9,w=6+(i*5)%5,out=limit+6+(i%3)*2,x=side<2?t:(side===2?-out:out),z=side<2?(side?out:-out):t,col=[stone,light,dark][i%3];
   box(scene,col,x,h/2,z,w,h,w);box(scene,dark,x,h+.3,z,w+.6,.6,w+.6);const front=side<2?[x,z+(side?-w/2-.05:w/2+.05),1.1,.08]:[x+(side===2?w/2+.05:-w/2-.05),z,.08,1.1];
   for(let y=3;y<h-1;y+=3)box(scene,night&&(i+y)%2?'#ffdf6e':'#2c3940',front[0],y,front[1],front[2],1.3,front[3]);if(i%5===0){box(scene,light,x,h+2,z,w*.5,3,w*.5);box(scene,dark,x,h+4,z,w*.3,1,w*.3)}}
+ /* Distant city is a single front-facing atlas on each horizon edge, not dozens of live buildings. */
+ if(T&&['Mid-City','Downtown','Subway','Neighborhood','Iron District','Neon District'].includes(name)){
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=160;const x=canvas.getContext('2d');
+  const sky=x.createLinearGradient(0,0,0,160);sky.addColorStop(0,night?'#111a31':'#9eb3bd');sky.addColorStop(1,night?'#30394a':'#c4c8bf');x.fillStyle=sky;x.fillRect(0,0,512,160);
+  let seed=71;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+  for(let px=0;px<512;){const w=12+rnd()*28,h=24+rnd()*100;x.fillStyle=night?['#242b45','#30374a','#3a4052'][Math.floor(rnd()*3)]:['#596970','#718087','#858b87'][Math.floor(rnd()*3)];x.fillRect(px,160-h,w,h);for(let wy=160-h+7;wy<153;wy+=10)for(let wx=px+4;wx<px+w-3;wx+=7){x.fillStyle=night?(rnd()>.55?'#e6c77b':'#536a85'):'#b8cbd0';x.fillRect(wx,wy,3,4)}px+=w+2}
+  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=1;
+  const mat=new T.MeshBasicMaterial({map:tex,side:T.FrontSide,depthWrite:false});
+  for(const [px,pz,rot] of [[0,-limit-25,0],[0,limit+25,Math.PI],[-limit-25,0,Math.PI/2],[limit+25,0,-Math.PI/2]]){
+   const plane=new T.Mesh(new T.PlaneGeometry(limit*3.1,42),mat);plane.position.set(px,20,pz);plane.rotation.y=rot;plane.userData.noCull=true;scene.add(plane)
+  }
+ }
+
 }
