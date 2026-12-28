@@ -3,7 +3,7 @@
 .vsLegend{display:flex;flex-wrap:wrap;gap:10px;color:#d7e0dc;font:11px Arial,sans-serif;letter-spacing:.06em}
 .vsLegend span{display:inline-flex;align-items:center;gap:5px}
 .vsLegend i{display:inline-block;width:10px;height:10px;border-radius:2px}
-#vsAllBtn{position:absolute;right:16px;top:calc(clamp(116px,16vw,168px) + 22px);z-index:3;min-height:30px;padding:4px 10px;border:1px solid #dce5e1;background:#111a22ee;color:#f2d65e;font-weight:900;letter-spacing:.1em;border-radius:2px;font-size:11px}
+#vsAllBtn{display:none!important;position:absolute;right:16px;top:calc(clamp(116px,16vw,168px) + 22px);z-index:3;min-height:30px;padding:4px 10px;border:1px solid #dce5e1;background:#111a22ee;color:#f2d65e;font-weight:900;letter-spacing:.1em;border-radius:2px;font-size:11px}
 
 /* ---- Joystick: larger, lower-left thumb zone, clear dead ring ---- */
 #stick{left:clamp(14px,3.5vw,54px)!important;bottom:clamp(14px,4vh,44px)!important;width:clamp(120px,17vw,156px)!important;height:clamp(120px,17vw,156px)!important;border:2px solid #ffffff80!important;background:radial-gradient(circle,#d5dce01a 30%,#1018205a 70%,#10182000 100%)!important;touch-action:none}
@@ -208,7 +208,10 @@ body.vs-briefing #hud{pointer-events:none!important}
 #zombieBuy[hidden]{display:none}
 
 /* Camera perspective toggle: only visible in Battle Royale and Zombie Survival. */
-#viewToggle{position:absolute!important;right:clamp(10px,2.4vw,32px)!important;top:50%!important;transform:translateY(-50%)!important;z-index:40!important;min-width:104px!important;min-height:46px!important;padding:8px 10px!important;border:1px solid #f0d17a!important;border-radius:10px!important;background:#101e27ed!important;color:#f7e3a0!important;font-size:10px!important;font-weight:950!important;letter-spacing:.07em!important;box-shadow:0 4px 18px #0008!important;touch-action:manipulation!important}
+#viewToggle{position:absolute!important;right:16px!important;top:calc(clamp(116px,16vw,168px) + 22px)!important;transform:none!important;z-index:40!important;min-width:104px!important;min-height:46px!important;padding:8px 10px!important;border:1px solid #f0d17a!important;border-radius:10px!important;background:#101e27ed!important;color:#f7e3a0!important;font-size:10px!important;font-weight:950!important;letter-spacing:.07em!important;box-shadow:0 4px 18px #0008!important;touch-action:manipulation!important}
 #viewToggle[hidden]{display:none!important}
 #tripButton{position:absolute;left:14px;top:178px;z-index:30;min-height:40px;padding:8px 14px;border:2px solid #ff6b5a;border-radius:20px;background:#14231de8;color:#fff;font:800 12px system-ui;pointer-events:auto}
 #tripButton[hidden]{display:none}
+
+/* The minimap replaces the separate MAP button; tap it to open the full tactical map. */
+#radar{pointer-events:auto!important;cursor:pointer}
