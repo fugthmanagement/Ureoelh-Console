@@ -20,8 +20,9 @@ assert.match(fs.readFileSync('public/vector-ai.js','utf8'), /a\.downed\|\|a\.tea
 assert.match(game, /REVIVED BY /, 'NPCs can revive downed player teammates');
 assert.match(game, /ALLY REVIVED/, 'player and NPC rescue completion is surfaced');
 assert.match(game, /body\.scale\.y=1/, 'hit posture never scales the character smaller');
-assert.match(arena, /Auto sentry deployed · 180 rounds/, 'sentry deploys with a finite ammo pool');
+assert.match(arena, /Sentry deployed · '\+stats\.role/, 'sentry reports its selected platform role');
 assert.match(arena, /q\.ammo--/, 'sentry spends ammunition when firing');
+assert.match(arena, /q\.fire=st\.rate/, 'sentry cadence is controlled by the selected platform stats');
 assert.match(arena, /candidates=\[owner\.pos\.clone\(\)\.addScaledVector\(forward,3\.2\)/, 'sentry deploys in front of its owner');
 assert.match(arena, /Sentry placement blocked/, 'blocked sentry placement is reported');
 assert.match(game, /Sentry could not deploy · clear nearby space/, 'sentry placement failures explain how to recover');
