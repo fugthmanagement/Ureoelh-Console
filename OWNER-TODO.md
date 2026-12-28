@@ -203,3 +203,14 @@ Still missing next to Call of Duty Mobile:
 - [ ] Shopping carts + furnished interiors with shoppers in every store (carts: Threads, Corner Store only)
 - [ ] Rebuild of side missions; pause-menu options with no system behind them (language, color blind, dialogue volume)
 - [ ] HUD/aim to match the GTA screenshots more closely
+
+## 12-28 · City pass 2 (owner request)
+- [ ] 1. Full-screen map in the pause menu (GTA 5 style): pause, pan/zoom, side list, tap to set waypoints
+- [ ] 2. Rain stops at roofs, cars and umbrella
+- [ ] 3. Swimming that makes sense
+- [ ] 4. Missions rebuilt: main story with cousin cutscenes; main waypoint never stolen
+- [ ] 5. Side hustles: phone list with timers; calls never interrupt main mission
+- [ ] 6. Licks: partner joins and gets away with you (or runs)
+- [ ] 7. Furnished stores with shoppers and carts
+- [ ] 8. Ragdoll physics
+- [ ] 9. Long speed playtest, fix jiggle/breakage
