@@ -25,7 +25,7 @@ function panel(){document.getElementById('vsPack')?.remove();const o=document.cr
  h(`SENTRY GUN · Level ${career?.level||1} · $${career?.cash||0}`);
  for(const[id,name,level,cost]of SENTRIES){const l={key:'sentry:'+id,level,cost},open=isOpen(l),on=sentrySkin()===id;b(on?`✓ ${name}`:open?name:`🔒 ${name} · Lv ${level} or $${cost}`,()=>{if(!buy(l)){h('Not enough cash yet.');return}set('vsSentry',id);panel()},on);if(usePack()){const tile=o.lastChild,i=new Image();i.style.cssText='display:block;width:140px;height:70px;pointer-events:none';tile.prepend(i);sentryPicture(id).then(u=>i.src=u).catch(()=>{})}}
  document.body.append(o)}
-export function bind(c,s){career=c;save=s;window.VSPack={lockFor,isOpen,buy,panel};const lobby=document.getElementById('lobby');if(!lobby||document.getElementById('vsPackOpen'))return;const e=document.createElement('button');e.type='button';e.id='vsPackOpen';e.textContent='🛠 SENTRY · MODELS';e.style.cssText='position:absolute;left:40%;top:44px;z-index:25;padding:8px 14px;border-radius:18px;border:2px solid #ffd34d;background:#16252fee;color:#fff;font:800 12px system-ui';e.onclick=panel;lobby.append(e)}
+export function bind(c,s){career=c;save=s;window.VSPack={lockFor,isOpen,buy,panel,SENTRIES,sentrySkin,sentryPicture,selectSentry(id){const row=SENTRIES.find(x=>x[0]===id);if(!row)return false;if(!buy({key:'sentry:'+id,level:row[2],cost:row[3]}))return false;set('vsSentry',id);return true}}}
 
 /* menu pictures taken from the real pack models */
 let shot=null;const pics=new Map();
