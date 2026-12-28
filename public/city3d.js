@@ -82,7 +82,7 @@ function radar(){const h=(G.car?G.car.g:(G.ride?G.ride.g:hero)).position,k=.75,p
 /* ---------- loop ---------- */
 let last=performance.now(),t=0,saveT=0;const cam=new T.Vector3();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
- if(G.playing&&!G.cine){const x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(x,y),moving=len>.15&&$('panel').hidden&&!G.car;
+ if(G.playing&&!G.cine){const x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(x,y),moving=len>.15&&$('panel').hidden&&!G.car&&!G.doorBusy;
   if(moving){const v=(G.swim?4.5:run||keys.shift?15:7)*(G.s.settings?.moveSensitivity??1)*(G.s.settings?.mods?.superSpeed?1.8:1)*dt/Math.max(1,len),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*v,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*v;move(hero.position,dx,dz);hero.rotation.y=Math.atan2(dx,dz)}walk(hero,moving,t);
   G.s.clock+=dt*(G.s.settings?.mods?.fastClock?8:1);G.action=null;for(const f of G.hooks)f(dt,t);
   const goal=G.objective.at&&PLACES[G.objective.at];beacon.visible=false;
