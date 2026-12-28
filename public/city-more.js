@@ -50,7 +50,7 @@ G.talk=n=>{const s=G.s,line=pick(LINES[n.goal]||LINES.none),o=[['What you on?',(
  panel(n.name,line,o)};
 /* ---------- someone hits you up for a lick ---------- */
 let next=60;function offer(){const s=G.s,from=pick(s.contacts.length?s.contacts:['A dude on the corner']),k=pick(shops),p=PLACES[k],cut=rnd(60,200);
- panel(`${from} hits you up`,`“Got a lick at ${p.name}. $${cut} extra if you with it.”`,[['I’m in',()=>{s.lick={k,cut};G.objective={text:`Lick: ${p.name}`,at:k};G.manual=true;cold[k]=0}],['Nah, I’m good',()=>say(from+': Your loss.')]])}
+ G.side?.lick(from,p.door,cut+80,pick(['Rider','Hustler','Scared','Snake']),p.name)}
 /* ---------- street dice crews (cannot be trusted) ---------- */
 const spots=[[-59,15],[29,-29],[15,59],[-15,-59],[59,73]],crews=spots.map(([x,z],i)=>{const men=[0,1,2].map(j=>{const g=person(pick(['#333a4d','#5a2430','#24503a','#54442a']));g.position.set(x+Math.cos(j*2.1)*1.5,0,z+Math.sin(j*2.1)*1.5);return {name:pick(['Smoke','Peanut','Big Ru','Tay','Dollar','Slim','Ace','Boo'])+' ',g,squat:true,brave:true,home:g.position.clone(),face:Math.atan2(-Math.cos(j*2.1),-Math.sin(j*2.1)),hp:100,crewId:i}});return {x,z,men,wins:0,mad:0}});
 function turn(c){c.mad=20;c.wins=0;for(const n of c.men){n.squat=false;n.angry=true;n.g.position.y=0}say('“Nah, you ain’t walking off with that!”',3)}
@@ -59,7 +59,8 @@ let shot=0,joined=false;
 G.hooks.push((dt,t)=>{const s=G.s,h=G.hero.position;
  if(!joined&&G.people){joined=true;for(const c of crews)G.people.push(...c.men)}
  if(G.who!==s){G.who=s;for(const n of G.people||[])n.crew=(s.crew||[]).includes(n.name)}
- if((next-=dt)<0){next=110+Math.random()*90;if(document.getElementById('panel').hidden&&!G.car&&!G.wanted)offer()}
+ if((next-=dt)<0){next=170+Math.random()*120;if(!G.cine&&!G.wanted)offer()}
+ if(s.lick){s.lick=null;G.manual=false}
  if(s.lick&&!G.car){const d=PLACES[s.lick.k].door;if(Math.hypot(d.x-h.x,d.z-h.z)<5&&(cold[s.lick.k]||0)>s.clock){s.cash+=s.lick.cut;say(`Lick paid: +$${s.lick.cut}`);s.lick=null;G.manual=false}}
  let foe=null;for(const n of G.people||[])if(n.angry&&!n.down){foe=n;break}
  for(const n of G.people||[])if(n.crew&&!n.down){const p=n.g.position,t2=foe&&foe.g.position.distanceTo(h)<14?foe.g.position:h,d=Math.hypot(t2.x-p.x,t2.z-p.z),stop=t2===h?3:1.6;if(d>45)p.set(h.x+2,0,h.z+2);else if(d>stop)move(p,(t2.x-p.x)/d*7*dt,(t2.z-p.z)/d*7*dt);n.g.rotation.y=Math.atan2(t2.x-p.x,t2.z-p.z);walk(n.g,d>stop,t);if(t2!==h&&d<2&&(n.cool=(n.cool||0)-dt)<=0){n.cool=1.1;G.hurt(foe,15)}}

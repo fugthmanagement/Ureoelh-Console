@@ -5,13 +5,13 @@ const HALF=166,S=()=>G.s;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),new T.MeshStandardMaterial({color:c}));m.position.set(x,y,z);p.add(m)};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const spotOut=()=>buildings[Math.random()*buildings.length|0].door;
-const go=(text,x,z)=>{G.manual=true;G.objective={text,x,z};S().way={x,z}},done=()=>{G.manual=false;G.objective={text:'Free roam'};S().way=null};
+const go=(text,x,z,pay=0)=>G.side?.add('Contact',text,{x,z},pay),done=text=>G.side?.list().filter(h=>h.title===text).forEach(h=>G.side.drop(h));
 /* ---- who your people are ---- */
 const TRAITS=[['Rider','down for any lick'],['Hustler','in if the cut is fair'],['Scared','will not rob anybody'],['Snake','says yes, then takes your money'],['Civilian','just a friend']];
 const trait=n=>TRAITS[hash(n)%TRAITS.length];
 let lick=null;
-function setupLick(name){const [kind]=trait(name);if(kind==='Scared'||kind==='Civilian')return say(`${name}: "Nah, that ain't me."`,3);const {x,z}=spotOut();lick={name,kind,x,z,take:300+Math.random()*700|0,met:false};go(`Lick with ${name}`,x,z);say(`${name}: "I got one. Meet me there."`,4)}
-function hitLick(){const l=lick;lick=null;done();panel(`${l.name}: "Somebody inside is holding $${l.take}."`,'How are we doing this?',[
+function setupLick(name){const [kind]=trait(name);if(kind==='Scared'||kind==='Civilian')return say(`${name}: "Nah, that ain't me."`,3);const {x,z}=spotOut();G.side?.lick(name,{x,z},300+Math.random()*700|0,kind,'their spot')}
+function hitLick(){const l=lick;lick=null;panel(`${l.name}: "Somebody inside is holding $${l.take}."`,'How are we doing this?',[
  ['Quiet: in through the back',()=>{const ok=Math.random()<.65;if(ok)pay(l,.5);else{say('They woke up! Run!',3);G.crime?.(2,'Break-in reported.')}}],
  ['Loud: kick the door',()=>{pay(l,.6);G.crime?.(3,'Home invasion!')}],['Call it off',()=>say(`${l.name}: "Man, you wasting my time."`)]])}
 function pay(l,share){if(l.kind==='Snake'&&Math.random()<.6){S().cash=Math.max(0,S().cash-80);say(`${l.name} ran off with the bag and lifted $80 off you.`,5);return}const v=l.take*(l.kind==='Rider'?share+.1:share)|0;S().cash+=v;S().licks=(S().licks||0)+1;say(`Your cut: $${v}.`,4);save()}

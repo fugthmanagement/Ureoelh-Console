@@ -50,9 +50,16 @@ const M=[
  {name:'First City',intro:['One vault. One code. No second try.','Rob First City Bank, then lose every star.'],to:()=>DOORS[1],done:()=>S().did?.bank&&!inside&&!G.wanted,pay:1500}];
 const near=(p,r)=>Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r;
 let live=-1;
+const GOAL=['Goal: walk to your door at home.','Goal: get $150 cash in your pocket.','Goal: sell three bags.','Goal: rob Ice Box Jewelers and get out.','Goal: rob First City Bank, then lose the police.'];
+const TALK=[
+ [['Tay','Cuz! Four years. Look at you.'],['Mael','What I miss?'],['Tay','Mama kept your room. She won’t say it, but she been waiting.'],['Tay','Go see her before you see anybody else. I’ll holler after.']],
+ [['Tay','Mama ain’t gon’ tell you, but rent is due Friday.'],['Mael','How much I need?'],['Tay','Hundred fifty in your pocket. Carry crates at the court, run a favor, whatever.'],['Mael','Say less.']],
+ [['Tay','You paid rent with crate money. Big Ru noticed you don’t quit.'],['Mael','What he want?'],['Tay','Three bags moved. He fronting them. Watch who you talk to, some of them call it in.'],['Mael','And if one does?'],['Tay','Then you run.']],
+ [['Tay','Ru counting you in now. That means a real one.'],['Tay','Ice Box Jewelers. One guard, glass cases.'],['Mael','He got kids?'],['Tay','He does. So nobody gets hurt that don’t have to. In and out.']],
+ [['Tay','After Ice Box they looking for new faces. So this is the last one.'],['Tay','First City. The code is on the manager’s desk. Cut the alarm, lock the door.'],['Mael','And after?'],['Tay','Lose every star before you come home. Don’t bring that to Mama’s door.']]];
 const DIALOG=['Mama: You came home. Do not make me lose you twice.','Landlord: Friday. Not Saturday.','Big Ru: Move it quiet and you eat with us.','Tay: One guard. He got kids. Think about that.','Tay: After this, the whole city knows your face.'];
 function markStory(n){const m=M[n],p=m.to?.();if(p){G.manual=true;G.objective={text:m.name,x:p.x,z:p.z,at:n===0?'home':undefined};G.s.way={x:p.x,z:p.z}}}
-function playStory(n){const m=M[n];live=n;if(n>=3&&S().did)S().did[n===3?'jewels':'bank']=false;m.start?.();const p=m.to?.()||G.hero.position;G.cutscene([...m.intro,DIALOG[n]],p.x,p.z);markStory(n)}
+function playStory(n){const m=M[n];live=n;if(n>=3&&S().did)S().did[n===3?'jewels':'bank']=false;m.start?.();markStory(n);if(G.talkScene&&!G.car)G.talkScene(TALK[n],()=>say(GOAL[n],6));else say(GOAL[n],6)}
 function missions(){const n=S().mission||0;panel('🎬 Missions & crew',n>=5?'All five done. The city knows your name.':`Mission ${n+1}/5: ${M[n].name}`,[...(n<5&&live!==n?[['Play mission',()=>playStory(n)]]:[]),['📞 Call / dismiss crew',callCrew]])}
 const btn=document.createElement('button');btn.textContent='🎬';btn.style.cssText='position:fixed;right:176px;top:10px;width:44px;height:40px;border-radius:10px;border:1px solid #fc6;background:#0b1424cc;font-size:18px;z-index:6';btn.onclick=()=>(G.missionMenu||missions)();btn.hidden=true;document.body.append(btn);
 G.hooks.push((dt,t)=>{btn.hidden=true;if(!G.playing)return;const h=G.hero.position;

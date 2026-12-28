@@ -208,9 +208,9 @@ Still missing next to Call of Duty Mobile:
 - [x] 1. Full-screen map in the pause menu (GTA 5 style): pause, pan/zoom, side list, tap to set waypoints
 - [x] 2. Rain stops at roofs, cars and umbrella
 - [x] 3. Swimming that makes sense
-- [ ] 4. Missions rebuilt: main story with cousin cutscenes; main waypoint never stolen
-- [ ] 5. Side hustles: phone list with timers; calls never interrupt main mission
-- [ ] 6. Licks: partner joins and gets away with you (or runs)
+- [x] 4. Cousin talks before each story mission; side jobs and calls no longer take the main waypoint
+- [x] 5. Side hustles: phone list with timers; calls never interrupt main mission
+- [x] 6. Licks: partner joins and gets away with you (or runs)
 - [ ] 7. Furnished stores with shoppers and carts
 - [ ] 8. Ragdoll physics
 - [ ] 9. Long speed playtest, fix jiggle/breakage

@@ -14,7 +14,7 @@ const DOORS={
  dice:()=>G.dice?G.dice():again('dice'),cards:()=>G.poker?G.poker():again('cards'),
  court:()=>panel('Community Court','Work is steady. A lick pays more and brings heat.',[
   ['Day job — carry crates',()=>job()],
-  ['Hit a lick with a partner',()=>{const s=S();if(!s.contacts.length)return say('Nobody trusts you yet. Get somebody’s number first.');const who=s.contacts.at(-1),win=Math.random()<.65;s.licks++;G.crime?.(win?1:2);if(win){const n=40+(Math.random()*50|0);s.cash+=n;say(`You and ${who} came up: $${n}. People are talking.`)}else say(`It fell apart. ${who} got you both out, but you are hot now.`)}]]),
+  ['Hit a lick with a partner',()=>{const s=S();if(!s.contacts.length)return say('Nobody trusts you yet. Get somebody’s number first.');const who=s.contacts.at(-1);G.side?.lick(who,PLACES.store.door,120+(Math.random()*160|0),'Hustler','Corner Store')}]]),
  home:()=>panel('Your Apartment',S().chapter>1?'Home. Rest and cool off.':'You made it. Going inside ends chapter one.',[[S().chapter>1?'Sleep (heat -1)':'Go inside',()=>home()]])};
 let working=0;function job(){if(working)return;working=6;say('Working your shift…',6)}
 const dress=()=>{G.hero.children[0].material=G.hero.children[0].material.clone();G.hero.children[0].material.color.set({Streetwear:'#22b8a6',Designer:'#d9b23a'}[S().fit]||'#d96b2b')};
