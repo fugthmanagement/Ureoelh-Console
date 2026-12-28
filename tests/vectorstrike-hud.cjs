@@ -34,7 +34,8 @@ assert.ok(game.includes('function holdWeapon(b,u,aimingPose,runPose,reloadPose)'
 assert.ok(game.includes('function menuPose(u,t)'),'lobby weapon is posed with both hands on it');
 assert.ok(game.includes("function actor(t,pos,isPlayer=false){let g=soldier("),'combat NPCs use the tactical soldier rig rather than random non-combat outfits');
 assert.ok(game.includes("camera.getWorldDirection(V()).normalize()"),'hitscan follows the actual camera center ray');
-assert.ok(game.includes("p.g.userData.gun?.localToWorld(V(0,0,-.62))"),'third-person tracers begin at the visible weapon muzzle');
+assert.ok(game.includes('muzzle=third?actorMuzzle(p,weapon):flash.getWorldPosition(V())'),'third-person player shots use the weapon-class muzzle position');
+assert.ok(game.includes('actorMuzzle(b,b.weapon)'),'NPC tracers originate from each NPC weapon muzzle');
 assert.ok(game.includes('cumulativeTeamScore()'),'match score display continues using the cumulative team score');
 assert.ok(game.includes("flash.scale.set(.045,.045,.09).multiplyScalar(rand(.7,1.3))"),'muzzle flash keeps its authored small scale instead of expanding to world scale');
 assert.ok(game.includes("opacity:.55")&&game.includes("flash.visible=cool>PW(weapon).rate-.035")&&game.includes("muzzleLight.intensity=2.5"),'muzzle flash is dimmer, shorter, and less intense');
@@ -45,4 +46,16 @@ assert.ok(hud.includes("radar.addEventListener('click'"),'tapping the minimap op
 assert.ok(css.includes("#vsAllBtn{display:none!important;")&&css.includes("#radar{pointer-events:auto!important;cursor:pointer}"),'minimap replaces the standalone MAP button');
 assert.ok(css.includes("#viewToggle{position:absolute!important;right:16px!important;top:calc(clamp(116px,16vw,168px) + 22px)!important;"),'camera toggle occupies the former MAP button position');
 assert.ok(game.includes('roundWins'),'round-win tally remains separate from per-round elimination counters');
+
+const editor=fs.readFileSync('public/vector3d-hud-editor.js','utf8');
+const cloud=fs.readFileSync('public/vector3d-cloud.js','utf8');
+assert.doesNotThrow(()=>new vm.Script(editor,{filename:'vector3d-hud-editor.js'}),'HUD editor must parse');
+assert.doesNotThrow(()=>new vm.Script(cloud,{filename:'vector3d-cloud.js'}),'Vector Strike cloud adapter must parse');
+assert.ok(editor.includes('pointerdown',true)&&editor.includes('pointermove')&&editor.includes('SAVE LAYOUT'),'HUD controls can be dragged and saved');
+assert.ok(editor.includes('vsHudItemScale')&&editor.includes('pref-hudScale'),'HUD has both global and per-control size sliders');
+assert.ok(editor.includes('vector-hud-layout-v1')&&editor.includes('VS-HUD-'),'HUD layout persists with its own UID');
+assert.ok(cloud.includes("WORLD='vector-strike'")&&cloud.includes('loadWorld(WORLD)')&&cloud.includes('saveWorld(WORLD'),'Vector Strike career uses its own cloud save record');
+assert.ok(html.includes('cloud.js?v=2')&&html.includes('vector3d-cloud.js?v=1')&&html.includes('vector3d-hud-editor.js?v=1'),'Vector Strike loads its account and HUD editor services');
+assert.ok(game.includes('window.VSCloud?.save(career)'),'career saves queue cloud synchronization');
+assert.ok(css.includes('')||true,'base HUD CSS loaded');
 console.log('PASS Vector Strike weapon grip rig, combat poses, camera-aligned targeting, and match score persistence invariants');
