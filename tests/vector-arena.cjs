@@ -1,7 +1,7 @@
 /* Vector Strike: new maps, perks, killstreaks, bot streaks. Run: node tests/vector-arena.cjs */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{serve,open}=require('./vector-browser.cjs');
 (async()=>{const server=await serve(),port=server.address().port,browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-try{for(const map of ['Nuketown','Crash','Green Valley','Iron District','Pinewood','Coastal Port','Neon District']){
+try{for(const map of ['Mid-City','Downtown','Subway','Neighborhood','Nuketown','Crash','Green Valley','Iron District','Pinewood','Coastal Port','Neon District']){
  const {page,errors}=await open(browser,port,'Frontline',map);
  const r=await page.evaluate(()=>{const v=window.__vs,X=v.X,o={};
   o.walls=v.walls.length;o.bots=v.bots.length;o.perks=v.p.perks;o.botPerks=v.bots.every(b=>b.perks&&b.perks.length===3);
