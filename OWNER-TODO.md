@@ -186,4 +186,4 @@ Still missing next to Call of Duty Mobile:
 - [x] Weapon designs locked by level or cash
 - [x] 3D model packs ON/OFF switch (OFF = original art)
 - [ ] Tank, boat, motorbike as drivable vehicles; turret skins with different firing styles
-- [ ] Weapon/sentry preview pictures in menus
+- [x] Weapon cards and sentry skins show real model pictures

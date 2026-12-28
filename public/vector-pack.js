@@ -1,5 +1,6 @@
 // Model packs (vehicles, turrets) with an on/off switch back to the original hand-made art, plus sentry skins.
 import * as T from './vendor/three.module.js';
+import {loadWeaponAsset} from './vector-glb-weapons.js?v=3';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 const loader=new GLTFLoader(),cache=new Map(),get=(k)=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 export const usePack=()=>get('vsModels')!=='art';
@@ -22,6 +23,16 @@ function panel(){document.getElementById('vsPack')?.remove();const o=document.cr
  const b=(t,f,on)=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.style.cssText=`margin:4px;padding:12px;border-radius:8px;border:2px solid ${on?'#ffd34d':'#56707f'};background:#16252f;color:#fff;font:700 13px system-ui;min-width:150px`;e.onclick=f;o.append(e);return e},h=t=>{const e=document.createElement('p');e.textContent=t;o.append(e)};
  b('✕ CLOSE',()=>o.remove());b(usePack()?'3D MODEL PACKS: ON':'3D MODEL PACKS: OFF (original art)',()=>{set('vsModels',usePack()?'art':'pack');location.reload()},usePack());
  h(`SENTRY GUN · Level ${career?.level||1} · $${career?.cash||0}`);
- for(const[id,name,level,cost]of SENTRIES){const l={key:'sentry:'+id,level,cost},open=isOpen(l),on=sentrySkin()===id;b(on?`✓ ${name}`:open?name:`🔒 ${name} · Lv ${level} or $${cost}`,()=>{if(!buy(l)){h('Not enough cash yet.');return}set('vsSentry',id);panel()},on)}
+ for(const[id,name,level,cost]of SENTRIES){const l={key:'sentry:'+id,level,cost},open=isOpen(l),on=sentrySkin()===id;b(on?`✓ ${name}`:open?name:`🔒 ${name} · Lv ${level} or $${cost}`,()=>{if(!buy(l)){h('Not enough cash yet.');return}set('vsSentry',id);panel()},on);if(usePack()){const tile=o.lastChild,i=new Image();i.style.cssText='display:block;width:140px;height:70px;pointer-events:none';tile.prepend(i);sentryPicture(id).then(u=>i.src=u).catch(()=>{})}}
  document.body.append(o)}
 export function bind(c,s){career=c;save=s;window.VSPack={lockFor,isOpen,buy,panel};const lobby=document.getElementById('lobby');if(!lobby||document.getElementById('vsPackOpen'))return;const e=document.createElement('button');e.type='button';e.id='vsPackOpen';e.textContent='🛠 SENTRY · MODELS';e.style.cssText='position:absolute;left:40%;top:44px;z-index:25;padding:8px 14px;border-radius:18px;border:2px solid #ffd34d;background:#16252fee;color:#fff;font:800 12px system-ui';e.onclick=panel;lobby.append(e)}
+
+/* menu pictures taken from the real pack models */
+let shot=null;const pics=new Map();
+function picture(key,make){if(!pics.has(key))pics.set(key,make().then(obj=>{if(!shot){const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(320,160);shot={r,scene:new T.Scene(),cam:new T.OrthographicCamera(-1,1,.5,-.5,.01,100)};shot.scene.add(new T.HemisphereLight('#ffffff','#445566',2.6));const l=new T.DirectionalLight('#ffffff',2.4);l.position.set(3,4,2);shot.scene.add(l)}
+ const{r,scene,cam}=shot;scene.add(obj);obj.updateMatrixWorld(true);const b=new T.Box3().setFromObject(obj),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),half=Math.max(Math.max(s.x,s.z)/2,s.y)*1.08;cam.left=-half;cam.right=half;cam.top=half/2;cam.bottom=-half/2;cam.updateProjectionMatrix();
+ cam.position.copy(c).add(s.z>s.x?new T.Vector3(10,1.5,0):new T.Vector3(0,1.5,10));cam.lookAt(c);r.render(scene,cam);scene.remove(obj);return r.domElement.toDataURL()}).catch(e=>{pics.delete(key);throw e}));return pics.get(key)}
+export const gunPicture=(cls,variant)=>picture('g'+cls+':'+variant,()=>loadWeaponAsset(cls,variant));
+export const sentryPicture=id=>picture('s'+id,()=>load('turrets/'+id).then(src=>{const m=src.clone(true);m.traverse(o=>{if(o.isMesh)o.material=new T.MeshStandardMaterial({color:'#2a2e35',metalness:.5,roughness:.4})});return m}));
+function fill(){if(!usePack())return;for(const img of document.querySelectorAll('img[data-gun]:not([data-done])')){img.dataset.done=1;const[c,v]=img.dataset.gun.split(':');gunPicture(+c,v).then(u=>img.src=u).catch(()=>{})}}
+new MutationObserver(fill).observe(document.body,{childList:true,subtree:true});fill();

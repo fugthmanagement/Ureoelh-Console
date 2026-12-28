@@ -52,7 +52,7 @@ ready(()=>{
   <aside class="vsxPanel">
    <div class="vsxTitle"><b>${s.name||'DEFAULT'}</b><span>${OPS[s.skin]||OPS[0]}</span></div>
    <div class="vsxGuns">
-    ${[['primary',a,s.primary],['secondary',b,s.secondary]].map(([k,w,i])=>`<button type="button" class="vsxCard gun ${selectedWeaponSlot===k?'selected':''}" data-a="pick" data-v="${k}"><em>◆ ${w.name}</em><img src="${gunArt(i)}" alt="${w.name}"><span>${k==='primary'?'●'.repeat(Math.min(5,up+1))+'○'.repeat(Math.max(0,4-up)):k.toUpperCase()}<u data-a="custom">GUNSMITH ▶</u></span></button>`).join('')}
+    ${[['primary',a,s.primary],['secondary',b,s.secondary]].map(([k,w,i])=>`<button type="button" class="vsxCard gun ${selectedWeaponSlot===k?'selected':''}" data-a="pick" data-v="${k}"><em>◆ ${w.name}</em><img data-gun="${i}:${career.variants?.[i]||''}" src="${gunArt(i)}" alt="${w.name}"><span>${k==='primary'?'●'.repeat(Math.min(5,up+1))+'○'.repeat(Math.max(0,4-up)):k.toUpperCase()}<u data-a="custom">GUNSMITH ▶</u></span></button>`).join('')}
    </div>
    <div class="vsxSelectedWeapon"><b>ACTIVE WEAPON · ${selectedWeaponSlot.toUpperCase()}</b><strong>${selectedGun.name}</strong>${stats(selectedGun)}<small>Damage ${selectedGun.damage} · Range ${selectedGun.range} · Magazine ${selectedGun.mag} · Upgrade ${up}/5</small></div>
    <div class="vsxRow">
@@ -95,7 +95,7 @@ ready(()=>{
   sheet((slot==='primary'?'PRIMARY':'SECONDARY')+' · CHOOSE WEAPON',
    `<nav class="vsxTabs">${CLASS.map((n,i)=>`<button type="button" data-a="cls" data-v="${i}" class="${i===cls?'on':''}">${n}</button>`).join('')}</nav>`+
    guns.DESIGNS[cls].map(([id,name],index)=>{const lock=window.VSPack?.lockFor(cls,index,id),shut=!!lock&&!on0(cur,cls,id)&&!window.VSPack.isOpen(lock);const w=guns.build(W[cls],cls,id,career.finishes[cls]),on=cur===cls&&PW(cls).design===id;
-    return `<div class="vsxGun${on?' on':''}"><img src="${gunArt(cls,id)}" alt=""><b>${name}</b>${stats(w)}<span class="vsxBtns"><button type="button" data-a="equip" data-v="${id}">${shut?'🔒 Lv '+lock.level+' or $'+lock.cost:on?'✓ EQUIPPED':'SELECT'}</button><button type="button" data-a="edit" data-v="${id}">EDIT ✎</button></span></div>`}).join(''));
+    return `<div class="vsxGun${on?' on':''}"><img data-gun="${cls}:${id||''}" src="${gunArt(cls,id)}" alt=""><b>${name}</b>${stats(w)}<span class="vsxBtns"><button type="button" data-a="equip" data-v="${id}">${shut?'🔒 Lv '+lock.level+' or $'+lock.cost:on?'✓ EQUIPPED':'SELECT'}</button><button type="button" data-a="edit" data-v="${id}">EDIT ✎</button></span></div>`}).join(''));
   $('vsxSheet').classList.add('armory');
  }
  function on0(cur,c,id){return cur===c&&PW(c).design===id}
@@ -103,7 +103,7 @@ ready(()=>{
  function editor(){
   const w=PW(cls),gear=career.gear[cls]??={},owned=(career.owned??={})[cls]??={};
   sheet('EDIT · '+w.name,
-   `<div class="vsxBig"><img src="${gunArt(cls)}" alt="${w.name}">${stats(w)}<small>Damage ${w.damage} · Range ${w.range} · Mag ${w.mag} · Cash $${career.cash}</small></div>`+
+   `<div class="vsxBig"><img data-gun="${cls}:${career.variants?.[cls]||''}" src="${gunArt(cls)}" alt="${w.name}">${stats(w)}<small>Damage ${w.damage} · Range ${w.range} · Mag ${w.mag} · Cash $${career.cash}</small></div>`+
    `<p><b>FINISH</b></p>`+Object.entries(guns.FINISHES).map(([id,[n,c]])=>`<button type="button" data-a="finish" data-v="${id}" class="${(career.finishes[cls]||'stock')===id?'on':''}"><i class="vsxSwatch" style="background:${c||'linear-gradient(90deg,#333,#795038)'}"></i>${n}</button>`).join('')+
    `<p><b>ATTACHMENTS</b></p>`+gearOptions.map(([n,cost])=>`<button type="button" data-a="gear" data-v="${n}" class="${gear[n]?'on':''}"><b>${n}</b><small>${gear[n]?'Equipped · tap to remove':cost===0?'Free':owned[n]?'Owned':'$'+cost}</small></button>`).join('')+
    `<button type="button" class="vsxBackBtn" data-a="back">◀ BACK TO WEAPONS</button>`);
