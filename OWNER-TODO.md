@@ -169,3 +169,9 @@ Still missing next to Call of Duty Mobile:
 - [ ] Match-end MVP scoreboard, ranked ladder, battle pass, daily challenges screen
 - [ ] HUD layout editor (buttons overlap on small screens), gyro aim
 - [ ] Voice callouts, better footsteps and weapon sounds, hand-made 3D environment art
+
+## 12-28 · Vector Strike city rebuild
+- [x] All arenas rebuilt with the city models + new Subway Station map (revert copy: branch `backup-before-city-revamp`)
+- [x] Speed: instanced models, far small props hidden, skyline outside walls is flat pictures, lower resolution on phones
+- [ ] New gun pack into Vector Strike (files already in public/vector-models/guns)
+- [ ] Gray Mountain model pass, all-modes touch up

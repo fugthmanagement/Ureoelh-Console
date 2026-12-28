@@ -1,14 +1,15 @@
 // Vector Strike III arena module: Nuketown + Crash maps, 20 perks (3 slots), killstreaks (UAV, helicopter, K9, flame), bot loadouts.
 // Pure data + helpers; vector3d.js passes a context object `c` with the pieces it needs.
-import {dressMap} from './vector-maps.js?v=1';
+import {buildCity} from './vector-city.js?v=1';
 export const CUSTOM_MAPS={
-  Nuketown:{limit:40,ground:'#b9a06a',sky:'#d8cfb6',flat:true},
-  Crash:{limit:64,ground:'#c2a86e',sky:'#dcc9a0',flat:true},
+  Nuketown:{limit:40,ground:'#7f8a63',sky:'#bcd3e6',flat:true},
+  Crash:{limit:64,ground:'#74767a',sky:'#c3d0dc',flat:true},
   'Green Valley':{limit:46,ground:'#7d9455',sky:'#b4cfe0',flat:true},
   Pinewood:{limit:46,ground:'#6d7d4c',sky:'#a9bfc4',flat:true},
-  'Iron District':{limit:46,ground:'#777b78',sky:'#a6b1b4',flat:true},
+  'Iron District':{limit:46,ground:'#6c6f73',sky:'#a9b8c6',flat:true},
   'Coastal Port':{limit:46,ground:'#9b988b',sky:'#a9c4ce',flat:true},
-  'Neon District':{limit:46,ground:'#2c2f3a',sky:'#141a33',flat:true}
+  'Neon District':{limit:46,ground:'#2c2f3a',sky:'#141a33',flat:true},
+  Subway:{limit:42,ground:'#8d8f8a',sky:'#1b1d22',flat:true}
 };
 export const PERKS={
   1:[
@@ -42,82 +43,7 @@ export const STREAKS={uav:{name:'UAV',cost:40},heli:{name:'Support helicopter',c
 const ALL=[...PERKS[1],...PERKS[2],...PERKS[3]].map(p=>p[0]);
 export const perkCount=()=>ALL.length;
 
-export function buildMap(name,c){
-  dressMap(name,c,CUSTOM_MAPS[name]?.limit||46);
-  const {T,scene,box,wall,obstacle,addLoot,V}=c;const tag=(type,x,z,props={})=>c.mapObject?.({type,x,z,...props});
-  const slab=(x,z,w,d,h,col)=>{wall(scene,x,h/2,z,w,h,d,col)};
-  const gap=2.6;
-  // house with one 2.6m doorway on `door` side (n,s,e,w); `door==='all'` opens every side
-  const house=(x,z,w,d,h,col,door,roof='#59514a')=>{tag('building',x,z,{w,d,h,style:0});
-    const sideX=(sgn,open)=>{if(!open)return slab(x+sgn*w/2,z,.4,d,h,col);const seg=(d-gap)/2;slab(x+sgn*w/2,z-(gap+seg)/2,.4,seg,h,col);slab(x+sgn*w/2,z+(gap+seg)/2,.4,seg,h,col)};
-    const sideZ=(sgn,open)=>{if(!open)return slab(x,z+sgn*d/2,w,.4,h,col);const seg=(w-gap)/2;slab(x-(gap+seg)/2,z+sgn*d/2,seg,.4,h,col);slab(x+(gap+seg)/2,z+sgn*d/2,seg,.4,h,col)};
-    sideX(-1,door==='w'||door==='all');sideX(1,door==='e'||door==='all');sideZ(-1,door==='n'||door==='all');sideZ(1,door==='s'||door==='all');
-    box(scene,roof,x,h+.12,z,w+.8,.25,d+.8);box(scene,'#3a3732',x,.1,z,w,.2,d);
-    addLoot(V(x,0,z),(Math.abs(x)+Math.abs(z))%5|0,true)};
-  const car=(x,z,col,along='x')=>{const w=along==='x'?4.2:2.3,d=along==='x'?2.3:4.2;tag('vehicle',x,z,{w,d});box(scene,col,x,.65,z,w,.9,d);box(scene,'#2f3f46',x,1.3,z,along==='x'?2.2:1.9,.6,along==='x'?1.9:2.2);obstacle(x,z,w,d)};
-  const crate=(x,z,s=1.6,col='#7d6a45')=>{tag('crate',x,z,{size:s});box(scene,col,x,s/2,z,s,s,s);obstacle(x,z,s,s)};
-  const barrier=(x,z,along='x',col='#a7a79b')=>{const w=along==='x'?4:1,d=along==='x'?1:4;tag('barrier',x,z,{w,d});box(scene,col,x,.65,z,w,1.3,d);obstacle(x,z,w,d)};
-  const fence=(x0,x1,z,col='#8a7e66')=>{for(let x=x0;x<x1;x+=4){box(scene,col,x+2,.8,z,4,1.6,.2);obstacle(x+2,z,4,.2)}};
-  if(name==='Nuketown'){
-    house(-25,-9,14,10,4.4,'#6f9a62','e');house(25,9,14,10,4.4,'#d8c25a','w');
-    house(-26,13,8,7,3.6,'#a9a28c','e','#4d4b46');house(26,-13,8,7,3.6,'#a9a28c','w','#4d4b46');
-    box(scene,'#d6b23a',0,1.6,0,10,2.8,3);box(scene,'#2b2f31',0,2.4,0,9.4,.9,3.05);obstacle(0,0,10,3);
-    car(-9,14,'#7b3f35');car(9,-14,'#3b5a73');car(-4,-12,'#8d8d6a','z');car(5,12,'#6a7a5e','z');
-    for(const [x,z] of [[-6,-5],[6,5],[-13,2],[13,-2],[0,-8],[0,8]])crate(x,z);
-    fence(-36,-8,-25);fence(8,36,-25);fence(-36,-8,25);fence(8,36,25);
-    for(const [x,z] of [[-30,0],[30,0],[-16,-18],[16,18]])addLoot(V(x,0,z),(x+z)&3,true);
-  }else if(name==='Crash'){
-    // central compound
-    house(0,0,22,15,5.2,'#b3a68a','all','#5b5648');
-    slab(-4,0,.4,7,5.2,'#9e927a');slab(5,3.5,.4,5,5.2,'#9e927a');
-    // crashed helicopter wreck
-    box(scene,'#4b5a4b',0,1.6,-24,3.4,2.8,9);box(scene,'#3a463a',1.4,2.2,-31,.8,.8,8);box(scene,'#2b2f2d',0,3.4,-24,12,.12,.5);obstacle(0,-24,3.6,9.2);
-    for(const [x,z] of [[-42,-20],[-42,20]])house(x,z,12,9,4.6,'#a0836a','e');
-    for(const [x,z] of [[42,-20],[42,20]])house(x,z,12,9,4.6,'#8d9a8a','w');
-    box(scene,'#6d6a5e',0,3,36,5,6,5);obstacle(0,36,5,5);box(scene,'#6d6a5e',0,3,-40,5,6,5);obstacle(0,-40,5,5);
-    for(const z of [-11,11])for(const x of [-30,-24,24,30])barrier(x,z,'x');
-    for(const x of [-16,16])for(const z of [-30,30])barrier(x,z,'z');
-    for(const [x,z,col,a] of [[-18,-4,'#7c5a3f','z'],[18,4,'#44606b','z'],[-30,14,'#8a7d52','x'],[30,-14,'#5b6a49','x'],[10,-14,'#6f6f6a','x'],[-10,15,'#7a4a40','x']])car(x,z,col,a);
-    for(const [x,z] of [[-52,0],[52,0],[-20,40],[20,-44],[-34,-46],[34,46]]){box(scene,'#8d7a59',x,1.5,z,4,3,4);obstacle(x,z,4,4)}
-    for(const [x,z] of [[-8,-14],[8,14],[-24,24],[24,-24],[0,24],[0,-4]])crate(x,z,1.8,'#6d6a45');
-    for(const [x,z] of [[-46,0],[46,0],[0,46],[0,-46]])addLoot(V(x,0,z),(x+z)&3,true);
-
-  }else{
-    // Compact three-lane arena. One half is laid out and mirrored, so both teams get the same cover.
-    const TH={'Green Valley':{a:'#c9b088',b:'#9fb0a0',roof:'#8a4a3c',box:'#7d6a45',wall:'#8d8a78',trees:8,cont:['#5d7a4a','#8a6a44']},
-      Pinewood:{a:'#8d6f52',b:'#9a9278',roof:'#4a4a3c',box:'#6f5838',wall:'#6f6450',trees:16,cont:['#56604a','#7a5a3e']},
-      'Iron District':{a:'#7b8583',b:'#8a8174',roof:'#454e50',box:'#6c716d',wall:'#5f676a',trees:0,cont:['#526d70','#7b5549','#6c6650']},
-      'Coastal Port':{a:'#8b8172',b:'#7a8584',roof:'#3f4a52',box:'#6f765e',wall:'#6f7776',trees:0,cont:['#2f6f8f','#b4552f','#3f7a56','#c29a2f']},
-      'Neon District':{a:'#3b3f55',b:'#4a3550',roof:'#1d2030',box:'#4b4f66',wall:'#282c40',trees:0,cont:['#27305a','#4a2a55']}}[name]||{a:'#b3a68a',b:'#8d9a8a',roof:'#59514a',box:'#7d6a45',wall:'#8d8a78',trees:4,cont:['#6c6650']};
-    const L=44;
-    for(const s of[-1,1]){slab(0,s*L,L*2,1,5,TH.wall);slab(s*L,0,1,L*2,5,TH.wall)}
-    const both=f=>{f(1);f(-1)};
-    const cont=(x,z,along,i)=>{const col=TH.cont[i%TH.cont.length],w=along==='x'?8:2.8,d=along==='x'?2.8:8;tag('container',x,z,{w,d});box(scene,col,x,1.5,z,w,3,d);
-      for(let k=-3;k<=3;k++)box(scene,'#2a2f31',along==='x'?x+k:x,1.5,along==='x'?z:z+k,along==='x'?.12:w+.06,2.7,along==='x'?d+.06:.12);obstacle(x,z,w,d)};
-    house(0,0,13,10,4.6,TH.a,'all',TH.roof);crate(0,0,1.4,TH.box);
-    both(m=>{
-      house(-17*m,-22*m,11,9,4.2,TH.a,m>0?'s':'n',TH.roof);
-      house(17*m,-21*m,10,9,4.2,TH.b,m>0?'w':'e',TH.roof);
-      cont(0,-33*m,'x',0);cont(-33*m,-33*m,'x',1);cont(31*m,-31*m,'z',2);
-      cont(-27*m,-9*m,'z',3);cont(-13*m,8*m,'x',1);
-      car(-6*m,-17*m,TH.cont[0],'x');car(27*m,4*m,'#6a6f72','z');
-      barrier(-35*m,-14*m,'z');barrier(-35*m,13*m,'z');barrier(-20*m,0,'z');barrier(5*m,-10*m,'x');
-      for(const[x,z]of[[-9,-4],[-11,-30],[9,-27],[24,-13],[-23,18],[-40,-26],[38,16]])crate(x*m,z*m,1.7,TH.box);
-      for(const[x,z]of[[-21,-13],[13,-14]]){box(scene,'#b3a472',x*m,.55,z*m,3.4,1.1,.8);obstacle(x*m,z*m,3.4,.8)}
-      addLoot(V(-22*m,0,4*m),1,true);addLoot(V(0,0,-26*m),2,true);addLoot(V(36*m,0,-22*m),3,true);
-    });
-    for(let i=0;i<TH.trees;i++){const x=(i%2?1:-1)*(10+(i*13)%31),z=(i%4<2?1:-1)*(39+(i%3));c.tree?.(x,z)}
-    if(name==='Coastal Port')both(m=>{box(scene,'#d8a12f',40*m,5,30*m,1,10,1);obstacle(40*m,30*m,1,1);box(scene,'#d8a12f',34*m,10,30*m,14,.6,.8)});
-    if(name==='Iron District')both(m=>{box(scene,'#5a5f62',-40*m,6,-40*m,2.4,12,2.4);obstacle(-40*m,-40*m,2.4,2.4)});
-    if(name==='Coastal Port'){box(scene,'#1f5d78',0,.06,50,96,.1,10);box(scene,'#1f5d78',0,.06,-50,96,.1,10)}
-    if(name==='Green Valley')both(m=>{box(scene,'#d8d2c0',39*m,4,2*m,3,8,3);box(scene,'#8a4a3c',39*m,8.6,2*m,4,1.2,4);obstacle(39*m,2*m,3,3)});
-    if(name==='Pinewood')both(m=>{for(const dx of[-1,1])for(const dz of[-1,1])box(scene,'#6f5838',-40*m+dx,3,38*m+dz,.3,6,.3);box(scene,'#4a4a3c',-40*m,6.3,38*m,3.4,1.6,3.4);obstacle(-40*m,38*m,2.4,2.4)});
-    if(name==='Neon District'){const glow=['#ff3df2','#2ef2ff','#ffe14a','#53ff8a'];let g=0;
-      both(m=>{for(const[x,z,w,d]of[[-17*m,-22*m,11.6,9.6],[17*m,-21*m,10.6,9.6],[0,0,13.6,10.6]]){const col=glow[g++%4];for(const s of[-1,1]){box(scene,col,x,3.6,z+s*d/2,w,.18,.18);box(scene,col,x+s*w/2,3.6,z,.18,.18,d)}}
-        for(const[x,z]of[[-40,-8],[-24,32],[9,-40],[40,24]]){box(scene,'#2a2d3c',x*m,2.6,z*m,.3,5.2,.3);box(scene,glow[g++%4],x*m,5.4,z*m,1.1,.5,1.1);obstacle(x*m,z*m,.4,.4)}
-        for(let k=-30;k<=30;k+=10)box(scene,'#c9cbe0',k,.08,12*m,4,.04,.25)})}
-  }
-}
+export function buildMap(name,c){buildCity(name,c,CUSTOM_MAPS[name]?.limit||46)}
  
 // ---- perks, streaks, bot AI helpers ----
 export function createArena(c){
