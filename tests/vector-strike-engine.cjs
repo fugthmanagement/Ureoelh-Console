@@ -22,7 +22,7 @@ assert.match(glb,/GLTFLoader/,'uploaded GLB weapon pack is loaded through GLTFLo
 assert.match(glb,/assets\/models\/guns/,'weapon variants resolve to committed GLB assets');
 assert.match(game,/loadWeaponAsset\(i,career\.variants\?\.\[i\]\)/,'weapon equip uses the selected GLB with procedural fallback');
 assert.match(game,/if\(\(cullFrame\+\+%3\)===0\)chunkCull\(\)/,'camera-aware culling runs during gameplay');
-assert.match(game,/!o\.isMesh\|\|o\.userData\.noCull\|\|!o\.geometry/,'culling includes static instanced meshes');
+assert.match(game,/!o\.isMesh\|\|o\.isInstancedMesh\|\|o\.userData\.noCull\|\|!o\.geometry/,'large instanced fields are not culled using invalid single-mesh bounds');
 assert.match(arena,/mode==='defense'\?1\.3:1/,'defensive helicopter burns its station timer faster');
 assert.match(arena,/ammo:mode==='offense'\?72:48/,'helicopter has a finite mode-specific ammunition supply');
 assert.match(arena,/OFFENSE · hunt enemies/,'helicopter mode picker offers offense');
