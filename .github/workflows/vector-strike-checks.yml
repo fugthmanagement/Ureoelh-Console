@@ -45,6 +45,8 @@ jobs:
           node --check public/sw.js
       - name: Verify engine invariants
         run: node tests/vector-strike-engine.cjs
+      - name: Verify HUD, flash, camera, and slide regressions
+        run: node tests/vectorstrike-hud.cjs
       - name: Verify biome environment
         run: node tests/vector-environment.cjs
       - name: Verify offline manifest generation
