@@ -8,7 +8,11 @@ export const CUSTOM_MAPS={
   Pinewood:{limit:46,ground:'#6d7d4c',sky:'#a9bfc4',flat:true},
   'Iron District':{limit:46,ground:'#777b78',sky:'#a6b1b4',flat:true},
   'Coastal Port':{limit:46,ground:'#9b988b',sky:'#a9c4ce',flat:true},
-  'Neon District':{limit:46,ground:'#2c2f3a',sky:'#141a33',flat:true}
+  'Neon District':{limit:46,ground:'#2c2f3a',sky:'#141a33',flat:true},
+  'Mid-City':{limit:58,ground:'#555b5d',sky:'#91a7b5',flat:true},
+  'Downtown':{limit:66,ground:'#454b51',sky:'#8298a7',flat:true},
+  'Subway':{limit:54,ground:'#343b40',sky:'#76828a',flat:true},
+  'Neighborhood':{limit:58,ground:'#6e755f',sky:'#a8b8bd',flat:true}
 };
 export const PERKS={
   1:[
@@ -82,6 +86,56 @@ export function buildMap(name,c){
     for(const [x,z] of [[-8,-14],[8,14],[-24,24],[24,-24],[0,24],[0,-4]])crate(x,z,1.8,'#6d6a45');
     for(const [x,z] of [[-46,0],[46,0],[0,46],[0,-46]])addLoot(V(x,0,z),(x+z)&3,true);
 
+  }else if(['Mid-City','Downtown','Subway','Neighborhood'].includes(name)){
+    // Urban combat districts: playable street-level geometry stays light; distant skyline is a single flat silhouette.
+    const downtown=name==='Downtown',subway=name==='Subway',hood=name==='Neighborhood',L=limit-5;
+    const road=(x,z,w,d)=>{box(scene,'#30373b',x,.025,z,w,.05,d);for(let p=-Math.floor(w/8)*4;p<w/2;p+=8)box(scene,'#d2b878',x+p,.06,z,.12,.025,d*.72)};
+    road(0,0,L*1.85,subway?15:18);road(0,-L*.48,L*1.85,8);road(0,L*.48,L*1.85,8);
+    const tower=(x,z,w,d,h,col,door='s')=>{
+      const gap=2.6,seg=(w-gap)/2,depth=(d-gap)/2;
+      const wallY=h/2;
+      slab(x-w/2,z, .45,d,h,col);slab(x+w/2,z,.45,d,h,col);
+      if(door==='s'||door==='n'){const zz=z+(door==='s'?1:-1)*d/2;slab(x-seg/2,zz,seg,.45,h,col);slab(x+seg/2,zz,seg,.45,h,col);box(scene,'#171e22',x,h*.42,zz,.95,h*.72,.08)}
+      else {const xx=x+(door==='e'?1:-1)*w/2;slab(xx,z-depth/2,.45,depth,h,col);slab(xx,z+depth/2,.45,depth,h,col);box(scene,'#171e22',xx,h*.42,z,.08,h*.72,.95)}
+      box(scene,'#30373d',x,h+.18,z,w+.8,.36,d+.8);
+      const floors=Math.max(2,Math.floor(h/3.2));
+      for(let f=0;f<floors;f++)for(let k=0;k<Math.max(2,Math.floor(w/3.4));k++){
+        const wx=x-w/2+1.6+k*3.4,wy=2+f*3.1;
+        box(scene,downtown?'#7da2b2':'#8ca6ac',wx,wy,z-d/2-.24,.95,1.25,.06);
+        box(scene,'#242c31',wx,wy,z-d/2-.28,1.08,1.38,.05);
+      }
+      for(let k=0;k<3;k++)box(scene,'#262d32',x-w/2+1.3+k*1.15,.95,z-d/2-.3,.7,1.85,.08);
+      tag('building',x,z,{w,d,h,style:hood?3:2});
+    };
+    const car=(x,z,col,along='x')=>{const w=along==='x'?4.4:2.2,d=along==='x'?2.2:4.4;tag('vehicle',x,z,{w,d});box(scene,col,x,.55,z,w,.7,d);box(scene,'#354a55',x,1.05,z,along==='x'?2.25:1.55,.55,along==='x'?1.5:2.5);for(const side of[-1,1]){box(scene,'#e7d8ad',x+(along==='x'?side*1.7:0),.55,z+(along==='z'?side*1.7:0),along==='x'?.35:.08,.18,along==='z'?.35:.08)}obstacle(x,z,w,d)};
+    for(const side of[-1,1])for(const z of[-L*.62,L*.02,L*.62]){
+      const x=side*(downtown?L*.62:L*.58),w=downtown?15:hood?12:13,d=hood?13:14,h=hood?7:downtown?22:13;
+      tower(x,z,w,d,h,hood?'#9b8b73':side<0?'#777d80':'#8b8980',side<0?'e':'w');
+      if(!hood){tower(x*.62,z+8,12,12,downtown?17:11,'#747e83',side<0?'s':'n')}
+    }
+    for(const x of[-L*.38,L*.38])for(const z of[-L*.4,L*.4]){box(scene,'#697176',x,2.1,z,.22,4.2,.22);box(scene,'#f3d48a',x,4.35,z,.8,.28,.8)}
+    for(const [x,z,c,a]of[[-18,-12,'#526b7c','x'],[17,16,'#7c4d42','z'],[-31,27,'#6e756b','z'],[32,-28,'#8a8b80','x']])car(x,z,c,a);
+    for(const [x,z]of[[-9,-26],[9,26],[-29,-5],[29,5]])barrier(x,z,'x','#858b8d');
+    if(subway){
+      // A sunken station throat with open ends, rails, platform lips, and a static parked train.
+      for(const x of[-7.2,7.2])slab(x,0,.45,34,7,'#3c454b');
+      slab(0,-17,14,.45,7,'#3c454b');slab(0,17,14,.45,7,'#3c454b');
+      box(scene,'#242a2e',0,6.5,0,14,.5,34);box(scene,'#8a8f8e',-4,.22,0,2,.35,32);box(scene,'#8a8f8e',4,.22,0,2,.35,32);
+      for(const x of[-1.1,1.1])box(scene,'#b6a77e',x,.16,0,.12,.12,32);
+      box(scene,'#596a72',0,1.6,-3,4.6,2.8,17);box(scene,'#283b45',0,2.1,-3,4.7,1.1,15);
+      for(let z=-9;z<=4;z+=3)box(scene,'#b2d0d6',-2.36,1.9,z,.06,1.05,1.5);
+      for(let z=-12;z<=12;z+=6)for(const x of[-4.8,4.8])box(scene,'#e4d29a',x,6,z,.65,.16,.65);
+      tag('subway',0,0,{w:14,d:34});
+    }else if(downtown){
+      // A raised central plaza and glass atrium make the downtown lane read as a real city core.
+      box(scene,'#626a70',0,.25,0,13,.5,13);box(scene,'#8c989b',0,4.8,0,10,9,10);box(scene,'#303e48',0,4.8,-5.05,8.8,7.8,.08);
+      for(const x of[-3.1,0,3.1])box(scene,'#b7d3d8',x,4.7,-5.12,1.9,7.2,.05);
+    }else if(hood){
+      for(const [x,z]of[[-34,-35],[34,-35],[-34,35],[34,35]]){box(scene,'#6c5544',x,2,z,2.8,4,2.8);box(scene,'#416344',x,4.2,z,5,1.2,5)}
+      for(const [x,z]of[[-22,0],[22,0],[0,-37],[0,37]]){box(scene,'#9b8d70',x,.65,z,2,1.3,2);obstacle(x,z,2,2)}
+    }
+    for(const [x,z]of[[-L*.35,-L*.18],[L*.35,L*.18],[0,-L*.38],[0,L*.38]])crate(x,z,1.8,'#6c665b');
+    for(let i=0;i<12;i++){const x=(i%4-1.5)*13,z=(Math.floor(i/4)-1)*20;box(scene,'#252d31',x,.9,z,.25,1.8,.25);box(scene,'#e8c982',x,1.9,z,.6,.25,.6)}
   }else{
     // Compact three-lane arena. One half is laid out and mirrored, so both teams get the same cover.
     const TH={'Green Valley':{a:'#c9b088',b:'#9fb0a0',roof:'#8a4a3c',box:'#7d6a45',wall:'#8d8a78',trees:8,cont:['#5d7a4a','#8a6a44']},
