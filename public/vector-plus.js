@@ -1,0 +1,6 @@
+// Multi-kill medals and an aim assist switch.
+export function createPlus(){
+ let last=0,chain=0;const banner=document.createElement('div');banner.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:30;pointer-events:none;font:900 26px system-ui;color:#ffd34d;text-shadow:0 2px 6px #000;letter-spacing:.08em;white-space:nowrap';document.body.append(banner);let off=null;
+ let on=true;try{on=localStorage.getItem('vs-assist')!=='0'}catch{}
+ const b=document.createElement('button');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:2px;z-index:6;font:700 10px system-ui;background:#081525cc;color:#dff;border:1px solid #8eb7db66;border-radius:999px;padding:3px 9px';const label=()=>b.textContent='AIM ASSIST '+(on?'ON':'OFF');label();b.onclick=()=>{on=!on;label();try{localStorage.setItem('vs-assist',on?'1':'0')}catch{}};document.body.append(b);
+ return{get assist(){return on},kill(head,streak){const now=performance.now();chain=now-last<4500?chain+1:1;last=now;const text=chain>=5?'UNSTOPPABLE':chain===4?'QUAD KILL':chain===3?'TRIPLE KILL':chain===2?'DOUBLE KILL':streak===5?'KILLING SPREE':streak===10?'RAMPAGE':head?'HEADSHOT':'';if(!text)return;banner.textContent='★ '+text+' ★';clearTimeout(off);off=setTimeout(()=>banner.textContent='',1400)}}}

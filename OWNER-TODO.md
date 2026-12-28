@@ -157,3 +157,15 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Every seat and branch names its own leader and creates its own missions
 - [x] Mission board (scout / hunt / guard), renown, silver, four campaign chapters
 - [ ] More mission kinds, story scenes per chapter, lose condition
+
+## Vector Strike revamp (2026-12-27 night)
+Has: team modes, Search and Destroy, Capture the Flag, Battle Royale, Zombies, perks, streaks, loadouts, slide/prone/jump, hit markers, kill feed, career XP.
+- [x] All arenas dressed: lanes, lettered sites, mid doors, arches, stacked cover, lamps, skyline
+- [x] Aim assist (switch at the bottom), multi-kill medals
+- [x] Offline version mismatch fixed; all shooter tests pass
+Still missing next to Call of Duty Mobile:
+- [ ] Domination, Hardpoint, Kill Confirmed, Gun Game
+- [ ] Gunsmith attachments with real stat changes
+- [ ] Match-end MVP scoreboard, ranked ladder, battle pass, daily challenges screen
+- [ ] HUD layout editor (buttons overlap on small screens), gyro aim
+- [ ] Voice callouts, better footsteps and weapon sounds, hand-made 3D environment art
