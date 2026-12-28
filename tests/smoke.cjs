@@ -253,6 +253,7 @@ require('./vectorstrike-hud.cjs');
  const radio=read('city-audio.js'),pause=read('city-pause.js'),playlist=JSON.parse(fs.readFileSync('public/audio/maverick-city/playlist.json','utf8')),sw=read('sw.js');
  assert.equal(playlist.tracks.length,20,'Maverick City Radio has twenty tracks');
  assert.ok(playlist.tracks.every(t=>t.license==='CC0-1.0'&&t.sourceSha256&&t.file.endsWith('.mp3')),'all radio tracks have CC0 metadata, source hashes and local MP3 targets');
+ assert.ok(playlist.tracks.every(t=>fs.existsSync('public/audio/maverick-city/'+t.file)),'all twenty verified CC0 audio files are bundled locally for APK use');
  assert.ok(radio.includes('Save all 20 offline')&&radio.includes('mvrdownload')&&radio.includes('caches.open(CACHE)'),'radio supports offline caching and individual mobile downloads');
  assert.ok(pause.includes('OPEN RADIO PLAYER')&&pause.includes('G.cityAudio?.applyVolumes()'),'pause audio settings open radio and apply mixer volumes');
  assert.ok(sw.includes('./audio/maverick-city/20-creature-comforts.mp3')&&sw.includes('./city-audio.js?v=1'),'service worker precaches the soundtrack and player');
