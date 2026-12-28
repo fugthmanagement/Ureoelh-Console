@@ -1,0 +1,31 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id),LOCAL='vector3d-career',WORLD='vector-strike';
+let uid=null,email=null,cloud=null,timer=0,layout=null,hydrating=false,ready=false;
+const status=t=>{const e=$('vsCloudStatus');if(e)e.textContent=t;const b=$('vsCloudOpen');if(b)b.textContent=uid?'ACCOUNT · '+(email||'SYNCED'):'ACCOUNT / CLOUD SAVE'};
+function local(){try{return JSON.parse(localStorage.getItem(LOCAL)||'null')}catch{return null}}
+function currentLayout(){try{return window.VSHudLayout?.get?.()||JSON.parse(localStorage.getItem('vector-hud-layout-v1')||'null')}catch{return null}}
+function snapshot(){const career=JSON.parse(JSON.stringify(window.VS?.career||{}));career.savedAt=Date.now();return {schema:'vector-strike-career-v1',savedAt:Date.now(),career,hudLayout:currentLayout()}}
+async function flush(){if(!uid||!cloud||hydrating||!window.VS)return;try{await cloud.saveWorld(WORLD,snapshot());status('Cloud save synced · '+new Date().toLocaleTimeString())}catch(e){status('Cloud save pending · '+(e.code||e.message||'connection issue'))}}
+function queue(){if(!uid||hydrating)return;clearTimeout(timer);timer=setTimeout(flush,1800)}
+async function hydrate(){if(!uid||!cloud||!window.VS)return;hydrating=true;status('Checking cloud save…');try{
+ const remote=await cloud.loadWorld(WORLD),here=local(),valid=remote?.schema==='vector-strike-career-v1'&&remote.career&&typeof remote.career==='object';
+ if(valid&&(!here||(remote.savedAt||0)>(here.savedAt||0))){
+  Object.assign(window.VS.career,remote.career);window.VS.career.savedAt=remote.savedAt||Date.now();localStorage.setItem(LOCAL,JSON.stringify(window.VS.career));window.VS.refresh?.();
+  if(remote.hudLayout?.version===1){layout=remote.hudLayout;window.VSHudLayout?.load?.(layout);localStorage.setItem('vector-hud-layout-v1',JSON.stringify(layout))}
+  status('Cloud save restored · '+new Date(remote.savedAt||Date.now()).toLocaleString());
+ }else if(valid){if(here&&(here.savedAt||0)>(remote.savedAt||0))await cloud.saveWorld(WORLD,snapshot());status('Latest local progress retained · cloud connected')}
+ else if(remote){status('A cloud record exists in another format; it was left untouched')}
+ else{await cloud.saveWorld(WORLD,snapshot());status(here?'This device save uploaded to your account':'Cloud save initialized')}
+ }catch(e){status('Could not load cloud save · local progress is safe')}finally{hydrating=false}}
+function createUi(){if($('vsCloudOpen'))return;const brand=document.querySelector('#lobby .brand');if(!brand)return;
+ const b=document.createElement('button');b.id='vsCloudOpen';b.type='button';b.textContent='ACCOUNT / CLOUD SAVE';b.onclick=()=>$('vsCloudDialog').showModal();brand.append(b);
+ const d=document.createElement('dialog');d.id='vsCloudDialog';d.innerHTML='<form method="dialog" class="vsCloudCard"><header><b>PLAYER ACCOUNT</b><button id="vsCloudClose" type="submit">✕</button></header><p id="vsCloudStatus">Guest · progress saves on this device.</p><label>Email<input id="vsCloudEmail" type="email" autocomplete="username" placeholder="you@example.com"></label><label>Password<input id="vsCloudPassword" type="password" autocomplete="current-password" placeholder="Account password"></label><div class="vsCloudActions"><button id="vsCloudSignIn" type="button">SIGN IN</button><button id="vsCloudRegister" type="button">CREATE ACCOUNT</button><button id="vsCloudLoad" type="button">LOAD CLOUD SAVE</button><button id="vsCloudSignOut" type="button">SIGN OUT</button></div><small>Vector Strike career and HUD layout are saved to this account. Local progress remains on this device too.</small></form>';
+ document.body.append(d);const style=document.createElement('style');style.textContent='#vsCloudDialog{width:min(440px,94vw);border:1px solid #d9bf60;background:#101c27;color:#fff;padding:0;box-shadow:0 18px 60px #000b}#vsCloudDialog::backdrop{background:#000b}.vsCloudCard{padding:16px;display:grid;gap:10px}.vsCloudCard header,.vsCloudActions{display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap}.vsCloudCard header{color:#f4d66b}.vsCloudCard label{display:grid;gap:5px}.vsCloudCard input{padding:10px;background:#1c2b36;color:#fff;border:1px solid #657984}.vsCloudCard p,.vsCloudCard small{color:#d2dadd;line-height:1.4}.vsCloudActions button{flex:1;min-width:120px;padding:10px}#vsCloudSignIn{background:#d6b64a;color:#15191d}';document.head.append(style);
+ $('vsCloudSignIn').onclick=()=>auth('login');$('vsCloudRegister').onclick=()=>auth('register');$('vsCloudLoad').onclick=()=>hydrate();$('vsCloudSignOut').onclick=async()=>{try{await cloud.logout();uid=null;email=null;status('Signed out · local progress remains on this device')}catch(e){status('Sign out failed')}};
+}
+async function auth(method){const em=$('vsCloudEmail').value.trim(),pw=$('vsCloudPassword').value;if(!em||!pw){status('Enter your account email and password');return}try{status('Connecting securely…');await cloud[method](em,pw);$('vsCloudPassword').value='';$('vsCloudDialog').close()}catch(e){status(e.code||e.message||'Account connection failed')}}
+async function wait(){for(let i=0;i<100;i++){if(window.UreoelhCloud&&window.VS&&window.VS.career)return;await new Promise(r=>setTimeout(r,100))}throw Error('Vector Strike account service did not initialize')}
+async function init(){try{await wait();cloud=window.UreoelhCloud;createUi();const onAuth=async e=>{uid=e.detail?.uid||null;email=e.detail?.email||null;if(uid)await hydrate();else status('Guest · saves stay on this device')};window.addEventListener('ureoelh-auth-state',onAuth);if(cloud.user){uid=cloud.user.uid;email=cloud.user.email||null;await hydrate()}else status('Guest · sign in to sync across devices');window.VSCloud={save:queue,saveLayout:v=>{layout=v;queue()},loadNow:hydrate,flush};ready=true;window.addEventListener('pagehide',()=>{if(uid)flush()});}catch(e){status('Account sync unavailable · local saves still work')}}
+window.VSCloud={save:queue,saveLayout:v=>{layout=v;queue()},loadNow:hydrate,flush};
+init();
+})();
