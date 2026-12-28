@@ -55,6 +55,8 @@ assert.match(cityGlb,/assets\/models\/cars/,'urban traffic resolves to committed
 assert.match(game,/mapObject:o=>mapObjects\.push\(o\)/,'city map props enter the static map registry');
 assert.match(game,/attachCityTraffic\(scene,mapObjects\)/,'city traffic GLBs attach after map generation');
 assert.match(game,/\$\('deploy'\)\.onclick=\(\)=>\{try\{start\(\)\}catch\(error\)/,'failed deployment is caught and returned to a playable lobby');
+assert.match(game,/\$\('lobby'\)\.hidden=false/,'failed deployment restores the headquarters screen');
+assert.match(game,/toast\.textContent='START FAILED/,'failed deployment shows a visible error instead of silently doing nothing');
 assert.match(hud,/#lobby\[hidden\]\{display:none!important\}/,'Play transition hides the lobby instead of leaving it over the match');
 assert.match(game,/actorMuzzle\(p,weapon\)/,'third-person player fire starts at the equipped weapon muzzle');
 assert.match(game,/actorMuzzle\(b,b\.weapon\)/,'NPC fire starts at the correct weapon muzzle');
