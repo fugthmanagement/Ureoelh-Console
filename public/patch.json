@@ -1,8 +1,9 @@
 {
   "patch": "32.4",
-  "updated": "2026-12-28T21:20:00-05:00",
+  "updated": "2026-12-28T21:40:00-05:00",
   "branch": "main",
   "notes": [
+    "Vector Strike 32.4: HUD editor now supports independent dragging and resizing of ADS, fire, reload, use, heal, slide, melee, jump, weapon slots, health/armor, lethal and tactical controls, plus the scorestreak dock.",
     "Vector Strike 32.4: NPC line-of-sight and damage now originate from the equipped weapon muzzle, so building cover blocks bot fire consistently with player, sentry and helicopter fire.",
     "Vector Strike 32.4: Bulwark LMG has a detailed 3D model and preview even with optional model packs disabled; muzzle points use the actual barrel or muzzle attachment.",
     "Vector Strike 32.4: HUD layout UID, draggable controls, per-control resize, global HUD size slider, copy/reset and cloud layout persistence.",
