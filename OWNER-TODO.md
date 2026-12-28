@@ -169,3 +169,11 @@ Still missing next to Call of Duty Mobile:
 - [ ] Match-end MVP scoreboard, ranked ladder, battle pass, daily challenges screen
 - [ ] HUD layout editor (buttons overlap on small screens), gyro aim
 - [ ] Voice callouts, better footsteps and weapon sounds, hand-made 3D environment art
+
+## Vector Strike patch (2026-12-27 night) - not play-tested by owner
+- [x] Modes start again (city maps were crashing)
+- [x] Pack guns fit the hands and sights; bigger muzzle flash
+- [x] Zombies run and sprint; no spawning facing a wall
+- [x] City maps dressed with street lights, traffic lights, cones, barriers, hydrants, trash, containers
+- [ ] Proper map redesign per district (downtown / suburb layouts from the city pack)
+- [ ] Every other weapon checked one by one (only the starting rifle was checked on screen)

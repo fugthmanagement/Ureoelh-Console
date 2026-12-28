@@ -1,5 +1,6 @@
 // Vector Strike III arena module: Nuketown + Crash maps, 20 perks (3 slots), killstreaks (UAV, helicopter, K9, flame), bot loadouts.
 // Pure data + helpers; vector3d.js passes a context object `c` with the pieces it needs.
+import {attachCityProps} from './vector-city-glb.js?v=2';
 import {dressMap} from './vector-maps.js?v=4';
 export const CUSTOM_MAPS={
   Nuketown:{limit:40,ground:'#b9a06a',sky:'#d8cfb6',flat:true},
@@ -91,7 +92,7 @@ export function buildMap(name,c){
     // Urban combat districts: playable street-level geometry stays light; distant skyline is a single flat silhouette.
     const downtown=name==='Downtown',subway=name==='Subway',hood=name==='Neighborhood',L=limit-5;
     const road=(x,z,w,d)=>{box(scene,'#30373b',x,.025,z,w,.05,d);for(let p=-Math.floor(w/8)*4;p<w/2;p+=8)box(scene,'#d2b878',x+p,.06,z,.12,.025,d*.72)};
-    road(0,0,L*1.85,subway?15:18);road(0,-L*.48,L*1.85,8);road(0,L*.48,L*1.85,8);
+    attachCityProps(scene,L).catch(()=>{});road(0,0,L*1.85,subway?15:18);road(0,-L*.48,L*1.85,8);road(0,L*.48,L*1.85,8);
     const tower=(x,z,w,d,h,col,door='s')=>{
       const gap=2.6,seg=(w-gap)/2,depth=(d-gap)/2;
       const wallY=h/2;

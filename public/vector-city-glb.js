@@ -13,3 +13,17 @@ export async function attachCityTraffic(scene,mapObjects=[]){
  return loaded;
 }
 export function clearCityTrafficCache(){cache.clear()}
+
+// Street dressing from the post-apocalypse pack. Scenery only, placed on kerbs so lanes stay open.
+const P='./assets/models/post/';
+export async function attachCityProps(scene,L){
+ const build=scene.userData.vectorBuildId,list=[],add=(file,height,x,z,ry=0)=>list.push({file,height,x,z,ry});
+ const side=L*.48;
+ for(let x=-L+6,i=0;x<=L-6;x+=13,i++){const s=i%2?1:-1;
+  add('street-light.glb',5.2,x,s*9.2,s>0?Math.PI:0);add(i%3?'traffic-cone.glb':'traffic-cone-2.glb',.7,x+4,-s*7.6);add('traffic-cone.glb',.7,x+5.2,-s*7.2);
+  add(['fire-hydrant.glb','trash-bags.glb','barrel.glb','pallet.glb','wheels-stack.glb','trash-bag.glb'][i%6],[.9,.8,1.1,.25,1,.6][i%6],x+7,s*(side-5),i);
+  if(i%3===0){add('traffic-barrier.glb',1,x+2,s*(side+5.4));add('plastic-barrier.glb',1,x+9,-s*(side+5.4))}}
+ for(const sx of[-1,1])for(const sz of[-1,1]){add('traffic-light.glb',4.6,sx*10,sz*10,sx>0?-Math.PI/2:Math.PI/2);add('cinder-block.glb',.3,sx*13,sz*8.4,sx)}
+ add('water-tower.glb',14,-L+4,-L+4);add('container-red.glb',2.8,L-6,side+10);add('container-green.glb',2.8,-L+6,-side-10,Math.PI/2);add('damaged-couch.glb',.9,12,side-5,2);add('town-sign.glb',2.6,-L+8,8.8,Math.PI/2);
+ await Promise.allSettled(list.map(async o=>{const base=await source(P+o.file);if(scene.userData.vectorBuildId!==build)return;const m=base.clone(true),b=new T.Box3().setFromObject(m),size=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),k=o.height/Math.max(.001,size.y),g=new T.Group();m.position.set(m.position.x-c.x,m.position.y-b.min.y,m.position.z-c.z);g.add(m);g.scale.setScalar(k);g.position.set(o.x,0,o.z);g.rotation.y=o.ry;scene.add(g)}));
+ return list.length}
