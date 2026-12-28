@@ -4,7 +4,22 @@ export function dressMap(name,c,limit){
  const {scene,box,obstacle,T}=c,L=limit-2,night=name==='Neon District';
  const P={Nuketown:['#cdb98a','#8f7d5a','#d8cdb0'],Crash:['#cfb47e','#9a7f52','#e0cfa4'],'Green Valley':['#b7a882','#7c6e50','#cfc6a6'],Pinewood:['#9a8768','#665640','#b6a98a'],'Iron District':['#8d908c','#585d5c','#b9bcb6'],'Coastal Port':['#aaa28e','#6e6a5d','#d5cdb8'],'Neon District':['#3a3d52','#22243a','#5a5e80']}[name]||['#b3a284','#776a52','#cfc4a8'],[stone,dark,light]=P;
  const flat=(x,z,w,d,col,y=.03)=>box(scene,col,x,y,z,w,.02,d);
- /* three lanes and a crossing, so routes read at a glance */
+ /* Urban districts use boulevard asphalt, curb lines, and visible crossing geometry. */
+ if(['Mid-City','Downtown','Subway','Neighborhood'].includes(name)){
+  const asphalt=name==='Subway'?'#252d32':'#343b40',curb='#8c918e';
+  flat(0,0,L*1.9,18,asphalt,.025);flat(0,-L*.48,L*1.9,8,asphalt,.03);flat(0,L*.48,L*1.9,8,asphalt,.03);
+  for(const z of[-L*.48,L*.48])for(const side of[-1,1])flat(0,z+side*5,L*1.9,.22,curb,.09);
+  for(const x of[-L*.43,L*.43])for(let k=-4;k<=4;k++)flat(x+k*1.2,0,.65,4.5,light,.11);
+  for(let z=-L*.82;z<L*.82;z+=12){flat(-L*.22,z,.12,3,'#e5bd55',.1);flat(L*.22,z,.12,3,'#e5bd55',.1)}
+  for(const x of[-L*.48,L*.48])for(const z of[-L*.48,L*.48]){box(scene,'#7d8587',x,0,z,1.4,.25,1.4);box(scene,'#d8cbb1',x,1.7,z,.12,3.4,.12);box(scene,'#e8d6a7',x,3.5,z,.65,.22,.65)}
+ }else{
+  /* three lanes and a crossing, so routes read at a glance */
+  for(const x of [-L*.68,0,L*.68])flat(x,0,7,L*1.7,stone);
+  for(const z of [-L*.52,L*.52])flat(0,z,L*1.45,5,stone,.045);
+  flat(0,0,L*1.45,5,light,.06);
+  for(let z=-L*.8;z<L*.8;z+=6){flat(0,z,.25,2,light,.07)}
+ }
+
  for(const x of [-L*.68,0,L*.68])flat(x,0,7,L*1.7,stone);
  for(const z of [-L*.52,L*.52])flat(0,z,L*1.45,5,stone,.045);
  flat(0,0,L*1.45,5,light,.06);
