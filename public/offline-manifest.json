@@ -1,7 +1,7 @@
 {
- "version": "32.3+d9a07ef396d0",
+ "version": "32.3+41c9f23d4a3f",
  "count": 452,
- "bytes": 89427461,
+ "bytes": 89427553,
  "files": [
   {
    "path": "CREDITS.json",
@@ -2185,18 +2185,18 @@
   },
   {
    "path": "vector3d-cloud.js",
-   "size": 6883,
-   "sha256": "8864de5d5f99673526fad0adfbef9101e28b59c67afcf0aeb98baf1e89ab17e1"
+   "size": 6923,
+   "sha256": "294825d581270e0e0e9ffc15305c2cba445dfde6cf1c46458c095758b3e984c2"
   },
   {
    "path": "vector3d-hud-editor.js",
-   "size": 8490,
-   "sha256": "f3075fcae443eac90fa8ba55c82154974caaea888b3f22ef21af127f50465453"
+   "size": 8474,
+   "sha256": "e980ecb3f9ad94448fde578a8551ec09210298cd4a3b56d98b31455f142d4d25"
   },
   {
    "path": "vector3d-hud.js",
-   "size": 14592,
-   "sha256": "f1e50d77146bd9309c6ae4aae8265c4600b5541b57a5d3c104508f89d5a92895"
+   "size": 14660,
+   "sha256": "e9ff3a550e74fd62947d062beb70a41c9e9ba555b8a379776030aca07e75791a"
   },
   {
    "path": "vector3d-layout.css",
