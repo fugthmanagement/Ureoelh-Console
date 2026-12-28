@@ -5,7 +5,7 @@ const loader=new GLTFLoader(),cache=new Map();
 const FILES=[
  ['pistol.glb','pistol-2.glb','pistol-3.glb','pistol-4.glb','revolver.glb','revolver-2.glb','revolver-3.glb'],
  ['assault-rifle.glb','assault-rifle-2.glb','assault-rifle-3.glb','bullpup.glb'],
- ['assault-rifle-3.glb','assault-rifle-2.glb','assault-rifle.glb'],
+ [], // No LMG GLBs exist in the committed pack; keep the purpose-built procedural LMG instead of mislabeling an assault rifle.
  ['sniper-rifle.glb','sniper-rifle-2.glb','sniper-rifle-3.glb','sniper-rifle-4.glb'],
  ['submachine-gun.glb','submachine-gun-2.glb'],
  ['shotgun.glb','shotgun-2.glb','shotgun-sawed-off.glb','shotgun-short-stock.glb']
@@ -17,11 +17,11 @@ const VARIANT={
  smg5:0,mp:1,p90:0,vector:1,uzi:0,pump:0,auto:1,double:2,slug:3
 };
 export function weaponAssetPath(index,variant){
- const list=FILES[index]||FILES[1],pick=Number.isInteger(VARIANT[variant])?VARIANT[variant]:0;
+ const list=FILES[index]||FILES[1];if(!list.length)return null;const pick=Number.isInteger(VARIANT[variant])?VARIANT[variant]:0;
  return './assets/models/guns/'+list[pick%list.length];
 }
 export async function loadWeaponAsset(index,variant){
- const path=weaponAssetPath(index,variant);
+ const path=weaponAssetPath(index,variant);if(!path)throw new Error('No matching GLB in committed pack for weapon class '+index+'; retain procedural weapon.');
  if(!cache.has(path))cache.set(path,loader.loadAsync(path).then(g=>g.scene).catch(e=>{cache.delete(path);throw e}));
  const source=await cache.get(path),root=source.clone(true),bounds=new T.Box3().setFromObject(root),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
  root.position.sub(center);const length=Math.max(size.x,size.y,size.z,.001);root.scale.setScalar(.78/length);root.rotation.y=Math.PI/2;
