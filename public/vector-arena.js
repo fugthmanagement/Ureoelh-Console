@@ -46,7 +46,7 @@ export const PERKS={
   ]
 };
 export const STREAKS={uav:{name:'UAV',cost:40},heli:{name:'Support helicopter',cost:120},dog:{name:'K9',cost:60},flame:{name:'Flame',cost:90},mortar:{name:'Mortar strike',cost:95},sentry:{name:'Auto sentry',cost:60},grenade:{name:'Grenade barrage',cost:105},armor:{name:'Armor drop',cost:70}};
-const STREAK_KEYS=Object.keys(STREAKS),randomStreak=()=>STREAK_KEYS[Math.floor(rand(0,STREAK_KEYS.length))];
+const STREAK_KEYS=Object.keys(STREAKS),randomStreak=()=>STREAK_KEYS[Math.floor(Math.random()*STREAK_KEYS.length)];
 const ALL=[...PERKS[1],...PERKS[2],...PERKS[3]].map(p=>p[0]);
 export const perkCount=()=>ALL.length;
 
