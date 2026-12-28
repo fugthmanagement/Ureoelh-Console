@@ -216,3 +216,14 @@ Still missing next to Call of Duty Mobile:
 - [ ] 9. Long speed playtest, fix jiggle/breakage
   - Done: random-input run (no script errors); fixed black building interiors, indoor distance/route, overlapping rooms, map route not updating.
   - Left: play the story missions start to finish; test driving for a long stretch.
+
+## 12-28 · City pass 3 (owner request)
+- [ ] 1. Selected side mission takes over the objective and waypoint
+- [ ] 2. Counters open their menu (phone, guns, diner, hospital)
+- [ ] 3. Doors: tap to open, door swings, then go inside (no walking into the red marker)
+- [ ] 4. Redo main buildings and interiors (phone, ammo, others)
+- [ ] 5. Phone apps (Hustles etc.) open inside the phone screen
+- [ ] 6. Cab follows streets to one waypoint and drops you outside the door
+- [ ] 7. Police: citation / arrest / shoot only when red; no shooting a runner who holstered; chase on foot and by car
+- [ ] 8. Pause menu > Settings > Mod menu with many mods
+- [ ] 9. 10-20 more missions; play-test every mission end to end
