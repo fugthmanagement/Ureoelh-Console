@@ -1,5 +1,5 @@
 // Ride app: cabs, a waypoint you pick on the map, your registered vehicles (track / call) and self-driving.
-import {G,PLACES,say,panel,save} from './city3d.js?v=15';
+import {G,PLACES,say,panel,save,move} from './city3d.js?v=15';
 import {cars,spawnCar,enter,leave} from './city-cars.js?v=16';
 const road=v=>Math.round((v-22)/44)*44+22;
 const route=(a,b)=>{const sx=road(a.x),sz=road(a.z),tx=road(b.x),tz=road(b.z),pts=[a,{x:sx,z:a.z},{x:sx,z:sz},{x:tx,z:sz},{x:tx,z:tz},{x:b.x,z:tz},b],out=[];for(const p of pts)if(!out.length||Math.hypot(p.x-out.at(-1).x,p.z-out.at(-1).z)>.8)out.push(p);return out};
@@ -30,7 +30,7 @@ G.hooks.push(dt=>{sync();
  if(trip){const c=trip.c,p=c.g.position,to=trip.pts[0],dx=to.x-p.x,dz=to.z-p.z,d=Math.hypot(dx,dz),step=20*dt;
   if(c.dead||(G.car===c&&(G.keys.s||G.keys.a||G.keys.d)))trip=null;
   else if(d<=step){p.x=to.x;p.z=to.z;trip.pts.shift();if(!trip.pts.length){const done=trip.done;trip=null;c.v=0;done()}}
-  else{p.x+=dx/d*step;p.z+=dz/d*step;c.g.rotation.y=Math.atan2(dx,dz);if(G.car===c)c.v=0}}
+  else{move(p,dx/d*step,dz/d*step);c.g.rotation.y=Math.atan2(dx,dz);if(G.car===c)c.v=0}}
  for(const c of garage)if(c!==G.car&&!c.dead){const r=G.s.garage[c.reg];if(r){r.x=c.g.position.x;r.z=c.g.position.z}}
  const w=G.s.way;if(w&&Math.hypot(w.x-here().x,w.z-here().z)<6)G.s.way=null;
  if(G.s.way)G.blips.push({x:G.s.way.x,z:G.s.way.z,c:'#c04bff'});if(track)G.blips.push({x:track.g.position.x,z:track.g.position.z,c:'#3dff6a'})});
