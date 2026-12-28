@@ -9,7 +9,7 @@ b.hidden=dot.hidden=true;document.body.append(b,dot);
 b.onclick=()=>{aim=!aim;G.aiming=aim;b.textContent=aim?'Sight':'Aim';b.style.background=aim?'#d8324a':'#0009'};
 addEventListener('keydown',e=>{if(e.key==='g')b.onclick()});
 const base=G.view,dir=new T.Vector3();
-G.view=(dt,at,yaw,pitch)=>{base?.(dt,at,yaw,pitch);if(aim&&!G.aiming)aim=false;if(!aim||G.car)return;const h=G.hero.position,c=G.camera;
+G.view=(dt,at,yaw,pitch)=>{base?.(dt,at,yaw,pitch);if(aim&&!G.aiming){aim=false;b.textContent='Aim';b.style.background='#0009'}if(!aim||G.car)return;const h=G.hero.position,c=G.camera;
  if(G.firstPerson)dir.set(Math.sin(yaw),0,Math.cos(yaw));else{dir.set(h.x-c.position.x,0,h.z-c.position.z);if(dir.lengthSq()<.3)c.getWorldDirection(dir).setY(0)}dir.normalize();face=Math.atan2(dir.x,dir.z);
  let best=null,bs=.93;for(const n of [...(G.people||[]),...(G.police?.squad||[])]){if(n.down)continue;const dx=n.g.position.x-h.x,dz=n.g.position.z-h.z,d=Math.hypot(dx,dz)||1,v=(dx*dir.x+dz*dir.z)/d;if(d<28&&v>bs&&G.los(h,n.g.position)){bs=v;best=n}}
  if(best)face=Math.atan2(best.g.position.x-h.x,best.g.position.z-h.z);G.hero.rotation.y=face;dot.style.borderColor=best?'#ff3c4c':'#fff';
