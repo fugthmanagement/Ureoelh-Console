@@ -4,7 +4,7 @@ const env = fs.readFileSync('public/vector-environment.js', 'utf8');
 const game = fs.readFileSync('public/vector3d.js', 'utf8');
 const html = fs.readFileSync('public/vector3d.html', 'utf8');
 const sw = fs.readFileSync('public/sw.js', 'utf8');
-for (const map of ['Green Valley','Pinewood','Iron District','Coastal Port','Neon District','Nuketown','Crash','Highlands','River Valley']) {
+for (const map of ['Green Valley','Pinewood','Iron District','Coastal Port','Neon District','Mid-City','Downtown','Subway','Neighborhood','Nuketown','Crash','Highlands','River Valley']) {
   assert.ok(env.includes("'"+map+"'") || env.includes('"'+map+'"'), 'biome profile exists for '+map);
 }
 for (const surface of ['grass','dirt','gravel','concrete','metal','sand','mud','water','wood']) {
