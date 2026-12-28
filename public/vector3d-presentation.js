@@ -75,16 +75,8 @@ style.textContent=`
 @media(max-height:460px){#lobby .settings{max-height:59%;top:10%}#preview{height:60%!important}#actions{bottom:8px!important}#stick{bottom:8px!important}}
 `;
 document.head.append(style);
-const hud=$('#hud'), radar=$('#radar'), mapOverlay=document.createElement('section');
-mapOverlay.id='vsMapOverlay';mapOverlay.innerHTML='<div class="mapFrame"><header><span>TACTICAL MAP · '+($('#map')?.value||'BATTLEFIELD')+'</span><button type="button" id="vsMapClose">CLOSE ✕</button></header><canvas width="560" height="560"></canvas><small style="color:#d7e0dc">Tap the map icon again or close to return to combat.</small></div>';
-document.body.append(mapOverlay);
-const mapCanvas=mapOverlay.querySelector('canvas'),mapCtx=mapCanvas.getContext('2d');
-function drawMap(){if(!radar)return;mapCtx.clearRect(0,0,560,560);mapCtx.fillStyle='#243a35';mapCtx.fillRect(0,0,560,560);mapCtx.imageSmoothingEnabled=true;mapCtx.drawImage(radar,0,0,560,560);mapCtx.strokeStyle='#ffffff28';mapCtx.lineWidth=1;for(let i=1;i<8;i++){mapCtx.beginPath();mapCtx.moveTo(i*70,0);mapCtx.lineTo(i*70,560);mapCtx.moveTo(0,i*70);mapCtx.lineTo(560,i*70);mapCtx.stroke()}mapOverlay.querySelector('header span').textContent='TACTICAL MAP · '+($('#map')?.value||'BATTLEFIELD').toUpperCase()}
-function toggleMap(){drawMap();mapOverlay.classList.toggle('open')}
-radar?.addEventListener('click',e=>{e.stopPropagation();toggleMap()});
-$('#vsMapClose').onclick=()=>mapOverlay.classList.remove('open');
-mapOverlay.addEventListener('click',e=>{if(e.target===mapOverlay)mapOverlay.classList.remove('open')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')mapOverlay.classList.remove('open')});
+const hud=$('#hud'), radar=$('#radar');
+
 const modes=$('#modeCards');
 if(modes){modes.querySelectorAll('button').forEach(b=>{const label=b.textContent.trim();b.innerHTML='<span style="display:block;font-size:9px;opacity:.72;margin-bottom:4px">GAME MODE</span><strong>'+label+'</strong>'});}
 const deploy=$('#deploy');if(deploy){deploy.textContent='▶  PLAY NOW';deploy.setAttribute('aria-label','Play selected operation');}
@@ -101,6 +93,5 @@ const hip=$('#hip');if(hip){hip.title='Hip fire';hip.querySelector('span').textC
 const actUse=$('#actions [data-act="use"]');if(actUse)actUse.setAttribute('aria-label','Interact / use');
 const originalPointerMove=$('#stick')?.onpointermove;
 if($('#stick'))$('#stick').addEventListener('pointermove',e=>{const r=$('#stick').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,mag=Math.hypot(dx,dy);if(mag>35&&dy/mag<-.88&&Math.abs(dx/mag)<.48){/* sprint is enabled by the game engine's joystick-forward threshold */}},true);
-const lobbyObserver=new MutationObserver(()=>{if(!$('#lobby').hidden){mapOverlay.classList.remove('open')}});
-if($('#lobby'))lobbyObserver.observe($('#lobby'),{attributes:true,attributeFilter:['hidden']});
+
 })();
