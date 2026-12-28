@@ -51,7 +51,7 @@ export function blocked(x,z,r=.5){if(x>500)return !rooms.some(m=>Math.abs(x-m.x)
 export function move(o,dx,dz){if(o.x>500){if(!blocked(o.x+dx,o.z))o.x+=dx;if(!blocked(o.x,o.z+dz))o.z+=dz;return}if(blocked(o.x,o.z)){o.x+=dx;o.z+=dz;o.x=clamp(o.x,-HALF,HALF+150);o.z=clamp(o.z,-HALF,HALF+70);return}if(!blocked(o.x+dx,o.z))o.x+=dx;if(!blocked(o.x,o.z+dz))o.z+=dz}
 /* ---------- state, controls ---------- */
 const fresh=()=>({hp:100,weapon:'Fists',ammo:0,ammoByWeapon:{},attachments:{},owned:['Fists'],firstPerson:false,cash:12,phone:false,electronics:[],fit:'Release fit',umbrella:false,contacts:[],rep:0,heat:0,jobs:0,licks:0,chapter:1,clock:0,x:-88,z:97,savedAt:0});
-export const G={joy:null,keys:null,car:null,wanted:0,s:fresh(),hero,scene,camera,hemi,sun,towers,playing:false,firstPerson:false,aiming:false,recoil:0,hooks:[],action:null,objective:{text:'Get to your apartment',at:'home'}};
+export const G={joy:null,keys:null,car:null,wanted:0,s:fresh(),hero,scene,camera,renderer,hemi,sun,towers,playing:false,firstPerson:false,aiming:false,recoil:0,hooks:[],action:null,objective:{text:'Get to your apartment',at:'home'}};
 G.buildings=buildings;
 export function save(){G.s.x=hero.position.x;G.s.z=hero.position.z;G.s.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(G.s))}catch{}}
 let sayT=0;export function say(t,s=4){$('say').textContent=t;$('say').hidden=false;sayT=s}
@@ -62,20 +62,20 @@ stick.onpointerdown=e=>{stickId=e.pointerId;drag(e);stick.setPointerCapture(e.po
 // one finger on the world looks around (up/down too), two fingers zoom
 let pitch=.38,zoom=11,pinch=0,looked=0;const touches=new Map(),cv=renderer.domElement,gap=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 cv.onpointerdown=e=>{touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touches.size===2)pinch=gap()};
-addEventListener('pointermove',e=>{const p=touches.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;looked=2.5;if(touches.size>1){const g=gap();zoom=clamp(zoom-(g-pinch)*.06,4,34);pinch=g}else{yaw-=dx*.008;pitch=clamp(pitch+dy*.006,-.55,1.35)}});
+addEventListener('pointermove',e=>{const p=touches.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;looked=2.5;const sens=G.s.settings?.lookSensitivity??1;if(touches.size>1){const g=gap();zoom=clamp(zoom-(g-pinch)*.06,4,34);pinch=g}else{yaw-=dx*.008*sens;pitch=clamp(pitch+dy*.006*sens*(G.s.settings?.invertY?-1:1),-.55,1.35)}});
 for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>touches.delete(e.pointerId));
 addEventListener('wheel',e=>{zoom=clamp(zoom+e.deltaY*.02,4,34)},{passive:true});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='e')$('act').click()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 $('run').onclick=()=>{if(G.car)return;run=!run;$('run').textContent=run?'Running':'Run'};
 // buttons must work while another finger holds the joystick (no click event for a second finger)
 $('acts').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!e.isPrimary&&b)b.click()});
-$('act').onclick=()=>{if(G.playing&&$('panel').hidden){if(G.action)G.action.run();else say('Walk up to a lit door and tap Action.')}};
+$('act').onclick=()=>{if(G.playing&&$('panel').hidden){if(G.action)G.action.run();else G.attack?.()}};
 const screen=startScreen({id:'citybreakout',key:KEY,kicker:'UREOELH ORIGINAL · OPEN CITY',title:'MAVERICK CITY',blurb:'Mael Elijah Lawrence is free. Twelve dollars, an old phone, and a whole city between him and his next move.',onNew:()=>begin(fresh()),onContinue:d=>begin({...fresh(),...d})});
 $('menuBtn').onclick=()=>{save();screen.sync();G.playing=false;screen.show()};
 function begin(s){const first=!s.savedAt;G.s=s;hero.position.set(s.x,0,s.z);G.playing=true;if(first){save();G.cutscene(['Mael Elijah Lawrence. Four years behind the gate, now released.','Twelve dollars. One old phone. A city that kept moving without you.','Find your way home, Mael. This is your next chapter.'],PLACES.prison.door.x,PLACES.prison.door.z)}say(s.chapter>1?'Welcome back.':'You are free. Follow the red marker home, or take your time.',6)}
 /* ---------- radar ---------- */
 const rad=$('radar').getContext('2d');
-function radar(){const h=(G.car?G.car.g:hero).position,k=.75,pt=(x,z,col,r)=>{let dx=(x-h.x)*k,dz=(z-h.z)*k,u=dx*Math.cos(yaw)-dz*Math.sin(yaw),v=dx*Math.sin(yaw)+dz*Math.cos(yaw);const l=Math.hypot(u,v);if(l>54){u*=54/l;v*=54/l}rad.fillStyle=col;rad.fillRect(60+u-r,60+v-r,r*2,r*2)};
+function radar(){const h=(G.car?G.car.g:(G.ride?G.ride.g:hero)).position,k=.75,pt=(x,z,col,r)=>{let dx=(x-h.x)*k,dz=(z-h.z)*k,u=dx*Math.cos(yaw)-dz*Math.sin(yaw),v=dx*Math.sin(yaw)+dz*Math.cos(yaw);const l=Math.hypot(u,v);if(l>54){u*=54/l;v*=54/l}rad.fillStyle=col;rad.fillRect(60+u-r,60+v-r,r*2,r*2)};
  rad.clearRect(0,0,120,120);rad.save();rad.beginPath();rad.arc(60,60,58,0,7);rad.clip();rad.fillStyle='#1f6f9e';rad.fillRect(0,0,120,120);rad.translate(60,60);rad.rotate(yaw);rad.translate(-h.x*k,-h.z*k);rad.fillStyle='#4a4d55';rad.fillRect(-HALF*k,-HALF*k,HALF*2*k,HALF*2*k);rad.fillStyle='#8d8578';for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)rad.fillRect((a*44-15)*k,(b*44-15)*k,30*k,30*k);rad.restore();
  if(G.zone){const z=G.zone;let dx=(z.x-h.x)*k,dz=(z.z-h.z)*k;rad.save();rad.beginPath();rad.arc(60,60,58,0,7);rad.clip();rad.fillStyle='#ff2a3c44';rad.strokeStyle='#ff2a3c';rad.beginPath();rad.arc(60+dx*Math.cos(yaw)-dz*Math.sin(yaw),60+dx*Math.sin(yaw)+dz*Math.cos(yaw),z.r*k,0,7);rad.fill();rad.stroke();rad.restore()}
  for(const p of Object.values(PLACES))pt(p.door.x,p.door.z,p.c,2.5);for(const m of G.blips||[])pt(m.x,m.z,m.c,3);const goal=G.objective.at&&PLACES[G.objective.at];if(G.drawRoute)G.drawRoute(pt);else if(goal)pt(goal.door.x,goal.door.z,'#ff3b3b',4.5);pt(h.x,h.z,'#fff',3.5)}
@@ -83,13 +83,13 @@ function radar(){const h=(G.car?G.car.g:hero).position,k=.75,pt=(x,z,col,r)=>{le
 let last=performance.now(),t=0,saveT=0;const cam=new T.Vector3();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  if(G.playing&&!G.cine){const x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(x,y),moving=len>.15&&$('panel').hidden&&!G.car;
-  if(moving){const v=(run||keys.shift?15:7)*dt/Math.max(1,len),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*v,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*v;move(hero.position,dx,dz);hero.rotation.y=Math.atan2(dx,dz)}walk(hero,moving,t);
+  if(moving){const v=(run||keys.shift?15:7)*(G.s.settings?.moveSensitivity??1)*dt/Math.max(1,len),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*v,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*v;move(hero.position,dx,dz);hero.rotation.y=Math.atan2(dx,dz)}walk(hero,moving,t);
   G.s.clock+=dt;G.action=null;for(const f of G.hooks)f(dt,t);
   const goal=G.objective.at&&PLACES[G.objective.at];beacon.visible=!!goal;if(goal)beacon.position.set(goal.door.x,20,goal.door.z+1);
   if((saveT+=dt)>8){saveT=0;save()}if((sayT-=dt)<0)$('say').hidden=true;
-  $('act').textContent=G.action?G.action.label:'Action';
+  $('act').textContent=G.action?G.action.label:(G.combatLabel||'Punch');
   const hh=Math.floor((16+G.s.clock/40)%24),mm=Math.floor(((16+G.s.clock/40)%1)*60);$('hud').innerHTML=`<div class="clock">${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</div><div class="money">$${String(G.s.cash).padStart(6,'0')}</div><div class="hp"><i style="width:${G.s.hp??100}%"></i></div><div>${G.s.weapon||'Fists'}${['Pistol','Uzi','Revolver','Shotgun','Carbine','SMG'].includes(G.s.weapon)?' · '+(G.s.ammoByWeapon?.[G.s.weapon]??G.s.ammo??0):''}</div>`;$('mission').textContent=G.objective.text+(goal?' · '+Math.round(Math.hypot(goal.door.x-hero.position.x,goal.door.z-hero.position.z))+'m':'')}
- const at=G.car?G.car.g.position:hero.position;looked-=dt;if(G.car&&looked<=0){const want=G.car.g.rotation.y+Math.PI;yaw+=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw))*Math.min(1,dt*3)}if(G.firstPerson&&!G.car){cam.set(at.x,1.62,at.z);camera.position.lerp(cam,1-Math.exp(-dt*16));camera.lookAt(at.x+Math.sin(yaw)*24,1.62+Math.sin(pitch)*24,at.z+Math.cos(yaw)*24)}else{let d=zoom+(G.car?4:0);const flat=Math.cos(pitch);while(d>2.5&&blocked(at.x+Math.sin(yaw)*d*flat,at.z+Math.cos(yaw)*d*flat,.6))d-=.6;cam.set(at.x+Math.sin(yaw)*d*flat,Math.max(.7,2.4+Math.sin(pitch)*d),at.z+Math.cos(yaw)*d*flat);camera.position.lerp(cam,1-Math.exp(-dt*7));camera.lookAt(at.x,2.4+Math.max(0,-pitch)*18,at.z)}cull();radar();
+ const at=G.car?G.car.g.position:(G.ride?G.ride.g.position:hero.position);looked-=dt;if(G.car&&looked<=0){const want=G.car.g.rotation.y+Math.PI;yaw+=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw))*Math.min(1,dt*3)}if(G.firstPerson&&!G.car){cam.set(at.x,1.62,at.z);camera.position.lerp(cam,1-Math.exp(-dt*16));camera.lookAt(at.x+Math.sin(yaw)*24,1.62+Math.sin(pitch)*24,at.z+Math.cos(yaw)*24)}else{let d=zoom+(G.car?4:0);const flat=Math.cos(pitch);while(d>2.5&&blocked(at.x+Math.sin(yaw)*d*flat,at.z+Math.cos(yaw)*d*flat,.6))d-=.6;cam.set(at.x+Math.sin(yaw)*d*flat,Math.max(.7,2.4+Math.sin(pitch)*d),at.z+Math.cos(yaw)*d*flat);camera.position.lerp(cam,1-Math.exp(-dt*7));camera.lookAt(at.x,2.4+Math.max(0,-pitch)*18,at.z)}cull();radar();
  if(G.cine){const c=G.cine;c.t+=dt;const a=c.t*.16+.72,r=8.5+Math.sin(c.t*.45)*.7,focus=c.focusHero?hero.position:null,fx=focus?focus.x:c.x,fz=focus?focus.z:c.z;camera.position.set(fx+Math.sin(a)*r,focus?4.1:7.5,fz+Math.cos(a)*r);camera.lookAt(fx,focus?1.45:2,fz);cull();if(c.t>c.dur)G.endCine()}
  if(!G.cine&&G.playing)G.view?.(dt,at,yaw,pitch);
  draw();requestAnimationFrame(frame)}

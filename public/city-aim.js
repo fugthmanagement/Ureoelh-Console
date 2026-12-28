@@ -11,8 +11,8 @@ addEventListener('keydown',e=>{if(e.key==='g')b.onclick()});
 const base=G.view,dir=new T.Vector3();
 G.view=(dt,at,yaw,pitch)=>{base?.(dt,at,yaw,pitch);if(aim&&!G.aiming){aim=false;b.textContent='Aim';b.style.background='#0009'}if(!aim||G.car)return;const h=G.hero.position,c=G.camera;
  if(G.firstPerson)dir.set(Math.sin(yaw),0,Math.cos(yaw));else{dir.set(h.x-c.position.x,0,h.z-c.position.z);if(dir.lengthSq()<.3)c.getWorldDirection(dir).setY(0)}dir.normalize();face=Math.atan2(dir.x,dir.z);
- let best=null,bs=.93;for(const n of [...(G.people||[]),...(G.police?.squad||[])]){if(n.down)continue;const dx=n.g.position.x-h.x,dz=n.g.position.z-h.z,d=Math.hypot(dx,dz)||1,v=(dx*dir.x+dz*dir.z)/d;if(d<28&&v>bs&&G.los(h,n.g.position)){bs=v;best=n}}
- if(best)face=Math.atan2(best.g.position.x-h.x,best.g.position.z-h.z);G.hero.rotation.y=face;dot.style.borderColor=best?'#ff3c4c':'#fff';
+ let best=null,bs=.93;for(const n of [...(G.people||[]),...(G.police?.squad||[])]){if(n.down)continue;const dx=n.g.position.x-h.x,dz=n.g.position.z-h.z,d=Math.hypot(dx,dz)||1,v=(dx*dir.x+dz*dir.z)/d;if(d<28&&v>(G.s.settings?.aimAssist===false?.97:.93)&&G.los(h,n.g.position)){bs=v;best=n}}
+ if(best&&G.s.settings?.autoAim!==false&&G.s.settings?.targeting!=='Free aim')face=Math.atan2(best.g.position.x-h.x,best.g.position.z-h.z);G.hero.rotation.y=face;dot.style.borderColor=best?'#ff3c4c':'#fff';
  if(G.firstPerson){c.position.set(h.x,1.62,h.z);c.lookAt(h.x+Math.sin(face)*24,1.62+Math.sin(pitch)*24,h.z+Math.cos(face)*24)}else{c.position.set(h.x-dir.x*3.4+dir.z*-1.1,2.9,h.z-dir.z*3.4-dir.x*-1.1);c.lookAt(h.x+dir.x*9+dir.z*-.6,1.5,h.z+dir.z*9-dir.x*-.6)}G.hero.arms[1].rotation.x=-1.55;G.hero.arms[0].rotation.x=-1.2};
 const LINES=['"Run that money!"','"Empty them pockets. NOW."','"Slow. Hands where I see them."'];
 function release(n,flee){n.held=null;n.g.arms[0].rotation.x=n.g.arms[1].rotation.x=0;if(flee){n.speed=6;n.tx=n.g.position.x*2-G.hero.position.x;n.tz=n.g.position.z*2-G.hero.position.z}}
