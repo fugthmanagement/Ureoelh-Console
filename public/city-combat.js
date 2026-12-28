@@ -4,8 +4,8 @@ import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=14';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
 const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Pistol:{dmg:60,reach:32,gun:true,rate:.42},Revolver:{dmg:72,reach:38,gun:true,rate:.62},Uzi:{dmg:35,reach:28,gun:true,rate:.14},SMG:{dmg:38,reach:30,gun:true,rate:.12},Shotgun:{dmg:82,reach:19,gun:true,rate:.82},Carbine:{dmg:58,reach:42,gun:true,rate:.22},Umbrella:{dmg:14,reach:2.6}};
 const FIREARMS=['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'];
-function ammoFor(w=G.s.weapon){G.s.ammoByWeapon??={};if(G.s.ammoByWeapon[w]==null)G.s.ammoByWeapon[w]=w===G.s.weapon?(G.s.ammo||0):0;return G.s.ammoByWeapon[w]}
-function addAmmo(w,n){G.s.ammoByWeapon??={};G.s.ammoByWeapon[w]=(G.s.ammoByWeapon[w]??(w===G.s.weapon?G.s.ammo||0:0))+n;if(w===G.s.weapon)G.s.ammo=G.s.ammoByWeapon[w]}
+function ammoFor(w=G.s.weapon){G.s.ammoByWeapon??={};if(!G.s._ammoMigrated){const current=G.s.weapon||'Fists';if(G.s.ammoByWeapon[current]==null)G.s.ammoByWeapon[current]=G.s.ammo||0;G.s._ammoMigrated=true}return G.s.ammoByWeapon[w]??0}
+function addAmmo(w,n){G.s.ammoByWeapon??={};G.s.ammoByWeapon[w]=(G.s.ammoByWeapon[w]??0)+n;if(w===G.s.weapon)G.s.ammo=G.s.ammoByWeapon[w]}
 function spendAmmo(w){G.s.ammoByWeapon[w]=Math.max(0,ammoFor(w)-1);if(w===G.s.weapon)G.s.ammo=G.s.ammoByWeapon[w]}
 const acts=document.getElementById('acts'),btn=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;acts.append(b);return b};
 const hitBtn=btn('Punch',attack),swapBtn=btn('Weapon',()=>{const o=G.s.owned||['Fists'];G.s.weapon=o[(o.indexOf(G.s.weapon||'Fists')+1)%o.length];save()});
