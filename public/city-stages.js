@@ -1,6 +1,6 @@
 // Every chapter continues after its first objective: meet a named contact, make a choice,
 // shake the heat, and return to the actual apartment. All stages survive Continue.
-import {G,PLACES,person,panel,say,save} from './city3d.js?v=25';
+import {G,PLACES,person,panel,say,save} from './city3d.js?v=26';
 const NAMES=['Dre','Tasha','Old Man Pope','Kiko','Simone'],SPOTS=[[-22,22],[66,-22],[-66,-66],[22,66],[-22,-110]];
 let contact=null,ready=false,activeSave=null;
 const home=()=>PLACES.home.door;

@@ -1,7 +1,7 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=25';
-import './city-traffic.js?v=6';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=26';
+import './city-traffic.js?v=7';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -133,7 +133,8 @@ function detachRider(c,g,n=null){if(!g)return;roadside(c,g,2.1);if(n){n.vehicle=
 function ejectBike(c,impact=12,yaw=c.g.rotation.y){if(!c?.kind?.bike||impact<8||c.ejectCooldown>0||c.sinking||c.sunk)return false;c.ejectCooldown=3;
  const hero=G.car===c||G.ride===c,driver=c.driver,partner=c.partnerDriver,driverYaw=c.g.rotation.y;
  if(G.car===c)leave(true);else if(G.ride===c)leaveRide();
- if(driver){const n=partner||(G.people||[]).find(q=>q.g===driver);detachRider(c,driver,n);c.driver=null;c.partnerDriver=null;c.driverRecord=null;G.everyone?.register?.();const resident=n||(G.people||[]).find(q=>q.g===driver);if(resident){resident.down=2.6;resident.hp=Math.max(1,(resident.hp??80)-Math.min(55,impact*2));resident.vehicle=null}G.ragdoll?.launch?.(driver,{speed:Math.min(19,impact*.85),yaw,seconds:2.6});}
+ const record=c.driverRecord||G.population?.forMesh(driver)||null;
+ if(driver){const n=partner||(G.people||[]).find(q=>q.g===driver);detachRider(c,driver,n);c.driver=null;c.partnerDriver=null;c.driverRecord=null;G.everyone?.register?.();const resident=n||(G.people||[]).find(q=>q.g===driver);if(resident){resident.down=2.6;resident.hp=Math.max(1,(resident.hp??80)-Math.min(55,impact*2));resident.vehicle=null}G.ragdoll?.launch?.(driver,{speed:Math.min(19,impact*.85),yaw,seconds:2.6});if(!partner)G.reactions?.ejected(c,driver,record);}
  // Other mission passengers are not left suspended on the fallen motorcycle.
  for(const g of [...c.g.children])if(g.legs&&g.arms&&g!==G.hero){const n=(G.people||[]).find(q=>q.g===g);detachRider(c,g,n);G.ragdoll?.launch?.(g,{speed:Math.min(18,impact*.7),yaw,seconds:2.5});}
  if(hero){G.s.hp=Math.max(1,(G.s.hp??100)-Math.min(52,impact*2));G.ragdoll?.launch?.(G.hero,{speed:Math.min(20,impact),yaw,seconds:2.6});say('Thrown from the motorcycle!',3);save()}
