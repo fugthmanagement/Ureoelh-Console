@@ -8,6 +8,14 @@ Original browser gaming platform. GitHub Pages hosting, no build step. Games run
 Serve public/ using a local HTTP server, e.g. python -m http.server 8080 --directory public.
 ## Deploy
 GitHub Pages: main branch, / (root). Root index forwards to public/. Firebase is backend only. Add fugthmanagement.github.io to Firebase Authentication authorized domains. Publish firestore.rules in Firebase Console; no hosting deployment required. Cloud scores are client-reported; do not use for prizes.
+## Maverick City / City Breakout
+**Current build:** an original stylized mobile-first open-city prototype with 17 neighborhoods, businesses/franchises, persistent residents and traffic, a fictional law/dispatch system, five initial story goals and side activities. It is not yet a finished cinematic campaign. Reported grip, overlapping HUD, dispatch arrival, occupant recovery, NPC reactivity and mission-depth issues are reopened in the latest owner review.
+
+**Design target:** follow Mael as he returns to a changed city, reconnects with family, builds relationships, earns a living, and participates in original authored storylines within a reactive city. Main and side stories, phone, travel, homes, businesses, people and activities use the same persistent simulation. Prioritize a real San Andreas-style homecoming and GTA IV/V/VI-inspired narrative cohesion rather than copying content or expanding before the foundation works. Maintain mobile/offline capability.
+
+- [Full GTA series comparison, feature gap and story specification](MAVERICK-CITY-DESIGN-AUDIT.md)
+- [Active owner to-do and release acceptance checklist](CITY-BREAKOUT-TODO.md)
+
 ## Extend
 Add game metadata to catalog in public/games.js and an engine factory to engines. A factory returns update(dt), draw(), and optional press(key), click(x,y); host handles input, pause, restart, scores, and cleanup. All games use 800x450 logical canvas coordinates.
 ## Scope
