@@ -1,10 +1,11 @@
 // Missions live on the phone. The old phone only gets the main story and small hit-up calls.
-import {G,PLACES,panel,say,save} from './city3d.js?v=22';
+import {G,PLACES,panel,say,save} from './city3d.js?v=23';
 const S=()=>G.s,CALLS=[['Cousin Tay','Run to the Corner Store and back. Quick twenty.','store',20],['Big Ru','Drop something at Dice Alley. Do not look in it.','dice',35],['Miss Dee','Baby, bring me something from the court.','court',15]];
 G.oldPhone=()=>{const st=G.jobs?.story,n=S().mission||0,o=[];
  if(st&&n<5)o.push(st.live===n?[`📍 ${st.list[n].name} (mark it)`,()=>st.mark(n)]:[`▶ Story ${n+1}: ${st.list[n].name}`,()=>st.play(n)]);
  o.push(['📞 Check missed calls',()=>{const [who,line,k,pay]=CALLS[Math.random()*CALLS.length|0];G.side?.offer({from:who,title:'Run for '+who,text:line,x:PLACES[k].door.x,z:PLACES[k].door.z,pay,left:300})}]);
  o.push(['📨 Messages'+(G.inbox?.unread()?' · '+G.inbox.unread()+' new':''),()=>G.inbox?.open()]);
+ o.push(['🎬 Mission journal',()=>G.missionMenu?.()]);
  o.push(['💼 Side jobs',()=>G.side?.open?.()]);
  o.push(['🏦 Cash / bank',()=>G.wallet?.open?.()]);
  o.push(['📞 Call / dismiss crew',()=>G.jobs?.callCrew()]);

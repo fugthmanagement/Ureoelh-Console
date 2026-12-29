@@ -1,5 +1,5 @@
 // Maverick City pause menu: GTA-style shell with persistent, working settings.
-import {G,save,say,panel,PLACES} from './city3d.js?v=22';
+import {G,save,say,panel,PLACES} from './city3d.js?v=23';
 const $=id=>document.getElementById(id),KEY='maverick-city-settings';
 const defaults={mods:{godMode:false,infiniteAmmo:false,noWanted:false,superSpeed:false,vehicleGodMode:false,infiniteCash:false,allWeapons:false,fastClock:false,noReload:false},lookSensitivity:1,aimSensitivity:1,aimAssist:true,autoAim:true,targeting:'Assisted',cameraShake:true,hud:true,quality:'High',shadows:true,effects:true,frameRate:'Auto',master:100,music:70,sfx:85,dialogue:90,pauseOnFocus:true,language:'English',subtitles:true,subtitleSize:100,subtitleBackground:false,helpTextSize:100,colorBlind:'Off',invertY:false,controlScheme:'Touch'};
 const settings=()=>G.s.settings??=( {...defaults,...(G.s.settings||{})} );
@@ -41,7 +41,7 @@ const specs={
  accessibility:[['Language','language','select',['English','Español','Français','Kreyòl']],['Subtitles','subtitles','toggle'],['Subtitle size','subtitleSize','range',75,175,5],['Subtitle background','subtitleBackground','toggle'],['Help text size','helpTextSize','range',75,175,5],['Color blind mode','colorBlind','select',['Off','Protanopia','Deuteranopia','Tritanopia']]]
 };
 function apply(){const s=settings();G.cityAudio?.applyVolumes();const sayEl=$('say');sayEl.style.fontSize=(14*(s.subtitleSize||100)/100)+'px';sayEl.style.background=s.subtitleBackground?'#000e':'#09172bf2';sayEl.hidden=!s.subtitles||sayEl.hidden;document.body.classList.toggle('mv-hide-hud',s.hud===false);$('hud').hidden=s.hud===false;$('mission').hidden=s.hud===false;$('radar').hidden=s.hud===false;
- const renderer=G.renderer;if(renderer){const scale=(s.quality==='Low' ? 0.65 : s.quality==='Medium' ? 0.85 : s.quality==='Ultra' ? 1.5 : 1)*(s.resolutionScale??1);renderer.setPixelRatio(Math.max(.5,Math.min(devicePixelRatio*scale,1.75)));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!!s.shadows}const stick=document.getElementById('stick'),acts=document.getElementById('acts');if(s.layout==='Left-handed'){stick.style.left='auto';stick.style.right='18px';acts.style.right='auto';acts.style.left='10px'}else{stick.style.left='18px';stick.style.right='auto';acts.style.right='10px';acts.style.left='auto'}
+ const renderer=G.renderer;if(renderer){const scale=(s.quality==='Low' ? 0.65 : s.quality==='Medium' ? 0.85 : s.quality==='Ultra' ? 1.5 : 1)*(s.resolutionScale??1);const target=Math.max(.5,Math.min(devicePixelRatio*scale,1.75));if(G.setRenderQuality)G.setRenderQuality(target);else renderer.setPixelRatio(target);renderer.shadowMap.enabled=!!s.shadows}const stick=document.getElementById('stick'),acts=document.getElementById('acts');if(s.layout==='Left-handed'){stick.style.left='auto';stick.style.right='18px';acts.style.right='auto';acts.style.left='10px'}else{stick.style.left='18px';stick.style.right='auto';acts.style.right='10px';acts.style.left='auto'}
 }
 function row(label,key,type,...args){const s=settings(),wrap=document.createElement('div');wrap.className='setting';const l=document.createElement('label');l.textContent=label;wrap.append(l);let input;
  if(type==='range'){input=document.createElement('input');input.type='range';[input.min,input.max,input.step]=args;input.value=s[key]??args[0];const val=document.createElement('span');val.textContent=String(input.value);input.oninput=()=>{s[key]=Number(input.value);val.textContent=key.toLowerCase().includes('volume')||key==='master'||key==='music'||key==='sfx'||key==='dialogue'||key.includes('Size')?input.value+'%':input.value;apply();save()};const group=document.createElement('div');group.append(input,val);wrap.append(group);return wrap}
@@ -61,4 +61,4 @@ $('mvresume').onclick=close;
 $('menuBtn').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();open('options')},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&G.playing){e.preventDefault();open('options')}else if(e.key==='Escape'&&!root.hidden){e.preventDefault();close()}});
 addEventListener('blur',()=>{if(settings().pauseOnFocus&&G.playing)open('options')});
-apply();
+G.applyCitySettings=apply;apply();

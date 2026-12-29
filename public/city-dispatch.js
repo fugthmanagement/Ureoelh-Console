@@ -1,9 +1,9 @@
 // Cardinal law queue: observation -> report -> finite available patrol -> travel -> arrival -> outcome.
 // Persistent plain records; the live meshes are resolved by stable roster/vehicle IDs, never saved.
-import {G,say,save} from './city3d.js?v=22';
-import {cops} from './city-cars.js?v=24';
+import {G,say,save} from './city3d.js?v=23';
+import {cops} from './city-cars.js?v=25';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=()=>(G.car?.g||G.ride?.g||G.hero).position;
-const active=n=>!!n?.g?.parent&&n.g.visible!==false&&!n.down;
+const active=n=>!!n?.g?.parent&&n.g.visible!==false&&!n.down&&!(n.out&&n.footAgent?.down>0);
 const visible=(a,b,r=30)=>dist(a,b)<r&&G.los(a,b);
 const applyConfirmed=G.crime, assigned=new Set(),calls=[],vehicles=new Map();
 const jurisdiction=p=>G.police?.jurisdictionAt?.(p)||{department:'central',precinct:'Central',name:'Maverick City Police'};
@@ -39,11 +39,11 @@ function syncStore(){
  for(const m of all())if(!finished(m)&&m.state!=='incident'){const j=jurisdiction(m.position);m.department??=j.department;m.precinct??=j.precinct;m.lastUnitId=m.unitId||m.lastUnitId||null;m.unitId=null;transition(m,'reported','queue-restored');if(m.actorId==='player'&&m.kind==='crime'&&m.identified){lastCharge=m.charge;identified=true}}
  return s;
 }
-function incident({kind='incident',charge,actorId=null,position,stars=1,violent=false,amount=30,vehicleId=null,vehicle,stolen=false,eventId=null}={}){
+function incident({kind='incident',charge,actorId=null,position,stars=1,violent=false,amount=30,vehicleId=null,vehicle,stolen=false,eventId=null,encounterId=null,victimId=null}={}){
  syncStore();if(!position||!Number.isFinite(position.x)||!Number.isFinite(position.z))return null;
  const duplicate=all().find(m=>!finished(m)&&m.kind===kind&&m.actorId===actorId&&m.charge===(charge||kind)&&dist(m.position,position)<40);if(duplicate){if(vehicle)vehicles.set(duplicate.id,vehicle);return duplicate;}
  if(all().filter(m=>!finished(m)).length>=24)return null;
- const s=store(),j=jurisdiction(position),m={id:++s.seq,kind,charge:charge||kind,actorId,department:j.department,precinct:j.precinct,originDepartment:j.department,stolen,eventId,position:{x:position.x,z:position.z},stars,violent,amount,vehicleId,identified:false,state:'incident',createdAt:now,updatedAt:now,history:[{state:'incident',at:now}]};
+ const s=store(),j=jurisdiction(position),m={id:++s.seq,kind,charge:charge||kind,actorId,department:j.department,precinct:j.precinct,originDepartment:j.department,stolen,eventId,encounterId,victimId,position:{x:position.x,z:position.z},stars,violent,amount,vehicleId,identified:false,state:'incident',createdAt:now,updatedAt:now,history:[{state:'incident',at:now}]};
  s.missions.push(m);if(vehicle)vehicles.set(m.id,vehicle);trim();G.events?.emit('law-mission',{missionId:m.id,kind,actorId,state:'incident',position:m.position});return m;
 }
 function report(m,known,reporter){if(!m||m.state!=='incident')return m;m.identified=!!known&&m.actorId!=null;m.reporter=reporter;transition(m,'reported');
@@ -91,7 +91,7 @@ function advance(m,dt){
   else m.contact=0;
  }else {
   const n=(G.people||[]).find(n=>String(n.rid)===String(m.actorId)&&active(n));
-  if(n&&visible(unitPoint(u),n.g.position,12)){n.angry=false;n.wait=10;G.events?.emit('npc-police-contact',{actorId:m.actorId,officerId:u.rid??u.driverRecord?.id,missionId:m.id});end(m,'resolved','contact-completed')}
+  if(n&&visible(unitPoint(u),n.g.position,12)){G.npcInteractions?.resolve(m.encounterId,m.actorId);n.angry=false;n.wait=10;G.events?.emit('npc-police-contact',{actorId:m.actorId,officerId:u.rid??u.driverRecord?.id,missionId:m.id});end(m,'resolved','contact-completed')}
   else if(now-m.arrivedAt>3)end(m,'resolved','scene-checked');
  }
 }
@@ -111,7 +111,7 @@ function onTraffic(e){if(!e)return null;const vehicle=e.vehicle||(G.cars||[]).fi
  }
  const actorId=vehicle?(G.car===vehicle&&!passenger?'player':vehicle.driverRecord?.id??(e.driverId==='player'?null:e.driverId)):e.playerDriver===true&&e.playerResponsible!==false?'player':e.driverId==='player'?null:e.driverId;
  const known=valid(actorId);const m=incident({kind:'traffic',charge:String(e.kind||'Traffic infraction'),actorId:known?actorId:null,position,amount:e.amount||30,vehicleId:e.vehicleId,vehicle,stolen:!!vehicle?.hot&&vehicle.reg==null,eventId:e.eventId});if(m)report(m,known,'traffic-report');return m;}
-function onNpc(e){const actorId=e.actorId??e.attacker?.rid??null;const m=incident({kind:'npc',charge:String(e.kind||'assault'),actorId,position:e.position,stars:1});if(m)report(m,actorId!=null,'resident-report');return m;}
+function onNpc(e){const actorId=e.actorId??e.attacker?.rid??null;const m=incident({kind:'npc',charge:String(e.kind||'assault'),actorId,position:e.position,stars:1,encounterId:e.encounterId,victimId:e.victimId});if(m)report(m,actorId!=null,'resident-report');return m;}
 G.crime=(stars=1,why='',violent=false,pos)=>{
  const p=pos||at(),m=incident({kind:'crime',charge:why,actorId:'player',position:p,stars,violent,amount:50});if(!m||m.state!=='incident')return;
  if(policeNear(p)){report(m,true,'officer-eye');return}

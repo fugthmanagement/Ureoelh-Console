@@ -1,9 +1,9 @@
 // Maverick City 3D set: real building and car models. People are always the cube characters.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=22';
-import {cars,cops} from './city-cars.js?v=24';
+import {G,PLACES,buildings} from './city3d.js?v=23';
+import {cars,cops} from './city-cars.js?v=25';
 import * as MK from './model-kit.js?v=4';
-import {fitCityProp} from './city-models.js?v=3';
+import {fitCityProp} from './city-models.js?v=4';
 const on=()=>true; // mesh city is the default; fallback shells only cover missing assets
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
 btn.hidden=true; // preserve user control slot without re-enabling primitive-only mode

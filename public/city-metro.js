@@ -1,7 +1,7 @@
 // Manhattan-style skyline, ATMs set into buildings, the military tank and random street encounters.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save} from './city3d.js?v=22';
-import {spawnCar} from './city-cars.js?v=24';
+import {G,say,panel,save} from './city3d.js?v=23';
+import {spawnCar} from './city-cars.js?v=25';
 const unit=new T.BoxGeometry(1,1,1),rnd=(a,b)=>a+Math.random()*(b-a);
 /* Real district meshes are the only skyline. The old procedural tower extensions
    and circular scatter were laid out for the pre-expansion map; they now overlap
@@ -19,13 +19,13 @@ fire.onpointerdown=e=>{e.preventDefault();const c=G.car;if(!c?.tank||reload>0)re
 let next=35;
 function encounter(n){const name=n.name||'A stranger',pay=Math.round(rnd(20,70));
  const scenes=[
-  [`${name}: "I got a lick. Quick in, quick out. You in?"`,[["I'm in",()=>{if(Math.random()<.65){G.s.cash+=pay*2;G.s.licks=(G.s.licks||0)+1;say(`It went smooth. Your cut: $${pay*2}.`)}else say('It was a setup!');G.crime?.(Math.random()<.65?1:2,'The lick.')}],['Pass',()=>say(`${name}: "Your loss."`)]]],
+  [`${name}: "I got a lick. Quick in, quick out. You in?"`,[["I'm in",()=>{const p=G.places?.store?.door;if(p)G.side?.lick(name,p,pay*2,'Hustler','Corner Store');else say('They could not arrange a pickup. Try another contact.',3)}],['Pass',()=>say(`${name}: "Your loss."`)]]],
   [`${name}: "Hey, can you spare $10? I'll remember it."`,[['Give $10',()=>{if(G.s.cash<10)return say('You do not have it.');G.s.cash-=10;G.s.rep=(G.s.rep||0)+1;say(`${name}: "Real one." (+respect)`)}],['Rob them',()=>{G.s.cash+=pay;G.hurt?.(n,30);G.crime?.(1,'Robbery.');say(`You took $${pay}.`)}]]],
   [`${name}: "You got a problem? You keep looking."`,[['Squabble up',()=>{n.angry=true;n.brave=true}],['"We good."',()=>say(`${name}: "Aight then."`)]]],
-  [`${name}: "Somebody snatched my bag. I'll pay if you walk me to the corner."`,[['Sure',()=>{G.s.cash+=pay;say(`${name} paid you $${pay}.`)}],['Not my problem',()=>say(`${name} shakes their head.`)]]]];
+  [`${name}: "Somebody snatched my bag. I'll pay if you walk me to the corner."`,[['Sure',()=>{const h=G.hero.position,candidates=[G.places?.court?.door,G.places?.store?.door,G.places?.diner?.door].filter(p=>p&&!G.blocked(p.x,p.z,.7)&&Math.hypot(p.x-h.x,p.z-h.z)>14).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z));const p=candidates[0];if(p)G.side?.offer({type:'favor',from:name,title:'Neighborhood favor',text:'Meet me by the marked corner, then check in for your payment.',x:p.x,z:p.z,pay,left:300});else say('They will find their own way.',3)}],['Not my problem',()=>say(`${name} shakes their head.`)]]]];
  const [line,choices]=scenes[Math.random()*scenes.length|0];panel('Street encounter',line,choices)}
 G.hooks.push(dt=>{reload-=dt;const stars=Math.ceil(G.wanted||0),me=(G.car?.g||G.ride?.g||G.hero).position;
  if(stars>=6&&(!tank||tank.dead||(tank!==G.car&&tank.g.position.distanceTo(me)>120))){tank??=makeTank(0,0);tank.dead=0;tank.hp=100;tank.g.position.set(Math.round((me.x-22)/44)*44+22,0,me.z+24);say('A tank rolls up.',3)}
  fire.hidden=!G.car?.tank;
- if((next-=dt)<=0){next=rnd(50,90);if(!G.car&&!stars&&document.getElementById('panel').hidden){const n=(G.people||[]).find(n=>!n.down&&!n.angry&&n.g.position.distanceTo(G.hero.position)<6);if(n)encounter(n);else next=8}}});
+ if((next-=dt)<=0){next=rnd(50,90);if(!G.car&&!G.ride&&!stars&&!G.cine&&!G.phoneOpen&&!G.wheelOpen&&!G.doorBusy&&!G.minigameActive&&!G.s.dayShift&&!G.journal?.active&&!G.contracts?.active&&!(G.jobs?.story?.live>=0)&&!(G.jobs?.story?.selected>=0)&&!(G.side?.list()||[]).some(h=>h.status==='on')&&!G.action&&document.getElementById('panel').hidden){const n=(G.people||[]).find(n=>!n.down&&!n.angry&&n.g.position.distanceTo(G.hero.position)<6);if(n)encounter(n);else next=8}}});
 G.metro={encounter,makeTank};

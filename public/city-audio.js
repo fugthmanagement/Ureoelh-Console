@@ -1,5 +1,5 @@
 // Maverick City Radio: CC0 local soundtrack, streaming player, downloads, offline caching and original procedural SFX.
-import {G,say,save} from './city3d.js?v=22';
+import {G,say,save} from './city3d.js?v=23';
 const BASE='./audio/maverick-city/',CACHE='maverick-city-radio-v1',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let sceneMode='menu',tracks=[],index=0,unlocked=false,userPaused=false,ctx=null,master=null,sfxGain=null,loading=false,lastMaster=-1,lastSfx=-1;
 const audio=new Audio();audio.preload='metadata';audio.loop=false;audio.volume=.7;

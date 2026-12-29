@@ -1,7 +1,7 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=22';
-import {cars,spawnCar,leave} from './city-cars.js?v=24';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=23';
+import {cars,spawnCar,leave} from './city-cars.js?v=25';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -77,12 +77,12 @@ function dealer(){const s=G.s;panel('Luxury lot','Delivered right here.',LUX.map
 const btn=document.createElement('button');btn.textContent='🎨 Customs';btn.style.cssText='position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:6';btn.hidden=true;document.body.append(btn);
 btn.onclick=()=>G.car?custom():dealer();
 /* per frame */
-const last=new Map;let hitCool=0;
+const last=new WeakMap;let hitCool=0;
 G.hooks.push((dt,t)=>{if(!G.playing)return;const h=G.hero.position;hitCool-=dt;
- for(const c of cars){detail(c);const p=c.g.position,q=last.get(c);if(q&&!G.car&&!G.ride&&c.g.visible&&!c.parked&&hitCool<=0&&Math.hypot(p.x-h.x,p.z-h.z)<2.1){const v=Math.hypot(p.x-q.x,p.z-q.z)/dt;if(v>5&&v<60){hitCool=2;G.traffic?.incident('pedestrian-collision',c,null,{speed:v});G.s.hp=(G.s.hp??100)-Math.min(35,v*2.5);move(h,(h.x-p.x)*2,(h.z-p.z)*2);say('A car hit you!',1.5);if(G.s.hp<=0)G.hospital?.('Hit by a car.')}}last.set(c,{x:p.x,z:p.z})}
+ for(const c of cars){if(!c.g.parent||c.dead){last.delete(c);continue}detail(c);const p=c.g.position,q=last.get(c);if(q&&!G.car&&!G.ride&&c.g.visible&&!c.parked&&hitCool<=0&&Math.hypot(p.x-h.x,p.z-h.z)<2.1){const v=Math.hypot(p.x-q.x,p.z-q.z)/dt;if(v>5&&v<60&&(c.roll||0)>5){hitCool=2;G.traffic?.incident('pedestrian-collision',c,null,{speed:v,victimId:'player'});G.s.hp=(G.s.hp??100)-Math.min(35,v*2.5);move(h,(h.x-p.x)*2,(h.z-p.z)*2);say('A car hit you!',1.5);if(G.s.hp<=0)G.hospital?.('Hit by a car.')}}last.set(c,{x:p.x,z:p.z})}
  const d=PLACES.chop.door,at=(G.car?.g||G.ride?.g||G.hero).position,atChop=Math.hypot(d.x-at.x,d.z-at.z)<14;btn.hidden=!atChop;btn.textContent=G.car?'🎨 Customs':'🏎 Luxury lot';
  /* water */
- if(G.car&&G.car.g.position.z>HALF+11){const c=G.car;leave(true);c.hp=0;say('Your car went in the harbor! Swim for a ladder.',4)}
+ if(G.car&&G.car.g.position.z>HALF+11){const c=G.car;leave(true);c.damageSource='player';c.damageActorId='player';c.hp=0;say('Your car went in the harbor! Swim for a ladder.',4)}
  const wet=!G.car&&h.z>HALF+9&&h.x<500;if(wet){const moving=Math.hypot(G.joy.x,G.joy.y)>.1;G.swim=moving?'moving':'still';}else{if(G.swim)h.y=0;G.swim=null}
  for(const o of [...(G.police?.squad||[]),...(G.people||[])])if(!o.down)o.g.position.y=o.g.position.z>HALF+9&&o.g.position.x<500?-.95:0;
 });
@@ -90,10 +90,10 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;const h=G.hero.position;hitCool-=dt;
 const TALK=['"You looking at something?"','"Watch where you walking."','"Say it with your chest."','"This MY block."','"Keep it moving, tough guy."'];
 let talkT=6;
 G.hooks.push((dt,t)=>{if(!G.playing)return;const h=G.hero.position;talkT-=dt;
- for(const n of G.people||[]){if(n.down||n.held)continue;const d=n.g.position.distanceTo(h);
+ for(const n of G.people||[]){if(n.down||n.held||n.activityOverride||n.g.parent!==G.scene||n.g.visible===false||n.cop)continue;const d=n.g.position.distanceTo(h);
   if(n.angry){if(n.armed===undefined){n.armed=Math.random()<.3;if(n.armed)bx(n.g.arms[1],'#9aa2ad',0,-.95,.25,.08,.08,.65)}
    const c=n.cool||0,wind=c>.6?0:c>.2?1:2; /* guard up, pull back, swing */
    n.g.arms[0].rotation.x=wind===2?-.6:-1.3;n.g.arms[1].rotation.x=wind===0?-1.1:wind===1?.9:-1.9;n.g.rotation.x=wind===2?.18:0;
-   if(n.armed&&d<2.2&&c>0&&c<.05){G.s.hp=(G.s.hp??100)-8;if(G.s.hp<=0)G.hospital?.('Lost that fight.')}}
-  else{if(n.g.rotation.x===.18)n.g.rotation.x=0;if(talkT<=0&&d<3&&!G.car){talkT=14;say(`${n.name}: ${pick(TALK)}`,2.5);if(Math.random()<.12)n.angry=n.brave=true}}}
+   if(n.armed&&d<2.2&&c>0&&c<.05&&G.los(n.g.position,h)){G.s.hp=(G.s.hp??100)-8;if(G.s.hp<=0)G.hospital?.('Lost that fight.')}}
+  else{if(n.g.rotation.x===.18)n.g.rotation.x=0;if(talkT<=0&&d<3&&!G.car){talkT=14;say(`${n.name}: ${pick(TALK)}`,2.5);}}}
  if(!G.car&&!G.ride&&Math.hypot(gas.x-h.x,gas.z-h.z)<5)G.action={label:'Gas station',run:()=>panel('Fuel & Go','Snacks and car care.',[['Snack and drink — $6',()=>{if(G.s.cash<6)return say('Short on cash.');G.s.cash-=6;G.s.hp=Math.min(100,(G.s.hp??100)+35);say('+35 health')}],['Repair nearest car — $40',()=>{const c=cars.find(c=>!c.dead&&c.g.position.distanceTo(h)<20);if(!c)return say('Park your car closer.');if(G.s.cash<40)return say('You need $40.');G.s.cash-=40;c.hp=Math.max(c.hp,100);say('Car fixed.')}]])}});

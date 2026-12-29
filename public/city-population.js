@@ -64,20 +64,23 @@ export function createRegistry(getSave){
  const state=()=>getSave().population??={};
  const blank=()=>({trust:0,encounters:0,events:[],q:{},citations:0});
  const memory=id=>POP[id]?(state()[id]??=blank()):blank();
- function release(mesh){const id=byMesh.get(mesh);if(id===undefined)return;active.delete(id);byMesh.delete(mesh);if(mesh.userData)delete mesh.userData.residentId}
- function sweep(){for(const [id,mesh] of active){if(!mesh.parent){release(mesh)}}}
- function claim(mesh,{role='civilian',preferredId,name,job,key}={}){
-  if(!mesh)return null;const bound=byMesh.get(mesh);if(bound!==undefined)return POP[bound];
+ function release(mesh){const id=byMesh.get(mesh);if(id===undefined)return;if(active.get(id)===mesh)active.delete(id);byMesh.delete(mesh);if(mesh.userData)delete mesh.userData.residentId}
+ function inScene(mesh){if(!mesh?.parent)return false;if(!mesh.isObject3D)return true;let root=mesh;while(root.parent)root=root.parent;return root.isScene===true}
+ function sweep(){for(const [id,mesh] of active)if(!inScene(mesh))release(mesh)}
+ function claim(mesh,{role='civilian',preferredId,name,job,key,strictPreferred=false}={}){
+  if(!mesh||!inScene(mesh))return null;const bound=byMesh.get(mesh);key??=mesh.userData?.populationKey;if(bound!==undefined){if(POP[bound].role!==role)return null;if(key)keys()[key]=bound;return POP[bound]}
   sweep();const requested=Number.isInteger(preferredId)?preferredId:key===undefined?undefined:keys()[key];let r=POP[requested];
   if(!r||r.role!==role||active.has(r.id)){
+   if(strictPreferred)return null;
    r=POP.find(p=>p.role===role&&!active.has(p.id)&&(p.job!=='judge'||job==='judge')&&name&&(p.name===name||p.first.toLowerCase()===String(name).toLowerCase()))
      ||POP.find(p=>p.role===role&&!active.has(p.id)&&p.job===job)
      ||POP.find(p=>p.role===role&&!active.has(p.id)&&(p.job!=='judge'||job==='judge'));
   }
   if(!r)return null;
-  active.set(r.id,mesh);byMesh.set(mesh,r.id);mesh.userData??={};mesh.userData.residentId=r.id;if(key)keys()[key]=r.id;return r;
+  active.set(r.id,mesh);byMesh.set(mesh,r.id);mesh.userData??={};mesh.userData.residentId=r.id;if(key){mesh.userData.populationKey=key;keys()[key]=r.id;}return r;
  }
  function bind(n,opts={}){const r=claim(n.g,{role:n.cop||n.officer?'police':'civilian',name:n.name,...opts});if(!r)return null;n.rid=r.id;n.id='resident-'+r.id;n.name=r.name;n.job=r.job;n.profileId=r.id;n.record=r;n.persona=n.persona||r.job;return r}
  function remember(id,event,delta=0){if(!POP[id])return null;const m=memory(id);m.trust=Math.max(-100,Math.min(100,(m.trust||0)+delta));m.encounters=(m.encounters||0)+1;m.events.push({kind:event,at:Number(getSave().clock)||0});m.events.splice(0,Math.max(0,m.events.length-12));return m}
- return {records:POP,active,claim,bind,release,sweep,memory,remember,forMesh:g=>POP[byMesh.get(g)],stats:()=>({...COUNTS,active:active.size,offscreen:COUNTS.total-active.size}),};
+ function interact(a,b,kind){if(a===b||!POP[a]||!POP[b])return;for(const [id,other] of [[a,b],[b,a]]){const m=memory(id),relations=m.relations??={},r=relations[other]??={talks:0,conflicts:0,games:0,affinity:0};if(kind==='conversation')r.talks++;else if(kind==='conflict')r.conflicts++;else if(kind==='game')r.games++;r.affinity=Math.max(-100,Math.min(100,r.affinity+(kind==='conflict'?-8:2)));r.lastAt=Number(getSave().clock)||0;const list=Object.entries(relations);if(list.length>24)delete relations[list.filter(([k])=>+k!==other).sort((a,b)=>a[1].lastAt-b[1].lastAt)[0][0]];}}
+ return {records:POP,active,claim,bind,release,sweep,inScene,memory,remember,interact,forMesh:g=>POP[byMesh.get(g)],stats:()=>({...COUNTS,active:active.size,offscreen:COUNTS.total-active.size}),};
 }
