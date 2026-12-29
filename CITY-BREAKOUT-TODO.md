@@ -62,3 +62,11 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [ ] Phone as stealable inventory item; pockets/backpack/trunk; shared economy
 - [ ] State map redesign: airport, county, entertainment district, highways, streamed chunks
 - [ ] Expand 5 missions with cinematics and ratings; journal rewards/unlocks
+
+## Mobile gameplay and city interaction patch (2026-12-29)
+- [x] Separate attack, contextual interaction, and side-job pickup touch targets; hide controls in passenger/automatic driving modes.
+- [x] Taxi free cruise, live latest-waypoint routing, player vehicle auto-drive and manual return.
+- [x] Persistent patrol cruisers, event-based game incident dispatch, resident reports, and nearby peacekeeping.
+- [x] Side-job contact physically appears at a walkable pickup point and can be collected on foot or from a stopped car.
+- [x] Existing six console weapon props used in 1P/3P; seated drivers react to virtual hits.
+- [ ] Verify on physical Android: touch feel across devices, long route reliability, sight alignment and full session performance.

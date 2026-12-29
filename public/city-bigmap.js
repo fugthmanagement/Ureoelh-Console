@@ -1,5 +1,5 @@
 // GTA-style full screen map: pauses the game, drag to pan, pinch or +/- to zoom, tap to set or remove waypoints.
-import {G,PLACES,say,save} from './city3d.js?v=17';
+import {G,PLACES,say,save} from './city3d.js?v=18';
 const HALF=166,ICON={prison:'🚓',phone:'📱',clothes:'👕',store:'🏪',dice:'🎲',cards:'🃏',court:'⚖️',home:'🏠',guns:'🔫',hospital:'🏥',chop:'🔧',diner:'🍔'};
 const css=document.createElement('style');css.textContent=`#bigmap{position:fixed;inset:0;z-index:60;background:#0b1a26;touch-action:none;font:700 13px system-ui;color:#fff}#bigmap[hidden]{display:none}#bigmap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #bigmap .side{position:absolute;right:0;top:0;bottom:0;width:min(230px,38vw);background:#000b;overflow:auto;padding:8px;touch-action:pan-y}#bigmap .side button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #fff2;border-radius:0;padding:10px 6px;color:#fff;font:700 12px system-ui}
@@ -7,7 +7,7 @@ const css=document.createElement('style');css.textContent=`#bigmap{position:fixe
 const root=document.createElement('div');root.id='bigmap';root.hidden=true;root.innerHTML='<canvas></canvas><div class="top">Maverick City</div><div class="bar"><button data-a="in">＋</button><button data-a="out">－</button><button data-a="me">◎</button><button data-a="clear">Clear waypoints</button><button data-a="close">✕ Resume</button></div><div class="side"></div>';document.body.append(root);
 const cv=root.querySelector('canvas'),g=cv.getContext('2d'),side=root.querySelector('.side');
 let cx=0,cz=0,zoom=1.6,wasPlaying=false,W=0,H=0;
-const me=()=>(G.car?G.car.g:G.hero).position,sx=x=>(x-cx)*zoom+(W-side.offsetWidth)/2,sz=z=>(z-cz)*zoom+H/2;
+const me=()=>(G.ride?G.ride.g:G.car?G.car.g:G.hero).position,sx=x=>(x-cx)*zoom+(W-side.offsetWidth)/2,sz=z=>(z-cz)*zoom+H/2;
 const rect=(x,z,w,d,c)=>{g.fillStyle=c;g.fillRect(sx(x),sz(z),w*zoom,d*zoom)};
 function text(t,x,y,size=11,col='#fff'){g.font=`800 ${size}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='#000c';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
 function draw(){if(root.hidden)return;G.nav?.refresh?.();W=cv.width=innerWidth;H=cv.height=innerHeight;g.fillStyle='#14455f';g.fillRect(0,0,W,H);

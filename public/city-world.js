@@ -1,7 +1,7 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=17';
-import {cars,spawnCar,leave} from './city-cars.js?v=19';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=18';
+import {cars,spawnCar,leave} from './city-cars.js?v=20';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -38,7 +38,7 @@ btn.onclick=()=>G.car?custom():dealer();
 const last=new Map;let hitCool=0;
 G.hooks.push((dt,t)=>{if(!G.playing)return;if(!crowd&&G.people)makeCrowd();const h=G.hero.position;hitCool-=dt;
  for(const c of cars){detail(c);const p=c.g.position,q=last.get(c);if(q&&!G.car&&c.g.visible&&!c.parked&&hitCool<=0&&Math.hypot(p.x-h.x,p.z-h.z)<2.1){const v=Math.hypot(p.x-q.x,p.z-q.z)/dt;if(v>5&&v<60){hitCool=2;G.s.hp=(G.s.hp??100)-Math.min(35,v*2.5);move(h,(h.x-p.x)*2,(h.z-p.z)*2);say('A car hit you!',1.5);if(G.s.hp<=0)G.hospital?.('Hit by a car.')}}last.set(c,{x:p.x,z:p.z})}
- const d=PLACES.chop.door,at=(G.car?G.car.g:G.hero).position,atChop=Math.hypot(d.x-at.x,d.z-at.z)<14;btn.hidden=!atChop;btn.textContent=G.car?'🎨 Customs':'🏎 Luxury lot';
+ const d=PLACES.chop.door,at=(G.car?.g||G.ride?.g||G.hero).position,atChop=Math.hypot(d.x-at.x,d.z-at.z)<14;btn.hidden=!atChop;btn.textContent=G.car?'🎨 Customs':'🏎 Luxury lot';
  /* water */
  if(G.car&&G.car.g.position.z>HALF+11){const c=G.car;leave(true);c.hp=0;say('Your car went in the harbor! Swim for a ladder.',4)}
  const wet=!G.car&&h.z>HALF+9&&h.x<500;if(wet){const moving=Math.hypot(G.joy.x,G.joy.y)>.1;G.swim=moving?'moving':'still';}else{if(G.swim)h.y=0;G.swim=null}

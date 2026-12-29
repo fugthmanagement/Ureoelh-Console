@@ -1,5 +1,5 @@
 // No ghosts: every person you can see can be punched, shot and talked to.
-import {G,move,walk,say,panel} from './city3d.js?v=17';
+import {G,move,walk,say,panel} from './city3d.js?v=18';
 const known=new Map(),LINES=['What’s good?','I’m just working, man.','You look like you been through it.','Keep it moving, I got places to be.','Stay safe out here.','You ain’t heard it from me.'];
 const people=()=>G.people||[];
 /* officers and guards keep their own health; this lets the same punch reach them */
@@ -7,10 +7,10 @@ function adapter(o,cop){return{g:o.g,name:cop?'Officer':'Guard',squat:true,wrapp
 function register(){const have=new Set(people().map(n=>n.g));
  const add=n=>{if(have.has(n.g))return;people().push(n);have.add(n.g);known.set(n.g,n)};
  for(const o of G.police?.squad||[])add(adapter(o,true));for(const p of G.police?.patrols||[])for(const o of p.men)add(adapter(o,true));for(const o of G.jobs?.guards||[])add(adapter(o,false));
- G.scene.traverseVisible(o=>{if(o.legs&&o.arms&&o!==G.hero&&!have.has(o)&&(o.parent===G.scene||o.parent?.parent===G.scene))add({g:o,name:'Local',squat:true,generic:true,hp:80,speed:3,tx:o.position.x,tz:o.position.z})});
+ G.scene.traverseVisible(o=>{if(o.legs&&o.arms&&o!==G.hero&&!have.has(o)&&o.parent===G.scene)add({g:o,name:'Local',squat:true,generic:true,hp:80,speed:3,tx:o.position.x,tz:o.position.z})});
  for(const [g,n] of known)if(!g.parent){const i=people().indexOf(n);if(i>=0)people().splice(i,1);known.delete(g)}}
-const hurt=G.hurt;G.hurt=(n,dmg,car)=>{const h=(G.car?G.car.g:G.hero).position,dx=n.g.position.x-h.x,dz=n.g.position.z-h.z,d=Math.hypot(dx,dz)||1;
- if(!n.wrapped&&!n.generic){hurt?.(n,dmg,car)}else{if(n.down>0)return;G.cityAudio?.sfx('hit');n.hp=(n.hp??80)-dmg;if(n.cop)G.crime?.(1,'You attacked an officer.',true);else if(Math.random()<.35)G.crime?.(1,'Assault.');
+const hurt=G.hurt;G.hurt=(n,dmg,car)=>{if(n.vehicle)return hurt?.(n,dmg,car);n.callInterrupted=true;const h=(G.car?.g||G.ride?.g||G.hero).position,dx=n.g.position.x-h.x,dz=n.g.position.z-h.z,d=Math.hypot(dx,dz)||1;
+ if(!n.wrapped&&!n.generic){hurt?.(n,dmg,car)}else{if(n.down>0)return;G.cityAudio?.sfx('hit');n.hp=(n.hp??80)-dmg;if(n.cop)G.crime?.(1,'You attacked an officer.',true);
   if(n.hp<=0){n.down=8;n.g.rotation.x=-1.5;n.g.position.y=.3}}
  /* a solid hit takes them off their feet */
  if(!(n.down>0)&&(car||dmg>=30||Math.random()<.4)){if(n.wrapped)n.down=2.2;else{n.down=2.2;n.angry=false}}

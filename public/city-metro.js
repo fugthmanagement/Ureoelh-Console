@@ -1,7 +1,7 @@
 // Manhattan-style skyline, ATMs set into buildings, the military tank and random street encounters.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save} from './city3d.js?v=17';
-import {spawnCar} from './city-cars.js?v=19';
+import {G,say,panel,save} from './city3d.js?v=18';
+import {spawnCar} from './city-cars.js?v=20';
 const unit=new T.BoxGeometry(1,1,1),rnd=(a,b)=>a+Math.random()*(b-a);
 /* upper floors on the blocks you walk between */
 for(const m of [...G.towers]){if(Math.random()<.2)continue;let {x,z}=m.position,w=m.scale.x*.8,d=m.scale.z*.8,top=m.scale.y+.6;for(let i=0;i<(Math.random()<.45?2:1);i++){const h=rnd(12,34),t=new T.Mesh(unit,m.material);t.position.set(x,top+h/2,z);t.scale.set(w,h,d);m.parent.add(t);top+=h;w*=.66;d*=.66}
@@ -26,7 +26,7 @@ function encounter(n){const name=n.name||'A stranger',pay=Math.round(rnd(20,70))
   [`${name}: "You got a problem? You keep looking."`,[['Squabble up',()=>{n.angry=true;n.brave=true}],['"We good."',()=>say(`${name}: "Aight then."`)]]],
   [`${name}: "Somebody snatched my bag. I'll pay if you walk me to the corner."`,[['Sure',()=>{G.s.cash+=pay;say(`${name} paid you $${pay}.`)}],['Not my problem',()=>say(`${name} shakes their head.`)]]]];
  const [line,choices]=scenes[Math.random()*scenes.length|0];panel('Street encounter',line,choices)}
-G.hooks.push(dt=>{reload-=dt;const stars=Math.ceil(G.wanted||0),me=(G.car?G.car.g:G.hero).position;
+G.hooks.push(dt=>{reload-=dt;const stars=Math.ceil(G.wanted||0),me=(G.car?.g||G.ride?.g||G.hero).position;
  if(stars>=6&&(!tank||tank.dead||(tank!==G.car&&tank.g.position.distanceTo(me)>120))){tank??=makeTank(0,0);tank.dead=0;tank.hp=100;tank.g.position.set(Math.round((me.x-22)/44)*44+22,0,me.z+24);say('A tank rolls up.',3)}
  fire.hidden=!G.car?.tank;
  if((next-=dt)<=0){next=rnd(50,90);if(!G.car&&!stars&&document.getElementById('panel').hidden){const n=(G.people||[]).find(n=>!n.down&&!n.angry&&n.g.position.distanceTo(G.hero.position)<6);if(n)encounter(n);else next=8}}});

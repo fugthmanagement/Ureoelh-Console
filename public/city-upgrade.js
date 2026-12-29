@@ -1,7 +1,7 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=17';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=18';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
@@ -56,7 +56,7 @@ let swam=false;function animate(t,speed){const g=G.hero;if(G.swim){swam=true;con
 /* ---------- hits: knockback by weapon, stumble, the struck part jerks, falls slide and tumble ---------- */
 const FORCE={Fists:1.6,Bat:3.2,Pistol:2.6,Revolver:4,Uzi:2,SMG:2.2,Shotgun:8,Carbine:5},bodies=[];
 function impact(n,force,from){const p=n.g.position,dx=p.x-from.x,dz=p.z-from.z,l=Math.hypot(dx,dz)||1,part=['arm0','arm1','leg0','leg1','torso'][Math.random()*5|0];bodies.push({n,vx:dx/l*force*2.2,vz:dz/l*force*2.2,vy:n.down?Math.min(5,force*.7):0,t:0,part,spin:(Math.random()-.5)*force*.4,force})}
-const hurt=G.hurt;G.hurt=(n,d,car)=>{const was=n.down;hurt?.(n,d,car);if(was)return;impact(n,car?Math.min(12,Math.abs(G.car?.v||8)):FORCE[S().weapon||'Fists']||2,(G.car?G.car.g:G.hero).position)};
+const hurt=G.hurt;G.hurt=(n,d,car)=>{const was=n.down;hurt?.(n,d,car);if(was)return;impact(n,car?Math.min(12,Math.abs(G.car?.v||8)):FORCE[S().weapon||'Fists']||2,(G.car?.g||G.ride?.g||G.hero).position)};
 function physics(dt){for(let i=bodies.length-1;i>=0;i--){const b=bodies[i],g=b.n.g;b.t+=dt;move(g.position,b.vx*dt,b.vz*dt);b.vx*=Math.exp(-dt*5);b.vz*=Math.exp(-dt*5);const k=Math.max(0,1-b.t*2.2),limb=b.part[0]==='a'?g.arms[+b.part[3]]:b.part[0]==='l'?g.legs[+b.part[3]]:null;
   if(limb){limb.rotation.x-=k*b.force*.28;limb.rotation.z=(b.part.endsWith('0')?-1:1)*k*b.force*.12}
   if(b.n.down){b.vy-=18*dt;g.position.y=Math.max(.3,g.position.y+b.vy*dt);g.rotation.x=Math.max(-1.5,-b.t*5);g.rotation.z=b.spin*Math.min(1,b.t*2)}else{g.rotation.x=-k*b.force*.09;g.rotation.z=b.spin*k*.3}
@@ -66,8 +66,7 @@ let lastHp=100,stagger=0;
 
 /* ---------- citations: misdemeanours get a ticket, felonies get stars ---------- */
 const MISD=/shoplift|assault\.|jaywalk|disorder|trespass|graffiti|litter|speed/i;let ticket=null;
-const crime=G.crime;G.crime=(n=1,why='',...rest)=>{const felony=n>1||G.wanted>0||!MISD.test(why);(S().record||=[]).push({why:why||'Offence',level:felony?'felony':'misdemeanor',day:Math.floor((S().clock||0)/1440)});if(S().record.length>40)S().record.shift();
- if(felony)return crime?.(n,why,...rest);if(!ticket){ticket={why,fine:25+Math.random()*50|0,wait:4,cop:null};say('Misdemeanor: '+why+' An officer is coming to cite you.',4)}};
+const crime=G.crime;G.crime=(n=1,why='',...rest)=>crime?.(n,why,...rest);
 const dropCop=()=>{if(ticket?.cop)G.scene.remove(ticket.cop);ticket=null};
 function police(dt,t){if(!ticket)return;if(G.wanted>0)return dropCop();if(!ticket.cop){if((ticket.wait-=dt)>0||h().x>500)return;ticket.cop=person('#27408f');ticket.cop.position.set(h().x+9,0,h().z+9);ticket.time=30}
  const p=ticket.cop.position,dx=h().x-p.x,dz=h().z-p.z,d=Math.hypot(dx,dz);ticket.cop.rotation.y=Math.atan2(dx,dz);ticket.time-=dt;

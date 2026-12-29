@@ -1,5 +1,5 @@
 // CARDINAL: the city director. State -> District -> Street (city-goap) -> Agent. Shared events, records, residents, police budget.
-import {G,person,panel,say,save} from './city3d.js?v=17';
+import {G,person,panel,say,save} from './city3d.js?v=18';
 import {agent} from './goap.js?v=1';
 /* ---------- 700 residents with stable IDs, built from a seed; only what changes is saved ---------- */
 const rng=n=>{let x=Math.sin(n*9301+49297)*233280;return x-Math.floor(x)},of=(a,n)=>a[Math.floor(rng(n)*a.length)];
@@ -11,14 +11,14 @@ const log=t=>{const l=S().log;l.unshift(t);l.length=Math.min(l.length,12)};
 const listeners={},systemFeed=(()=>{try{return new BroadcastChannel('ureoelh-systems')}catch{return null}})();
 const plain=d=>{try{return JSON.parse(JSON.stringify(d,(k,v)=>{if(k==='g'||k==='mesh'||k==='scene'||k==='camera')return undefined;if(v&&v.isVector3)return{x:v.x,y:v.y,z:v.z};if(v&&v.isObject3D)return undefined;return v}))}catch{return{summary:String(d?.why||d?.event||'City event')}}};
 G.events={on:(k,f)=>(listeners[k]||=[]).push(f),emit:(k,d={})=>{for(const f of listeners[k]||[])f(d);systemFeed?.postMessage({type:'cardinal',game:'Maverick City',event:k,t:Date.now(),data:plain(d)})}};
-const me=()=>(G.car?G.car.g:G.hero).position,district=()=>{const p=me();return p.x>166?(p.z<-10?'Projects':'Suburbs'):p.z<-66?'Yards':p.x>66?'Strip':p.x<-66?'Westgate':'Downtown'};
+const me=()=>(G.car?.g||G.ride?.g||G.hero).position,district=()=>{const p=me();return p.x>166?(p.z<-10?'Projects':'Suburbs'):p.z<-66?'Yards':p.x>66?'Strip':p.x<-66?'Westgate':'Downtown'};
 /* ---------- State level: finite police ---------- */
 const U=G.units={officers:40,cruisers:9,out:[]};let tick=0,revengeT=0;
 /* ---------- District level: each district keeps its own security with its own goals ---------- */
 const districts=DIST.map(name=>{const d={name,heat:0,patrols:name==='Downtown'?3:1};d.brain=agent(d,{facts:{quiet:true,covered:true},goals:[{priority:2,want:{quiet:true},when:a=>!a.facts.quiet},{priority:1,want:{covered:true},when:a=>!a.facts.covered}],
  actions:[{name:'reinforce',pre:{},eff:{quiet:true},run:()=>{if(U.officers>10){d.patrols=Math.min(5,d.patrols+1)}d.heat=Math.max(0,d.heat-2);return d.heat<2}},{name:'standDown',pre:{},eff:{covered:true},run:()=>{d.patrols=Math.max(1,d.patrols-1);return true}}]});return d});
 G.events.on('crime',({stars})=>{const d=districts.find(d=>d.name===district());d.heat+=stars;d.brain.facts.quiet=false;log(`${d.name}: ${stars>1?'serious':'minor'} offence reported`)});
-const crime=G.crime;G.crime=(stars,why)=>{crime?.(stars,why);G.events.emit('crime',{stars,why})};
+const crime=G.crime;G.crime=(stars,why,...rest)=>{crime?.(stars,why,...rest);G.events.emit('crime',{stars,why})};
 /* ---------- people remember: hurt someone and their family holds it against you ---------- */
 G.events.on('hurt',n=>{const r=POP[n.rid],g=S().grudge;g[r.family]=(g[r.family]||0)+1;log(`${r.name} (${r.job}) was hurt. The ${r.name.split(' ')[1]} family will remember.`);if(U.officers>0&&n.officer){U.officers--;U.out.push(90)}save()});
 function revenge(){const g=S().grudge,f=Object.keys(g).find(k=>g[k]>=2);if(f===undefined||G.car)return;const kin=POP[+f*4+1],p=me();g[f]=0;const n=(G.people||[]).find(n=>!n.down&&!n.angry&&n.g.position.distanceTo(p)<60);if(!n)return;n.rid=kin.id;n.name=kin.name;n.g.position.set(p.x+9,0,p.z+4);n.angry=true;n.brave=true;say(`${kin.name}: "You touched my family!"`,4)}

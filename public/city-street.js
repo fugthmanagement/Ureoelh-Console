@@ -1,6 +1,6 @@
 // Police traffic stops, named districts, and life around the projects.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,panel,say,save} from './city3d.js?v=17';
+import {G,PLACES,rooms,person,panel,say,save} from './city3d.js?v=18';
 const S=()=>G.s,HALF=166;
 /* ---------- traffic stops: patrol -> violation -> lights -> pull over or run -> warning, ticket or arrest ---------- */
 let stop=null,cool=20;
@@ -30,8 +30,8 @@ const D=[
 const where=(x,z)=>D.find(d=>d.hit(x,z));
 const tag=document.createElement('div');tag.style.cssText='position:fixed;left:12px;top:182px;font:italic 900 18px Georgia;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;transition:opacity .6s;opacity:0';document.body.append(tag);
 let here=null,show=0;
-const crime=G.crime;G.crime=(stars,why)=>crime?.(Math.max(.5,stars+(here?.heat||0)),why);
-G.hooks.push(dt=>{const h=(G.car?G.car.g:G.hero).position;show-=dt;tag.style.opacity=show>0?1:0;if(h.x>400)return;const d=where(h.x,h.z);if(d!==here){here=d;tag.textContent=d.name;show=4;if(G.playing)say(d.name+': '+d.note,3)}});
+const crime=G.crime;G.crime=(stars,why,...rest)=>crime?.(Math.max(.5,stars+(here?.heat||0)),why,...rest);
+G.hooks.push(dt=>{const h=(G.car?.g||G.ride?.g||G.hero).position;show-=dt;tag.style.opacity=show>0?1:0;if(h.x>400)return;const d=where(h.x,h.z);if(d!==here){here=d;tag.textContent=d.name;show=4;if(G.playing)say(d.name+': '+d.note,3)}});
 G.districtLabels=[['DOWNTOWN',0,-20],['THE YARDS',-120,-120],['THE STRIP',120,20],['WESTGATE',-110,70]];
 /* ---------- the projects: stairs, dumpsters, parked trouble, neighbors on the steps ---------- */
 const bx=(c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),new T.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);G.scene.add(m)};

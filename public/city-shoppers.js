@@ -1,6 +1,6 @@
 // Stores feel open for business: stocked wall shelves and shoppers pushing carts.
 import * as T from './vendor/three.module.js';
-import {G,rooms,person,walk,move} from './city3d.js?v=17';
+import {G,rooms,person,walk,move} from './city3d.js?v=18';
 const unit=new T.BoxGeometry(1,1,1),mats={},bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const rnd=(a,b)=>a+Math.random()*(b-a),goods=['#e8a22c','#c8253a','#1fa6e0','#4fae5a','#e8e8e8','#7a4bd1'];
 const NOT_A_STORE=/home|apartment|bank|club|lounge|hospital|prison|jewels/i,made=new Map();

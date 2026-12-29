@@ -1,6 +1,6 @@
 // Side hustles, hit-up calls, licks with a partner and cousin talks. The main mission and its waypoint are never touched here.
-import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=17';
-const S=()=>G.s,list=()=>S().side||=[],me=()=>(G.car?G.car.g:G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=18';
+const S=()=>G.s,list=()=>S().side||=[],me=()=>(G.car?.g||G.ride?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=(css,text,tag='div')=>{const e=document.createElement(tag);e.style.cssText=css;if(text!=null)e.textContent=text;return e};
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const tracked=()=>list().find(h=>h.id===S().sideTrack);
@@ -12,7 +12,7 @@ function offer(h){h={id:'h'+Date.now()+(Math.random()*999|0),left:300,pay:0,...h
  ring.replaceChildren(el('font-weight:900','📱 '+h.from),el('margin:4px 0;opacity:.9',h.text));
  const row=el('display:flex;gap:6px');for(const [t,c,f] of [['I’m in','#1f8f4e',()=>accept(item)],['Later','#333c55',()=>{}],['Pass','#8f2c3a',()=>drop(item)]]){const b=el(`flex:1;padding:8px 4px;border:0;border-radius:10px;background:${c};color:#fff;font:800 12px system-ui`,t,'button');b.onclick=()=>{ringing=null;ring.hidden=true;f();save()};row.append(b)}ring.append(row);ring.hidden=false;return item}
 function accept(h){h.status='on';S().sideTrack=h.id;G.nav?.clear();if(h.type==='lick'){h.stage='pickup';h.x=h.meet.x;h.z=h.meet.z}say(h.type==='lick'?`Pick ${h.from} up first. Your main mission stays put.`:'Added to your side hustles.',4);save()}
-function drop(h){const i=list().indexOf(h);if(i>=0)list().splice(i,1);if(S().sideTrack===h.id)S().sideTrack=null;if(h.type==='lick')gone();save()}
+function drop(h){const i=list().indexOf(h);if(i>=0)list().splice(i,1);if(S().sideTrack===h.id)S().sideTrack=null;if(h.type==='lick')gone(h);save()}
 function done(h,pay,line){S().cash+=pay;S().rep=(S().rep||0)+1;drop(h);say(line||`Side hustle done: +$${pay}`,5)}
 /* ---- the phone list ---- */
 function open(){panel('⏱ Side hustles',list().length?'Tap one to follow it. The main mission keeps its own marker.':'Nothing on the table. People will call.',[
@@ -20,29 +20,30 @@ function open(){panel('⏱ Side hustles',list().length?'Tap one to follow it. Th
  ...(tracked()?[['✖ Drop the one I am following',()=>drop(tracked())]]:[])])}
 (G.phoneApps||=[]).unshift(['⏱','Hustles','#ff9f0a',()=>{document.querySelectorAll('div[style*="z-index:25"]').forEach(e=>e.remove());open()}]);
 /* ---- licks: your partner has to be with you, going in and getting out ---- */
-let pal=null,palRun=false;
-function gone(){if(pal){G.scene.remove(pal);pal=null}palRun=false}
-function lick(from,target,take,kind='Hustler',name){const h=me(),a=Math.random()*6.28;return offer({type:'lick',from,title:'Lick: '+(name||'a spot'),text:`“I got a lick. $${take} inside. Come get me.”`,pay:take,left:420,kind,meet:{x:h.x+Math.cos(a)*24,z:h.z+Math.sin(a)*24},target:{x:target.x,z:target.z}})}
+const pals=new Map();
+function gone(h){const pal=pals.get(h.id);if(pal){G.scene.remove(pal);pals.delete(h.id)}}
+function safeMeet(p){for(let r=0;r<=20;r+=2)for(let a=0;a<8;a++){const x=p.x+Math.cos(a*Math.PI/4)*r,z=p.z+Math.sin(a*Math.PI/4)*r;if(!G.blocked(x,z,.7))return {x,z}}return p}
+
+function lick(from,target,take,kind='Hustler',name){const h=me(),a=Math.random()*6.28;return offer({type:'lick',from,title:'Lick: '+(name||'a spot'),text:`“I got a lick. $${take} inside. Come get me.”`,pay:take,left:420,kind,meet:safeMeet({x:h.x+Math.cos(a)*24,z:h.z+Math.sin(a)*24}),target:{x:target.x,z:target.z}})}
 function runLick(h,dt,t){if(h.x===undefined)return;const p=me();
- if(!pal){pal=person('#7a2f8f');pal.position.set(h.meet.x,0,h.meet.z);if(h.stage!=='pickup')pal.position.set(p.x+2,0,p.z+2)}
+ let pal=pals.get(h.id);
+ if(!pal){pal=person('#7a2f8f');pals.set(h.id,pal);const spot=safeMeet(h.stage==='pickup'?h.meet:{x:p.x+2,z:p.z+2});pal.position.set(spot.x,0,spot.z);if(h.stage==='pickup'){h.meet=spot;h.x=spot.x;h.z=spot.z;save()}}
  const d=dist(pal.position,p);
- if(palRun){const dx=pal.position.x-p.x,dz=pal.position.z-p.z,l=Math.hypot(dx,dz)||1;move(pal.position,dx/l*9*dt,dz/l*9*dt);walk(pal,true,t);if(l>70)gone();return}
- if(h.stage==='pickup'){pal.arms[1].rotation.x=-2.4+Math.sin(t*6)*.4;if(d<4&&!G.car){G.action={label:'Link up with '+h.from,run:()=>{h.stage='go';h.x=h.target.x;h.z=h.target.z;say(`${h.from}: “Let’s ride. Don’t leave me.”`,4);save()}}}return}
+ if(h.stage==='pickup'){pal.arms[1].rotation.x=-2.4+Math.sin(t*6)*.4;if(d<(G.car||G.ride?7:4)&&(!G.car||Math.abs(G.car.v||0)<2)){G.sideAction=G.action={label:'Link up with '+h.from,run:()=>{h.stage='go';h.x=h.target.x;h.z=h.target.z;say(`${h.from}: “Let’s ride. Don’t leave me.”`,4);save()}}}return}
  pal.visible=!(G.car&&d<14);if(G.car&&d<14)pal.position.set(p.x+1,0,p.z+1);
  else if(d>2.6){const dx=(p.x-pal.position.x)/d,dz=(p.z-pal.position.z)/d,v=Math.min(13,6+d*.4)*dt;move(pal.position,dx*v,dz*v);pal.rotation.y=Math.atan2(dx,dz);walk(pal,true,t)}else walk(pal,false,t);
  if(h.stage==='go'&&dist(p,h.target)<6&&!G.car){if(d>10){say(`Wait for ${h.from}.`,.5);return}G.action={label:'Hit the lick',run:()=>panel(`${h.from}: “How we doing this?”`,'',[['Quiet, through the back',()=>hit(h,1)],['Loud, kick the door',()=>hit(h,3)]])}}
  if(h.stage==='away'){const far=dist(p,h.target),hurt=(S().hp??100)<45;
-  if((hurt&&h.kind!=='Rider')||(h.kind==='Snake'&&far>35)){palRun=true;const lost=h.kind==='Snake';if(!lost)S().cash+=h.pay;say(lost?`${h.from} took the bag and ran!`:`${h.from} got scared and ran. You kept the bag: $${h.pay}.`,5);const i=list().indexOf(h);list().splice(i,1);S().sideTrack=null;save();return}
+  if((hurt&&h.kind!=='Rider')||(h.kind==='Snake'&&far>35)){gone(h);const lost=h.kind==='Snake';if(!lost)S().cash+=h.pay;say(lost?`${h.from} took the bag and ran!`:`${h.from} got scared and ran. You kept the bag: $${h.pay}.`,5);const i=list().indexOf(h);list().splice(i,1);S().sideTrack=null;save();return}
   if(d>60){say(`You left ${h.from}. No split, no friend.`,5);drop(h);return}
   if(!G.wanted&&far>55&&d<14){const cut=Math.ceil(h.pay*(h.kind==='Rider'?.6:.5));S().licks=(S().licks||0)+1;done(h,cut,`You and ${h.from} got away together. Your cut: $${cut}.`)}}}
 function hit(h,stars){h.stage='away';delete h.x;h.x=h.target.x;h.z=h.target.z;G.crime?.(stars===3?3:1,stars===3?'Home invasion!':'Somebody saw you.',stars===3);say(`${h.from}: “Got it! Go go go!” Get far away and lose the heat, together.`,6);save()}
 /* ---- marker, timers, arrival ---- */
 let sync=0;
-G.hooks.push((dt,t)=>{if(!G.playing)return;const h=tracked();
+G.hooks.push((dt,t)=>{if(!G.playing)return;G.sideAction=null;const h=tracked();
  if(ringing){ringing.left-=dt;if(ringing.left<=0){ringing=null;ring.hidden=true}}
  ring.hidden=!ringing||!!G.cine||!document.getElementById('panel').hidden;
  for(const x of [...list()]){if(x.stage==='away'){runLick(x,dt,t);continue}if((x.left-=dt)<=0){say(`Missed it: ${x.title}.`,3);drop(x);continue}if(x.type==='lick'&&x.status==='on')runLick(x,dt,t)}
- if(palRun&&pal){const p=me(),dx=pal.position.x-p.x,dz=pal.position.z-p.z,l=Math.hypot(dx,dz)||1;pal.visible=true;move(pal.position,dx/l*9*dt,dz/l*9*dt);walk(pal,true,t);if(l>70)gone()}
  const cur=tracked();
  if(cur&&cur.status==='on'&&cur.type!=='lick'&&!G.car&&dist(me(),cur)<5){G.action={label:'Finish: '+cur.title,run:()=>done(cur,cur.pay)}}
  tag.hidden=!cur||!ring.hidden||!!G.cine;if(cur)tag.textContent=`SIDE · ${cur.title}\n${cur.stage==='away'?'Lose the heat':clock(cur.left)}${cur.x!==undefined&&cur.stage!=='away'?' · '+Math.round(dist(me(),cur))+'m':''}`;

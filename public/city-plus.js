@@ -1,7 +1,7 @@
 // Camera button (third / first person / cinematic), first-person hands, gun recoil and exploding cars.
 import * as T from './vendor/three.module.js';
-import {G,say} from './city3d.js?v=17';
-import {cars,cops} from './city-cars.js?v=19';
+import {G,say} from './city3d.js?v=18';
+import {cars,cops} from './city-cars.js?v=20';
 const unit=new T.BoxGeometry(1,1,1),lit=c=>new T.MeshStandardMaterial({color:c,roughness:.7});
 const box=(p,m,x,y,z,sx,sy,sz)=>{const b=new T.Mesh(unit,m);b.position.set(x,y,z);b.scale.set(sx,sy,sz);p.add(b);return b};
 let mode=0,recoil=0,lastAmmo=null,cineT=0;const spot=new T.Vector3();
@@ -21,7 +21,7 @@ function explode(c){if(c.dead)return;c.dead=20;const at=c.g.position.clone();
  for(const [col,r,life] of [['#fff2a0',3,.35],['#ff8a1f',6,.8],['#c4321f',8,1.1],['#2a2a2e',7,2.4]]){const m=new T.Mesh(ball,glow(col));m.position.copy(at).y=1.5;G.scene.add(m);booms.push({m,r,life,t:0})}
  for(let i=0;i<16;i++){const m=new T.Mesh(unit,glow(i%3?'#1b1b1f':'#ff7a1f'));m.position.copy(at).y=1;m.scale.setScalar(.2+Math.random()*.35);G.scene.add(m);booms.push({m,life:1.8,t:0,v:new T.Vector3((Math.random()-.5)*18,6+Math.random()*9,(Math.random()-.5)*18)})}
  c.g.traverse(o=>{if(o.isMesh){o.userData.paint??=o.material;o.material=steel}});c.v=0;c.speed0??=c.speed;c.speed=0;
- const me=(G.car?G.car.g:G.hero).position;if(G.car===c||me.distanceTo(at)<7){G.s.hp=(G.s.hp??100)-(G.car===c?80:45);if(G.s.hp<=0)G.hospital?.('Caught in the blast.')}
+ const me=(G.car?.g||G.ride?.g||G.hero).position;if(G.car===c||me.distanceTo(at)<7){G.s.hp=(G.s.hp??100)-(G.car===c?80:45);if(G.s.hp<=0)G.hospital?.('Caught in the blast.')}
  for(const n of G.people||[])if(!n.down&&n.g.position.distanceTo(at)<8)G.hurt(n,120);
  for(const o of cars)if(o!==c&&!o.dead&&o.g.position.distanceTo(at)<6)setTimeout(()=>{o.hp=0},350);
  G.crime?.(2,'Explosion.')}

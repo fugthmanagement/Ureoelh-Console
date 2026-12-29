@@ -1,9 +1,9 @@
 // Ragdoll: whoever goes down is thrown, spins, bounces off the ground and walls, knocks others over, flails, then gets up.
-import {G,move} from './city3d.js?v=17';
+import {G,move} from './city3d.js?v=18';
 const bodies=new Map(),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const joint=(j,vx,vz,side,arm)=>({j,x:j.rotation.x,z:j.rotation.z,vx,vz,side,arm});
 const FORCE={Fists:4,Bat:8,Pistol:6,Revolver:8,Uzi:5,SMG:5.5,Shotgun:13,Carbine:9};
-function start(g,push){const h=(G.car?G.car.g:G.hero).position,dx=g.position.x-h.x,dz=g.position.z-h.z,d=Math.hypot(dx,dz)||1,car=G.car&&d<7;
+function start(g,push){const h=(G.car?.g||G.ride?.g||G.hero).position,dx=g.position.x-h.x,dz=g.position.z-h.z,d=Math.hypot(dx,dz)||1,car=G.car&&d<7;
  const speed=push??(car?clamp(6+Math.abs(G.car.v||0)*.7,6,24):(FORCE[G.s.weapon||'Fists']||4)*rnd(.8,1.25));
  const away=g===G.hero?g.rotation.y+Math.PI:Math.atan2(dx/d,dz/d)+rnd(-.3,.3);
  bodies.set(g,{vx:Math.sin(away)*speed,vz:Math.cos(away)*speed,y:.05,vy:clamp(speed*.55,2.8,9),tilt:0,spin:-clamp(speed*.9,4,12),yaw:away+Math.PI,roll:rnd(-1,1),rollV:rnd(-1,1)*speed*.5,yawV:rnd(-1,1)*speed*.25,up:0,hit:new Set([g]),
