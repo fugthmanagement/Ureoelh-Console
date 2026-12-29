@@ -13,3 +13,8 @@ state.clock=c.hearingAt;assert.equal(G.court.hear(c),true);assert.equal(c.status
 const c2=G.court.issue('player','Unsafe driving',60);state.clock=c2.hearingAt+121;G.hooks.forEach(f=>f(2));assert.equal(c2.status,'warrant');assert.equal(G.wanted,undefined,'missed hearing does not reveal player location');
 assert.equal(G.court.hear(c2),true);assert.equal(c2.status,'heard');assert.equal(G.court.pay(c2),true);assert.equal(c2.status,'closed');assert.equal(state.cash,10);
 console.log('PASS fictional court citation payment, hearing, warrant and persistent docket');
+// Old City Records used a paid status that accidentally skipped court.
+const old={id:90,actorId:'player',charge:'Legacy fine',amt:40,hearingAt:state.clock+80,status:'paid',paid:true};
+state.card.fines.push(old);assert.equal(G.court.cases.find(f=>f.id===90).status,'scheduled');assert.equal(old.paid,true);assert.equal(G.court.pay(old),false);
+state.clock=old.hearingAt+121;G.hooks.forEach(f=>f(2));assert.equal(old.status,'warrant');assert.equal(old.paid,true);
+const records=fs.readFileSync('public/city-cardinal.js','utf8');assert.ok(records.includes('G.court.openPhone()')&&!records.includes("f.status='paid'"),'City Records delegates to the owner-aware court ledger');

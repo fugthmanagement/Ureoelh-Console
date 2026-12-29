@@ -25,9 +25,9 @@ G.events.on('resident-interaction',e=>{for(const id of e.actors||[])if(POP[id])G
 G.events.on('trafficIncident',e=>{if(e.playerResponsible)return;const id=e.driverId,m=POP[id]&&G.population?.memory(id);if(!m)return;m.trafficIncidents=(m.trafficIncidents||0)+1;G.population.remember(id,e.kind||'traffic event');});
 /* ---------- the law: a petty offence gets a ticket or a court date, not a shootout ---------- */
 let ticketed=false;
-function records(){const c=S(),due=c.fines.filter(f=>!f.paid&&f.status!=='paid'&&f.status!=='heard').reduce((a,f)=>a+(f.amt||0),0),d=district();
- panel('📋 City records',`${d} · officers ${U.officers}/50 · fines owed $${due} · population ${POP.length}`,[
-  ...(due?[[`Pay fines $${due}`,()=>{if(G.s.cash<due)return say('Not enough cash.');G.s.cash-=due;for(const f of c.fines)if(!f.paid&&f.status!=='heard'){f.paid=true;f.status='paid'}save();say('Fines cleared.')}]]:[]),
+function records(){const c=S(),playerCases=(G.court?.cases||c.fines).filter(f=>(f.actorId??'player')==='player'),due=playerCases.filter(f=>!f.paid).reduce((a,f)=>a+(f.amt||0),0),d=district();
+ panel('📋 City records',`${d} · officers ${U.officers}/50 · your fines owed $${due} · population ${POP.length}`,[
+  ['Your citations and court dates',()=>{if(G.court?.openPhone)G.court.openPhone();else say('Court docket is unavailable right now.')}],
   ['Recent events',()=>panel('Recent events',c.log.join(' • ')||'Quiet so far.',[['Close',()=>{}]])],
   ['Who lives here',()=>{const l=POP.filter(r=>r.district===d&&r.role==='civilian').slice(0,8);panel(d+' residents',l.map(r=>`${r.name}, ${r.job}, $${r.cash}`).join(' • '),[['Close',()=>{}]])}],['Close',()=>{}]])}
 G.records=records;
