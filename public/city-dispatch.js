@@ -67,7 +67,8 @@ function advance(m,dt){
  if(finished(m))return;
  if(m.actorId==='player'&&m.kind==='crime'&&m.identified&&!G.wanted){end(m,'resolved','search-ended');return}
  // A call with a unit still making progress is never dropped by the clock alone.
- if(now-m.createdAt>(m.unitId?420:150)){end(m,'expired','time-limit');return}
+ const progressing=m.unitId&&now-(m.bestAt??-1e9)<30;
+ if(now-m.createdAt>(progressing?420:150)){end(m,'expired','time-limit');return}
  if(m.state==='incident'){if(now-m.createdAt>12&&!calls.some(c=>c.m===m))end(m,'cancelled','unreported');return}
  if(m.state==='reported'){assign(m);return}
  if(m.state==='assigned'){transition(m,'travel');return}
