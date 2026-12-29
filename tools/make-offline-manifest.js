@@ -7,6 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const root = path.resolve(process.argv[2] || path.join(__dirname, '..', 'public'));
+const CITY_WEAPONS = new Set(['pistol.glb','revolver-2.glb','submachine-gun-2.glb','submachine-gun.glb','shotgun.glb','assault-rifle.glb']);
 const SKIP_FILES = new Set(['offline-manifest.json', '.DS_Store', 'Thumbs.db']);
 
 function walk(dir, base, out) {
@@ -14,7 +15,8 @@ function walk(dir, base, out) {
     if (ent.name.startsWith('.')) continue;
     const abs = path.join(dir, ent.name);
     const rel = path.posix.join(base, ent.name);
-    if (/^assets\/models\/(women|farm|fish|guns|survival)$/.test(rel)) continue; // library only: not used in a game yet
+    if (/^assets\/models\/(women|farm|fish|survival)$/.test(rel)) continue; // library only: not used in a game yet
+    if (rel.startsWith('assets/models/guns/') && !CITY_WEAPONS.has(ent.name)) continue; // shipped game art only
     if (ent.isDirectory()) walk(abs, rel, out);
     else if (ent.isFile() && !SKIP_FILES.has(ent.name)) out.push({ abs, rel });
   }

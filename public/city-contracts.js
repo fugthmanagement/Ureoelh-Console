@@ -1,5 +1,5 @@
 // Persistent contact intelligence, repeat customers, and playable job contracts for Maverick City.
-import {G,PLACES,panel,say,save} from './city3d.js?v=17';
+import {G,PLACES,panel,say,save} from './city3d.js?v=18';
 const S=()=>G.s,contacts=()=>S().contacts||[],customers=()=>S().customers||[],jobs=()=>S().cityContracts||=[];
 function profile(name){const saved=(S().contactProfiles||={})[name];if(saved)return saved;const n=(G.people||[]).find(p=>p.name===name);if(n&&G.hustle?.profile){const p=G.hustle.profile(n);return (S().contactProfiles||={})[name]={type:p.type,risk:p.type==='setup'?'high':p.type==='snitch'||p.type==='caller'||p.type==='undercover'?'high':'unknown',trust:0}}return {type:'unverified',risk:'unknown',trust:0}}
 function contactDetail(name){const p=profile(name),c=customers().find(x=>x.name===name);panel('Contact · '+name,'Type: '+p.type+' · Risk: '+p.risk+' · Trust: '+(p.trust||0)+(c?' · Purchases: '+c.purchases+' · Lifetime: $'+c.total:''),[['Call',()=>call(name,p,c)],['Back',openContacts]])}

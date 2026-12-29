@@ -1,9 +1,9 @@
 // Each story mission continues after its first job: meet the contact, make a call, shake the heat, bring it home.
-import {G,person,panel,say} from './city3d.js?v=17';
+import {G,person,panel,say} from './city3d.js?v=18';
 const NAMES=['Dre','Tasha','Old Man Pope','Kiko','Simone'],SPOTS=[[-22,22],[66,-22],[-66,-66],[22,66],[-22,-110]],HOME=[215,-40];
 let contact=null,asked=false;
 function aim(x,z,text){G.manual=true;G.objective={text,x,z};G.s.way={x,z}}
-const near=(x,z,r)=>{const p=(G.car?G.car.g:G.hero).position;return Math.hypot(p.x-x,p.z-z)<r};
+const near=(x,z,r)=>{const p=(G.car?.g||G.ride?.g||G.hero).position;return Math.hypot(p.x-x,p.z-z)<r};
 function drop(){if(contact){G.scene.remove(contact);contact=null}}
 function setup(){const M=G.jobs.story.list;M.forEach((m,n)=>{const first=m.done.bind(m),start=m.start?.bind(m),[x,z]=SPOTS[n%5],who=NAMES[n%5];
  const st=()=>G.s.mp?.n===n?G.s.mp:(G.s.mp={n,phase:0,choice:null});

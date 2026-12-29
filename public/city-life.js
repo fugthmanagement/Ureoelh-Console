@@ -1,6 +1,6 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=17';
+import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=18';
 import {line,exchange} from './city-dialogue.js?v=1';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ball=new T.SphereGeometry(1,10,8);
 const names=['Maya','DeAndre','Tasha','Jules','Rico','Nia','Malik','Cam','Zoe','Andre','Lex','Imani','Dre','Sasha','Jay','Kiki','Tone','Bree','Marcus','Lala','Quan','Vee','Sky','Deja'];
@@ -23,7 +23,7 @@ export const weather=c=>{const m=c%720;return m>=300&&m<480?'rain':'clear'};
 export const hour=c=>(16+c/40)%24;
 let was='clear';
 function shelter(g,um,has,wet,sunny){um.visible=has&&wet;if(wet&&has){g.arms[1].rotation.x=-2.3}else if(wet){g.arms[0].rotation.x=g.arms[1].rotation.x=-2.7}else if(sunny&&!has){g.arms[1].rotation.x=-2.4;g.arms[1].rotation.z=-.5;return}g.arms[1].rotation.z=0}
-G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain',day=h>7&&h<19,sunny=!wet&&h>9&&h<18.5,hero=(G.car?G.car.g:G.hero).position;
+G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain',day=h>7&&h<19,sunny=!wet&&h>9&&h<18.5,hero=(G.car?.g||G.ride?.g||G.hero).position;
  if(w!==was){say(wet?'It is starting to rain.':'The rain is letting up.');was=w}
  sky.set(h>=7&&h<17.5?DAY:h>=17.5&&h<20?DUSK:h>=5&&h<7?DUSK:NIGHT);if(wet)sky.lerp(new T.Color('#2b3448'),.7);G.scene.background.lerp(sky,dt*.6);G.scene.fog.color.copy(G.scene.background);G.scene.fog.far=wet?140:230;
  G.hemi.intensity+=((day?1.9:1)-G.hemi.intensity)*dt;G.sun.intensity+=((day&&!wet?2:.5)-G.sun.intensity)*dt;for(const m of G.towers)m.material.emissiveIntensity=day?.25:.95;
@@ -33,13 +33,25 @@ G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain
    if(Math.min(pos[i],pos[i+3])<floor){const len=Math.abs(pos[i]-pos[i+3]);pos[i]=30+Math.random()*4;pos[i+3]=pos[i]+len}}geo.attributes.position.needsUpdate=true}
  if(G.s.umColor&&heroUm.userData.c!==G.s.umColor){heroUm.userData.c=G.s.umColor;heroUm.traverse(o=>{if(o.isMesh){o.userData.own||=(o.material=o.material.clone());if(o.geometry.type!=='CylinderGeometry'&&(o.geometry.type==='ConeGeometry'||o.scale.x>.5))o.material.color.set(G.s.umColor)}})}
  /* umbrella is an item from the weapon wheel: never automatic, never in a car or on a bike */
- {const o=G.s.owned||=['Fists'];if(G.s.umbrella&&!o.includes('Umbrella'))o.push('Umbrella');if(G.s.weapon==='Umbrella'&&!(G.s.umbrella||o.includes('Umbrella')))G.s.weapon='Fists';heroUm.visible=G.s.weapon==='Umbrella'&&(G.s.umbrella||o.includes('Umbrella'))&&!G.car;if(heroUm.visible)G.hero.arms[1].rotation.x=-2.3}
+ {const o=G.s.owned||=['Fists'];if(G.s.umbrella&&!o.includes('Umbrella'))o.push('Umbrella');if(G.s.weapon==='Umbrella'&&!(G.s.umbrella||o.includes('Umbrella')))G.s.weapon='Fists';heroUm.visible=G.s.weapon==='Umbrella'&&(G.s.umbrella||o.includes('Umbrella'))&&!G.car&&!G.ride;if(heroUm.visible)G.hero.arms[1].rotation.x=-2.3}
  let near=null,best=3;
  for(const n of npcs){if(n.down||n.angry||n.squat||n.crew)continue;const p=n.g.position,dx=n.tx-p.x,dz=n.tz-p.z,d=Math.hypot(dx,dz);let moving=false;
-  if(n.wait>0)n.wait-=dt;else if(d<.5){if(!G.plan?.(n)){newGoal(n);n.wait=Math.random()<.4?rnd(1,4):0}}else{const s=n.speed*(wet&&!n.hasUm?1.9:1)*dt;p.x+=dx/d*s;p.z+=dz/d*s;n.g.rotation.y=Math.atan2(dx,dz);moving=true}
+  if(n.calling){walk(n.g,false,t);n.g.arms[1].rotation.x=-1.65;continue}if(n.wait>0)n.wait-=dt;else if(d<.5){if(!G.plan?.(n)){newGoal(n);n.wait=Math.random()<.4?rnd(1,4):0}}else{const s=n.speed*(wet&&!n.hasUm?1.9:1)*dt;p.x+=dx/d*s;p.z+=dz/d*s;n.g.rotation.y=Math.atan2(dx,dz);moving=true}
   walk(n.g,moving,t+n.speed);shelter(n.g,n.um,n.hasUm,wet,sunny&&(t+n.speed*7)%11<4);const q=Math.hypot(p.x-hero.x,p.z-hero.z);if(q<best){best=q;near=n}}
- if(near&&G.talk&&!G.car){near.g.rotation.y=Math.atan2(hero.x-near.g.position.x,hero.z-near.g.position.z);near.wait=.5;G.action={label:'Talk',run:()=>G.talk(near)}}});
+ if(near&&G.talk&&!G.car&&!G.ride){near.g.rotation.y=Math.atan2(hero.x-near.g.position.x,hero.z-near.g.position.z);near.wait=.5;G.action={label:'Talk',run:()=>G.talk(near)}}});
 G.talk=n=>{const ambient=line('ambient',n)||pick(lines);panel(n.name,ambient,[['Chat',()=>{if(!n.met){n.met=true;G.s.rep++}say(n.name+': '+(line('followup',n)||'Stay up out here.'))}],['Ask about S.A.E.',()=>say(exchange('sae.explain',{id:'player',name:'Mael',persona:'resident'},n),7)],['Get their number',()=>{if(!G.s.phone)return say('Your old phone is full. Buy a smartphone first.');if(G.s.contacts.includes(n.name))return say('You already have '+n.name+'.');G.s.contacts.push(n.name);say(n.name+' saved in your phone.')}],['Ask for the S.A.E. technician',()=>say(exchange('sae.explain',{id:'player',name:'Mael',persona:'resident'},{id:'sae-clerk',name:'S.A.E. technician',persona:'geek',job:'electronics technician'}),7)]])};
 let saeConversation=18;G.hooks.push(dt=>{if((saeConversation-=dt)>0)return;saeConversation=18+Math.random()*12;const n=npcs.find(p=>Math.hypot(p.g.position.x-PLACES.phone.x,p.g.position.z-PLACES.phone.z)<24);if(n&&Math.random()<.55)exchange('sae.explain',n,{id:'sae-clerk',name:'S.A.E. technician',persona:'geek',job:'electronics technician'})});
 if(window.__city)window.__city.npcs=npcs;
 G.people=npcs;
+
+let socialClock=5;
+G.hooks.push((dt,t)=>{if(!G.playing||(socialClock-=dt)>0)return;socialClock=9+Math.random()*10;
+ const residents=npcs.filter(n=>!n.down&&!n.angry&&!n.calling&&n.wait<=0);
+ let pair;
+ for(const a of residents){const b=residents.find(b=>b!==a&&a.g.position.distanceTo(b.g.position)<3);if(b){pair=[a,b];break}}
+ if(!pair)return;
+ const [a,b]=pair;
+ a.wait=b.wait=3;a.g.rotation.y=Math.atan2(b.g.position.x-a.g.position.x,b.g.position.z-a.g.position.z);b.g.rotation.y=a.g.rotation.y+Math.PI;
+ a.ambientInteractions=(a.ambientInteractions||0)+1;b.ambientInteractions=(b.ambientInteractions||0)+1;
+ G.events?.emit('resident-interaction',{actors:[a.id,b.id],kind:Math.random()<.35?'exchange':'conversation'});
+});
