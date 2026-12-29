@@ -1,7 +1,8 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=24';
-import {cars,spawnCar,leave} from './city-cars.js?v=26';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=25';
+import {cars,spawnCar,leave} from './city-cars.js?v=27';
+import {POP,DISTRICT_CENTERS} from './city-population.js?v=4';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -122,10 +123,105 @@ G.beaches=beaches;G.landmarks=[...beaches.map(b=>({...b,kind:'beach'})),{name:'C
 G.worldArea={land:(G.bounds.maxX-G.bounds.minX)*(G.bounds.maxZ-G.bounds.minZ),prior:760*332,additionalBlocks};
 G.hooks.push(()=>{if(!G.playing||G.car||G.ride)return;const h=G.hero.position;for(const b of beaches)if(Math.hypot(h.x-b.x,h.z-(b.z-1))<4){G.action??={label:'Beach services',run:()=>panel(b.name,'Lifeguard station · swim beyond the sandy slope or relax on the promenade.',[['Rest on the beach · $5',()=>{if(G.s.cash<5)return say('You need $5.');G.s.cash-=5;G.s.hp=Math.min(100,(G.s.hp??100)+30);G.s.clock+=40;save();say('Rested and refreshed.')}],['Swim safety',()=>say('Use Dive to explore below the surface. Return toward the sand to stand up.')] ])}}});
 
+// Quiet park and reserve areas still need walkable essentials. Add compact visitor-facing
+// service pavilions to genuinely vacant roadside lots (appended IDs preserve every old room).
+for(const d of boroughs.filter(b=>b.biome==='woods'||b.biome==='park')){
+ const candidates=[];
+ for(let i=-14;i<=9;i++)for(let j=-12;j<=3;j++)for(const [dx,dz] of [[0,0],[-9,-9],[9,-9],[-9,9],[9,9]]){
+  const x=i*44+dx,z=j*44+dz,dist=Math.hypot(x-d.x,z-d.z);
+  if(dist<25||dist>125||districtFor(x,z)!==d)continue;candidates.push({x,z,dist});
+ }
+ const added=[];
+ for(const c of candidates.sort((a,b)=>a.dist-b.dist||a.x-b.x||a.z-b.z)){
+  if(added.length>=6)break;
+  if(added.some(a=>Math.hypot(a.x-c.x,a.z-c.z)<31)||G.blocked(c.x,c.z,5.55)||G.blocked(c.x,c.z+6.15,.55))continue;
+  block('#b4a58e',c.x,c.z,10,10,5,'store');const b=buildings.at(-1);b.name=d.name+' Visitor Shop';b.businessType='market';b.district=d.name;b.biome=d.biome;b.serviceLot=true;added.push(c);
+ }
+}
 // Address records are stable, data-only and available to GPS/phone/map consumers.
 const streets=['Maple Avenue','Union Street','Foundry Drive','Cedar Avenue','Harbor Road','Elm Street','Civic Way','Broadway','East Avenue','Vista Drive','Juniper Road','Park Place','Linden Street','West Avenue','Lake Drive','Grove Avenue','Market Road','Crown Street'];const westStreets=['Pacific Highway','Pine Road','Cypress Avenue','Sunset Drive','Meadow Way','Fairview Road','Willow Avenue'];
 for(const b of buildings){const i=Math.max(0,Math.min(streets.length-1,Math.round((b.x+330)/44)));b.street??=b.x<-342?westStreets[Math.max(0,Math.min(westStreets.length-1,Math.floor((b.x+650)/44)))]:streets[i];b.houseNumber??=b.z<-166?2000+Math.round((b.z+562)*4)+Math.abs(Math.round((b.x+342)%44)):Math.round((b.z+180)*4)+Math.round((b.x+342)%44);b.address??=b.houseNumber+' '+b.street;b.district??=b.x>166?'Eastside':b.x<22?'Old Town':'Downtown';b.name??=b.kind==='store'?'Local business':b.kind==='apartment'?'Apartments':'Residence'}
-G.addressBook=[...buildings.map(b=>({id:b.id,name:b.name,address:b.address,district:b.district,kind:b.kind,businessType:b.businessType,x:b.door.x,z:b.door.z})),...G.landmarks.map((l,i)=>({...l,id:'landmark-'+i,address:l.name,district:l.name}))];
+// Every region gets actual walk-in branches, not decorative duplicate map markers.
+const BRANDS=[
+ {id:'corner',name:'Corner Store',type:'grocery',c:'#69d795',icon:'▣',sector:'retail',hq:'store'},
+ {id:'burger',name:'Burger Stop',type:'restaurant',c:'#ffb14e',icon:'B',sector:'retail',hq:'diner'},
+ {id:'threads',name:'Threads',type:'clothing',c:'#e695d7',icon:'T',sector:'retail',hq:'clothes'},
+ {id:'sae',name:'S.A.E. Electronics',type:'electronics',c:'#55d5ee',icon:'E',sector:'technology',hq:'phone'},
+ {id:'first',name:'First City Bank',type:'bank',c:'#e1d399',icon:'$',sector:'property',special:'bank'},
+ {id:'chop',name:'Chop Shop',type:'repair',c:'#b6d773',icon:'R',sector:'transport',hq:'chop'},
+ {id:'ammo',name:'Ammo & Supply',type:'guns',c:'#ee9361',icon:'A',sector:'retail',hq:'guns'},
+ {id:'meridian',name:'Meridian Health',type:'clinic',c:'#ff7287',icon:'+',sector:'retail'},
+ {id:'juniper',name:'Juniper Coffee',type:'cafe',c:'#d6b78a',icon:'C',sector:'retail'},
+ {id:'harbor',name:'Harbor Pharmacy',type:'pharmacy',c:'#95d3e2',icon:'+',sector:'retail'},
+ {id:'fuel',name:'Fuel & Go',type:'market',c:'#f3c76d',icon:'F',sector:'retail'}
+];
+const brands=new Map(BRANDS.map(b=>[b.id,b])),locations=[],byId=new Map(),usedOwners=new Set(),usedLots=new Set(),districtNames=[...G.neighborhoods];
+function chooseOwner(d,x,z){const aliases={'Lakeside':'Northeast Lakeside','Eastside Commons':'Projects','Vista Gardens':'Projects','Harbor View':'Suburbs','Civic District':'Suburbs'},all=POP.filter(r=>r.role==='civilian'&&!['judge','retired','unemployed','student'].includes(r.job)&&!usedOwners.has(r.id)),locale=all.filter(r=>r.district===(aliases[d]||d));const owners=locale.length?locale:all,score=r=>Math.hypot((DISTRICT_CENTERS[r.district]?.[0]||0)-x,(DISTRICT_CENTERS[r.district]?.[1]||0)-z)+(r.job==='retail worker'||r.job==='office worker'||r.job==='service worker'?0:3);owners.sort((a,b)=>score(a)-score(b)||a.id-b.id);const fallback=POP.filter(r=>r.role==='civilian'&&r.job!=='judge').sort((a,b)=>score(a)-score(b)||a.id-b.id).slice(0,12);const owner=owners[0]||fallback[Math.abs(Math.round(x*13+z*29))%Math.max(1,fallback.length)];if(owner)usedOwners.add(owner.id);return owner}
+const hints={grocery:'Groceries',restaurant:'Food',clothing:'Clothing',electronics:'Electronics',bank:'Bank',repair:'Auto service',guns:'Equipment',clinic:'Health',cafe:'Coffee',pharmacy:'Pharmacy',market:'Market',office:'Office',bookstore:'Books',hardware:'Hardware',hotel:'Hotel',gym:'Fitness',gallery:'Gallery',beach:'Beach'};
+function deriveType(b){if(b.businessType)return b.businessType;const n=b.name||'';return /pharmacy/i.test(n)?'pharmacy':/clinic|health/i.test(n)?'clinic':/cafe|coffee|bakery/i.test(n)?'cafe':/deli|diner|restaurant/i.test(n)?'restaurant':/auto|repair/i.test(n)?'repair':/hardware/i.test(n)?'hardware':/book/i.test(n)?'bookstore':/tailor|clothing/i.test(n)?'clothing':/gallery|florist/i.test(n)?'gallery':/bank/i.test(n)?'bank':/grocer|market/i.test(n)?'grocery':'market'}
+const branchTag=(r)=>r.ownership==='franchise'?'Independent franchise':r.ownership==='company'?'Company-owned branch':r.ownership==='flagship'?'Flagship':'Independent local business';
+function register({id,door,name,address,district,brand,businessType,building,placeId,ownership}){
+ const owner=chooseOwner(district,door.x,door.z),brandId=brand?.id||id,kind=businessType||brand?.type||'market';
+ const row={id,name,address,district,x:door.x,z:door.z,kind:'store',businessType:kind,category:hints[kind]||kind,brandId,brand:brand?.name||name,ownership,ownerId:owner?.id,ownerName:owner?.name||'Local proprietor',color:brand?.c||'#b7c3c8',icon:brand?.icon||'·',placeId,sector:brand?.sector||'retail'};
+ row.ownershipLabel=branchTag(row);row.legalOwner=ownership==='company'||ownership==='flagship'?row.brand+' Holdings':row.ownerName;if(building){building.businessType=kind;building.business=row;building.branchId=id;building.ownerId=row.ownerId;building.ownerName=row.ownerName;}
+ locations.push(row);byId.set(id,row);return row;
+}
+for(const brand of BRANDS){
+ const p=brand.hq&&PLACES[brand.hq],b=brand.special&&G.specialStorefronts[brand.special];
+ if(p?.door){register({id:'flagship-'+brand.id,door:p.door,name:brand.name,address:'Original city location',district:'Downtown',brand,placeId:brand.hq,ownership:'flagship'})}
+ else if(b){register({id:b.id,door:b.door,name:brand.name,address:b.address,district:b.district,brand,building:b,ownership:'flagship'});usedLots.add(b.id)}
+}
+// Keep original mission/special sites at the same coordinates and reuse ordinary plots.
+// The nearest building need not already be commercial: a low vacant-style lot can become
+// a real shop, still using its original collision geometry, entry door and save ID.
+const schedules={
+ 'Northeast Lakeside':['corner','burger','threads','sae','first','meridian','juniper'],
+ 'Lakeside':['corner','burger','threads','sae','first','meridian','juniper'],
+ 'Northgate Commons':['corner','burger','sae','threads','first','harbor','ammo'],
+ 'North Ridge':['corner','burger','chop','fuel','ammo','first'],
+ 'Cypress Park':['corner','burger','juniper','harbor','threads'],
+ 'Westhaven':['corner','burger','threads','sae','first','chop','meridian'],
+ 'Pinewood Reserve':['corner','juniper','harbor','fuel'],
+ 'Sunset Acres':['corner','burger','sae','threads','first','chop','ammo'],
+ 'Grand Market':['corner','burger','threads','sae','first','harbor','ammo'],
+ 'Seabreeze Beach':['corner','burger','juniper','threads','harbor'],
+ 'Marina Beach':['corner','burger','juniper','threads','first'],
+ 'Eastside Commons':['corner','burger','sae','threads','meridian'],
+ 'Vista Gardens':['corner','burger','juniper','first','harbor'],
+ 'Harbor View':['corner','burger','sae','chop','fuel','ammo'],
+ 'Civic District':['corner','burger','first','meridian'],
+ 'Maple Heights':['corner','burger','threads','sae','harbor'],
+ 'Foundry Quarter':['corner','burger','chop','fuel','ammo','first'],
+ 'Westwood':['corner','burger','sae','threads','first','meridian']
+};
+const safeLots=buildings.filter(b=>!b.specialId&&!b.parts.some(p=>reserved.has(p))&&b.h<23&&b.kind!=='courthouse'&&Math.hypot(b.x-308,b.z-39)>16&&!G.blocked(b.door.x,b.door.z,.52));
+for(const d of districtNames){
+ const plan=schedules[d.name]||['corner','burger','threads','sae','harbor'],assigned=[];
+ for(const [i,bid] of plan.entries()){
+ const brand=brands.get(bid),angle=(i/plan.length)*Math.PI*2,tx=d.x+Math.sin(angle)*36,tz=Math.min(146,d.z+Math.cos(angle)*36);
+ const pool=safeLots.filter(b=>!usedLots.has(b.id)&&(!b.serviceLot||b.district===d.name)&&Math.hypot(b.x-d.x,b.z-d.z)<128&&(b.district===d.name||Math.hypot(b.x-d.x,b.z-d.z)<77));
+ const distance=b=>Math.hypot(b.x-tx,b.z-tz)+(b.kind==='store'?0:16)+(assigned.some(a=>Math.hypot(b.x-a.x,b.z-a.z)<23)?34:0);
+ const b=pool.sort((a,b)=>distance(a)-distance(b)||a.id.localeCompare(b.id))[0];if(!b)continue;
+ usedLots.add(b.id);assigned.push(b);b.kind='store';b.name=brand.name+' · '+d.name;b.district=d.name;b.businessType=brand.type;b.brandColor=brand.c;b.brandName=brand.name;
+ register({id:b.id,door:b.door,name:b.name,address:b.address,district:d.name,brand,building:b,ownership:(i+d.name.length)%5===0?'company':'franchise'});
+ }
+}
+for(const b of buildings.filter(b=>b.kind==='store'&&!b.business&&!b.parts.some(p=>reserved.has(p)))){
+ const type=deriveType(b);if(b.name==='Local business')b.name=b.district+' '+(hints[type]||'Shop')+' '+b.houseNumber;
+ // Co-located special storefronts keep their existing interaction handlers.
+ register({id:b.id,door:b.door,name:b.name,address:b.address,district:b.district,businessType:type,building:b,ownership:'independent'});
+}
+const ledger=id=>{const row=byId.get(id);if(!row)return null;const e=(G.s.businessLedger??={})[id]??={visits:0,sales:0,revenue:0,royalties:0,ownerRevenue:0};return e};
+function recordSale(id,amount){const row=byId.get(id),v=Math.round(Number(amount)||0);if(!row||v<=0)return false;const e=ledger(id),royalty=row.ownership==='franchise'?Math.floor(v*.08):0;e.sales++;e.revenue+=v;e.royalties+=royalty;e.ownerRevenue+=v-royalty;return true}
+function nearby(x,z,kind){return locations.filter(b=>!kind||b.businessType===kind||b.brandId===kind).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))}
+function about(row,back){const stats=ledger(row.id),details=()=>[row.ownershipLabel+' · '+row.ownerName,'Legal owner: '+row.legalOwner,row.address+' · '+row.district,'Recorded visits '+stats.visits+' · sales '+stats.sales+' · revenue $'+stats.revenue].join('\n');panel(row.name,details(),[['Navigate here',()=>{G.nav?.activate(row,{remember:true,replaceCurrent:!!G.ride});save();say('Route set to '+row.name)}],...(back?[['Back to directory',back]]:[])])}
+function directory(){const h=G.hero.position,rows=nearby(h.x,h.z).slice(0,18);panel('City businesses','Find a nearby branch, inspect the local owner and set an actual GPS route.',[['Browse all brands',()=>panel('Brands','Select a brand to see all locations.',BRANDS.map(b=>[b.name,()=>panel(b.name,'Choose a branch',locations.filter(r=>r.brandId===b.id).map(r=>[r.district+' · '+r.ownerName,()=>about(r,directory)]))]))],...rows.map(row=>[row.name+' · '+Math.round(Math.hypot(row.x-h.x,row.z-h.z))+'m',()=>about(row,directory)])])}
+const operatorShop=new Map(locations.filter(r=>r.ownership==='franchise'||r.ownership==='company').map(r=>[r.ownerId,r]));
+G.businessDirectory={brands:BRANDS,locations,byId,operatorShop,nearby,ledger,recordSale,visit:id=>{const e=ledger(id);if(e)e.visits++},about,open:directory};
+let businessEvents=false;G.hooks.push(()=>{if(!businessEvents&&G.events?.on){businessEvents=true;G.events.on('business-sale',e=>recordSale(e.businessId,e.amount));G.events.on('shopping',e=>{if(e.businessId)recordSale(e.businessId,e.amount||e.total)});}});
+(G.phoneApps||=[]).push(['▣','Businesses','#227968',()=>{G.hustle?.close?.();directory()}]);
+const nonbusiness=buildings.filter(b=>!b.business).map(b=>({id:b.id,name:b.name,address:b.address,district:b.district,kind:b.kind==='store'?'place':b.kind,businessType:b.businessType,x:b.door.x,z:b.door.z}));
+G.addressBook=[...locations,...nonbusiness,...G.landmarks.map((l,i)=>({...l,id:'landmark-'+i,address:l.name,district:l.name}))];
 const gas={x:308,z:58};
 /* Harbor rails, with gaps at existing ladders. */
 for(let x=-HALF;x<=HALF;x+=4){if(Math.abs(x%40)<5)continue;const g=area(x,HALF+8),m=bx(g,'#89929e',x,.6,HALF+8,3.9,1.2,.15);m.userData.cityProp='city/fence';m.userData.propSize=[4,1.2,.3]}

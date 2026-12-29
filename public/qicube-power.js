@@ -3,14 +3,7 @@ export function init(Q,W){
  const {T,hero,folk,EX,scene}=Q,say=(t,s=4)=>Q.say(t,s),realm=a=>(a===hero?Q.state.step:a.rank|0)>>2;
  /* give back the Master realm the old penalty took */
  let fixed=false;EX.tick.push(()=>{const st=Q.state;if(fixed||!st.lore?.flags?.awake)return;fixed=true;if(!st.restored){st.restored=1;if(st.step<12){st.step=12;hero.rank=12;hero.max=hero.hp=100*Q.power(12);say('Your Master realm is restored.')}Q.save()}});
- /* jump and sprint */
- let jt=0,run=false;
- const mk=(t,css)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='position:fixed;left:150px;z-index:4;min-width:78px;min-height:46px;'+css;b.hidden=true;document.body.append(b);return b};
- const bJ=mk('⤴ Jump','bottom:80px'),bR=mk('» Sprint','bottom:26px');
- const jump=()=>{if(jt<=0&&!hero.down)jt=.001},sprint=()=>{run=!run;bR.style.background=run?'#2b6cff':''};
- bJ.onpointerdown=jump;bR.onpointerdown=sprint;addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f')jump();if(k==='shift'&&!e.repeat)sprint()});
- Q.boost=()=>run?1.8:1;
- EX.after.push(()=>{if(jt>0){jt+=1/55;const u=jt/.75;hero.body.position.y+=Math.sin(Math.PI*Math.min(1,u))*3;if(u>=1)jt=0}});
+ /* Movement is owned by qicube-life.js (one jump and one sprint control). */
  /* Qi: looks differ per person and grow with the realm */
  const HUES=['#6fd8ff','#ffd34d','#b06cff','#ff5a3c','#5dff9a','#ff6ad5','#ffffff'],kits=new Map();
  const glow=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,blending:T.AdditiveBlending});

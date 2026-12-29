@@ -1,7 +1,7 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=24';
-import {cops} from './city-cars.js?v=26';
+import {G,person,walk,move,say,panel} from './city3d.js?v=25';
+import {cops} from './city-cars.js?v=27';
 import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=3';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;

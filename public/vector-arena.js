@@ -1,9 +1,9 @@
 // Vector Strike III arena module: Nuketown + Crash maps, 20 perks (3 slots), killstreaks (UAV, helicopter, K9, flame), bot loadouts.
 // Pure data + helpers; vector3d.js passes a context object `c` with the pieces it needs.
-import {attachCityProps} from './vector-city-glb.js?v=2';
+import {attachCityProps} from './vector-city-glb.js?v=3';
 import {dress,usePack,sentrySkin,SENTRY_STATS} from './vector-pack.js?v=6';
-import {buildCity} from './vector-city.js?v=2';
-import {dressMap} from './vector-maps.js?v=4';
+import {buildCity} from './vector-city.js?v=3';
+import {dressMap} from './vector-maps.js?v=5';
 export const CUSTOM_MAPS={
   Nuketown:{limit:40,ground:'#b9a06a',sky:'#d8cfb6',flat:true},
   Crash:{limit:64,ground:'#c2a86e',sky:'#dcc9a0',flat:true},
@@ -96,7 +96,7 @@ export function buildMap(name,c){
     // Urban combat districts: playable street-level geometry stays light; distant skyline is a single flat silhouette.
     const downtown=name==='Downtown',subway=name==='Subway',hood=name==='Neighborhood',L=limit-5;
     const road=(x,z,w,d)=>{box(scene,'#30373b',x,.025,z,w,.05,d);for(let p=-Math.floor(w/8)*4;p<w/2;p+=8)box(scene,'#d2b878',x+p,.06,z,.12,.025,d*.72)};
-    attachCityProps(scene,L).catch(()=>{});road(0,0,L*1.85,subway?15:18);road(0,-L*.48,L*1.85,8);road(0,L*.48,L*1.85,8);
+    if(usePack())attachCityProps(scene,L).catch(()=>{});road(0,0,L*1.85,subway?15:18);road(0,-L*.48,L*1.85,8);road(0,L*.48,L*1.85,8);
     const tower=(x,z,w,d,h,col,door='s')=>{
       const gap=2.6,seg=(w-gap)/2,depth=(d-gap)/2;
       const wallY=h/2;
@@ -113,7 +113,7 @@ export function buildMap(name,c){
       for(let k=0;k<3;k++)box(scene,'#262d32',x-w/2+1.3+k*1.15,.95,z-d/2-.3,.7,1.85,.08);
       tag('building',x,z,{w,d,h,style:hood?3:2});
     };
-    const car=(x,z,col,along='x')=>{const w=along==='x'?4.4:2.2,d=along==='x'?2.2:4.4;tag('vehicle',x,z,{w,d,rotation:along==='x'?Math.PI/2:0});obstacle(x,z,w,d)};
+    const car=(x,z,col,along='x')=>{const w=along==='x'?4.4:2.2,d=along==='x'?2.2:4.4;tag('vehicle',x,z,{w,d,rotation:along==='x'?Math.PI/2:0});box(scene,col,x,.55,z,w,.95,d);box(scene,'#2b414b',x,1.23,z,along==='x'?2.05:1.9,.58,along==='x'?1.9:2.05);for(const dx of[-w*.30,w*.30])for(const dz of[-d*.30,d*.30])box(scene,'#263235',x+dx,.27,z+dz,.53,.55,.53);obstacle(x,z,w,d)};
     for(const side of[-1,1])for(const z of[-L*.62,L*.02,L*.62]){
       const x=side*(downtown?L*.62:L*.58),w=downtown?15:hood?12:13,d=hood?13:14,h=hood?7:downtown?22:13;
       tower(x,z,w,d,h,hood?'#9b8b73':side<0?'#777d80':'#8b8980',side<0?'e':'w');

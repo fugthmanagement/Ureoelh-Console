@@ -26,12 +26,12 @@
  }
  function feedPlayer(s){const q=init(s);if(q.meals<1)return{ok:false,reason:'No cooked meal in your pack'};q.meals--;q.playerHunger=Math.max(0,q.playerHunger-38);s.hp=Math.min(s.maxHp,s.hp+8);return{ok:true,message:'A warm meal restores your strength'}}
  function tick(s,d,dt){
-  const q=init(s,d);q.clock+=dt;q.playerHunger=clamp(q.playerHunger+dt*.18,0,100);
+  const q=init(s,d);q.clock+=dt;if(!s.soul)q.playerHunger=clamp(q.playerHunger+dt*.18,0,100);
   for(const c of q.cooking){c.progress+=dt;c.state=c.progress<5?'Prepping':c.progress<c.duration?'Almost Done':'Done'}
   const ready=q.cooking.filter(c=>c.progress>=c.duration);for(const c of ready){q.meals+=c.meals;if(d?.camp)d.camp.foodStock=(d.camp.foodStock||0)+1}
   q.cooking=q.cooking.filter(c=>c.progress<c.duration);
-  if(q.playerHunger>92){s.hp=Math.max(1,s.hp-dt*.12);s.stamina=Math.max(0,(s.stamina||100)-dt*.4)}
-  if(q.playerHunger>70)s.qi=Math.max(0,s.qi-dt*.03);
+  if(!s.soul&&q.playerHunger>92){s.hp=Math.max(1,s.hp-dt*.12);s.stamina=Math.max(0,(s.stamina||100)-dt*.4)}
+  if(!s.soul&&q.playerHunger>70)s.qi=Math.max(0,s.qi-dt*.03);
  }
  function damageScale(n){const h=n?.genesis?.hunger??n?.hunger??0;return h>85?.58:h>65?.78:h>40?.92:1}
  function speedScale(n){const h=n?.genesis?.hunger??n?.hunger??0;return h>85?.62:h>65?.8:1}

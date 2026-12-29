@@ -71,8 +71,14 @@
     silver:Math.floor(hash(seed,id,14)*22),food:2,qi:30+realm*12,goal:'Live in '+habitat.name,plan:[],memory:[],kills:0,target:null,threat:0,walk:false,dest:null,
     personality:['Cautious','Ambitious','Devout','Kind','Proud','Pragmatic'][Math.floor(hash(seed,id,15)*6)],will:12+realm*3},
    inventory:[],injury:{bleed:0,limbs:[],down:false},class:null,job:null,biome:habitat.biome,habitatId:habitat.id};
-  s.npcs.push(npc);return npc;
+  assignProfession(npc,habitat,index);s.npcs.push(npc);return npc;
  }
+ function assignProfession(n,h,index){if(n.job||n.profession)return;const jobs=h.kind==='city'?['Guard','Merchant','Smith','Courier','Medic','Cook','Scribe']:['Guard','Farmer','Herbalist','Hunter','Fisher','Merchant','Smith','Courier'];const job=(n.leader||n.youngLeader)?'Guard':jobs[(index+Math.abs(Number(n.id)||0))%jobs.length];n.job=job;n.profession=job==='Guard'?'Warrior':job==='Smith'?'Blacksmith':job==='Medic'?'Physician':job==='Fisher'?'Fisherman':job;if(n.genesis)n.genesis.occupation=n.profession;n.jobLevel=n.jobLevel||1}
+ function capture(s,n,f){const z=init(s),h=[...z.cities,...z.villages].find(h=>h.id===f.habitatId);if(!h||!C().living(n)||n.kidnappedTo||n.factionId===f.id||s.followers.includes(n.id)||n.infernalUndead)return false;const a=f.ritual||(f.ritual={raids:0,sacrifices:0});n.kidnappedTo=f.id;n.kidnapAt=z.clock;n.captive={deadline:z.clock+180,homeX:n.x,homeZ:n.z,hostile:!!n.hostile,atX:h.x+Math.cos(n.id||0)*4,atZ:h.z+Math.sin(n.id||0)*4};n.hostile=false;const safe=root.MurimSolid?.free?.(n.captive.atX,n.captive.atZ)||{x:n.captive.atX,z:n.captive.atZ};n.x=safe.x;n.z=safe.z;n.captive.atX=safe.x;n.captive.atZ=safe.z;n.genesis=n.genesis||{};n.genesis.target=null;n.genesis.threat=0;n.genesis.dest=null;n.genesis.goal='Held captive in '+f.name;a.raids=(a.raids||0)+1;a.nextNpcRaid=z.clock+210;f.history.unshift('Captured '+n.name+' for a ritual');f.history=f.history.slice(0,12);C().log(s,f.name+' seized '+n.name+' · rescue them before the rite');return true}
+ function rescue(s,n){const z=init(s);if(!n?.kidnappedTo||!C().living(n)||!n.captive)return{ok:false,reason:'No living captive here'};if(s.soul)return{ok:false,reason:'Your soul needs a vessel to free a captive'};if(C().dist(s,n)>7)return{ok:false,reason:'Move within 7 metres of the captive'};const f=z.factions.find(f=>f.id===n.kidnappedTo),guards=s.npcs.filter(q=>q!==n&&C().living(q)&&!q.yielded&&!q.infernalUndead&&q.factionId===f?.id&&(q.profession==='Warrior'||q.job==='Guard'||q.leader)&&C().dist(q,n)<14);if(guards.length)return{ok:false,reason:guards.length+' ritual guard(s) nearby. Defeat or subdue them first.'};
+  const record=n.captive;delete n.captive;n.kidnappedTo=null;n.hostile=!!record.hostile;n.rescuedAt=z.clock;n.hold=false;n.genesis=n.genesis||{};n.genesis.dest={x:record.homeX,z:record.homeZ};n.genesis.goal='Return home after rescue';n.genesis.target=null;n.genesis.threat=0;n.relationship=Math.min(100,(n.relationship||0)+30);s.reputation=(s.reputation||0)+12;s.silver=(s.silver||0)+75;z.rescued=(z.rescued||0)+1;C().log(s,'Rescued '+n.name+' · +75 silver and +12 reputation');return{ok:true,message:n.name+' is free. +75 silver · +12 reputation.'}}
+ function captives(s){const z=init(s);return s.npcs.filter(n=>n.kidnappedTo&&C().living(n)&&n.captive).map(n=>({id:n.id,name:n.name,home:n.homeHabitatId,faction:z.factions.find(f=>f.id===n.kidnappedTo)?.name||'Rival cult',remaining:Math.max(0,n.captive.deadline-z.clock),x:n.x,z:n.z}))}
+ function trade(s,h,key,amount,buy){if(s.soul||!h||C().dist(s,h)>h.radius+8)return{ok:false,reason:'Visit the settlement market first'};amount=clamp(Math.floor(amount||1),1,25);const prices={food:Math.max(2,Math.min(12,Math.ceil(8-(h.food||0)/30))),wood:4,herbs:5,stones:12};const unit=prices[key];if(!unit)return{ok:false,reason:'Unknown resource'};const price=amount*(buy?unit:Math.max(1,unit-1));if(buy){if((h[key]||0)<amount||(s.silver||0)<price)return{ok:false,reason:'Not enough market stock or silver'};h[key]-=amount;h.silver=(h.silver||0)+price;s.silver-=price;s[key]=(s[key]||0)+amount}else{if((h.silver||0)<price||(s[key]||0)<amount)return{ok:false,reason:'Not enough goods or market silver'};s[key]-=amount;h[key]=(h[key]||0)+amount;h.silver-=price;s.silver=(s.silver||0)+price}return{ok:true,message:(buy?'Bought ':'Sold ')+amount+' '+key+' for '+price+' silver'}}
  function createHabitat(s,id,name,x,z,kind,biome,index){
   const city=kind==='city',radius=city?29:12,factionCount=city?2+Math.floor(hash(s.seed,index,4)*4):1;
   const h={id,name,x,z,kind,biome,index,radius,population:0,factionIds:[],tiles:[],districts:[],prosperity:45+Math.floor(hash(s.seed,index,7)*50),food:70,wood:25,silver:45,alert:0,seeded:true};
@@ -108,7 +114,7 @@
  function init(s){
   if(!s||!Array.isArray(s.npcs))return null;
   s.civilization=s.civilization||{version:1,seq:0,seeded:false,cities:[],villages:[],factions:[],clock:0,autoloot:false};
-  const z=s.civilization;z.version=2;z.cities=z.cities||[];z.villages=z.villages||[];z.factions=z.factions||[];z.seq=z.seq||0;
+  const z=s.civilization;z.version=2;z.cities=z.cities||[];z.villages=z.villages||[];z.factions=z.factions||[];z.seq=z.seq||0;z.clock=z.clock||0;
   s.title=s.title||'Demi-Dark Mother Champion';s.titles=Array.from(new Set([...(s.titles||[]),s.title]));s.immortal=true;s.darkMotherChampion=true;
   s.baseRoots=s.baseRoots||[ROOTS[Math.floor(hash(s.seed,3,1)*ROOTS.length)],ROOTS[Math.floor(hash(s.seed,3,2)*ROOTS.length)]];
   s.roots=s.roots||s.baseRoots.slice();s.autoLoot=!!s.autoLoot;
@@ -122,8 +128,9 @@
   } else {
    for(const h of [...z.cities,...z.villages]){h.tiles=h.tiles||[];h.factionIds=h.factionIds||[]}
   }
+  const byHabitat=new Map([...z.cities,...z.villages].map(h=>[h.id,h]));for(const h of byHabitat.values()){h.herbs=h.herbs??12;h.stones=h.stones??6;h.food=h.food??50;h.wood=h.wood??15;h.silver=h.silver??30}
   for(const n of s.npcs){
-   if(n.auraOn||n.auraActive===undefined)n.auraOn=false;
+   if(n.auraActive===undefined)n.auraActive=false;if(n.homeHabitatId&&byHabitat.has(n.homeHabitatId))assignProfession(n,byHabitat.get(n.homeHabitatId),n.id);
    if(n.npcClass===undefined)n.npcClass=null;if(n.job===undefined)n.job=null;
   }
   if(!C().__civilizationKillHook){
@@ -166,11 +173,11 @@
   [...z.cities,...z.villages].forEach((h,i)=>draw(h,i));
  }
  function tick(s,dt){
-  const z=init(s);if(!z)return;z.clock+=dt;z.t=(z.t||0)+dt;if(z.t<3)return;dt=z.t;z.t=0;
+  const z=s.civilization||init(s);if(!z)return;z.clock+=dt;z.t=(z.t||0)+dt;if(z.t<3)return;dt=z.t;z.t=0;init(s);
   for(const h of [...z.cities,...z.villages]){
    for(const f of z.factions.filter(f=>f.habitatId===h.id&&f.active)){
     f.populationTarget=Math.max(1,f.populationTarget||f.members?.length||5);f.replenishAt=f.replenishAt||0;
-    const livingMembers=(f.members||[]).filter(id=>{const n=s.npcs.find(q=>q.id===id);return n&&C().living(n)}).length;
+    f.members=(f.members||[]).filter(id=>{const n=s.npcs.find(q=>q.id===id);return n&&C().living(n)&&n.factionId===f.id&&!n.infernalUndead&&!s.followers.includes(n.id)});const livingMembers=f.members.length;
     if(livingMembers<f.populationTarget&&z.clock>=f.replenishAt){
      const index=(f.members||[]).length,count=f.populationTarget,n=makePerson(s,h,f,index,count,null);
      n.factionLeaderId=f.leaderId;n.factionYoungLeaderId=f.youngLeaderId;n.factionElders=(f.elders||[]).slice();f.members.push(n.id);
@@ -180,21 +187,24 @@
     }
    }
    const local=s.npcs.filter(n=>n.homeHabitatId===h.id&&C().living(n));
-   h.population=local.length;h.food=clamp((h.food||0)+local.filter(n=>n.job==='Farmer'||n.genesis?.occupation==='Farmer').length*.2*dt- local.reduce((v,n)=>v+(n.genesis?.hunger||n.hunger||0),0)*.0003*dt,0,999);
+   h.population=local.length;const workers=job=>local.filter(n=>n.job===job&&!n.kidnappedTo&&!n.injury?.down&&n.genesis?.target==null).length;
+   h.food=clamp((h.food||0)+(workers('Farmer')*.24+workers('Fisher')*.15+workers('Hunter')*.13-local.length*.025)*dt,0,999);
+   h.wood=clamp((h.wood||0)+(workers('Smith')*.08+workers('Farmer')*.04)*dt,0,999);h.herbs=clamp((h.herbs||0)+workers('Herbalist')*.12*dt,0,999);h.stones=clamp((h.stones||0)+workers('Smith')*.025*dt,0,999);h.silver=clamp((h.silver||0)+workers('Merchant')*.14*dt,0,999);h.prosperity=clamp((h.prosperity||50)+(h.food>20?.05:-.12)*dt,0,100);
+   for(const f of z.factions.filter(f=>f.habitatId===h.id&&f.active)){const n=f.members.length;f.dedication=Math.min(100,Math.round(f.members.map(id=>s.npcs.find(q=>q.id===id)?.loyalty||0).reduce((a,b)=>a+b,0)/Math.max(1,n)));f.level=Math.max(1,Math.min(12,1+Math.floor((n+(f.treasury||0)/120+(f.cultPowerScore||0)/20)/5)));f.treasury=Math.min(50000,(f.treasury||0)+workers('Merchant')*.04*dt)}
    h.alert=local.some(n=>n.hostile)?2:Math.max(0,(h.alert||0)-.02*dt);
    for(const f of z.factions.filter(f=>f.habitatId===h.id&&f.active)){
     const head=s.npcs.find(n=>n.id===f.leaderId&&C().living(n));
     if(!head||f.type==='Cult'&&f.cultPower==='Strongest rules'){const candidates=f.members.map(id=>s.npcs.find(n=>n.id===id)).filter(n=>n&&C().living(n)).sort((a,b)=>(((b.realm||0)*100+(b.strength||0)*2+(b.willpower||0))-((a.realm||0)*100+(a.strength||0)*2+(a.willpower||0))));if(candidates.length){f.leaderId=candidates[0].id;candidates[0].factionRole=(f.type==='Sect'?'Sect Master':f.type==='Clan'?'Clan Leader':f.type==='Cult'?'Cult Master':'Family Patriarch');candidates[0].leader=true}}
-    if(f.type==='Cult'&&/Sacrifice/.test(f.doctrine)&&z.clock>=(f.ritual.nextAt||9999)){
+    if(f.type==='Cult'&&/Sacrifice/.test(f.doctrine)&&z.clock>=(f.ritual.nextAt||9999)&&!s.npcs.some(n=>n.kidnappedTo===f.id&&C().living(n))){
      f.ritual.lastAt=z.clock;f.ritual.nextAt=z.clock+150+Math.random()*160;const target=s.npcs.find(n=>C().living(n)&&n.homeHabitatId!==h.id&&!n.kidnappedTo&&n.factionId!==f.id&&Math.hypot(n.x-h.x,n.z-h.z)<95&&!s.followers.includes(n.id));
-     if(target){target.kidnappedTo=f.id;target.kidnapAt=z.clock;target.hostile=true;f.ritual.raids++;f.history.unshift('A blood raid seized '+target.name);f.history=f.history.slice(0,12);if(root.MurimCore?.log)C().log(s,f.name+' abducted '+target.name+' for a forbidden ritual')}
+     if(target)capture(s,target,f);
     }
    }
   }
   for(const n of s.npcs){
    if(!C().living(n))continue;
-   if(n.auraOn||n.auraActive){n.auraOn=false;n.auraActive=false;n.auraGlow=0}
-   if(n.kidnappedTo&&z.clock-(n.kidnapAt||0)>35){const f=z.factions.find(x=>x.id===n.kidnappedTo);if(f){f.ritual.sacrifices++;f.ritual.lastSacrifice=n.name;f.cultPowerScore=(f.cultPowerScore||0)+Math.max(1,(n.realm||0)+1)*12;const grade=(n.realm||0)>=7?'high':(n.realm||0)>=3?'mid':'low';f.inventory[grade+'QiCore']+=Math.max(1,(n.realm||0)+1);f.history.unshift('Sacrificed '+n.name+' · ascension power '+(n.realm||0));}n.kidnappedTo=null;n.hostile=false;n.active=false;n.hp=0;n.dead=s.day||1;n.vesselClaimed=false;n.auraOn=false;n.auraActive=false;n.corpsePosition={x:n.x,z:n.z};if(n.genesis)n.genesis.goal='Sacrificed in a blood rite';C().kill(s,n)}
+   if(n.kidnappedTo&&!n.captive){const f=z.factions.find(x=>x.id===n.kidnappedTo),h=[...z.cities,...z.villages].find(h=>h.id===f?.habitatId);if(h){n.captive={deadline:z.clock+180,homeX:n.x,homeZ:n.z,hostile:!!n.hostile,atX:h.x+3,atZ:h.z+3};n.x=n.captive.atX;n.z=n.captive.atZ;n.hostile=false}else n.kidnappedTo=null}
+   if(n.kidnappedTo&&n.captive&&z.clock>=n.captive.deadline){const f=z.factions.find(x=>x.id===n.kidnappedTo);if(f){f.ritual.sacrifices++;f.ritual.lastSacrifice=n.name;f.cultPowerScore=(f.cultPowerScore||0)+Math.max(1,(n.realm||0)+1)*12;const grade=(n.realm||0)>=7?'high':(n.realm||0)>=3?'mid':'low';f.inventory[grade+'QiCore']+=Math.max(1,(n.realm||0)+1);f.history.unshift('Sacrificed '+n.name+' · ascension power '+(n.realm||0));}n.kidnappedTo=null;delete n.captive;n.hostile=false;n.active=false;n.hp=0;n.dead=s.day||1;n.vesselClaimed=false;n.auraOn=false;n.auraActive=false;n.corpsePosition={x:n.x,z:n.z};if(n.genesis)n.genesis.goal='Sacrificed in a blood rite';C().kill(s,n)}
   }
  }
  function biomeColor(b){return b.includes('coastal')?'Coastal marsh':b.includes('mountain')||b.includes('highland')?'Highland':b.includes('bamboo')?'Bamboo forest':b.includes('river')?'River valley':'Temperate forest'}
@@ -323,7 +333,7 @@
  function choosePlayerClass(s,value){if(!CLASSES.includes(value))return{ok:false,reason:'Unknown class'};if(s.class)return{ok:false,reason:'Class already chosen'};s.class=value;return{ok:true,message:'You became '+value}}
  function choosePlayerJob(s,value){if(!JOBS.includes(value))return{ok:false,reason:'Unknown job'};if(s.job)return{ok:false,reason:'Job already chosen'};s.job=value;return{ok:true,message:'You took the '+value+' job'}}
  function harvestIngredient(s,key,amount){const valid=['rice','meat','herbs','mushroom','fish','spice'];if(!valid.includes(key))return{ok:false,reason:'Unknown ingredient'};s.cooking=s.cooking||{ingredients:{},meals:[]};s.cooking.ingredients[key]=(s.cooking.ingredients[key]||0)+Math.max(1,Math.floor(amount||1));return{ok:true,message:'Collected '+key}}
- root.MurimCivilization={init,tick,build,state:null,CITY_DEFS,VILLAGE_POINTS,FACTION_NAMES,CLASSES,JOBS,ROOTS,cityAt,setClass,setJob,createPlayerFaction,enroll,claimTile,deposit,withdraw,darkEligible,harvestCore,giveCore,possess,playerDeath,takeover,cook,harvestIngredient,choosePlayerClass,choosePlayerJob};
+ root.MurimCivilization={init,tick,build,capture,rescue,captives,trade,state:null,CITY_DEFS,VILLAGE_POINTS,FACTION_NAMES,CLASSES,JOBS,ROOTS,cityAt,setClass,setJob,createPlayerFaction,enroll,claimTile,deposit,withdraw,darkEligible,harvestCore,giveCore,possess,playerDeath,takeover,cook,harvestIngredient,choosePlayerClass,choosePlayerJob};
  const oldInit=root.MurimCivilization.init;
  root.MurimCivilization.init=function(s){const z=oldInit(s);root.MurimCivilization.state=z;return z};
 })(typeof window==='undefined'?globalThis:window);

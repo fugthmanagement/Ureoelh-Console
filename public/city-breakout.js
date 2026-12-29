@@ -1,7 +1,7 @@
 /* CITY BREAKOUT — original Ureoelh open-city simulation. 800x450 logical canvas. */
 // Phase 1 vertical slice: release-to-home chapter, open exploration, starter economy and weather-reactive residents.
 (()=>{const U=window.Ureoelh,old=U.enginesFor,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),TAU=Math.PI*2;
-U.catalog.push({id:'citybreakout',title:'City Breakout',genre:'Open World',color:'#45e6ff',description:'Fresh out of prison, build a new life in a neon city. Explore freely, meet people, earn cash and shape your next move.',controls:'Move with the joystick or arrows. Tap A / Action near people, stores and activities. Tap the city to interact with nearby points.',art:'city'});
+const cityEntry={id:'citybreakout',title:'Maverick City',genre:'Action',color:'#45e6ff',description:'Explore a living open city, work, meet residents, ride, run businesses and shape your own story.',controls:'Move with the joystick or arrows. Tap Action near people, vehicles and stores. Open the map to plan your route.',art:'target'};const existingCity=U.catalog.find(g=>g.id===cityEntry.id);if(existingCity)Object.assign(existingCity,cityEntry);else U.catalog.push(cityEntry);
 function make(ctx,api){
 const W=800,H=450,world={w:2600,h:1900},saveKey='ureoelh-citybreakout-save-v1';
 let s;try{s=JSON.parse(localStorage.getItem(saveKey)||'null')}catch{s=null}

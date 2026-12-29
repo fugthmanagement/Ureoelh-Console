@@ -35,7 +35,7 @@ export function init(Q,W){
  const all=()=>[...folk,...Q.raiders,...EX.actors].filter(a=>a.g.visible&&a.hp>0&&!(a.down>0));
  const mk=(text,css)=>{const e=document.createElement('button');e.textContent=text;e.style.cssText='position:fixed;z-index:4;'+css;e.hidden=true;document.body.append(e);return e};
  const bAim=mk('🎯 Aim','right:10px;top:30%;min-height:44px'),info=mk('','left:50%;transform:translateX(-50%);bottom:28px;white-space:nowrap;pointer-events:none;background:#160b10e6;border:1px solid #ff3b4e;color:#fff');
- bAim.onclick=()=>{const l=all().filter(a=>a.pos.distanceTo(hero.pos)<40).sort((a,b)=>a.pos.distanceTo(hero.pos)-b.pos.distanceTo(hero.pos));aim=l.length?l[(l.indexOf(aim)+1)%l.length]:null;if(!aim)say('Nobody to aim at.',2)};
+ bAim.id='qiAim';bAim.onclick=()=>{const l=all().filter(a=>a.pos.distanceTo(hero.pos)<40).sort((a,b)=>a.pos.distanceTo(hero.pos)-b.pos.distanceTo(hero.pos));aim=l.length?l[(l.indexOf(aim)+1)%l.length]:null;if(!aim)say('Nobody to aim at.',2)};
  addEventListener('pointerup',e=>{if(e.target.tagName!=='CANVAS'||Q.mode!=='play')return;let best=null,bd=55;for(const a of all()){const p=a.pos.clone();p.y+=1.2;p.project(Q.camera);if(p.z>1)continue;const d=hyp((p.x*.5+.5)*innerWidth-e.clientX,(-p.y*.5+.5)*innerHeight-e.clientY);if(d<bd){bd=d;best=a}}if(best)aim=best});
  function aimTick(){bAim.hidden=false;if(aim){const dead=aim.hp<=0||aim.rec?.dead,gone=!all().includes(aim)||aim.pos.distanceTo(hero.pos)>60;if(dead||gone){if(dead)say(`☠ ${aim.name} has died.`,3);else if(aim.down>0)say(`${aim.name} is down.`,3);aim=null}}
   ring.visible=info.hidden=!!aim;info.hidden=!aim;if(!aim)return;ring.position.set(aim.pos.x,aim.pos.y+.15,aim.pos.z);info.textContent=`🎯 ${aim.name} · Lv.${(aim.rank|0)+1} ${Q.rankName(aim.rank|0)} · HP ${Math.ceil(aim.hp)}/${Math.ceil(aim.max)}`;
@@ -45,15 +45,14 @@ export function init(Q,W){
  let inside=false;const veil=document.createElement('div');veil.style.cssText='position:fixed;inset:0;background:#6a1fd0;mix-blend-mode:color;opacity:.75;pointer-events:none;display:none';document.querySelector('canvas').after(veil);
  const undead=()=>Q.undead||[];
  function enter(v){inside=v;veil.style.display=v?'block':'none';aim=null;if(!v){for(const a of [...folk,...Q.raiders,...EX.actors])if(!a.undead)a.g.visible=!a.away}say(v?'You step into your Domain.':'You return to the living world.')}
- function toDomain(u){u.dom=true;u.pos.set(rnd(-14,20),Q.ground(0),rnd(-14,16))}
+ function toDomain(u){u.dom=true;u.recalled=false;if(!EX.actors.includes(u))EX.actors.push(u);u.pos.set(rnd(-14,20),Q.ground(0),rnd(-14,16))}
  function banish(){const a=aim;if(!a)return say('Aim at someone first (🎯 or tap them).');if(a.undead){toDomain(a);aim=null;return say('Sent to the Domain.')}
   if(!(a.enemy||a.rec&&(a.rec.side==='bandit'||a.rec.side==='mainland')))return say('Only enemies and your undead can be sent.');if((a.rank|0)>Q.state.step+2)return say(`${a.name} is too strong to drag across.`);
   const rank=a.rank|0;if(a.rec){a.rec.dead=true;W.unbody(a.rec.id)}else Q.fall(a,hero);aim=null;const u=Q.raiseUndead?.(rank);if(u)toDomain(u);say(`${a.name} is dragged into your Domain and rises as yours.`,5);Q.save()}
- function menu(){Q.chat('🌌 Domain',`${undead().length} undead · ${undead().filter(u=>u.dom).length} in the Domain`,[[inside?'Leave the Domain':'Enter the Domain',()=>enter(!inside)],[`Send my aimed target${aim?': '+aim.name:''}`,banish],['Send all my undead there',()=>{undead().forEach(toDomain);say('Your dead return to the Domain.')}],['Call my undead to me',()=>{for(const u of undead()){u.dom=false;u.pos.set(hero.pos.x+rnd(-4,4),hero.pos.y,hero.pos.z+rnd(-4,4))}}]])}
+ function menu(){Q.chat('🌌 Domain',`${undead().length} undead · ${undead().filter(u=>u.dom).length} in the Domain`,[[inside?'Leave the Domain':'Enter the Domain',()=>enter(!inside)],[`Send my aimed target${aim?': '+aim.name:''}`,banish],['Send all my undead there',()=>{undead().forEach(toDomain);say('Your dead return to the Domain.')}],['Call my undead to me',()=>{for(const u of undead()){u.dom=false;u.recalled=false;if(!EX.actors.includes(u))EX.actors.push(u);u.pos.set(hero.pos.x+rnd(-4,4),hero.pos.y,hero.pos.z+rnd(-4,4))}}]])}
  Q.domain={menu};
- let restored=false;
- function undeadTick(dt){const st=S();if(!restored&&Q.raiseUndead){restored=true;for(const d of st.undead||[]){const u=Q.raiseUndead(d.rank);if(u)u.uid=d.uid;if(u&&d.branch){u.branch=d.branch;const h=(Q.state.lore?.branches||[]).find(b=>b.id===d.branch);if(h)u.pos.set(h.x,Q.ground(h.x),h.z)}if(u&&d.x!==undefined&&!d.dom)u.pos.set(d.x,Q.ground(d.x),d.z);if(u&&d.dom)toDomain(u)}}if(restored)st.undead=undead().map(u=>({rank:u.rank,x:u.pos.x,z:u.pos.z,dom:!!u.dom,branch:u.branch,uid:u.uid}));
-  for(const u of undead()){u.undead=true;if(u.away){u.g.visible=false;continue}u.g.visible=!!u.dom===inside;if(u.dom){if(!u.to||u.pos.distanceTo(u.to)<1||(u.wt-=dt)<0){u.to=new T.Vector3(rnd(-14,24),u.pos.y,rnd(-16,18));u.wt=8}const d=u.pos.distanceTo(u.to)||1;Q.step(u,(u.to.x-u.pos.x)/d*1.4*dt,(u.to.z-u.pos.z)/d*1.4*dt);u.face=Math.atan2(u.pos.x-u.to.x,u.pos.z-u.to.z)}}}
+ function undeadTick(dt){
+  for(const u of undead()){u.undead=true;if(u.recalled||u.away){u.g.visible=false;continue}u.g.visible=!!u.dom===inside;if(u.dom){if(!u.to||u.pos.distanceTo(u.to)<1||(u.wt-=dt)<0){u.to=new T.Vector3(rnd(-14,24),u.pos.y,rnd(-16,18));u.wt=8}const d=u.pos.distanceTo(u.to)||1;Q.step(u,(u.to.x-u.pos.x)/d*1.4*dt,(u.to.z-u.pos.z)/d*1.4*dt);u.face=Math.atan2(u.pos.x-u.to.x,u.pos.z-u.to.z)}}}
  EX.after.push(()=>{if(!inside)return;for(const a of [...folk,...Q.raiders,...EX.actors])if(!a.undead){a.g.visible=false;a.tag.hidden=true;a.swing=0}});
  /* ---------- clock ---------- */
  let t=0,first=true;

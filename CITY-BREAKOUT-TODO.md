@@ -116,3 +116,10 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] Business-specific generic interiors, real inventory purchases and neighborhood check-ins; canonical shops have matching furnishings and staffed counters; in-world manual-aim practice range and revised gear wheel.
 - [x] Browser campaign and NPC ecosystem regressions; screenshot inspections of expanded streets, shops, beach, swimming, range and portrait/landscape gear.
 - [ ] Physical Android performance on multiple devices, full long-running city simulation, all alternative mission paths, higher-detail custom character art and a full rigid-body solver remain future testing/work.
+
+
+## Distributed business/franchise pass (32.9)
+- [x] Distributed store branches and independent shops through the enlarged neighborhoods instead of concentrating the main businesses downtown.
+- [x] Stable resident owner/operator IDs and branch-specific services/finances.
+- [x] Whole-city business finder with category and district filters, owner/name/address search, grouped map markers, and navigation to selected businesses.
+- [ ] Physical Android playtest of all new branch kinds and map performance.

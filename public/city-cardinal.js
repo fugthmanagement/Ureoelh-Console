@@ -1,5 +1,5 @@
 // CARDINAL: the city director. State -> District -> Street (city-goap) -> Agent. Shared events, records, residents, police budget.
-import {G,person,panel,say,save} from './city3d.js?v=24';
+import {G,person,panel,say,save} from './city3d.js?v=25';
 import {agent} from './goap.js?v=1';
 import {POP,DISTRICTS as DIST} from './city-population.js?v=4';
 export {POP};

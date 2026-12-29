@@ -23,14 +23,22 @@ function walk(dir, base, out) {
   return out;
 }
 
-// games.json: the catalog the Android home screen draws, taken from games.js.
+// Build the Android home catalog from the same game registration modules as the web.
 try {
-  const src = fs.readFileSync(path.join(root, 'games.js'), 'utf8');
-  const m = src.match(/const catalog=(\[[\s\S]*?\])\.map\(/);
-  const games = eval(m[1]).map(([id, title, genre, color, description]) => ({ id, title, genre, color, description }));
-  fs.writeFileSync(path.join(root, 'games.json'), JSON.stringify(games, null, 1) + '\n');
+  const vm = require('node:vm');
+  const context = vm.createContext({window: {}});
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)].map(m=>m[1].split('?')[0]);
+  const catalogModules = new Set(['games.js','tycoon.js','casual.js','advanced-games.js','world-rpg.js','harvest-empire.js','vector-operations.js','modern-arcade.js','city-breakout.js']);
+  for (const file of scripts.filter(x=>catalogModules.has(x))) {
+    vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file,timeout:2000});
+  }
+  const catalog = context.window.Ureoelh?.catalog;
+  if (!Array.isArray(catalog) || catalog.length < 20) throw Error('Web catalog incomplete');
+  const games = [...new Map(catalog.map(g=>[g.id,g])).values()].map(({id,title,genre,color,description}) => ({id,title,genre,color,description}));
+  fs.writeFileSync(path.join(root,'games.json'),JSON.stringify(games,null,1)+'\n');
 } catch (e) {
-  console.error('games.json not generated: ' + e.message);
+  console.error('games.json not generated: '+e.message);
   process.exit(1);
 }
 

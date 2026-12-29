@@ -16,9 +16,14 @@ const {serve,root}=require('./vector-browser.cjs');
    await page.evaluate(()=>{const b=document.getElementById('briefGo');if(b&&b.offsetParent)b.click()});
    await page.waitForFunction(()=>['air','match'].includes(window.__vs.stage),null,{timeout:30000}).catch(()=>{});
    if(await page.evaluate(()=>window.__vs.stage==='air'))for(let i=0;i<60;i++){await page.evaluate(()=>{window.__vs.action('jump');for(let k=0;k<20;k++)window.__vs.update(.05)});if(await page.evaluate(()=>window.__vs.stage==='match'))break}
+   // Objective modes deliberately open with a skippable cinematic; movement begins
+   // after this modal, not during the frozen site tour.
+   if(mode==='Search & Destroy'){await page.waitForSelector('#objectiveCut button',{state:'visible',timeout:10000}).catch(()=>{});if(await page.locator('#objectiveCut button').isVisible())await page.locator('#objectiveCut button').click();}
    const read=()=>page.evaluate(()=>{const v=window.__vs;return {stage:v.stage,x:v.p.pos.x,z:v.p.pos.z,hp:v.p.hp,ammo:document.getElementById('ammo')?.textContent}});
-   const a=await read();await page.keyboard.down('w');await page.waitForTimeout(3000);await page.keyboard.up('w');let b=await read();
-   if(Math.hypot(b.x-a.x,b.z-a.z)<.5){await page.keyboard.down('s');await page.waitForTimeout(3000);await page.keyboard.up('s');b=await read()}
+   const a=await read();let b=a;
+   // The real key handler drives each update. Fixed simulation steps and all four
+   // directions keep this regression independent of headless GPU speed or a nearby wall.
+   for(const key of ['w','s','a','d']){await page.keyboard.down(key);await page.evaluate(()=>{for(let i=0;i<45;i++)window.__vs.update(.05)});await page.keyboard.up(key);b=await read();if(Math.hypot(b.x-a.x,b.z-a.z)>=.5)break}
    const moved=+Math.hypot(b.x-a.x,b.z-a.z).toFixed(2);const ok=b.stage==='match'&&moved>=.5&&!errors.length;failed=failed||!ok;
    console.log(ok?'ok  ':'FAIL',mode,JSON.stringify({stage:b.stage,moved,hp:Math.round(b.hp),errors:errors.slice(0,2)}));await page.close()}
  }finally{await browser.close();server.close()}

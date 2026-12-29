@@ -200,6 +200,7 @@ public class MainActivity extends Activity {
                 if (id.equals("murim")) path = "murim.html";
                 else if (id.equals("qicube")) path = "qicube.html";
                 else if (id.equals("citybreakout")) path = "city.html";
+                else if (id.equals("fps")) path = "vector3d.html";
                 else if (id.equals("soccer") || id.equals("hoops") || id.equals("football") || id.equals("tennis"))
                     path = "sports.html?game=" + id;
                 else path = "play.html?game=" + Uri.encode(id);
@@ -238,6 +239,7 @@ public class MainActivity extends Activity {
         if (path.equals("city.html")) return "citybreakout";
         if (path.equals("qicube.html")) return "qicube";
         if (path.equals("murim.html")) return "murim";
+        if (path.equals("vector3d.html")) return "fps";
         try (InputStream in=store.open("games.json")) {
             ByteArrayOutputStream out=new ByteArrayOutputStream(); byte[] b=new byte[4096]; int n;
             while((n=in.read(b))>0) out.write(b,0,n);

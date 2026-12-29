@@ -15,8 +15,8 @@ android {
         minSdk 24
         targetSdk 34
         def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int
-        versionCode 29300 + run
-        versionName "29.3.${run}"
+        versionCode 32900 + run
+        versionName "32.9.${run}"
         buildConfigField 'String', 'APK_URL', '"https://github.com/fugthmanagement/Ureoelh-Console/releases/download/apk-latest/Ureoelh-latest.apk"'
         // Selectable live content sources. GitHub raw serves the public/ files directly from main.
         buildConfigField 'String', 'GITHUB_RAW_SITE_URL', '"https://raw.githubusercontent.com/fugthmanagement/Ureoelh-Console/main/public/"'

@@ -20,10 +20,6 @@ export function dressMap(name,c,limit){
   for(let z=-L*.8;z<L*.8;z+=6){flat(0,z,.25,2,light,.07)}
  }
 
- for(const x of [-L*.68,0,L*.68])flat(x,0,7,L*1.7,stone);
- for(const z of [-L*.52,L*.52])flat(0,z,L*1.45,5,stone,.045);
- flat(0,0,L*1.45,5,light,.06);
- for(let z=-L*.8;z<L*.8;z+=6){flat(0,z,.25,2,light,.07)}
  /* bomb sites, placed where Search and Destroy puts them */
  const letter={A:[[-1,0,.3,3],[1,0,.3,3],[0,-1.4,2.3,.3],[0,.1,2.3,.3]],B:[[-1,0,.3,3.2],[0,-1.5,2,.3],[0,0,2,.3],[0,1.5,2,.3],[1,-.75,.3,1.3],[1,.75,.3,1.3]],C:[[-1,0,.3,3],[0,-1.4,2.3,.3],[0,1.4,2.3,.3]]};
  for(const [id,fx,fz] of [['A',.2,-.52],['B',.42,0],['C',.2,.52]]){const x=L*fx,z=L*fz;for(const s of [-1,1]){flat(x,z+s*4.6,9.5,.3,'#e0a526',.09);flat(x+s*4.6,z,.3,9.5,'#e0a526',.09)}for(const [a,b,w,d] of letter[id])flat(x+a,z+b,w,d,'#e8442e',.1)}
@@ -37,7 +33,7 @@ export function dressMap(name,c,limit){
  for(const x of [-L*.84,L*.84])for(let z=-L*.75;z<=L*.75;z+=L*.5){box(scene,'#2b2f31',x,2.4,z,.18,4.8,.18);box(scene,night?'#2ef2ff':'#ffe6a0',x,4.9,z,.7,.3,.7)}
  /* wall trim and the town beyond the wall */
  for(const s of [-1,1]){box(scene,dark,0,5.15,s*(limit+.2),limit*2,.4,1.4);box(scene,dark,s*(limit+.2),5.15,0,1.4,.4,limit*2)}
- for(let i=0;i<40;i++){const side=i%4,t=-limit+((i/4|0)+.5)*(limit/5),h=8+(i*7)%9,w=6+(i*5)%5,out=limit+6+(i%3)*2,x=side<2?t:(side===2?-out:out),z=side<2?(side?out:-out):t,col=[stone,light,dark][i%3];
+ if(!['Mid-City','Downtown','Subway','Neighborhood','Iron District','Neon District'].includes(name)||!T)for(let i=0;i<40;i++){const side=i%4,t=-limit+((i/4|0)+.5)*(limit/5),h=8+(i*7)%9,w=6+(i*5)%5,out=limit+6+(i%3)*2,x=side<2?t:(side===2?-out:out),z=side<2?(side?out:-out):t,col=[stone,light,dark][i%3];
   box(scene,col,x,h/2,z,w,h,w);box(scene,dark,x,h+.3,z,w+.6,.6,w+.6);const front=side<2?[x,z+(side?-w/2-.05:w/2+.05),1.1,.08]:[x+(side===2?w/2+.05:-w/2-.05),z,.08,1.1];
   for(let y=3;y<h-1;y+=3)box(scene,night&&(i+y)%2?'#ffdf6e':'#2c3940',front[0],y,front[1],front[2],1.3,front[3]);if(i%5===0){box(scene,light,x,h+2,z,w*.5,3,w*.5);box(scene,dark,x,h+4,z,w*.3,1,w*.3)}}
  /* Distant city is a single front-facing atlas on each horizon edge, not dozens of live buildings. */
@@ -49,7 +45,7 @@ export function dressMap(name,c,limit){
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=1;
   const mat=new T.MeshBasicMaterial({map:tex,side:T.FrontSide,depthWrite:false});
   for(const [px,pz,rot] of [[0,-limit-25,0],[0,limit+25,Math.PI],[-limit-25,0,Math.PI/2],[limit+25,0,-Math.PI/2]]){
-   const plane=new T.Mesh(new T.PlaneGeometry(limit*3.1,42),mat);plane.position.set(px,20,pz);plane.rotation.y=rot;plane.userData.noCull=true;scene.add(plane)
+   const plane=new T.Mesh(new T.PlaneGeometry(limit*3.1,42),mat);plane.position.set(px,20,pz);plane.rotation.y=rot;plane.userData.noCull=true;plane.userData.keep=true;plane.userData.vectorHorizon=true;scene.add(plane)
   }
  }
 

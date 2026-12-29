@@ -23,10 +23,10 @@ assert.match(game,/fictional off-screen score/,'risky opportunity is abstracted 
 assert.match(game,/YOUR APARTMENT/,'apartment destination is present');
 assert.match(game,/localStorage\.setItem\(saveKey/,'chapter progress is locally saved');
 assert.match(game,/clock%720/,'day/night cycle affects city lighting');
-assert.match(index,/city-breakout\.js\?v=2/,'library loads City Breakout engine');
-assert.match(player,/city-breakout\.js\?v=2/,'standalone player loads City Breakout engine');
+assert.match(index,/city-breakout\.js\?v=3/,'library loads City Breakout engine');
+assert.match(player,/city-breakout\.js\?v=3/,'standalone player loads City Breakout engine');
 assert.match(app,/citybreakout/,'host enables mobile controls for City Breakout');
-assert.match(sw,/city-breakout\.js\?v=2/,'offline cache includes City Breakout engine');
+assert.match(sw,/city-breakout\.js\?v=3/,'offline cache includes City Breakout engine');
 assert.match(sw,/thumbs\/citybreakout\.svg/,'offline cache includes City Breakout artwork');
 assert.ok(fs.existsSync('public/thumbs/citybreakout.svg'),'library artwork exists');
 console.log('PASS City Breakout catalog, opening, city collision, economy, social, weather, save, touch, and offline integration');

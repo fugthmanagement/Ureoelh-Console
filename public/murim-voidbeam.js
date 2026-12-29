@@ -12,7 +12,7 @@
   if(d>55)return{ok:false,reason:'Void Beam target is beyond 55 metres'};
   if((s.qi||0)<55)return{ok:false,reason:'Void Beam requires 55 Qi'};
   s.qi-=55;n.infernalPrisoned=true;n.hostile=false;n.arrived=false;n.region=-99;n.genesis=n.genesis||{};n.genesis.target=null;n.genesis.threat=0;n.genesis.walk=false;n.genesis.goal='Trapped in the Domain Plane';
-  const servants=[...new Set([...(q.boundIds||[]),...(q.temporaryIds||[])])].map(uid=>s.npcs.find(x=>x.id===uid)).filter(x=>x&&x.infernalUndead);
+  const servants=[...new Set([...(q.boundIds||[]),...(q.temporaryIds||[])])].map(uid=>s.npcs.find(x=>x.id===uid)).filter(x=>x&&x.infernalUndead&&!x.dead&&x.hp>0&&!x.vesselClaimed);
   const now=(s.day||1)*120+(s.time||0);q.prisoners[n.id]={id:n.id,hp:n.hp,maxHp:n.maxHp||100,nextBattle:now+2,nextAttempt:now+30,escapeAt:0,escapePoint:null,defenders:servants.map(x=>({id:x.id,hp:Math.max(1,x.hp||x.maxHp||100),maxHp:Math.max(1,x.maxHp||100),power:power(x)})),wins:0,attempts:0};
   root.MurimDialogue?.remember(n,'Was taken by the Void Beam','Imprisoned in the Infernal Domain');
   C()?.log(s,n.name+' was pulled into the Infernal Domain by the Void Beam.');
@@ -24,7 +24,7 @@
   return spots[(Math.abs((s.seed||1)*31+(id||0)*17+((s.day||1)*13)+Math.floor(s.time||0))|0)%spots.length];
  }
  function tick(s,dt){
-  if(!s||s.soul)return;const q=state(s),now=(s.day||1)*120+(s.time||0);
+  if(!s)return;const q=state(s),now=(s.day||1)*120+(s.time||0);
   for(const [key,p] of Object.entries(q.prisoners)){
    const n=s.npcs.find(x=>String(x.id)===String(key));if(!n){delete q.prisoners[key];continue}
    if(p.escapeAt){
