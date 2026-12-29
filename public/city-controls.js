@@ -13,11 +13,14 @@ const css=document.createElement('style');css.textContent=`
 #sideActionBtn{grid-area:1/1}#freeAimBtn{grid-area:3/2;background:#143140e8;border-color:#9cc3cc}#run{grid-area:4/2}#atkBtn{grid-area:4/3}
 #atkBtn{background:#b3202ecc!important;font-size:14px!important;font-weight:800}
 #weaponBtn{font-size:26px!important}#hud{right:80px!important} #act,#sideActionBtn{font-size:10px!important;overflow-wrap:anywhere}
-#mission{bottom:auto!important;top:148px;max-width:70vw!important;font-size:12px}
+#mission{top:auto!important;bottom:10px!important;width:max-content;max-width:min(440px,calc(100vw - 300px))!important;font-size:12px;line-height:1.3;white-space:normal!important;text-align:center;z-index:4}
+#mission:empty{display:none}
+@media(orientation:portrait){#mission{bottom:calc(150px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 100px)!important}}
 #moreBtn{position:fixed;right:62px;top:10px;width:44px;height:38px;padding:0;z-index:6}
 #tray{position:fixed;right:10px;top:54px;z-index:9;display:flex;flex-direction:column;align-items:stretch;gap:6px;max-height:60vh;overflow:auto;padding:8px;background:#0b1024f5;border:1px solid #39e8ff;border-radius:14px}
 #tray>button{position:static!important;transform:none!important;width:150px!important;min-height:40px;height:auto!important;margin:0;font-size:14px!important;border-radius:10px!important}
-#sideRing,#sideTag{top:150px!important}
+#sideRing{top:150px!important}
+#policeHud{position:fixed;right:12px;top:148px;z-index:5;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;pointer-events:none;font:800 11px system-ui;color:#fff;text-shadow:0 1px 3px #000}
 #say{top:56px!important;max-width:38vw;pointer-events:none}
 @media(max-width:560px) and (orientation:portrait){#say{top:205px!important;width:min(300px,76vw);max-width:76vw}}
 #stick[hidden],#drive[hidden],#acts>button[hidden],#tray[hidden]{display:none!important}

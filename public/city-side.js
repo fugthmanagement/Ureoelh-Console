@@ -6,8 +6,8 @@ const el=(css,text,tag='div')=>{const e=document.createElement(tag);e.style.cssT
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const tracked=()=>list().find(h=>h.id===S().sideTrack);
 /* ---- incoming calls: a card at the side, the game keeps going ---- */
-const ring=el('position:fixed;right:8px;top:64px;width:min(250px,60vw);z-index:9;background:#10172cf2;border:1px solid #39e8ff;border-radius:16px;color:#fff;padding:10px;font:600 13px system-ui'),tag=el('position:fixed;right:8px;top:64px;z-index:8;background:#10172ce6;border:1px solid #ffd36a;border-radius:12px;color:#fff;font:800 12px system-ui;padding:7px 10px;text-align:right;white-space:pre');
-ring.hidden=tag.hidden=true;ring.id='sideRing';tag.id='sideTag';document.body.append(ring,tag);
+const ring=el('position:fixed;right:8px;top:64px;width:min(250px,60vw);z-index:9;background:#10172cf2;border:1px solid #39e8ff;border-radius:16px;color:#fff;padding:10px;font:600 13px system-ui');
+ring.hidden=true;ring.id='sideRing';document.body.append(ring);
 let ringing=null;
 function offer(h){h={id:'h'+Date.now()+(Math.random()*999|0),left:300,pay:0,...h};if(list().length>=8)return;list().push({...h,status:'new'});const item=list().at(-1);ringing={item,left:20};
  ring.replaceChildren(el('font-weight:900','📱 '+h.from),el('margin:4px 0;opacity:.9',h.text));
@@ -65,7 +65,7 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;G.sideAction=null;const h=tracked();i
  for(const x of [...list()]){if(['journal','activity','delivery','contract'].includes(x.type))continue;if(x.stage==='away'){runLick(x,dt,t);continue}if((x.left-=dt)<=0){say(`Missed it: ${x.title}.`,3);drop(x);continue}if(x.type==='lick'&&x.status==='on')runLick(x,dt,t)}
  const cur=tracked();
  if(cur&&cur.status==='on'&&!['lick','journal','activity','delivery','contract'].includes(cur.type)&&!G.car&&!G.ride&&dist(me(),cur)<5){G.sideAction=G.action={label:cur.type==='favor'?'Check in · read the favor':'Finish: '+cur.title,run:()=>cur.type==='favor'?checkIn(cur):done(cur,cur.pay)}}
- tag.hidden=!cur||!ring.hidden||!!G.cine;if(cur)tag.textContent=`SIDE · ${cur.title}\n${cur.stage==='away'?'Lose the heat':['journal','activity','delivery','contract'].includes(cur.type)?'Objective':clock(cur.left)}${cur.x!==undefined&&cur.stage!=='away'?' · '+Math.round(dist(me(),cur))+'m':''}`;
+ G.sideHud=cur?`SIDE · ${cur.title}${cur.stage==='away'?' · Lose the heat':['journal','activity','delivery','contract'].includes(cur.type)?'':' · '+clock(cur.left)}`:'';
  G.blips||=[];if(cur&&cur.x!==undefined&&cur.stage!=='away')G.blips.push({x:cur.x,z:cur.z,c:'#ff9f0a'})});
 /* a job you pick yourself: listed, followed on the side */
 function add(from,title,at,pay,left=600,meta={}){const same=list().find(h=>h.title===title&&h.type===meta.type);const h=same||(list().push({id:'h'+Date.now()+(Math.random()*999|0),from,title,x:at.x,z:at.z,pay,left,status:'on',...meta}),list().at(-1));Object.assign(h,meta,{x:at.x,z:at.z,pay,left,status:'on',stage:null});S().sideTrack=h.id;say(title+' is on your side list.',3);save();return h}
