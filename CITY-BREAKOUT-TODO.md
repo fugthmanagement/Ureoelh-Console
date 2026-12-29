@@ -13,13 +13,20 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 
 ### P0 — critical fixes (finish before expansion)
 - [ ] MC-P0-01: Pistol/SMG/other game props visibly follow the actual hand; use stable grip/pose attachments, not arbitrary bounding-box offsets; fix two-hand pose, idle/walk, holster/switch, 1P/3P, indoor/seat cases. Capture all six props in real screenshots.
+  - 2026-12-29 (branch city-p0-fixes): Grip anchors done for all six third-person props (GLB and procedural hero screenshots). Still open: two-hand pose, holster/switch, first person, seated.
 - [ ] MC-P0-02: One responsive HUD renderer for main/side/contact/random objectives, no duplicate center/right card. Police wanted/search ring must occupy a reserved region; preserve radar, health, timer, dialogue and controls. Test small landscape, portrait and safe areas.
-- [ ] MC-P0-03: Reproduce police dispatched-but-not-arriving. Inspect wait/empty-route retries, timeouts, jurisdiction and wanted-state expiry. Show unit/ETA/travel status/arrival and actual contact; no teleport or fake arrival.
+  - 2026-12-29 (branch city-p0-fixes): Duplicate side card and arrival banner removed, police ring given its own spot. Still open: portrait/safe-area check on a phone.
+- [x] MC-P0-03: Reproduce police dispatched-but-not-arriving. Inspect wait/empty-route retries, timeouts, jurisdiction and wanted-state expiry. Show unit/ETA/travel status/arrival and actual contact; no teleport or fake arrival.
+  - 2026-12-29 (branch city-p0-fixes): Mutual aid, stuck-unit release, search waits for units, on-foot approach, unit distance on HUD (tests/city-dispatch-reach-browser.cjs).
 - [ ] MC-P0-04: Vehicle context names correct fictional model/class/color/seat and occupancy. Switching vehicles updates state and HUD immediately; dispatch retains the observed suspect vehicle separately from player selection.
+  - 2026-12-29 (branch city-p0-fixes): Vehicle description toast (model, colour, driver). Still open: class/seat detail, separate suspect vehicle.
 - [ ] MC-P0-05: Motorcycle ejection recovery retains the rider-bike ID, injury, usable bike and goal. NPC gets up, attempts right/re-mount/continue, or seeks assistance/leaves/confronts based on condition. Never abandon all bikes by default or duplicate riders.
+  - 2026-12-29 (branch city-p0-fixes): Riders get up, right the bike, inspect, ride off; hurt riders leave. Still open: injury persistence, help/confront variations.
 - [ ] MC-P0-06: Car collision, blocking, grabbing/taking vehicle, photography and nearby incidents trigger actual context-appropriate occupant/civilian responses; same shared events for NPC-NPC and player-NPC. Variations: horn, wait/reroute, stop/inspect, objection, conversation, assistance, report, proportionate confrontation. Persistent memory and correct target, not constant hostility.
+  - 2026-12-29 (branch city-p0-fixes): Blocked driver honks then steps out; collision reactions. Still open: photography (no photo feature yet), persistent memory.
 - [ ] MC-P0-07: Canonical buildings/interiors: door, collision, light, room geometry, counter/store type, identifiable clerk, proper map/exit and camera. Fix black empty-looking interior and unreachable interactions. Re-test exterior/room restoration.
 - [ ] MC-P0-08: Reopen all five existing story missions for quality. Current marker/state-predicate and confirmation-panel structures don't satisfy an interactive authored story. Keep checkpoints and saved progress; write and test original scenes.
+  - 2026-12-29 (branch city-p0-fixes): Mission 1 rebuilt as The Keys Still Fit (played through with real buttons, survives reload). Missions 2-5 still open.
 - [ ] MC-P0-09: Unified start/pause/map/phone/journal/inventory/shop/result UI. Consistent styles, back/close and safe touch controls; only contextual buttons; no competing modals. Actual loading phases/progress/retry, model readiness; no fake timer.
 - [ ] Add scenario debug view for dispatch, vehicle associations, rider recovery, GOAP goals, event IDs and mission states; owner can copy compact defect snapshot. Keep offscreen simulation and render budgets bounded.
 - [ ] Validate blackouts/stalled world, leaving interiors, Save/Continue, controls during menus/scenes, and existing save slot isolation on mobile; maintain rollback and no uninstall requirement. Physical Android still unverified.
@@ -172,3 +179,7 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] Stable resident owner/operator IDs and branch-specific services/finances.
 - [x] Whole-city business finder with category and district filters, owner/name/address search, grouped map markers, and navigation to selected businesses.
 - [ ] Physical Android playtest of all new branch kinds and map performance.
+
+## P0 fix pass notes (branch city-p0-fixes)
+- [ ] Three browser tests already fail on main: city-rides-services, city-population (walkable routes), city-polish.
+- [ ] Physical Android check of this pass (not run).

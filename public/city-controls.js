@@ -61,8 +61,8 @@ G.hooks.push(()=>{const on=G.playing&&!G.cine&&!G.wheelOpen&&!G.phoneOpen&&!G.he
  act.hidden=!on||riding||!G.action?.label;
  run.hidden=!on||!car||riding;
  stick.hidden=!on||!!car||!!ride;drive.hidden=!on||!car||riding;
- $('itemsWheelBtn')&&($('itemsWheelBtn').hidden=!on||!!car||!!ride);auto.hidden=!on||!(car||ride);auto.textContent=riding?'Route / Stop':'Auto drive';
+ $('itemsWheelBtn')&&($('itemsWheelBtn').hidden=!on||!!car||!!ride);auto.hidden=!on||!(car||ride)||!!ride?.ks;auto.textContent=riding?'Route / Stop':'Auto drive';
  for(const id of ['sellBtn','diveBtn','cannonBtn']){const b=$(id);if(b&&(!on||riding))b.hidden=true;}
  if($('weaponBtn'))$('weaponBtn').hidden=!on||!!car||!!G.range?.active;if($('robBtn')&&(!on||riding||fighting||G.selectedTarget))$('robBtn').hidden=true;if($('aimBtn'))$('aimBtn').hidden=true;
- $('exitBtn').hidden=!on||!(car||ride);$('exitBtn').textContent=ride?'Exit ride':'Get out';
+ $('exitBtn').hidden=!on||!(car||ride)||!!ride?.ks;$('exitBtn').textContent=ride?'Exit ride':'Get out';
  more.hidden=!on;if(!on)tray.hidden=true;});

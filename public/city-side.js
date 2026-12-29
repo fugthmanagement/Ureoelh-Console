@@ -9,7 +9,7 @@ const tracked=()=>list().find(h=>h.id===S().sideTrack);
 const ring=el('position:fixed;right:8px;top:64px;width:min(250px,60vw);z-index:9;background:#10172cf2;border:1px solid #39e8ff;border-radius:16px;color:#fff;padding:10px;font:600 13px system-ui');
 ring.hidden=true;ring.id='sideRing';document.body.append(ring);
 let ringing=null;
-function offer(h){h={id:'h'+Date.now()+(Math.random()*999|0),left:300,pay:0,...h};if(list().length>=8)return;list().push({...h,status:'new'});const item=list().at(-1);ringing={item,left:20};
+function offer(h){if(G.jobs?.story?.live===0&&G.s.ks&&G.s.ks.step!=='done')return;h={id:'h'+Date.now()+(Math.random()*999|0),left:300,pay:0,...h};if(list().length>=8)return;list().push({...h,status:'new'});const item=list().at(-1);ringing={item,left:20};
  ring.replaceChildren(el('font-weight:900','📱 '+h.from),el('margin:4px 0;opacity:.9',h.text));
  const row=el('display:flex;gap:6px');for(const [t,c,f] of [['I’m in','#1f8f4e',()=>accept(item)],['Later','#333c55',()=>{}],['Pass','#8f2c3a',()=>drop(item)]]){const b=el(`flex:1;padding:8px 4px;border:0;border-radius:10px;background:${c};color:#fff;font:800 12px system-ui`,t,'button');b.onclick=()=>{ringing=null;ring.hidden=true;f();save()};row.append(b)}ring.append(row);ring.hidden=false;return item}
 function accept(h){if(!list().includes(h))return;h.status='on';S().sideTrack=h.id;if(h.type==='lick'){h.stage='pickup';h.x=h.meet.x;h.z=h.meet.z}say(h.type==='lick'?`Pick ${h.from} up first. Your main mission stays put.`:'Added to your side hustles.',4);save()}

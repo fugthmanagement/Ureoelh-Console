@@ -15,7 +15,7 @@ function arrangeContact(who,x,z){
 }
 const clearHeat=()=>G.storyHeatClear?.()??!G.wanted;
 function remark(n){const s=stage(n),who=NAMES[n],{x,z}=s.meet||=meetSpot(n);if(!s.phase){const o=G.storyStageGoal?.(n);if(o)G.markMissionObjective?.(o,true);return}if(s.phase===1){ensure(x,z,clearHeat()?'Meet '+who:'Lose the police before meeting '+who,true);return}const h=home();ensure(h.x,h.z,clearHeat()?'Return to the projects · meet '+who:'Lose the police, then return to the projects',true)}
-function setup(){if(ready||!G.jobs?.story)return;ready=true;const M=G.jobs.story.list;M.forEach((m,n)=>{const first=m.done.bind(m),start=m.start?.bind(m),who=NAMES[n];
+function setup(){if(ready||!G.jobs?.story)return;ready=true;const M=G.jobs.story.list;M.forEach((m,n)=>{if(m.scripted)return;const first=m.done.bind(m),start=m.start?.bind(m),who=NAMES[n];
  m.start=()=>{drop();G.s.mp={n,phase:0,choice:null,meet:meetSpot(n)};start?.()};
  m.done=()=>{
   if(activeSave!==G.s){drop();activeSave=G.s}
@@ -30,5 +30,5 @@ function setup(){if(ready||!G.jobs?.story)return;ready=true;const M=G.jobs.story
   if(s.phase===2){const h=home();ensure(h.x,h.z,clearHeat()?'Return to the projects · meet '+who:'Lose the police, then return to the projects');
     if(!G.car&&!G.ride&&near(h.x,h.z,7))G.storyAction={label:'Finish '+m.name,run:()=>{if(!clearHeat())return say('Lose the active police search before bringing this home.',4);s.phase=3;save()}};return false}
   if(s.phase===3){const c=s.choice,h=home();drop();G.s.mp=null;G.cutscene?.([c==='quiet'?`${who}: "Clean. Nobody even knows your name. That's power."`:`${who}: "You loud. Whole block heard. Watch your back."`],h.x,h.z);return true}
-  return false}});G.storyRemark=()=>{const n=G.jobs.story.live;if(n>=0)remark(n)}}
+  return false}});G.storyRemark=()=>{const n=G.jobs.story.live;if(n>=0&&!M[n].scripted)remark(n)}}
 setup();G.hooks.push(()=>{if(!ready)setup();if(activeSave&&activeSave!==G.s){drop();activeSave=G.s}});
