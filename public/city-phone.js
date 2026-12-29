@@ -1,55 +1,95 @@
-// Ride app: cabs, a waypoint you pick on the map, your registered vehicles (track / call) and self-driving.
-import {G,PLACES,say,panel,save,move} from './city3d.js?v=23';
-import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=25';
-const road=v=>Math.round((v-22)/44)*44+22;
-let trip=null,track=null,cab=null;
-const btn=document.createElement('button');btn.id='rideBtn';btn.textContent='🚕 Ride';btn.style.cssText='position:fixed;left:calc(50% + 62px);top:10px;z-index:5';document.body.append(btn);
-document.getElementById('say').style.top='56px';
-const current=()=>G.ride||G.car,here=()=>(current()?.g||G.hero).position;
-const setWay=to=>{G.s.ways=[{x:to.x,z:to.z}];G.s.way=G.s.ways[0];save()};
-const clearWay=()=>{G.s.ways=[];G.s.way=null};
-function drive(c,to,done){const pts=G.traffic?.laneRoute(c.g.position,to)||[];if(!pts.length){if(G.traffic?.nearest(to)?.q&&Math.hypot(c.g.position.x-to.x,c.g.position.z-to.z)<8){trip={c,pts:[],done,goal:null,follow:false,stuck:0};return trip}say('No drivable route to that point. Choose a street nearby.',3);return null}trip={c,pts,done,goal:null,follow:false,stuck:0,target:{x:to.x,z:to.z}};return trip}
+// Two ride-share apps use the same saved map pins. Cabby is a conventional taxi;
+// No Step is a fictional premium service that accepts risky in-game bookings.
+import * as T from './vendor/three.module.js';
+import {G,PLACES,say,panel,save} from './city3d.js?v=24';
+import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=26';
+let trip=null,track=null,booking=null,rideSeen=null,rideSave=null;
+const current=()=>G.ride||G.car,here=()=>(current()?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const services={cabby:{name:'Cabby',icon:'🚕',color:'#f0b32a',base:5,rate:25,cruise:15},nostep:{name:'No Step',icon:'◆',color:'#8a5cf7',base:18,rate:14,cruise:35}};
+const normalPoint=to=>to&&Number.isFinite(to.x)&&Number.isFinite(to.z);
+const waypoint=()=>G.nav?.list?.[0]||G.s.way;
+const wanted=()=>!!(G.wanted||G.zone&&G.dispatch?.missions?.some(m=>m.kind==='crime'&&m.actorId==='player'&&!['incident','resolved','expired','cancelled'].includes(m.state)));
+function drive(c,to,done,{doorstep=false,kind='drive'}={}){if(!c||c.dead||!normalPoint(to)||to.x>=500)return null;const pts=G.traffic?.laneRoute(c.g.position,to)||[],nearest=G.traffic?.nearest(to)?.q;
+ if(doorstep&&nearest&&dist(nearest,to)<20&&dist(pts.at(-1)||c.g.position,to)>.35&&G.traffic.free(pts.at(-1)||c.g.position,to,.85)&&!G.isWater?.(to.x,to.z))pts.push({x:to.x,z:to.z});
+ if(!pts.length&&(!nearest||dist(c.g.position,nearest)>8)){say('No drivable route to that point. Choose a street nearby.',3);return null}
+ trip={c,pts,done,goal:null,follow:false,stuck:0,target:{x:to.x,z:to.z,name:to.name},kind};return trip}
 function stop(c){if(trip&&(!c||trip.c===c)){trip.c.v=0;trip.c.roll=0;trip=null}}
-function destination(c,to){if(!c||!Number.isFinite(to?.x)||!Number.isFinite(to?.z))return false;const old=trip;
- if(drive(c,to,()=>{clearWay();say('You have arrived.');if(G.ride===c)G.leaveRide?.()})){trip.follow=true;trip.goal={x:to.x,z:to.z};setWay(to);return true}
- // A failed map target must not throw a working taxi/auto-drive route away.
- // Restore the previous waypoint so the follow hook doesn't retry it every frame.
- if(old?.c===c&&old.follow&&old.goal)setWay(old.goal);else clearWay();return false;
+function clearServiceTag(c){if(!c?.serviceTag)return;c.g.remove(c.serviceTag);c.serviceTag.material.map?.dispose();c.serviceTag.material.dispose();delete c.serviceTag}
+function serviceTag(c,service){clearServiceTag(c);const opt=services[service],cv=document.createElement('canvas');cv.width=256;cv.height=96;const g=cv.getContext('2d');g.fillStyle='#15212e';g.fillRect(2,2,252,92);g.strokeStyle=opt.color;g.lineWidth=6;g.strokeRect(3,3,250,90);g.font='bold 39px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(opt.name,128,48);const tex=new T.CanvasTexture(cv),s=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false}));s.position.set(0,3.2,0);s.scale.set(3.3,1.24,1);s.userData.serviceLabel=true;c.g.add(s);c.serviceTag=s}
+function releaseService(c){if(!c)return;clearServiceTag(c);delete c.booking;delete c.rideService;delete c.rideStyle;delete c.rideFeeAt;c.cab=false;c.parked=!c.driver||c.driverDisabled;c.trafficPath=null}
+function cancelBooking(line){if(!booking)return;const c=booking.c;stop(c);releaseService(c);booking=null;if(line)say(line,4)}
+function arrive(c,to){G.nav?.reach?.(to);const next=waypoint();if(normalPoint(next)&&dist(next,to)>2){say('Stop reached. Continuing to the next saved stop.',3);if(destination(c,next))return}
+ say('You have arrived.',3);if(G.ride===c&&!c.partnerDriver)G.leaveRide?.()}
+function destination(c,to){if(!c||!normalPoint(to)||to.x>=500||G.bounds&&(to.x<G.bounds.minX-6||to.x>G.bounds.maxX+6||to.z<G.bounds.minZ-6||to.z>G.bounds.maxZ+6))return false;const old=trip;
+ if(drive(c,to,()=>arrive(c,to),{doorstep:c.rideService==='nostep',kind:'destination'})){trip.follow=true;trip.goal={...to};G.nav?.activate?.(to);save();return true}
+ // Failure never deletes saved pins or replaces a working route.
+ if(old?.c===c&&old.follow&&old.goal)G.nav?.activate?.(old.goal,{replaceCurrent:true});return false;
 }
-function cruise(c,line='Cruising. Set a waypoint any time.'){if(!c)return;clearWay();const next=()=>{if(current()!==c)return;const spots=Object.entries(PLACES);const [id,p]=spots[Math.random()*spots.length|0];if(drive(c,curb(id,p),next)){trip.follow=true;trip.goal=null}else say('Select another road to continue cruising.')};next();if(line)say(line,3)}
-/* tap anywhere on the city map */
-function pickSpot(then){const cv=document.createElement('canvas'),size=Math.min(innerWidth,innerHeight)-24,net=G.traffic.net(),xs=net.nodes.map(n=>n.x),zs=net.nodes.map(n=>n.z),minX=Math.min(...xs)-12,minZ=Math.min(...zs)-12,width=Math.max(...xs)-minX+12,depth=Math.max(...zs)-minZ+12,k=size/Math.max(width,depth),offX=(size-width*k)/2,offZ=(size-depth*k)/2;cv.width=cv.height=size;cv.id='pickMap';cv.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;border:3px solid #45e6ff;border-radius:14px;background:#273843';document.body.append(cv);const g=cv.getContext('2d'),at=(x,z)=>[(x-minX)*k+offX,(z-minZ)*k+offZ];
- g.strokeStyle='#697681';g.lineWidth=Math.max(2,10*k);g.beginPath();for(const[a,b] of net.edges){g.moveTo(...at(a.x,a.z));g.lineTo(...at(b.x,b.z))}g.stroke();
- g.font='700 10px system-ui';g.textAlign='center';for(const p of Object.values(PLACES)){const [x,y]=at(p.door.x,p.door.z);g.fillStyle=p.c;g.fillRect(x-4,y-4,8,8);g.fillStyle='#fff';g.fillText(p.name||'',x,y-8)}
- const [hx,hy]=at(here().x,here().z);g.fillStyle='#fff';g.beginPath();g.arc(hx,hy,5,0,7);g.fill();g.fillText('Tap a street to set a waypoint',size/2,14);
- cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*size-offX)/k+minX,z=((e.clientY-r.top)/r.height*size-offZ)/k+minZ;cv.remove();setWay({x,z});then(G.s.way)}}
-function curb(id,p){const shop=['phone','clothes','store','dice','cards','diner','guns','hospital'].includes(id);if(shop)return{x:p.door.x,z:p.door.z+7};if(id==='court'||id==='prison')return{x:p.door.x,z:p.door.z+6};if(id==='home')return{x:p.door.x,z:p.door.z-7};if(id==='chop')return{x:p.door.x-8,z:p.door.z};return{x:p.door.x,z:p.door.z+6}}
-function destinations(title,go,extra=[]){panel(title,'Where to?',[...extra,...(G.s.way?[['📍 My waypoint',()=>go(G.s.way)]]:[]),['🗺 Pick on the map',()=>pickSpot(go)],...Object.entries(PLACES).map(([id,p])=>[p.name||id,()=>go(curb(id,p))])])}
-function callCab(to){if(current()||trip)return say('A ride is already active.');const h=here(),fare=to==='cruise'?15:5+Math.round(Math.hypot(to.x-h.x,to.z-h.z)/25);if(G.s.cash<fare)return say(`The ride is $${fare}. Not enough cash.`);
- cab=cars.filter(c=>c.taxi&&!c.dead&&!c.driverDisabled&&c.g.visible&&c.driver).sort((a,b)=>a.g.position.distanceTo(h)-b.g.position.distanceTo(h))[0];
- if(!cab)return say('No taxi is available right now. Try again later.');
- cab.cab=true;cab.parked=true;const pickup={x:h.x,z:h.z};say(`Cab on the way. Fare $${fare}.`);
- const booked={to,fare};cab.booking=booked;const ready=()=>{if(current()||here().distanceTo(cab.g.position)>7){say('Cab waiting nearby. Walk to the taxi and tap Taxi.',4);return}G.acceptBookedRide(cab)};
- if(!drive(cab,pickup,ready)){cab.parked=false;cab.booking=null;return say('The taxi cannot reach this location.')}
+function cruise(c,line='Cruising. Set a waypoint any time.'){if(!c)return;G.nav?.clear?.({preserveMission:true});const next=()=>{if(current()!==c)return;const choices=Object.entries(PLACES).filter(([,p])=>normalPoint(p.door));const [id,p]=choices[Math.random()*choices.length|0];if(drive(c,curb(id,p),next,{kind:'cruise'})){trip.follow=true;trip.goal=null}else say('Select another road to continue cruising.');};next();if(line)say(line,3)}
+function curb(id,p){const shop=['phone','clothes','store','dice','cards','diner','guns','hospital'].includes(id);if(shop)return{x:p.door.x,z:p.door.z+7,name:p.name};if(id==='court'||id==='prison')return{x:p.door.x,z:p.door.z+6,name:p.name};if(id==='home')return{x:p.door.x,z:p.door.z-7,name:p.name};if(id==='chop')return{x:p.door.x-8,z:p.door.z,name:p.name};return{x:p.door.x,z:p.door.z+6,name:p.name}}
+/* Full-city destination picker; saved pins are shown directly. All taps are transformed
+// through the same road graph, with no previous hard-coded map dimensions. */
+let picker=null;
+function closePicker(){picker?.remove();picker=null;G.phoneOpen=false}
+function pickSpot(then,back){closePicker();const net=G.traffic?.net?.();if(!net?.nodes?.length)return say('The city street map is loading.');const xs=net.nodes.map(n=>n.x),zs=net.nodes.map(n=>n.z),minX=Math.min(...xs)-20,minZ=Math.min(...zs)-20,width=Math.max(...xs)-minX+20,depth=Math.max(...zs)-minZ+20;
+ const frame=document.createElement('div');picker=frame;frame.id='rideMapPicker';frame.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#050918df;z-index:28;touch-action:none';const wrap=document.createElement('div');wrap.style.cssText='width:min(720px,96vw);height:min(700px,94vh);background:#111d2e;border:1px solid #7b8da5;border-radius:15px;display:flex;flex-direction:column;overflow:hidden';const header=document.createElement('div');header.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 14px;color:#fff;font:700 13px system-ui';header.textContent='Tap a street or saved pin';const xbtn=document.createElement('button');xbtn.textContent='Cancel';xbtn.onclick=()=>{closePicker();back?.()};header.append(xbtn);
+ const cv=document.createElement('canvas');cv.id='pickMap';cv.style.cssText='flex:1;width:100%;min-height:0;touch-action:none;background:#152736';wrap.append(header,cv);frame.append(wrap);document.body.append(frame);G.phoneOpen=true;G.resetMovement?.();const g=cv.getContext('2d');
+ const W=cv.width=Math.max(100,Math.round(cv.clientWidth)),H=cv.height=Math.max(100,Math.round(cv.clientHeight)),k=Math.min((W-18)/width,(H-16)/depth),offX=(W-width*k)/2,offZ=(H-depth*k)/2,at=(x,z)=>[(x-minX)*k+offX,(z-minZ)*k+offZ];
+ g.fillStyle='#182c3e';g.fillRect(0,0,W,H);g.strokeStyle='#607487';g.lineWidth=Math.max(1.8,9*k);g.beginPath();for(const[a,b] of net.edges){g.moveTo(...at(a.x,a.z));g.lineTo(...at(b.x,b.z))}g.stroke();
+ const pins=[...(G.nav?.saved||[]),...(G.nav?.list||[])];g.font='700 11px system-ui';g.textAlign='center';for(const w of pins){const [x,y]=at(w.x,w.z);g.fillStyle='#e5abff';g.beginPath();g.arc(x,y,5,0,7);g.fill();g.fillText(w.name||'Saved pin',x,y-7)}
+ for(const p of Object.values(PLACES)){if(!normalPoint(p.door))continue;const [x,y]=at(p.door.x,p.door.z);g.fillStyle=p.c;g.fillRect(x-2,y-2,4,4)}const [hx,hy]=at(here().x,here().z);g.fillStyle='#fff';g.beginPath();g.arc(hx,hy,5,0,7);g.fill();
+ cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W,py=(e.clientY-r.top)/r.height*H,hit=pins.find(w=>{const [x,y]=at(w.x,w.z);return Math.hypot(x-px,y-py)<10}),raw=hit||{x:(px-offX)/k+minX,z:(py-offZ)/k+minZ},q=hit||G.traffic.nearest(raw)?.q;if(!q)return;const w=G.nav?.savePoint(q.x,q.z,hit?.name||'Waypoint')||q;closePicker();then(w)};
 }
-G.acceptBookedRide=c=>{const b=c.booking;if(!b||current())return false;if(here().distanceTo(c.g.position)>8)return false;if(G.s.cash<b.fare){say('Not enough cash for the ride.');return true}c.booking=null;boardRide(c);G.s.cash-=b.fare;save();if(b.to==='cruise')cruise(c);else destination(c,b.to);return true};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&picker)closePicker()});
+function allDestinations(){const active=G.nav?.list||[],saved=G.nav?.saved||[],legacy=G.s.way?[G.s.way]:[];return [...active,...saved,...legacy].filter((w,i,a)=>normalPoint(w)&&a.findIndex(q=>normalPoint(q)&&dist(q,w)<2)===i)}
+function destinations(title,go,extra=[],back){const pins=allDestinations(),choices=[...extra,...pins.map((w,i)=>[`📍 ${w.name||'Saved waypoint '+(i+1)} · ${Math.round(dist(w,here()))}m`,()=>go(w)]),['🗺 Pick on the map',()=>pickSpot(go,back)],...Object.entries(PLACES).filter(([,p])=>normalPoint(p.door)).map(([id,p])=>[p.name||id,()=>go(curb(id,p))])];if(back)choices.push(['‹ Back',back]);panel(title,pins.length?'Saved waypoints and your current route appear here. Pick a stop or a city address.':'Choose a city address or save a new map pin.',choices)}
+function fareFor(service,to,from=here()){const s=services[service]||services.cabby;return (to==='cruise'?s.cruise:s.base+Math.round(dist(to,from)/s.rate))+(service==='nostep'&&wanted()?12:0)}
+function candidate(service,exclude=null){const p=here(),avail=cars.filter(c=>c!==exclude&&!c.dead&&!c.sinking&&!c.sunk&&!c.driverDisabled&&c.g?.parent&&c.g.visible!==false&&!c.kind?.bike&&!c.booking&&!c.partnerDriver&&!c.rideService&&(service==='cabby'?c.taxi:!c.taxi)&&c.driver);avail.sort((a,b)=>dist(a.g.position,p)-dist(b.g.position,p));let c=avail[0];if(!exclude&&c&&dist(c.g.position,p)<150)return c;
+ // A limited local dispatch fallback keeps either app usable even if distant city traffic
+ // is streamed out. The reserved vehicle is generated on a real road 35–95m away.
+ const net=G.traffic.net(),spots=net.edges.map(([a,b])=>({x:(a.x+b.x)/2,z:(a.z+b.z)/2})).filter(q=>dist(q,p)>35&&dist(q,p)<95&&!G.blocked(q.x,q.z,1.2)&&!G.isWater?.(q.x,q.z)&&!cars.some(v=>v.g?.parent&&v.g.visible!==false&&dist(v.g.position,q)<6));spots.sort((a,b)=>dist(a,p)-dist(b,p));if(!spots.length)return c||null;
+ const spot=spots[0],reuse=cars.filter(v=>v.serviceSpawn===service&&!v.dead&&!v.driverDisabled&&!v.booking&&!v.rideService);
+ if(reuse.length>=3)return c||reuse.find(v=>v!==exclude)||null;c=spawnCar(0,service==='cabby'?'#e4bd35':'#272b39',spot.x,spot.z);c.serviceSpawn=service;c.taxi=service==='cabby';ensureDriver(c);return c}
+function callRide(service,to){const opt=services[service];if(!opt)return false;if(current()||trip||booking){say('A ride is already active.');return false}if(service==='cabby'&&wanted()){say('Cabby cannot pick you up during an active police search.',4);return false}if(here().x>=500||G.isWater?.(here().x,here().z)){say('Call from a street or sidewalk, not inside a building or water.',4);return false}if(to!=='cruise'&&!normalPoint(to))return false;
+ const fare=fareFor(service,to);if(G.s.cash<fare){say(`${opt.name} fare is $${fare}. Not enough cash.`,4);return false}let c=candidate(service);if(!c){say(`${opt.name}: no driver available nearby. Try another street.`,4);return false}
+ for(let attempt=0;c&&attempt<2;attempt++){const chosen=c;ensureDriver(chosen);serviceTag(chosen,service);chosen.cab=true;chosen.parked=true;chosen.rideService=service;chosen.booking={service,to,fare};booking={c:chosen,service,to,fare,pickup:{x:here().x,z:here().z},wait:0,recheck:6};
+  const ready=()=>{if(!booking||booking.c!==chosen)return;if(current()||dist(here(),chosen.g.position)>8){booking.wait=35;say(`${opt.name} waiting at the curb. Approach the car to board.`,4);return}G.acceptBookedRide(chosen)};
+  booking.ready=ready;if(drive(chosen,booking.pickup,ready,{doorstep:service==='nostep',kind:'pickup'})){say(`${opt.name} on the way. Fare $${fare}; pay when you board.`,4);return true}cancelBooking();c=candidate(service,chosen)}
+ say('Your driver cannot reach this location. Try another street.',4);return false}
+function callCab(to){return callRide('cabby',to)}
+G.acceptBookedRide=c=>{const b=c.booking;if(!b||current()||dist(here(),c.g.position)>8)return false;if(b.service==='cabby'&&wanted()){cancelBooking('Cabby cancelled because a police search is active.');return true}if(G.s.cash<b.fare){cancelBooking('Not enough cash for the ride.');return true}stop(c);booking=null;clearServiceTag(c);delete c.booking;if(!boardRide(c)){releaseService(c);return false}c.rideService=b.service;c.rideStyle='normal';G.s.cash-=b.fare;save();if(b.to==='cruise')cruise(c);else if(!destination(c,b.to)){G.leaveRide?.();releaseService(c)}return true};
+function passengerFire(){const c=G.ride;if(!c)return false;if(c.rideService==='cabby'||(c.taxi&&!c.rideService)){const name=c.driverRecord?.name||'Cabby driver';G.dispatch?.reportPlayer?.('Shots fired.',c.g.position,c.driverRecord?.id??'cabby-driver');G.leaveRide?.();G.abandonDriver?.(c);releaseService(c);G.events?.emit('ride-driver-report',{service:'cabby',actorId:'player',position:{x:c.g.position.x,z:c.g.position.z}});say(`${name}: I am out! The driver reported the shots.`,5);return true}
+ if(c.rideService==='nostep'){const now=performance.now();if(c.rideFeeAt==null||now-c.rideFeeAt>3500){c.rideFeeAt=now;const fee=Math.min(15,Math.max(0,G.s.cash||0));G.s.cash-=fee;say(`No Step driver: That's extra, boss. +$${fee} hazard fare.`,4);save()}return true}return false}
 /* registered vehicles */
 const garage=[];let garageSave=null;
 function sync(){if(garageSave!==G.s){for(const c of garage){if(c.garageSpawn){c.dead=true;c.g.visible=false;G.scene.remove(c.g)}else{c.reg=null;c.registeredOwnerId=c.previousOwnerId??null}}garage.length=0;garageSave=G.s}const list=G.s.garage||[];while(garage.length<list.length){const i=garage.length,r=list[i],c=spawnCar(r.kind,r.color,r.x,r.z);c.mine=true;c.reg=i;c.registeredOwnerId='player';c.garageSpawn=true;garage.push(c)}}
 G.register=c=>{sync();if(c.reg!=null)return say('Already registered to you.');if(c.cab)return say('That cab is not for sale.');if(G.s.cash<20)return say('Registration is $20.');G.s.cash-=20;const list=G.s.garage||=[];c.reg=list.length;c.previousOwnerId=c.registeredOwnerId;c.registeredOwnerId='player';c.hot=false;c.parked=true;list.push({kind:c.kindIndex,color:'#'+c.g.children.find(m=>m.material?.color).material.color.getHexString(),x:c.g.position.x,z:c.g.position.z});garage.push(c);save();say(`${c.kind.name} is registered to you.`)};
 const mine=()=>panel('My vehicles',garage.length?'Track it on the radar, or have it drive to you.':'Nothing registered yet. Drive a car into the Chop Shop.',garage.flatMap(c=>[[`📍 Track ${c.kind.name} #${c.reg+1}`,()=>{track=c;say('Tracking it on the radar (green).')}],[`📲 Call ${c.kind.name} #${c.reg+1}`,()=>{const h=here();if(c===G.car)return say('You are in it.');if(trip)return say('A ride is already active.');drive(c,{x:h.x+3,z:h.z},()=>say('Your ride is here.'));say('It is coming to you.')}]]));
-btn.onpointerdown=e=>{e.preventDefault();if(!G.playing)return;const c=current(),active=trip?.c===c;
- panel('Ride app',null,[...(c?[['📍 Follow waypoint',()=>destinations('Where to?',to=>destination(c,to))],['🌀 Just drive around',()=>cruise(c)],...(active&&G.car?[['✋ Stop auto-drive',()=>{stop(c);say('You have the wheel.')}]]:[]),...(G.ride?[['🚪 End ride',()=>G.leaveRide?.()]]:[])]:[['🚕 Call a cab',()=>destinations('Cab',callCab,[['🌀 Just drive around — $15',()=>callCab('cruise')]])]]),['🚗 My vehicles',mine],['🗺 Set waypoint',()=>pickSpot(to=>{if(c)destination(c,to);else say('Waypoint set.')})]])};
-G.ridePanel=()=>btn.onpointerdown({preventDefault(){}});
-G.hooks.push(dt=>{sync();
- if(trip?.follow){const w=G.s.way,g=trip.goal,c=trip.c;if(w&&(!g||Math.hypot(w.x-g.x,w.z-g.z)>.1)){destination(c,w);say('Changing course.',2)}else if(!w&&g)cruise(c,'Waypoint cleared. Cruising.')}
- if(trip){const c=trip.c,p=c.g.position,to=trip.pts[0];if(c.dead||c.driverDisabled||!c.g.visible){stop(c);if(G.ride===c)G.leaveRide?.()}
+function servicePanel(service){const opt=services[service],c=current(),b=booking;
+ if(c&&G.ride===c&&c.rideService===service)return ridePanel();
+ const choices=[];if(b)choices.push([`${services[b.service].name} · ${b.wait?'waiting at the curb':'driver approaching'}`,()=>say('Driver '+Math.round(dist(b.c.g.position,here()))+'m away.',3)],['Cancel booking',()=>cancelBooking('Ride booking cancelled.')]);
+ else if(c)choices.push(['Current ride controls',ridePanel]);
+ else{if(service==='cabby'&&wanted())choices.push(['Police search active · unavailable',()=>say('Cabby cannot accept bookings during a search.')]);else choices.push(['Book a destination',()=>destinations(opt.name+' · Choose destination',to=>quote(service,to),[[`🌀 Cruise around · $${fareFor(service,'cruise')}`,()=>quote(service,'cruise')]],()=>servicePanel(service))]);}
+ choices.push(['‹ Back to smartphone',()=>G.hustle?.open?.()]);panel(`${opt.icon} ${opt.name}`,service==='cabby'?'Regular city taxi. Refuses pickups during an active police search and will leave if violence occurs.':'Premium in-game transport. Accepts all city pickups, offers faster driving and charges a hazard surcharge if violence occurs.',choices)}
+function quote(service,to){const opt=services[service],fee=fareFor(service,to);panel(opt.name+' · Confirm ride',`${to==='cruise'?'Cruise around the city':to.name||'Map waypoint'} · $${fee} due when you board.`,[[`Confirm · $${fee}`,()=>callRide(service,to)],['‹ Choose another destination',()=>destinations(opt.name+' · Choose destination',p=>quote(service,p),[[`🌀 Cruise around · $${fareFor(service,'cruise')}`,()=>quote(service,'cruise')]],()=>servicePanel(service))]])}
+function style(c,name,speed,fee=0){if(c!==G.ride||c.rideService!=='nostep')return;if(G.s.cash<fee)return say('Not enough cash.');if(c.rideStyle!==name)G.s.cash-=fee;c.rideStyle=name;save();say('No Step · '+name+' driving selected.',3)}
+function ridePanel(){if(!G.playing)return;const c=current(),active=trip?.c===c,choices=[];
+ if(c){choices.push(['📍 Follow saved waypoint',()=>destinations('Where to?',to=>destination(c,to),[],ridePanel)],['🌀 Just drive around',()=>cruise(c)]);if(c.rideService==='nostep'){choices.push(['Drive normal speed',()=>style(c,'normal',12)],['Drive faster · $5',()=>style(c,'fast',17,5)],['Drive wild · $10',()=>style(c,'wild',22,10)])}
+ if(active&&G.car)choices.push(['✋ Stop auto-drive',()=>{stop(c);say('You have the wheel.')}]);if(G.side?.partnerOptions)choices.push(...G.side.partnerOptions(c));if(G.ride)choices.push(['🚪 End ride',()=>G.leaveRide?.()]);
+ }else choices.push(['Cabby',()=>servicePanel('cabby')],['No Step',()=>servicePanel('nostep')]);
+ choices.push(['🚗 My vehicles',mine],['🗺 Set waypoint',()=>pickSpot(to=>{if(c)destination(c,to);else{G.nav?.activate?.(to);say('Waypoint set.')}},ridePanel)]);panel(c?.rideService?`${services[c.rideService]?.name||'Ride'} · Driver controls`:'Route controls',null,choices)}
+G.ridePanel=ridePanel;
+G.phoneApps||=[];G.phoneApps.push(['🚕','Cabby',services.cabby.color,()=>{G.hustle?.close?.();servicePanel('cabby')}],['◆','No Step',services.nostep.color,()=>{G.hustle?.close?.();servicePanel('nostep')}],['🚗','Garage','#466078',()=>{G.hustle?.close?.();mine()}]);
+G.hooks.push(dt=>{sync();if(rideSave!==G.s){if(rideSave){cancelBooking();stop();if(rideSeen&&!rideSeen.partnerDriver)releaseService(rideSeen)}rideSave=G.s;rideSeen=null}
+ if(rideSeen&&rideSeen!==G.ride&&!rideSeen.partnerDriver&&rideSeen.rideService)releaseService(rideSeen);rideSeen=G.ride;
+ if(booking){const b=booking,c=b.c;if(current()||c.dead||c.driverDisabled||c.g.visible===false||b.service==='cabby'&&wanted()){cancelBooking('Ride cancelled. No fare charged.')}else if(b.wait){if(!current()&&dist(here(),c.g.position)<=8)G.acceptBookedRide(c);else if((b.wait-=dt)<=0)cancelBooking('The driver left. Book another ride when ready.')}else if((b.recheck-=dt)<=0){b.recheck=6;if(dist(b.pickup,here())>22&&here().x<500&&!G.isWater?.(here().x,here().z)){b.pickup={x:here().x,z:here().z};drive(c,b.pickup,b.ready,{doorstep:b.service==='nostep',kind:'pickup'})}}}
+ if(trip?.follow){const w=waypoint(),g=trip.goal,c=trip.c;if(w&&(!g||dist(w,g)>.1)){destination(c,w);say('Changing course.',2)}else if(!w&&g)cruise(c,'Waypoint cleared. Cruising.')}
+ if(trip){const c=trip.c,to=trip.pts[0];if(c.dead||c.driverDisabled||!c.g.visible){if(booking?.c===c)cancelBooking('Driver unavailable.');else{stop(c);if(G.ride===c)G.leaveRide?.()}}
  else if(!to){const done=trip.done;stop(c);done?.()}
- else{const result=G.traffic.stepVehicle(c,to,dt,12);c.v=0;
+ else{const speed=c.partnerDriver?18:c.rideService==='nostep'?({normal:12,fast:18,wild:23}[c.rideStyle]||12):12;const wild=c.rideService==='nostep'&&c.rideStyle==='wild',before={x:c.g.position.x,z:c.g.position.z};const result=G.traffic.stepVehicle(c,to,dt,Math.min(c.kind?.max||22,speed),{emergency:wild});if(wild&&result==='moving')G.traffic.manualCrossing?.(c,before,c.g.position);c.v=0;
  if(result==='arrived'){trip.pts.shift();trip.stuck=0}
- else if(result==='blocked'||result==='obstacle'){trip.stuck+=dt;if(trip.stuck>(result==='blocked'?3:6)){const old=trip,avoid=result==='obstacle'?(G.traffic.parkedObstaclesNear?.(c.g.position,35,c)||[]):[],reroute=G.traffic.laneRoute(c.g.position,old.target||to,{avoid});if(reroute.length&&(old.retries||0)<2){trip.pts=reroute;trip.stuck=0;trip.retries=(old.retries||0)+1;say('Taking another street.',2)}else{const occupied=current()===c;stop(c);say('Route blocked. Choose another destination.',3);if(occupied&&G.ride===c)G.ridePanel?.()}}}
+ else if(result==='blocked'||result==='obstacle'){trip.stuck+=dt;if(trip.stuck>(result==='blocked'?3:6)){const old=trip,avoid=result==='obstacle'?(G.traffic.parkedObstaclesNear?.(c.g.position,35,c)||[]):[],reroute=G.traffic.laneRoute(c.g.position,old.target||to,{avoid});if(reroute.length&&(old.retries||0)<2){trip.pts=reroute;trip.stuck=0;trip.retries=(old.retries||0)+1;say('Taking another street.',2)}else{const occupied=current()===c;if(booking?.c===c)cancelBooking('The road is blocked. No fare charged.');else{stop(c);say('Route blocked. Choose another destination.',3);if(occupied&&G.ride===c&&!c.partnerDriver)ridePanel()}}}}
  else if(result==='moving')trip.stuck=0}}
  for(const c of garage)if(!c.dead){const r=G.s.garage[c.reg];if(r){r.x=c.g.position.x;r.z=c.g.position.z}}
- const w=G.s.way;if(w&&!trip?.follow&&Math.hypot(w.x-here().x,w.z-here().z)<6)clearWay();
- if(G.s.way)G.blips.push({x:G.s.way.x,z:G.s.way.z,c:'#c04bff'});if(track)G.blips.push({x:track.g.position.x,z:track.g.position.z,c:'#3dff6a'})});
-G.rideApp={drive,callCab,cruise,destination,stop,get trip(){return trip}};
+ const w=waypoint();if(w)G.blips.push({x:w.x,z:w.z,c:'#c04bff'});if(booking)G.blips.push({x:booking.c.g.position.x,z:booking.c.g.position.z,c:services[booking.service]?.color||'#fbdf54'});if(track)G.blips.push({x:track.g.position.x,z:track.g.position.z,c:'#3dff6a'})});
+G.rideApp={drive,callCab,callRide,cruise,destination,stop,passengerFire,servicePanel,ridePanel,cancelBooking,get trip(){return trip},get booking(){return booking}};

@@ -1,9 +1,9 @@
 // Maverick City 3D set: real building and car models. People are always the cube characters.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=23';
-import {cars,cops} from './city-cars.js?v=25';
+import {G,PLACES,buildings} from './city3d.js?v=24';
+import {cars,cops} from './city-cars.js?v=26';
 import * as MK from './model-kit.js?v=4';
-import {fitCityProp} from './city-models.js?v=4';
+import {fitCityProp} from './city-models.js?v=5';
 const on=()=>true; // mesh city is the default; fallback shells only cover missing assets
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
 btn.hidden=true; // preserve user control slot without re-enabling primitive-only mode
@@ -11,10 +11,10 @@ btn.hidden=true; // preserve user control slot without re-enabling primitive-onl
 const range=(n,c)=>Array.from({length:c},(_,i)=>`city-kit/${n}-${i+1}`),TALL=range('skyscraper',6),MID=range('large-building',7),LOW=[...range('low-building',9),...range('small-building',6)];
 const signTex=new Map();
 function buildingSign(b){
- if(!b.name||!b.address||b.kind==='house')return;
+ if(!b.name||!b.address||b.kind==='house'||(b.kind==='apartment'&&b.biome&&!b.named))return;
  const text=b.kind==='store'||b.named?b.name:b.address,key=text+'|'+b.kind;
  let texture=signTex.get(key);
- if(!texture){const cv=document.createElement('canvas');cv.width=512;cv.height=100;const ctx=cv.getContext('2d');ctx.fillStyle='#263341';ctx.fillRect(0,0,512,100);ctx.fillStyle='#a5b6bf';ctx.fillRect(7,7,498,3);ctx.fillRect(7,90,498,3);ctx.font='600 34px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f5f3d9';ctx.fillText(text,256,48,460);texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace;signTex.set(key,texture);}
+ if(!texture){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const ctx=cv.getContext('2d');ctx.fillStyle='#263341';ctx.fillRect(0,0,256,64);ctx.fillStyle='#a5b6bf';ctx.fillRect(4,4,248,2);ctx.fillRect(4,58,248,2);ctx.font='700 19px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f5f3d9';ctx.fillText(text,128,31,244);texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace;signTex.set(key,texture);}
  const m=new T.Mesh(new T.PlaneGeometry(Math.min(b.w*.72,8),1.1),new T.MeshBasicMaterial({map:texture}));m.position.set(b.x,Math.min(3.45,b.h-1),b.z+b.d/2+.22);const parent=b.parts[0].parent;parent.add(m);if(b.mesh)b.mesh.attach(m);m.userData.cityAddress=b.address
 }
 async function dress(b,i){
@@ -66,12 +66,26 @@ G.hooks.push(dt=>{if((lightT-=dt)>0)return;lightT=.35;const h=G.hero.position,cl
  for(const [i,l] of lights.entries()){const p=nearest[i];l.intensity=p&&night?25:0;if(p)l.position.set(p.x,5.1,p.z)}
 });
 G.streetLighting={fixtures:streetLED,lights};
-const raw=[];G.scene.traverse(o=>{if(o.userData.cityProp)raw.push(o)});for(const m of raw){const pos=m.position.toArray();pos[1]=0;fitCityProp(m.userData.cityProp,m.parent,{position:pos,size:m.userData.propSize,hide:[m]})}
-/* cars: the nearest ones wear a model */
-const CARS=12,pending=new Set;let pickT=0,rides=new Set;
-G.hooks.push(dt=>{btn.hidden=true;if(!G.playing||!on())return;const cam=G.camera.position;
- if((pickT-=dt)<=0){pickT=.5;const d=o=>(o.position.x-cam.x)**2+(o.position.z-cam.z)**2;
-  const autos=[...cars.filter(c=>c.kind.name!=='Motorcycle').map(c=>[c.g,c.kind.name==='Sports car'?'sports':'cars']),...cops.map(k=>[k.g,'policeCar'])].filter(([g])=>g.visible&&d(g)<4900).sort((a,b)=>d(a[0])-d(b[0])).slice(0,CARS);
-  const next=new Set(autos.map(e=>e[0]));for(const g of rides)if(!next.has(g))g.userData.skin?.visible(false);rides=next;
-  for(const [g,role] of autos){g.userData.seed??=Math.random()*99|0;if(!g.userData.skin&&!pending.has(g)){pending.add(g);MK.vehicle(g,MK.pick(role,g.userData.seed)).finally(()=>pending.delete(g))}}}
- for(const g of rides){const s=g.userData.skin;if(s){s.visible(true);for(const child of g.children)if(child.legs)child.visible=false}}});
+const raw=[];G.scene.traverse(o=>{if(o.userData.cityProp)raw.push(o)});for(const m of raw){const pos=m.position.toArray();pos[1]=m.userData.propY??0;fitCityProp(m.userData.cityProp,m.parent,{position:pos,size:m.userData.propSize,hide:[m]})}
+/* Vehicle identity must match its actual role. Preload the small shared local GLBs on startup;
+ * never toggle a car back into an ugly cube just because more vehicles enter the scene. */
+const modelFor=c=>c.kind?.bike?'city/moto':c.preferredDriverId!=null||String(c.trafficId||'').startsWith('police-car')?'cars/police-car':c.taxi?'cars/taxi':c.kind?.name==='Sports car'?(c.g.id%2?'cars/sports-car':'cars/sports-car-2'):c.kind?.name==='Lowrider'?'cars/car-2':c.g.id%5===0?'cars/suv':'cars/car';
+const vehicleModels=['city/moto','cars/police-car','cars/taxi','cars/sports-car','cars/sports-car-2','cars/car-2','cars/suv','cars/car'];
+for(const id of vehicleModels)MK.load(id).catch(()=>{});
+const pending=new Map(),styled=new Set();let skinT=0;
+function dressVehicle(c,skin,id){if(!skin?.wrap)return null;const g=c.g,body=g.children.find(o=>o.isMesh&&o.material?.color),color=body?.material?.color,paint=[],beacons=[];const isPolice=id==='cars/police-car',isTaxi=id==='cars/taxi';
+ skin.wrap.traverse(o=>{if(!o.isMesh)return;const finish=m=>{const n=(m.name||'').toLowerCase();if(/window|glass/.test(n)){const v=m.clone();v.transparent=true;v.opacity=.7;v.depthWrite=false;v.color.lerp(new T.Color('#759eaf'),.25);return v}if(/whitelights|bluelights/.test(n)){const v=m.clone();v.emissive?.copy(v.color);v.emissiveIntensity=.12;beacons.push(v);return v}if(color&&!isPolice&&!isTaxi&&!c.kind?.bike&&/^(blue|lightblue|white|red|yellow|green|orange|silver|body|material\.007)$/.test(n)){const v=m.clone();v.color.copy(color);v.roughness=.38;paint.push(v);return v}return m};o.material=Array.isArray(o.material)?o.material.map(finish):finish(o.material)});
+ // ModelKit preserves a single driver/hero scene child. Bike riders must be visible,
+ // and car occupants remain behind tinted glass instead of being arbitrarily deleted.
+ for(const child of g.children){if(child.legs)child.visible=true;else if(child.isMesh&&child.userData.cityVehicleAddon)child.layers.set(0);else if(child.isMesh){child.layers.set(1);child.userData.cityVehiclePrimitive=true}}
+ skin.wrap.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(skin.wrap,true),height=box.max.y-box.min.y;c.citySeatY=c.kind?.bike?-.07:Math.min(-.7,height-2.21-(isPolice||isTaxi?.18:.07));for(const child of g.children)if(child.legs)child.position.y=Math.min(child.position.y,c.citySeatY);c.cityPaintMaterials=paint;c.cityBeaconMaterials=beacons;g.userData.cityVehicleMesh=id;styled.add(c);skin.visible(true);return skin}
+G.skinVehicle=c=>{if(!c?.g?.parent)return Promise.resolve(null);const g=c.g;if(g.userData.cityVehicleMesh)return Promise.resolve(g.userData.skin);if(pending.has(c))return pending.get(c);const id=modelFor(c),length=c.kind?.bike?2.25:4.35;
+ const job=MK.vehicle(g,id,{length}).then(s=>dressVehicle(c,s,id)).catch(()=>null).finally(()=>pending.delete(c));pending.set(c,job);return job};
+G.vehiclePaint=(c,col)=>{const color=new T.Color(col);for(const m of c.cityPaintMaterials||[])m.color.copy(color)};
+for(const c of [...cars,...cops])G.skinVehicle(c);
+G.hooks.push((dt,t)=>{btn.hidden=true;if(!G.playing||!on())return;const p=(G.car?.g||G.ride?.g||G.hero).position;
+ if((skinT-=dt)<=0){skinT=.14;for(const c of [...cars,...cops])if(c.g?.parent&&c.g.visible&&!c.sunk&&Math.hypot(c.g.position.x-p.x,c.g.position.z-p.z)<110)G.skinVehicle(c)}
+ for(const c of styled){const g=c.g;if(!g.parent){styled.delete(c);continue}if(!g.visible)continue;for(const child of g.children){if(child.legs&&Number.isFinite(c.citySeatY))child.position.y=Math.min(child.position.y,c.citySeatY);if(child.isMesh&&!child.userData.cityVehicleAddon&&!child.userData.cityVehiclePrimitive){child.layers.set(1);child.userData.cityVehiclePrimitive=true}}
+  for(const m of c.cityBeaconMaterials||[])m.emissiveIntensity=(c.responding||G.wanted)&&Math.sin(t*12+(m.name==='BlueLights'?Math.PI:0))>0?2.7:.12;
+ }
+});

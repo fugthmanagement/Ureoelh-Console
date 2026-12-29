@@ -1,8 +1,15 @@
 {
-  "patch": "32.7",
-  "updated": "2026-12-29T04:51:19-05:00",
+  "patch": "32.8",
+  "updated": "2026-12-29T08:35:53-05:00",
   "branch": "main",
   "notes": [
+    "Maverick City: expanded exterior land area 3.08× across ten new neighborhoods, longer roads, parks, woodlands, commercial districts and two beaches; hundreds of additional named walk-in buildings, real textured GLB exteriors and searchable landmarks.",
+    "Maverick City: adjustable traffic density and Heavy Traffic toggle, geographically distributed moving vehicles, bounded local scene simulation and persistent driver identities when interacted with; adaptive lights, obstacle and pedestrian avoidance, and district police coverage.",
+    "Maverick City: Cabby and No Step smartphone services integrate named saved waypoints, destination quotes, pickup and actual ride routes; distinct fictional driver behaviors, passenger action and companion transport/driver handoff.",
+    "Maverick City: 400 persistent residents, smarter destination schedules and local business activity, crowd separation, incident safety goals, regional police patrols and real neighborhood job check-ins.",
+    "Maverick City: water-depth and shoreline-aware swimming with new poses, vehicle submersion and collision ejection, improved ragdoll recovery; water is not a road surface.",
+    "Maverick City: interior layouts follow actual business type; grocery goods, clerk, named shops, weapon displays, manual-aim 3D practice range, refined character proportions, equipment/pockets/wallet and mobile controls.",
+    "Maverick City: verified main campaign, 17 authored side missions, three city favors, NPC peer activity, local commerce and browser tests; no physical-device performance guarantee.",
     "Maverick City beta: repaired all five main story missions, seventeen authored side/contact missions and three city favors; real objectives and payouts, no generic/duplicate completion, saved phase and checkpoint ownership.",
     "Maverick City: durable contracts, repeat buyers and scouting, heist interior/alarm/code/loot state on Continue; mission journal on both old and smart phones.",
     "Maverick City: residents interact, converse, fight locally, report incidents, resume routines and play peer casino rounds; player is not blamed for unrelated NPC-caused incidents.",
@@ -227,8 +234,15 @@
       ]
     },
     "citybreakout": {
-      "version": 4,
+      "version": 5,
       "notes": [
+        "Maverick City: expanded exterior land area 3.08× across ten new neighborhoods, longer roads, parks, woodlands, commercial districts and two beaches; hundreds of additional named walk-in buildings, real textured GLB exteriors and searchable landmarks.",
+        "Maverick City: adjustable traffic density and Heavy Traffic toggle, geographically distributed moving vehicles, bounded local scene simulation and persistent driver identities when interacted with; adaptive lights, obstacle and pedestrian avoidance, and district police coverage.",
+        "Maverick City: Cabby and No Step smartphone services integrate named saved waypoints, destination quotes, pickup and actual ride routes; distinct fictional driver behaviors, passenger action and companion transport/driver handoff.",
+        "Maverick City: 400 persistent residents, smarter destination schedules and local business activity, crowd separation, incident safety goals, regional police patrols and real neighborhood job check-ins.",
+        "Maverick City: water-depth and shoreline-aware swimming with new poses, vehicle submersion and collision ejection, improved ragdoll recovery; water is not a road surface.",
+        "Maverick City: interior layouts follow actual business type; grocery goods, clerk, named shops, weapon displays, manual-aim 3D practice range, refined character proportions, equipment/pockets/wallet and mobile controls.",
+        "Maverick City: verified main campaign, 17 authored side missions, three city favors, NPC peer activity, local commerce and browser tests; no physical-device performance guarantee.",
         "Maverick City beta: repaired all five main story missions, seventeen authored side/contact missions and three city favors; real objectives and payouts, no generic/duplicate completion, saved phase and checkpoint ownership.",
         "Maverick City: durable contracts, repeat buyers and scouting, heist interior/alarm/code/loot state on Continue; mission journal on both old and smart phones.",
         "Maverick City: residents interact, converse, fight locally, report incidents, resume routines and play peer casino rounds; player is not blamed for unrelated NPC-caused incidents.",
@@ -247,7 +261,7 @@
         "Maverick City: 108 adaptive traffic signals, route and collision updates, scheduled court cases; police and civilians share Cardinal events.",
         "Maverick City: minimalist HUD, tap-selected targets, embedded pause map, save slots and mission checkpoints; scheduled shoppers and casino activities."
       ],
-      "updated": "2026-12-29T04:51:19-05:00"
+      "updated": "2026-12-29T08:35:53-05:00"
     }
   }
 }

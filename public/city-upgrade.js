@@ -1,7 +1,8 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=23';
+import {GLTFLoader} from './vendor/GLTFLoader.js';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=24';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
@@ -42,21 +43,70 @@ setTimeout(placeCamera,1500);setTimeout(placeCamera,6000);
 const blobMat=new T.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.35,depthWrite:false}),disc=new T.CircleGeometry(1,16);
 function blob(g,w,d){const m=new T.Mesh(disc,blobMat);m.rotation.x=-Math.PI/2;m.position.y=.06;m.scale.set(w,d,1);m.userData.blob=true;g.add(m);g.userData.blob=m}
 /* ---------- smooth characters instead of blocks ---------- */
-const capsule=new T.CapsuleGeometry(.5,.5,4,10),ball=new T.SphereGeometry(.56,14,10);
-function smooth(g,on){if(g.userData.smooth===on)return;g.userData.smooth=on;g.traverse(o=>{if(!o.isMesh||o.userData.blob||o.userData.part===undefined&&o.geometry.type!=='BoxGeometry')return;if(o.userData.part===undefined){o.userData.part=o.geometry;o.userData.size=o.scale.clone()}const s=o.userData.size;if(on){const round=s.y<.45;o.geometry=round?ball:capsule;o.scale.set(s.x,round?s.y:s.y/1.5,s.z)}else{o.geometry=o.userData.part;o.scale.copy(s)}})}
+// Preserve the animated joint structure while replacing angular silhouettes with shared
+// rounded meshes. The face, hands and shoes stay aligned to the original character rig.
+const rounded=new T.BoxGeometry(1,1,1,2,2,2);
+{const p=rounded.attributes.position;for(let i=0;i<p.count;i++){const v=new T.Vector3().fromBufferAttribute(p,i),c=v.clone().clampScalar(-.31,.31);v.sub(c).normalize().multiplyScalar(.19).add(c);p.setXYZ(i,v.x,v.y,v.z)}rounded.computeVertexNormals()}
+const capsule=new T.CapsuleGeometry(.5,.5,3,8),ball=new T.SphereGeometry(.5,12,8);
+const resize=(m,g,sz)=>{if(!m?.isMesh)return;m.geometry=g;if(sz)m.scale.set(...sz)};
+function sculpt(g){if(g.userData.citySculpted||!g.legs||!g.arms)return;g.userData.citySculpted=true;
+ const body=g.children.filter(o=>o.isMesh&&o.geometry.type==='BoxGeometry'&&!o.userData.blob);
+ if(body.length<8)return;const [torso,hips,neck,head]=body;
+ resize(torso,rounded,[.64,.75,.37]);resize(hips,rounded,[.53,.22,.34]);resize(neck,capsule,[.17,.12,.17]);resize(head,ball,[.44,.46,.40]);
+ // Original eye/mouth details remain meshes and are moved onto the curved face.
+ for(const o of body.slice(4)){const f=o.position;if(f.z>.12&&f.y>1.82&&f.y<2.16){if(f.y>2.07){f.z=.19;o.scale.set(.075,.019,.03)}else if(f.y<1.9){f.z=.185;o.scale.set(.092,.026,.023)}else if(f.x!==0){f.z=Math.max(.195,f.z);o.scale.multiplyScalar(.74)}else{f.z=.205;o.scale.set(.055,.08,.075)}resize(o,rounded)}else{resize(o,f.y>=2.16?ball:rounded);if(f.y>=2.16){o.scale.x=Math.max(o.scale.x,.44);o.scale.z=Math.max(o.scale.z,.42)}}}
+ for(const arm of g.arms){resize(arm.children[0],capsule,[.195,.44,.185]);resize(arm.children[1],rounded,[.16,.17,.15]);arm.position.x=Math.sign(arm.position.x)*.40}
+ for(const leg of g.legs){resize(leg.children[0],capsule,[.255,.51,.245]);resize(leg.children[1],rounded,[.25,.135,.39]);leg.position.x=Math.sign(leg.position.x)*.165}
+ if(g===G.hero){const seam=new T.MeshStandardMaterial({color:'#20232b',roughness:.9}),trim=new T.MeshStandardMaterial({color:'#e5e6e9',roughness:.9}),detail=(pa,mat,x,y,z,w,h,d)=>{const o=new T.Mesh(rounded,mat);o.position.set(x,y,z);o.scale.set(w,h,d);pa.add(o);return o};
+  detail(g,seam,0,.97,0,.57,.055,.36);for(const arm of g.arms)detail(arm,trim,0,-.60,0,.18,.025,.18);
+  for(const leg of g.legs){detail(leg,trim,0,-.83,.07,.25,.04,.40);detail(leg,seam,0,-.42,.13,.025,.46,.018)}
+  g.userData.cityCharacterStyle='rounded-streetwear'}
+}
 const everyone=()=>{const all=[];G.scene.traverse(o=>{if(o.legs&&o.arms)all.push(o)});return all};
-let dressTick=0;function dressUp(){const on=false;/* cube characters everywhere */for(const g of everyone()){if(!g.legs)continue;if(!g.userData.blob)blob(g,.55,.45);smooth(g,on)}blobMat.visible=cfg().shadows!==false}
+let dressTick=0;function dressUp(){for(const g of everyone()){if(!g.legs)continue;sculpt(g);if(!g.userData.blob)blob(g,.55,.45)}blobMat.visible=cfg().shadows!==false}
+sculpt(G.hero);
 
-/* ---------- movement: sprint lean, swimming stroke ---------- */
-let swam=false;function animate(t,speed){const g=G.hero;if(G.swim){swam=true;const go=G.swim==='moving',s=t*(go?5:2.5);g.rotation.x=go?1.3:.12;g.position.y=(go?-.55:-1.35)+Math.sin(t*2.5)*.05;
-  g.arms[0].rotation.x=go?-(s%6.283):-1.3+Math.sin(s)*.4;g.arms[1].rotation.x=go?-((s+3.14)%6.283):-1.3-Math.sin(s)*.4;g.legs[0].rotation.x=Math.sin(s*2)*.3;g.legs[1].rotation.x=-g.legs[0].rotation.x;return}
- if(swam){swam=false;g.rotation.x=0;g.position.y=0}
- if(g.userData.fall)return;if(speed>10&&!G.aiming){g.rotation.x=.18;const s=Math.sin(t*14)*1.15;g.legs[0].rotation.x=s;g.legs[1].rotation.x=-s;g.arms[0].rotation.x=-s;g.arms[1].rotation.x=s}else if(!G.aiming){g.rotation.x=0}}
+/* ---------- player presentation: existing animated character rig with procedural
+ fallback for physics states. Actual game bones and clothing are preserved. ---------- */
+const heroVisuals=new Map(),visualLoader=new GLTFLoader(),visualGun=new T.Group();visualGun.visible=false;G.hero.add(visualGun);
+let visualKind='',visualWeapon='',visualActive=null,visualAsset=null,visualShot=0;
+function playerSkin(kind){if(heroVisuals.has(kind))return heroVisuals.get(kind);const data={kind,ready:false,failed:false};heroVisuals.set(kind,data);
+ visualLoader.loadAsync('./assets/models/men/'+kind+'.glb').then(({scene,animations})=>{const group=new T.Group(),scaleRoot=new T.Group();scaleRoot.add(scene);group.add(scaleRoot);scene.updateMatrixWorld(true);
+  const b=new T.Box3().setFromObject(scene,true),size=b.getSize(new T.Vector3()),center=b.getCenter(new T.Vector3()),scale=2.2/Math.max(size.y,.01);scaleRoot.scale.setScalar(scale);scene.position.sub(new T.Vector3(center.x,b.min.y,center.z));group.visible=false;G.hero.add(group);
+  const bodyMats=[],skinMats=[];scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const materials=Array.isArray(o.material)?o.material:[o.material];const clone=materials.map(m=>{const copy=m.clone(),name=m.name||'';if(/^skin/i.test(name))skinMats.push({m:copy,dark:/darker/i.test(name)});if(/body/i.test(o.name)&&!/skin/i.test(name)&&!/feet|hair|eye/i.test(name))bodyMats.push(copy);return copy});o.material=Array.isArray(o.material)?clone:clone[0]});
+  const mix=new T.AnimationMixer(scene),clips=new Map(animations.map(c=>[c.name.split('|').at(-1),mix.clipAction(c)]));data.group=group;data.mixer=mix;data.clips=clips;data.bodyMats=bodyMats;data.skinMats=skinMats;data.wrist=scene.getObjectByName('Wrist.R')||scene.getObjectByName('WristR')||scene.getObjectByName('Wrist_R');if(!data.wrist)scene.traverse(o=>{if(/^wrist[._ ]?r$/i.test(o.name))data.wrist=o});data.ready=true;
+ }).catch(()=>data.failed=true);return data}
+const showProcedural=show=>{for(const o of G.hero.children){if(o.isMesh&&!o.userData.blob)o.visible=show}for(const j of [...G.hero.arms,...G.hero.legs])for(const o of j.children){if(o.isMesh)o.visible=show;else if(o.userData.cityAsset&&!show)o.visible=false}};
+G.useHeroPhysicsModel=()=>{for(const d of heroVisuals.values())if(d.ready)d.group.visible=false;showProcedural(true);visualGun.visible=false;visualActive=null;G.hero.userData.citySkinActive=false};
+function playerPresentation(dt,speed){
+ const g=G.hero,s=S(),fit=s.look?.shirt,kind=fit==='#17181d'||fit==='#7a4bd1'?'hoodie-character':'casual-character',data=playerSkin(kind),weapon=s.weapon||'Fists',gun=['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'].includes(weapon),hasItem=weapon!=='Fists';
+ // Keep exact physical joints authoritative (not canned animation) while seated, swimming or in a ragdoll.
+ const use=data.ready&&!G.car&&!G.ride&&!G.swim&&!G.heroDown&&!G.handsUp&&!G.wave&&!g.userData.fall&&!G.cine&&!G.ragdoll?.bodies.has(g)&&(!hasItem||gun);
+ const art=gun?g.arms[1].children.find(o=>o.userData.cityAsset&&o.children.some(q=>q.name==='console-art:'+weapon)):null;
+ const live=use&&(!gun||art&&data.wrist&&data.clips.has('Idle_Gun_Pointing'));g.userData.citySkinActive=!!live;
+ for(const d of heroVisuals.values())if(d.ready)d.group.visible=d===data&&!!live;
+ if(!live){if(visualActive!==null)showProcedural(true);visualActive=null;visualGun.visible=false;return}
+ if(visualActive!==data){showProcedural(false);visualActive=data;g.userData.citySkinModel=kind}
+ showProcedural(false);const color=g.children[0]?.material?.color,skin=g.arms[1].children[1]?.material?.color;
+ if(color)for(const m of data.bodyMats)m.color.copy(color);
+ if(skin)for(const {m,dark} of data.skinMats)m.color.copy(skin).multiplyScalar(dark?.82:1);
+ let name=speed>9?(gun?'Run_Shoot':'Run'):speed>1.3?(gun?'Run_Shoot':'Walk'):(gun?'Idle_Gun_Pointing':'Idle');
+ if(gun&&G.lastWeaponShot!==visualShot){visualShot=G.lastWeaponShot;name='Gun_Shoot';data.shotTimer=.27}
+ if(data.shotTimer>0){data.shotTimer-=dt;name='Gun_Shoot'}
+ const next=data.clips.get(name)||data.clips.get('Idle');if(next&&next!==data.cur){data.cur?.fadeOut(.15);next.reset().fadeIn(.15).play();data.cur=next}
+ data.mixer.update(dt*(speed>1.3&&speed<=9&&gun?.68:1));visualGun.visible=gun;
+ if(gun){if(visualWeapon!==weapon||visualAsset!==art){visualWeapon=weapon;visualAsset=art;visualGun.clear();const prop=art.children.find(q=>q.name==='console-art:'+weapon),asset=prop?.children[0];if(asset){const copy=asset.clone(true);visualGun.add(copy);visualGun.rotation.set(0,Math.PI,0);}}
+  g.updateMatrixWorld(true);const wrist=g.worldToLocal(data.wrist.getWorldPosition(new T.Vector3()));visualGun.position.copy(wrist).add(new T.Vector3(0,-.035,weapon==='Pistol'||weapon==='Revolver'?.17:.24));
+ }
+}
+
+/* ---------- movement: sprint lean (water animation is handled by the water physics system) ---------- */
+function animate(t,speed){const g=G.hero;if(G.swim||g.userData.swimming||G.ragdoll?.bodies.has(g)||G.heroDown>0||g.userData.fall)return;if(speed>10&&!G.aiming){g.rotation.x=.18;const s=Math.sin(t*14)*1.15;g.legs[0].rotation.x=s;g.legs[1].rotation.x=-s;g.arms[0].rotation.x=-s;g.arms[1].rotation.x=s}else if(!G.aiming)g.rotation.x=0}
 
 /* ---------- hits: knockback by weapon, stumble, the struck part jerks, falls slide and tumble ---------- */
 const FORCE={Fists:1.6,Bat:3.2,Pistol:2.6,Revolver:4,Uzi:2,SMG:2.2,Shotgun:8,Carbine:5},bodies=[];
 function impact(n,force,from){const p=n.g.position,dx=p.x-from.x,dz=p.z-from.z,l=Math.hypot(dx,dz)||1,part=['arm0','arm1','leg0','leg1','torso'][Math.random()*5|0];bodies.push({n,vx:dx/l*force*2.2,vz:dz/l*force*2.2,vy:n.down?Math.min(5,force*.7):0,t:0,part,spin:(Math.random()-.5)*force*.4,force})}
-const hurt=G.hurt;G.hurt=(n,d,car)=>{const was=n.down;hurt?.(n,d,car);if(was)return;impact(n,car?Math.min(12,Math.abs(G.car?.v||8)):FORCE[S().weapon||'Fists']||2,(G.car?.g||G.ride?.g||G.hero).position)};
+const hurt=G.hurt;G.hurt=(n,d,car)=>{const was=n.down;hurt?.(n,d,car);if(was||n.down||n.vehicle)return;impact(n,car?Math.min(12,Math.abs(G.car?.v||8)):FORCE[S().weapon||'Fists']||2,(G.car?.g||G.ride?.g||G.hero).position)};
 function physics(dt){for(let i=bodies.length-1;i>=0;i--){const b=bodies[i],g=b.n.g;b.t+=dt;move(g.position,b.vx*dt,b.vz*dt);b.vx*=Math.exp(-dt*5);b.vz*=Math.exp(-dt*5);const k=Math.max(0,1-b.t*2.2),limb=b.part[0]==='a'?g.arms[+b.part[3]]:b.part[0]==='l'?g.legs[+b.part[3]]:null;
   if(limb){limb.rotation.x-=k*b.force*.28;limb.rotation.z=(b.part.endsWith('0')?-1:1)*k*b.force*.12}
   if(b.n.down){b.vy-=18*dt;g.position.y=Math.max(.3,g.position.y+b.vy*dt);g.rotation.x=Math.max(-1.5,-b.t*5);g.rotation.z=b.spin*Math.min(1,b.t*2)}else{g.rotation.x=-k*b.force*.09;g.rotation.z=b.spin*k*.3}
@@ -85,13 +135,8 @@ function meals(){if(document.getElementById('meals'))return;const box=el('div','
  const M=[['Kids Meal',2,15],['Beef Tower',5,35],['Meat Stack',10,70],['Salad Meal',5,30]];const rows=[];const head=document.createElement('h2');head.textContent='Food';head.style.cssText='margin:0 0 8px;font:italic 900 30px Georgia';box.append(head);
  M.forEach(([n,p,hp],i)=>{const b=document.createElement('button');b.innerHTML=`🍔 ${n}<br><span style="color:#5fdc6a">$${p}</span>`;b.style.cssText='display:block;width:100%;text-align:left;border:0;background:transparent;margin:2px 0';b.onclick=()=>{pickd=i;rows.forEach((r,j)=>r.style.background=j===i?'#fff3':'transparent')};rows.push(b);box.append(b)});rows[0].style.background='#fff3';
  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:10px;margin-top:10px';for(const [t,f] of [['$ Buy',()=>{const [n,p,hp]=M[pickd];if(S().cash<p)return say('Not enough cash.');S().cash-=p;S().hp=Math.min(100,(S().hp??100)+hp);S().meals=(S().meals||0)+1;sfx('cash');say(n+'. +'+hp+' health');save()}],['🚶 Quit',()=>box.remove()]]){const b=document.createElement('button');b.textContent=t;b.style.cssText='flex:1;height:52px;border-radius:26px;border:3px solid #fff;background:#000';b.onclick=f;bar.append(b)}box.append(bar)}
-if(PLACES.diner){inside('diner',0,'Burger Stop','#b5482f','Order',meals)}
-inside('guns',1,'Ammo & Supply','#4d4a3a','Counter',()=>G.weaponShop?.());
-inside('phone',2,'S.A.E. Electronics','#2f5d78','Counter',()=>G.doors?.phone?.());
-inside('hospital',3,'General Hospital','#c9d4d8','Front desk',()=>G.doors?.hospital?.());
-function doors(){const p=h();if(p.x>2900){const c=counters.find(c=>Math.abs(p.x-c.m.x)<9);if(!c)return;G.action=null;if(Math.hypot(p.x-c.m.x,p.z+1.4)<2.2)G.action={label:c.label,run:c.use};else if(p.z>5)G.action={label:'Exit',run:()=>{const d=c.back||PLACES[c.key].door;p.set(d.x,0,d.z);document.getElementById('meals')?.remove()}};return}
- if(G.car||p.x>500)return;for(const c of counters){const d=PLACES[c.key]?.door;if(d&&Math.hypot(d.x-p.x,d.z-p.z)<4.5)G.action={label:c.key==='diner'?'Eat':'Go in',run:()=>{c.back={x:p.x,z:p.z};p.set(c.m.x,0,5);say(c.title,2)}}}}
-
+// The city-overhaul module provides the canonical, business-specific walk-in rooms.
+function doors(){}
 /* ---------- missions, planned: pick the goal, search actions whose needs are met, mark the next one ---------- */
 const ACTIONS=[
  {id:'phone',text:'Buy a smartphone at S.A.E. Electronics',at:'phone',needs:['cash'],gives:'phone',done:s=>s.phone},
@@ -112,6 +157,6 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;const p=h(),speed=Math.min(30,p.dista
  if(!!G.car!==wasCar){wasCar=!!G.car;if(G.car){radio=true;step=0}else radio=false}
  if(G.car){if((engine-=dt)<0){engine=.11;sfx('engine')}}else if(speed>1&&(stride-=dt)<0){stride=speed>10?.25:.45;sfx(G.swim?'splash':'step')}
  const ammo=S().ammo;if(lastAmmo!==null&&ammo<lastAmmo&&lastAmmo-ammo<3)sfx('shot');lastAmmo=ammo;
- const hp=S().hp??100;if(hp<lastHp-3)stagger=.45;lastHp=hp;if(stagger>0){stagger-=dt;G.hero.rotation.z=Math.sin(stagger*28)*stagger*.5;G.hero.userData.fall=1}else if(G.hero.userData.fall){G.hero.userData.fall=0;G.hero.rotation.z=0}
- if(!G.car)animate(t,speed);if((dressTick-=dt)<0){dressTick=1;dressUp()}physics(dt);police(dt,t);doors();missions()});
+ const hp=S().hp??100;if(hp<lastHp-3)stagger=.45;lastHp=hp;if(stagger>0&&!G.swim&&!G.heroDown){stagger-=dt;G.hero.rotation.z=Math.sin(stagger*28)*stagger*.5;G.hero.userData.fall=1}else if(G.hero.userData.fall){G.hero.userData.fall=0;G.hero.rotation.z=0}
+ if(!G.car)animate(t,speed);if((dressTick-=dt)<0){dressTick=1;dressUp()}physics(dt);police(dt,t);doors();missions();playerPresentation(dt,speed)});
 G.upgrade={plan,sfx,impact,meals};

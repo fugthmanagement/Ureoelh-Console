@@ -1,7 +1,7 @@
 // Punching, weapons and ammo, residents who bark and fight back.
 import * as T from './vendor/three.module.js';
-import {replaceCityWeaponArt} from './city-weapon-art.js?v=1';
-import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=23';
+import {replaceCityWeaponArt} from './city-weapon-art.js?v=2';
+import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=24';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
 const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Pistol:{dmg:60,reach:32,gun:true,rate:.42},Revolver:{dmg:72,reach:38,gun:true,rate:.62},Uzi:{dmg:35,reach:28,gun:true,rate:.14},SMG:{dmg:38,reach:30,gun:true,rate:.12},Shotgun:{dmg:82,reach:19,gun:true,rate:.82},Carbine:{dmg:58,reach:42,gun:true,rate:.22},Umbrella:{dmg:14,reach:2.6}};
 const FIREARMS=['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'];
@@ -23,10 +23,21 @@ G.hurt=(n,dmg,car)=>{if(n.down)return;n.damageSource='player';G.cityAudio?.sfx('
  else if(n.brave){n.angry=true;bark(n,pick(['Oh, you want smoke?','Big mistake!','Catch these hands!']))}else{n.angry=false;n.speed=6;bark(n,'Help! Somebody!')}};
 // Autonomous harm has its own cause. Never route it through the player's attack/wanted hooks.
 G.worldDamage=(n,damage,source='world')=>{if(!n||n.down||!n.g?.parent)return false;n.damageSource=source;n.hp=Math.max(0,(n.hp??100)-damage);n.hitFlash=.3;if(n.hp<=0){n.down=7;n.angry=false;n.g.rotation.x=-1.5;n.g.position.y=.3}G.events?.emit('npc-injury',{actorId:n.rid,source,down:!!n.down,damage});return true};
-function attack(){if(!G.playing||G.car||G.ride||G.paused||G.wheelOpen||G.phoneOpen||G.minigameActive||!document.getElementById('panel').hidden||cool>0)return;if(G.swim==='moving')return say('Tread still to shoot.',1);const w=fists[G.s.weapon||'Fists']||fists.Fists,selected=G.prepareAttack?.(w);if(!G.prepareAttack&&!G.aiming)G.assist?.(w);const h=G.hero.position,face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face);
+function attack(){if(!G.playing||G.car||G.paused||G.wheelOpen||G.phoneOpen||G.minigameActive||G.heroDown||!document.getElementById('panel').hidden||cool>0)return;
+ if(G.range?.active){if(G.range.shoot()){cool=.28;G.lastWeaponShot=(G.lastWeaponShot||0)+1;G.recoil=1;G.cityAudio?.sfx('gun','Pistol')}return}
+ if(G.swim==='moving')return say('Tread still to shoot.',1);const w=fists[G.s.weapon||'Fists']||fists.Fists;if(G.ride&&!w.gun)return;
+ const manual=w.gun&&(G.manualAimActive?.()||!!G.ride),h=(G.ride?.g||G.hero).position,selected=manual?null:G.prepareAttack?.(w);if(!G.prepareAttack&&!G.aiming&&!manual)G.assist?.(w);
+ const face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face);
  if(w.gun){if(!ammoFor())return say('Out of ammo. Ammo & Supply sells more.',2);spendAmmo(G.s.weapon);G.lastWeaponShot=(G.lastWeaponShot||0)+1;G.recoil=1;G.cityAudio?.sfx('gun',G.s.weapon)}else G.cityAudio?.sfx('punch');cool=w.rate||(w.gun?.45:.4);swing=.28;
- let best=selected||null,bd=w.reach,endPoint=selected?G.combatPosition(selected):null;for(const n of selected?[]:G.combatTargets()){if(n.down)continue;const p=G.combatPosition(n),dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/(d||1)>(w.gun?.96:.3)&&(!G.los||G.los(h,p))){bd=d;best=n;endPoint=p}}
- if(w.gun){const end=endPoint||{x:h.x+fx*w.reach,z:h.z+fz*w.reach};tracer.geometry.setFromPoints([new T.Vector3(h.x,1.6,h.z),new T.Vector3(end.x,1.6,end.z)]);tracer.visible=true;shotT=.08;G.crime?.(1,'Shots fired.',true,h.clone())}
+ let best=selected||null,bd=w.reach,endPoint=selected?G.combatPosition(selected):null;
+ if(manual){const ray=G.aimRay?.();if(ray){const source=new T.Vector3(h.x,(G.ride?2:1.55),h.z),far=ray.at(w.reach+5,new T.Vector3()),direction=far.clone().sub(source).normalize(),shot=new T.Ray(source,direction);
+  let endpoint=shot.at(w.reach,new T.Vector3());const targetSpot=new T.Vector3();for(const n of G.combatTargets()){if(n.down)continue;const center=G.combatPosition(n);center.y+=n.vehicle?.90:1.13;if(center.distanceTo(source)>w.reach||!G.los(h,center))continue;shot.closestPointToPoint(center,targetSpot);const along=targetSpot.distanceTo(source);if(along<bd&&targetSpot.distanceTo(center)<(n.vehicle?.62:.53)){best=n;bd=along;endpoint=targetSpot.clone()}}
+  // Collide the visual shot ray with terrain/building footprints rather than passing through walls.
+  for(let d=1;d<bd;d+=.6){const q=shot.at(d,new T.Vector3());if(G.blocked(q.x,q.z,.05)){endpoint=q;best=null;break}}
+  tracer.geometry.setFromPoints([source,endpoint]);tracer.visible=true;shotT=.10;G.crime?.(1,'Shots fired.',true,source.clone());if(best)G.hurt(best,w.dmg);if(G.ride)G.rideApp?.passengerFire?.();return
+ }}
+ for(const n of selected?[]:G.combatTargets()){if(n.down)continue;const p=G.combatPosition(n),dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/(d||1)>(w.gun?.96:.3)&&(!G.los||G.los(h,p))){bd=d;best=n;endPoint=p}}
+ if(w.gun){const end=endPoint||{x:h.x+fx*w.reach,z:h.z+fz*w.reach};tracer.geometry.setFromPoints([new T.Vector3(h.x,1.6,h.z),new T.Vector3(end.x,1.6,end.z)]);tracer.visible=true;shotT=.08;G.crime?.(1,'Shots fired.',true,h.clone());if(G.ride)G.rideApp?.passengerFire?.()}
  if(best){G.hurt(best,w.dmg);if(!w.gun)G.crime?.(1,'Assault.',false,h.clone())}}
 addEventListener('keydown',e=>{if(e.key==='f')attack()});
 const shop=()=>panel('AMMO & SUPPLY','Firearms, ammunition and optional sight upgrades. Every firearm includes usable iron sights at no extra cost.',[
@@ -34,8 +45,8 @@ const shop=()=>panel('AMMO & SUPPLY','Firearms, ammunition and optional sight up
 G.weaponShop=shop;
 function buy(item,cost,ammo=0){if(G.s.cash<cost)return say('You need $'+cost+'.');const target=item||G.s.weapon;if(ammo&&!FIREARMS.includes(target))return say('Buy a firearm before purchasing ammunition.');const o=G.s.owned||=['Fists'];if(item&&o.includes(item)&&!ammo)return say('You already have it.');G.s.cash-=cost;if(item){if(!o.includes(item))o.push(item);if(FIREARMS.includes(item))G.s.weapon=item}if(ammo)addAmmo(target,ammo);G.s.ammo=ammoFor();save();say((item||'Ammo for '+target)+' purchased.')}
 function buyAttachment(slot,value,cost){const w=G.s.weapon;if(!FIREARMS.includes(w)||!(G.s.owned||[]).includes(w))return say('Buy and equip a firearm first.');if(G.s.cash<cost)return say('You need $'+cost+'.');G.s.attachments??={};G.s.attachments[w]??={optic:'Iron Sights'};if(G.s.attachments[w][slot]===value)return say('That upgrade is already installed.');G.s.cash-=cost;G.s.attachments[w][slot]=value;save();say(value+' installed on your '+w+'.')}
-G.hooks.push((dt,t)=>{cool-=dt;const h=(G.car?.g||G.ride?.g||G.hero).position;hitBtn.hidden=swapBtn.hidden=true;G.combatLabel=fists[G.s.weapon]?.gun?'Shoot':G.s.weapon==='Bat'?'Swing':'Punch';G.s.ammo=ammoFor();
- const held=G.car||G.ride?'':G.s.weapon;for(const k in models)models[k].visible=k===held;if(models[held]){const idle=Math.sin(t*1.35)*.035,two=['Uzi','SMG','Shotgun','Carbine'].includes(held);G.hero.arms[1].rotation.x=(held==='Bat'?-.7:two?-1.05:-1.35)+idle;G.hero.arms[0].rotation.x=two?-.95+idle*.5:0;G.hero.arms[0].rotation.y=two?-.28:0;G.hero.arms[0].rotation.z=two?-.12:0;models[held].position.y=(models[held].userData.cityAsset?-.66:-.16)+Math.sin(t*1.35)*.012;models[held].position.z=(models[held].userData.cityAsset?0:-.12)+(G.recoil||0)*.055;models[held].rotation.z=Math.sin(t*1.35)*.008;G.recoil=Math.max(0,(G.recoil||0)-dt*5)}if(swing>0){swing-=dt;G.hero.arms[1].rotation.x=-1.6}if(shotT>0&&(shotT-=dt)<=0)tracer.visible=false;
+G.hooks.push((dt,t)=>{cool-=dt;const h=(G.car?.g||G.ride?.g||G.hero).position;hitBtn.hidden=swapBtn.hidden=true;G.combatLabel=G.range?.active||fists[G.s.weapon]?.gun?'Shoot':G.s.weapon==='Bat'?'Swing':'Punch';G.s.ammo=ammoFor();
+ const held=G.car||G.ride?'':G.s.weapon;for(const k in models)models[k].visible=k===held;if(models[held]&&!G.swim&&!G.heroDown){const idle=Math.sin(t*1.35)*.035,two=['Uzi','SMG','Shotgun','Carbine'].includes(held);G.hero.arms[1].rotation.x=(held==='Bat'?-.7:two?-1.05:-1.35)+idle;G.hero.arms[0].rotation.x=two?-.95+idle*.5:0;G.hero.arms[0].rotation.y=two?-.28:0;G.hero.arms[0].rotation.z=two?-.12:0;models[held].position.y=(models[held].userData.cityAsset?-.66:-.16)+Math.sin(t*1.35)*.012;models[held].position.z=(models[held].userData.cityAsset?0:-.12)+(G.recoil||0)*.055;models[held].rotation.z=Math.sin(t*1.35)*.008;G.recoil=Math.max(0,(G.recoil||0)-dt*5)}if(swing>0){swing-=dt;G.hero.arms[1].rotation.x=-1.6}if(shotT>0&&(shotT-=dt)<=0)tracer.visible=false;
  if(!G.car&&!G.ride){const d=PLACES.guns.door;if(Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.action={label:'Shop',run:shop}}
  let near=null,nd=7;for(const n of G.people||[]){const p=n.g.position;
   if(n.wrapped||n.generic||!n.g.parent||n.g.visible===false)continue;
@@ -83,9 +94,31 @@ swapBtn.onclick=()=>{if(G.car||!G.playing)return;const own=G.s.owned||['Fists'],
 wheel.onclick=()=>wheel.hidden=true;G.openWheel=()=>swapBtn.onclick();
 /* ---------- the gun store you can see from anywhere ---------- */
 {const d=PLACES.guns.door,col=new T.Mesh(new T.CylinderGeometry(.9,.9,44,10,1,true),new T.MeshBasicMaterial({color:'#ff8a3d',transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false,fog:false}));col.position.set(d.x,28,d.z);G.scene.add(col)}
-/* ---------- shooting range mini game ---------- */
-function range(){if(G.s.cash<5)return say('The range costs $5.');G.s.cash-=5;const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:17;background:#101722f8;touch-action:none;font:800 16px system-ui';document.body.append(box);
- const top=document.createElement('div'),tg=document.createElement('button');top.style.cssText='text-align:center;padding:10px';tg.textContent='🎯';tg.style.cssText='position:absolute;width:70px;height:70px;border-radius:50%;font-size:40px;padding:0';box.append(top,tg);
- let hits=0,shots=0,left=20;const jump=()=>{tg.style.left=Math.random()*(innerWidth-90)+10+'px';tg.style.top=Math.random()*(innerHeight-130)+50+'px'},text=()=>top.textContent=`Range · ${left}s · Hits ${hits}/${shots}`;
- box.onpointerdown=e=>{if(left<=0)return;shots++;if(e.target===tg){hits++;jump()}text()};jump();text();
- const move=setInterval(jump,1100),clock=setInterval(()=>{left--;text();if(left>0)return;clearInterval(move);clearInterval(clock);const pay=hits>=12?hits*2:0;G.s.cash+=pay;save();top.textContent=`${hits} hits. ${pay?'Paid $'+pay:'12 hits to get paid.'} Tap to leave.`;tg.remove();setTimeout(()=>box.onpointerdown=()=>box.remove(),600)},1000)}
+/* ---------- Manual first-person practice lane: real scene targets, no touch-to-score UI. ---------- */
+let practice=null;
+const rangeStyle=document.createElement('style');rangeStyle.textContent='.city-range-active #mission,.city-range-active #hud,.city-range-active #radar,.city-range-active #moreBtn{display:none!important}.city-range-active #say{display:none!important}';document.head.append(rangeStyle);
+const rangeHud=document.createElement('div');rangeHud.id='cityRangeHud';rangeHud.hidden=true;rangeHud.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:12;background:#0a1426e8;border:1px solid #89a9c7;border-radius:12px;padding:10px;color:#fff;font:800 12px system-ui;text-align:center;max-width:58vw;pointer-events:none';document.body.append(rangeHud);
+const leaveBtn=document.createElement('button');leaveBtn.id='cityRangeLeave';leaveBtn.textContent='Leave range';leaveBtn.hidden=true;leaveBtn.style.cssText='position:fixed;left:12px;bottom:148px;z-index:12;min-height:40px';document.body.append(leaveBtn);
+function status(){if(!practice)return;rangeHud.textContent='MANUAL RANGE  ·  '+practice.hits+' hits / '+practice.shots+' shots  ·  '+(20-practice.shots)+' practice rounds  ·  '+Math.ceil(practice.left)+'s  |  Drag to aim • Shoot to fire'}
+function range(){if(!G.rangeRoom)return say('Walk to the back door to enter the practice range.');if(G.s.cash<5)return say('The range costs $5.');if(practice||G.car||G.ride||!G.playing)return;
+ const r=G.rangeRoom,shop=G.cityOverhaul?.namedRooms.get('guns');if(!shop||Math.abs(G.hero.position.x-shop.x)>shop.w)return say('Enter Ammo & Supply and use the rear range door.');
+ G.s.cash-=5;practice={state:G.s,prior:G.firstPerson,shots:0,hits:0,left:45,targetIndex:0,returnPoint:{x:shop.x+6.1,z:-5.4},flash:0,target:r.targets[0]};save();
+ G.hero.position.set(r.x,0,5.5);G.hero.rotation.y=Math.PI;G.firstPerson=true;G.setCameraLook?.(Math.PI,0);G.camera.position.set(r.x,1.62,5.5);G.camera.lookAt(r.x,1.62,-8);G.resetMovement?.();G.clearNPCSelection?.();G.aiming=true;
+ for(let i=0;i<r.targets.length;i++)r.targets[i].visible=i===0;rangeHud.hidden=leaveBtn.hidden=false;document.body.classList.add('city-range-active');status()
+}
+function finishRange(reward=true){if(!practice)return;const p=practice;practice=null;const earned=reward&&p.hits>=10?p.hits*2:0;if(p.state===G.s){G.hero.position.set(p.returnPoint.x,0,p.returnPoint.z);G.firstPerson=p.prior;G.aiming=false;G.resetMovement?.();G.s.cash+=earned;G.s.rangeBest=Math.max(G.s.rangeBest||0,p.hits);save();if(reward)say('Practice complete: '+p.hits+'/'+p.shots+' hits. '+(earned?'Reward $'+earned:'10 hits to earn a reward.'),5)}rangeHud.hidden=leaveBtn.hidden=true;document.body.classList.remove('city-range-active');for(const t of G.rangeRoom?.targets||[])t.visible=true}
+leaveBtn.onclick=()=>finishRange();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&practice){e.stopImmediatePropagation();finishRange()}},true);
+function practiceShot(){if(!practice||practice.shots>=20)return false;const p=practice,ray=G.aimRay?.();if(!ray)return false;p.shots++;
+ const raycast=new T.Raycaster(ray.origin,ray.direction,.15,40);p.target.updateMatrixWorld(true);const contacts=raycast.intersectObjects([p.target],true).filter(hit=>hit.object.userData.practiceFace);
+ const end=contacts[0]?.point||ray.at(22,new T.Vector3());tracer.geometry.setFromPoints([ray.origin.clone().addScaledVector(ray.direction,.7),end]);tracer.visible=true;shotT=.11;
+ if(contacts.length){p.hits++;p.flash=.18;p.target.visible=false;const items=G.rangeRoom.targets;p.targetIndex=(p.targetIndex+1+(p.hits%2))%items.length;p.target=items[p.targetIndex];p.target.visible=true;G.cityAudio?.sfx('hit')}
+ status();if(p.shots>=20)setTimeout(()=>{if(practice===p)finishRange()},300);return true
+}
+G.range={get active(){return !!practice},get stats(){return practice?{hits:practice.hits,shots:practice.shots,left:practice.left}:null},open:range,shoot:practiceShot,finish:finishRange};
+G.hooks.push((dt,t)=>{if(!practice)return;if(practice.state!==G.s){finishRange(false);return}if(!G.playing)return;practice.left-=dt;
+ const r=G.rangeRoom;if(Math.hypot(G.hero.position.x-r.x,G.hero.position.z-r.z)>r.w+r.d){finishRange(false);return}
+ // Targets slide on their rail. No NPC selection or assisted aim is used during this practice.
+ practice.target.position.x=Math.sin(t*.8+practice.targetIndex*1.6)*.9+(practice.targetIndex-1)*3.3;
+ if(practice.left<=0){finishRange();return}status()
+});

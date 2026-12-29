@@ -36,9 +36,10 @@ Walsh Ward Warren Washington Watson Weaver Webb Welch Wells West White Williams 
 `))]);
 const LEGACY_DISTRICTS=['Projects','Downtown','Yards','Suburbs','Strip','Westgate'];
 const NEW_DISTRICTS=['Maple Heights','Foundry Quarter','Westwood'];
-export const DISTRICTS=Object.freeze([...LEGACY_DISTRICTS,...NEW_DISTRICTS]);
-export const COUNTS=Object.freeze({total:220,civilian:170,police:50});
-export const DISTRICT_CENTERS=Object.freeze({Projects:[210,-40],Downtown:[0,0],Yards:[0,-110],Suburbs:[210,55],Strip:[100,30],Westgate:[-105,15],'Maple Heights':[-264,-88],'Foundry Quarter':[-264,44],Westwood:[-176,88]});
+const OUTER_DISTRICTS=['Northeast Lakeside','Cypress Park','Northgate Commons','North Ridge','Sunset Acres','Westhaven','Pinewood Reserve','Grand Market','Seabreeze Beach','Marina Beach'];
+export const DISTRICTS=Object.freeze([...LEGACY_DISTRICTS,...NEW_DISTRICTS,...OUTER_DISTRICTS]);
+export const COUNTS=Object.freeze({total:400,civilian:350,police:50});
+export const DISTRICT_CENTERS=Object.freeze({Projects:[210,-40],Downtown:[0,0],Yards:[0,-110],Suburbs:[210,55],Strip:[100,30],Westgate:[-105,15],'Maple Heights':[-264,-88],'Foundry Quarter':[-264,44],Westwood:[-176,88],'Northeast Lakeside':[220,-352],'Cypress Park':[-176,-396],'Northgate Commons':[0,-396],'North Ridge':[308,-484],'Sunset Acres':[-528,-176],Westhaven:[-484,-352],'Pinewood Reserve':[-484,-484],'Grand Market':[0,-220],'Seabreeze Beach':[-396,136],'Marina Beach':[352,136]});
 const JOBS=['cook','student','mechanic','retail worker','warehouse worker','barber','nurse','office worker','driver','teacher','unemployed','artist','clerk','gardener','construction worker','service worker','retired'];
 const HERITAGES=['Afro-Caribbean','Latino','African American','Asian American','European American','Middle Eastern','South Asian','Mixed heritage'];
 const SIZES=[1,3,2,5,4,2,1,4,3,5];
@@ -47,10 +48,10 @@ const pick=(a,n)=>a[Math.floor(rng(n)*a.length)];
 export function buildPopulation(){
  const result=[],full=new Set();let family=0,remaining=0,hh=null;
  for(let i=0;i<COUNTS.total;i++){
-  if(i===150)remaining=0; // appended households never alter original resident assignments
-  if(!remaining){family++;remaining=SIZES[(family-1)%SIZES.length];hh={family,last:pick(LAST,family+391),district:i<150?LEGACY_DISTRICTS[(family*5+2)%6]:NEW_DISTRICTS[(family-1)%NEW_DISTRICTS.length],heritage:pick(HERITAGES,family+244)}}
+  if(i===150||i===220)remaining=0; // appended households never alter original resident assignments
+  if(!remaining){family++;remaining=SIZES[(family-1)%SIZES.length];hh={family,last:pick(LAST,family+391),district:i<150?LEGACY_DISTRICTS[(family*5+2)%6]:i<220?NEW_DISTRICTS[(family-1)%NEW_DISTRICTS.length]:OUTER_DISTRICTS[(family-1)%OUTER_DISTRICTS.length],heritage:pick(HERITAGES,family+244)}}
   const role=i>=100&&i<150?'police':'civilian',first=FIRST[i%FIRST.length];let name=first+' '+hh.last;
-  if(full.has(name))name=first+' '+LAST[(i+83)%LAST.length];full.add(name);
+  if(full.has(name)){let offset=83;do{name=first+' '+LAST[(i+offset++)%LAST.length]}while(full.has(name))}full.add(name);
   const job=role==='police'?'officer':i>=97&&i<100?'judge':JOBS[(i*11+3)%JOBS.length];
   const district=hh.district,homeSeed=family*39,shift=7+(i%4),center=DISTRICT_CENTERS[district],householdX=center[0]+(homeSeed%7)*7-20,householdZ=center[1]+(Math.floor(homeSeed/7)%7)*7-20;
   result.push(Object.freeze({id:i,role,first,last:name.split(' ').at(-1),name,family:hh.family,household:hh.family,district,heritage:hh.heritage,age:18+(i*7)%55,job,cash:5+Math.floor(rng(i+2400)**2*900),shiftStart:role==='police'?(i%3)*8:shift,shiftEnd:role==='police'?((i%3)*8+8)%24:shift+8,homeSeed,address:Object.freeze({householdId:family,district,x:householdX,z:householdZ,label:district+' · Residence '+family}),traits:{social:rng(i+100),caution:rng(i+400),patience:rng(i+600)}}));
