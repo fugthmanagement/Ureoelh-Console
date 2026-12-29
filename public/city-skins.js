@@ -1,7 +1,7 @@
 // Maverick City 3D set: real building and car models. People are always the cube characters.
 import * as T from './vendor/three.module.js';
 import {G,buildings} from './city3d.js?v=17';
-import {cars,cops} from './city-cars.js?v=18';
+import {cars,cops} from './city-cars.js?v=19';
 import * as MK from './model-kit.js?v=4';
 const on=()=>localStorage.getItem('city-3d')!=='0';
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';

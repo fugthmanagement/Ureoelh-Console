@@ -1,6 +1,6 @@
 // Ride app: cabs, a waypoint you pick on the map, your registered vehicles (track / call) and self-driving.
 import {G,PLACES,say,panel,save,move} from './city3d.js?v=17';
-import {cars,spawnCar,enter,leave} from './city-cars.js?v=18';
+import {cars,spawnCar,enter,leave} from './city-cars.js?v=19';
 const road=v=>Math.round((v-22)/44)*44+22;
 const route=(a,b)=>{const sx=road(a.x),sz=road(a.z),tx=road(b.x),tz=road(b.z),pts=[a,{x:sx,z:a.z},{x:sx,z:sz},{x:tx,z:sz},{x:tx,z:tz},{x:b.x,z:tz},b],out=[];for(const p of pts)if(!out.length||Math.hypot(p.x-out.at(-1).x,p.z-out.at(-1).z)>.8)out.push(p);return out};
 let trip=null,track=null,cab=null;
@@ -16,18 +16,24 @@ function pickSpot(then){const cv=document.createElement('canvas'),size=Math.min(
  const [hx,hy]=at(here().x,here().z);g.fillStyle='#fff';g.beginPath();g.arc(hx,hy,6,0,7);g.fill();g.fillText('Tap to set a waypoint',size/2,14);
  cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*340-170,z=(e.clientY-r.top)/r.height*340-170;cv.remove();G.s.way={x,z};save();then(G.s.way)}}
 function curb(id,p){const shop=['phone','clothes','store','dice','cards','diner','guns','hospital'].includes(id);if(shop)return{x:p.door.x,z:p.door.z+7};if(id==='court'||id==='prison')return{x:p.door.x,z:p.door.z+6};if(id==='home')return{x:p.door.x,z:p.door.z-7};if(id==='chop')return{x:p.door.x-8,z:p.door.z};return{x:p.door.x,z:p.door.z+6}}
-function destinations(title,go){panel(title,'Where to?',[...(G.s.way?[['📍 My waypoint',()=>go(G.s.way)]]:[]),['🗺 Pick on the map',()=>pickSpot(go)],...Object.entries(PLACES).map(([id,p])=>[p.name||id,()=>go(curb(id,p))])])}
-function callCab(to){const h=here(),fare=5+Math.round(Math.hypot(to.x-h.x,to.z-h.z)/25);if(G.s.cash<fare)return say(`The ride is $${fare}. Not enough cash.`);
+function destinations(title,go,extra=[]){panel(title,'Where to?',[...extra,...(G.s.way?[['📍 My waypoint',()=>go(G.s.way)]]:[]),['🗺 Pick on the map',()=>pickSpot(go)],...Object.entries(PLACES).map(([id,p])=>[p.name||id,()=>go(curb(id,p))])])}
+function callCab(to){const h=here(),fare=to==='cruise'?15:5+Math.round(Math.hypot(to.x-h.x,to.z-h.z)/25);if(G.s.cash<fare)return say(`The ride is $${fare}. Not enough cash.`);
  if(!cab){cab=spawnCar(0,'#f2c318',0,0);cab.cab=true}cab.dead=0;cab.hp=100;cab.g.visible=true;cab.g.position.set(road(h.x),0,h.z+28);say(`Cab on the way. Fare $${fare}.`);
- drive(cab,{x:h.x,z:h.z},()=>{cab.mine=true;enter(cab);G.s.cash-=fare;say('Driver: Hop in. Sit back.');drive(cab,to,()=>{leave();say('Driver: You are here.');setTimeout(()=>{if(G.car!==cab){cab.g.visible=false}},6000)})})}
+ drive(cab,{x:h.x,z:h.z},()=>{cab.mine=true;enter(cab);G.s.cash-=fare;say('Driver: Hop in. Sit back.');const out=()=>{leave();say('Driver: You are here.');setTimeout(()=>{if(G.car!==cab){cab.g.visible=false}},6000)};
+  if(to==='cruise')cruise(cab,'Driver: Cruising. Set a waypoint any time and I will head there.');else{G.s.way={x:to.x,z:to.z};drive(cab,to,out);follow(cab,to,out)}})}
+/* a ride that follows the waypoint: move it on the map and the driver reroutes */
+function follow(c,to,done){if(trip?.c===c)trip.goal={x:to.x,z:to.z},trip.finish=done}
+function cruise(c,line){const spots=Object.entries(PLACES),next=()=>{const [id,p]=spots[Math.random()*spots.length|0],to=curb(id,p);drive(c,to,next);if(trip){trip.goal=G.s.way?{x:G.s.way.x,z:G.s.way.z}:{x:1e9,z:1e9};trip.finish=()=>{say('Arrived.');if(c.cab&&G.car===c)leave()}}};next();if(line)say(line,3)}
 /* registered vehicles */
 const garage=[];
 function sync(){const list=G.s.garage||[];while(garage.length<list.length){const i=garage.length,r=list[i],c=spawnCar(r.kind,r.color,r.x,r.z);c.mine=true;c.reg=i;garage.push(c)}}
 G.register=c=>{if(c.reg!=null)return say('Already registered to you.');if(c.cab)return say('That cab is not for sale.');if(G.s.cash<20)return say('Registration is $20.');G.s.cash-=20;const list=G.s.garage||=[];c.reg=list.length;c.hot=false;c.parked=true;list.push({kind:c.kindIndex,color:'#'+c.g.children.find(m=>m.material?.color).material.color.getHexString(),x:c.g.position.x,z:c.g.position.z});garage.push(c);save();say(`${c.kind.name} is registered to you.`)};
 const mine=()=>panel('My vehicles',garage.length?'Track it on the radar, or have it drive to you.':'Nothing registered yet. Drive a car into the Chop Shop.',garage.flatMap(c=>[[`📍 Track ${c.kind.name} #${c.reg+1}`,()=>{track=c;say('Tracking it on the radar (green).')}],[`📲 Call ${c.kind.name} #${c.reg+1}`,()=>{const h=here();if(c===G.car)return say('You are in it.');c.g.position.set(road(h.x),0,h.z+30);drive(c,{x:h.x+3,z:h.z},()=>say('Your ride is here.'));say('It is coming to you.')}]]));
-btn.onpointerdown=e=>{e.preventDefault();if(!G.playing)return;const auto=G.car&&(G.car.kind.auto||G.car.reg!=null);
- panel('Ride app',null,[...(auto?[['🤖 Self-drive this car',()=>destinations('Self-drive',to=>{drive(G.car,to,()=>say('You have arrived.'))})]]:[]),...(trip?[['✋ Stop auto-drive',()=>{trip=null}]]:[]),...(!G.car?[['🚕 Call a cab',()=>destinations('Cab',callCab)]]:[]),['🚗 My vehicles',mine],['🗺 Set waypoint',()=>pickSpot(()=>say('Waypoint set.'))]])};
+btn.onpointerdown=e=>{e.preventDefault();if(!G.playing)return;const auto=!!G.car;
+ panel('Ride app',null,[...(auto?[['🤖 Self-drive this car',()=>destinations('Self-drive',to=>{const done=()=>say('You have arrived.');G.s.way={x:to.x,z:to.z};drive(G.car,to,done);follow(G.car,to,done)})],['🌀 Just drive around',()=>cruise(G.car,'Auto drive: cruising. Press Stop to take the wheel.')]]:[]),...(trip?[['✋ Stop auto-drive',()=>{trip=null}]]:[]),...(!G.car?[['🚕 Call a cab',()=>destinations('Cab',callCab,[['🌀 Just drive around — $15',()=>callCab('cruise')]])]]:[]),['🚗 My vehicles',mine],['🗺 Set waypoint',()=>pickSpot(()=>say('Waypoint set.'))]])};
+G.ridePanel=()=>btn.onpointerdown({preventDefault(){}});
 G.hooks.push(dt=>{sync();
+ if(trip&&trip.goal&&G.s.way&&Math.hypot(G.s.way.x-trip.goal.x,G.s.way.z-trip.goal.z)>4){const {c,finish}=trip,to={x:G.s.way.x,z:G.s.way.z};drive(c,to,finish);follow(c,to,finish);say('Driver: Got it, changing course.',2)}
  if(trip){const c=trip.c,p=c.g.position,to=trip.pts[0],dx=to.x-p.x,dz=to.z-p.z,d=Math.hypot(dx,dz),step=20*dt;
   if(c.dead||(G.car===c&&(G.keys.s||G.keys.a||G.keys.d)))trip=null;
   else if(d<=step){p.x=to.x;p.z=to.z;trip.pts.shift();if(!trip.pts.length){const done=trip.done;trip=null;c.v=0;done()}}

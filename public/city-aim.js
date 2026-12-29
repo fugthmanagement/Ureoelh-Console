@@ -3,7 +3,7 @@ import * as T from './vendor/three.module.js';
 import {G,move,say,save} from './city3d.js?v=17';
 let aim=false,mark=null,grab=0,tick=0,face=0;
 const GUNS=()=>['Pistol','Uzi','Revolver','Shotgun','Carbine','SMG'].includes(G.s.weapon);
-const b=document.createElement('button');b.textContent='Aim';b.style.cssText='position:fixed;right:12px;bottom:88px;width:64px;height:64px;border-radius:50%;border:2px solid #fff6;background:#0009;color:#fff;font:700 14px system-ui;z-index:6';
+const b=document.createElement('button');b.id='aimBtn';b.textContent='Aim';b.style.cssText='position:fixed;right:12px;bottom:88px;width:64px;height:64px;border-radius:50%;border:2px solid #fff6;background:#0009;color:#fff;font:700 14px system-ui;z-index:6';
 const dot=document.createElement('div');dot.style.cssText='position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid #fff;border-radius:50%;z-index:5;pointer-events:none';
 b.hidden=dot.hidden=true;document.body.append(b,dot);
 b.onclick=()=>{aim=!aim;G.aiming=aim;b.textContent=aim?'Sight':'Aim';b.style.background=aim?'#d8324a':'#0009'};

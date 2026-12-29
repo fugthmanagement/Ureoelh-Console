@@ -33,7 +33,7 @@ let pos=0,riding=false;
 const floor=bx(G.scene,'#1c4a52',0,-10,HALF+55,HALF*2,1,90);
 for(let i=0;i<8;i++){const g=new T.Group();g.position.set(-140+i*40,-5-(i%3),HALF+30+(i%4)*9);G.scene.add(g);if(MK.on())MK.vehicle(g,['sea/fish','sea/shark','sea/dolphin','sea/manta-ray'][i%4],{length:i%4?3:1.4})}
 const tint=document.createElement('div');tint.style.cssText='position:fixed;inset:0;background:#0a5a8066;pointer-events:none;z-index:2';tint.hidden=true;document.body.append(tint);
-const diveBtn=document.createElement('button');diveBtn.style.cssText='position:fixed;right:12px;bottom:160px;width:66px;height:66px;border-radius:50%;border:2px solid #7de;background:#05324acc;color:#fff;font:800 13px system-ui;z-index:6';diveBtn.hidden=true;document.body.append(diveBtn);
+const diveBtn=document.createElement('button');diveBtn.id='diveBtn';diveBtn.style.cssText='position:fixed;right:12px;bottom:160px;width:66px;height:66px;border-radius:50%;border:2px solid #7de;background:#05324acc;color:#fff;font:800 13px system-ui;z-index:6';diveBtn.hidden=true;document.body.append(diveBtn);
 let diving=false,depth=0,breath=20,wasWet=false;diveBtn.onclick=()=>diving=!diving;
 const prevView=()=>null;let base=null,hooked=false;
 function view(){if(!hooked){hooked=true;base=G.view;G.view=(dt,at,yaw,pitch)=>{base?.(dt,at,yaw,pitch);const c=G.camera,h=G.hero.position;

@@ -28,7 +28,7 @@ const D=[
  {name:'THE STRIP',hit:(x,z)=>x>66,note:'Shops and traffic.',heat:0},
  {name:'WESTGATE',hit:()=>true,note:'County is around the corner.',heat:0}];
 const where=(x,z)=>D.find(d=>d.hit(x,z));
-const tag=document.createElement('div');tag.style.cssText='position:fixed;right:12px;bottom:170px;font:italic 900 22px Georgia;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;transition:opacity .6s;opacity:0';document.body.append(tag);
+const tag=document.createElement('div');tag.style.cssText='position:fixed;left:12px;top:182px;font:italic 900 18px Georgia;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;transition:opacity .6s;opacity:0';document.body.append(tag);
 let here=null,show=0;
 const crime=G.crime;G.crime=(stars,why)=>crime?.(Math.max(.5,stars+(here?.heat||0)),why);
 G.hooks.push(dt=>{const h=(G.car?G.car.g:G.hero).position;show-=dt;tag.style.opacity=show>0?1:0;if(h.x>400)return;const d=where(h.x,h.z);if(d!==here){here=d;tag.textContent=d.name;show=4;if(G.playing)say(d.name+': '+d.note,3)}});

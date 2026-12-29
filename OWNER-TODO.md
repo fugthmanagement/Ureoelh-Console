@@ -244,3 +244,11 @@ Still missing next to Call of Duty Mobile:
 - [x] Ragdoll: thrown by weapon/car, wall bounces, knocks others down, gets back up
 - [x] Fixed: motorcycle traffic position breaking, car spin after entering traffic, health below zero
 - [ ] Missing optional models still requested (storefront, sedan, police_cruiser, furniture_set)
+
+## 12-29 · City pass 6
+- [x] One fixed control layout, no overlapping buttons, separate Punch/Shoot button, no Talk during a fight
+- [x] Joystick hidden in cabs and rides; "just drive around"; cab follows a moved waypoint; auto drive on any car
+- [ ] Real gun models and working iron sights
+- [ ] Tap a person to Aim or Rob
+- [ ] Police only know what witnesses call in; calls can be interrupted; units patrol the city
+- [ ] People interact and deal among themselves; pickups show a real person; drivers and bikers can be shot
