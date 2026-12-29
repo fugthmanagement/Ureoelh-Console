@@ -1,6 +1,6 @@
 // Ride app: cabs, a waypoint you pick on the map, your registered vehicles (track / call) and self-driving.
-import {G,PLACES,say,panel,save,move} from './city3d.js?v=22';
-import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=24';
+import {G,PLACES,say,panel,save,move} from './city3d.js?v=23';
+import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=25';
 const road=v=>Math.round((v-22)/44)*44+22;
 let trip=null,track=null,cab=null;
 const btn=document.createElement('button');btn.id='rideBtn';btn.textContent='🚕 Ride';btn.style.cssText='position:fixed;left:calc(50% + 62px);top:10px;z-index:5';document.body.append(btn);
@@ -9,8 +9,13 @@ const current=()=>G.ride||G.car,here=()=>(current()?.g||G.hero).position;
 const setWay=to=>{G.s.ways=[{x:to.x,z:to.z}];G.s.way=G.s.ways[0];save()};
 const clearWay=()=>{G.s.ways=[];G.s.way=null};
 function drive(c,to,done){const pts=G.traffic?.laneRoute(c.g.position,to)||[];if(!pts.length){if(G.traffic?.nearest(to)?.q&&Math.hypot(c.g.position.x-to.x,c.g.position.z-to.z)<8){trip={c,pts:[],done,goal:null,follow:false,stuck:0};return trip}say('No drivable route to that point. Choose a street nearby.',3);return null}trip={c,pts,done,goal:null,follow:false,stuck:0,target:{x:to.x,z:to.z}};return trip}
-function stop(c){if(trip&&(!c||trip.c===c)){trip.c.v=0;trip=null}}
-function destination(c,to){if(!c)return;setWay(to);const old=trip;if(drive(c,to,()=>{clearWay();say('You have arrived.');if(G.ride===c)G.leaveRide?.()})){trip.follow=true;trip.goal={x:to.x,z:to.z}}else{if(old)stop(c);clearWay()}}
+function stop(c){if(trip&&(!c||trip.c===c)){trip.c.v=0;trip.c.roll=0;trip=null}}
+function destination(c,to){if(!c||!Number.isFinite(to?.x)||!Number.isFinite(to?.z))return false;const old=trip;
+ if(drive(c,to,()=>{clearWay();say('You have arrived.');if(G.ride===c)G.leaveRide?.()})){trip.follow=true;trip.goal={x:to.x,z:to.z};setWay(to);return true}
+ // A failed map target must not throw a working taxi/auto-drive route away.
+ // Restore the previous waypoint so the follow hook doesn't retry it every frame.
+ if(old?.c===c&&old.follow&&old.goal)setWay(old.goal);else clearWay();return false;
+}
 function cruise(c,line='Cruising. Set a waypoint any time.'){if(!c)return;clearWay();const next=()=>{if(current()!==c)return;const spots=Object.entries(PLACES);const [id,p]=spots[Math.random()*spots.length|0];if(drive(c,curb(id,p),next)){trip.follow=true;trip.goal=null}else say('Select another road to continue cruising.')};next();if(line)say(line,3)}
 /* tap anywhere on the city map */
 function pickSpot(then){const cv=document.createElement('canvas'),size=Math.min(innerWidth,innerHeight)-24,net=G.traffic.net(),xs=net.nodes.map(n=>n.x),zs=net.nodes.map(n=>n.z),minX=Math.min(...xs)-12,minZ=Math.min(...zs)-12,width=Math.max(...xs)-minX+12,depth=Math.max(...zs)-minZ+12,k=size/Math.max(width,depth),offX=(size-width*k)/2,offZ=(size-depth*k)/2;cv.width=cv.height=size;cv.id='pickMap';cv.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;border:3px solid #45e6ff;border-radius:14px;background:#273843';document.body.append(cv);const g=cv.getContext('2d'),at=(x,z)=>[(x-minX)*k+offX,(z-minZ)*k+offZ];
@@ -42,9 +47,9 @@ G.hooks.push(dt=>{sync();
  else if(!to){const done=trip.done;stop(c);done?.()}
  else{const result=G.traffic.stepVehicle(c,to,dt,12);c.v=0;
  if(result==='arrived'){trip.pts.shift();trip.stuck=0}
- else if(result==='blocked'||result==='obstacle'){trip.stuck+=dt;if(trip.stuck>(result==='blocked'?3:18)){const old=trip,reroute=G.traffic.laneRoute(c.g.position,old.target||to);if(reroute.length&&old.retries!==2){trip.pts=reroute;trip.stuck=0;trip.retries=(old.retries||0)+1}else{const occupied=current()===c;stop(c);say('Route blocked. Choose another destination.',3);if(occupied&&G.ride===c)G.ridePanel?.()}}}
+ else if(result==='blocked'||result==='obstacle'){trip.stuck+=dt;if(trip.stuck>(result==='blocked'?3:6)){const old=trip,avoid=result==='obstacle'?(G.traffic.parkedObstaclesNear?.(c.g.position,35,c)||[]):[],reroute=G.traffic.laneRoute(c.g.position,old.target||to,{avoid});if(reroute.length&&(old.retries||0)<2){trip.pts=reroute;trip.stuck=0;trip.retries=(old.retries||0)+1;say('Taking another street.',2)}else{const occupied=current()===c;stop(c);say('Route blocked. Choose another destination.',3);if(occupied&&G.ride===c)G.ridePanel?.()}}}
  else if(result==='moving')trip.stuck=0}}
- for(const c of garage)if(c!==G.car&&!c.dead){const r=G.s.garage[c.reg];if(r){r.x=c.g.position.x;r.z=c.g.position.z}}
+ for(const c of garage)if(!c.dead){const r=G.s.garage[c.reg];if(r){r.x=c.g.position.x;r.z=c.g.position.z}}
  const w=G.s.way;if(w&&!trip?.follow&&Math.hypot(w.x-here().x,w.z-here().z)<6)clearWay();
  if(G.s.way)G.blips.push({x:G.s.way.x,z:G.s.way.z,c:'#c04bff'});if(track)G.blips.push({x:track.g.position.x,z:track.g.position.z,c:'#3dff6a'})});
 G.rideApp={drive,callCab,cruise,destination,stop,get trip(){return trip}};

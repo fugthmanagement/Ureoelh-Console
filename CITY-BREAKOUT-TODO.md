@@ -97,3 +97,13 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] Removed orphan procedural skyline/tower geometry, corrected road overlaps and crosswalk z-fighting; real fitted building shells with reachable doorways.
 - [x] Verified owner-addressed camera notices, lawful stops, player and NPC registration, persistent inbox, county handoff, pursuit, surrender, and arrest variants in the actual browser game.
 - [ ] Physical Android device playtest (not available in browser test environment).
+
+
+## Robust mission and NPC beta (2026-12-29)
+- [x] All five main story missions, seventeen side/contact missions and three authored city favors completed using real buttons/actions, with controlled travel and clock setup.
+- [x] Repeat delivery, friend contract, scouting, actual activity routes, concurrent checkpoint ownership and mid-heist Continue.
+- [x] Natural and controlled resident interactions, police separation/resolution, persistent peer IDs and actual peer poker/dice/roulette rounds; no unauthorized player crime attribution.
+- [x] Actual vehicle yielding, detours around persistent parked obstacles, route continuity and registered-car save; peaceful Talk, old-phone journal, canonical ammo clerk.
+- [x] Fictional casino player rounds: dice, roulette, pool, poker; isolated controls, exits, saved stakes and correct payouts.
+- [x] Stable route preview while paused and during automated driving; graphics preferences respected after Continue.
+- [ ] All procedural random variants/alternative heist branches and physical Android performance remain to be exhaustively tested.

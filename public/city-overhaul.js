@@ -1,7 +1,7 @@
 // Maverick City immersion pass: animated doors, staffed named interiors, interaction repair, and mod effects.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=22';
-import {fitCityProp} from './city-models.js?v=3';
+import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=23';
+import {fitCityProp} from './city-models.js?v=4';
 const S=()=>G.s,box=new T.BoxGeometry(1,1,1),mats=new Map();
 const material=(c,emissive=false)=>{const k=c+emissive;if(!mats.has(k))mats.set(k,emissive?new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.7,roughness:.45}):new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(k)};
 const mesh=(g,c,x,y,z,sx,sy,sz,glow=false)=>{const m=new T.Mesh(box,material(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
@@ -66,7 +66,7 @@ function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthous
   fixture(room,'furniture/work-table-06',0,-4.7,5,1.2,1.4)
  }else{fixture(room,'furniture/work-table-06',0,-4.7,5,1.2,1.4);for(const dx of [-6,6])fixture(room,'furniture/chair-17',dx,1,1.3,1.25,1.3)}
  if(id==='phone')talk('Talk to S.A.E. technician',()=>panel('S.A.E. Electronics','Welcome in. Phones, chargers and accessories.',[['Buy smartphone — $45',()=>{if(S().cash<45)return say('You need $45.');S().cash-=45;S().phone=true;save();say('Smartphone purchased. Open your phone to use the apps.')}],['Buy earbuds — $18',()=>{if(S().cash<18)return say('You need $18.');S().cash-=18;(S().electronics||=[]).push('Earbuds');save();say('Earbuds added.')}],['Buy power bank — $22',()=>{if(S().cash<22)return say('You need $22.');S().cash-=22;(S().electronics||=[]).push('Power bank');save();say('Power bank added.')}]]));
- else if(id==='guns')talk('Talk to ammo clerk',()=>panel('Ammo & Supply','Legal purchases. Pick your equipment.',[['Pistol — $250',()=>{if(S().cash<250)return say('You need $250.');S().cash-=250;(S().owned||=[]).includes('Pistol')||S().owned.push('Pistol');S().ammoByWeapon??={};S().ammoByWeapon.Pistol=(S().ammoByWeapon.Pistol||0)+24;save();say('Pistol purchased with 24 rounds.')}],['Uzi — $600',()=>{if(S().cash<600)return say('You need $600.');S().cash-=600;(S().owned||=[]).includes('Uzi')||S().owned.push('Uzi');S().ammoByWeapon??={};S().ammoByWeapon.Uzi=(S().ammoByWeapon.Uzi||0)+60;save();say('Uzi purchased with 60 rounds.')}],['Ammo refill — $35',()=>{if(S().cash<35)return say('You need $35.');S().cash-=35;S().ammoByWeapon??={};S().ammoByWeapon[S().weapon]=(S().ammoByWeapon[S().weapon]||0)+30;S().ammo=S().ammoByWeapon[S().weapon];save();say('30 rounds added.')}]]));
+ else if(id==='guns')talk('Talk to ammo clerk',()=>{if(G.weaponShop)G.weaponShop();else say('Ammo & Supply is not ready yet. Try again.')})
  else if(id==='hospital')talk('Talk to reception',()=>panel('General Hospital','Medical services are available.',[['Treatment — $25',()=>{if(S().cash<25)return say('You need $25.');S().cash-=25;S().hp=100;save();say('You are patched up.')}],['Leave',()=>{}]]));
  else if(id==='courthouse')talk('Talk to court clerk',()=>panel('Community Court','The clerk can help with city paperwork.',[['Review citations',()=>G.hustle?.citations?.()||say('No citation desk is available.')],['Ask about day work',()=>say('Clerk: Check the job board and come back tomorrow.')]]));
  else if(id==='diner')talk('Talk to the cashier',()=>panel('Burger Stop','A hot meal and a minute off the street.',[['Meal — $12 (+35 health)',()=>{if(S().cash<12)return say('You need $12.');S().cash-=12;S().hp=Math.min(100,(S().hp??100)+35);save();say('Meal finished. +35 health.')}]]));

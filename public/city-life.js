@@ -1,9 +1,9 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=22';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=2';
+import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=23';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=3';
 import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=2';
-import {line,exchange} from './city-dialogue.js?v=2';
+import {line,exchange} from './city-dialogue.js?v=3';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
@@ -14,7 +14,7 @@ const mesh=(p,geo,c,x,y,z,sx,sy,sz,basic)=>{const m=new T.Mesh(geo,new (basic?T.
 const unit=new T.BoxGeometry(1,1,1);
 // sidewalk lines run along both edges of every block, so routes never cross a building
 const lanes=[];for(let b=-3;b<=3;b++){lanes.push(b*44-15,b*44+15)}
-function makeResident(r,i=r.id){const name=r.name;const g=person(pick(['#ffad72','#76d9ff','#d58bff','#f5d46a','#74d6a0','#ff7d9d','#e8e8f0']));const p=homeFor(r),spot=safePoint(p.x+(i%3-1)*1.3,p.z+(i%2)*1.7);g.position.set(spot.x,0,spot.z);const record=G.population.claim(g,{preferredId:r.id,role:'civilian',key:'resident-'+r.id});if(record?.id!==r.id){G.population.release(g);G.scene.remove(g);return null}
+function makeResident(r,i=r.id){const name=r.name;const g=person(pick(['#ffad72','#76d9ff','#d58bff','#f5d46a','#74d6a0','#ff7d9d','#e8e8f0']));const p=homeFor(r),spot=safePoint(p.x+(i%3-1)*1.3,p.z+(i%2)*1.7);g.position.set(spot.x,0,spot.z);const record=G.population.claim(g,{preferredId:r.id,strictPreferred:true,role:'civilian',key:'resident-'+r.id});if(record?.id!==r.id){G.population.release(g);G.scene.remove(g);return null}
  const um=new T.Group();mesh(um,unit,'#999',.3,2.3,0,.05,.9,.05);mesh(um,new T.ConeGeometry(1,1,10),pick(['#e2495a','#4fc8ff','#ffe14d','#c49bff','#222']),.3,2.95,0,1,.45,1);um.visible=false;g.add(um);
  return {id:'resident-'+r.id,rid:r.id,record:r,name,job:r.job,g,um,hasUm:i%3!==0,persona:i%7===0?'geek':i%5===0?'employee':'resident',speed:rnd(2,3.6),tx:g.position.x,tz:g.position.z,axis:i%2,wait:0,met:false,dialogueHistory:{}}}
 export const npcs=initial.map((r,i)=>makeResident(r,i)).filter(Boolean);
@@ -43,8 +43,9 @@ function walkGraph(){
  for(let z=22+44*Math.ceil((bounds.minZ+7-22)/44);z<=bounds.maxZ-7;z+=44)zs.push(z);
  const key=[...xs,...zs].join(',');if(graphKey!==key||!graph){graphKey=key;graph=pedestrianGraph(xs,zs,G.blocked)}return graph;
 }
+let routeBudget=3;
 function newGoal(n,h=hour(G.s.clock),wet=weather(G.s.clock)==='rain'){
- if(!n.record)return;const p=n.g.position;
+ if(!n.record)return false;if(routeBudget<=0){n.replanPending=true;return false}routeBudget--;n.replanPending=false;const p=n.g.position;
  const appointment=G.population.memory(n.rid).courtAppointment;
  if(appointment){n.goal='court';n.goalTarget=safePoint(appointment.x,appointment.z);n.brainEngine='GOAP'}
  else if(n.activity&&n.activityTarget){n.goal=n.activity;n.goalTarget=n.activityTarget;}
@@ -52,7 +53,7 @@ function newGoal(n,h=hour(G.s.clock),wet=weather(G.s.clock)==='rain'){
  const dest=n.goalTarget;
  n.route=sidewalkRoute(p,dest,walkGraph(),G.blocked);n.routeIndex=0;
  if(!n.route.length){n.route=[{x:p.x,z:p.z}];n.wait=3;reward(G.population.memory(n.rid),n.goal,-.15)}
- n.tx=n.route[0].x;n.tz=n.route[0].z;n.goalHour=Math.floor(h);n.activityKey=n.activity?JSON.stringify(n.activityTarget||null):'';
+ n.tx=n.route[0].x;n.tz=n.route[0].z;n.goalHour=Math.floor(h);n.activityKey=n.activity?JSON.stringify(n.activityTarget||null):'';return true;
 }
 function advance(n){
  if(n.route&&n.routeIndex<n.route.length-1){const next=n.route[++n.routeIndex];n.tx=next.x;n.tz=next.z;return}
@@ -81,28 +82,15 @@ G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain
  if(G.s.umColor&&heroUm.userData.c!==G.s.umColor){heroUm.userData.c=G.s.umColor;heroUm.traverse(o=>{if(o.isMesh){o.userData.own||=(o.material=o.material.clone());if(o.geometry.type!=='CylinderGeometry'&&(o.geometry.type==='ConeGeometry'||o.scale.x>.5))o.material.color.set(G.s.umColor)}})}
  /* umbrella is an item from the weapon wheel: never automatic, never in a car or on a bike */
  {const o=G.s.owned||=['Fists'];if(G.s.umbrella&&!o.includes('Umbrella'))o.push('Umbrella');if(G.s.weapon==='Umbrella'&&!(G.s.umbrella||o.includes('Umbrella')))G.s.weapon='Fists';heroUm.visible=G.s.weapon==='Umbrella'&&(G.s.umbrella||o.includes('Umbrella'))&&!G.car&&!G.ride;if(heroUm.visible)G.hero.arms[1].rotation.x=-2.3}
- let near=null,best=3;
- for(const n of npcs){if(n.down||n.angry||n.squat||n.crew)continue;const p=n.g.position,appointment=G.population.memory(n.rid).courtAppointment;if(appointment?.entered){walk(n.g,false,t);continue}if((appointment&&n.goal!=='court')||(!appointment&&n.goal==='court')||(n.activity&&(n.activity!==n.goal||n.activityKey!==JSON.stringify(n.activityTarget||null)))||(!n.activity&&n.activityKey)||(n.goalHour!==undefined&&n.goalHour!==Math.floor(h)&&!appointment&&!n.activity)){newGoal(n,h,wet)}const dx=n.tx-p.x,dz=n.tz-p.z,d=Math.hypot(dx,dz);let moving=false;
+ let near=null,best=3;routeBudget=4;
+ for(const n of npcs){if(n.pendingVenueExit&&!n.down&&!n.angry&&!n.activityOverride){const p=n.pendingVenueExit;n.g.position.set(p.x,0,p.z);delete n.pendingVenueExit;n.replanPending=true}if(n.down||n.angry||n.squat||n.crew||n.activityOverride||!n.g.parent)continue;const p=n.g.position,appointment=G.population.memory(n.rid).courtAppointment;if(appointment?.entered){walk(n.g,false,t);continue}if((n.replanPending)||(appointment&&n.goal!=='court')||(!appointment&&n.goal==='court')||(n.activity&&(n.activity!==n.goal||n.activityKey!==JSON.stringify(n.activityTarget||null)))||(!n.activity&&n.activityKey)||(n.goalHour!==undefined&&n.goalHour!==Math.floor(h)&&!appointment&&!n.activity)){newGoal(n,h,wet)}if(n.replanPending){walk(n.g,false,t);continue}const dx=n.tx-p.x,dz=n.tz-p.z,d=Math.hypot(dx,dz);let moving=false;
   if(n.calling){walk(n.g,false,t);n.g.arms[1].rotation.x=-1.65;continue}if(n.wait>0)n.wait-=dt;else if(d<.5){advance(n)}else if(!G.traffic?.canCross||G.traffic.canCross(p,{x:n.tx,z:n.tz})){const speed=Math.min(d,n.speed*(wet&&!n.hasUm?1.9:1)*dt),bx=p.x,bz=p.z;move(p,dx/d*speed,dz/d*speed);n.g.rotation.y=Math.atan2(dx,dz);moving=Math.hypot(p.x-bx,p.z-bz)>.001;if(!moving){n.blockedTime=(n.blockedTime||0)+dt;if(n.blockedTime>2.5){n.blockedTime=0;reward(G.population.memory(n.rid),n.goal,-.2);newGoal(n)}}else n.blockedTime=0;}
   walk(n.g,moving,t+n.speed);shelter(n.g,n.um,n.hasUm,wet,sunny&&(t+n.speed*7)%11<4);const q=Math.hypot(p.x-hero.x,p.z-hero.z);if(q<best){best=q;near=n}}
- if(near&&G.talk&&!G.car&&!G.ride){near.g.rotation.y=Math.atan2(hero.x-near.g.position.x,hero.z-near.g.position.z);near.wait=.5;G.action={label:'Talk',run:()=>G.talk(near)}}});
-G.talk=n=>{if(!Number.isInteger(n.rid)&&!G.population.bind(n))return;const m=G.population.memory(n.rid),ambient=m.trust<-15?'I remember what happened. Leave me alone.':m.encounters>0?'Good to see you again. '+(line('ambient',n)||pick(lines)):line('ambient',n)||pick(lines);panel(n.name,ambient,[['Chat',()=>{if(!n.met){n.met=true;G.s.rep++}G.population.remember(n.rid,'conversation',2);say(n.name+': '+(line('followup',n)||'Stay up out here.'))}],['Ask about S.A.E.',()=>say(exchange('sae.explain',{id:'player',name:'Mael',persona:'resident'},n),7)],['Get their number',()=>{if(!G.s.phone)return say('Your old phone is full. Buy a smartphone first.');if(G.s.contacts.includes(n.name))return say('You already have '+n.name+'.');G.s.contacts.push(n.name);G.population.remember(n.rid,'shared-contact',3);say(n.name+' saved in your phone.')}],['Ask for the S.A.E. technician',()=>say(exchange('sae.explain',{id:'player',name:'Mael',persona:'resident'},{id:'sae-clerk',name:'S.A.E. technician',persona:'geek',job:'electronics technician'}),7)]])};
+ if(near&&G.talk&&!G.car&&!G.ride){G.action={label:'Talk',run:()=>G.talk(near)}}});
+G.talk=n=>{n.wait=Math.max(n.wait||0,3);n.g.rotation.y=Math.atan2(G.hero.position.x-n.g.position.x,G.hero.position.z-n.g.position.z);if(!Number.isInteger(n.rid)&&!G.population.bind(n))return;const m=G.population.memory(n.rid),ambient=m.trust<-15?'I remember what happened. Leave me alone.':m.encounters>0?'Good to see you again. '+(line('ambient',n)||pick(lines)):line('ambient',n)||pick(lines);panel(n.name,ambient,[['Chat',()=>{if(!n.met){n.met=true;G.s.rep++}G.population.remember(n.rid,'conversation',2);say(n.name+': '+(line('followup',n)||'Stay up out here.'))}],['Ask about S.A.E.',()=>say(exchange('sae.explain',{id:'player',name:'Mael',persona:'resident'},n),7)],['Get their number',()=>{if(!G.s.phone)return say('Your old phone is full. Buy a smartphone first.');if(G.s.contacts.includes(n.name))return say('You already have '+n.name+'.');G.s.contacts.push(n.name);G.population.remember(n.rid,'shared-contact',3);say(n.name+' saved in your phone.')}],['Ask for the S.A.E. technician',()=>say(exchange('sae.explain',{id:'player',name:'Mael',persona:'resident'},{id:'sae-clerk',name:'S.A.E. technician',persona:'geek',job:'electronics technician'}),7)]])};
 let saeConversation=18;G.hooks.push(dt=>{if((saeConversation-=dt)>0)return;saeConversation=18+Math.random()*12;const n=npcs.find(p=>Math.hypot(p.g.position.x-PLACES.phone.x,p.g.position.z-PLACES.phone.z)<24);if(n&&Math.random()<.55)exchange('sae.explain',n,{id:'sae-clerk',name:'S.A.E. technician',persona:'geek',job:'electronics technician'})});
 if(window.__city)window.__city.npcs=npcs;
 G.people=[...npcs];
-
-let socialClock=5;
-G.hooks.push((dt,t)=>{if(!G.playing||(socialClock-=dt)>0)return;socialClock=9+Math.random()*10;
- const residents=npcs.filter(n=>!n.down&&!n.angry&&!n.calling&&n.wait<=0);
- let pair;
- for(const a of residents){const b=residents.find(b=>b!==a&&a.g.position.distanceTo(b.g.position)<3);if(b){pair=[a,b];break}}
- if(!pair)return;
- const [a,b]=pair;
- a.wait=b.wait=3;a.g.rotation.y=Math.atan2(b.g.position.x-a.g.position.x,b.g.position.z-a.g.position.z);b.g.rotation.y=a.g.rotation.y+Math.PI;
- a.ambientInteractions=(a.ambientInteractions||0)+1;b.ambientInteractions=(b.ambientInteractions||0)+1;
- G.population.remember(a.rid,'socialized');G.population.remember(b.rid,'socialized');
- G.events?.emit('resident-interaction',{actors:[a.rid,b.rid],kind:Math.random()<.35?'exchange':'conversation'});
-});
 
 // Offscreen residents also advance their day plans; meshes are only their current representation.
 let populationHour=-1,populationSave=null;
@@ -116,7 +104,7 @@ G.hooks.push(()=>{if(!G.playing)return;const h=Math.floor(hour(G.s.clock));if(h=
 let materializeClock=0;
 G.hooks.push(dt=>{if(!G.playing||(materializeClock-=dt)>0)return;materializeClock=4;
  const player=(G.car?.g||G.ride?.g||G.hero).position;if(player.x>500)return;
- for(let i=npcs.length-1;i>=0;i--){const n=npcs[i];if(permanentIds.has(n.rid)||n.down||n.angry||n.calling||n.activity||n.crew||G.population.memory(n.rid).courtAppointment)continue;
+ for(let i=npcs.length-1;i>=0;i--){const n=npcs[i];if(permanentIds.has(n.rid)||n.down||n.angry||n.calling||n.activity||n.activityOverride||n.squat||n.crew||G.population.memory(n.rid).courtAppointment)continue;
   if(n.g.position.distanceTo(player)<170)continue;G.population.release(n.g);G.scene.remove(n.g);npcs.splice(i,1);const k=G.people.indexOf(n);if(k>=0)G.people.splice(k,1);}
  const dynamic=npcs.filter(n=>!permanentIds.has(n.rid)).length;if(dynamic>=12)return;
  const possible=POP.filter(r=>r.id>=150&&!G.population.active.has(r.id)).map(r=>{const center=DISTRICT_CENTERS[r.district];return{r,d:Math.hypot(center[0]-player.x,center[1]-player.z)}}).filter(x=>x.d<115).sort((a,b)=>a.d-b.d);

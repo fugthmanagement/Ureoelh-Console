@@ -1,5 +1,5 @@
 // One fixed control layout: every button has its own slot, so nothing can sit on top of anything else.
-import {G} from './city3d.js?v=22';
+import {G} from './city3d.js?v=23';
 const $=id=>document.getElementById(id),acts=$('acts'),act=$('act'),run=$('run'),stick=$('stick'),drive=$('drive');
 const make=(id,text,parent)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;parent.append(b);return b};
 const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),more=make('moreBtn','⋯',document.body);
@@ -46,9 +46,11 @@ let lastHp=100;
 G.hooks.push(()=>{const on=G.playing&&!G.cine&&!G.wheelOpen&&!G.phoneOpen,h=G.hero.position,car=G.car,ride=G.ride,trip=G.rideApp?.trip,riding=!!ride||!!car&&trip?.c===car;
  const hp=G.s.hp??100;if(hp<lastHp)G.combatUntil=performance.now()+5000;lastHp=hp;
  const fighting=performance.now()<(G.combatUntil||0)||(G.people||[]).some(n=>n.angry&&!n.down&&n.g.position.distanceTo(h)<14);
- if((G.action&&/^(Talk|Holler|Rob \/ hostage|Take hostage|Neighbor|Pet )/.test(G.action.label||''))||(fighting&&G.action&&SOCIAL.test(G.action.label||''))||ride)G.action=null;
+ // Social context is deliberately hidden during a fight, not during peaceful street play.
+ if((fighting&&G.action&&SOCIAL.test(G.action.label||''))||ride)G.action=null;
  side.hidden=!on||!G.sideAction||!(car||ride);side.textContent=G.sideAction?.label||'Pickup';
- if(!car&&!ride){if(G.storyAction)G.action=G.storyAction;else if(G.sideAction)G.action=G.sideAction;else if(G.policeAction)G.action=G.policeAction}
+ const urgentPolice=G.policeAction&&(G.wanted>0||G.held||G.court?.cases.some(c=>c.actorId==='player'&&c.status==='warrant'));
+ if(!car&&!ride)G.action=G.storyAction||G.journalAction||G.contractAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.action||G.policeAction;
  if(car&&!riding)G.action={label:'Gas',run(){}};
  if(!on||car||ride||!$('panel').hidden)held=null;else if(held!==null)swing();
  atk.hidden=!on||!!car||!!ride;atk.textContent=G.combatLabel||'Punch';

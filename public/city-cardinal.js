@@ -1,7 +1,7 @@
 // CARDINAL: the city director. State -> District -> Street (city-goap) -> Agent. Shared events, records, residents, police budget.
-import {G,person,panel,say,save} from './city3d.js?v=22';
+import {G,person,panel,say,save} from './city3d.js?v=23';
 import {agent} from './goap.js?v=1';
-import {POP,DISTRICTS as DIST} from './city-population.js?v=2';
+import {POP,DISTRICTS as DIST} from './city-population.js?v=3';
 export {POP};
 const S=()=>{const c=G.s.card||={};c.grudge||={};c.log||=[];c.fines||=[];return c};
 const log=t=>{const l=S().log;l.unshift(t);l.length=Math.min(l.length,12)};
@@ -18,7 +18,7 @@ const districts=DIST.map(name=>{const d={name,heat:0,patrols:name==='Downtown'?3
 G.events.on('crime',({stars})=>{const d=districts.find(d=>d.name===district())||districts[0];d.heat+=stars||0;d.brain.facts.quiet=false;log(`${d.name}: ${stars>1?'serious':'minor'} offence reported`)});
 const crime=G.crime;G.crime=(stars,why,...rest)=>{crime?.(stars,why,...rest);G.events.emit('crime',{stars,why})};
 /* ---------- people remember: hurt someone and their family holds it against you ---------- */
-G.events.on('hurt',n=>{const r=POP[n.rid],g=S().grudge;if(!r)return;G.population?.remember(r.id,'hurt',-18);g[r.family]=(g[r.family]||0)+1;log(`${r.name} (${r.job}) was hurt. The ${r.name.split(' ')[1]} family will remember.`);if(U.officers>0&&n.officer){U.officers--;U.out.push(90)}save()});
+G.events.on('hurt',n=>{const r=POP[n.rid],g=S().grudge;if(!r)return;const player=n.damageSource==='player';G.population?.remember(r.id,player?'hurt-by-player':'hurt-in-city',player?-18:0);if(player){g[r.family]=(g[r.family]||0)+1;log(`${r.name} (${r.job}) was hurt. The ${r.name.split(' ')[1]} family will remember.`)}else log(`${r.name} was injured during city activity.`);if(U.officers>0&&n.officer){U.officers--;U.out.push(90)}save()});
 function revenge(){const g=S().grudge,p=me();if(G.car||G.ride)return;const f=Object.keys(g).find(k=>g[k]>=2);if(f===undefined)return;
  const n=(G.people||[]).find(n=>POP[n.rid]?.family===+f&&!n.down&&!n.angry&&n.g.position.distanceTo(p)<35);if(!n)return;g[f]=0;G.population?.remember(n.rid,'family-conflict',-8);say(n.name+': "I heard what happened to my family."',3)}
 G.events.on('resident-interaction',e=>{for(const id of e.actors||[])if(POP[id])G.population?.remember(id,e.kind||'conversation')});

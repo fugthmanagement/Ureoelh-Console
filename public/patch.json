@@ -1,8 +1,14 @@
 {
-  "patch": "32.6",
-  "updated": "2026-12-29T04:08:36-05:00",
+  "patch": "32.7",
+  "updated": "2026-12-29T04:51:19-05:00",
   "branch": "main",
   "notes": [
+    "Maverick City beta: repaired all five main story missions, seventeen authored side/contact missions and three city favors; real objectives and payouts, no generic/duplicate completion, saved phase and checkpoint ownership.",
+    "Maverick City: durable contracts, repeat buyers and scouting, heist interior/alarm/code/loot state on Continue; mission journal on both old and smart phones.",
+    "Maverick City: residents interact, converse, fight locally, report incidents, resume routines and play peer casino rounds; player is not blamed for unrelated NPC-caused incidents.",
+    "Maverick City: real pedestrian yield, parked-obstacle detours, stable driver identities, valid auto-drive route preserved when a new target fails, and registered vehicle location saved while driving.",
+    "Maverick City: peaceful Talk and mission action priority, common ammo shop, minigame input/exit/wager lifecycle, correct roulette colors, safe cash display and saved graphics settings.",
+    "Maverick City: cached GPS preview with immediate paused-map updates, adaptive resolution honoring quality preference and bounded slower-device simulation ticks.",
     "Maverick City: full-screen opaque pause-style start menu; complete New / Continue / Load / Settings / account flow; rounded cash and bank balances.",
     "Maverick City: four new in-engine cinematic loading images, separate from the menu; updated offline assets.",
     "Maverick City: fixed building overlap, orphan tower shells, crosswalk flicker, and road-blocking geometry while keeping shops and the courthouse reachable.",
@@ -221,8 +227,14 @@
       ]
     },
     "citybreakout": {
-      "version": 3,
+      "version": 4,
       "notes": [
+        "Maverick City beta: repaired all five main story missions, seventeen authored side/contact missions and three city favors; real objectives and payouts, no generic/duplicate completion, saved phase and checkpoint ownership.",
+        "Maverick City: durable contracts, repeat buyers and scouting, heist interior/alarm/code/loot state on Continue; mission journal on both old and smart phones.",
+        "Maverick City: residents interact, converse, fight locally, report incidents, resume routines and play peer casino rounds; player is not blamed for unrelated NPC-caused incidents.",
+        "Maverick City: real pedestrian yield, parked-obstacle detours, stable driver identities, valid auto-drive route preserved when a new target fails, and registered vehicle location saved while driving.",
+        "Maverick City: peaceful Talk and mission action priority, common ammo shop, minigame input/exit/wager lifecycle, correct roulette colors, safe cash display and saved graphics settings.",
+        "Maverick City: cached GPS preview with immediate paused-map updates, adaptive resolution honoring quality preference and bounded slower-device simulation ticks.",
         "Maverick City: full-screen opaque pause-style start menu; complete New / Continue / Load / Settings / account flow; rounded cash and bank balances.",
         "Maverick City: four new in-engine cinematic loading images, separate from the menu; updated offline assets.",
         "Maverick City: fixed building overlap, orphan tower shells, crosswalk flicker, and road-blocking geometry while keeping shops and the courthouse reachable.",
@@ -235,7 +247,7 @@
         "Maverick City: 108 adaptive traffic signals, route and collision updates, scheduled court cases; police and civilians share Cardinal events.",
         "Maverick City: minimalist HUD, tap-selected targets, embedded pause map, save slots and mission checkpoints; scheduled shoppers and casino activities."
       ],
-      "updated": "2026-12-29T04:08:36-05:00"
+      "updated": "2026-12-29T04:51:19-05:00"
     }
   }
 }

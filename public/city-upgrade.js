@@ -1,7 +1,7 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=22';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=23';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
@@ -86,7 +86,7 @@ function meals(){if(document.getElementById('meals'))return;const box=el('div','
  M.forEach(([n,p,hp],i)=>{const b=document.createElement('button');b.innerHTML=`🍔 ${n}<br><span style="color:#5fdc6a">$${p}</span>`;b.style.cssText='display:block;width:100%;text-align:left;border:0;background:transparent;margin:2px 0';b.onclick=()=>{pickd=i;rows.forEach((r,j)=>r.style.background=j===i?'#fff3':'transparent')};rows.push(b);box.append(b)});rows[0].style.background='#fff3';
  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:10px;margin-top:10px';for(const [t,f] of [['$ Buy',()=>{const [n,p,hp]=M[pickd];if(S().cash<p)return say('Not enough cash.');S().cash-=p;S().hp=Math.min(100,(S().hp??100)+hp);S().meals=(S().meals||0)+1;sfx('cash');say(n+'. +'+hp+' health');save()}],['🚶 Quit',()=>box.remove()]]){const b=document.createElement('button');b.textContent=t;b.style.cssText='flex:1;height:52px;border-radius:26px;border:3px solid #fff;background:#000';b.onclick=f;bar.append(b)}box.append(bar)}
 if(PLACES.diner){inside('diner',0,'Burger Stop','#b5482f','Order',meals)}
-inside('guns',1,'Ammo & Supply','#4d4a3a','Counter',()=>G.doors?.guns?.());
+inside('guns',1,'Ammo & Supply','#4d4a3a','Counter',()=>G.weaponShop?.());
 inside('phone',2,'S.A.E. Electronics','#2f5d78','Counter',()=>G.doors?.phone?.());
 inside('hospital',3,'General Hospital','#c9d4d8','Front desk',()=>G.doors?.hospital?.());
 function doors(){const p=h();if(p.x>2900){const c=counters.find(c=>Math.abs(p.x-c.m.x)<9);if(!c)return;G.action=null;if(Math.hypot(p.x-c.m.x,p.z+1.4)<2.2)G.action={label:c.label,run:c.use};else if(p.z>5)G.action={label:'Exit',run:()=>{const d=c.back||PLACES[c.key].door;p.set(d.x,0,d.z);document.getElementById('meals')?.remove()}};return}

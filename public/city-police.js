@@ -1,7 +1,7 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=22';
-import {cops} from './city-cars.js?v=24';
+import {G,person,walk,move,say,panel} from './city3d.js?v=23';
+import {cops} from './city-cars.js?v=25';
 import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=2';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
@@ -44,7 +44,7 @@ G.hooks.push((dt,t)=>{if(!officers.length)init();const p=me();
  for(const o of officers){const start=o.record?.shiftStart??0,end=o.record?.shiftEnd??24;const onShift=start<end?hour>=start&&hour<end:hour>=start||hour<end;
  const mission=G.dispatch?.missionFor(o);
  if(!mission){o.state=onShift?'patrol':'reserve';o.g.visible=onShift;}
- if(o.down>0){o.down=Math.max(0,o.down-dt);continue}
+ if(o.down>0){o.down=Math.max(0,o.down-dt);if(!o.down){o.hp=70;o.g.rotation.x=o.g.rotation.z=0;o.g.position.y=0}continue}
  if(o.state==='reserve')continue;
  if(mission){if(mission.kind==='crime'&&mission.actorId==='player'&&mission.identified)squad.push(o);const target=G.dispatch.targetFor(o);if(target)response(o,target,dt,t,mission);continue}
  const warrant=G.court?.cases.find(c=>c.actorId==='player'&&c.status==='warrant');if(!G.car&&!G.ride&&visible(o,p,3.2)&&!G.policeAction)G.policeAction={label:'Speak to officer',run:()=>officerPanel(o,null)};
