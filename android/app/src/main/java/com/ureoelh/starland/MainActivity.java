@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         live = prefs.getBoolean(KEY_LIVE, false);
         githubSource = prefs.getBoolean(KEY_GITHUB_SOURCE, true);
-        store = new SiteStore(this);
+        store = SiteStore.get(this);
         resolver = new SiteResolver(store);
         sync = new SiteSync(store, selectedSourceUrl());
 
@@ -254,8 +254,8 @@ public class MainActivity extends Activity {
                 .setTitle("Settings")
                 .setMessage("App " + BuildConfig.VERSION_NAME + "\nUpdate source: "
                         + (githubSource ? "GitHub" : "Vercel") + "\nSynced content: "
-                        + (version == null ? "built-in copy" : version))
-                .setPositiveButton("Download latest APK", (d, w) -> openExternal(Uri.parse(BuildConfig.APK_URL)))
+                        + (version == null ? "built-in copy" : version) + "\n\nDo not uninstall your current app to bypass an APK update error; local saves may be lost.")
+                .setPositiveButton("Android update notes", (d, w) -> openExternal(Uri.parse("https://github.com/fugthmanagement/Ureoelh-Console/releases/tag/apk-latest")))
                 .setNeutralButton("Sync now", (d, w) -> { live = false; setLive(true); })
                 .setNegativeButton("Close", null)
                 .show();
@@ -264,6 +264,7 @@ public class MainActivity extends Activity {
     // ---- full-screen game ----
 
     private void openPage(String path) {
+        resolver.pin();
         playing = true;
         clearHistory = true;
         home.setVisibility(View.GONE);
@@ -279,6 +280,7 @@ public class MainActivity extends Activity {
     private void showHome() {
         playing = false;
         webView.loadUrl("about:blank"); // stops audio and game loops; the page saves on pagehide
+        resolver.unpin();
         webView.setVisibility(View.GONE);
         home.setVisibility(View.VISIBLE);
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -395,14 +397,14 @@ public class MainActivity extends Activity {
                 progress.setIndeterminate(false);
                 progress.setMax(total);
                 progress.setProgress(done);
-                status.setText("Downloading " + done + " / " + total + " · " + detail);
+                status.setText("Preparing " + done + " / " + total + " · " + detail);
             }
 
             @Override
             public void onDone(int downloaded, int total, String version) {
                 progress.setVisibility(View.GONE);
                 sourceSwitch.setEnabled(true);
-                status.setText("Up to date from " + (githubSource ? "GitHub" : "Vercel") + " · " + downloaded + " file(s) updated");
+                status.setText("Up to date from " + (githubSource ? "GitHub" : "Vercel") + " · " + downloaded + " file(s) downloaded");
                 fillList();
             }
 
@@ -432,6 +434,12 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         webView.onResume();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (resolver != null) resolver.unpin();
+        super.onDestroy();
     }
 
     // ---- view helpers ----

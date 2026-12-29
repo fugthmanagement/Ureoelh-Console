@@ -23,9 +23,22 @@ public final class SiteResolver {
     public static final String START_URL = "https://" + HOST + "/index.html";
 
     private final SiteStore store;
+    private volatile SiteSnapshot pinned;
 
     public SiteResolver(SiteStore store) {
         this.store = store;
+    }
+
+    /** Keep a playing game on one complete release until it returns to the native menu. */
+    public synchronized void pin() {
+        unpin();
+        pinned = store.pin();
+    }
+
+    public synchronized void unpin() {
+        SiteSnapshot old = pinned;
+        pinned = null;
+        store.unpin(old);
     }
 
     /** Returns null if the request is not for our site (so WebView handles it normally). */
@@ -40,7 +53,8 @@ public final class SiteResolver {
         String rel = Uri.decode(path.substring(1));
         if (!SiteStore.isSafe(rel)) return notFound();
         try {
-            InputStream in = store.open(rel);
+            SiteSnapshot snapshot = pinned;
+            InputStream in = snapshot == null ? store.open(rel) : store.open(rel, snapshot);
             String mime = mimeFor(rel);
             Map<String, String> headers = new HashMap<>();
             headers.put("Access-Control-Allow-Origin", "*");
