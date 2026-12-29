@@ -87,3 +87,5 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] Unified radial equipment/backpack/wallet pages; multi-account fictional balances and event-driven local company share prices.
 - [x] In-world 3D five-card draw tables with named opponents, textured cards/chips, and single settlement.
 - [ ] Physical Android device performance and sustained citywide traffic stress testing.
+
+- [x] Active Cardinal mission and search state survive save/Continue; independent dispatch timer survives Fast Clock saves, with clean-slot isolation.

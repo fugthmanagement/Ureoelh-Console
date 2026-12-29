@@ -1,7 +1,7 @@
 // First-person camera and camera-mounted weapon/arms rig for Maverick City.
 import * as T from './vendor/three.module.js';
 import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=1';
-import {G,save,say} from './city3d.js?v=20';
+import {G,save,say} from './city3d.js?v=21';
 const button=document.createElement('button');button.id='cityViewToggle';button.textContent='1P';button.title='Toggle first-person / third-person view';
 button.style.cssText='position:fixed;right:12px;top:54px;z-index:7;min-width:58px;height:42px;border-radius:12px;background:#071a2bef;border:1px solid #39e8ff;color:#fff;font:800 13px system-ui';document.body.append(button);
 G.firstPerson=!!G.s.firstPerson;G.aiming=!!G.aiming;

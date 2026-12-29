@@ -207,7 +207,7 @@ require('./living.cjs');
 
 {
  const html=fs.readFileSync('public/city.html','utf8'),dispatch=fs.readFileSync('public/city-dispatch.js','utf8'),cardinal=fs.readFileSync('public/city-cardinal.js','utf8');
- assert.ok(html.includes('city-cardinal.js')&&html.includes('city-dispatch.js?v=5'),'City Breakout loads CARDINAL before dispatch');
+ assert.ok(html.includes('city-cardinal.js')&&html.includes('city-dispatch.js?v=6'),'City Breakout loads CARDINAL before dispatch');
  require('./city-dispatch.cjs');
  assert.ok(dispatch.includes('arrived')&&dispatch.includes('assigned'),'dispatch tracks actual assigned patrols and arrivals');
  assert.ok(cardinal.includes('officers:50,cruisers:9'),'CARDINAL retains finite police capacity');

@@ -1,7 +1,7 @@
 import {fitCityProp} from './city-models.js?v=2';
 // Jewelry and bank heists, clubs, your crew, five story missions.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=20';
+import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=21';
 import {createCrew} from './crew.js?v=1';
 const unit=new T.BoxGeometry(1,1,1),mats={},S=()=>G.s,HALF=166;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};

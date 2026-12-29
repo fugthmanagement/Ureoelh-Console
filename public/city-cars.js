@@ -1,6 +1,6 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=20';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=21';
 import './city-traffic.js?v=2';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -17,6 +17,19 @@ function place(c){c.g.position.set(c.vertical?c.road:c.p,0,c.vertical?c.p:c.road
 /* ---------- police ---------- */
 export const cops=Array.from({length:9},(_,i)=>{const g=build(KINDS[0],'#101418');mesh(g,unit,'#e8ecf4',0,.82,0,2.03,.4,1.6);const l=mesh(g,unit,'#ff2a3c',0,1.75,-.3,1.2,.18,.4);const driver=seated('#24344a');driver.position.set(-.4,-.7,0);g.add(driver);g.visible=false;return {g,light:l,out:false,responding:false,driver,trafficId:'police-car-'+i,preferredDriverId:100+i}});
 let heatT=0,caught=0,flee=[];
+// Persist the live search independently of world time, using plain values only.
+const validZone=z=>z&&Number.isFinite(z.x)&&Number.isFinite(z.z)&&Number.isFinite(z.r)&&z.r>0?{x:z.x,z:z.z,r:z.r}:null;
+G.captureLawState=()=>({wanted:Math.max(0,Math.min(3,Number(G.wanted)||0)),zone:validZone(G.zone),heatElapsed:Math.max(0,Math.min(22,heatT)),violentRemaining:Math.max(0,Math.min(12000,(G.deadlyForceUntil||0)-Date.now()))});
+G.restoreLawState=law=>{
+ // Older saves did not store live stars. Only infer an active confirmed incident.
+ const legacy=(G.s.card?.dispatch?.missions||[]).filter(m=>m.kind==='crime'&&m.actorId==='player'&&m.identified&&!['incident','resolved','expired','cancelled'].includes(m.state)),last=legacy.at(-1);
+ G.wanted=Math.max(0,Math.min(3,Number(law?.wanted??Math.max(0,...legacy.map(m=>m.stars||0)))||0));
+ G.zone=validZone(law?.zone)||(G.wanted&&last?{...last.position,r:34+11*G.wanted}:null);
+ heatT=G.wanted?Math.max(0,Math.min(22,Number(law?.heatElapsed)||0)):0;
+ G.deadlyForceUntil=G.wanted?Date.now()+Math.max(0,Math.min(12000,Number(law?.violentRemaining)||0)):0;
+ caught=0;G.held=false;G.handsUp=false;
+};
+function clearSearch(){G.wanted=0;G.zone=null;G.deadlyForceUntil=0;heatT=0;caught=0;}
 const rc=document.createElement('canvas');rc.width=rc.height=80;rc.style.cssText='position:fixed;right:12px;top:150px;width:54px;height:54px;pointer-events:none';document.body.append(rc);const rg=rc.getContext('2d');
 function ring(stars,c){rg.clearRect(0,0,80,80);const unknown=!!G.zone&&!G.dispatch?.identified,units=G.dispatch?.assigned?.size||0,arrived=G.dispatch?.arrived||0;rc.hidden=!stars&&!unknown&&!units;if(rc.hidden)return;const col=unknown?'#ffd23c':G.isViolent?.()?'#ff2a3c':'#ff8a2a';rg.lineWidth=8;rg.strokeStyle='#000a';rg.beginPath();rg.arc(40,40,33,0,7);rg.stroke();rg.strokeStyle=col;rg.beginPath();rg.arc(40,40,33,-1.57,-1.57+Math.max(c,units?arrived/units:stars/3)*6.283);rg.stroke();rg.fillStyle='#07121c';rg.beginPath();rg.arc(40,40,27,0,7);rg.fill();rg.textAlign='center';rg.fillStyle=col;rg.font='bold 23px system-ui';rg.fillText(unknown?'?':stars?'★'.repeat(Math.min(stars,3)):'!',40,38);rg.font='bold 11px system-ui';rg.fillStyle='#fff';rg.fillText(units?arrived+'/'+units+' units':unknown?'Report':'Search',40,53)}
 // line of sight: walls block bullets and eyes
@@ -25,8 +38,8 @@ G.crime=(stars,why,violent=false,at=(G.car?.g||G.ride?.g||G.hero).position)=>{G.
 // Deadly force is a behavior flag, never a wanted-star threshold. Minor crimes alone cannot authorize gunfire.
 G.deadlyForceUntil=0;
 G.isViolent=()=>Date.now()<(G.deadlyForceUntil||0);G.lethal=()=>G.isViolent()&&!!G.aiming&&!(G.joy&&Math.hypot(G.joy.x||0,G.joy.y||0)>.25)&&!G.keys?.w&&!G.keys?.a&&!G.keys?.s&&!G.keys?.d&&!G.keys?.shift;
-G.busted=(why='BUSTED.')=>{if(G.ride)leaveRide();leave(true);G.wanted=0;caught=0;const lost=Math.ceil(G.s.cash*.3);G.s.cash-=lost;G.s.hp=100;G.s.weapon='Fists';G.s.owned=['Fists'];G.s.ammo=0;G.hero.position.set(PLACES.prison.door.x,0,PLACES.prison.door.z+2);say(`${why} Back outside County, $${lost} lighter. The mission is still on.`,7);save();G.cutscene?.([why+' Booked and processed.',`They kept $${lost} and your weapons.`,'Released. Again.'],PLACES.prison.door.x,PLACES.prison.door.z)};
-G.hospital=why=>{if(G.ride)leaveRide();leave(true);G.wanted=0;caught=0;const bill=Math.min(G.s.cash,25);G.s.cash-=bill;G.s.hp=100;const d=PLACES.hospital.door;G.hero.position.set(d.x,0,d.z+12);save();G.cutscene?.([why,`Doctors patched you up. Bill: $${bill}.`,'Back on your feet.'],d.x,d.z+10)};
+G.busted=(why='BUSTED.')=>{if(G.ride)leaveRide();leave(true);clearSearch();const lost=Math.ceil(G.s.cash*.3);G.s.cash-=lost;G.s.hp=100;G.s.weapon='Fists';G.s.owned=['Fists'];G.s.ammo=0;G.hero.position.set(PLACES.prison.door.x,0,PLACES.prison.door.z+2);say(`${why} Back outside County, $${lost} lighter. The mission is still on.`,7);save();G.cutscene?.([why+' Booked and processed.',`They kept $${lost} and your weapons.`,'Released. Again.'],PLACES.prison.door.x,PLACES.prison.door.z)};
+G.hospital=why=>{if(G.ride)leaveRide();leave(true);clearSearch();const bill=Math.min(G.s.cash,25);G.s.cash-=bill;G.s.hp=100;const d=PLACES.hospital.door;G.hero.position.set(d.x,0,d.z+12);save();G.cutscene?.([why,`Doctors patched you up. Bill: $${bill}.`,'Back on your feet.'],d.x,d.z+10)};
 /* ---------- getting in and out ---------- */
 const drive=document.getElementById('drive'),stick=document.getElementById('stick'),run=document.getElementById('run'),act=document.getElementById('act');
 const exitBtn=document.createElement('button');exitBtn.id='exitBtn';exitBtn.textContent='Get out';exitBtn.hidden=true;document.getElementById('acts').prepend(exitBtn);
