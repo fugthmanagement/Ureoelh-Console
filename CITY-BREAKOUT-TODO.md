@@ -7,6 +7,55 @@ Files: `public/city.html`, `city3d.js` (world/controls), `city-life.js` (residen
 Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump `?v=` when a file changes.
 (`city-breakout.js` is the old 2D prototype, reachable with `play.html?game=citybreakout&legacy=1`.)
 
+## ACTIVE OWNER REVIEW — 2026-12-29 16:40 EST (planning only, not gameplay changes)
+
+**Read [MAVERICK-CITY-DESIGN-AUDIT.md](MAVERICK-CITY-DESIGN-AUDIT.md) before touching City.** It contains the full GTA-series comparison, screenshot/code audit, feature gap matrix, story direction, original 10-mission outline and acceptance criteria. Reopen the following even if earlier work is marked [x]. Earlier checks are historical implementations/tests, not proof that current physical Android results are correct. Owner explicitly requested discussion and planning for this round; do not implement until the owner authorizes the next build.
+
+### P0 — critical fixes (finish before expansion)
+- [ ] MC-P0-01: Pistol/SMG/other game props visibly follow the actual hand; use stable grip/pose attachments, not arbitrary bounding-box offsets; fix two-hand pose, idle/walk, holster/switch, 1P/3P, indoor/seat cases. Capture all six props in real screenshots.
+- [ ] MC-P0-02: One responsive HUD renderer for main/side/contact/random objectives, no duplicate center/right card. Police wanted/search ring must occupy a reserved region; preserve radar, health, timer, dialogue and controls. Test small landscape, portrait and safe areas.
+- [ ] MC-P0-03: Reproduce police dispatched-but-not-arriving. Inspect wait/empty-route retries, timeouts, jurisdiction and wanted-state expiry. Show unit/ETA/travel status/arrival and actual contact; no teleport or fake arrival.
+- [ ] MC-P0-04: Vehicle context names correct fictional model/class/color/seat and occupancy. Switching vehicles updates state and HUD immediately; dispatch retains the observed suspect vehicle separately from player selection.
+- [ ] MC-P0-05: Motorcycle ejection recovery retains the rider-bike ID, injury, usable bike and goal. NPC gets up, attempts right/re-mount/continue, or seeks assistance/leaves/confronts based on condition. Never abandon all bikes by default or duplicate riders.
+- [ ] MC-P0-06: Car collision, blocking, grabbing/taking vehicle, photography and nearby incidents trigger actual context-appropriate occupant/civilian responses; same shared events for NPC-NPC and player-NPC. Variations: horn, wait/reroute, stop/inspect, objection, conversation, assistance, report, proportionate confrontation. Persistent memory and correct target, not constant hostility.
+- [ ] MC-P0-07: Canonical buildings/interiors: door, collision, light, room geometry, counter/store type, identifiable clerk, proper map/exit and camera. Fix black empty-looking interior and unreachable interactions. Re-test exterior/room restoration.
+- [ ] MC-P0-08: Reopen all five existing story missions for quality. Current marker/state-predicate and confirmation-panel structures don't satisfy an interactive authored story. Keep checkpoints and saved progress; write and test original scenes.
+- [ ] MC-P0-09: Unified start/pause/map/phone/journal/inventory/shop/result UI. Consistent styles, back/close and safe touch controls; only contextual buttons; no competing modals. Actual loading phases/progress/retry, model readiness; no fake timer.
+- [ ] Add scenario debug view for dispatch, vehicle associations, rider recovery, GOAP goals, event IDs and mission states; owner can copy compact defect snapshot. Keep offscreen simulation and render budgets bounded.
+- [ ] Validate blackouts/stalled world, leaving interiors, Save/Continue, controls during menus/scenes, and existing save slot isolation on mobile; maintain rollback and no uninstall requirement. Physical Android still unverified.
+
+### P1 — real story and interactive missions
+- [ ] Author dedicated stable cast profiles: Mael, Tay, Mama, Tasha, Dre, Kiko, Lou, Miss Dee, Big Ru, Nia, Simone, Pope. No random resident impersonating a story contact.
+- [ ] One mission state graph with authored scene timeline, actors, blocking, props, playable actions, dialogue, camera, subtitles, choice/outcome and event triggers; no proximity-only rewards.
+- [ ] **The Keys Still Fit**: actual County release, belongings pickup, contact pickup/ride or walk, travel conversation, apartment reunion with original family scene, safehouse actions, next contact, save and payoff.
+- [ ] **Friday Money**: actual work/objects/shift or favors and earned-in-mission pay, consequences for rent/family trust. No preexisting-money skip.
+- [ ] **One Missing Box**: interact with actual mechanic/shop staff, locate and physically deliver the correct package, branching relationship outcome.
+- [ ] Author remaining proposed missions (Last Seat at the Table, Wrong Turn, Two Promises, After Closing, The Night Route, Paper Trail, Home or Elsewhere) only after the opening three are fun and stable. Different verbs, contacts, twists, aftermath.
+- [ ] Real scenes include actor movement/gesture/entrance, conversation during travel, cutscene-to-control transition, subtitles and optional safe skip. No captions with only an orbit camera pretending to be a cinematic.
+- [ ] Defined checkpoint per stage; restore actors/objects/vehicle/choices and mission pointer after arrest/hospital/reload. Existing no-generic-fail design retained; ensure reward applied once, clean cancel/replay.
+- [ ] Journal: categorized chapters, side/contact/random/activities, locked/unlocked/completed, contact portrait, title, description, stage list, track, reward, outcomes and replay. One tracked objective; main and side states independent.
+- [ ] Phone: modern coherent app UI, real contacts and incoming offers, dialogue history, mission/map/ride apps sharing state, physical pickup/ride/debrief, saved notification inbox.
+- [ ] Distinct side jobs: actual pickup/carry/deliver, escort, repair, service shifts, social/neighbor favors, recurring activity loops. Not 17 identical go-to-marker/confirm panels.
+- [ ] Companion/family relationship changes influence future calls, dialogue, availability and story branch. Use existing resident registry/events; no fake duplication.
+- [ ] Completion screen and next unlock give actual results, earned virtual rewards and consequences; replay isolated from normal save. Add original or properly licensed audio/ambience only.
+
+### P2 — integrate depth (after P0/P1)
+- [ ] Unified GOAP event response and movement ownership: needs, work/home, social memory, injury, interruption/recovery, shop and ride; named residents remain consistent between street/interior/mission.
+- [ ] Expand actual transport: taxis and rides, public transit, routes and stops, vehicle parking/ownership/repair/storage, NPC use.
+- [ ] District identity: landmarks, distinct materials, lights, fixtures, local schedules, business interiors and story contacts; different local traffic/ambience, not repeated grid art.
+- [ ] Business/family economics: accessible legal work, branch operation/staff/inventory/sales, homes/rent/upgrades, fictional money ledger, prices and local market coordinated with story; isolate debug cheats from progression.
+- [ ] Clothes preview/grooming, food/rest, gym/stamina/style progression, stores and jobs with gameplay consequences, sports/race/nightlife/other activities and personal relationships; not extra UI-only tabs.
+- [ ] Court/medical/service responders, injury, recovery and character-specific outcomes; police records and cases tied to the same incident, NPC response fairness, no stale search circles.
+- [ ] Inventory/pockets/backpack/trunk/item ID and actual transfer, shopping cart/receipt and door/counter interaction; clear item/equipment states, no duplicate ownership.
+- [ ] Device performance: 10+ minute organic test with dense traffic/roster, night/interior/missions; record frame timings, input and memory on actual handset. Prefer stable low preset/readable lighting over adding polygons. Offline tests and native save safety before replacement APK.
+
+### P3 — future only
+- [ ] Expand towns/regions, airport/boats, richer multi-floor venues, other characters and optional multiplayer *after* the single-player vertical slice works.
+- [ ] Procedural contracts and optional co-op use the same event/mission architecture and do not replace authored story.
+- [ ] Before any release: real-entry-point mobile tests (not just flags), old-save+new-slot checks, screenshots, targeted regression tests, safe merge/main and correct production alias. Do not announce unverified physical APK upgrades.
+
+## Historical implementation record (earlier checks)
+
 ## Done
 - [x] 3D city, prison-release mission, start screen with account
 - [x] Residents, traffic, rain + umbrellas, sun shading, day/night
@@ -18,7 +67,7 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] Walk-in buildings
 - [x] Steal and drive cars and motorcycles, NPC riders
 - [x] Chop shop (price depends on heat), police, wanted stars, busted -> County
-- [x] Punching, weapons, ammo shop, NPCs talk and fight back
+- [ ] REOPENED (MC-P0-01/05/06): Punching/weapons/NPC reaction implementation exists, but mobile grip and response defects remain.
 
 ## Later
 - [ ] Jump, swim, boats
@@ -39,7 +88,7 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] C. Tactical police squads (flank, take cover, one officer advances while others hold)
 - [x] D. Apartment moves into the projects (stairs, lot, dumpsters, court, neighbors) with bed, couch, TV, kitchen, wardrobe, storage, mission board
 - [x] E. Named districts shown on screen and map, with different police response and residents
-- [x] F. Five missions each with dialogue, objectives, completion screen, rewards and later consequences
+- [ ] REOPENED (MC-P0-08): Five mission definitions exist; authored interactive narrative, scene choreography and consequences remain incomplete.
 (The review was cut off mid-way through police tactics; ask the owner for the rest.)
 
 ## GOAP / feel round (pushed; only checked for load errors, NOT play-tested)
@@ -66,9 +115,9 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 ## Mobile gameplay and city interaction patch (2026-12-29)
 - [x] Separate attack, contextual interaction, and side-job pickup touch targets; hide controls in passenger/automatic driving modes.
 - [x] Taxi free cruise, live latest-waypoint routing, player vehicle auto-drive and manual return.
-- [x] Persistent patrol cruisers, event-based game incident dispatch, resident reports, and nearby peacekeeping.
+- [ ] REOPENED (MC-P0-03): Persistent patrol/dispatch implementation exists, but owner reports units don't arrive.
 - [x] Side-job contact physically appears at a walkable pickup point and can be collected on foot or from a stopped car.
-- [x] Existing six console weapon props used in 1P/3P; seated drivers react to virtual hits.
+- [ ] REOPENED (MC-P0-01/06): Six props and driver incidents exist; hand contact and occupant behavior require real verification.
 - [ ] Verify on physical Android: touch feel across devices, long route reliability, sight alignment and full session performance.
 
 ## Connected living world (2026-12-29)
@@ -76,7 +125,7 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] 150 persistent identity profiles (100 civilian, 50 police), household and district ties, memory and schedules, GOAP with selective learning, Cardinal event integration.
 - [x] Adaptive traffic signals and crossing, shared road routing, collisions and driver-specific incident/citation reporting.
 - [x] Scheduled grocery cart shoppers, named casino players, separate game interactions, real dog mesh.
-- [x] Minimal on-foot HUD, weapon wheel in top HUD, tap target and isolated contextual actions, sprint at full stick.
+- [ ] REOPENED (MC-P0-02/09): On-foot controls exist; mission/wanted HUD overlay collisions and menu visual consistency require repair.
 - [x] Pause-embedded map, local save slots, mission checkpoints and explicit mission start, radio/menu audio arbitration.
 - [ ] Physical Android performance and full day-cycle beta; multi-floor courthouse, full 3D table gameplay, any cat asset not present in pack.
 
