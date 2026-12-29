@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const state={clock:0,cash:100};const G={s:state,playing:true,hooks:[],events:{emit(){}}};
+const src=fs.readFileSync(require('node:path').join(__dirname,'../public/city-court.js'),'utf8').replace(/^import .*$/gm,'');
+const notes=[];vm.runInNewContext(src,{G,PLACES:{},panel(){},say(t){notes.push(t)},save(){}});
+const c=G.court.issue('player','Speeding',30);
+assert.equal(c.status,'scheduled');
+assert.equal(G.court.issue('player','Speeding',30),c,'duplicate incident deduped');
+assert.equal(G.court.pay(c),true);assert.equal(state.cash,70);
+assert.equal(G.court.pay(c),false,'no duplicate payment');
+assert.equal(c.status,'scheduled','paying does not cancel the hearing');
+assert.equal(G.court.hear(c),false,'cannot hear before scheduled window');
+state.clock=c.hearingAt;assert.equal(G.court.hear(c),true);assert.equal(c.status,'closed');
+const c2=G.court.issue('player','Unsafe driving',60);state.clock=c2.hearingAt+121;G.hooks.forEach(f=>f(2));assert.equal(c2.status,'warrant');assert.equal(G.wanted,undefined,'missed hearing does not reveal player location');
+assert.equal(G.court.hear(c2),true);assert.equal(c2.status,'heard');assert.equal(G.court.pay(c2),true);assert.equal(c2.status,'closed');assert.equal(state.cash,10);
+console.log('PASS fictional court citation payment, hearing, warrant and persistent docket');

@@ -1,5 +1,5 @@
 // Side hustles, hit-up calls, licks with a partner and cousin talks. The main mission and its waypoint are never touched here.
-import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=18';
+import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=19';
 const S=()=>G.s,list=()=>S().side||=[],me=()=>(G.car?.g||G.ride?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=(css,text,tag='div')=>{const e=document.createElement(tag);e.style.cssText=css;if(text!=null)e.textContent=text;return e};
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -21,13 +21,14 @@ function open(){panel('⏱ Side hustles',list().length?'Tap one to follow it. Th
 (G.phoneApps||=[]).unshift(['⏱','Hustles','#ff9f0a',()=>{document.querySelectorAll('div[style*="z-index:25"]').forEach(e=>e.remove());open()}]);
 /* ---- licks: your partner has to be with you, going in and getting out ---- */
 const pals=new Map();
-function gone(h){const pal=pals.get(h.id);if(pal){G.scene.remove(pal);pals.delete(h.id)}}
+function gone(h){const pal=pals.get(h.id);if(pal){const n=pal.userData.sideResident;if(n){n.activityOverride=null;n.squat=false;pal.visible=true;delete pal.userData.sideResident}pals.delete(h.id)}}
 function safeMeet(p){for(let r=0;r<=20;r+=2)for(let a=0;a<8;a++){const x=p.x+Math.cos(a*Math.PI/4)*r,z=p.z+Math.sin(a*Math.PI/4)*r;if(!G.blocked(x,z,.7))return {x,z}}return p}
 
 function lick(from,target,take,kind='Hustler',name){const h=me(),a=Math.random()*6.28;return offer({type:'lick',from,title:'Lick: '+(name||'a spot'),text:`“I got a lick. $${take} inside. Come get me.”`,pay:take,left:420,kind,meet:safeMeet({x:h.x+Math.cos(a)*24,z:h.z+Math.sin(a)*24}),target:{x:target.x,z:target.z}})}
 function runLick(h,dt,t){if(h.x===undefined)return;const p=me();
  let pal=pals.get(h.id);
- if(!pal){pal=person('#7a2f8f');pals.set(h.id,pal);const spot=safeMeet(h.stage==='pickup'?h.meet:{x:p.x+2,z:p.z+2});pal.position.set(spot.x,0,spot.z);if(h.stage==='pickup'){h.meet=spot;h.x=spot.x;h.z=spot.z;save()}}
+ if(!pal){const pool=(G.people||[]).filter(n=>n.g&&!n.down&&!n.cop&&!n.angry&&!n.activityOverride&&!n.crew&&!n.vehicle&&!n.squat);const resident=pool.find(n=>n.rid===h.actorId||n.name===h.from)||pool.find(n=>n.g.position.x<500);if(!resident){return}pal=resident.g;resident.activityOverride='mission';resident.squat=true;pal.userData.sideResident=resident;h.actorId=resident.rid;h.from=resident.name||h.from;pals.set(h.id,pal);const spot=safeMeet(h.stage==='pickup'?h.meet:{x:p.x+2,z:p.z+2});pal.position.set(spot.x,0,spot.z);if(h.stage==='pickup'){h.meet=spot;h.x=spot.x;h.z=spot.z;save()}}
+ if(pal.userData.sideResident?.down){say(h.from+' cannot continue right now.',2);drop(h);return}
  const d=dist(pal.position,p);
  if(h.stage==='pickup'){pal.arms[1].rotation.x=-2.4+Math.sin(t*6)*.4;if(d<(G.car||G.ride?7:4)&&(!G.car||Math.abs(G.car.v||0)<2)){G.sideAction=G.action={label:'Link up with '+h.from,run:()=>{h.stage='go';h.x=h.target.x;h.z=h.target.z;say(`${h.from}: “Let’s ride. Don’t leave me.”`,4);save()}}}return}
  pal.visible=!(G.car&&d<14);if(G.car&&d<14)pal.position.set(p.x+1,0,p.z+1);
@@ -54,10 +55,10 @@ G.side={offer,add,open,lick,list,drop,blips:()=>{const c=tracked();return c&&c.x
 /* ---- talking face to face: camera on you and your cousin, tap for the next line ---- */
 const box=el('position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(620px,94vw);z-index:19;background:#000d;border:1px solid #fff3;border-radius:14px;color:#fff;padding:12px 16px;font:700 16px Georgia');box.id='talkBox';box.hidden=true;document.body.append(box);
 let talk=null;
-G.talkScene=(lines,then)=>{end();const h=G.hero.position,f=G.hero.rotation.y,cuz=person('#e8a33a');cuz.position.set(h.x+Math.sin(f)*1.9,0,h.z+Math.cos(f)*1.9);cuz.rotation.y=f+Math.PI;
+G.talkScene=(lines,then)=>{end();const h=G.hero.position,f=G.hero.rotation.y,n=(G.people||[]).find(n=>n.name==='Tay'&&!n.down&&!n.activityOverride)||(G.people||[]).find(n=>!n.cop&&!n.down&&!n.angry&&!n.activityOverride&&!n.crew&&n.g);if(!n){G.cutscene(lines.map(([who,line])=>who+': '+line),h.x,h.z);then?.();return}const cuz=n.g,prior=cuz.position.clone();n.activityOverride='dialogue';n.squat=true;cuz.position.set(h.x+Math.sin(f)*1.9,0,h.z+Math.cos(f)*1.9);cuz.rotation.y=f+Math.PI;
  G.cutscene([''],h.x,h.z);if(G.cine){G.cine.dur=1e9;clearInterval(G.cine.timer);G.cine.focusHero=true}
- const reel=[...document.body.children].find(e=>e.style.zIndex==='18');if(reel)reel.hidden=true;talk={cuz,lines,i:0,then};show();box.hidden=false};
+ const reel=[...document.body.children].find(e=>e.style.zIndex==='18');if(reel)reel.hidden=true;talk={cuz,n,prior,lines,i:0,then};show();box.hidden=false};
 function show(){const [who,text]=talk.lines[talk.i];box.replaceChildren(el('color:#ffc93c;font:900 12px system-ui;letter-spacing:2px',who.toUpperCase()),el('margin-top:4px',text),el('opacity:.55;font:600 11px system-ui;margin-top:6px',`tap · ${talk.i+1}/${talk.lines.length}`));talk.cuz.arms[0].rotation.x=who==='Tay'?-1.1:0}
-function end(){if(!talk)return;const t=talk;talk=null;box.hidden=true;G.scene.remove(t.cuz);G.endCine();t.then?.()}
+function end(){if(!talk)return;const t=talk;talk=null;box.hidden=true;t.cuz.position.copy(t.prior);t.n.activityOverride=null;t.n.squat=false;G.endCine();t.then?.()}
 box.onclick=()=>{if(!talk)return;if(++talk.i>=talk.lines.length)end();else show()};
 G.endTalk=end;

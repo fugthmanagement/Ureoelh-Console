@@ -1,8 +1,11 @@
 {
   "patch": "32.5",
-  "updated": "2026-12-28T23:30:00-05:00",
+  "updated": "2026-12-29T02:48:40-05:00",
   "branch": "main",
   "notes": [
+    "Maverick City: connected eastern grid and local building/interior meshes; 150 persistent resident profiles and household relationships; GOAP daily routines with selective learning.",
+    "Maverick City: 108 adaptive traffic signals, route and collision updates, scheduled court cases; police and civilians share Cardinal events.",
+    "Maverick City: minimalist HUD, tap-selected targets, embedded pause map, save slots and mission checkpoints; scheduled shoppers and casino activities.",
     "Vector Strike 32.5: bumped the offline cache and module URLs so the corrected ADS sight and ten sentry profiles are fetched instead of stale cached scripts.",
     "Vector Strike 32.5: first-person ADS sight height is recalculated from the fitted GLB sight/optic geometry instead of the old procedural cube weapon, aligning the visible sight with the camera aim axis.",
     "Vector Strike 32.5: all ten sentry platforms now have distinct damage, fire rate, range, health and ammunition, with specialized splash, chain/piercing, burn, EMP stun and team armor support effects. The existing scorestreak picker now displays each platform's combat stats and role.",
@@ -207,6 +210,15 @@
         "Start new games immediately, request fullscreen on first touch and repair bus touch targets",
         "Add ten casual touch games and optional round handheld controller for iPhone"
       ]
+    },
+    "citybreakout": {
+      "version": 1,
+      "notes": [
+        "Maverick City: connected eastern grid and local building/interior meshes; 150 persistent resident profiles and household relationships; GOAP daily routines with selective learning.",
+        "Maverick City: 108 adaptive traffic signals, route and collision updates, scheduled court cases; police and civilians share Cardinal events.",
+        "Maverick City: minimalist HUD, tap-selected targets, embedded pause map, save slots and mission checkpoints; scheduled shoppers and casino activities."
+      ],
+      "updated": "2026-12-29T02:48:40-05:00"
     }
   }
 }

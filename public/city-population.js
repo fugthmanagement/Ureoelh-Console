@@ -1,0 +1,78 @@
+// Fixed, local-only Maverick City population and persistent identity registry.
+const words=s=>s.trim().split(/\s+/);
+export const FIRST=Object.freeze([...new Set(words(`
+Maya DeAndre Tasha Jules Rico Nia Malik Cam Zoe Andre Lex Imani Dre Sasha Jay Kiki Tone Bree Marcus Lala Quan Vee Sky Deja
+Aaron Abigail Adam Aisha Aaliyah Adrian Adriana Aiden Alan Alana Alberto Alejandro Alessandra Alex Alexander Alexandra Alexis Alice Alicia
+Alina Alison Alma Amara Amelia Amir Amira Ana Andreia Andres Angela Angelica Anita Annabelle Anthony Antonio Aria Ariana Arturo Asher Ashley
+Aubrey Audrey Aurora Austin Ava Axel Barbara Beatrice Benjamin Bianca Blake Brandon Brenda Brian Brianna Bruno Bryan Caleb Camille Carlos
+Carmen Carolina Cassandra Catherine Cecilia Celeste Cesar Charles Charlotte Chloe Clara Claudia Colin Connor Cristina Damian Daniela Daniel
+Danna David Dayana Dean Delilah Dennis Diana Diego Dominique Dylan Eden Edgar Eduardo Elias Elena Eli Elijah Elizabeth Ellen Eloise Emilio
+Emma Emmanuel Enrique Eric Erika Ethan Eva Evelyn Ezra Fabian Fatima Felix Fernanda Fiona Frances Francis Franco Gabriel Gabriela Gavin
+Genesis George Gia Gianna Gilbert Giselle Gloria Grace Grant Hannah Hector Helena Henry Hugo Ian Ibrahim Isaac Isabel Isabella Ismael
+Ivan Ivy Jack Jacob Jade Jaime James Jasmine Javier Jean Jelani Jenna Jeremiah Jessica Joel Jordan Jose Joseph Joshua Juan Julia Julian
+Juliana Juliet Justin Kai Karen Katherine Kayla Keith Kelsey Kevin Khadija Kian Laila Lana Laura Leah Leo Leon Leona Leonardo Liam
+Lilian Lily Lina Logan Lorenzo Louis Lucia Lucas Lucy Luis Luisa Luna Lydia Maeve Manuel Marc Marco Maria Mariana Marie Mario Marisol
+Martha Martin Mateo Matias Matthew Max Maxwell Megan Mia Michael Michelle Miguel Mila Miriam Molly Monica Nadia Naomi Natalia Nathan
+Nathalie Nicholas Nico Noah Nora Omar Oscar Owen Pablo Paige Patrick Paul Paula Pedro Penelope Peter Rafael Ramon Ray Rebecca Renata
+Rene Ricardo Riley Rita Roberto Rosa Ruby Ryan Sabrina Samuel Sara Sarah Selene Sebastian Sergio Serena Silas Simon Sofia Solomon
+Stella Stephanie Talia Teresa Theo Thomas Tiago Tobias Tristan Valentina Valeria Vanessa Victor Violet Vivian Walter Xavier Yara Yasmin
+Yusuf Zachary Zahra Zain Zaria
+`))]);
+export const LAST=Object.freeze([...new Set(words(`
+Adams Ahmed Allen Almeida Alvarez Andersen Anderson Andrade Archer Armstrong Arnold Austin Ayala Bailey Baker Baldwin Banks Barnes Barrett
+Bates Becker Bell Bennett Berry Bishop Blake Boone Boyd Bradley Brooks Brown Bryant Burke Burns Butler Cabrera Campos Carlson Carr
+Carroll Carter Castillo Castro Chang Chapman Chen Cheng Clark Clarke Clayton Cole Coleman Collins Contreras Cook Cooper Cortez Costa Cox
+Crawford Cruz Cullen Cunningham Curtis Daniels Davis Delgado Diaz Dixon Dominguez Donovan Duarte Duncan Edwards Ellis Emmanuel Evans
+Farmer Fernandez Ferreira Fisher Flores Ford Foster Fowler Fox Franco Freeman Fuentes Fuller Garcia Gardner Garrett George Gilbert Gill
+Gomez Gonzalez Gordon Graham Grant Gray Green Greene Griffin Guerra Gutierrez Hall Hamilton Hansen Hanson Harper Harris Hart Harvey
+Hassan Hayes Henderson Herrera Hill Hoffman Holland Holmes Holt Howard Hudson Hughes Hunt Ibrahim Jackson James Jean Jenkins Jimenez
+Johnson Jones Jordan Joseph Kelly Kennedy Khan Kim King Knight Kowalski Kumar Lane Lara Lawrence Lee Lewis Li Lin Lopez Louis Lowe
+Luna Lynch Maldonado Malik Martinez Martin Mason Matthews Medina Mendes Mendoza Meyer Miller Mitchell Molina Moore Morales Moreno Morgan
+Morris Murphy Murray Myers Navarro Nelson Nguyen Nichols Norris Norton Nunez Ochoa Oliver Olsen Ortiz Owens Palmer Park Parker Patel
+Patterson Perez Perry Peterson Phillips Pierre Porter Powell Price Quinn Ramirez Ramos Reed Reyes Reynolds Richards Richardson Rios Rivera
+Roberts Robinson Rocha Rodrigues Rodriguez Rogers Romero Rose Ross Ruiz Russell Salazar Sanchez Sanders Santos Scott Silva Simmons Singh
+Smith Soto Spencer Stanley Stevens Stewart Sullivan Taylor Thomas Thompson Torres Tran Tucker Turner Vargas Vasquez Vega Walker Wallace
+Walsh Ward Warren Washington Watson Weaver Webb Welch Wells West White Williams Wilson Wood Woods Wright Wu Young Zhang Zhou
+`))]);
+export const DISTRICTS=['Projects','Downtown','Yards','Suburbs','Strip','Westgate'];
+const JOBS=['cook','student','mechanic','retail worker','warehouse worker','barber','nurse','office worker','driver','teacher','unemployed','artist','clerk','gardener','construction worker','service worker','retired'];
+const HERITAGES=['Afro-Caribbean','Latino','African American','Asian American','European American','Middle Eastern','South Asian','Mixed heritage'];
+const SIZES=[1,3,2,5,4,2,1,4,3,5];
+const rng=(n)=>{const x=Math.sin(n*9301+49297)*233280;return x-Math.floor(x)};
+const pick=(a,n)=>a[Math.floor(rng(n)*a.length)];
+export function buildPopulation(){
+ const result=[],full=new Set();let family=0,remaining=0,hh=null;
+ for(let i=0;i<150;i++){
+  if(!remaining){family++;remaining=SIZES[(family-1)%SIZES.length];hh={family,last:pick(LAST,family+391),district:DISTRICTS[(family*5+2)%6],heritage:pick(HERITAGES,family+244)}}
+  const role=i<100?'civilian':'police',first=FIRST[i%FIRST.length];let name=first+' '+hh.last;
+  if(full.has(name))name=first+' '+LAST[(i+83)%LAST.length];full.add(name);
+  const job=role==='police'?'officer':i>=97?'judge':JOBS[(i*11+3)%JOBS.length];
+  const district=hh.district,homeSeed=family*39,shift=7+(i%4);
+  result.push(Object.freeze({id:i,role,first,last:name.split(' ').at(-1),name,family:hh.family,household:hh.family,district,heritage:hh.heritage,age:18+(i*7)%55,job,cash:5+Math.floor(rng(i+2400)**2*900),shiftStart:role==='police'?(i%3)*8:shift,shiftEnd:role==='police'?((i%3)*8+8)%24:shift+8,homeSeed,traits:{social:rng(i+100),caution:rng(i+400),patience:rng(i+600)}}));
+  remaining--;
+ }
+ return Object.freeze(result);
+}
+export const POP=buildPopulation();
+export function createRegistry(getSave){
+ const active=new Map(),byMesh=new WeakMap();const keys=()=>getSave().populationBindings??={};
+ const state=()=>getSave().population??={};
+ const blank=()=>({trust:0,encounters:0,events:[],q:{},citations:0});
+ const memory=id=>POP[id]?(state()[id]??=blank()):blank();
+ function release(mesh){const id=byMesh.get(mesh);if(id===undefined)return;active.delete(id);byMesh.delete(mesh);if(mesh.userData)delete mesh.userData.residentId}
+ function sweep(){for(const [id,mesh] of active){if(!mesh.parent){release(mesh)}}}
+ function claim(mesh,{role='civilian',preferredId,name,job,key}={}){
+  if(!mesh)return null;const bound=byMesh.get(mesh);if(bound!==undefined)return POP[bound];
+  sweep();const requested=Number.isInteger(preferredId)?preferredId:key===undefined?undefined:keys()[key];let r=POP[requested];
+  if(!r||r.role!==role||active.has(r.id)){
+   r=POP.find(p=>p.role===role&&!active.has(p.id)&&(p.job!=='judge'||job==='judge')&&name&&(p.name===name||p.first.toLowerCase()===String(name).toLowerCase()))
+     ||POP.find(p=>p.role===role&&!active.has(p.id)&&p.job===job)
+     ||POP.find(p=>p.role===role&&!active.has(p.id)&&(p.job!=='judge'||job==='judge'));
+  }
+  if(!r)return null;
+  active.set(r.id,mesh);byMesh.set(mesh,r.id);mesh.userData??={};mesh.userData.residentId=r.id;if(key)keys()[key]=r.id;return r;
+ }
+ function bind(n,opts={}){const r=claim(n.g,{role:n.cop||n.officer?'police':'civilian',name:n.name,...opts});if(!r)return null;n.rid=r.id;n.id='resident-'+r.id;n.name=r.name;n.job=r.job;n.profileId=r.id;n.record=r;n.persona=n.persona||r.job;return r}
+ function remember(id,event,delta=0){if(!POP[id])return null;const m=memory(id);m.trust=Math.max(-100,Math.min(100,(m.trust||0)+delta));m.encounters=(m.encounters||0)+1;m.events.push({kind:event,at:Number(getSave().clock)||0});m.events.splice(0,Math.max(0,m.events.length-12));return m}
+ return {records:POP,active,claim,bind,release,sweep,memory,remember,forMesh:g=>POP[byMesh.get(g)],stats:()=>({total:150,civilian:100,police:50,active:active.size,offscreen:150-active.size}),};
+}

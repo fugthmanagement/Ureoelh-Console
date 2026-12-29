@@ -1,5 +1,5 @@
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=18';
+import {G,person,say,save,panel} from './city3d.js?v=19';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
@@ -11,7 +11,7 @@ const CONNECTS=['Big Ru','Peanut','Tasha G','Old Man Cole'];
 function offer(){const h=H(),who=pick(CONNECTS.filter(c=>!h.cut.includes(c)));if(!who||h.who)return;const oz=rnd(1,3),owe=oz*170;
  panel('📲 '+who,`"I got ${oz} ounce${oz>1?'s':''}. You want to help me push it? Bring me back $${owe}."`,[['Take the front',()=>{h.g+=oz*28;h.who=who;h.debt=owe;h.left=900;S().contacts.includes(who)||S().contacts.push(who);(S().contactProfiles||={})[who]||={type:'friend',risk:'medium',trust:20};say(`${oz} oz fronted. Bag it up in your phone → Stash.`,5)}],['Not right now',()=>{}]])}
 function payUp(){const h=H();if(!h.who)return;if(S().cash<h.debt)return say(`You need $${h.debt} cash for ${h.who}.`);S().cash-=h.debt;say(`${h.who}: "That is what I like to see."`);h.who=null;h.debt=0;S().rep+=3}
-function fighters(count,why){const me=G.hero.position;if(me.x>500||!G.people)return;for(let i=0;i<count;i++){const g=person(pick(['#5a2430','#333a4d']));g.position.set(me.x+Math.cos(i*2+1)*14,0,me.z+Math.sin(i*2+1)*14);const n={name:'Rival',g,tx:g.position.x,tz:g.position.z,speed:2,angry:true,brave:true,temp:45,um:{visible:false,rotation:{},position:{}},hasUm:false};G.people.push(n)}say(why,4)}
+function fighters(count,why){const me=G.hero.position;if(me.x>500||!G.people)return;const people=G.people.filter(n=>!n.cop&&!n.down&&!n.crew&&!n.angry&&!n.squat&&!n.activityOverride&&!n.vehicle&&n.g.position.distanceTo(me)<30).slice(0,count);for(const n of people){n.angry=true;n.brave=true}if(people.length)say(why,4)}
 function cutOff(){const h=H();if(!h.who)return;h.cut.push(h.who);say(`You and ${h.who} are done. They are sending people.`,4);h.who=null;h.debt=0;fighters(3,'Their people pulled up. Handle it.')}
 function sell(n){const h=H(),p=profile(n),each=h.size*10;if(!h.bags)return say('No bags ready. Break it down in your phone → Stash.');n.dealt=(n.dealt||0)+1;if(n.dealt>1)return say(`${n.name}: "I am good."`);
  if(p.type==='square')return say(`${n.name}: "Get away from me with that."`);
@@ -32,9 +32,7 @@ function frame(title){phone?.remove();phone=el('div','position:fixed;inset:0;z-i
 const close=()=>{phone?.remove();phone=null;save()};
 const row=(body,label,fn)=>{const b=el('button','padding:12px;border:0;border-radius:14px;background:#ffffff22;color:#fff;font:600 14px system-ui;text-align:left',label);b.onclick=fn;body.append(b);return b};
 let oldPhone=null;
-function citations(){const c=S().card||{},f=c.fines||[],body=frame('Citations');body.append(el('div','opacity:.8',f.length?f.length+' unpaid citation(s)':'No unpaid citations.'));
- for(const [i,x] of f.entries()){const charge=x.charge||'City citation',due=Math.max(0,Math.ceil((x.due||0)/60));body.append(el('div','padding:10px;border-radius:12px;background:#ffffff18',charge+' - $'+x.amt+' - '+(x.warrant?'WARRANT':due+' game-min left')));row(body,'Pay $'+x.amt,()=>{if(S().cash<x.amt)return say('Not enough cash to pay this citation.');S().cash-=x.amt;f.splice(i,1);save();citations()})}
- row(body,'Back to phone',open)}
+function citations(){close();G.court?.openPhone?.()}
 function web(){const body=frame('Web');body.append(el('div','opacity:.8','Preset city websites'));row(body,'Harbor Trust - Bank',()=>bank());row(body,'County Court - Citations',()=>citations());row(body,'City Records',()=>{close();if(G.records)G.records();else say('City records are unavailable right now.')});row(body,'Public Safety - Wanted status',()=>{const b=frame('Public Safety');b.append(el('div','', 'Wanted level: '+Math.ceil(G.wanted||0)+' / 6'));row(b,'Back to Web',web)});row(body,'Back to phone',open)}
 function open(){const body=frame('Home'),grid=el('div','display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px');body.append(grid);
  for(const [icon,name,c,fn] of [['🎬','Missions','#ff375f',()=>{close();G.missionMenu?.()}],['📞','Calls','#35c759',()=>{close();G.oldPhone?.()}],['🏦','Bank','#0a84ff',bank],['💬','Buzz','#ff2d55',social],['📷','Camera','#8e8e93',camera],['🌿','Stash','#30a46c',stashApp],['👥','Contacts','#ff9f0a',()=>{close();G.contracts?.openContacts?.()||contacts()}],['📋','Contracts','#39e8ff',()=>{close();G.contracts?.open?.()}],['🧾','Citations','#b8860b',citations],['🌐','Web','#2a7ab8',web],['✖','Close','#555',close],...(G.phoneApps||[])]){const b=el('button','background:none;border:0;color:#fff;font:600 11px system-ui;display:grid;justify-items:center;gap:4px;padding:0');b.append(el('span',`width:54px;height:54px;border-radius:14px;background:${c};display:grid;place-items:center;font-size:27px`,icon),el('span','',name));b.onclick=fn;grid.append(b)}}

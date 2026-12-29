@@ -1,20 +1,12 @@
-// Stores feel open for business: stocked wall shelves and shoppers pushing carts.
+// Grocery activities use existing scheduled residents; cart is a separate scene object.
 import * as T from './vendor/three.module.js';
-import {G,rooms,person,walk,move} from './city3d.js?v=18';
-const unit=new T.BoxGeometry(1,1,1),mats={},bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
-const rnd=(a,b)=>a+Math.random()*(b-a),goods=['#e8a22c','#c8253a','#1fa6e0','#4fae5a','#e8e8e8','#7a4bd1'];
-const NOT_A_STORE=/home|apartment|bank|club|lounge|hospital|prison|jewels/i,made=new Map();
-function stock(m){const list=[];
- for(const side of [-1,1]){const x=side*(m.w-.45);for(const y of [.7,1.5,2.3]){bx(m.g,'#6b5342',x,y,0,.6,.08,m.d*1.2);for(let z=-m.d*.55;z<=m.d*.55;z+=.8)bx(m.g,goods[Math.random()*goods.length|0],x,y+.25,z,.4,.4,.45)}}
- for(let i=0;i<3;i++){const g=person(['#2d5f9a','#8c2f5a','#3f7a4a','#c07a2a'][i%4]),cart=new T.Group();g.position.set(m.x+rnd(-m.w+2,m.w-2),0,rnd(.5,m.d-1.5));
-  bx(cart,'#aab4c0',0,.75,0,.7,.4,.9);for(const x of [-.3,.3])for(const z of [-.35,.35])bx(cart,'#222831',x,.3,z,.08,.5,.08);bx(cart,goods[i],0,1.05,0,.45,.25,.5);G.scene.add(cart);
-  list.push({g,cart,tx:g.position.x,tz:g.position.z,wait:rnd(0,3)})}
- made.set(m,list);return list}
-G.hooks.push((dt,t)=>{if(!G.playing)return;const h=G.hero.position;
- for(const m of rooms){if(NOT_A_STORE.test(m.id)||(m.kind&&m.kind!=='store'))continue;const here=Math.abs(h.x-m.x)<m.w+1&&Math.abs(h.z-(m.z||0))<m.d+1;let list=made.get(m);if(!list&&here)list=stock(m);if(!list)continue;
-  for(const s of list){s.g.visible=s.cart.visible=here&&!s.g.userData.gone;if(!here)continue;const p=s.g.position;
-   if(s.wait>0){s.wait-=dt;walk(s.g,false,t)}else{const dx=s.tx-p.x,dz=s.tz-p.z,d=Math.hypot(dx,dz),was={x:p.x,z:p.z};
-    if(d>.3){move(p,dx/d*1.6*dt,dz/d*1.6*dt);s.g.rotation.y=Math.atan2(dx,dz);walk(s.g,true,t);if(Math.hypot(p.x-was.x,p.z-was.z)<.4*dt)d>0&&(s.tx=p.x,s.tz=p.z)}
-    else{s.wait=rnd(1,4);s.tx=m.x+rnd(-m.w+1.6,m.w-1.6);s.tz=rnd(-m.d+2,m.d-1.6)}}
-   const f=s.g.rotation.y;s.cart.position.set(p.x+Math.sin(f)*.9,0,p.z+Math.cos(f)*.9);s.cart.rotation.y=f;s.g.arms[0].rotation.x=s.g.arms[1].rotation.x=-1.1}}});
-G.shoppers=made;
+import {G,rooms,walk,move,PLACES} from './city3d.js?v=19';
+const unit=new T.BoxGeometry(1,1,1),mats={},bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.65}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
+const goods=[['Bread','#e8a22c'],['Milk','#e8e8e8'],['Fruit','#c8253a'],['Rice','#d1bd85'],['Vegetables','#4fae5a'],['Juice','#1fa6e0']];
+export function createCart(){const g=new T.Group(),gray='#9faebd';for(const x of [-.42,.42])for(const y of [.46,.65,.84,1.03])bx(g,gray,x,y,0,.035,.035,1.1);for(const z of [-.55,.55])for(const y of [.46,.65,.84,1.03])bx(g,gray,0,y,z,.85,.035,.035);for(const x of [-.42,.42])for(const z of [-.55,.55]){bx(g,gray,x,.74,z,.055,.65,.055);const wheel=new T.Mesh(new T.CylinderGeometry(.11,.11,.08,12),mats['#35383d']||=new T.MeshStandardMaterial({color:'#35383d'}));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.13,z);g.add(wheel)}bx(g,gray,0,.43,0,.84,.06,1.1);bx(g,'#2689a8',0,1.15,-.74,.9,.07,.07);for(const x of [-.42,.42])bx(g,gray,x,.87,-.65,.05,.65,.05);return g}
+const sessions=new Map(),made=new Map();G.shoppers=made;G.shoppingSessions=sessions;G.createShoppingCart=createCart;
+function open(m){const aisles=[];for(const side of [-1,1]){const x=side*(m.w-.45);for(const y of [.7,1.5,2.3]){bx(m.g,'#717e84',x,y,0,.6,.08,m.d*1.2);for(let z=-m.d*.55;z<=m.d*.55;z+=.9)bx(m.g,goods[(Math.abs(Math.round(z))+Math.round(y))%goods.length][1],x,y+.25,z,.4,.4,.45)}for(const z of [-3,0,3])aisles.push({x:m.x+side*(m.w-1.7),z:m.z+z})}made.set(m,aisles);return aisles}
+function finish(n,s,complete){s.cart.removeFromParent();sessions.delete(n);n.activityOverride=null;n.squat=false;n.g.position.set(s.out.x,0,s.out.z);if(complete){n.shoppingCompleteUntil=G.s.clock+80;G.events?.emit?.('shopping',{actor:n.id||n.name,items:s.items,place:'store'});G.population?.event?.(n,'shopping',{items:s.items})}}
+G.hooks.push((dt,t)=>{if(!G.playing)return;const m=rooms.find(r=>r.kind==='grocery'||r.id==='store');if(!m)return;const aisles=made.get(m)||open(m),door=PLACES.store.door;
+ for(const [n,s] of sessions){if(n.down||n.angry||!n.g.parent){finish(n,s,false);continue}const p=n.g.position,q=s.targets[s.index],d=Math.hypot(q.x-p.x,q.z-p.z);if(d<.7||s.timer<=0){s.wait+=dt;if(s.wait>1){s.index++;s.wait=0;s.timer=18;if(s.index>=s.targets.length){finish(n,s,true);continue}if(s.index<=s.items.length)bx(s.cart,s.items[s.index-1][1],-.25+(s.index-1)*.24,.63,0,.19,.24,.3)}}else{s.timer-=dt;move(p,(q.x-p.x)/d*Math.min(dt*1.8,d),(q.z-p.z)/d*Math.min(dt*1.8,d));n.g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);walk(n.g,true,t)}const a=n.g.rotation.y;s.cart.position.set(p.x+Math.sin(a)*.95,0,p.z+Math.cos(a)*.95);s.cart.rotation.y=a;s.cart.visible=n.g.visible&&Math.abs(G.hero.position.x-m.x)<m.w+1;n.g.arms[0].rotation.x=n.g.arms[1].rotation.x=-1.35}
+ if(sessions.size>=4)return;for(const n of G.people||[]){if(n.down||n.cop||n.crew||n.angry||n.activityOverride||n.shoppingCompleteUntil>G.s.clock)continue;const task=n.activity||n.goal||n.record?.activity;if(!['shop','shopping','grocery','groceries','eat','errands'].includes(task)||Math.hypot(n.g.position.x-door.x,n.g.position.z-door.z)>8)continue;const items=goods.filter((_,i)=>(i+(n.name||'').length)%2===0).slice(0,3),cart=createCart();G.scene.add(cart);n.activityOverride='shopping';n.squat=true;n.g.position.set(m.x,0,m.z+m.d-2);sessions.set(n,{cart,items,targets:[...aisles.slice(0,items.length),{x:m.x+m.w-2,z:m.z+m.d-3},{x:m.x,z:m.z+m.d-2}],index:0,timer:18,wait:0,out:{x:door.x,z:door.z+2}});if(sessions.size>=4)break}});

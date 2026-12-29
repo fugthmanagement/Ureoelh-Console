@@ -1,8 +1,8 @@
 // Trigger the repository's offline-manifest refresh after mission updates.
 // Mission journal: main story, side, contact, random and activity missions, completion screen, consequences.
-import {G,PLACES,panel,say,save} from './city3d.js?v=18';
+import {G,PLACES,panel,say,save} from './city3d.js?v=19';
 const S=()=>G.s,log=()=>S().log||={done:[],trust:{},live:null};
-const near=(p,r=8)=>Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r;
+const player=()=>(G.car?.g||G.ride?.g||G.hero).position;const near=(p,r=8)=>Math.hypot(p.x-player().x,p.z-player().z)<r;
 const go=(x,z,text,on)=>({at:{x,z},text,on});
 const at=k=>({x:PLACES[k].door.x,z:PLACES[k].door.z});
 /* each step: where to go, what you are told on arrival */
@@ -31,8 +31,8 @@ export function complete(name,pay,rep,note){card.innerHTML=`<div style="border:2
 G.missionDone=complete;
 function point(p,text,pay=0){G.side?.add('Contact',text,p,pay,900)}
 G.missionPoint=(k,name)=>point(at(k),name);
-function begin(id){const l=log();if(l.live)return say('Finish or drop your current job first.');l.live={id,step:0};const j=JOBS[id];point(at(j.steps[0][0]),j.name);say(`${j.who} hits you up.`);save()}
-function finish(id,pay,note){const j=JOBS[id],l=log();S().cash+=pay;S().rep+=j.rep;l.done.push(j.name);l.live=null;G.side?.list().filter(h=>h.from==='Contact').forEach(h=>G.side.drop(h));complete(j.name,pay,j.rep,note);save()}
+function begin(id){const l=log();if(l.live)return say('Finish or drop your current job first.');const j=JOBS[id];G.captureCheckpoint?.(j.name);l.live={id,step:0};point(at(j.steps[0][0]),j.name);say(`${j.who} hits you up.`);save()}
+function finish(id,pay,note){const j=JOBS[id],l=log();S().cash+=pay;S().rep+=j.rep;l.done.push(j.name);l.live=null;G.clearCheckpoint?.();G.side?.list().filter(h=>h.from==='Contact').forEach(h=>G.side.drop(h));complete(j.name,pay,j.rep,note);save()}
 function arrive(){const l=log(),j=JOBS[l.live.id],[,line]=j.steps[l.live.step],id=l.live.id,last=l.live.step===j.steps.length-1;
  l.live.asked=l.live.step;
  if(id==='cousin'&&l.live.step===1)return panel('Threads · Debt collection','Tay sent you here to collect a debt. You are not here to shop. The man offers half. Choose how you handle the conversation.',[
@@ -44,14 +44,15 @@ function arrive(){const l=log(),j=JOBS[l.live.id],[,line]=j.steps[l.live.step],i
 function random(){const [text,k,pay]=RANDOM[Math.random()*RANDOM.length|0],p=at(k);G.side?.offer({from:'City favor',title:PLACES[k].name+' favor',text,x:p.x,z:p.z,pay,left:300})}
 const sec=(t)=>[`— ${t} —`,()=>G.missionMenu()];
 G.missionMenu=()=>{const s=S(),l=log(),st=G.jobs?.story,n=s.mission||0,o=[];
- o.push(sec(`MAIN STORY ${n}/5`));if(st&&n<5)o.push(st.live===n?[`Active: ${st.list[n].name} (tap to mark)`,()=>st.mark(n)]:[`▶ ${n+1}. ${st.list[n].name}`,()=>st.play(n)]);
+ o.push(sec(`MAIN STORY ${n}/5`));if(st&&n<5)o.push(st.live===n?[`Active: ${st.list[n].name} (tap to mark)`,()=>st.mark(n)]:[`▶ ${n+1}. ${st.list[n].name}`,()=>st.mark(n)]);
  for(const cat of ['side','contact']){o.push(sec(cat.toUpperCase()+' MISSIONS'));for(const [id,j] of Object.entries(JOBS))if(j.cat===cat&&!l.done.includes(j.name))o.push([l.live?.id===id?`Active: ${j.name}`:`${j.name} · ${j.who} · $${j.pay}`,()=>l.live?.id===id?point(at(j.steps[l.live.step][0]),j.name):begin(id)])}
  o.push(sec('RANDOM & ACTIVITIES'),['📡 Request a city favor',random],['⚙️ Mission setup · '+(s.randomFavors?'ON':'OFF'),()=>panel('Mission setup','Control optional incoming random favors. They never start while you are already working a contract.',[['Turn random favors '+(s.randomFavors?'OFF':'ON'),()=>{s.randomFavors=!s.randomFavors;save();G.missionMenu()}],['Set incoming frequency: rare',()=>{s.randomFrequency='rare';save();say('Incoming favors set to rare.') }],['Set incoming frequency: normal',()=>{s.randomFrequency='normal';save();say('Incoming favors set to normal.') }]])],['Dice Alley',()=>point(at('dice'),'Dice Alley')],['Five-card draw',()=>point(at('cards'),'Card Room')],['Day job',()=>point(at('court'),'Community Court')]);
- if(l.live)o.push(['Drop current job',()=>{l.live=null;G.side?.list().filter(h=>h.from==='Contact').forEach(h=>G.side.drop(h))}]);
+ if(G.saveSlots?.getCheckpoint())o.push(['Restart from mission checkpoint',()=>panel('Restart mission?','Your progress since the checkpoint will be replaced.',[['Restart',()=>G.restoreCheckpoint?.()]])]);
+ if(l.live)o.push(['Drop current job',()=>{l.live=null;G.clearCheckpoint?.();G.side?.list().filter(h=>h.from==='Contact').forEach(h=>G.side.drop(h))}]);
  if(st)o.push(['📞 Call / dismiss crew',()=>G.jobs.callCrew()]);
  panel('🎬 Mission journal',`Completed: ${[...(st?st.list.slice(0,n).map(m=>m.name):[]),...l.done].join(', ')||'nothing yet'}`,o)};
 let next=150;
-G.hooks.push(dt=>{if(!G.playing||G.car)return;const l=log(),open=document.getElementById('panel').hidden;
- if(l.live&&open){if(l.live.random){const r=l.live.random;if(near(at(r.k),5)){G.action={label:'Check in · read the favor',run:()=>panel('Contract check-in',r.text+'\n\nYou made it to the right place. Check in to complete this favor and collect the agreed payment.',[['Check in · collect $'+r.pay,()=>{S().cash+=r.pay;S().rep++;l.live=null;G.side?.list().filter(h=>h.from==='Contact').forEach(h=>G.side.drop(h));complete('Favor done',r.pay,1,'Word travels.');save()}],['Scout it first (+$120)',()=>{const p=at(r.k);G.scout?.(p.x,p.z,r.text)}],['Review details',()=>say(r.text,5)],['Cancel contract',()=>{l.live=null;G.side?.list().filter(h=>h.from==='Contact').forEach(h=>G.side.drop(h));save()}]])}}}
-  else{const j=JOBS[l.live.id],p=at(j.steps[l.live.step][0]),distance=Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z);if(distance<11){G.action={label:'Meet '+j.who,run:arrive};if(distance<8&&l.live.asked!==l.live.step&&!G.cine)arrive()}else l.live.asked=null}}
+G.hooks.push(dt=>{if(!G.playing||G.car||G.ride)return;const l=log(),open=document.getElementById('panel').hidden;
+ if(l.live&&open){if(l.live.random){const r=l.live.random;if(near(at(r.k),5)){G.action={label:'Check in · read the favor',run:()=>panel('Contract check-in',r.text+'\n\nYou made it to the right place. Check in to complete this favor and collect the agreed payment.',[['Check in · collect $'+r.pay,()=>{S().cash+=r.pay;S().rep++;l.live=null;G.clearCheckpoint?.();G.side?.list().filter(h=>h.from==='Contact').forEach(h=>G.side.drop(h));complete('Favor done',r.pay,1,'Word travels.');save()}],['Scout it first (+$120)',()=>{const p=at(r.k);G.scout?.(p.x,p.z,r.text)}],['Review details',()=>say(r.text,5)],['Cancel contract',()=>{l.live=null;G.clearCheckpoint?.();G.side?.list().filter(h=>h.from==='Contact').forEach(h=>G.side.drop(h));save()}]])}}}
+  else{const j=JOBS[l.live.id],p=at(j.steps[l.live.step][0]),distance=Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z);if(distance<11){G.action={label:'Meet '+j.who,run:arrive};if(distance<8&&l.live.asked!==l.live.step&&!G.cine){G.action={label:'Meet '+j.who,run:arrive}}}else l.live.asked=null}}
  if((next-=dt)<0){next=(S().randomFrequency==='rare'?420:180)+Math.random()*180;if(S().randomFavors&&!G.cine&&!G.wanted)random()}});
