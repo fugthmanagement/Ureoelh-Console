@@ -1,7 +1,7 @@
 // Cardinal law queue: observation -> report -> finite available patrol -> travel -> arrival -> outcome.
 // Persistent plain records; the live meshes are resolved by stable roster/vehicle IDs, never saved.
-import {G,say,save} from './city3d.js?v=20';
-import {cops} from './city-cars.js?v=22';
+import {G,say,save} from './city3d.js?v=21';
+import {cops} from './city-cars.js?v=23';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const active=n=>!!n?.g?.parent&&n.g.visible!==false&&!n.down;
 const visible=(a,b,r=30)=>dist(a,b)<r&&G.los(a,b);
@@ -24,15 +24,26 @@ function target(m){
  if(m.actorId==='player'&&m.identified){const u=unitOf(m),p=at();if(u&&visible(u.g.position,p,30)){m.position={x:p.x,z:p.z};return p;}}
  return m.position;
 }
+function syncStore(){
+ const s=store();if(loaded===s)return s;
+ if(loaded){for(const c of calls)c.n.calling=false;calls.length=0;for(const v of vehicles.values())v.policeHold=0;vehicles.clear();assigned.clear()}
+ loaded=s;
+ // Legacy saves have mission timestamps but no dispatch clock. Never seed
+ // response deadlines from the accelerated day/night clock.
+ now=Number.isFinite(s.clock)&&s.clock>=0?s.clock:Math.max(0,...all().flatMap(m=>[m.createdAt,m.updatedAt].filter(Number.isFinite)));
+ s.clock=now;lastCharge='';identified=false;
+ for(const m of all())if(!finished(m)&&m.state!=='incident'){m.lastUnitId=m.unitId||m.lastUnitId||null;m.unitId=null;transition(m,'reported','queue-restored');if(m.actorId==='player'&&m.kind==='crime'&&m.identified){lastCharge=m.charge;identified=true}}
+ return s;
+}
 function incident({kind='incident',charge,actorId=null,position,stars=1,violent=false,amount=30,vehicleId=null,vehicle}={}){
- if(!position||!Number.isFinite(position.x)||!Number.isFinite(position.z))return null;
+ syncStore();if(!position||!Number.isFinite(position.x)||!Number.isFinite(position.z))return null;
  const duplicate=all().find(m=>!finished(m)&&m.kind===kind&&m.actorId===actorId&&m.charge===(charge||kind)&&dist(m.position,position)<40);if(duplicate){if(vehicle)vehicles.set(duplicate.id,vehicle);return duplicate;}
  if(all().filter(m=>!finished(m)).length>=24)return null;
  const s=store(),m={id:++s.seq,kind,charge:charge||kind,actorId,position:{x:position.x,z:position.z},stars,violent,amount,vehicleId,identified:false,state:'incident',createdAt:now,updatedAt:now,history:[{state:'incident',at:now}]};
  s.missions.push(m);if(vehicle)vehicles.set(m.id,vehicle);trim();G.events?.emit('law-mission',{missionId:m.id,kind,actorId,state:'incident',position:m.position});return m;
 }
 function report(m,known,reporter){if(!m||m.state!=='incident')return m;m.identified=!!known&&m.actorId!=null;m.reporter=reporter;transition(m,'reported');
- if(m.actorId==='player'&&m.kind==='crime'){if(m.identified){lastCharge=m.charge;applyConfirmed?.(m.stars,m.charge,m.violent,m.position);if(G.s.record){G.s.record.push({why:m.charge,level:m.stars>1?'felony':'misdemeanor',day:Math.floor((G.s.clock||0)/1440)});if(G.s.record.length>40)G.s.record.shift()}}else if(!G.wanted)G.zone={...m.position,r:34};}
+ if(m.actorId==='player'&&m.kind==='crime'){if(m.identified){lastCharge=m.charge;applyConfirmed?.(m.stars,m.charge,m.violent,m.position);if(G.s.record){G.s.record.push({why:m.charge,level:m.stars>1?'felony':'misdemeanor',day:Math.floor((G.s.clock||0)/1440)});if(G.s.record.length>40)G.s.record.shift()}}else if(!G.wanted)G.zone={...m.position,r:34};if(typeof save==='function')save();}
  return m;
 }
 function assign(m){const u=units().filter(x=>!missionFor(x.u)).sort((a,b)=>dist(a.u.g.position,m.position)-dist(b.u.g.position,m.position))[0];if(!u)return;
@@ -78,12 +89,7 @@ G.crime=(stars=1,why='',violent=false,pos)=>{
 G.dispatch={assigned,calls,missionFor,targetFor:u=>{const m=missionFor(u);return m?target(m):null},onTraffic,onNpc,get missions(){return all()},get identified(){return identified},get lastCharge(){return lastCharge},get arrived(){return all().filter(m=>m.actorId==='player'&&m.kind==='crime'&&m.state==='arrived').length},get capacity(){return cops.length},get eta(){return null}};
 G.hooks.push(dt=>{
  if(!G.playing)return;
- const s=store();if(loaded!==s){
- if(loaded){for(const c of calls)c.n.calling=false;calls.length=0;for(const v of vehicles.values())v.policeHold=0;vehicles.clear();assigned.clear()}
- loaded=s;now=G.s.clock||0;
- for(const m of all())if(!finished(m)&&m.state!=='incident'){m.unitId=null;transition(m,'reported','queue-restored')}
- }
- now+=dt;
+ const s=syncStore();now+=dt;s.clock=now;
  if(!bound&&G.events?.on){bound=true;G.events.on('traffic-incident',onTraffic);G.events.on('trafficIncident',onTraffic);G.events.on('npc-incident',onNpc);G.events.on('assault',onNpc);}
  for(let i=calls.length-1;i>=0;i--){const c=calls[i];if(!active(c.n)||c.n.angry||c.n.callInterrupted){c.n.calling=false;calls.splice(i,1);end(c.m,'cancelled','witness-interrupted');continue}
   if(c.n.g.arms)c.n.g.arms[1].rotation.x=-1.65;

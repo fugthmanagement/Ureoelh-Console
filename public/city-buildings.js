@@ -1,6 +1,6 @@
 // Persistent procedural building interiors. A building's seed and generated layout are saved per save slot.
 import * as T from './vendor/three.module.js';
-import {G,buildings,rooms,say,panel,save} from './city3d.js?v=20';
+import {G,buildings,rooms,say,panel,save} from './city3d.js?v=21';
 import {fitCityProp} from './city-models.js?v=2';
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),S=()=>G.s;
 function mat(c,glow=false){const k=c+glow;if(!mats.has(k))mats.set(k,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.78}));return mats.get(k)}

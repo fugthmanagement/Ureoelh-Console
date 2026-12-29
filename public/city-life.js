@@ -1,6 +1,6 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=20';
+import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=21';
 import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=2';
 import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=2';
 import {line,exchange} from './city-dialogue.js?v=1';
