@@ -1,5 +1,5 @@
 // Side hustles, hit-up calls, licks with a partner and cousin talks. The main mission and its waypoint are never touched here.
-import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=16';
+import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=17';
 const S=()=>G.s,list=()=>S().side||=[],me=()=>(G.car?G.car.g:G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=(css,text,tag='div')=>{const e=document.createElement(tag);e.style.cssText=css;if(text!=null)e.textContent=text;return e};
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');

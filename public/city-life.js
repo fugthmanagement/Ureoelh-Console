@@ -1,6 +1,6 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=16';
+import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=17';
 import {line,exchange} from './city-dialogue.js?v=1';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ball=new T.SphereGeometry(1,10,8);
 const names=['Maya','DeAndre','Tasha','Jules','Rico','Nia','Malik','Cam','Zoe','Andre','Lex','Imani','Dre','Sasha','Jay','Kiki','Tone','Bree','Marcus','Lala','Quan','Vee','Sky','Deja'];

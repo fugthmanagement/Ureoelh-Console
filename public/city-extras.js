@@ -1,6 +1,6 @@
 // Extras on top of city-buildings: deeds, licks with your people, repeat-buyer deliveries, scouting, East Side map.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings,say,save,panel} from './city3d.js?v=16';
+import {G,PLACES,buildings,say,save,panel} from './city3d.js?v=17';
 const HALF=166,S=()=>G.s;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),new T.MeshStandardMaterial({color:c}));m.position.set(x,y,z);p.add(m)};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};

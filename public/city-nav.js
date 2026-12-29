@@ -1,5 +1,5 @@
 // One navigation manager: every mission, phone destination and map tap ends up here. Routes follow the streets.
-import {G,PLACES,say} from './city3d.js?v=16';
+import {G,PLACES,say} from './city3d.js?v=17';
 const road=v=>Math.max(-4,Math.min(3,Math.round((v-22)/44)))*44+22,me=()=>(G.car?G.car.g:G.hero).position;
 const ways=()=>G.s.ways||=[];
 function target(){const side=G.side?.blips?.()[0];if(side)return{x:side.x,z:side.z,name:side.t||'Side mission',side:true};const w=ways()[0];if(w)return{x:w.x,z:w.z,name:'Waypoint',way:true};const o=G.objective||{},p=o.at&&PLACES[o.at];if(p)return{x:p.door.x,z:p.door.z,name:o.text||p.name};return o.x!==undefined?{x:o.x,z:o.z,name:o.text}:null}

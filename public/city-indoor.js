@@ -1,6 +1,6 @@
 // Indoors: nothing outside is visible, people inside can be talked to, punched, robbed or held, and police come in through the door.
 import * as T from './vendor/three.module.js';
-import {G,rooms,person,walk,move,say} from './city3d.js?v=16';
+import {G,rooms,person,walk,move,say} from './city3d.js?v=17';
 const S=()=>G.s,GUNS=['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'],armed=()=>GUNS.includes(S().weapon),people=()=>G.people||[];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 /* a black shell around the room you are in */

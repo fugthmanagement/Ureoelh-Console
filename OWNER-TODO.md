@@ -237,3 +237,10 @@ Still missing next to Call of Duty Mobile:
 - [x] Radio module crash fixed
 - [ ] Owner to check feel on phone: car weight, character look
 - [ ] Buildings that still can't be entered (owner to name which)
+
+## 12-29 · City pass 5 (owner request)
+- [x] Characters are always cube characters (character mesh options removed); "3D city" switch is buildings and cars
+- [x] Every visible person can be punched and talked to
+- [x] Ragdoll: thrown by weapon/car, wall bounces, knocks others down, gets back up
+- [x] Fixed: motorcycle traffic position breaking, car spin after entering traffic, health below zero
+- [ ] Missing optional models still requested (storefront, sedan, police_cruiser, furniture_set)

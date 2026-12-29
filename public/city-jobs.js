@@ -1,6 +1,6 @@
 // Jewelry and bank heists, clubs, your crew, five story missions.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=16';
+import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=17';
 import {createCrew} from './crew.js?v=1';
 const unit=new T.BoxGeometry(1,1,1),mats={},S=()=>G.s,HALF=166;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -77,4 +77,4 @@ G.hooks.push((dt,t)=>{btn.hidden=true;if(!G.playing)return;const h=G.hero.positi
  if(!job)return;
  if(job.hot&&!job.off&&job.alarm>0){job.alarm-=dt;say(`Alarm in ${Math.ceil(job.alarm)}s`,.3);if(job.alarm<=0){job.door=job.locked?15:5;say('Alarm! Police are on the way.',3)}}
  else if(job.door>0){job.door-=dt;say(job.locked?`They are busting the door… ${Math.ceil(job.door)}s`:`Police arriving… ${Math.ceil(job.door)}s`,.3);if(job.door<=0){leaveRoom();G.crime?.(1,'Police breached!')}}});
-G.jobs={story:{list:M,play:playStory,mark:markStory,get live(){return live}},enter:id=>enter(DOORS.find(d=>d.id===id)),crew,callCrew,missions};
+G.jobs={get guards(){return job?.guards||[]},story:{list:M,play:playStory,mark:markStory,get live(){return live}},enter:id=>enter(DOORS.find(d=>d.id===id)),crew,callCrew,missions};

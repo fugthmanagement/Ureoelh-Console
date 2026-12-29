@@ -249,7 +249,7 @@ require('./vectorstrike-hud.cjs');
  assert.ok(hustle.includes("['🧾','Citations'")&&hustle.includes("['🌐','Web'")&&hustle.includes('function citations()')&&hustle.includes('function web()'),'phone has citation ledger and preset Web apps');
  assert.ok(items.includes('INVENTORY')&&items.includes('Umbrella'),'utility inventory wheel includes the umbrella');
  assert.ok(html.includes('city-items.js?v=3'),'inventory wheel is loaded by City Breakout');
- assert.ok(html.includes('city-audio.js?v=2')&&html.includes('city-combat.js?v=12')&&html.includes('city-pause.js?v=3'),'radio and revised weapon modules are loaded at current versions');
+ assert.ok(html.includes('city-audio.js?v=2')&&html.includes('city-combat.js?v=12')&&html.includes('city-pause.js?v=4'),'radio and revised weapon modules are loaded at current versions');
  const radio=read('city-audio.js'),pause=read('city-pause.js'),playlist=JSON.parse(fs.readFileSync('public/audio/maverick-city/playlist.json','utf8')),sw=read('sw.js');
  assert.equal(playlist.tracks.length,20,'Maverick City Radio has twenty tracks');
  assert.ok(playlist.tracks.every(t=>t.license==='CC0-1.0'&&t.sourceSha256&&t.file.endsWith('.mp3')),'all radio tracks have CC0 metadata, source hashes and local MP3 targets');
@@ -269,4 +269,4 @@ require('./vectorstrike-hud.cjs');
 require('./maverick-city-systems.cjs');
 
 // Maverick City pause menu and ride interactions remain part of the regression suite.
-{const read=f=>fs.readFileSync('public/'+f,'utf8'),html=read('city.html'),pause=read('city-pause.js'),cars=read('city-cars.js'),core=read('city3d.js');assert.ok(html.includes('city-pause.js?v=3'));for(const t of ['controls','gameplay','graphics','audio','accessibility','RESUME','MAP','BRIEFS','STATS'])assert.ok(pause.toLowerCase().includes(t.toLowerCase()));assert.ok(cars.includes('function requestRide')&&cars.includes('taxi'));assert.ok(core.includes('G.ride?G.ride.g.position'));console.log('PASS Maverick City pause tabs, minimap, contextual combat, and ride requests');}
+{const read=f=>fs.readFileSync('public/'+f,'utf8'),html=read('city.html'),pause=read('city-pause.js'),cars=read('city-cars.js'),core=read('city3d.js');assert.ok(html.includes('city-pause.js?v=4'));for(const t of ['controls','gameplay','graphics','audio','accessibility','RESUME','MAP','BRIEFS','STATS'])assert.ok(pause.toLowerCase().includes(t.toLowerCase()));assert.ok(cars.includes('function requestRide')&&cars.includes('taxi'));assert.ok(core.includes('G.ride?G.ride.g.position'));console.log('PASS Maverick City pause tabs, minimap, contextual combat, and ride requests');}
