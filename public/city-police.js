@@ -1,13 +1,14 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=23';
-import {cops} from './city-cars.js?v=25';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=2';
+import {G,person,walk,move,say,panel} from './city3d.js?v=24';
+import {cops} from './city-cars.js?v=26';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=3';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
-const departments=Object.freeze([{id:'west',name:'West County Sheriff',precincts:['Maple Heights','Foundry Quarter','Westwood']},{id:'central',name:'Maverick City Police',precincts:['Yards','Westgate','Downtown','Strip']},{id:'east',name:'East County Police',precincts:['Projects','Suburbs']}]);
+const departments=Object.freeze([{id:'west',name:'West County Sheriff',precincts:['Maple Heights','Foundry Quarter','Westwood','Cypress Park','Sunset Acres','Westhaven','Pinewood Reserve','Seabreeze Beach']},{id:'central',name:'Maverick City Police',precincts:['Yards','Westgate','Downtown','Strip','Northgate Commons','Grand Market']},{id:'east',name:'East County Police',precincts:['Projects','Suburbs','Northeast Lakeside','North Ridge','Marina Beach']}]);
 function jurisdictionAt(p){const department=p.x<-154?'west':p.x>166?'east':'central',precinct=department==='west'?(p.x<-220?(p.z<-22?'Maple Heights':'Foundry Quarter'):'Westwood'):department==='east'?(p.z<-10?'Projects':'Suburbs'):(p.z<-66?'Yards':p.x>66?'Strip':p.x<-66?'Westgate':'Downtown');
- return {department,precinct,name:departments.find(d=>d.id===department).name};}
+ const expanded=p.z<-166?(department==='west'?(p.x<-400?(p.z<-400?'Pinewood Reserve':p.z<-260?'Westhaven':'Sunset Acres'):'Cypress Park'):department==='east'?(p.z<-420?'North Ridge':'Northeast Lakeside'):(p.z<-300?'Northgate Commons':'Grand Market')):p.z>120&&p.x<-342?'Seabreeze Beach':p.z>120&&p.x>286?'Marina Beach':null;
+ return {department,precinct:expanded||precinct,name:departments.find(d=>d.id===department).name};}
 function officerPanel(o,mission){const j=jurisdictionAt(o.home||o.g.position),w=G.court?.cases.find(c=>c.actorId==='player'&&c.status==='warrant');
  if(mission?.kind==='crime'&&mission.actorId==='player'&&mission.identified)return panel(j.name+' · '+j.precinct,'Officer: Stop and identify yourself. '+mission.charge,[['Surrender peacefully',()=>{G.handsUp=true;say('You put your hands up.',2)}],['Ask why you are being stopped',()=>say('Officer: '+mission.charge,4)],['Leave',()=>{}]]);
  if(w)return panel(j.name+' · '+j.precinct,'Officer: There is an active court warrant on your record.',[['Surrender for the warrant',()=>G.busted?.('Taken in on a court warrant.',{type:'warrant',charge:w.charge,department:j.department,precinct:j.precinct,caseId:w.id})],['Ask about the hearing',()=>G.court?.openCase(w.id)],['Leave',()=>G.crime?.(2,'Outstanding court warrant.',false)]]);
@@ -18,14 +19,14 @@ function officer(id,x,z){const g=person('#1b2a55');g.position.set(x,0,z);const h
  const record=G.population?.claim?.(g,{role:'police',preferredId:id,key:'officer-'+id});g.userData.policeId=id;const j=jurisdictionAt({x,z});
  return {g,rid:record?.id??id,record,name:record?.name||'Officer '+id,cop:true,hp:70,cool:0,down:0,home:{x,z},department:j.department,precinct:j.precinct,state:'patrol',tier:1,goal:null};}
 function init(){// 9 cruiser driver IDs are allocated separately in city-cars; 41 foot/off-duty identities complete 50.
- const posts=[[-66,-66],[22,22],[66,-22],[-110,66],[110,66],[198,-66],[242,22],[198,110],[22,-110],[-286,-66],[-242,22],[-198,110]];
+ const posts=[[-66,-66],[22,22],[66,-22],[-110,66],[110,66],[198,-66],[242,22],[198,110],[22,-110],[-286,-66],[-242,22],[-198,110],[-506,-154],[-462,-330],[-462,-462],[-154,-374],[22,-374],[22,-198],[242,-330],[330,-462],[-374,132],[352,132]];
  for(let id=109;id<150;id++){const [x,z]=posts[(id-109)%posts.length],o=officer(id,x+((id-109)/posts.length|0)*1.5,z);
   patrols.push({x,z,men:[o],t:id%12});if(id>=127){o.g.visible=false;o.state='reserve'}officers.push(o);}
 }
 let walkNet=null,walkSource=null;
-function graph(){const net=G.roadNetwork;if(net!==walkSource||!walkNet){walkSource=net;walkNet=pedestrianGraph(net?.xs||[-154,-110,-66,-22,22,66,110,154],net?.zs||[-154,-110,-66,-22,22,66,110,154],G.blocked)}return walkNet}
+function graph(){const net=G.roadNetwork;if(net!==walkSource||!walkNet){walkSource=net;walkNet=pedestrianGraph(net?.xs||[-154,-110,-66,-22,22,66,110,154],net?.zs||[-154,-110,-66,-22,22,66,110,154],(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z))}return walkNet}
 const toward=(o,x,z,speed,dt)=>{const p=o.g.position,target={x,z};if(dist(p,target)<.4)return false;
- let dest=target;if(!G.los(p,target)&&p.x<500&&x<500){o.routeWait=Math.max(0,(o.routeWait||0)-dt);if(!o.walkTo||dist(o.walkTo,target)>7||!o.walkPath?.length&&o.routeWait<=0){o.walkTo={x,z};o.walkPath=sidewalkRoute(p,target,graph(),G.blocked);o.routeWait=3}while(o.walkPath?.length&&dist(p,o.walkPath[0])<.8)o.walkPath.shift();dest=o.walkPath?.[0]||target}
+ let dest=target;if(G.isWater?.(x,z)){const shore=G.shorePoint?.(x,z);if(shore){x=target.x=shore.x;z=target.z=shore.z;dest=target}else return false}if(!G.los(p,dest)&&p.x<500&&x<500){o.routeWait=Math.max(0,(o.routeWait||0)-dt);if(!o.walkTo||dist(o.walkTo,target)>7||!o.walkPath?.length&&o.routeWait<=0){o.walkTo={x,z};o.walkPath=sidewalkRoute(p,target,graph(),(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z));o.routeWait=3}while(o.walkPath?.length&&dist(p,o.walkPath[0])<.8)o.walkPath.shift();dest=o.walkPath?.[0]||target}
  else{o.walkPath=null;o.walkTo=null}
  const dx=dest.x-p.x,dz=dest.z-p.z,d=Math.hypot(dx,dz);if(d<.1)return false;if(G.traffic?.canCross&&!G.traffic.canCross(p,dest))return false;const v=Math.min(d,speed*dt),bx=p.x,bz=p.z;move(p,dx/d*v,dz/d*v);o.g.rotation.y=Math.atan2(dx,dz);return Math.hypot(p.x-bx,p.z-bz)>.01};
 function visible(o,p,r){return !o.down&&o.g.visible&&dist(o.g.position,p)<r&&G.los(o.g.position,p)}

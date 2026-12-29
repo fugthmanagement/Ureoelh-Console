@@ -1,7 +1,7 @@
 // Manhattan-style skyline, ATMs set into buildings, the military tank and random street encounters.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save} from './city3d.js?v=23';
-import {spawnCar} from './city-cars.js?v=25';
+import {G,say,panel,save} from './city3d.js?v=24';
+import {spawnCar} from './city-cars.js?v=26';
 const unit=new T.BoxGeometry(1,1,1),rnd=(a,b)=>a+Math.random()*(b-a);
 /* Real district meshes are the only skyline. The old procedural tower extensions
    and circular scatter were laid out for the pre-expansion map; they now overlap
@@ -29,3 +29,19 @@ G.hooks.push(dt=>{reload-=dt;const stars=Math.ceil(G.wanted||0),me=(G.car?.g||G.
  fire.hidden=!G.car?.tank;
  if((next-=dt)<=0){next=rnd(50,90);if(!G.car&&!G.ride&&!stars&&!G.cine&&!G.phoneOpen&&!G.wheelOpen&&!G.doorBusy&&!G.minigameActive&&!G.s.dayShift&&!G.journal?.active&&!G.contracts?.active&&!(G.jobs?.story?.live>=0)&&!(G.jobs?.story?.selected>=0)&&!(G.side?.list()||[]).some(h=>h.status==='on')&&!G.action&&document.getElementById('panel').hidden){const n=(G.people||[]).find(n=>!n.down&&!n.angry&&n.g.position.distanceTo(G.hero.position)<6);if(n)encounter(n);else next=8}}});
 G.metro={encounter,makeTank};
+
+// The expanded districts are not scenery: local residents offer work at real registered addresses.
+// A job is a normal tracked favor with a physical check-in and one settlement via the side-job ledger.
+const localJobs=[
+ {re:/market|grocery|grocer/i,title:'Community supply run',line:'Collect the community parcel at',pay:32},
+ {re:/clinic|pharmacy/i,title:'Health office delivery',line:'Check in at the reception for a delivery receipt at',pay:45},
+ {re:/repair|auto|hardware/i,title:'Parts desk runner',line:'Confirm a parts delivery at',pay:40},
+ {re:/cafe|restaurant|deli|coffee/i,title:'Lunch break cover',line:'Check in with the shift manager at',pay:36},
+ {re:/gallery|book|clothing/i,title:'Small business errand',line:'Confirm an order with the local merchant at',pay:38},
+ {re:/park|plaza|beach/i,title:'Neighborhood event check-in',line:'Meet the volunteer coordinator at',pay:30}
+];
+function districtDestinations(){const p=(G.car?.g||G.ride?.g||G.hero).position;if(p.x>500)return[];return (G.addressBook||[]).filter(a=>(a.kind==='store'||a.kind==='park'||a.kind==='plaza'||a.kind==='beach')&&!G.isWater?.(a.x,a.z)&&Math.hypot(a.x-p.x,a.z-p.z)>22&&Math.hypot(a.x-p.x,a.z-p.z)<170).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,14)}
+function offerDistrict(a){if(!a||!G.playing||G.car||G.ride)return;if(G.side?.list().some(h=>h.type==='favor'&&h.districtBusiness===a.id))return say('That local job is already on your list.');const p=G.hero.position,actors=(G.people||[]).filter(n=>Number.isInteger(n.rid)&&!n.cop&&!n.down&&!n.angry&&n.g.parent===G.scene&&n.g.visible&&Math.hypot(n.g.position.x-p.x,n.g.position.z-p.z)<65),caller=actors.sort((x,y)=>Math.hypot(x.g.position.x-p.x,x.g.position.z-p.z)-Math.hypot(y.g.position.x-p.x,y.g.position.z-p.z))[0];const j=localJobs.find(j=>j.re.test(a.businessType||a.name))||localJobs.find(j=>j.re.test(a.name))||{title:'Local business errand',line:'Confirm the pickup at',pay:30};const fare=j.pay+Math.min(15,Math.round(Math.hypot(a.x-p.x,a.z-p.z)/15)),text=`${j.line} ${a.name} (${a.address||a.district}). Speak to the contact at the marked entrance, then confirm your check-in.`;const job=G.side?.offer({type:'favor',districtBusiness:a.id,from:caller?.name||'Neighborhood board',actorId:caller?.rid,title:j.title+' · '+a.name,text,x:a.x,z:a.z,pay:fare,left:420});if(job){G.events?.emit('district-work-offer',{district:a.district,businessId:a.id,actorId:caller?.rid,pay:fare});save()}return job}
+function localWork(){const options=districtDestinations();panel('Local jobs','Find work nearby. Each job has a real address, a map marker and a check-in.',options.length?options.map(a=>[a.name+' · '+(a.address||a.district),()=>offerDistrict(a)]):[['No nearby listings · try another district',()=>{}]])}
+G.neighborhoodJobs={open:localWork,destinations:districtDestinations,offer:offerDistrict};(G.phoneApps||=[]).push(['📍','Local jobs','#3b8c79',()=>{G.hustle?.close?.();localWork()}]);
+let localClock=30;G.hooks.push(dt=>{if(!G.playing||(localClock-=dt)>0)return;localClock=55+Math.random()*35;const p=G.hero.position;if(!(p.x<-342||p.z<-166)||G.car||G.ride||G.wanted||G.cine||G.phoneOpen||G.wheelOpen||G.minigameActive||!document.getElementById('panel').hidden||G.journal?.active||G.contracts?.active||G.jobs?.story?.live>=0||G.side?.list()?.some(h=>h.status==='on'||h.status==='new'))return;const a=districtDestinations();if(a.length)offerDistrict(a[Math.random()*a.length|0]);});

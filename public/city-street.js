@@ -1,6 +1,6 @@
 // Police traffic stops, named districts, and life around the projects.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,panel,say,save} from './city3d.js?v=23';
+import {G,PLACES,rooms,person,panel,say,save} from './city3d.js?v=24';
 const S=()=>G.s,HALF=166;
 /* ---------- districts ---------- */
 const D=[
@@ -13,7 +13,7 @@ const D=[
  {name:'DOWNTOWN',hit:(x,z)=>Math.abs(x)<=66&&Math.abs(z)<=66,note:'Cameras everywhere.',heat:.5},
  {name:'THE STRIP',hit:(x,z)=>x>66,note:'Shops and traffic.',heat:0},
  {name:'WESTGATE',hit:()=>true,note:'County is around the corner.',heat:0}];
-const where=(x,z)=>D.find(d=>d.hit(x,z));
+const where=(x,z)=>G.worldDistrictAt?.(x,z)||D.find(d=>d.hit(x,z));
 const tag=document.createElement('div');tag.style.cssText='position:fixed;left:12px;top:182px;font:italic 900 18px Georgia;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;transition:opacity .6s;opacity:0';document.body.append(tag);
 let here=null,show=0;
 

@@ -107,3 +107,12 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] Fictional casino player rounds: dice, roulette, pool, poker; isolated controls, exits, saved stakes and correct payouts.
 - [x] Stable route preview while paused and during automated driving; graphics preferences respected after Continue.
 - [ ] All procedural random variants/alternative heist branches and physical Android performance remain to be exhaustively tested.
+
+## Expanded living city and playability (2026-12-29)
+- [x] Tripled exterior world area; preserved original mission geography, appended ten named neighborhoods with searchable doors and multiple beach/park landmarks.
+- [x] 400 persistent residents with old IDs preserved; local GOAP routes, personal space, incident responses, local work and purchases; extra traffic can use pooled ambient drivers rather than exhaust permanent residents.
+- [x] 0–100 traffic-density setting and heavy-traffic button, saved between sessions; traffic lights, local vehicle density, police districts, water-depth and motorbike ejection.
+- [x] Cabby / No Step phone apps, saved destinations shared with the map, passenger and companion journey handling.
+- [x] Business-specific generic interiors, real inventory purchases and neighborhood check-ins; canonical shops have matching furnishings and staffed counters; in-world manual-aim practice range and revised gear wheel.
+- [x] Browser campaign and NPC ecosystem regressions; screenshot inspections of expanded streets, shops, beach, swimming, range and portrait/landscape gear.
+- [ ] Physical Android performance on multiple devices, full long-running city simulation, all alternative mission paths, higher-detail custom character art and a full rigid-body solver remain future testing/work.

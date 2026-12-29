@@ -3,9 +3,9 @@ import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 const loader=new GLTFLoader(),cache=new Map();
 export const CITY_WEAPON_ART={
- Pistol:['guns/pistol.glb',.52],Revolver:['guns/revolver-2.glb',.58],
- Uzi:['guns/submachine-gun-2.glb',.72],SMG:['guns/submachine-gun.glb',.9],
- Shotgun:['guns/shotgun.glb',1.05],Carbine:['guns/assault-rifle.glb',1.1]
+ Pistol:['guns/pistol.glb',.70],Revolver:['guns/revolver-2.glb',.79],
+ Uzi:['guns/submachine-gun-2.glb',1.00],SMG:['guns/submachine-gun.glb',1.15],
+ Shotgun:['guns/shotgun.glb',1.52],Carbine:['guns/assault-rifle.glb',1.48]
 };
 function load(name){
  const [file]=CITY_WEAPON_ART[name],path='./assets/models/'+file;

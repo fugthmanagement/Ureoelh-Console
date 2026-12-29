@@ -1,8 +1,8 @@
 // One fixed control layout: every button has its own slot, so nothing can sit on top of anything else.
-import {G} from './city3d.js?v=23';
+import {G} from './city3d.js?v=24';
 const $=id=>document.getElementById(id),acts=$('acts'),act=$('act'),run=$('run'),stick=$('stick'),drive=$('drive');
 const make=(id,text,parent)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;parent.append(b);return b};
-const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),more=make('moreBtn','⋯',document.body);
+const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),manualAim=make('freeAimBtn','Aim',acts),more=make('moreBtn','⋯',document.body);
 const tray=document.createElement('div');tray.id='tray';tray.hidden=true;document.body.append(tray);
 const css=document.createElement('style');css.textContent=`
 #acts{grid-template-columns:repeat(3,var(--ctl))!important;grid-auto-rows:var(--ctl);gap:6px;--ctl:clamp(42px,13vw,62px);pointer-events:none;z-index:5}
@@ -10,7 +10,7 @@ const css=document.createElement('style');css.textContent=`
 #sellBtn{grid-area:4/1}#cannonBtn{grid-area:1/2}
 #itemsWheelBtn{grid-area:2/1}#robBtn{grid-area:2/2}#exitBtn{grid-area:2/3}
 #aimBtn,#acts>#robBtn{display:none!important} #weaponBtn{position:fixed!important;right:12px!important;top:54px!important;width:58px!important;height:58px!important;z-index:6!important;touch-action:manipulation}#autoBtn{grid-area:1/3}#act{grid-area:3/3}
-#sideActionBtn{grid-area:1/1}#run{grid-area:4/2}#atkBtn{grid-area:4/3}
+#sideActionBtn{grid-area:1/1}#freeAimBtn{grid-area:3/2;background:#143140e8;border-color:#9cc3cc}#run{grid-area:4/2}#atkBtn{grid-area:4/3}
 #atkBtn{background:#b3202ecc!important;font-size:14px!important;font-weight:800}
 #weaponBtn{font-size:26px!important}#hud{right:80px!important} #act,#sideActionBtn{font-size:10px!important;overflow-wrap:anywhere}
 #mission{bottom:auto!important;top:148px;max-width:70vw!important;font-size:12px}
@@ -33,32 +33,33 @@ more.onclick=()=>{tray.hidden=!tray.hidden;gather()};
 tray.addEventListener('click',()=>setTimeout(()=>tray.hidden=true,0));
 tray.addEventListener('pointerup',e=>{if(e.target.closest('button'))setTimeout(()=>tray.hidden=true,50)});
 /* attack button: always attacks, hold to keep firing */
-let held=null;const swing=()=>{if(G.playing&&!G.wheelOpen&&!G.phoneOpen&&$('panel').hidden&&!G.car&&!G.ride)G.attack?.()};
+let held=null;const fireAllowed=()=>!G.car&&(!G.ride||G.range?.active||['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'].includes(G.s.weapon));const swing=()=>{if(G.playing&&!G.wheelOpen&&!G.phoneOpen&&$('panel').hidden&&fireAllowed()&&!G.heroDown)G.attack?.()};
 atk.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(atk.hidden||held!==null)return;try{atk.setPointerCapture?.(e.pointerId)}catch{}held=e.pointerId;swing()});
 // Non-primary touch clicks need explicit dispatch; prevent duplicate native clicks.
 acts.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&b!==atk&&!b.hidden&&e.pointerType==='touch'&&!e.isPrimary){e.preventDefault();b.click()}});
 for(const n of ['pointerup','pointercancel','lostpointercapture'])atk.addEventListener(n,e=>{if(e.pointerId===held)held=null});
 addEventListener('pointerup',e=>{if(e.pointerId===held)held=null});addEventListener('blur',()=>held=null);
-auto.onclick=()=>G.ridePanel?.();side.onclick=()=>{if(!side.hidden&&$('panel').hidden)G.sideAction?.run?.()};
+manualAim.onclick=()=>G.toggleManualAim?.();auto.onclick=()=>G.ridePanel?.();side.onclick=()=>{if(!side.hidden&&$('panel').hidden)G.sideAction?.run?.()};
 const attack0=G.attack;G.attack=()=>{G.combatUntil=performance.now()+4000;attack0?.()};
 const SOCIAL=/^(Talk|Holler|Rob \/ hostage|Take hostage|Neighbor|Pet |Ride$|Taxi|Check in)/;
 let lastHp=100;
-G.hooks.push(()=>{const on=G.playing&&!G.cine&&!G.wheelOpen&&!G.phoneOpen,h=G.hero.position,car=G.car,ride=G.ride,trip=G.rideApp?.trip,riding=!!ride||!!car&&trip?.c===car;
+G.hooks.push(()=>{const on=G.playing&&!G.cine&&!G.wheelOpen&&!G.phoneOpen&&!G.heroDown,h=G.hero.position,car=G.car,ride=G.ride,trip=G.rideApp?.trip,riding=!!ride||!!car&&trip?.c===car;
  const hp=G.s.hp??100;if(hp<lastHp)G.combatUntil=performance.now()+5000;lastHp=hp;
  const fighting=performance.now()<(G.combatUntil||0)||(G.people||[]).some(n=>n.angry&&!n.down&&n.g.position.distanceTo(h)<14);
  // Social context is deliberately hidden during a fight, not during peaceful street play.
  if((fighting&&G.action&&SOCIAL.test(G.action.label||''))||ride)G.action=null;
  side.hidden=!on||!G.sideAction||!(car||ride);side.textContent=G.sideAction?.label||'Pickup';
  const urgentPolice=G.policeAction&&(G.wanted>0||G.held||G.court?.cases.some(c=>c.actorId==='player'&&c.status==='warrant'));
- if(!car&&!ride)G.action=G.storyAction||G.journalAction||G.contractAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.action||G.policeAction;
+ if(!car&&!ride)G.action=G.storyAction||G.journalAction||G.contractAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.namedRoomAction||G.personalRoomAction||G.namedDoorAction||G.personalDoorAction||G.action||G.policeAction;
  if(car&&!riding)G.action={label:'Gas',run(){}};
- if(!on||car||ride||!$('panel').hidden)held=null;else if(held!==null)swing();
- atk.hidden=!on||!!car||!!ride;atk.textContent=G.combatLabel||'Punch';
+ if(!on||!fireAllowed()||!$('panel').hidden)held=null;else if(held!==null)swing();
+ atk.hidden=!on||!fireAllowed();atk.textContent=G.ride||G.range?.active?'Shoot':G.combatLabel||'Punch';
+ manualAim.hidden=!on||!!car||!!G.range?.active||!['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'].includes(G.s.weapon);manualAim.textContent=G.manualAimActive?.()?'Free aim':'Aim';
  act.hidden=!on||riding||!G.action?.label;
  run.hidden=!on||!car||riding;
  stick.hidden=!on||!!car||!!ride;drive.hidden=!on||!car||riding;
  $('itemsWheelBtn')&&($('itemsWheelBtn').hidden=!on||!!car||!!ride);auto.hidden=!on||!(car||ride);auto.textContent=riding?'Route / Stop':'Auto drive';
  for(const id of ['sellBtn','diveBtn','cannonBtn']){const b=$(id);if(b&&(!on||riding))b.hidden=true;}
- if($('weaponBtn'))$('weaponBtn').hidden=!on||!!car||!!ride;if($('robBtn')&&(!on||riding||fighting||G.selectedTarget))$('robBtn').hidden=true;if($('aimBtn'))$('aimBtn').hidden=true;
+ if($('weaponBtn'))$('weaponBtn').hidden=!on||!!car||!!G.range?.active;if($('robBtn')&&(!on||riding||fighting||G.selectedTarget))$('robBtn').hidden=true;if($('aimBtn'))$('aimBtn').hidden=true;
  $('exitBtn').hidden=!on||!(car||ride);$('exitBtn').textContent=ride?'Exit ride':'Get out';
  more.hidden=!on;if(!on)tray.hidden=true;});

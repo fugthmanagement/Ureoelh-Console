@@ -29,15 +29,18 @@ export function pedestrianGraph(xs,zs,blocked){
 export function sidewalkRoute(from,to,nodes,blocked){
  const start={x:from.x,z:from.z},end={x:to.x,z:to.z};
  if(gap(start,end)<9&&clearWalk(start,end,blocked))return [end];
- const anchors=p=>nodes.map(n=>({n,d:gap(p,n)})).sort((a,b)=>a.d-b.d).slice(0,24).filter(a=>a.d<55&&clearWalk(p,a.n,blocked)).slice(0,4);
+ const anchors=p=>nodes.filter(n=>Math.abs(n.x-p.x)<55&&Math.abs(n.z-p.z)<55).map(n=>({n,d:gap(p,n)})).filter(a=>a.d<55).sort((a,b)=>a.d-b.d).slice(0,24).filter(a=>clearWalk(p,a.n,blocked)).slice(0,4);
  const starts=anchors(start),ends=anchors(end);
  if(!starts.length||!ends.length)return clearWalk(start,end,blocked)?[end]:[];
  const terminals=new Map(ends.map(a=>[a.n.id,a.d])),open=[],costs=new Map(),parent=new Map();
- for(const a of starts){costs.set(a.n.id,a.d);open.push({n:a.n,c:a.d,f:a.d+gap(a.n,end)})}
+ // Binary heap instead of sorting the entire frontier at each step: scales to outer districts.
+ const push=v=>{let i=open.length;open.push(v);while(i>0){const p=(i-1)>>1;if(open[p].f<=v.f)break;open[i]=open[p];i=p;open[i]=v}};
+ const pop=()=>{const a=open[0],v=open.pop();if(open.length){let i=0;open[0]=v;while(true){let l=i*2+1;if(l>=open.length)break;if(l+1<open.length&&open[l+1].f<open[l].f)l++;if(open[l].f>=v.f)break;open[i]=open[l];i=l;open[i]=v}}return a};
+ for(const a of starts){costs.set(a.n.id,a.d);push({n:a.n,c:a.d,f:a.d+gap(a.n,end)})}
  let finish=null,finishCost=Infinity;
- while(open.length){open.sort((a,b)=>b.f-a.f);const cur=open.pop();if(cur.c!==costs.get(cur.n.id))continue;if(cur.f>=finishCost)break;
+ while(open.length){const cur=pop();if(cur.c!==costs.get(cur.n.id))continue;if(cur.f>=finishCost)break;
   if(terminals.has(cur.n.id)){const total=cur.c+terminals.get(cur.n.id);if(total<finishCost){finish=cur.n;finishCost=total}}
-  for(const [next,w] of cur.n.edges){const c=cur.c+w;if(c>=(costs.get(next.id)??Infinity))continue;costs.set(next.id,c);parent.set(next.id,cur.n);open.push({n:next,c,f:c+gap(next,end)})}
+  for(const [next,w] of cur.n.edges){const c=cur.c+w;if(c>=(costs.get(next.id)??Infinity))continue;costs.set(next.id,c);parent.set(next.id,cur.n);push({n:next,c,f:c+gap(next,end)})}
  }
  if(!finish)return [];
  const path=[];for(let p=finish;p;p=parent.get(p.id))path.unshift({x:p.x,z:p.z});path.push(end);

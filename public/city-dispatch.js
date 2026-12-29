@@ -1,7 +1,7 @@
 // Cardinal law queue: observation -> report -> finite available patrol -> travel -> arrival -> outcome.
 // Persistent plain records; the live meshes are resolved by stable roster/vehicle IDs, never saved.
-import {G,say,save} from './city3d.js?v=23';
-import {cops} from './city-cars.js?v=25';
+import {G,say,save} from './city3d.js?v=24';
+import {cops} from './city-cars.js?v=26';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const active=n=>!!n?.g?.parent&&n.g.visible!==false&&!n.down&&!(n.out&&n.footAgent?.down>0);
 const visible=(a,b,r=30)=>dist(a,b)<r&&G.los(a,b);
@@ -115,10 +115,11 @@ function onNpc(e){const actorId=e.actorId??e.attacker?.rid??null;const m=inciden
 G.crime=(stars=1,why='',violent=false,pos)=>{
  const p=pos||at(),m=incident({kind:'crime',charge:why,actorId:'player',position:p,stars,violent,amount:50});if(!m||m.state!=='incident')return;
  if(policeNear(p)){report(m,true,'officer-eye');return}
- if(calls.some(c=>c.m===m))return;const witnesses=(G.people||[]).filter(n=>!n.cop&&!n.inVehicle&&!n.angry&&active(n)&&visible(n.g.position,p,28));
- for(const n of witnesses){if(calls.some(c=>c.n===n)||Math.random()>.48)continue;calls.push({n,m,left:3,known:Math.random()<.65});n.calling=true;n.callInterrupted=false;break}
+ if(calls.some(c=>c.m===m))return;const witnesses=(G.people||[]).filter(n=>!n.cop&&!n.inVehicle&&!n.vehicle&&!n.angry&&!n.down&&!n.activityOverride&&(!G.population||Number.isInteger(n.rid))&&active(n)&&visible(n.g.position,p,28)&&!calls.some(c=>c.n===n)).sort((a,b)=>(dist(a.g.position,p)-(a.record?.traits?.caution??.5)*8)-(dist(b.g.position,p)-(b.record?.traits?.caution??.5)*8));
+ for(const n of witnesses){const d=dist(n.g.position,p),caution=n.record?.traits?.caution??.5;if(!violent&&d>18&&Math.random()>.45+caution*.45)continue;calls.push({n,m,left:violent?2:3,known:d<12||Math.random()<.45+caution*.35});n.calling=true;n.callInterrupted=false;G.population?.remember(n.rid,'reported-incident',0);break}
 };
-G.dispatch={assigned,calls,missionFor,targetFor:u=>{const m=missionFor(u);return m?target(m):null},onTraffic,onNpc,get missions(){return all()},get identified(){return identified},get lastCharge(){return lastCharge},get arrived(){return all().filter(m=>m.actorId==='player'&&m.kind==='crime'&&m.state==='arrived').length},resolvePlayerSearch(reason,except){for(const m of all())if(m.id!==except&&m.actorId==='player'&&!finished(m)&&m.kind==='crime')end(m,'resolved',reason||'search-ended')},unitPoint,get capacity(){return cops.length},get eta(){return null}};
+function reportPlayer(why,position,witnessId){const p=position||at();let m=all().find(m=>!finished(m)&&m.kind==='crime'&&m.actorId==='player'&&dist(m.position,p)<12&&(/shot|fire|gun/i.test(m.charge)||m.charge===why));if(m&&m.state!=='incident'){if(!m.identified){m.identified=true;m.reporter=witnessId??'driver-witness';lastCharge=m.charge;applyConfirmed?.(m.stars,m.charge,m.violent,m.position);if(G.s.record){G.s.record.push({why:m.charge,level:m.stars>1?'felony':'misdemeanor',day:Math.floor((G.s.clock||0)/1440)});if(G.s.record.length>60)G.s.record.shift()}G.events?.emit('law-mission',{missionId:m.id,kind:m.kind,state:m.state,actorId:m.actorId,identified:true,position:m.position});if(typeof save==='function')save()}return m}if(!m)m=incident({kind:'crime',charge:why||'Passenger gunfire reported',actorId:'player',position:p,stars:2,violent:true,amount:50});if(!m)return null;for(let i=calls.length-1;i>=0;i--)if(calls[i].m===m){calls[i].n.calling=false;calls.splice(i,1)}return report(m,true,witnessId??'driver-witness')}
+G.dispatch={reportPlayer,assigned,calls,missionFor,targetFor:u=>{const m=missionFor(u);return m?target(m):null},onTraffic,onNpc,get missions(){return all()},get identified(){return identified},get lastCharge(){return lastCharge},get arrived(){return all().filter(m=>m.actorId==='player'&&m.kind==='crime'&&m.state==='arrived').length},resolvePlayerSearch(reason,except){for(const m of all())if(m.id!==except&&m.actorId==='player'&&!finished(m)&&m.kind==='crime')end(m,'resolved',reason||'search-ended')},unitPoint,get capacity(){return cops.length},get eta(){return null}};
 G.hooks.push(dt=>{
  if(!G.playing)return;
  const s=syncStore();now+=dt;s.clock=now;

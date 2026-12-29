@@ -1,6 +1,6 @@
 // Offline-first GLB registry and shared neon-New-York material system for Maverick City.
 import * as T from './vendor/three.module.js';
-import {G} from './city3d.js?v=23';
+import {G} from './city3d.js?v=24';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {clone as cloneSkinned} from './vendor/SkeletonUtils.js';
 const loader=new GLTFLoader(),cache=new Map();
@@ -19,17 +19,29 @@ G.cityModels={load:loadCityModel,attach:attachCityModel,preload:preloadCityModel
 
 // Existing user-supplied model pack, cached per GLB. Fit to an explicit world footprint
 // with a centered base, so art and collision agree regardless of the original pivot.
+// Many supplied local architecture GLBs use color-only materials. Add a real UV material
+// map once per source asset; clones share textures and geometry instead of exhausting RAM.
+const architectureMaps=new Map();
+function architectureTexture(role){if(architectureMaps.has(role))return architectureMaps.get(role);const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ const base=role==='glass'?'#b2c4ce':role==='roof'?'#abaaa8':role==='wood'?'#c7b6a0':role==='siding'?'#cfcfca':'#d0ceca';g.fillStyle=base;g.fillRect(0,0,128,128);let seed=191;const r=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;const im=g.getImageData(0,0,128,128);
+ for(let i=0;i<im.data.length;i+=4){const v=(r()-.5)*(role==='glass'?12:28);for(let k=0;k<3;k++)im.data[i+k]+=v}g.putImageData(im,0,0);
+ if(role==='glass'){const grad=g.createLinearGradient(0,0,128,128);grad.addColorStop(0,'#eef9ff99');grad.addColorStop(.32,'#e1ebf32f');grad.addColorStop(.33,'#6d8c9e42');grad.addColorStop(.56,'#9fd7e555');grad.addColorStop(1,'#34556666');g.fillStyle=grad;g.fillRect(0,0,128,128);g.strokeStyle='#51697988';g.lineWidth=3;g.strokeRect(2,2,124,124)}
+ else if(role==='wood'){g.strokeStyle='#74675466';for(let x=0;x<128;x+=12){g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+1,38,x-3,70,x,128);g.stroke()}}
+ else if(role==='siding'||role==='facade'||role==='roof'){g.strokeStyle=role==='facade'?'#89878077':'#77777277';g.lineWidth=role==='facade'?1.5:1;const step=role==='facade'?16:role==='siding'?12:20;for(let y=0;y<128;y+=step){g.beginPath();g.moveTo(0,y);g.lineTo(128,y);g.stroke();if(role!=='siding')for(let x=(Math.floor(y/step)%2)*16;x<128;x+=32){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+step);g.stroke()}}}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;architectureMaps.set(role,t);return t}
+function projectedUV(geo){if(geo.attributes.uv)return geo;const out=geo.clone(),p=out.attributes.position,n=out.attributes.normal;out.computeBoundingBox();const b=out.boundingBox,d=b.getSize(new T.Vector3()),uv=new Float32Array(p.count*2);
+ for(let i=0;i<p.count;i++){const x=(p.getX(i)-b.min.x)/Math.max(.001,d.x),y=(p.getY(i)-b.min.y)/Math.max(.001,d.y),z=(p.getZ(i)-b.min.z)/Math.max(.001,d.z),nx=Math.abs(n?.getX(i)||0),ny=Math.abs(n?.getY(i)||0),nz=Math.abs(n?.getZ(i)||0);let u,v;if(ny>=nx&&ny>=nz){u=x;v=z}else if(nx>=nz){u=z;v=y}else{u=x;v=y}uv[i*2]=u*3;uv[i*2+1]=v*3}out.setAttribute('uv',new T.BufferAttribute(uv,2));return out}
+function textureArchitecture(root,id){if(id.startsWith('trees/')){root.traverse(o=>{if(!o.isMesh||!o.material||!o.geometry.attributes.position)return;const geo=o.geometry.clone(),p=geo.attributes.position,c=new Float32Array(p.count*3);geo.computeBoundingBox();const b=geo.boundingBox,h=Math.max(.001,b.max.y-b.min.y),trunk=new T.Color('#876445'),leaf=new T.Color('#507649');for(let i=0;i<p.count;i++){const y=(p.getY(i)-b.min.y)/h,t=Math.min(1,Math.max(0,(y-.24)/.14)),col=trunk.clone().lerp(leaf,t).multiplyScalar(.87+Math.sin(p.getX(i)*21+p.getZ(i)*37)*.08+y*.11);c.set([col.r,col.g,col.b],i*3)}geo.setAttribute('color',new T.BufferAttribute(c,3));o.geometry=geo;const decorate=m=>{const v=m.clone();v.color.set('#ffffff');v.vertexColors=true;v.needsUpdate=true;return v};o.material=Array.isArray(o.material)?o.material.map(decorate):decorate(o.material)});return root}if(!/^(city-kit|houses)\//.test(id))return root;const house=id.startsWith('houses/');root.traverse(o=>{if(!o.isMesh||!o.material)return;const patch=m=>{if(m.map)return m;const name=(m.name||'').toLowerCase(),role=/window|glass/.test(name)?'glass':/roof/.test(name)?'roof':/door/.test(name)?'wood':house?'siding':/trim|border/.test(name)?'concrete':'facade';const v=m.clone();v.map=architectureTexture(role);v.roughness=role==='glass'?.34:.82;v.userData={...v.userData,cityTextureRole:role};v.needsUpdate=true;return v};o.geometry=projectedUV(o.geometry);o.material=Array.isArray(o.material)?o.material.map(patch):patch(o.material)});return root}
 const propCache=new Map();
 export async function fitCityProp(id,parent,{position=[0,0,0],size=[1,1,1],yaw=0,hide=[]}={}) {
  if(!parent||size.some(v=>!Number.isFinite(v)||v<=0))return null;
  for(const m of hide)if(m?.userData)m.userData.cityMeshAwaiting=true;
  const path='./assets/models/'+id+'.glb';
- if(!propCache.has(id))propCache.set(id,loader.loadAsync(new URL(path,import.meta.url).href).then(g=>g.scene).catch(e=>{propCache.delete(id);return null}));
+ if(!propCache.has(id))propCache.set(id,loader.loadAsync(new URL(path,import.meta.url).href).then(g=>{const root=textureArchitecture(g.scene,id);root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root,true);return{root,d:b.getSize(new T.Vector3()),c:b.getCenter(new T.Vector3()),minY:b.min.y}}).catch(e=>{propCache.delete(id);return null}));
  const source=await propCache.get(id);if(!source)return null;
- const model=source.clone(true),fit=new T.Group(),holder=new T.Group();model.updateMatrixWorld(true);
- const b=new T.Box3().setFromObject(model,true),d=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
+ const model=source.root.clone(true),fit=new T.Group(),holder=new T.Group(),{d,c,minY}=source;
  if(!Number.isFinite(d.x+d.y+d.z)||d.x<.001||d.y<.00001||d.z<.001)return null;
- model.position.sub(new T.Vector3(c.x,b.min.y,c.z));fit.add(model);
+ model.position.sub(new T.Vector3(c.x,minY,c.z));fit.add(model);
  fit.scale.set(size[0]/d.x,size[1]/Math.max(.001,d.y),size[2]/d.z);holder.add(fit);holder.position.set(...position);holder.rotation.y=yaw;
  holder.userData.cityMesh=id;holder.userData.cityLodFallback=hide;holder.userData.fitFootprint={width:size[0],height:size[1],depth:size[2]};parent.add(holder);for(const m of hide){m.visible=false;m.userData.cityMeshReplaced=true;delete m.userData.cityMeshAwaiting;}return holder;
 }
