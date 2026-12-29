@@ -1,5 +1,5 @@
 // Shared reusable dialogue bank for Maverick City. Persona/topic selection avoids immediate repeats.
-import {G} from './city3d.js?v=19';
+import {G} from './city3d.js?v=20';
 const BANK={
  ambient:[
   {id:'amb-01',personas:['resident','employee','geek'],text:'City changed since you were last around. Keep your eyes open.'},

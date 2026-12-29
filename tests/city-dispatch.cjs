@@ -22,3 +22,14 @@ assert.equal(confirmed.length,1);
 assert.equal(G.dispatch.assigned.has(cops[1]),true,'dispatch nearest persistent patrol');
 assert.equal(confirmed[0].p.x,0);assert.equal(confirmed[0].p.z,0);
 console.log('PASS fictional city dispatch: observation, call lifecycle, nearest existing cruiser');
+// Concurrent evidence-backed NPC calls use different available patrols, then requeue if one becomes unavailable.
+const a=G.dispatch.onNpc({kind:'test-one',actorId:9,position:{x:100,z:100}});
+const b=G.dispatch.onNpc({kind:'test-two',actorId:10,position:{x:-120,z:0}});
+tick(.1);
+assert.equal(a.unitId,'cruiser-0');assert.equal(b.unitId,'cruiser-2');
+cops[0].g.visible=false;tick(.1);tick(.1);
+assert.equal(a.state,'reported');assert.equal(a.unitId,null);
+cops[0].g.visible=true;tick(.1);assert.equal(a.unitId,'cruiser-0');
+tick(151);assert.equal(a.state,'expired');assert.equal(b.state,'expired');
+assert.equal(G.dispatch.missionFor(cops[0]),undefined);assert.equal(G.dispatch.missionFor(cops[2]),undefined);
+console.log('PASS concurrent reports, unavailable-patrol requeue and expiration cleanup');

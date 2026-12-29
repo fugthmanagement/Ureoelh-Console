@@ -1,19 +1,19 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=19';
-import {cars,spawnCar,leave} from './city-cars.js?v=21';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=20';
+import {cars,spawnCar,leave} from './city-cars.js?v=22';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const W=new T.Group();G.scene.add(W);
-const xs=Array.from({length:14},(_,i)=>-154+i*44),zs=Array.from({length:8},(_,i)=>-154+i*44);
-G.roadNetwork={xs,zs,bounds:{minX:-166,maxX:418,minZ:-174,maxZ:174},spacing:44};
+const xs=Array.from({length:18},(_,i)=>-330+i*44),zs=Array.from({length:8},(_,i)=>-154+i*44);
+G.roadNetwork={xs,zs,bounds:{minX:-342,maxX:418,minZ:-174,maxZ:174},spacing:44};
 const area=(x,z)=>G.chunkAt?.(x,z)||W;
 const block=(c,x,z,sx,sz,h,kind)=>{const g=area(x,z),m=bx(g,c,x,h/2,z,sx,h,sz);if(sx>=10&&sz>=10&&h>=4){const id='east-building-'+buildings.length,door={x,z:z+sz/2+1.15};buildings.push({parts:[m],id,x,z,w:sx,d:sz,h,color:c,door,kind:kind||(h>12?'apartment':sx>=18?'store':'house')});solids.push({x,z,w:sx/2,d:sz/2})}else solids.push({x,z,w:sx/2,d:sz/2});return m};
 /* East Side: same continuous road grid as old town, no overlapping ground surfaces. */
 
 PLACES.courthouse={name:'MAVERICK JUSTICE CENTER',x:264,z:0,c:'#d3bb92',door:{x:264,z:12}};
-G.neighborhoods=[{name:'Eastside Commons',x:220,z:-88},{name:'Vista Gardens',x:352,z:-88},{name:'Harbor View',x:352,z:88},{name:'Civic District',x:264,z:0}];
+G.neighborhoods=[{name:'Eastside Commons',x:220,z:-88},{name:'Vista Gardens',x:352,z:-88},{name:'Harbor View',x:352,z:88},{name:'Civic District',x:264,z:0},{name:'Maple Heights',x:-264,z:-88},{name:'Foundry Quarter',x:-264,z:44},{name:'Westwood',x:-176,z:88}];
 for(let xi=4;xi<=9;xi++)for(let zi=-3;zi<=3;zi++){
  const x=xi*44,z=zi*44,g=area(x,z),main=x===264&&z===0,home=x===220&&z===-88,gasBlock=x===308&&z===44,park=(xi+zi+16)%6===0&&!main&&!home&&!gasBlock;
  bx(g,park?'#365c42':'#687178',x,.025,z,32,.05,32);
@@ -24,6 +24,27 @@ for(let xi=4;xi<=9;xi++)for(let zi=-3;zi<=3;zi++){
  const apt=zi<0||xi<6;
  for(const [dx,dz] of [[-7.6,-7.6],[7.6,-7.6],[-7.6,7.6],[7.6,7.6]])block(apt?'#946c53':'#b5b9ac',x+dx,z+dz,12,12,apt?13+(xi%3)*4:5+((zi+4)%2)*2,apt?'apartment':'house');
 }
+/* New western neighborhoods: append after the existing east registry to keep all existing building IDs and interior saves stable. */
+const shopNames=['Maple Bakery','Westwood Hardware','Corner Pharmacy','Foundry Market','Union Tailor','Juniper Cafe','Westwood Books','Cedar Deli','Maple Florist','Foundry Auto Parts','Maple Grocer','Union Coffee'];
+let shopIndex=0;
+for(let xi=-7;xi<=-4;xi++)for(let zi=-3;zi<=3;zi++){
+ const x=xi*44,z=zi*44,g=area(x,z),green=(xi+zi+18)%7===0,commercial=zi>=0&&((xi+zi)%2===0);
+ bx(g,green?'#486c45':'#73787b',x,.035,z,32,.06,32);
+ if(green){
+  for(const [dx,dz] of [[-11,-11],[-11,11],[11,-11],[11,11]]){const tree=bx(g,'#345e43',x+dx,2,z+dz,1,4,1);tree.userData.cityProp='city/tree';tree.userData.propSize=[4,6,4]}
+  const bench=bx(g,'#6e6357',x,.5,z+6,2,.9,.8);bench.userData.cityProp='city/bench';bench.userData.propSize=[2.1,1,.8];continue;
+ }
+ for(const [j,[dx,dz]] of [[-8,-8],[8,-8],[-8,8],[8,8]].entries()){
+  const kind=commercial?(j%2===0?'store':'apartment'):zi<0?'house':j===0?'store':'house',h=kind==='apartment'?13+(xi%3+3)%3*4:kind==='store'?6:5+(j%2)*2;
+  block(kind==='store'?'#b6ada0':kind==='apartment'?'#8b776b':'#aeb4a3',x+dx,z+dz,12.6,12.6,h,kind);
+  const b=buildings.at(-1);b.name=kind==='store'?shopNames[(shopIndex++)%shopNames.length]:kind==='apartment'?'Westhaven Apartments':'Residence';
+  b.district=zi<0?'Maple Heights':xi<=-6?'Foundry Quarter':'Westwood';
+ }
+}
+// Address records are stable, data-only and available to GPS/phone/map consumers.
+const streets=['Maple Avenue','Union Street','Foundry Drive','Cedar Avenue','Harbor Road','Elm Street','Civic Way','Broadway','East Avenue','Vista Drive','Juniper Road','Park Place','Linden Street','West Avenue','Lake Drive','Grove Avenue','Market Road','Crown Street'];
+for(const b of buildings){const i=Math.max(0,Math.min(streets.length-1,Math.round((b.x+330)/44)));b.street??=streets[i];b.houseNumber??=Math.round((b.z+180)*4)+Math.round((b.x+342)%44);b.address??=b.houseNumber+' '+b.street;b.district??=b.x>166?'Eastside':b.x<22?'Old Town':'Downtown';b.name??=b.kind==='store'?'Local business':b.kind==='apartment'?'Apartments':'Residence'}
+G.addressBook=buildings.map(b=>({id:b.id,name:b.name,address:b.address,district:b.district,kind:b.kind,x:b.door.x,z:b.door.z}));
 const gas={x:308,z:58};
 /* Harbor rails, with gaps at existing ladders. */
 for(let x=-HALF;x<=HALF;x+=4){if(Math.abs(x%40)<5)continue;const g=area(x,HALF+8),m=bx(g,'#89929e',x,.6,HALF+8,3.9,1.2,.15);m.userData.cityProp='city/fence';m.userData.propSize=[4,1.2,.3]}

@@ -1,17 +1,41 @@
-// Separate inventory wheel: utility items stay distinct from the weapon selector.
-import {G,say,save} from './city3d.js?v=19';
-const acts=document.getElementById('acts');
-const btn=document.createElement('button');btn.id='itemsWheelBtn';btn.textContent='Items';acts.append(btn);
-const wheel=document.createElement('div');wheel.hidden=true;wheel.style.cssText='position:fixed;inset:0;z-index:19;background:#000b;display:grid;place-items:center';document.body.append(wheel);
-const close=()=>{wheel.hidden=true;wheel.replaceChildren()};
+// One three-page wheel: equipment, backpack and the fictional city economy.
+import {G,say,save} from './city3d.js?v=20';
+import {BANKS,COMPANIES,wallet,totals,openAccount,transfer,trade,marketEvent} from './city-economy.js?v=1';
+const btn=document.createElement('button');btn.id='itemsWheelBtn';btn.textContent='Backpack / Wallet';document.getElementById('acts').append(btn);
+const wheel=document.createElement('div');wheel.id='cityUnifiedWheel';wheel.hidden=true;wheel.style.cssText='position:fixed;inset:0;z-index:54;background:#050915c9;display:grid;place-items:center';document.body.append(wheel);
+const style=document.createElement('style');style.textContent='#cityUnifiedWheel .wheel-shell{width:min(480px,94vw);height:min(610px,93dvh);display:flex;flex-direction:column;gap:9px;background:#101928;color:white;border:1px solid #68d0e4;border-radius:20px;padding:12px;box-shadow:0 16px 50px #000;overflow:hidden}#cityUnifiedWheel .wheel-header,#cityUnifiedWheel .wheel-tabs{display:flex;align-items:center;gap:6px;justify-content:space-between}#cityUnifiedWheel .wheel-tabs button{flex:1;min-width:0;padding:8px 3px;font-size:12px}#cityUnifiedWheel button{touch-action:manipulation;min-height:36px}#cityUnifiedWheel .wheel-body{min-height:0;flex:1;overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px}#cityUnifiedWheel .wheel-card{background:#ffffff0c;border:1px solid #ffffff22;border-radius:12px;padding:10px;display:grid;gap:6px}#cityUnifiedWheel .wheel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#cityUnifiedWheel .wheel-grid button{font-size:12px;padding:7px 4px}#cityUnifiedWheel [aria-selected=true]{background:#15576b;border-color:#aef7ff}#cityUnifiedWheel button:disabled{opacity:.45}#cityUnifiedWheel .wheel-ring{width:min(340px,100%,62dvh);aspect-ratio:1;position:relative;flex:none;margin:auto;isolation:isolate;border:1px solid #69d0e455;border-radius:50%;background:radial-gradient(circle,#19394a 0 30%,#0b1528 31% 52%,#183144 53% 71%,transparent 72%)}#cityUnifiedWheel .wheel-slot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:23%;height:23%;min-height:0;border-radius:50%;display:grid;place-items:center;padding:3px;font-size:clamp(8px,2.5vw,11px);line-height:1.05;text-align:center;background:#19293b;border-color:#86c5ce77}#cityUnifiedWheel .wheel-slot[aria-pressed=true]{border:2px solid #ffd27b;background:#315461;box-shadow:0 0 8px #ffd27b55}#cityUnifiedWheel .wheel-slot-icon{font-size:clamp(15px,4vw,22px)}#cityUnifiedWheel .wheel-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:29%;height:29%;border:1px solid #99efff88;background:#13263a;border-radius:50%;display:grid;place-content:center;text-align:center;font-size:clamp(9px,2.7vw,13px);pointer-events:none}#cityUnifiedWheel .wheel-center span{font-size:clamp(19px,6vw,36px)}';document.head.append(style);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const button=(p,label,fn,disabled=false)=>{const b=el('button','',label);b.type='button';b.disabled=disabled;b.onclick=fn;p.append(b);return b};
+let page='weapons';
+const saveRefresh=(ok,label)=>{if(!ok){say(label||'Transaction unavailable. Check your balance.');return}save();render()};
+const close=()=>{wheel.hidden=true;wheel.replaceChildren();G.wheelOpen=false};
 wheel.addEventListener('click',e=>{if(e.target===wheel)close()});
-function choose(items){wheel.replaceChildren();const box=document.createElement('div');box.style.cssText='width:min(360px,92vw);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;background:#101a30;border:2px solid #45e6ff;border-radius:22px';
- const title=document.createElement('h3');title.textContent='INVENTORY';title.style.cssText='grid-column:1/-1;text-align:center;margin:0;color:#45e6ff';box.append(title);
- for(const item of items){const b=document.createElement('button');b.style.cssText='min-height:86px;display:grid;place-items:center;gap:4px';b.textContent=item.label;b.onclick=()=>{close();item.run()};box.append(b)}
- const c=document.createElement('button');c.textContent='Close';c.style.gridColumn='1/-1';c.onclick=close;box.append(c);wheel.append(box);wheel.hidden=false}
-btn.onclick=()=>{if(!G.playing||G.car)return;const owned=G.s.owned||['Fists'],items=[];
- if(G.s.umbrella||owned.includes('Umbrella'))items.push({label:'☂️ Umbrella',run:()=>{if(!(G.s.umbrella||owned.includes('Umbrella')))return;G.s.weapon=G.s.weapon==='Umbrella'?'Fists':'Umbrella';say(G.s.weapon==='Umbrella'?'Umbrella equipped.':'Umbrella put away.');save()}});
- items.push({label:'📱 Phone',run:()=>G.s.phone?G.hustle?.open?.():G.oldPhone?.()});
- items.push({label:'🧾 Citations',run:()=>G.hustle?.citations?.()||say('Open Citations in your phone.')});
- choose(items)};
-G.inventory={open:()=>btn.click(),close};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!wheel.hidden){e.stopImmediatePropagation();close()}},true);
+const icons={Fists:'👊',Bat:'🏏',Pistol:'🔫',Revolver:'🔫',Uzi:'💥',SMG:'⚡',Shotgun:'🛡️',Carbine:'🎯'};
+function weapons(body){
+ const owned=G.s.owned||['Fists'],ring=el('div','wheel-ring'),current=G.s.weapon||'Fists',center=el('div','wheel-center');center.append(el('span','',icons[current]||'☂️'),el('b','',current));ring.append(center);body.append(el('div','',G.car||G.ride?'Leave the vehicle to equip a weapon.':'Choose your equipped item.'),ring);
+ Object.entries(icons).forEach(([name,icon],i)=>{const has=owned.includes(name),ammo=G.s.ammoByWeapon?.[name]??(name===G.s.weapon?G.s.ammo:0)??0,angle=i*Math.PI/4-Math.PI/2,b=button(ring,'',()=>{G.s.weapon=name;G.s.ammo=ammo;save();close()},!has||!!G.car||!!G.ride);
+ b.className='wheel-slot';b.style.setProperty('--x',50+37*Math.cos(angle)+'%');b.style.setProperty('--y',50+37*Math.sin(angle)+'%');b.setAttribute('aria-pressed',String(name===current));b.setAttribute('aria-label',name+(has?'':' locked'));b.append(el('span','wheel-slot-icon',icon),el('b','',name),el('small','',!has?'Locked':!['Fists','Bat'].includes(name)?String(ammo):name===current?'Equipped':''))});
+}
+function use(body,label,fn){button(body,label,()=>{close();fn()})}
+function backpack(body){const s=G.s,grid=el('div','wheel-grid');body.append(el('div','','Personal items and services'),grid);
+ use(grid,s.phone?'📱 Smartphone':'📟 Old phone',()=>s.phone?G.hustle?.open?.():G.oldPhone?.());
+ if(s.umbrella||s.owned?.includes('Umbrella'))use(grid,s.weapon==='Umbrella'?'☂️ Put umbrella away':'☂️ Equip umbrella',()=>{if(G.car||G.ride)return say('Leave the vehicle first.');G.s.weapon=s.weapon==='Umbrella'?'Fists':'Umbrella';save()});
+ use(grid,'🧾 Citations',()=>G.hustle?.citations?.());use(grid,'🗺 Ride service',()=>G.ridePanel?.());use(grid,'📋 Contracts',()=>G.contracts?.open?.());if(s.phone)use(grid,'📦 Stash',()=>G.hustle?.stash?.());
+ const stuff=el('div','wheel-card');stuff.append(el('b','','Your belongings'),el('span','',s.fit||'Release fit'),el('span','','Electronics: '+(s.electronics?.length?s.electronics.join(', '):'None')));body.append(stuff)
+}
+function cash(body){const s=G.s,e=wallet(s),t=totals(s);const top=el('div','wheel-card');top.append(el('b','','Cash on hand: $'+t.cash),el('span','','Total bank: $'+t.bank+' · Portfolio: $'+t.portfolio),el('small','','Fictional city money only. No real accounts or investments.'));body.append(top);
+ for(const k of BANKS){const card=el('div','wheel-card'),opened=Object.hasOwn(e.accounts,k);body.append(card);card.append(el('b','',k+(e.active===k?' · Active':'')));
+ if(!opened){button(card,'Open account',()=>saveRefresh(openAccount(s,k)));continue}card.append(el('div','','Balance $'+e.accounts[k]));if(k!==e.active)button(card,'Make active',()=>saveRefresh(openAccount(s,k)));
+ const grid=el('div','wheel-grid');card.append(grid);
+ for(const [kind,label,max] of [['deposit','Deposit',t.cash],['withdraw','Withdraw',e.accounts[k]]]){for(const amount of [...new Set([Math.min(20,max),max])])button(grid,label+(amount===max?' all':' $'+amount),()=>saveRefresh(transfer(s,kind,k,amount)),amount<=0)}
+ }
+ const market=el('div','wheel-card');market.append(el('b','','Cardinal City Exchange'),el('small','','Whole fictional shares bought from the active city bank. Prices react to simulated business events.'));body.append(market);
+ for(const c of COMPANIES){const row=el('div','wheel-card');row.append(el('b','',c.name+' · '+c.id),el('div','','$'+e.prices[c.id]+' / share · Owned '+e.positions[c.id]+' · Value $'+e.positions[c.id]*e.prices[c.id]));const grid=el('div','wheel-grid');row.append(grid);button(grid,'Buy 1 share',()=>saveRefresh(trade(s,'buy',c.id,1)),e.accounts[e.active]<e.prices[c.id]);button(grid,'Sell 1 share',()=>saveRefresh(trade(s,'sell',c.id,1)),e.positions[c.id]<1);market.append(row)}
+ const news=el('div','wheel-card');news.append(el('b','','Recent city business activity'));for(const n of e.news.slice(0,4))news.append(el('span','',n.name+': '+n.kind+' · $'+n.from+' → $'+n.to));if(!e.news.length)news.append(el('span','','No business activity recorded yet.'));body.append(news)
+}
+function render(){const y=wheel.querySelector('.wheel-body')?.scrollTop||0;wheel.replaceChildren();const shell=el('div','wheel-shell'),head=el('div','wheel-header'),tabs=el('div','wheel-tabs'),body=el('div','wheel-body');head.append(el('strong','','PERSONAL WHEEL'));button(head,'Close',close);for(const [id,name] of [['weapons','Weapons'],['backpack','Inventory'],['cash','Cash & bank']]){const tab=button(tabs,name,()=>{page=id;render();wheel.querySelector('.wheel-body').scrollTop=0});tab.setAttribute('aria-selected',String(page===id))}shell.append(head,tabs,body);wheel.append(shell);({weapons,backpack,cash}[page]||weapons)(body);body.scrollTop=y}
+function open(next='weapons'){if(!G.playing)return;page=next;G.resetMovement?.();G.wheelOpen=true;render();wheel.hidden=false}
+G.openWheel=()=>open('weapons');G.inventory={open:()=>open('backpack'),close};btn.onclick=()=>open('backpack');G.wallet={open:()=>open('cash'),totals:()=>totals(G.s),openAccount:k=>openAccount(G.s,k),transfer:(kind,k,n)=>transfer(G.s,kind,k,n),trade:(kind,id,n)=>trade(G.s,kind,id,n),marketEvent:e=>marketEvent(G.s,e)};
+G.bank=()=>open('cash');
+let bound=false,lastSave=null;G.hooks.push(()=>{if(!G.playing){if(!wheel.hidden)close();return}if(lastSave!==G.s){wallet(G.s);lastSave=G.s}if(!bound&&G.events?.on){bound=true;for(const [name,kind,sector] of [['shopping','shopping','retail'],['business-sale','business-sale',null],['business-open','business-open',null],['business-disruption','business-disruption',null],['property-income','property-income','property'],['trafficIncident','traffic-disruption','transport']])G.events.on(name,d=>{if(!G.playing)return;const changed=marketEvent(G.s,{kind,sector:d.sector||sector,amount:d.amount||d.items?.length||1,clock:G.s.clock});if(changed)save()})}});
