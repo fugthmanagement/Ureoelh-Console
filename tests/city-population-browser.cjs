@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),{serve}=require('./vector-browser.cjs');
+(async()=>{const server=await serve(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());
+await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__city?.population&&window.__city.everyone&&window.__city.police);
+await page.evaluate(()=>{const G=window.__city;G.playing=true;G.cine=null;G.s.clock=0;document.querySelector('#panel').hidden=true;});
+await page.waitForFunction(()=>window.__city.population.active.size>=38);
+await page.waitForTimeout(1500);
+const report=await page.evaluate(()=>{const G=window.__city,r=G.population;G.everyone.register();const actors=[...r.active];return {stats:r.stats(),uniqueMeshes:new Set(actors.map(a=>a[1])).size,roleCount:r.records.reduce((n,p)=>(n[p.role]++,n),{civilian:0,police:0}),activePolice:actors.filter(a=>r.records[a[0]].role==='police').length,activeCivilian:actors.filter(a=>r.records[a[0]].role==='civilian').length,pedestrians:G.people.filter(n=>n.record&&n.goal).length,memory:Object.keys(G.s.population||{}).length,duplicatePeople:G.people.filter((n,i,a)=>n.rid!==undefined&&a.findIndex(v=>v.rid===n.rid)!==i).length};});
+console.log(report,errors);assert.equal(report.stats.total,150);assert.equal(report.roleCount.civilian,100);assert.equal(report.roleCount.police,50);assert.equal(report.uniqueMeshes,report.stats.active);assert.ok(report.activePolice<=50);assert.ok(report.activeCivilian<=100);assert.equal(report.duplicatePeople,0);assert.equal(errors.length,0);
+}finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

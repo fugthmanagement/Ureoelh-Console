@@ -1,14 +1,14 @@
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=18';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=19';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=1';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* ---- animals ---- */
-const KIND={shepherd:{name:'German Shepherd',model:'post/german-shepard',h:1.3,price:150,dog:1,c:'#8a5a2a'},pug:{name:'Pug',model:'post/characters-pug',h:.8,price:90,dog:1,c:'#d9b98a'},snake:{name:'Snake',model:'enemies/snake',h:.5,price:60,c:'#3f7a3a'},frog:{name:'Frog',model:'enemies/frog',h:.45,price:25,c:'#4caf50'}};
+const KIND={shepherd:{name:'German Shepherd',model:'animals/guardian-dog-lite',h:1.3,price:150,dog:1,c:'#8a5a2a'},pug:{name:'Pug',model:'post/characters-pug',h:.8,price:90,dog:1,c:'#d9b98a'},snake:{name:'Snake',model:'enemies/snake',h:.5,price:60,c:'#3f7a3a'},frog:{name:'Frog',model:'enemies/frog',h:.45,price:25,c:'#4caf50'}};
 function animal(k,parent=G.scene){const a=KIND[k],g=new T.Group();bx(g,a.c,0,a.h*.45,0,a.h*.35,a.h*.35,a.h*.9);bx(g,a.c,0,a.h*.75,a.h*.5,a.h*.3,a.h*.3,a.h*.3);parent.add(g);
- if(MK.on())MK.character(g,a.model,{height:a.h});g.userData.kind=k;return g}
+ MK.character(g,a.model,{height:a.h});g.userData.kind=k;return g}
 const tickAnim=(g,dt)=>g.userData.skin?.update(dt);
 let strays=null,mine=null;
 const crew=createCrew({leader:()=>G.hero.position,facing:()=>G.hero.rotation.y,enemies:()=>[],move,los:(a,b)=>G.los(a,b),pose:()=>{}});

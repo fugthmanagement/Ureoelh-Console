@@ -1,0 +1,8 @@
+// Exercise real city.html asset loads and courthouse walkability.
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),{serve}=require('./vector-browser.cjs');
+(async()=>{const server=await serve(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});try{
+ const page=await browser.newPage({viewport:{width:420,height:844},hasTouch:true,isMobile:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__city?.courthouse);
+ await page.waitForFunction(()=>{let num=0;window.__city.scene.traverse(o=>{if(o.userData.cityMesh)num++});return num>100},null,{timeout:60000});const result=await page.evaluate(()=>{const G=window.__city,room=G.courthouse.room;let art=0;G.scene.traverse(o=>{if(o.userData.cityMesh)art++});
+ return {art,extent:G.roadNetwork.bounds.maxX,east:G.buildings.filter(b=>b.x>166).length,rooms:G.courthouse.rooms.map(c=>({id:c.id,walkable:!G.blocked(c.x,c.z)})),lobby:!G.blocked(G.courthouse.lobby.x,G.courthouse.lobby.z),phone:G.cityOverhaul.namedRooms.get('phone').kind,gun:G.cityOverhaul.namedRooms.get('guns').kind}});
+ console.log(result,errors);assert.ok(result.art>100);assert.ok(result.extent>=418&&result.east>70);assert.ok(result.rooms.every(r=>r.walkable));assert.ok(result.lobby&&result.phone!==result.gun);assert.deepEqual(errors,[]);
+ }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

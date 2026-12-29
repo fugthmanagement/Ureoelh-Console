@@ -1,12 +1,12 @@
 // One navigation manager: every mission, phone destination and map tap ends up here. Routes follow the streets.
-import {G,PLACES,say} from './city3d.js?v=18';
-const road=v=>Math.max(-4,Math.min(3,Math.round((v-22)/44)))*44+22,me=()=>(G.ride?G.ride.g:G.car?G.car.g:G.hero).position;
+import {G,PLACES,say} from './city3d.js?v=19';
+const me=()=>(G.ride?G.ride.g:G.car?G.car.g:G.hero).position;
 const ways=()=>G.s.ways||=[];
 function target(){const side=G.side?.blips?.()[0];if(side)return{x:side.x,z:side.z,name:side.t||'Side mission',side:true};const w=ways()[0];if(w)return{x:w.x,z:w.z,name:'Waypoint',way:true};const o=G.objective||{},p=o.at&&PLACES[o.at];if(p)return{x:p.door.x,z:p.door.z,name:o.text||p.name};return o.x!==undefined?{x:o.x,z:o.z,name:o.text}:null}
-function route(a,b){const ax=road(a.x),bz=road(b.z);return [[a.x,a.z],[ax,a.z],[ax,bz],[b.x,bz],[b.x,b.z]]}
-let path=[],goal=null;
+function route(a,b){return [[a.x,a.z],...(G.traffic?.route(a,b,{finishOffRoad:!G.car&&!G.ride})||[]).map(p=>[p.x,p.z])]}
+let path=[],goal=null,last=null,lastGoal=null;
 // several waypoints, visited in the order placed; tap one again to remove it. They only show on the radar and map.
-const refresh=()=>{goal=target();path=goal&&me().x<500?route(me(),goal):[]};
+const refresh=()=>{goal=target();const p=me(),k=goal?`${goal.x},${goal.z}`:'';if(k===lastGoal&&last&&Math.hypot(last.x-p.x,last.z-p.z)<2)return;lastGoal=k;last={x:p.x,z:p.z};path=goal&&p.x<500?route(p,goal):[]};
 G.nav={refresh,get target(){return goal},get path(){return path},get list(){return ways()},
  set(x,z,name='Waypoint'){const w=ways(),i=w.findIndex(q=>Math.hypot(q.x-x,q.z-z)<9);if(i>=0){w.splice(i,1);say('Waypoint removed.',1.5)}else{if(G.ride||(G.car&&G.rideApp?.trip?.c===G.car))w.length=0;w.push({x,z});if(w.length>8)w.shift();say(name+' '+w.length+' set.',1.5)}G.s.way=w[0]||null},
  clear(){G.s.ways=[];G.s.way=null;G.manual=false}};

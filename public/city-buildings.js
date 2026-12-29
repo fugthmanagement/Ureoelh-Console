@@ -1,14 +1,15 @@
 // Persistent procedural building interiors. A building's seed and generated layout are saved per save slot.
 import * as T from './vendor/three.module.js';
-import {G,buildings,rooms,say,panel,save} from './city3d.js?v=18';
+import {G,buildings,rooms,say,panel,save} from './city3d.js?v=19';
+import {fitCityProp} from './city-models.js?v=2';
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),S=()=>G.s;
 function mat(c,glow=false){const k=c+glow;if(!mats.has(k))mats.set(k,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.78}));return mats.get(k)}
 function box(g,c,x,y,z,sx,sy,sz,glow=false){const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
-for(const b of buildings){box(G.scene,'#39e8ff',b.door.x,1.2,b.door.z-1.15,1.8,2.4,.12,true);box(G.scene,'#07101f',b.door.x,1.2,b.door.z-1.06,1.48,2.12,.08);box(G.scene,'#ffc66b',b.door.x+.48,1.15,b.door.z-1.0,.08,.08,.05,true);box(G.scene,'#ff3fae',b.door.x,2.65,b.door.z-1.02,2.2,.12,.08,true)}
+for(const b of buildings){if(Object.values(G.places||{}).some(p=>p.shellParts?.some(q=>b.parts?.includes(q))))continue;box(G.scene,'#39e8ff',b.door.x,1.2,b.door.z-1.15,1.8,2.4,.12,true);box(G.scene,'#07101f',b.door.x,1.2,b.door.z-1.06,1.48,2.12,.08);box(G.scene,'#ffc66b',b.door.x+.48,1.15,b.door.z-1.0,.08,.08,.05,true);box(G.scene,'#ff3fae',b.door.x,2.65,b.door.z-1.02,2.2,.12,.08,true)}
 function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function makeInterior(b,index){const saved=(S().buildingRooms||={})[b.id]||{},seed=saved.seed||((index+1)*7919+Math.floor(Math.abs(b.x*13+b.z*29))+1),r=rng(seed),kind=saved.kind||(b.kind==='apartment'?'apartment':b.kind==='store'?'store':r()<.08?'bank':r()<.25?'apartment':r()<.62?'store':r()<.82?'office':'hangout'),w=8+Math.floor(r()*3),d=7+Math.floor(r()*3),x=10000+index*42,z=0,g=new T.Group();g.position.set(x,0,z);G.scene.add(g);
+function makeInterior(b,index){const saved=(S().buildingRooms||={})[b.id]||{},seed=saved.seed||((index+1)*7919+Math.floor(Math.abs(b.x*13+b.z*29))+1),r=rng(seed),kind=saved.kind||(b.kind==='apartment'||b.kind==='house'?'apartment':b.kind==='store'?(['store','office','bank','hangout'][Math.floor(r()*4)]):r()<.08?'bank':r()<.25?'apartment':r()<.62?'store':r()<.82?'office':'hangout'),w=8+Math.floor(r()*3),d=7+Math.floor(r()*3),x=10000+index*42,z=0,g=new T.Group();g.position.set(x,0,z);G.scene.add(g);
  const room={id:b.id,x,z,w,d,solids:[],spots:[],g,seed,kind};rooms.push(room);const wallSolid=(px,pz,sx,sz)=>room.solids.push({x:x+px,z:z+pz,w:sx/2,d:sz/2});wallSolid(0,-d,w*2,.5);wallSolid(-w,0,.5,d*2);wallSolid(w,0,.5,d*2);wallSolid(-w/2-.65,d,w-.7,.5);wallSolid(w/2+.65,d,w-.7,.5);
- const floor=kind==='store'?'#34445a':kind==='apartment'?'#526174':kind==='office'?'#3b4657':'#302b4c',wall=kind==='store'?'#26384e':kind==='apartment'?'#34445e':kind==='office'?'#29384d':'#302044';
+ const shade=r()<.5?'#526174':'#46586b';const floor=kind==='store'?'#34445a':kind==='apartment'?shade:kind==='office'?'#3b4657':'#302b4c',wall=kind==='store'?'#26384e':kind==='apartment'?'#34445e':kind==='office'?'#29384d':'#302044';
  box(g,floor,0,0,0,w*2,.12,d*2);box(g,wall,0,2,-d,w*2,4,.35);box(g,wall,-w,2,0,.35,4,d*2);box(g,wall,w,2,0,.35,4,d*2);box(g,wall,0,.3,d,w*2,.6,.35);
  
  const solid=(px,pz,sx,sz)=>room.solids.push({x:x+px,z:z+pz,w:sx/2,d:sz/2});
@@ -21,13 +22,18 @@ function makeInterior(b,index){const saved=(S().buildingRooms||={})[b.id]||{},se
  else{box(g,'#493d68',0,.4,-d+2,4,.8,1.4);spot(0,-d+2,'Talk to the host',()=>say('Host: Come back when the place is open.'))}
  // Always keep a clear central aisle and a door-side exit.
  box(g,'#07101f',0,.08,d-.7,2.4,.04,.12);box(g,'#39e8ff',0,1.1,d-.1,1.6,2,.12,true);
+ const decorate=(id,px,pz,size)=>fitCityProp(id,g,{position:[px,0,pz],size});
+ if(kind==='apartment'){const bed=g.children.filter(o=>o.position.x===-w+2&&o.position.y<1.3);fitCityProp('furniture/bed-02',g,{position:[-w+2,0,-d+2],size:[3.2,1.4,2],hide:bed});decorate('furniture/closet-01',w-1.3,0,[1,2.6,1.8]);decorate('furniture/couch-08',-w+2,2,[3.2,1.1,1.5]);}
+ else if(kind==='store'){decorate('furniture/fridge-01',-w+1.2,d-2.2,[1.2,2.6,1.2]);decorate('city/box',w-1.2,-d+1.4,[1.4,1.2,1.4]);}
+ else if(kind==='office'){decorate('furniture/computer-01',0,-d+2,[1.3,1.2,.8]);decorate('furniture/closet-02',w-1.3,0,[1,2.5,2]);}
+ else if(kind==='bank'){decorate('city/atm',w-2,0,[1.5,2.2,1.5]);}
  saved.seed=seed;saved.kind=kind;saved.layoutVersion=1;(S().buildingRooms||={})[b.id]=saved;
  return room}
 const made=new Map(),back=[];
 function enter(b){if(G.car)return say('Park before going inside.');const h=G.hero.position;back.push({x:h.x,z:h.z,building:b.id});let m=made.get(b.id);if(!m)m=makeInterior(b,buildings.indexOf(b)),made.set(b.id,m);h.set(m.x,0,m.d-2);G.action=null;say(kindText(m.kind)+' · '+b.id.replace('building-','Building '),3);save()}
 function kindText(k){return({store:'Store interior',apartment:'Apartment interior',office:'Office interior',hangout:'Local business'})[k]||'Interior'}
-function leave(){const h=G.hero.position,b=back.pop();if(!b)return;h.set(b.x,0,b.z);G.action=null;save();say('Back outside.',2)}
-function tick(){if(!G.playing||G.car)return;const h=G.hero.position;if(h.x>500){const m=rooms.find(q=>Math.abs(h.x-q.x)<q.w&&Math.abs(h.z-q.z)<q.d);if(!m||!made.has(m.id))return;const exit=Math.hypot(h.x-m.x,h.z-(m.z+m.d-1))<2.2;if(exit)G.action={label:'Exit building',run:leave};return}
- let best=null,dist=4.2;for(const b of buildings){const d=Math.hypot(h.x-b.door.x,h.z-b.door.z);if(d<dist){dist=d;best=b}}if(best)G.action={label:'Enter '+best.kind,run:()=>enter(best)}}
+function leave(){const h=G.hero.position,m=rooms.find(q=>Math.abs(h.x-q.x)<q.w&&Math.abs(h.z-q.z)<q.d),b=back.pop()||buildings.find(q=>q.id===m?.id)?.door;if(!b)return;h.set(b.x,0,b.z);G.action=null;save();say('Back outside.',2)}
+function tick(){if(!G.playing||G.car)return;const h=G.hero.position;if(h.x>500){const m=rooms.find(q=>Math.abs(h.x-q.x)<q.w&&Math.abs(h.z-q.z)<q.d);if(!m||!made.has(m.id))return;const exit=Math.hypot(h.x-m.x,h.z-(m.z+m.d-1))<2.2;if(exit)G.action={label:'Exit building',run:leave};else{const near=m.spots.find(q=>Math.hypot(q.x-h.x,q.z-h.z)<2.8);if(near)G.action={label:near.label,run:near.run}}return}
+ let best=null,dist=4.2;for(const b of buildings){if(Object.values(G.places||{}).some(p=>p.shellParts?.some(q=>b.parts?.includes(q))))continue;const d=Math.hypot(h.x-b.door.x,h.z-b.door.z);if(d<dist){dist=d;best=b}}if(best)G.action={label:'Enter '+best.kind,run:()=>enter(best)}}
 G.hooks.push(tick);
 G.buildingInteriors={enter,leave,rooms:made};

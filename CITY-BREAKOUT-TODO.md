@@ -70,3 +70,12 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] Side-job contact physically appears at a walkable pickup point and can be collected on foot or from a stopped car.
 - [x] Existing six console weapon props used in 1P/3P; seated drivers react to virtual hits.
 - [ ] Verify on physical Android: touch feel across devices, long route reliability, sight alignment and full session performance.
+
+## Connected living world (2026-12-29)
+- [x] Connected eastern city extension, existing GLB buildings, street fixtures, distinct shop interiors and courtrooms A–C.
+- [x] 150 persistent identity profiles (100 civilian, 50 police), household and district ties, memory and schedules, GOAP with selective learning, Cardinal event integration.
+- [x] Adaptive traffic signals and crossing, shared road routing, collisions and driver-specific incident/citation reporting.
+- [x] Scheduled grocery cart shoppers, named casino players, separate game interactions, real dog mesh.
+- [x] Minimal on-foot HUD, weapon wheel in top HUD, tap target and isolated contextual actions, sprint at full stick.
+- [x] Pause-embedded map, local save slots, mission checkpoints and explicit mission start, radio/menu audio arbitration.
+- [ ] Physical Android performance and full day-cycle beta; multi-floor courthouse, full 3D table gameplay, any cat asset not present in pack.

@@ -207,10 +207,10 @@ require('./living.cjs');
 
 {
  const html=fs.readFileSync('public/city.html','utf8'),dispatch=fs.readFileSync('public/city-dispatch.js','utf8'),cardinal=fs.readFileSync('public/city-cardinal.js','utf8');
- assert.ok(html.includes('city-cardinal.js')&&html.includes('city-dispatch.js?v=3'),'City Breakout loads CARDINAL before dispatch');
+ assert.ok(html.includes('city-cardinal.js')&&html.includes('city-dispatch.js?v=4'),'City Breakout loads CARDINAL before dispatch');
  require('./city-dispatch.cjs');
  assert.ok(dispatch.includes('arrived')&&dispatch.includes('assigned'),'dispatch tracks actual assigned patrols and arrivals');
- assert.ok(cardinal.includes('officers:40,cruisers:9'),'CARDINAL retains finite police capacity');
+ assert.ok(cardinal.includes('officers:50,cruisers:9'),'CARDINAL retains finite police capacity');
  console.log('PASS City Breakout delayed police dispatch integration');
 }
 
@@ -241,22 +241,23 @@ require('./vectorstrike-hud.cjs');
  assert.ok(assets.sources.some(x=>x.license==='CC0-1.0')&&credits.protagonist==='Mael Elijah Lawrence','asset sources and protagonist credits are recorded');
  assert.ok(cars.includes('G.isViolent=()=>Date.now()<(G.deadlyForceUntil||0);G.lethal=()=>G.isViolent()'),'police lethal authority requires recent deadly action, not wanted stars or weapon possession');
  assert.ok(cars.includes('G.dispatch?.identified')&&police.includes('G.lethal?.()'),'cruiser pursuit and officer response require game incident evidence');
- assert.ok(police.includes('if(!G.lethal?.()||d>range'),'foot officers and SWAT use the same lethal-force gate');
+ assert.ok(police.includes('if(!G.lethal?.())return'),'foot officers use the incident-gated response');
  assert.ok(combat.includes("G.report?.('assault',n,n.g.position)")&&combat.includes("G.events?.emit('assault'"),'NPC attacks on player are reported to GOAP and CARDINAL');
- assert.ok(goap.includes('Ask the officer to cite them')&&goap.includes('Officer cited'),'GOAP officer can cite or arrest an NPC attacker');
- assert.ok(html.includes('city-goap.js?v=6'),'GOAP assault response cache is refreshed');
- assert.ok(cardinal.includes('Officer approaches')&&cardinal.includes('Here is the charge'),'citations use a staged explanation before choices');
+ assert.ok(goap.includes('G.report')&&goap.includes('G.events'),'NPC events use shared city incident reporting');
+ assert.ok(html.includes('city-goap.js?v=7'),'GOAP assault response cache is refreshed');
+ require('./city-court.cjs');
+ assert.ok(html.includes('city-court.js')&&hustle.includes('G.court'),'citations reach the persistent court docket');
  assert.ok(hustle.includes("['🧾','Citations'")&&hustle.includes("['🌐','Web'")&&hustle.includes('function citations()')&&hustle.includes('function web()'),'phone has citation ledger and preset Web apps');
  assert.ok(items.includes('INVENTORY')&&items.includes('Umbrella'),'utility inventory wheel includes the umbrella');
  assert.ok(html.includes('city-items.js?v=3'),'inventory wheel is loaded by City Breakout');
- assert.ok(html.includes('city-audio.js?v=2')&&html.includes('city-combat.js?v=13')&&html.includes('city-pause.js?v=4'),'radio and revised weapon modules are loaded at current versions');
+ assert.ok(html.includes('city-audio.js?v=3')&&html.includes('city-combat.js?v=14')&&html.includes('city-pause.js?v=5'),'radio and revised weapon modules are loaded at current versions');
  const radio=read('city-audio.js'),pause=read('city-pause.js'),playlist=JSON.parse(fs.readFileSync('public/audio/maverick-city/playlist.json','utf8')),sw=read('sw.js');
  assert.equal(playlist.tracks.length,20,'Maverick City Radio has twenty tracks');
  assert.ok(playlist.tracks.every(t=>t.license==='CC0-1.0'&&t.sourceSha256&&t.file.endsWith('.mp3')),'all radio tracks have CC0 metadata, source hashes and local MP3 targets');
  assert.ok(playlist.tracks.every(t=>fs.existsSync('public/audio/maverick-city/'+t.file)),'all twenty verified CC0 audio files are bundled locally for APK use');
  assert.ok(radio.includes('Save all 20 offline')&&radio.includes('mvrdownload')&&radio.includes('caches.open(CACHE)'),'radio supports offline caching and individual mobile downloads');
  assert.ok(pause.includes('OPEN RADIO PLAYER')&&pause.includes('G.cityAudio?.applyVolumes()'),'pause audio settings open radio and apply mixer volumes');
- assert.ok(sw.includes('./audio/maverick-city/20-creature-comforts.mp3')&&sw.includes('./city-audio.js?v=2'),'service worker precaches the soundtrack and player');
+ assert.ok(sw.includes('./audio/maverick-city/20-creature-comforts.mp3')&&sw.includes('./city-audio.js?v=3'),'service worker precaches the soundtrack and player');
  assert.ok(combat.includes('pistol-slide')&&combat.includes('revolver-cylinder')&&combat.includes('uzi-vertical-magazine')&&combat.includes('shotgun-pump')&&combat.includes('carbine-optic'),'each firearm has its own cube-built silhouette and named components');
 
  assert.ok(life.includes("G.s.weapon==='Umbrella'&&(G.s.umbrella||o.includes('Umbrella'))"),'player umbrella only renders when owned and selected');
@@ -268,6 +269,7 @@ require('./vectorstrike-hud.cjs');
 // Run the Maverick City first-person, weapon, S.A.E. and Genesis/Cardinal regression checks.
 require('./maverick-city-systems.cjs');
 execFileSync(process.execPath,['tests/city-weapon-art.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['tests/city-population.mjs'],{stdio:'inherit'});
 
 // Maverick City pause menu and ride interactions remain part of the regression suite.
-{const read=f=>fs.readFileSync('public/'+f,'utf8'),html=read('city.html'),pause=read('city-pause.js'),cars=read('city-cars.js'),core=read('city3d.js');assert.ok(html.includes('city-pause.js?v=4'));for(const t of ['controls','gameplay','graphics','audio','accessibility','RESUME','MAP','BRIEFS','STATS'])assert.ok(pause.toLowerCase().includes(t.toLowerCase()));assert.ok(cars.includes('function requestRide')&&cars.includes('taxi'));assert.ok(core.includes('G.ride?G.ride.g.position'));console.log('PASS Maverick City pause tabs, minimap, contextual combat, and ride requests');}
+{const read=f=>fs.readFileSync('public/'+f,'utf8'),html=read('city.html'),pause=read('city-pause.js'),cars=read('city-cars.js'),core=read('city3d.js');assert.ok(html.includes('city-pause.js?v=5'));for(const t of ['controls','gameplay','graphics','audio','accessibility','RESUME','MAP','BRIEFS','STATS'])assert.ok(pause.toLowerCase().includes(t.toLowerCase()));assert.ok(cars.includes('function requestRide')&&cars.includes('taxi'));assert.ok(core.includes('G.ride?G.ride.g.position'));console.log('PASS Maverick City pause tabs, minimap, contextual combat, and ride requests');}

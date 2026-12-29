@@ -1,7 +1,7 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=18';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=19';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
@@ -26,8 +26,8 @@ function music(){const st=STATIONS[station],len=60/st.bpm/4;if(nextNote<ac.curre
 const radioBtn=el('button','position:fixed;left:150px;top:10px;z-index:6;height:36px;border-radius:10px;border:1px solid #7de;background:#0b1424cc;color:#fff;font:700 12px system-ui;padding:0 10px','📻 Off');radioBtn.hidden=true;
 radioBtn.onclick=()=>{start();if(!radio){radio=true;station=0}else if(++station>=STATIONS.length){station=0;radio=false}step=0;say(radio?'📻 '+STATIONS[station].name:'Radio off.',2)};
 let wasCar=false,stride=0,lastAmmo=null,lastCash=null,swing=0,engine=0,last=new T.Vector3();
-setInterval(()=>{if(!ac||ac.state!=='running')return;const s=G.s?.settings||{},menu=!G.playing;master.gain.value=(s.master??100)/100;musicBus.gain.value=(s.music??70)/100*(menu?.5:.8);sfxBus.gain.value=(s.sfx??85)/100;
- if(document.hidden)return;if(menu||radio)music()},100);
+setInterval(()=>{if(!ac||ac.state!=='running')return;const s=G.s?.settings||{},menu=!G.playing;master.gain.value=(s.master??100)/100;const allowLegacy=(!G.cityAudio&&radio)||(menu&&!G.cityAudio?.isActive?.());musicBus.gain.value=allowLegacy?(s.music??70)/100*.5:0;sfxBus.gain.value=(s.sfx??85)/100;
+ if(document.hidden)return;if(allowLegacy)music()},100);
 const attack=G.attack;G.attack=(...a)=>{const gun=G.combatLabel==='Shoot',before=G.s.ammo;attack?.(...a);if(performance.now()-swing>350){swing=performance.now();if(!gun)sfx('punch')}};
 
 /* ---------- top-right weapon button (opens the wheel) and camera button under it ---------- */
