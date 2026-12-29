@@ -201,23 +201,28 @@ G.hooks.push((dt,t)=>{G.policeAction=null;const h=G.ride?G.ride.g.position:G.her
    if(visible){seen=true;G.zone={x:me.x,z:me.z,r:34+stars*11}}
    const goal=k.responding?(G.dispatch.targetFor(k)||mission.position):route[k.routeIndex],roadGoal=G.isWater?.(goal.x,goal.z)?(G.shorePoint?.(goal.x,goal.z)||goal):goal;
    // A cruiser stops and its EXISTING driver dismounts for an on-foot pursuit, no duplicate officer.
-   const wantsFoot=known&&!G.car&&!G.ride&&Math.hypot(p.x-roadGoal.x,p.z-roadGoal.z)<15;
+   const gap=Math.hypot(p.x-goal.x,p.z-goal.z),onFootTarget=k.responding&&!(mission.kind==='traffic')&&!(mission.actorId==='player'&&(G.car||G.ride));
+   if(!k.responding){k.stall=0;k.halt=0;k.routeRetry=0}
+   // Park and walk when close, when the road ends short of the scene, or when the car cannot get any nearer.
+   const wantsFoot=onFootTarget&&(gap<15||gap<60&&!k.path?.length&&k.routeGoal!=null||(k.halt||0)>10);
    if(wantsFoot&&!k.out){const d=k.driver;k.g.remove(d);G.scene.add(d);d.position.copy(p);d.position.x+=1.8;d.position.y=0;d.legs.forEach(l=>l.rotation.x=0);d.arms.forEach(a=>a.rotation.x=0);k.out=true;k.footAgent={g:d,rid:k.driverRecord?.id,name:k.driverRecord?.name||'Patrol officer',home:k.home,department:k.department,cool:0,down:0,hp:70};k.roll=0;}
    if(k.out){const d=k.driver;if(k.footAgent.down>0){k.footAgent.down=Math.max(0,k.footAgent.down-dt);if(k.footAgent.down>0)return;k.footAgent.hp=70;d.rotation.x=d.rotation.z=0;d.position.y=0}
-    if(known&&!G.car&&!G.ride){G.police?.footResponse(k.footAgent,goal,dt,t,mission);k.light.visible=true;return}
+    if(k.responding&&onFootTarget){G.police?.footResponse(k.footAgent,goal,dt,t,mission);k.light.visible=true;return}
     if(d.position.distanceTo(p)>2.8){G.police?.moveToward(k.footAgent,p.x,p.z,5,dt);walk(d,true,t);k.light.visible=k.responding;return}
     G.scene.remove(d);k.g.add(d);d.position.set(-.4,-.7,0);d.rotation.set(0,0,0);d.legs.forEach(l=>l.rotation.x=-1.4);d.arms.forEach(a=>a.rotation.x=-1.1);k.out=false;k.footAgent=null;k.routeGoal=null;
    }
    const goalKey=k.responding?Math.round(goal.x/8)+','+Math.round(goal.z/8):goal.x+','+goal.z;
-   if(k.routeGoal!==goalKey&&(k.responding||policeRouteBudget>0)){policeRouteBudget--;k.routeGoal=goalKey;const avoid=(k.stall||0)>4?G.traffic.parkedObstaclesNear(p,35,k):[];k.path=G.traffic.laneRoute(p,roadGoal,{avoid})}
+   if(k.responding&&!k.path?.length&&(k.routeRetry=(k.routeRetry||0)+dt)>2){k.routeGoal=null;k.routeRetry=0}
+   if(k.routeGoal!==goalKey&&policeRouteBudget>0){policeRouteBudget--;k.routeGoal=goalKey;const avoid=(k.stall||0)>4?G.traffic.parkedObstaclesNear(p,35,k):[];k.path=G.traffic.laneRoute(p,roadGoal,{avoid})}
    if(k.path?.length){const result=G.traffic.stepVehicle(k,k.path[0],dt,k.responding?12:7,{emergency:k.responding});if(result==='arrived'){k.path.shift();k.stall=0}else if(result==='blocked'||result==='obstacle'){k.stall=(k.stall||0)+dt;if(k.stall>6){k.routeGoal=null;k.stall=5}}else{k.stall=0}}
-   else if(!k.responding)k.routeIndex=(k.routeIndex+1)%route.length;
+   if(k.responding){const q=k.haltAt??=p.clone();if(p.distanceTo(q)>1.5){q.copy(p);k.halt=0}else k.halt=(k.halt||0)+dt}else k.haltAt=null;
+   if(!k.path?.length&&!k.responding)k.routeIndex=(k.routeIndex+1)%route.length;
    k.light.visible=k.responding;
 
  });
  pedestrianContacts(vehicles,dt);
  if(stars){heatT+=dt; if(G.held&&G.dispatch?.identified&&(!G.car||Math.abs(G.car.v)<2))caught=Math.min(1,caught+dt*.3);else caught=Math.max(0,caught-dt*.5);G.held=false;seen=seen||(G.police?.squad||[]).some(o=>!o.down&&o.g.visible&&o.g.position.distanceTo(me)<30&&G.los(o.g.position,me));
- const z=G.zone;if(z){if(seen)heatT=0;if(heatT>22){G.wanted=0;G.zone=null;say('Search ended.')}}}
+ const z=G.zone;if(z){if(seen||G.dispatch?.enroute)heatT=0;if(heatT>22){G.wanted=0;G.zone=null;say('Search ended.')}}}
  else{caught=0;if(!G.dispatch?.assigned?.size)G.zone=null}
  ring(stars,caught);
  G.blips=cops.filter(k=>k.g.visible&&!k.sinking&&!k.sunk).map(k=>({x:k.g.position.x,z:k.g.position.z,c:'#2f6fff'}))});
