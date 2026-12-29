@@ -1,9 +1,9 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=24';
+import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=25';
 import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=4';
 import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=3';
-import {line,exchange} from './city-dialogue.js?v=4';
+import {line,exchange} from './city-dialogue.js?v=5';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
@@ -28,12 +28,13 @@ function homeFor(r){
 }
 function localPlace(r,kind,visit=0){
  const h=r.address,center=DISTRICT_CENTERS[r.district],dx=kind==='work'?22:kind==='errands'?-16:kind==='social'?14:0,dz=kind==='work'?8:kind==='errands'?14:kind==='social'?-16:0;
- if(kind==='work'||kind==='errands'||kind==='shelter'){const stores=(G.addressBook||[]).filter(a=>a.kind==='store'&&Math.hypot(a.x-center[0],a.z-center[1])<110&&!G.isWater?.(a.x,a.z)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z));if(stores.length){const preferred=kind==='work'?stores.filter(a=>r.job==='nurse'?/clinic|pharmacy|health/i.test(a.name):r.job==='cook'?/cafe|diner|restaurant|bakery/i.test(a.name):r.job==='mechanic'?/repair|auto|hardware/i.test(a.name):true):stores.filter(a=>/market|grocery|grocer|cafe|shop|store|deli|bakery/i.test(a.name));const pool=preferred.length?preferred:stores,a=pool[(r.id+(kind==='work'?0:visit))%Math.min(pool.length,4)],offset=visit%2===0?0:8,point=safePoint(a.x+(r.id%7-3)*.55+offset,a.z+(r.id%5-2)*.85); return{...point,businessId:a.id,businessName:a.name}}}
+ if(kind==='work'||kind==='errands'||kind==='shelter'){const stores=(G.addressBook||[]).filter(a=>a.kind==='store'&&Math.hypot(a.x-center[0],a.z-center[1])<110&&!G.isWater?.(a.x,a.z)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z));if(stores.length){const preferred=kind==='work'?stores.filter(a=>r.job==='nurse'?/clinic|pharmacy|health/i.test(a.name+' '+a.businessType):r.job==='cook'?/cafe|diner|restaurant|bakery/i.test(a.name+' '+a.businessType):r.job==='mechanic'?/repair|auto|hardware/i.test(a.name+' '+a.businessType):true):stores.filter(a=>/market|grocery|grocer|cafe|restaurant|shop|store|deli|bakery/i.test(a.name+' '+a.businessType));const pool=preferred.length?preferred:stores,a=pool[(r.id+(kind==='work'?0:visit))%Math.min(pool.length,4)],offset=visit%2===0?0:8,point=safePoint(a.x+(r.id%7-3)*.55+offset,a.z+(r.id%5-2)*.85); return{...point,businessId:a.id,businessName:a.name}}}
  if(kind==='social'&&G.landmarks?.length){const q=G.landmarks.filter(a=>Math.hypot(a.x-center[0],a.z-center[1])<100&&!G.isWater?.(a.x,a.z));if(q.length){const a=q[(r.id+visit)%q.length];return safePoint(a.x+(r.id%3)*2+(visit%2)*8,a.z-4-(visit%3)*4)}}
  return safePoint(curb(center[0]+dx+(r.id%3-1)*4),center[1]+dz+(r.id%13-6)*2.5+(visit%3)*9);
 }
 function targetPlace(n,kind){const r=n.record||POP[n.rid],home=homeFor(r),jobSites=['store','phone','hospital','guns','chop','court','clothes'];
  if(kind==='home'||kind==='recover')return home;
+ const owned=kind==='work'&&G.businessDirectory?.operatorShop.get(r.id);if(owned){const p=safePoint(owned.x,owned.z);return{...p,businessId:owned.id,businessName:owned.name,operator:true}}
  if(r.id>=150)return localPlace(r,kind,n.visit||0);
  const key=kind==='work'?jobSites[r.id%jobSites.length]:kind==='shelter'?'store':kind==='errands'?'store':kind==='social'?['court','dice','cards','park'][r.id%4]:null;
  const p=key&&PLACES[key];return p?safePoint((p.door?.x??p.x)+(r.id%5-2)*1.2,(p.door?.z??p.z)+(r.id%3-1)*1.2):localPlace(r,kind);

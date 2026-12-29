@@ -9,9 +9,9 @@ Serve public/ using a local HTTP server, e.g. python -m http.server 8080 --direc
 ## Deploy
 GitHub Pages: main branch, / (root). Root index forwards to public/. Firebase is backend only. Add fugthmanagement.github.io to Firebase Authentication authorized domains. Publish firestore.rules in Firebase Console; no hosting deployment required. Cloud scores are client-reported; do not use for prizes.
 ## Extend
-Add game metadata to catalog in public/games.js and an engine factory to engines. A factory returns update(dt), draw(), and optional press(key), click(x,y); host handles input, pause, restart, scores, and cleanup. All games use 800x450 logical canvas coordinates. 
+Add game metadata to catalog in public/games.js and an engine factory to engines. A factory returns update(dt), draw(), and optional press(key), click(x,y); host handles input, pause, restart, scores, and cleanup. All games use 800x450 logical canvas coordinates.
 ## Scope
-Thirteen original single-player arcade games; FPS is lightweight first-person raycast target practice, RPG is a compact dungeon quest. No commercial ROMs, cloud streaming, online matchmaking, purchases or AAA assets. 
+27 unique original game titles in the web and Android libraries, plus Little Explorers activities. Includes standalone 3D Maverick City, Vector Strike, Starland Wuxia, QI Cube Starland, four sports games, and local arcade/simulation/RPG titles. Playable games run locally; account sync is optional. No commercial ROMs or cloud video streaming.
 
 
 ## For the next AI

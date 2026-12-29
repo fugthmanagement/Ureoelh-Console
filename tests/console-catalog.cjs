@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=path.join(__dirname,'..','public'),ctx=vm.createContext({window:{}});
+const list=['games.js','tycoon.js','casual.js','advanced-games.js','world-rpg.js','harvest-empire.js','vector-operations.js','modern-arcade.js','city-breakout.js'];
+for(const file of list)vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file,timeout:2000});
+const web=JSON.parse(JSON.stringify(ctx.window.Ureoelh.catalog.map(({id,title,genre,color,description})=>({id,title,genre,color,description}))));
+const android=JSON.parse(fs.readFileSync(path.join(root,'games.json'),'utf8'));
+assert.equal(new Set(web.map(g=>g.id)).size,web.length,'duplicate web catalog entries');
+assert.deepEqual(android,web,'Android and web catalog must match');
+assert.ok(android.length>=27);
+assert.equal(android.find(g=>g.id==='citybreakout').title,'Maverick City');
+assert.equal(android.find(g=>g.id==='fps').title,'Vector Strike');
+console.log('PASS console catalog and Android library parity, '+android.length+' unique games');

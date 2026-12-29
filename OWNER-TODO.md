@@ -252,3 +252,11 @@ Still missing next to Call of Duty Mobile:
 - [ ] Tap a person to Aim or Rob
 - [ ] Police only know what witnesses call in; calls can be interrupted; units patrol the city
 - [ ] People interact and deal among themselves; pickups show a real person; drivers and bikers can be shot
+
+
+## 2026-12-29: console-wide patch 32.9
+- [x] Replace the small game-detail dialog with a full library page, previous/next game navigation and game-specific update notes.
+- [x] Fix duplicate Maverick City catalog entry and synchronize all 27 unique web titles into the Android native library.
+- [x] Direct phone/web launch routes for the current 3D games; Android version label tracks patch 32.9.
+- [ ] Play-test all new changes on the owner's physical phone, including large world and traffic performance.
+- [ ] Verify real account sign-in and cross-device sync with the owner's own account; do not assume mock reconciliation is production authentication.

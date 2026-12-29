@@ -1,5 +1,5 @@
 // Craps-style dice and five-card draw poker, fictional cash only.
-import {G,say,save,rooms,move,walk,PLACES} from './city3d.js?v=24';
+import {G,say,save,rooms,move,walk,PLACES} from './city3d.js?v=25';
 import * as T from './vendor/three.module.js';
 import {sidewalkRoute,clearWalk} from './city-population-brain.js?v=3';
 const box=document.createElement('div');box.id='cityGameOverlay';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.style.cssText='position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#03060fdd';box.hidden=true;document.body.append(box);

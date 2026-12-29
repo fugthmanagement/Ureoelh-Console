@@ -7,3 +7,21 @@ body.soccer #lobby{background:radial-gradient(ellipse at 50% 100%,#2b633f 0%,#14
 #pauseMenu{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:radial-gradient(circle,#0b1d33cc,#030813ee);backdrop-filter:blur(8px);overflow:auto;padding:14px;touch-action:pan-y}.pauseCard{width:min(520px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:18px;border-radius:22px;border:1px solid #65d8ff55;background:linear-gradient(160deg,#16314d,#0a1424);box-shadow:0 24px 80px #000c}.pauseCard small,.pauseCard h2,.pauseCard p,.pauseCard .primary,.pauseCard .quit{grid-column:1/-1;text-align:center;margin:0}.pauseCard small{color:#65e6c2;letter-spacing:.2em}.pauseCard p{color:#9fb8d0;font-size:12px}.pauseCard button{padding:13px;border-radius:14px;background:#1c3a58}.pauseCard .primary{background:linear-gradient(90deg,#3fe0a8,#43b8ff);color:#04202b;font-size:17px}.pauseCard .quit{background:#4a1e29}.statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:5px;width:100%;margin:6px 0}.statGrid button{padding:6px;font-size:10px;text-align:left;display:grid;gap:4px}.statGrid button i{display:block;height:4px;border-radius:3px;background:linear-gradient(90deg,#3fe0a8,#ffd45a)}.statGrid button:disabled{opacity:.55}#management .athlete{display:flex;flex-wrap:wrap}
 #actions button[data-act=sprint]{background:linear-gradient(#ffb02e,#d9431e)}
 body.soccer #actions button[data-act=sprint]{grid-column:1;grid-row:1;background:#ff7a1ecc}
+
+/* Three contextual football action buttons; boost is on the joystick. */
+body.soccer #actions{grid-template-columns:repeat(2,62px);grid-template-rows:repeat(2,62px);gap:8px}
+body.soccer #actions button{height:62px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;color:#fff;background:#09253f65;backdrop-filter:blur(2px);border-color:#fff9;font-size:10px}
+body.soccer #actions button b{font-size:22px;line-height:1}
+body.soccer #actions button span{font-size:10px;line-height:1.25}
+body.soccer #actions button[data-act=tackle]{grid-column:2;grid-row:1}
+body.soccer #actions button[data-act=pass]{grid-column:1;grid-row:2}
+body.soccer #actions button[data-act=shoot]{grid-column:2;grid-row:2}
+body.soccer #stick.boost{border-color:#9be7a7;background:#214b3977}
+body.soccer #notice:empty,#notice:empty{display:none}
+@media(max-height:480px){body.soccer #actions{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));grid-template-columns:repeat(2,56px);grid-template-rows:repeat(2,56px);gap:6px}body.soccer #actions button{height:56px}body.soccer #actions button b{font-size:19px}}
+@media(max-width:500px){body.soccer #actions{grid-template-columns:repeat(2,52px);grid-template-rows:repeat(2,52px);gap:5px;right:8px}body.soccer #actions button{height:52px}header{gap:4px}header strong{font-size:11px}#playerInfo{max-width:44vw}}
+
+@media(max-height:480px) and (orientation:landscape){body.soccer #lobby{padding:4px}body.soccer .panel{padding:8px 12px}body.soccer .panel h1{margin:5px 0;font-size:clamp(22px,3.4vw,32px)}body.soccer .panel p{margin:4px 0;font-size:12px}body.soccer #clubHub{margin:7px 0;gap:6px}body.soccer #clubHub button{min-height:56px;font-size:15px;padding:7px 10px}body.soccer #clubHub button small{font-size:9px}}
+
+#ureoelh-offline-pill{pointer-events:none!important}
+#controls:not([hidden])~#ureoelh-offline-pill{display:none!important}

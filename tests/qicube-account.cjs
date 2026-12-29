@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const handlers={},nodes=new Map(),storage=new Map(),saved=[];
+const make=id=>nodes.get(id)||nodes.set(id,{id,textContent:'',hidden:false,showModal(){},close(){}}).get(id);
+let finish;const remote={step:11,time:120,savedAt:2000},local={step:3,time:10,savedAt:1000};storage.set('qicube-save',JSON.stringify(local));
+const window={addEventListener(k,f){handlers[k]=f},UreoelhCloud:{loadWorld:()=>new Promise(r=>finish=r),saveWorld:async(id,d)=>saved.push(d)},QICubeSession:{active:false}};
+const ctx={window,document:{getElementById:make},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},setInterval:()=>{},setTimeout,confirm:()=>true,location:{reload(){}},console};
+vm.runInNewContext(fs.readFileSync('public/qicube-account.js','utf8'),ctx);
+(async()=>{handlers['ureoelh-auth-state']({detail:{uid:'playerA',email:'a@example.test'}});await window.QICubeAccount.sync();assert.equal(saved.length,0,'guest progress must not overwrite cloud before hydration');finish(remote);await new Promise(r=>setImmediate(r));assert.deepEqual(JSON.parse(storage.get('qicube-save')),remote);assert.deepEqual(JSON.parse(storage.get('qicube-save-backup')),local);assert.equal(saved.length,0);
+window.QICubeSession.active=true;const newer={step:15,time:300,savedAt:4000};handlers['ureoelh-auth-state']({detail:{uid:'playerA'}});finish(newer);await new Promise(r=>setImmediate(r));assert.deepEqual(JSON.parse(storage.get('qicube-save')),remote);assert.equal(make('restoreCloud').hidden,false);await window.QICubeAccount.sync();assert.equal(saved.length,0,'active-session conflict must not upload automatically');console.log('PASS hydrate before upload, newer remote backup, active journey conflict protection')})().catch(e=>{console.error(e);process.exitCode=1});

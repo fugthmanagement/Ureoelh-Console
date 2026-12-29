@@ -1,9 +1,9 @@
 // Maverick City 3D set: real building and car models. People are always the cube characters.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=24';
-import {cars,cops} from './city-cars.js?v=26';
+import {G,PLACES,buildings} from './city3d.js?v=25';
+import {cars,cops} from './city-cars.js?v=27';
 import * as MK from './model-kit.js?v=4';
-import {fitCityProp} from './city-models.js?v=5';
+import {fitCityProp} from './city-models.js?v=6';
 const on=()=>true; // mesh city is the default; fallback shells only cover missing assets
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
 btn.hidden=true; // preserve user control slot without re-enabling primitive-only mode
@@ -12,9 +12,9 @@ const range=(n,c)=>Array.from({length:c},(_,i)=>`city-kit/${n}-${i+1}`),TALL=ran
 const signTex=new Map();
 function buildingSign(b){
  if(!b.name||!b.address||b.kind==='house'||(b.kind==='apartment'&&b.biome&&!b.named))return;
- const text=b.kind==='store'||b.named?b.name:b.address,key=text+'|'+b.kind;
+ const text=b.kind==='store'||b.named?(b.brandName||b.name):b.address,key=text+'|'+b.kind+'|'+(b.brandColor||'');
  let texture=signTex.get(key);
- if(!texture){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const ctx=cv.getContext('2d');ctx.fillStyle='#263341';ctx.fillRect(0,0,256,64);ctx.fillStyle='#a5b6bf';ctx.fillRect(4,4,248,2);ctx.fillRect(4,58,248,2);ctx.font='700 19px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f5f3d9';ctx.fillText(text,128,31,244);texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace;signTex.set(key,texture);}
+ if(!texture){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const ctx=cv.getContext('2d');ctx.fillStyle='#263341';ctx.fillRect(0,0,256,64);ctx.fillStyle=b.brandColor||'#a5b6bf';ctx.fillRect(4,4,248,b.brandName?5:2);ctx.fillRect(4,56,248,4);ctx.font='800 '+(b.brandName?23:19)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f5f3d9';ctx.fillText(text,128,31,244);texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace;signTex.set(key,texture);}
  const m=new T.Mesh(new T.PlaneGeometry(Math.min(b.w*.72,8),1.1),new T.MeshBasicMaterial({map:texture}));m.position.set(b.x,Math.min(3.45,b.h-1),b.z+b.d/2+.22);const parent=b.parts[0].parent;parent.add(m);if(b.mesh)b.mesh.attach(m);m.userData.cityAddress=b.address
 }
 async function dress(b,i){

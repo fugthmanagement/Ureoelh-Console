@@ -22,6 +22,7 @@ function sideList(s){const out=[];const Se=root.MurimSettlement,Q=root.MurimQues
  try{const k=Q.init(s).contract;out.push({id:'side-contract',cat:'Side',title:k.title,stage:'World contract',pct:Math.round(100*k.have/k.goal),hint:k.hint+' · reward '+k.silver+' silver',done:false})}catch{}
  try{const L=W.init(s);if(L.job)out.push({id:'side-lord',cat:'Side',title:L.job.title,stage:'City Lord contract',pct:Math.round(100*L.job.have/L.job.goal),hint:'Work for a City Lord',done:false})}catch{}
  try{const f=s.npcs.filter(n=>n.survivor&&root.MurimIntel.knows(s,n)).length;out.push({id:'side-survivors',cat:'Side',title:'Find the Ash survivors',stage:f+' / 4 found',pct:f*25,hint:'Search the island for lost villagers',done:f>=4})}catch{}
+ try{for(const p of root.MurimCivilization?.captives(s)||[])out.push({id:'rescue-'+p.id,cat:'Side',title:'Rescue '+p.name,stage:Math.ceil(p.remaining)+' seconds before the rite',pct:Math.max(0,Math.min(99,Math.round((180-p.remaining)/1.8))),hint:'Held by '+p.faction+' · defeat the local guards, then speak to the captive',waypoint:{x:p.x,z:p.z,name:'Rescue '+p.name},done:false})}catch{}
  return out}
 function randomList(s){return init(s).random.map(m=>progress(s,m))}
 function progress(s,m){let have=0;if(m.ids){have=m.ids.filter(id=>{const n=s.npcs.find(n=>n.id===id);return !n||!C.living(n)}).length;m.pct=Math.round(100*have/Math.max(1,m.ids.length))}
@@ -52,7 +53,7 @@ function render(c,env){const {s,tell,save,redraw}=env,j=init(s),data=all(s);
  for(const m of data[view]){const box=el('div',null,'border:1px solid #fff3;border-radius:10px;padding:8px;margin:6px 0;'+(j.tracked===m.id?'background:#62e5ca22':''));
   box.append(el('b',m.title+(m.done?' ✓':m.locked?' 🔒':'')),el('div',m.stage,'opacity:.75;font-size:12px'),el('div',m.hint,'font-size:13px;margin:4px 0'));
   const pb=el('div',null,'height:6px;background:#fff2;border-radius:4px;overflow:hidden'),pf=el('i',null,'display:block;height:100%;background:#62e5ca;width:'+clamp(m.pct||0)+'%');pb.append(pf);box.append(pb);
-  const t=el('button',j.tracked===m.id?'Tracking':'Track this');t.disabled=j.tracked===m.id||m.locked;t.onclick=()=>{j.tracked=m.id;save();redraw()};box.append(t);
+  const t=el('button',j.tracked===m.id?'Tracking':'Track this');t.disabled=j.tracked===m.id||m.locked;t.onclick=()=>{j.tracked=m.id;if(m.waypoint)s.waypoint={...m.waypoint};save();redraw()};box.append(t);
   if(m.cat==='Random'){const ab=el('button','Abandon');ab.onclick=()=>{j.random=j.random.filter(x=>x.id!==m.id);if(j.tracked===m.id)j.tracked='main1';save();redraw()};box.append(ab)}
   c.append(box)}
  if(!data[view].length)c.append(el('p',view==='Random'?'Nothing right now. New missions appear as events happen on the island.':'None.'));

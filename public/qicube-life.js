@@ -1,8 +1,8 @@
 // Survive first: nobody stands there and takes it. Plus sprint, jump, tree leaps, undead that persist, and distance LOD.
 export function init(Q){const {T,EX,hero,folk,scene}=Q,S=()=>Q.state.lore||(Q.state.lore={skills:[],cult:[],flags:{}}),rnd=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
- const everyone=()=>[...folk,...(Q.raiders||[]),...EX.actors,...[...(Q.world?.rigs?.values()||[])]].filter((a,i,l)=>a&&a.g&&l.indexOf(a)===i);
+ const everyone=()=>[...folk,...(Q.raiders||[]),...EX.actors,...[...(Q.world?.rigs?.values()||[])]].filter((a,i,l)=>a&&a.g&&a.g.visible&&!a.recalled&&!a.away&&!a.dom&&l.indexOf(a)===i);
  const friendly=a=>a===hero||folk.includes(a)||a.undead||a.rec&&(a.rec.side==='player'||a.rec.side==='village'&&!a.rec.angry);
- const hurt=(t,d,by)=>{t.hp-=d;Q.spark(t,'#ffd34d');if(t.hp<=0&&!t.undead&&t!==hero){t.hp=0;Q.fall(t,by)}};
+ const hurt=(t,d,by)=>{t.hp-=d;Q.spark(t,'#ffd34d');if(t.hp<=0&&!t.down){t.hp=0;Q.fall(t,by)}};
  const trees=()=>Q.solids.filter(s=>s.r===.6),TOP=4.6;
  /* ---------- leaping: ground to tree, tree to tree, anyone can ---------- */
  const air=new Map();
@@ -30,19 +30,20 @@ export function init(Q){const {T,EX,hero,folk,scene}=Q,S=()=>Q.state.lore||(Q.st
   if((engage-=dt)<=0){engage=.7;const mine=all.filter(a=>friendly(a)&&!a.down&&!a.away&&!a.dom&&a.hp>0&&a!==hero),them=all.filter(a=>!friendly(a)&&!a.down&&a.hp>0&&!a.rec?.yielded);
    for(const e of them)for(const f of mine){if(dist(e.pos,f.pos)>11||f.rec?.role==='child')continue;if(f.rec?.side==='village'&&!e.rec?.angry&&!e.enemy)continue;if(!mind.get(f))threaten(f,e);if(!mind.get(e))threaten(e,f);break}}
   for(const a of all)if(a.mp!==undefined){const m=mind.get(a);a.mp=m||a.foe?Math.max(0,a.mp-dt*((a.rank|0)>=12?2:0)):Math.min(60,a.mp+dt*4)}
-  for(const [a,m] of mind){m.hit-=dt;m.throw-=dt;m.hop-=dt;m.dodge-=dt;m.left-=dt;if(m.left<=0||a.down>0||a.hp<=0||!m.t||m.t.hp<=0||m.t.down>0||m.t.yielded){mind.delete(a);continue}const d=dist(a.pos,m.t.pos)||.01;if(d>30){mind.delete(a);continue}if(d<6)m.left=Math.max(m.left,3);if(air.has(a))continue;const act=ACTIONS.find(x=>x.when(a,m,d));a.task=act.name;act.run(a,m,d,dt)}
+  for(const [a,m] of mind){m.hit-=dt;m.throw-=dt;m.hop-=dt;m.dodge-=dt;m.left-=dt;if(m.left<=0||a.down>0||a.hp<=0||a.recalled||a.away||a.dom||!m.t||m.t.recalled||m.t.away||m.t.dom||!m.t.g.visible||m.t.hp<=0||m.t.down>0||m.t.yielded){mind.delete(a);continue}const d=dist(a.pos,m.t.pos)||.01;if(d>30){mind.delete(a);continue}if(d<6)m.left=Math.max(m.left,3);if(air.has(a))continue;const act=ACTIONS.find(x=>x.when(a,m,d));a.task=act.name;act.run(a,m,d,dt)}
   for(let i=rocks.length-1;i>=0;i--){const r=rocks[i],p=r.m.position,x=r.t.pos.x-p.x,y=r.t.pos.y+1.2-p.y,z=r.t.pos.z-p.z,l=Math.hypot(x,y,z),v=18*dt;r.life-=dt;if(l<.6||r.life<0){if(l<.9&&r.t.hp>0)hurt(r.t,r.d,r.by);scene.remove(r.m);rocks.splice(i,1)}else p.set(p.x+x/l*v,p.y+y/l*v,p.z+z/l*v)}});
  /* ---------- your sprint, jump and analog speed ---------- */
  let sprint=false,prev=null;
  const mk=(text,bottom,f)=>{const b=document.createElement('button');b.textContent=text;b.style.cssText=`position:fixed;right:172px;bottom:${bottom}px;z-index:20;width:76px;height:52px;border-radius:26px;background:#112238ee;color:#fff;border:2px solid #ffd34d;font:800 13px system-ui;touch-action:none`;b.hidden=true;document.body.append(b);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f(b)});return b};
  const runB=mk('🏃 Sprint',72,b=>{sprint=!sprint;b.style.background=sprint?'#8a5a12':'#112238ee'}),jumpB=mk('⤴ Jump',12,()=>jump());
+ runB.id='qiSprint';jumpB.id='qiJump';
  function jump(){if(Q.mode!=='play'||hero.down>0||air.has(hero)&&air.get(hero).t<air.get(hero).dur)return;const j=Q.joy||{x:0,y:0},moving=prev&&dist(prev,hero.pos)>.01;leap(hero,-Math.sin(hero.face),-Math.cos(hero.face),sprint||moving?16:7)}
- addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump()}if(e.key==='Shift')sprint=true});addEventListener('keyup',e=>{if(e.key==='Shift')sprint=false});
+ addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyF'){e.preventDefault();jump()}if(e.key==='Shift')sprint=true});addEventListener('keyup',e=>{if(e.key==='Shift')sprint=false});
  function move(){const j=Q.joy||{x:0,y:0},push=Math.min(1,Math.hypot(j.x,j.y))||1,s=air.get(hero);if(prev&&!s){const x=hero.pos.x-prev.x,z=hero.pos.z-prev.z,d=Math.hypot(x,z);if(d>.001&&d<1){let k=push<.55?.6:push<.85?1:1.35;if(sprint)k*=1.9+Math.min(1,(Q.state.step||0)*.07);Q.step(hero,x*(k-1),z*(k-1))}}
   if(s&&s.tree&&s.t>=s.dur&&Math.hypot(j.x,j.y)>.5){air.set(hero,{from:{...s.to},to:{x:s.to.x-Math.sin(hero.face)*2,z:s.to.z-Math.cos(hero.face)*2},h:TOP,h0:TOP,h1:0,t:0,dur:.45,tree:false,sit:0})}}
  /* ---------- far people are a box; up close they are people ---------- */
  const cube=new T.BoxGeometry(.7,1.7,.5),cubeMat=new T.MeshLambertMaterial({color:'#39465c'});
- EX.after=EX.after||[];EX.after.push(()=>{const dt=1/60;runB.hidden=jumpB.hidden=Q.mode!=='play';move();for(const [a,s] of air)flight(a,s,dt);prev={x:hero.pos.x,z:hero.pos.z};
+ EX.after=EX.after||[];let frame=Q.clock;EX.after.push(()=>{const dt=Math.min(.05,Math.max(0,Q.clock-frame));frame=Q.clock;runB.hidden=jumpB.hidden=Q.mode!=='play';move();for(const [a,s] of air)flight(a,s,dt);prev={x:hero.pos.x,z:hero.pos.z};
   for(const a of everyone()){const far=dist(a.pos,hero.pos)>70;if(far&&!a.box){a.box=new T.Mesh(cube,cubeMat);a.box.position.y=.85;a.g.add(a.box)}if(a.body)a.body.visible=!far;for(const l of [...(a.legs||[]),...(a.arms||[])])if(l.parent===a.g)l.visible=!far;if(a.box)a.box.visible=far}});
  const c=document.querySelector('canvas');if(c)c.style.filter='saturate(1.18) contrast(1.07) brightness(1.07)';
  return{mind,leap}}

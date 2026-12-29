@@ -1,8 +1,27 @@
 {
-  "patch": "32.8",
-  "updated": "2026-12-29T08:35:53-05:00",
+  "patch": "32.9",
+  "updated": "2026-12-29T09:01:48-05:00",
   "branch": "main",
   "notes": [
+    "Ureoelh Console 32.9: cross-game update. Full game pages with previous/next navigation, accurate game-specific release notes, direct play links, favorites, and all 27 unique titles in both the web and Android catalogs.",
+    "Maverick City: 97 functional franchise storefronts across all 17 neighborhoods, 11 chains, 97 distinct resident owners/operators, and hundreds of independent stores.",
+    "Business finder filters by category/district and searches brand, owner or address; clustered map markers and route selection spread destinations throughout the city.",
+    "Franchise-specific interiors, local services, stable branch ownership/financial records and local resident shopping/work routines.",
+    "Starland Wuxia: corrected undead combat cooldown, active guard response, recall and follower targeting, and ongoing simulation in soul form.",
+    "Improved mainland navigation, isolated NPC system failures, dynamic resident dialogue and cultivation/power progression.",
+    "Expanded searchable settlement map, local market production and faction dedication, timed captive rescue missions.",
+    "QI Cube Starland: real Bae & Sons smithy, ore and wood, furnace/anvil stages, heat and casting, persisted blade quality and combat effect.",
+    "Protected local/online save reconciliation and backup; fixed circular NPC combat references that prevented saving; durable summoned and recalled retainers.",
+    "Improved combat, missions, map navigation and faction progression.",
+    "Vector Strike: distinct Subway station with platforms and trains, taller Downtown, neighborhood lawns and setbacks, and improved Mid-City.",
+    "Camera-aware static chunk/GLB culling, simplified distant bot posing, horizon atlas instead of full skyline objects, and clearer map detail.",
+    "Fixed duplicated or invisible vehicles; improved collision-matched model fallbacks.",
+    "Striker Arena: explicit contextual A/B/C controls, joystick auto-sprint, classic TV camera, improved pitch boundaries, restart ownership, and competition saves.",
+    "Skyline Hoops: contextual controls, improved possession flow and shot clock; saved match and camera persistence.",
+    "Gridiron Football: contextual controls, improved drives and restart logic; saved match and camera persistence.",
+    "Baseline Tennis: contextual controls and improved ball bounce/point flow; saved match and camera persistence.",
+    "Arcade and Little Explorers: isolated and safer local checkpoints, mobile interaction, progressive puzzles, rival AI, and more durable learning progress.",
+    "Ashen Realms / Hollow Crown: bounded persistent regional enemies and loot, separate dungeon regions, nearby corpse raising, party commands and respawn recovery.",
     "Maverick City: expanded exterior land area 3.08× across ten new neighborhoods, longer roads, parks, woodlands, commercial districts and two beaches; hundreds of additional named walk-in buildings, real textured GLB exteriors and searchable landmarks.",
     "Maverick City: adjustable traffic density and Heavy Traffic toggle, geographically distributed moving vehicles, bounded local scene simulation and persistent driver identities when interacted with; adaptive lights, obstacle and pedestrian avoidance, and district police coverage.",
     "Maverick City: Cabby and No Step smartphone services integrate named saved waypoints, destination quotes, pickup and actual ride routes; distinct fictional driver behaviors, passenger action and companion transport/driver handoff.",
@@ -117,9 +136,12 @@
   ],
   "games": {
     "murim": {
-      "version": 199,
-      "updated": "2026-12-24T02:50:03-05:00",
+      "version": 200,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Starland Wuxia: corrected undead combat cooldown, active guard response, recall and follower targeting, and ongoing simulation in soul form.",
+        "Improved mainland navigation, isolated NPC system failures, dynamic resident dialogue and cultivation/power progression.",
+        "Expanded searchable settlement map, local market production and faction dedication, timed captive rescue missions.",
         "Games: computer controls (mouse, WASD, arrows, number pad) and an 'I play on' setting",
         "Wuxia: fix lag (background saving, 20 Hz NPC brain), remove particle cubes, attackers turn hostile",
         "Wuxia: screen blood, hit-direction arrow, NPC blood bursts and slashes, Qi guard dome",
@@ -127,9 +149,12 @@
       ]
     },
     "fps": {
-      "version": 81,
-      "updated": "2026-12-28T21:00:00-05:00",
+      "version": 82,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Vector Strike: distinct Subway station with platforms and trains, taller Downtown, neighborhood lawns and setbacks, and improved Mid-City.",
+        "Camera-aware static chunk/GLB culling, simplified distant bot posing, horizon atlas instead of full skyline objects, and clearer map detail.",
+        "Fixed duplicated or invisible vehicles; improved collision-matched model fallbacks.",
         "Vector Strike 32.4 launch, sentry picker, HUD editor, cloud-save restore, LMG and muzzle repairs.",
         "Vector Strike 32.3 Play repair, HUD layout editor, cloud career sync, LMG and muzzle-origin fixes.",
         "Vector Strike 32.2 combat, sentry selection, helicopter, grenade, backpack and mobile HUD pass.",
@@ -140,9 +165,11 @@
       ]
     },
     "circuit": {
-      "version": 9,
-      "updated": "2026-12-23T07:25:11-05:00",
+      "version": 10,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
+        "Neon Circuit: improved persistent racing snapshots and reliable resume.",
         "Patch 30.0: merge squad AI and gun feel with combat update; fix match-start freeze and two-finger controls",
         "V62 shared camera adapters, WebGL racing and Prism, sports possession and match saves",
         "V49 Starland Wuxia full WebGL cultivation RPG, sects and living world prototype",
@@ -150,9 +177,10 @@
       ]
     },
     "snake": {
-      "version": 9,
-      "updated": "2026-12-23T07:25:11-05:00",
+      "version": 10,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
         "Patch 30.0: merge squad AI and gun feel with combat update; fix match-start freeze and two-finger controls",
         "V62 shared camera adapters, WebGL racing and Prism, sports possession and match saves",
         "V49 Starland Wuxia full WebGL cultivation RPG, sects and living world prototype",
@@ -160,9 +188,10 @@
       ]
     },
     "soccer": {
-      "version": 14,
-      "updated": "2026-12-24T02:50:03-05:00",
+      "version": 15,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Striker Arena: explicit contextual A/B/C controls, joystick auto-sprint, classic TV camera, improved pitch boundaries, restart ownership, and competition saves.",
         "Games: computer controls (mouse, WASD, arrows, number pad) and an 'I play on' setting",
         "Upgrade Ureoelh offline game engine support",
         "V64 restore V62 soccer stadium proportions and classic camera, retain orbit and career, refine contact shadows and ball texture",
@@ -170,9 +199,10 @@
       ]
     },
     "hoops": {
-      "version": 12,
-      "updated": "2026-12-07T16:27:49-05:00",
+      "version": 13,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Skyline Hoops: contextual controls, improved possession flow and shot clock; saved match and camera persistence.",
         "V64 restore V62 soccer stadium proportions and classic camera, retain orbit and career, refine contact shadows and ball texture",
         "V63 guard club dashboard DOM initialization in headless simulation",
         "V63 align keyboard orbit controls, preserve 2D preference, clear cancelled pressure",
@@ -180,9 +210,10 @@
       ]
     },
     "football": {
-      "version": 12,
-      "updated": "2026-12-07T16:27:49-05:00",
+      "version": 13,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Gridiron Football: contextual controls, improved drives and restart logic; saved match and camera persistence.",
         "V64 restore V62 soccer stadium proportions and classic camera, retain orbit and career, refine contact shadows and ball texture",
         "V63 guard club dashboard DOM initialization in headless simulation",
         "V63 align keyboard orbit controls, preserve 2D preference, clear cancelled pressure",
@@ -190,9 +221,10 @@
       ]
     },
     "tennis": {
-      "version": 12,
-      "updated": "2026-12-07T16:27:49-05:00",
+      "version": 13,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Baseline Tennis: contextual controls and improved ball bounce/point flow; saved match and camera persistence.",
         "V64 restore V62 soccer stadium proportions and classic camera, retain orbit and career, refine contact shadows and ball texture",
         "V63 guard club dashboard DOM initialization in headless simulation",
         "V63 align keyboard orbit controls, preserve 2D preference, clear cancelled pressure",
@@ -200,42 +232,52 @@
       ]
     },
     "rpg": {
-      "version": 1,
-      "updated": "2026-12-07T01:50:37-05:00",
+      "version": 2,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
+        "Ashen Realms / Hollow Crown: bounded persistent regional enemies and loot, separate dungeon regions, nearby corpse raising, party commands and respawn recovery.",
         "Open world RPG and Hollow Crown necromancer with party commands and account saves"
       ]
     },
     "rush": {
-      "version": 3,
-      "updated": "2026-12-07T01:45:12-05:00",
+      "version": 4,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
         "Enrich racing scenery and collision response, add food sprites and game soundtrack controls",
         "Dedicated game pages with real new-tab links, pause shop, local saves and avatar customization",
         "Launch GitHub Pages entrypoint and four top-down business tycoon games"
       ]
     },
     "blocks": {
-      "version": 3,
-      "updated": "2026-12-07T03:57:46-05:00",
+      "version": 4,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
         "V42 dimensional casual art, soccer players and confirmed soundtrack mapping",
         "Start new games immediately, request fullscreen on first touch and repair bus touch targets",
         "Add ten casual touch games and optional round handheld controller for iPhone"
       ]
     },
     "match": {
-      "version": 3,
-      "updated": "2026-12-07T03:57:46-05:00",
+      "version": 4,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
+        "Crystal Cascade: legal boards and cascades.",
         "V42 dimensional casual art, soccer players and confirmed soundtrack mapping",
         "Start new games immediately, request fullscreen on first touch and repair bus touch targets",
         "Add ten casual touch games and optional round handheld controller for iPhone"
       ]
     },
     "citybreakout": {
-      "version": 5,
+      "version": 6,
+      "updated": "2026-12-29T09:01:48-05:00",
       "notes": [
+        "Maverick City: 97 functional franchise storefronts across all 17 neighborhoods, 11 chains, 97 distinct resident owners/operators, and hundreds of independent stores.",
+        "Business finder filters by category/district and searches brand, owner or address; clustered map markers and route selection spread destinations throughout the city.",
+        "Franchise-specific interiors, local services, stable branch ownership/financial records and local resident shopping/work routines.",
         "Maverick City: expanded exterior land area 3.08× across ten new neighborhoods, longer roads, parks, woodlands, commercial districts and two beaches; hundreds of additional named walk-in buildings, real textured GLB exteriors and searchable landmarks.",
         "Maverick City: adjustable traffic density and Heavy Traffic toggle, geographically distributed moving vehicles, bounded local scene simulation and persistent driver identities when interacted with; adaptive lights, obstacle and pedestrian avoidance, and district police coverage.",
         "Maverick City: Cabby and No Step smartphone services integrate named saved waypoints, destination quotes, pickup and actual ride routes; distinct fictional driver behaviors, passenger action and companion transport/driver handoff.",
@@ -260,8 +302,120 @@
         "Maverick City: connected eastern grid and local building/interior meshes; 150 persistent resident profiles and household relationships; GOAP daily routines with selective learning.",
         "Maverick City: 108 adaptive traffic signals, route and collision updates, scheduled court cases; police and civilians share Cardinal events.",
         "Maverick City: minimalist HUD, tap-selected targets, embedded pause map, save slots and mission checkpoints; scheduled shoppers and casino activities."
-      ],
-      "updated": "2026-12-29T08:35:53-05:00"
+      ]
+    },
+    "qicube": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "QI Cube Starland: real Bae & Sons smithy, ore and wood, furnace/anvil stages, heat and casting, persisted blade quality and combat effect.",
+        "Protected local/online save reconciliation and backup; fixed circular NPC combat references that prevented saving; durable summoned and recalled retainers.",
+        "Improved combat, missions, map navigation and faction progression."
+      ]
+    },
+    "kids": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Little Explorers: saved bookmarks and paint progress, learning wins, improved Spanish learning and story labels."
+      ]
+    },
+    "farm": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume."
+      ]
+    },
+    "marbles": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
+        "Marble Bloom: progressive sorting puzzles."
+      ]
+    },
+    "bus": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume."
+      ]
+    },
+    "parking": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume."
+      ]
+    },
+    "color": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume."
+      ]
+    },
+    "words": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume."
+      ]
+    },
+    "screws": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume."
+      ]
+    },
+    "pixels": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
+        "Pixel Orchard: mobile drag interaction."
+      ]
+    },
+    "territory": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
+        "Pocket Kingdoms: active rival territory decisions instead of inert opposition."
+      ]
+    },
+    "cards": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
+        "Color Clash: actual rival card hands and turn logic."
+      ]
+    },
+    "crew": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume."
+      ]
+    },
+    "grandprix": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
+        "Grand Prix: improved persistent racing snapshots and reliable resume."
+      ]
+    },
+    "necromancer": {
+      "version": 1,
+      "updated": "2026-12-29T09:01:48-05:00",
+      "notes": [
+        "Arcade: account-isolated checkpoints, safer Continue and import, distinct automatic/manual saves and reliable mobile resume.",
+        "Ashen Realms / Hollow Crown: bounded persistent regional enemies and loot, separate dungeon regions, nearby corpse raising, party commands and respawn recovery."
+      ]
     }
   }
 }

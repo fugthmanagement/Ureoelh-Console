@@ -25,5 +25,5 @@ box.innerHTML=`<style>
 </style><div class="shot"></div><div class="shade"></div><div class="title">MAVERICK<br>CITY<small>THE OPEN CITY EXPERIENCE</small></div><div class="caption"><strong></strong><span></span></div><div class="spinner"></div><div class="meter"><i></i></div>`;
 document.body.append(box);let i=0;const show=()=>{const item=scenes[i%scenes.length];box.querySelector('.shot').style.backgroundImage=`url("${item.src}")`;box.querySelector('.caption strong').textContent=item.name;box.querySelector('.caption span').textContent=item.hint;i++};show();const timer=setInterval(show,2400);
 const t0=performance.now();let ready=false;const done=()=>{if(!box.isConnected)return;clearInterval(timer);box.remove()};
-addEventListener('load',async()=>{try{const m=await import('./city-models.js?v=5');await m.preloadCityModels?.()}catch{}ready=true});
+addEventListener('load',async()=>{try{const m=await import('./city-models.js?v=6');await m.preloadCityModels?.()}catch{}ready=true});
 const check=setInterval(()=>{const t=performance.now()-t0;box.querySelector('.meter i').style.transform='scaleX('+Math.min(.99,t/10000)+')';if(t>10000||(ready&&t>6000)){clearInterval(check);done()}},200)})();

@@ -18,7 +18,7 @@
   "title": "Neon Circuit",
   "genre": "Racing",
   "color": "#02c9ff",
-  "description": "Dodge traffic on a midnight speedway."
+  "description": "Drive through traffic with pedals, reverse and customizable cars."
  },
  {
   "id": "snake",
@@ -39,7 +39,7 @@
   "title": "Vector Strike",
   "genre": "Action",
   "color": "#ff5c68",
-  "description": "3D squad shooter: smart bots, grenades, revives, four modes."
+  "description": "3D offline bot battles: Frontline, Search & Destroy, Capture Territory, Battle Royale and Zombie Survival. City and rural arenas, custom loadouts and career progression."
  },
  {
   "id": "rpg",
@@ -94,7 +94,98 @@
   "id": "citybreakout",
   "title": "Maverick City",
   "genre": "Action",
-  "color": "#4fe2ff",
-  "description": "Build a new life after release in a living open city."
+  "color": "#45e6ff",
+  "description": "Explore a living open city, work, meet residents, ride, run businesses and shape your own story."
+ },
+ {
+  "id": "farm",
+  "title": "PIE Clubs",
+  "genre": "Simulation",
+  "color": "#f5c45f",
+  "description": "Harvest produce, sell to visitors and hire farm helpers."
+ },
+ {
+  "id": "marbles",
+  "title": "Marble Bloom",
+  "genre": "Casual",
+  "color": "#ffcb64",
+  "description": "Sort colorful marbles into matching tubes."
+ },
+ {
+  "id": "bus",
+  "title": "Bus Parade",
+  "genre": "Casual",
+  "color": "#66c9ff",
+  "description": "Load matching passengers onto buses."
+ },
+ {
+  "id": "parking",
+  "title": "Parking Escape",
+  "genre": "Casual",
+  "color": "#ff817c",
+  "description": "Clear the parking lot by sliding cars out."
+ },
+ {
+  "id": "color",
+  "title": "Petal Paint",
+  "genre": "Casual",
+  "color": "#f6a8d7",
+  "description": "Paint numbered flower petals."
+ },
+ {
+  "id": "words",
+  "title": "Secret Letters",
+  "genre": "Casual",
+  "color": "#a9e6a1",
+  "description": "Decode a hidden phrase using letter choices."
+ },
+ {
+  "id": "screws",
+  "title": "Bolt Garden",
+  "genre": "Casual",
+  "color": "#b8a1ff",
+  "description": "Remove colored bolts in the correct order."
+ },
+ {
+  "id": "pixels",
+  "title": "Pixel Orchard",
+  "genre": "Casual",
+  "color": "#ff9e75",
+  "description": "Reveal pixel art by matching colored tiles."
+ },
+ {
+  "id": "territory",
+  "title": "Pocket Kingdoms",
+  "genre": "Casual",
+  "color": "#77b8ff",
+  "description": "Capture neighboring territories with your army."
+ },
+ {
+  "id": "cards",
+  "title": "Color Clash",
+  "genre": "Casual",
+  "color": "#f6ca65",
+  "description": "Match color or number against a computer rival."
+ },
+ {
+  "id": "crew",
+  "title": "Star Crew",
+  "genre": "Casual",
+  "color": "#9bd4e9",
+  "description": "Complete ship repairs before time runs out."
+ },
+ {
+  "id": "grandprix",
+  "title": "Ureoelh Grand Prix",
+  "genre": "Racing",
+  "color": "#ffad43",
+  "description": "Three laps against five computer drivers on a curved mountain circuit."
+ },
+ {
+  "id": "necromancer",
+  "title": "Necromancer: Hollow Crown",
+  "genre": "RPG",
+  "color": "#a38bea",
+  "description": "Raise fallen foes and explore a seeded endless realm."
  }
 ]
