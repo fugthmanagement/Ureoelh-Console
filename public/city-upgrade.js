@@ -1,7 +1,7 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=15';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=16';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
@@ -44,7 +44,7 @@ function blob(g,w,d){const m=new T.Mesh(disc,blobMat);m.rotation.x=-Math.PI/2;m.
 /* ---------- smooth characters instead of blocks ---------- */
 const capsule=new T.CapsuleGeometry(.5,.5,4,10),ball=new T.SphereGeometry(.56,14,10);
 function smooth(g,on){if(g.userData.smooth===on)return;g.userData.smooth=on;g.traverse(o=>{if(!o.isMesh||o.userData.blob||o.userData.part===undefined&&o.geometry.type!=='BoxGeometry')return;if(o.userData.part===undefined){o.userData.part=o.geometry;o.userData.size=o.scale.clone()}const s=o.userData.size;if(on){const round=s.y<.45;o.geometry=round?ball:capsule;o.scale.set(s.x,round?s.y:s.y/1.5,s.z)}else{o.geometry=o.userData.part;o.scale.copy(s)}})}
-const everyone=()=>[G.hero,...(G.people||[]).map(n=>n.g),...(G.police?.squad||[]).map(n=>n.g)];
+const everyone=()=>{const all=[];G.scene.traverse(o=>{if(o.legs&&o.arms)all.push(o)});return all};
 let dressTick=0;function dressUp(){const on=cfg().character!=='Classic';for(const g of everyone()){if(!g.legs)continue;if(!g.userData.blob)blob(g,.55,.45);smooth(g,on)}blobMat.visible=cfg().shadows!==false}
 
 /* ---------- movement: sprint lean, swimming stroke ---------- */

@@ -1,7 +1,7 @@
 // Officers on foot (patrol, SWAT, military), street patrols with chatter, police cars in traffic.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,save} from './city3d.js?v=15';
-import {cops,spawnCar} from './city-cars.js?v=16';
+import {G,person,walk,move,say,save} from './city3d.js?v=16';
+import {cops,spawnCar} from './city-cars.js?v=17';
 const unit=new T.BoxGeometry(1,1,1),pick=a=>a[Math.random()*a.length|0],mats={};
 const part=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const JOKES=['"I told him the donut was evidence." "Was it?" "Was."','"Twelve hours and not one crime." "Do not say that out loud."','"Your report has a smiley face on it." "It was a happy arrest."','"You drive like my grandma." "Your grandma outran me twice."','"Who ate my lunch?" "Fifth Amendment."'];
@@ -24,7 +24,7 @@ G.hooks.push((dt,t)=>{if(!cars)patrolSetup();const stars=Math.ceil(G.wanted||0),
  const ammo=G.s.ammo||0;if(lastAmmo!==null&&ammo===lastAmmo-1&&!G.car)shot(G.hero.position,G.hero.rotation.y);lastAmmo=ammo;if(G.car&&squad.length){for(const o of squad){if(o.car)o.car.userData.officersOnFoot=false;gone(o)}squad=[];for(const k of cops)k.out=false;}
  /* officers step out of pursuit cars once they are close */
  if(stars){for(const k of cops){if(!k.g.visible){k.out=false;continue}if(!k.out&&k.g.position.distanceTo(me)<14&&(!G.car||Math.abs(G.car.v)<8)&&squad.length<(stars>=4?10:6)){k.out=true;for(const s of [-1,1]){const o=officer(stars,k.g.position.x+s*2.2,k.g.position.z);o.car=k.g;squad.push(o)}say(stars>=6?'Soldiers deploying!':stars>=4?'SWAT team out! Move!':'"Out of the car! Hands up!"',2)}}}
- for(const o of squad){const p=o.g.position,d=p.distanceTo(me);
+ for(const o of squad){if(me.x>500)break;const p=o.g.position,d=p.distanceTo(me);
   if(o.down){o.down-=dt;continue}
   if(!stars){o.leave=(o.leave||0)+dt;toward(o,p.x*2-me.x,p.z*2-me.z,3,dt);walk(o.g,true,t);continue}
   if(G.handsUp&&!G.car){if(d>1.8){toward(o,me.x,me.z,1.3,dt);walk(o.g,true,t)}else{G.handsUp=false;G.busted?.('You put your hands up and surrendered.')}continue}
@@ -37,7 +37,7 @@ G.hooks.push((dt,t)=>{if(!cars)patrolSetup();const stars=Math.ceil(G.wanted||0),
     for(const q of squad){if(q===o||q.down)continue;const ax=p.x-q.g.position.x,az=p.z-q.g.position.z,g=Math.hypot(ax,az);if(g<2&&g>.01)move(p,ax/g*(2-g)*.5,az/g*(2-g)*.5)}}
   o.g.rotation.y=Math.atan2(me.x-p.x,me.z-p.z);walk(o.g,moving,t);o.g.arms[1].rotation.x=-1.45;if(!o.retreat||o.retreat<=0)fire(o,d,dt)}
  /* reinforcements: more stars, more officers on you */
- if(stars&&!G.car&&(spawnT-=dt)<=0){spawnT=Math.max(2,7-stars);if(squad.filter(o=>!o.down).length<stars*2){for(let i=0;i<12;i++){const a=Math.random()*7,x=me.x+Math.cos(a)*30,z=me.z+Math.sin(a)*30;if(G.blocked(x,z,.6))continue;const o=officer(stars,x,z);o.car=cops.find(k=>k.g.visible)?.g||o.g;squad.push(o);break}}}
+ if(stars&&!G.car&&me.x<500&&(spawnT-=dt)<=0){spawnT=Math.max(3,8-stars);if(squad.filter(o=>!o.down).length<stars*2){const k=cops.find(k=>k.g.visible&&k.g.position.distanceTo(me)<45);if(k){const o=officer(stars,k.g.position.x+2.2,k.g.position.z);o.car=k.g;squad.push(o)}}}
  squad=squad.filter(o=>{if((o.down&&o.down<1)||o.leave>6||o.g.position.distanceTo(me)>90){gone(o);return false}return true});
  /* beat officers stroll in pairs and crack jokes */
  jokeT-=dt;for(const b of patrols){b.t+=dt;const dir=(b.t/12|0)%2?-1:1;b.men.forEach((o,i)=>{if(o.down){if((o.down-=dt)<=0){o.down=0;o.hp=70;o.g.rotation.x=0;o.g.position.y=0}return}const p=o.g.position,d=p.distanceTo(me);

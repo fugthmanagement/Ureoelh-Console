@@ -1,13 +1,15 @@
 // Maverick City: draws downloaded models over the existing people and cars. Rules and animation logic stay the same.
-import {G} from './city3d.js?v=15';
-import {cars,cops} from './city-cars.js?v=16';
+import {G} from './city3d.js?v=16';
+import {cars,cops} from './city-cars.js?v=17';
 import * as MK from './model-kit.js?v=4';
 /* phones can only animate a few skinned people at once: the nearest get the model, the rest stay simple */
 const PEOPLE=9,CARS=12,pending=new Set;let pickT=0,near=new Set,rides=new Set;
 function want(obj,make){if(obj.userData.skin||pending.has(obj))return;pending.add(obj);make().finally(()=>pending.delete(obj))}
+/* the downloaded models look rough, so the city uses its own characters unless you opt in */
+const on=()=>localStorage.getItem('city-3d')==='1';
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
-btn.textContent='3D models: '+(MK.on()?'on':'off');btn.onclick=()=>{MK.set(!MK.on());location.reload()};btn.hidden=true;document.body.append(btn);
-G.hooks.push(dt=>{btn.hidden=!G.playing||!!G.car;if(!G.playing||!MK.on())return;const cam=G.camera.position;
+btn.textContent='3D models: '+(on()?'on':'off');btn.onclick=()=>{localStorage.setItem('city-3d',on()?'0':'1');MK.set(on());location.reload()};btn.hidden=true;document.body.append(btn);
+G.hooks.push(dt=>{btn.hidden=!G.playing||!!G.car;if(!G.playing||!on())return;const cam=G.camera.position;
  if((pickT-=dt)<=0){pickT=.5;const d=o=>(o.position.x-cam.x)**2+(o.position.z-cam.z)**2;
   const cops_=[...(G.police?.squad||[]),...(G.police?.patrols||[]).flatMap(p=>p.men)].map(o=>[o.g,'police']);
   const list=[...(G.people||[]).map(n=>[n.g,'people']),...cops_].filter(([g])=>g.visible&&g.parent&&d(g)<1600).sort((a,b)=>d(a[0])-d(b[0])).slice(0,PEOPLE);

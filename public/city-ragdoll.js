@@ -1,5 +1,5 @@
 // Ragdoll: whoever goes down is thrown, tumbles, bounces and lands with loose arms and legs.
-import {G,move} from './city3d.js?v=15';
+import {G,move} from './city3d.js?v=16';
 const bodies=new Map(),rnd=(a,b)=>a+Math.random()*(b-a);
 const joint=(j,x=0,z=0)=>({j,x:j.rotation.x,z:j.rotation.z,vx:x,vz:z});
 function start(g){const h=(G.car?G.car.g:G.hero).position,dx=g.position.x-h.x,dz=g.position.z-h.z,d=Math.hypot(dx,dz)||1,speed=G.car&&d<6?Math.min(16,6+Math.abs(G.car.v||0)*.5):rnd(3,5.5);

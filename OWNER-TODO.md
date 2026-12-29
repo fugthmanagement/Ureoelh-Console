@@ -227,3 +227,13 @@ Still missing next to Call of Duty Mobile:
 - [ ] 7. Police: citation / arrest / shoot only when red; no shooting a runner who holstered; chase on foot and by car
 - [ ] 8. Pause menu > Settings > Mod menu with many mods
 - [ ] 9. 10-20 more missions; play-test every mission end to end
+
+## 12-29 · City pass 4 (owner request)
+- [x] Indoors: outside not visible; people can be talked to, punched, robbed or held hostage
+- [x] Police come through the door and say freeze; hostages keep regular police out; SWAT rush, hold fire near civilians
+- [x] Reinforcements only step out of a real police car
+- [x] Heavier car handling (slower pickup, longer braking, lean, slide)
+- [x] New characters (faces, hands, shoes, hair); rough 3D models off by default
+- [x] Radio module crash fixed
+- [ ] Owner to check feel on phone: car weight, character look
+- [ ] Buildings that still can't be entered (owner to name which)

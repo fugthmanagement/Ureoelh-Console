@@ -1,6 +1,6 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=15';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=16';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -40,7 +40,7 @@ export function spawnCar(i,color,x,z){const kind=KINDS[i]||KINDS[0],g=build(kind
 export function enter(c){if(c.driver){const d=c.driver;c.g.remove(d);G.scene.add(d);d.position.copy(c.g.position);d.position.x+=2;d.legs[0].rotation.x=d.legs[1].rotation.x=0;d.arms[0].rotation.x=d.arms[1].rotation.x=0;flee.push({g:d,t:6});c.driver=null;c.hot=true;say(pick(['Driver: HEY! That is my ride!','Driver: Somebody call the police!','Driver: You picked the wrong one!']));if(Math.random()<.6)G.crime(1,'Carjacking.')}
  else if(!c.mine){c.hot=true;if(Math.random()<.3)G.crime(1,'Someone saw you take it.')}
  c.mine=true;c.v=0;G.car=c;G.hero.visible=true;c.g.add(G.hero);G.hero.position.set(c.kind.bike?0:-.4,c.kind.bike?.25:-.05,0);G.hero.rotation.set(0,0,0);G.hero.legs[0].rotation.x=G.hero.legs[1].rotation.x=-1.4;ui(true)}
-export function leave(quiet){const c=G.car;if(!c)return;G.car=null;G.scene.add(G.hero);const a=c.g.rotation.y,x=c.g.position.x,z=c.g.position.z;G.hero.position.set(x,0,z);for(const s of [2.2,-2.2]){const nx=x+Math.cos(a)*s,nz=z-Math.sin(a)*s;if(!G.blocked(nx,nz)){G.hero.position.set(nx,0,nz);break}}G.hero.legs[0].rotation.x=G.hero.legs[1].rotation.x=0;ui(false)}
+export function leave(quiet){const c=G.car;if(!c)return;c.g.rotation.x=c.g.rotation.z=0;c.vh=undefined;c.st=0;G.car=null;G.scene.add(G.hero);const a=c.g.rotation.y,x=c.g.position.x,z=c.g.position.z;G.hero.position.set(x,0,z);for(const s of [2.2,-2.2]){const nx=x+Math.cos(a)*s,nz=z-Math.sin(a)*s;if(!G.blocked(nx,nz)){G.hero.position.set(nx,0,nz);break}}G.hero.legs[0].rotation.x=G.hero.legs[1].rotation.x=0;ui(false)}
 exitBtn.onclick=()=>leave();
 function sell(c){if(G.wanted>0)return say('Chop shop: You are too hot. Lose the police first.');const value=Math.round(c.kind.price*(c.hp/100)*(c.hot?.6:1));
  panel('Chop Shop',`${c.kind.name}, ${Math.round(c.hp)}% condition${c.hot?', reported stolen (pays less)':''}.`,[['📝 Register to me — $20',()=>G.register?.(c)],[`Sell for $${value}`,()=>{if(c.reg!=null)return say('That one is registered to you. It is not for sale.');leave();G.s.cash+=value;c.mine=c.hot=false;c.hp=100;c.parked=true;c.g.position.set(rnd(-150,150),0,(Math.random()<.5?-1:1)*(44*(1+Math.random()*2|0))+19);say('Sold: +$'+value)}]])}
@@ -58,8 +58,10 @@ G.hooks.push((dt,t)=>{const h=G.ride?G.ride.g.position:G.hero.position,me=G.car?
  for(const f of flee){f.t-=dt;move(f.g.position,6*dt,3*dt);f.g.rotation.y=1.1;walk(f.g,true,t);if(f.t<0)G.scene.remove(f.g)}flee=flee.filter(f=>f.t>0);
  if(G.ride){document.getElementById('stick').hidden=true;document.getElementById('run').hidden=true;G.ride.rideTime-=dt;if(G.ride.rideTime<=0)leaveRide()}else{document.getElementById('stick').hidden=false;document.getElementById('run').hidden=false}
  const c=G.car;
- if(c){const k=G.keys,throttle=(gas||k.w||k[' '])?1:(brake||k.s)?-1:0,steer=(k.a?1:0)-(k.d?1:0);c.v+=throttle*(throttle<0&&c.v>0?30:14)*dt;c.v*=1-dt*(throttle?.35:1.4);c.v=Math.max(-8,Math.min(c.kind.max,c.v));c.g.rotation.y+=steer*dt*(c.kind.bike?2.4:1.8)*Math.max(-1,Math.min(1,c.v/7));
-  const a=c.g.rotation.y,p=c.g.position,bx=p.x,bz=p.z;move(p,Math.sin(a)*c.v*dt,Math.cos(a)*c.v*dt);if(Math.hypot(p.x-bx,p.z-bz)<Math.abs(c.v)*dt*.6){if(Math.abs(c.v)>10){c.hp=Math.max(20,c.hp-Math.abs(c.v)*.6);say('Crash!',1.5)}c.v*=.3}
+ if(c){const k=G.keys,throttle=(gas||k.w||k[' '])?1:(brake||k.s)?-1:0,steer=(k.a?1:0)-(k.d?1:0);c.v+=throttle*(throttle<0&&c.v>0?17:c.kind.bike?11:8)*dt;c.v*=1-dt*(throttle?.22:.55);c.v=Math.max(-8,Math.min(c.kind.max,c.v));c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,dt*(c.kind.bike?7:3.5));c.g.rotation.order='YXZ';c.g.rotation.y+=c.st*dt*(c.kind.bike?2.3:1.65)*Math.max(-1,Math.min(1,c.v/7))*(1-Math.min(.45,Math.abs(c.v)/70));
+  /* weight: the body leans out of turns and dips when braking; the car keeps sliding the way it was going */
+  c.roll=(c.roll||0)+((c.kind.bike?.012:-.0042)*c.st*c.v-(c.roll||0))*Math.min(1,dt*4);c.pitch=(c.pitch||0)+((c.v>1?-throttle*(throttle<0?-.04:.022):0)-(c.pitch||0))*Math.min(1,dt*5);c.g.rotation.z=c.roll;c.g.rotation.x=c.pitch;
+  const a=c.g.rotation.y,p=c.g.position,bx=p.x,bz=p.z;if(c.vh===undefined||Math.abs(c.v)<3)c.vh=a;c.vh+=Math.atan2(Math.sin(a-c.vh),Math.cos(a-c.vh))*Math.min(1,dt*(c.kind.bike?9:4.2));move(p,Math.sin(c.vh)*c.v*dt,Math.cos(c.vh)*c.v*dt);if(Math.hypot(p.x-bx,p.z-bz)<Math.abs(c.v)*dt*.6){if(Math.abs(c.v)>10){c.hp=Math.max(20,c.hp-Math.abs(c.v)*.6);say('Crash!',1.5)}c.v*=.3}
   for(const o of [...cars,...cops]){if(o===c||!o.g.visible)continue;const q=o.g.position,dx=p.x-q.x,dz=p.z-q.z,gap=Math.hypot(dx,dz);if(gap<3.4&&gap>0){move(p,dx/gap*(3.4-gap),dz/gap*(3.4-gap));if(Math.abs(c.v)>8){c.hp=Math.max(20,c.hp-6);say('You hit a car!',1.2)}c.v*=-.25}}
   c.g.rotation.z=c.kind.bike?-steer*Math.min(.35,c.v/60):0;
   for(const n of G.people||[])if(!n.down&&Math.abs(c.v)>6&&n.g.position.distanceTo(p)<2){G.hurt(n,100,true);c.v*=.7}
