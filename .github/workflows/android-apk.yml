@@ -7,11 +7,18 @@ on:
       - 'android/**'
       - 'public/**'
       - 'tools/make-offline-manifest.js'
+      - 'tests/android/**'
+      - '.github/workflows/android-apk.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'tests/android/**'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -23,59 +30,127 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Load signing key
+      - name: Verify offline snapshot selection and staging
+        run: |
+          node tools/make-offline-manifest.js
+          node -e 'for(const f of require("./public/offline-manifest.json").files)console.log([f.path,f.sha256,f.size].join("\t"))' > "$RUNNER_TEMP/manifest.tsv"
+          mkdir -p "$RUNNER_TEMP/site-tests"
+          javac -d "$RUNNER_TEMP/site-tests" android/app/src/main/java/com/ureoelh/starland/SiteSnapshot.java tests/android/SiteSnapshotTest.java
+          java -cp "$RUNNER_TEMP/site-tests" com.ureoelh.starland.SiteSnapshotTest "$RUNNER_TEMP/manifest.tsv"
+
+      - name: Load permanent signing key (main only)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           KEY_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
           if [ -n "$KEY_B64" ]; then
+            umask 077
             echo "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/ureoelh.p12"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/ureoelh.p12" >> "$GITHUB_ENV"
           else
-            echo "::warning::ANDROID_KEYSTORE_B64 is not set; this APK cannot update a previous install"
+            echo "::warning::No permanent signing key; CI APK is test-only. Public publication will be blocked."
           fi
 
-      - name: Build debug APK
+      - name: Compile Android APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
 
-      - name: Name the APK
-        run: |
-          mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Ureoelh-${GITHUB_SHA::7}.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Ureoelh-latest.apk
-
-      - name: Upload build artifact
+      - name: Upload test artifact (not a public release)
         uses: actions/upload-artifact@v4
         with:
-          name: ureoelh-apk
-          path: dist/*.apk
-          retention-days: 30
+          name: ureoelh-ci-test-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
 
-      - name: Publish downloadable release
-        if: github.ref == 'refs/heads/main'
+      - name: Verify release-compatible signer
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          EXPECTED_SIGNER: ${{ vars.ANDROID_SIGNER_SHA256 || secrets.ANDROID_SIGNER_SHA256 }}
+        run: |
+          if [ -z "$KEYSTORE_FILE" ] || [ ! -f "$KEYSTORE_FILE" ]; then
+            echo "::error::Public APK blocked: the original signing key is unavailable."
+            exit 1
+          fi
+          expected=$(printf %s "$EXPECTED_SIGNER" | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
+          if ! [[ "$expected" =~ ^[a-f0-9]{64}$ ]]; then
+            echo "::error::Public APK blocked: set ANDROID_SIGNER_SHA256 to the verified certificate of the install being updated."
+            exit 1
+          fi
+          signer=$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -type f -name apksigner | sort -V | tail -1)
+          if [ -z "$signer" ]; then
+            echo "::error::Public APK blocked: apksigner unavailable."
+            exit 1
+          fi
+          "$signer" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk > "$RUNNER_TEMP/signer.txt"
+          actual=$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' "$RUNNER_TEMP/signer.txt" | tr '[:upper:]' '[:lower:]')
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Public APK blocked: certificate does not match the expected existing-app signer."
+            exit 1
+          fi
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/Ureoelh-${GITHUB_SHA::7}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Ureoelh-latest.apk
+
+      - name: Upload verified release candidate
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ureoelh-verified-release
+          path: dist/*.apk
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ureoelh-verified-release
+          path: dist
+      - name: Publish signer-verified downloadable release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG=apk-latest
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Ureoelh APK (latest build)" \
-              --notes "Latest APK built from main by GitHub Actions. Commit ${GITHUB_SHA::7}." \
-              --prerelease --target "$GITHUB_SHA"
+          REPO="$GITHUB_REPOSITORY"
+          NOTES="Signer-verified APK from main, commit ${GITHUB_SHA::7}. Install over your existing app only if Android accepts the update. Never uninstall your existing app to bypass an installation error; it can delete local saves."
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$REPO" --title "Ureoelh APK (latest build)" --notes "$NOTES" --prerelease --target "$GITHUB_SHA"
           else
-            gh release edit "$TAG" --notes "Latest APK built from ${GITHUB_REF_NAME}. Commit ${GITHUB_SHA::7}."
+            gh release edit "$TAG" --repo "$REPO" --notes "$NOTES"
           fi
-          gh release upload "$TAG" dist/Ureoelh-latest.apk dist/Ureoelh-${GITHUB_SHA::7}.apk --clobber
+          gh release upload "$TAG" --repo "$REPO" dist/Ureoelh-latest.apk "dist/Ureoelh-${GITHUB_SHA::7}.apk" --clobber
+
+  warn-unverified-release:
+    needs: build
+    if: always() && needs.build.result == 'failure' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Warn existing players without replacing APK assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          REPO="$GITHUB_REPOSITORY"
+          if gh release view apk-latest --repo "$REPO" --json body --jq .body > "$RUNNER_TEMP/old-notes"; then
+            if ! grep -Fq "ANDROID UPDATE SAFETY" "$RUNNER_TEMP/old-notes"; then
+              printf '%s\n\n' '⚠️ ANDROID UPDATE SAFETY: Older APKs may have different debug signing certificates. Your installed copy is not a verified upgrade target. Do not uninstall it to install a newer APK; local saves may be lost. No new public APK was published by the failed verification.' > "$RUNNER_TEMP/notes"
+              cat "$RUNNER_TEMP/old-notes" >> "$RUNNER_TEMP/notes"
+              gh release edit apk-latest --repo "$REPO" --notes-file "$RUNNER_TEMP/notes"
+            fi
+          fi
