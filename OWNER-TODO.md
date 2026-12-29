@@ -9,6 +9,7 @@ Rule from the owner: everything he asks for goes here. Check it only when done. 
 - [x] Down-the-mountain expeditions and missions (v1: 4 missions)
 - [ ] General Starland upgrade (+ everything unchecked in QICUBE-ROADMAP.md)
 ## City Breakout
+- [ ] **Latest owner review (2026-12-29 16:40 EST):** read [Maverick City design audit](MAVERICK-CITY-DESIGN-AUDIT.md) and the ACTIVE OWNER REVIEW at the top of [CITY-BREAKOUT-TODO.md](CITY-BREAKOUT-TODO.md). P0 weapon alignment, unified HUD, real police arrival, vehicle identity, rider recovery, NPC reactions, interior/menu/loading repair; P1 original interactive campaign and scenes. Design/planning only for this conversation; do not mark fixes complete or change gameplay until authorized.
 - [ ] Everything unchecked in CITY-BREAKOUT-TODO.md
 - [ ] Play-test the GOAP / GPS / CARDINAL work on a phone
 
