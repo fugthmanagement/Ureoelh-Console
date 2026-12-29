@@ -1,8 +1,13 @@
 {
-  "patch": "32.5",
-  "updated": "2026-12-29T08:33:33.386060+00:00",
+  "patch": "32.6",
+  "updated": "2026-12-29T04:08:36-05:00",
   "branch": "main",
   "notes": [
+    "Maverick City: full-screen opaque pause-style start menu; complete New / Continue / Load / Settings / account flow; rounded cash and bank balances.",
+    "Maverick City: four new in-engine cinematic loading images, separate from the menu; updated offline assets.",
+    "Maverick City: fixed building overlap, orphan tower shells, crosswalk flicker, and road-blocking geometry while keeping shops and the courthouse reachable.",
+    "Maverick City: owner-addressed automated camera citations and phone inbox; local county police dispatch, precincts, pursuit, surrender and distinct arrest scenes.",
+    "Maverick City: active wanted state and police dispatch persist across Continue, independently of accelerated world time.",
     "Maverick City: save and continue retain active police reports, live search state, and the independent dispatch clock even in Fast Clock mode.",
     "Maverick City polish: red/yellow swept stop-line and intersection reservations; nearest available police dispatch mission chain with driver-specific outcomes.",
     "Maverick City: 96 additional western buildings, address search, 220 persistent residents, actual mesh LOD and LED lighting.",
@@ -216,8 +221,13 @@
       ]
     },
     "citybreakout": {
-      "version": 2,
+      "version": 3,
       "notes": [
+        "Maverick City: full-screen opaque pause-style start menu; complete New / Continue / Load / Settings / account flow; rounded cash and bank balances.",
+        "Maverick City: four new in-engine cinematic loading images, separate from the menu; updated offline assets.",
+        "Maverick City: fixed building overlap, orphan tower shells, crosswalk flicker, and road-blocking geometry while keeping shops and the courthouse reachable.",
+        "Maverick City: owner-addressed automated camera citations and phone inbox; local county police dispatch, precincts, pursuit, surrender and distinct arrest scenes.",
+        "Maverick City: active wanted state and police dispatch persist across Continue, independently of accelerated world time.",
         "Maverick City polish: red/yellow swept stop-line and intersection reservations; nearest available police dispatch mission chain with driver-specific outcomes.",
         "Maverick City: 96 additional western buildings, address search, 220 persistent residents, actual mesh LOD and LED lighting.",
         "Maverick City: unified radial equipment/backpack/cash wheel, game-only banks and event-driven fictional shares, real 3D five-card draw with persistent opponents.",
@@ -225,7 +235,7 @@
         "Maverick City: 108 adaptive traffic signals, route and collision updates, scheduled court cases; police and civilians share Cardinal events.",
         "Maverick City: minimalist HUD, tap-selected targets, embedded pause map, save slots and mission checkpoints; scheduled shoppers and casino activities."
       ],
-      "updated": "2026-12-29T03:21:11-05:00"
+      "updated": "2026-12-29T04:08:36-05:00"
     }
   }
 }

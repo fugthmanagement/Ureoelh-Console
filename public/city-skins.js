@@ -1,9 +1,9 @@
 // Maverick City 3D set: real building and car models. People are always the cube characters.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=21';
-import {cars,cops} from './city-cars.js?v=23';
+import {G,PLACES,buildings} from './city3d.js?v=22';
+import {cars,cops} from './city-cars.js?v=24';
 import * as MK from './model-kit.js?v=4';
-import {fitCityProp} from './city-models.js?v=2';
+import {fitCityProp} from './city-models.js?v=3';
 const on=()=>true; // mesh city is the default; fallback shells only cover missing assets
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
 btn.hidden=true; // preserve user control slot without re-enabling primitive-only mode
@@ -12,16 +12,16 @@ const range=(n,c)=>Array.from({length:c},(_,i)=>`city-kit/${n}-${i+1}`),TALL=ran
 const signTex=new Map();
 function buildingSign(b){
  if(!b.name||!b.address||b.kind==='house')return;
- const text=b.kind==='store'?b.name:b.address,key=text+'|'+b.kind;
+ const text=b.kind==='store'||b.named?b.name:b.address,key=text+'|'+b.kind;
  let texture=signTex.get(key);
  if(!texture){const cv=document.createElement('canvas');cv.width=512;cv.height=100;const ctx=cv.getContext('2d');ctx.fillStyle='#263341';ctx.fillRect(0,0,512,100);ctx.fillStyle='#a5b6bf';ctx.fillRect(7,7,498,3);ctx.fillRect(7,90,498,3);ctx.font='600 34px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f5f3d9';ctx.fillText(text,256,48,460);texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace;signTex.set(key,texture);}
- const m=new T.Mesh(new T.PlaneGeometry(Math.min(b.w*.72,8),1.1),new T.MeshBasicMaterial({map:texture}));m.position.set(b.x,3.0,b.z+b.d/2+.16);b.parts[0].parent.add(m);m.userData.cityAddress=b.address
+ const m=new T.Mesh(new T.PlaneGeometry(Math.min(b.w*.72,8),1.1),new T.MeshBasicMaterial({map:texture}));m.position.set(b.x,Math.min(3.45,b.h-1),b.z+b.d/2+.22);const parent=b.parts[0].parent;parent.add(m);if(b.mesh)b.mesh.attach(m);m.userData.cityAddress=b.address
 }
 async function dress(b,i){
  const list=b.kind==='house'?Array.from({length:20},(_,i)=>'houses/house-'+String(i+1).padStart(2,'0')):b.h>22?TALL:b.h>10?MID:LOW;
- const prop=await fitCityProp(list[i%list.length],b.parts[0].parent,{position:[b.x,0,b.z],size:[b.w,b.h,b.d],hide:b.parts});
+ const prop=await fitCityProp(b.asset||list[i%list.length],b.parts[0].parent,{position:[b.x,0,b.z],size:[b.w,b.h,b.d],hide:b.parts});
  if(!prop)return;
- b.mesh=prop;buildingSign(b);
+ b.mesh=prop;if(b.entryMesh)prop.attach(b.entryMesh);buildingSign(b);
  // High-detail house pack meshes get a local packed real-building model at mid distance.
  // Both alternatives use the identical footprint; never resurrect the fallback primitive.
  if(b.kind==='house'){
@@ -33,10 +33,14 @@ const duplicate=new Set;
 for(const [id,p] of Object.entries(PLACES)){
  if(id==='court'||id==='chop'||!p.shellParts?.length)continue;
  const match=buildings.find(b=>b.parts?.some(o=>p.shellParts.includes(o)));
- if(match){duplicate.add(match);const key=id==='courthouse'?'city-kit/large-building-3':id==='home'?'city-kit/large-building-2':'city-kit/low-wide-2';fitCityProp(key,match.parts[0].parent,{position:[match.x,0,match.z],size:[match.w,match.h,match.d],hide:match.parts});continue}
+ if(match){
+  duplicate.add(match);const key=id==='courthouse'?'city-kit/large-building-3':id==='home'?'city-kit/large-building-2':'city-kit/low-wide-2';
+  match.name=p.name;match.named=true;fitCityProp(key,match.parts[0].parent,{position:[match.x,0,match.z],size:[match.w,match.h,match.d],hide:match.parts}).then(prop=>{if(prop){match.mesh=prop;p.signMesh&&(p.signMesh.visible=false);buildingSign(match)}});continue
+ }
  const key=id==='hospital'?'city-kit/large-building-4':id==='guns'?'city-kit/low-wide-2':id==='phone'?'city-kit/low-building-6':'city-kit/low-wide-1';
- fitCityProp(key,G.chunkAt?.(p.x,p.z)||G.scene,{position:[p.x,0,p.z-4],size:[22,5.5,16],hide:p.shellParts});
+ fitCityProp(key,G.chunkAt?.(p.x,p.z)||G.scene,{position:[p.x,0,p.z-4],size:[22,5.5,16],hide:p.shellParts}).then(prop=>{if(prop){p.signMesh&&(p.signMesh.visible=false);buildingSign({name:p.name,address:p.name,kind:'store',x:p.x,z:p.z-4,w:22,h:5.5,d:16,parts:[prop],mesh:prop})}});
 }
+if(G.retiredHomeFacade){const p=G.retiredHomeFacade;fitCityProp('city-kit/low-wide-2',G.chunkAt(p.x,p.z),{position:[p.x,0,p.z-4],size:[22,5.5,16],hide:p.shellParts});}
 buildings.filter(b=>!duplicate.has(b)).forEach(dress);
 // Road surface tiles from the actual local pack. Segments stop at intersections to leave crosswalks visible.
 const net=G.roadNetwork;
@@ -44,8 +48,8 @@ const ledMaterial=new T.MeshBasicMaterial({color:'#fff4d6'}),bulbGeo=new T.BoxGe
 const cv=document.createElement('canvas');cv.width=cv.height=64;const ctx=cv.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,31);gradient.addColorStop(0,'rgba(255,238,190,.55)');gradient.addColorStop(.5,'rgba(255,238,190,.19)');gradient.addColorStop(1,'rgba(255,238,190,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const poolTex=new T.CanvasTexture(cv);poolTex.colorSpace=T.SRGBColorSpace;
 const poolMat=new T.MeshBasicMaterial({map:poolTex,transparent:true,opacity:.38,depthWrite:false,blending:T.AdditiveBlending}),poolGeo=new T.PlaneGeometry(12,12),streetLED=[];
 if(net){
- for(const x of net.xs)for(let j=0;j<net.zs.length-1;j++){const z=(net.zs[j]+net.zs[j+1])/2;fitCityProp('post/street-straight',G.chunkAt(x,z),{position:[x,.055,z],size:[12.3,.05,32]})}
- for(const z of net.zs)for(let j=0;j<net.xs.length-1;j++){const x=(net.xs[j]+net.xs[j+1])/2;fitCityProp('post/street-straight',G.chunkAt(x,z),{position:[x,.055,z],size:[12.3,.05,32],yaw:Math.PI/2})}
+ for(const x of net.xs)for(let j=0;j<net.zs.length-1;j++){const z=(net.zs[j]+net.zs[j+1])/2;fitCityProp('post/street-straight',G.chunkAt(x,z),{position:[x,.078,z],size:[12.3,.05,29.5]})}
+ for(const z of net.zs)for(let j=0;j<net.xs.length-1;j++){const x=(net.xs[j]+net.xs[j+1])/2;fitCityProp('post/street-straight',G.chunkAt(x,z),{position:[x,.078,z],size:[12.3,.05,29.5],yaw:Math.PI/2})}
  for(const x of net.xs.slice(0,-1))for(const z of net.zs.slice(0,-1)){
   const px=x+8,pz=z+8,chunk=G.chunkAt(px,pz);fitCityProp('post/street-light',chunk,{position:[px,.1,pz],size:[.32,5.4,2.4],yaw:Math.PI});
   const led=new T.Group(),bulb=new T.Mesh(bulbGeo,ledMaterial),pool=new T.Mesh(poolGeo,poolMat);bulb.position.set(0,5.35,-.85);pool.rotation.x=-Math.PI/2;pool.position.set(0,.14,-1.6);led.position.set(px,.1,pz);led.add(bulb,pool);led.visible=false;chunk.add(led);streetLED.push({x:px,z:pz-1,led});

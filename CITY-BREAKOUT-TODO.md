@@ -89,3 +89,11 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [ ] Physical Android device performance and sustained citywide traffic stress testing.
 
 - [x] Active Cardinal mission and search state survive save/Continue; independent dispatch timer survives Fast Clock saves, with clean-slot isolation.
+
+
+## Visual and police response polish (2026-12-29)
+- [x] Standalone opaque start menu using pause-menu design; New, Continue, Load, Settings, account, and formatted save data; portrait and landscape.
+- [x] Four actual in-game staged loading screenshots with the existing character, police, vehicle and dog meshes.
+- [x] Removed orphan procedural skyline/tower geometry, corrected road overlaps and crosswalk z-fighting; real fitted building shells with reachable doorways.
+- [x] Verified owner-addressed camera notices, lawful stops, player and NPC registration, persistent inbox, county handoff, pursuit, surrender, and arrest variants in the actual browser game.
+- [ ] Physical Android device playtest (not available in browser test environment).

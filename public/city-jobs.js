@@ -1,17 +1,15 @@
-import {fitCityProp} from './city-models.js?v=2';
 // Jewelry and bank heists, clubs, your crew, five story missions.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=21';
+import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=22';
 import {createCrew} from './crew.js?v=1';
 const unit=new T.BoxGeometry(1,1,1),mats={},S=()=>G.s,HALF=166;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
-const sign=(text,x,y,z,c)=>{const cv=document.createElement('canvas');cv.width=512;cv.height=96;const g=cv.getContext('2d');g.fillStyle='#0b0d14';g.fillRect(0,0,512,96);g.fillStyle=c;g.font='bold 52px system-ui';g.textAlign='center';g.fillText(text,256,66);const m=new T.Mesh(new T.PlaneGeometry(11,2),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),side:2}));m.position.set(x,y,z);G.scene.add(m)};
 /* storefronts on the East Side */
 const DOORS=[];
-function front(id,name,x,c,sc){const fallback=bx(G.scene,c,x,4,-124+10,18,8,10);fitCityProp('city-kit/low-building-'+({jewels:3,bank:6,club:7,lounge:9}[id]||1),G.scene,{position:[x,0,-114],size:[18,8,10],hide:[fallback]});solids.push({x,z:-114,w:9,d:5});sign(name,x,6.5,-108.9,sc);DOORS.push({id,name,x,z:-107})}
+function front(id,name){const b=G.specialStorefronts?.[id];if(!b)return;DOORS.push({id,name,x:b.door.x,z:b.door.z,buildingId:b.id})}
 function hall(id,i,floor,wall){const m={id,x:900+i*60,z:0,w:10,d:9,solids:[],g:new T.Group()};m.g.position.x=m.x;G.scene.add(m.g);rooms.push(m);bx(m.g,floor,0,0,0,20,.1,18);bx(m.g,wall,0,2,-9,20,4,.3);bx(m.g,wall,-10,2,0,.3,4,18);bx(m.g,wall,10,2,0,.3,4,18);bx(m.g,wall,0,.2,9,20,.4,.3);bx(m.g,'#2bd56f',0,.12,8.2,2.4,.06,1.2);return m}
 const prop=(m,c,x,z,sx,sz,h)=>{bx(m.g,c,x,h/2,z,sx,h,sz);m.solids.push({x:m.x+x,z,w:sx/2,d:sz/2})};
-front('jewels','ICE BOX JEWELERS',HALF+24,'#2c3553','#9fe8ff');front('bank','FIRST CITY BANK',HALF+56,'#cfc8b4','#ffe07a');front('club','CLUB PULSE',HALF+92,'#3a1d52','#ff5fd2');front('lounge','VELVET LOUNGE',HALF+126,'#521d2b','#ff6b6b');
+front('jewels','ICE BOX JEWELERS');front('bank','FIRST CITY BANK');front('club','CLUB PULSE');front('lounge','VELVET LOUNGE');
 const H={jewels:hall('jewels',0,'#e8e4da','#2c3553'),bank:hall('bank',1,'#bdb6a4','#6b6450'),club:hall('club',2,'#1a1030','#3a1d52'),lounge:hall('lounge',3,'#2a0d14','#521d2b')};
 for(const x of [-6,0,6]){prop(H.jewels,'#7a5a3a',x,-3,3.4,1.4,1);bx(H.jewels.g,'#9fe8ff',x,1.15,-3,2.8,.2,1)}
 prop(H.bank,'#5b3b27',-4,1,7,1.2,1.2);prop(H.bank,'#8a9099',6.5,-7.4,3.4,1.6,3);bx(H.bank.g,'#d9b23a',6.5,1.6,-6.55,.9,.9,.1);

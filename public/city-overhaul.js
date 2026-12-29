@@ -1,12 +1,19 @@
 // Maverick City immersion pass: animated doors, staffed named interiors, interaction repair, and mod effects.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=21';
-import {fitCityProp} from './city-models.js?v=2';
+import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=22';
+import {fitCityProp} from './city-models.js?v=3';
 const S=()=>G.s,box=new T.BoxGeometry(1,1,1),mats=new Map();
 const material=(c,emissive=false)=>{const k=c+emissive;if(!mats.has(k))mats.set(k,emissive?new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.7,roughness:.45}):new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(k)};
 const mesh=(g,c,x,y,z,sx,sy,sz,glow=false)=>{const m=new T.Mesh(box,material(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
 const doorMap=new Map(),namedRooms=new Map(),returnStack=[];
-function makeDoor(id,p,color='#9b6944'){const d=p.door,g=new T.Group();g.position.set(d.x-1,0,d.z);const frame=mesh(g,'#1a2534',1,1.3,0,2.15,2.7,.22);frame.material=material('#1a2534');const hinge=new T.Group();hinge.position.set(.08,0,.14);g.add(hinge);mesh(hinge,color,.92,1.22,0,1.82,2.42,.14);mesh(hinge,'#d7b46a',1.65,1.2,.1,.09,.09,.08,true);mesh(g,'#39e8ff',1,2.77,0,2.35,.1,.18,true);G.scene.add(g);g.userData.hinge=hinge;doorMap.set(id,g);return g}
+function makeDoor(id,p,color='#9b6944'){
+ const d=p.door,g=new T.Group(),b=p.parts?p:G.buildings.find(b=>b.id===id||p.shellParts?.some(q=>b.parts?.includes(q)));
+ const frontage=b?b.z+b.d/2+.18:id==='chop'?d.z:d.z-1.08;
+ g.position.set(d.x-1,0,frontage);
+ mesh(g,'#293541',-.065,1.33,0,.13,2.66,.16);mesh(g,'#293541',2.065,1.33,0,.13,2.66,.16);mesh(g,'#293541',1,2.61,0,2.26,.13,.16);
+ const hinge=new T.Group();hinge.position.set(.08,0,.14);g.add(hinge);mesh(hinge,color,.92,1.22,0,1.82,2.42,.14);mesh(hinge,'#d7b46a',1.65,1.2,.1,.09,.09,.08);
+ (G.chunkAt?.(d.x,frontage)||G.scene).add(g);g.userData.hinge=hinge;doorMap.set(id,g);if(b?.entryMesh)b.entryMesh.visible=false;if(b?.mesh)b.mesh.attach(g);return g
+}
 const styles={phone:{c:'#168cc4',sign:'S.A.E. ELECTRONICS',wall:'#153e59'},guns:{c:'#87916a',sign:'AMMO & SUPPLY',wall:'#384435'},hospital:{c:'#f0f3f6',sign:'GENERAL HOSPITAL',wall:'#a8c4d5'},court:{c:'#b8a88d',sign:'COMMUNITY COURT',wall:'#665b4c'},diner:{c:'#db8c36',sign:'BURGER STOP',wall:'#713c2c'},dice:{c:'#b58a34',sign:'DICE ALLEY',wall:'#4b3420'},cards:{c:'#9c77c9',sign:'CARD ROOM',wall:'#3a294e'},prison:{c:'#89939b',sign:'COUNTY LOCKUP',wall:'#424b57'},chop:{c:'#a2aa59',sign:'CHOP SHOP',wall:'#424a2c'}};
 for(const [id,p] of Object.entries(PLACES)){if(!p.door||id==='court')continue;makeDoor(id,p,styles[id]?.c||p.c||'#9b6944')}
 function fixture(room,kind,x,z,w,h,d,color='#66584b',angle=0){
@@ -82,7 +89,7 @@ G.hooks.push((dt,t)=>{
  if(inside){const r=namedRooms.get(inside),near=r.spots.find(q=>Math.hypot(q.x-h.x,q.z-h.z)<2.8);G.action=near?{label:near.label,run:near.run}:null;return}
  if(!G.playing||G.car)return;
  for(const id of namedIds){const p=PLACES[id],d=Math.hypot(h.x-p.door.x,h.z-p.door.z);if(d<5.5){G.action={label:'Open '+p.name,run:()=>enterPlace(id),__doorWrapped:true};return}}
- if(G.action&&!G.action.__doorWrapped&&/^Enter\b|^Open\b|^Shop\b|^Go inside\b/.test(G.action.label||'')){const action=G.action,candidates=[...Object.entries(PLACES).map(([id,p])=>({id,door:p.door})),...(G.buildings||[]).map(b=>({id:b.id,door:b.door}))],best=candidates.reduce((a,b)=>{const d=Math.hypot(h.x-b.door.x,h.z-b.door.z);return d<a.d?{b,d}:a},{d:6});if(best.b){const d=doorMap.get(best.b.id)||makeDoor(best.b.id,best.b,'#9b6944');action.__doorWrapped=true;const run=action.run;action.run=()=>animate(d,run)}}
+ if(G.action&&!G.action.__doorWrapped&&/^Enter\b|^Open\b|^Shop\b|^Go inside\b/.test(G.action.label||'')){const action=G.action,candidates=[...Object.entries(PLACES).map(([id,p])=>({id,door:p.door})),...(G.buildings||[]).map(b=>b)],best=candidates.reduce((a,b)=>{const d=Math.hypot(h.x-b.door.x,h.z-b.door.z);return d<a.d?{b,d}:a},{d:6});if(best.b){const d=doorMap.get(best.b.id)||makeDoor(best.b.id,best.b,'#9b6944');action.__doorWrapped=true;const run=action.run;action.run=()=>animate(d,run)}}
 });
 const phoneBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='📱');
 if(phoneBtn)phoneBtn.onclick=()=>{if(!G.playing)return;if(!S().phone)G.oldPhone?.();else if(G.hustle?.open)G.hustle.open();else panel('Phone','Your apps are loading.',(G.phoneApps||[]).map(([i,n,c,fn])=>[n,fn]))};

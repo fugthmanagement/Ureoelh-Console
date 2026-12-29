@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 import {createCitySlots} from './city-save.js?v=1';
-import {startScreen} from './game-start.js?v=3';
+import {startScreen} from './game-start.js?v=4';
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const KEY='ureoelh-citybreakout3d',renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.prepend(renderer.domElement);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.5,900);scene.background=new T.Color('#07101f');scene.fog=new T.Fog('#07101f',75,260);
@@ -32,11 +32,12 @@ for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){const x=bx*STEP,z=bz*STEP,kin
   if(kind==='court'){box(c,'#493d68',x,.15,z,22,.1,18);for(const s of [-9,9]){box(c,'#ccc',x+s,2,z,.3,4,.3);box(c,'#fff',x+s,4,z,.2,1.4,2.2)}p.door={x,z:z+12}}
   else if(kind==='prison'){building(x,z-4,22,16,9);p.door={x,z:z+7}}
   else if(kind==='chop'){box(c,'#182435',x,.15,z,24,.1,24);wall(c,'#246b67',x,z-12,24,.6);wall(c,'#6c7a52',x-12,z,.6,24);p.door={x,z}}
-  else{shop(p,x,z);if(kind==='home')building(x,z-20,22,6,22)}
-  p.shellParts??=c.children.filter(o=>!oldParts.has(o));const s=sign(p.name,p.c,x,kind==='court'?5.6:6.2,kind==='court'?z-9:kind==='chop'?z-11.6:z+4.4,14);c.add(s)}
+  else{shop(p,x,z);if(kind==='home')building(x,z+9,22,6,22)}
+  p.shellParts??=c.children.filter(o=>!oldParts.has(o));const s=sign(p.name,p.c,x,kind==='court'?5.6:6.2,kind==='court'?z-9:kind==='chop'?z-11.6:z+4.4,14);c.add(s);p.signMesh=s}
  else if(park){for(let i=0;i<7;i++)palm(c,x+rnd(-13,13),z+rnd(-13,13))}
- else{for(const [dx,dz] of [[-7.5,-7.5],[7.5,-7.5],[-7.5,7.5],[7.5,7.5]]){const h=Math.abs(bx)<2&&Math.abs(bz)<2?rnd(12,34):rnd(5,13);building(x+dx,z+dz,12,12,h);if(Math.random()<.35)c.add(sign(pick(['BURGERS','24/7','PAWN','MOTEL','BARBER','PIZZA','LIQUOR','WASH','TACOS','DONUTS']),pick(['#45e6ff','#ff5fd2','#ffe14d','#7dff9b','#ff6b6b']),x+dx,4.2,z+dz+6.2,8))}palm(c,x-15,z+rnd(-8,8));palm(c,x+15,z+rnd(-8,8))}}
-for(let i=-8;i<=9;i++){const at=i*STEP+22;for(let t=-162;t<=162;t+=8)box(chunk(at,t),'#c3bd94',at,.018,t,.16,.02,3.4);if(i>=-4&&i<=3)for(let t=-WEST+4;t<=EAST;t+=8)box(chunk(t,at),'#c3bd94',t,.018,at,3.4,.02,.16)}
+ else{for(const [dx,dz] of [[-7.5,-7.5],[7.5,-7.5],[-7.5,7.5],[7.5,7.5]]){const h=Math.abs(bx)<2&&Math.abs(bz)<2?rnd(12,34):rnd(5,13);building(x+dx,z+dz,12,12,h)}palm(c,x-15,z+rnd(-8,8));palm(c,x+15,z+rnd(-8,8))}}
+const onApproach=v=>Math.abs(v-(Math.round((v-22)/44)*44+22))>8;
+for(let i=-8;i<=9;i++){const at=i*STEP+22;for(let t=-162;t<=162;t+=8)if(onApproach(t))box(chunk(at,t),'#c3bd94',at,.018,t,.16,.02,3.4);if(i>=-4&&i<=3)for(let t=-WEST+4;t<=EAST;t+=8)if(onApproach(t))box(chunk(t,at),'#c3bd94',t,.018,at,3.4,.02,.16)}
 
 for(let i=0;i<60;i++){const e=i%4,t=rnd(-160,160),r=HALF+rnd(1,7),x=e<2?t:(e===2?EAST+rnd(1,7):-WEST-rnd(1,7)),z=e>1?t:(e===0?r:-r);palm(chunk(x,z),x,z)}
 // only draw the blocks near the camera and in front of it
@@ -58,7 +59,7 @@ let solidCount=-1,footCount=-1,roofCount=-1,wallIndex=new Map(),footIndex=new Ma
 function addToIndex(index,o){if(!Number.isFinite(o.x+o.z+o.w+o.d))return;for(let i=Math.floor((o.x-o.w)/CELL);i<=Math.floor((o.x+o.w)/CELL);i++)for(let j=Math.floor((o.z-o.d)/CELL);j<=Math.floor((o.z+o.d)/CELL);j++){const k=i+','+j;if(!index.has(k))index.set(k,[]);index.get(k).push(o)}}
 function indexGeometry(){if(solidCount!==solids.length){solidCount=solids.length;wallIndex=new Map();for(const o of solids)addToIndex(wallIndex,o)}if(footCount!==buildings.length||roofCount!==roofs.length){footCount=buildings.length;roofCount=roofs.length;footIndex=new Map();for(const b of buildings)addToIndex(footIndex,{x:b.x,z:b.z,w:b.w/2,d:b.d/2});for(const b of roofs)addToIndex(footIndex,{x:b.x,z:b.z,w:11,d:8})}}
 function obstructs(index,x,z,r){for(let i=Math.floor((x-r)/CELL);i<=Math.floor((x+r)/CELL);i++)for(let j=Math.floor((z-r)/CELL);j<=Math.floor((z+r)/CELL);j++)for(const o of index.get(i+','+j)||[]){if(Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r)return true}return false}
-export function blocked(x,z,r=.5){if(x>500)return !rooms.some(m=>Math.abs(x-m.x)<m.w-r&&Math.abs(z-m.z)<m.d-r&&!m.solids.some(o=>Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r));const main=x>=-WEST-8&&x<=EAST+8&&Math.abs(z)<=HALF+8,sea=z>HALF&&z<HALF+70&&x>=-WEST&&x<=EAST;if(!main&&!sea)return true;indexGeometry();return (r>=.85&&obstructs(footIndex,x,z,r))||obstructs(wallIndex,x,z,r)}
+export function blocked(x,z,r=.5){if(x>500)return !rooms.some(m=>Math.abs(x-m.x)<m.w-r&&Math.abs(z-m.z)<m.d-r&&!m.solids.some(o=>Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r));const main=x>=-WEST-8&&x<=EAST+8&&Math.abs(z)<=HALF+8,sea=z>HALF&&z<HALF+70&&x>=-WEST&&x<=EAST;if(!main&&!sea)return true;indexGeometry();return obstructs(footIndex,x,z,r)||obstructs(wallIndex,x,z,r)}
 // Sweep in small steps; a saved position inside a wall is recovered to nearest valid space.
 export function move(o,dx,dz,r=.5){if(!Number.isFinite(dx)||!Number.isFinite(dz))return;const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.33));if(blocked(o.x,o.z,r)){let found=false;for(let d=.5;d<=12&&!found;d+=.5)for(let a=0;a<16;a++){const x=o.x+Math.cos(a*Math.PI/8)*d,z=o.z+Math.sin(a*Math.PI/8)*d;if(!blocked(x,z,r)){o.x=x;o.z=z;found=true;break}}if(!found)return}for(let i=0;i<n;i++){if(!blocked(o.x+dx/n,o.z,r))o.x+=dx/n;if(!blocked(o.x,o.z+dz/n,r))o.z+=dz/n}}
 /* ---------- state, controls ---------- */
@@ -119,7 +120,7 @@ let batched=false,playT=0,drawAt=performance.now(),slow=0,ratio=Math.min(deviceP
 /* merge the parts of the city that never move into one draw call per material */
 function batch(){batched=true;const keep=new Set([...towers,...buildings.flatMap(b=>b.parts||[]),...Object.values(PLACES).flatMap(p=>p.shellParts||[]),...roofs.map(r=>r.roof)]),roomGroups=new Set(rooms.map(r=>r.g));
  const statics=[...chunks.values(),...scene.children.filter(c=>c.isGroup&&!roomGroups.has(c)&&!c.position.x&&!c.position.z&&c.children.length>40)];
- for(const g of new Set(statics)){const by=new Map();for(const m of g.children){if(!m.isMesh||m.isInstancedMesh||m.children.length||!m.visible||Array.isArray(m.material)||!m.material.isMeshStandardMaterial||m.material.transparent||m.userData.cityProp||keep.has(m))continue;const k=m.geometry.uuid+m.material.uuid;(by.get(k)||by.set(k,[]).get(k)).push(m)}
+ for(const g of new Set(statics)){const by=new Map();for(const m of g.children){if(!m.isMesh||m.isInstancedMesh||m.children.length||!m.visible||Array.isArray(m.material)||!m.material.isMeshStandardMaterial||m.material.transparent||m.userData.cityProp||m.userData.cityMeshAwaiting||keep.has(m))continue;const k=m.geometry.uuid+m.material.uuid;(by.get(k)||by.set(k,[]).get(k)).push(m)}
   for(const list of by.values()){if(list.length<3)continue;const inst=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);list.forEach((m,i)=>{m.updateMatrix();inst.setMatrixAt(i,m.matrix);g.remove(m)});inst.computeBoundingSphere();g.add(inst)}}}
 /* people and cars far from the camera are skipped for this frame only, so game logic is untouched */
 const skipped=[];function draw(){const now=performance.now(),ms=now-drawAt;drawAt=now;

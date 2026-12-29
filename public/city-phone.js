@@ -1,6 +1,6 @@
 // Ride app: cabs, a waypoint you pick on the map, your registered vehicles (track / call) and self-driving.
-import {G,PLACES,say,panel,save,move} from './city3d.js?v=21';
-import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=23';
+import {G,PLACES,say,panel,save,move} from './city3d.js?v=22';
+import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=24';
 const road=v=>Math.round((v-22)/44)*44+22;
 let trip=null,track=null,cab=null;
 const btn=document.createElement('button');btn.id='rideBtn';btn.textContent='🚕 Ride';btn.style.cssText='position:fixed;left:calc(50% + 62px);top:10px;z-index:5';document.body.append(btn);
@@ -29,9 +29,9 @@ function callCab(to){if(current()||trip)return say('A ride is already active.');
 }
 G.acceptBookedRide=c=>{const b=c.booking;if(!b||current())return false;if(here().distanceTo(c.g.position)>8)return false;if(G.s.cash<b.fare){say('Not enough cash for the ride.');return true}c.booking=null;boardRide(c);G.s.cash-=b.fare;save();if(b.to==='cruise')cruise(c);else destination(c,b.to);return true};
 /* registered vehicles */
-const garage=[];
-function sync(){const list=G.s.garage||[];while(garage.length<list.length){const i=garage.length,r=list[i],c=spawnCar(r.kind,r.color,r.x,r.z);c.mine=true;c.reg=i;garage.push(c)}}
-G.register=c=>{if(c.reg!=null)return say('Already registered to you.');if(c.cab)return say('That cab is not for sale.');if(G.s.cash<20)return say('Registration is $20.');G.s.cash-=20;const list=G.s.garage||=[];c.reg=list.length;c.hot=false;c.parked=true;list.push({kind:c.kindIndex,color:'#'+c.g.children.find(m=>m.material?.color).material.color.getHexString(),x:c.g.position.x,z:c.g.position.z});garage.push(c);save();say(`${c.kind.name} is registered to you.`)};
+const garage=[];let garageSave=null;
+function sync(){if(garageSave!==G.s){for(const c of garage){if(c.garageSpawn){c.dead=true;c.g.visible=false;G.scene.remove(c.g)}else{c.reg=null;c.registeredOwnerId=c.previousOwnerId??null}}garage.length=0;garageSave=G.s}const list=G.s.garage||[];while(garage.length<list.length){const i=garage.length,r=list[i],c=spawnCar(r.kind,r.color,r.x,r.z);c.mine=true;c.reg=i;c.registeredOwnerId='player';c.garageSpawn=true;garage.push(c)}}
+G.register=c=>{sync();if(c.reg!=null)return say('Already registered to you.');if(c.cab)return say('That cab is not for sale.');if(G.s.cash<20)return say('Registration is $20.');G.s.cash-=20;const list=G.s.garage||=[];c.reg=list.length;c.previousOwnerId=c.registeredOwnerId;c.registeredOwnerId='player';c.hot=false;c.parked=true;list.push({kind:c.kindIndex,color:'#'+c.g.children.find(m=>m.material?.color).material.color.getHexString(),x:c.g.position.x,z:c.g.position.z});garage.push(c);save();say(`${c.kind.name} is registered to you.`)};
 const mine=()=>panel('My vehicles',garage.length?'Track it on the radar, or have it drive to you.':'Nothing registered yet. Drive a car into the Chop Shop.',garage.flatMap(c=>[[`📍 Track ${c.kind.name} #${c.reg+1}`,()=>{track=c;say('Tracking it on the radar (green).')}],[`📲 Call ${c.kind.name} #${c.reg+1}`,()=>{const h=here();if(c===G.car)return say('You are in it.');if(trip)return say('A ride is already active.');drive(c,{x:h.x+3,z:h.z},()=>say('Your ride is here.'));say('It is coming to you.')}]]));
 btn.onpointerdown=e=>{e.preventDefault();if(!G.playing)return;const c=current(),active=trip?.c===c;
  panel('Ride app',null,[...(c?[['📍 Follow waypoint',()=>destinations('Where to?',to=>destination(c,to))],['🌀 Just drive around',()=>cruise(c)],...(active&&G.car?[['✋ Stop auto-drive',()=>{stop(c);say('You have the wheel.')}]]:[]),...(G.ride?[['🚪 End ride',()=>G.leaveRide?.()]]:[])]:[['🚕 Call a cab',()=>destinations('Cab',callCab,[['🌀 Just drive around — $15',()=>callCab('cruise')]])]]),['🚗 My vehicles',mine],['🗺 Set waypoint',()=>pickSpot(to=>{if(c)destination(c,to);else say('Waypoint set.')})]])};

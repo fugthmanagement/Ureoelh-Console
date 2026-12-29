@@ -1,13 +1,11 @@
 // Manhattan-style skyline, ATMs set into buildings, the military tank and random street encounters.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save} from './city3d.js?v=21';
-import {spawnCar} from './city-cars.js?v=23';
+import {G,say,panel,save} from './city3d.js?v=22';
+import {spawnCar} from './city-cars.js?v=24';
 const unit=new T.BoxGeometry(1,1,1),rnd=(a,b)=>a+Math.random()*(b-a);
-/* upper floors on the blocks you walk between */
-for(const m of [...G.towers]){if(Math.random()<.2)continue;let {x,z}=m.position,w=m.scale.x*.8,d=m.scale.z*.8,top=m.scale.y+.6;for(let i=0;i<(Math.random()<.45?2:1);i++){const h=rnd(12,34),t=new T.Mesh(unit,m.material);t.position.set(x,top+h/2,z);t.scale.set(w,h,d);m.parent.add(t);top+=h;w*=.66;d*=.66}
- if(Math.random()<.35){const s=new T.Mesh(unit,new T.MeshBasicMaterial({color:'#c9d4e4'}));s.position.set(x,top+5,z);s.scale.set(.3,10,.3);m.parent.add(s)}}
-/* skyline across the water */
-const far=new T.InstancedMesh(unit,new T.MeshBasicMaterial({color:'#2c3656'}),150),o=new T.Object3D();for(let i=0;i<150;i++){const a=i/150*6.283+rnd(-.02,.02),r=rnd(245,330),h=rnd(25,110);o.position.set(Math.cos(a)*r,h/2-3,Math.sin(a)*r);o.scale.set(rnd(9,20),h,rnd(9,20));o.updateMatrix();far.setMatrixAt(i,o.matrix)}G.scene.add(far);
+/* Real district meshes are the only skyline. The old procedural tower extensions
+   and circular scatter were laid out for the pre-expansion map; they now overlap
+   homes, parks and active traffic corridors, so never add them. */
 /* ATMs sit in the wall of the closest building */
 for(const a of G.atms||[]){let best=null,bd=1e9;for(const m of G.towers){const hw=m.scale.x/2+.08,hd=m.scale.z/2+.08,{x,z}=m.position;for(const [px,pz,nx,nz] of [[x+hw,z,1,0],[x-hw,z,-1,0],[x,z+hd,0,1],[x,z-hd,0,-1]]){const d=Math.hypot(px-a.x,pz-a.z);if(d<bd&&!G.blocked(px+nx*1.2,pz+nz*1.2,.3)){bd=d;best={px,pz,nx,nz}}}}
  if(best&&a.g){a.g.position.set(best.px-best.nx*.25,0,best.pz-best.nz*.25);a.g.rotation.y=Math.atan2(best.nx,best.nz);a.x=best.px+best.nx;a.z=best.pz+best.nz}}

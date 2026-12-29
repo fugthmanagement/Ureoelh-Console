@@ -1,7 +1,7 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=21';
-import {cars,spawnCar,leave} from './city-cars.js?v=23';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=22';
+import {cars,spawnCar,leave} from './city-cars.js?v=24';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -18,7 +18,7 @@ for(let xi=4;xi<=9;xi++)for(let zi=-3;zi<=3;zi++){
  const x=xi*44,z=zi*44,g=area(x,z),main=x===264&&z===0,home=x===220&&z===-88,gasBlock=x===308&&z===44,park=(xi+zi+16)%6===0&&!main&&!home&&!gasBlock;
  bx(g,park?'#365c42':'#687178',x,.025,z,32,.05,32);
  if(main){const m=block('#cabba8',x,z,28,21,16,'courthouse');PLACES.courthouse.shellParts=[m];PLACES.courthouse.door={x,z:z+12};continue}
- if(home){const m=block('#855644',x,z,25,21,18,'apartment');PLACES.home.x=x;PLACES.home.z=z;PLACES.home.door={x,z:z+12};PLACES.home.name='YOUR PROJECTS';PLACES.home.shellParts=[m];continue}
+ if(home){const m=block('#855644',x,z,25,21,18,'apartment');const p=PLACES.home;G.retiredHomeFacade={x:p.x,z:p.z,shellParts:p.shellParts};p.signMesh?.removeFromParent();PLACES.home.x=x;PLACES.home.z=z;PLACES.home.door={x,z:z+12};PLACES.home.name='YOUR PROJECTS';PLACES.home.shellParts=[m];continue}
  if(gasBlock){block('#b59048',x,z-5,22,15,6,'store');bx(g,'#b3a08d',x,4.3,z+8,19,.45,7);for(const dx of [-6,6]){block('#c23b3b',x+dx,z+8,1.3,1.3,2);bx(g,'#78828a',x+dx,2.2,z+5,.4,4.2,.4)}continue}
  if(park){for(const xx of [-9,9])for(const zz of [-7,7]){const tree=bx(g,'#365942',x+xx,2,z+zz,1,4,1);tree.userData.cityProp='city/tree';tree.userData.propSize=[3,5,3];}bx(g,'#5c6169',x,.09,z,16,.06,3);continue}
  const apt=zi<0||xi<6;
@@ -40,6 +40,22 @@ for(let xi=-7;xi<=-4;xi++)for(let zi=-3;zi<=3;zi++){
   const b=buildings.at(-1);b.name=kind==='store'?shopNames[(shopIndex++)%shopNames.length]:kind==='apartment'?'Westhaven Apartments':'Residence';
   b.district=zi<0?'Maple Heights':xi<=-6?'Foundry Quarter':'Westwood';
  }
+}
+// Businesses use vacant existing registered lots. Keeping their IDs preserves saves, avoids
+// duplicate collision volumes and prevents facade meshes spilling into a roadway.
+const specialStores=[
+ ['jewels','ICE BOX JEWELERS',190,-124,'city-kit/low-building-3'],
+ ['bank','FIRST CITY BANK',222,-124,'city-kit/low-building-6'],
+ ['club','CLUB PULSE',258,-124,'city-kit/low-building-7'],
+ ['lounge','VELVET LOUNGE',292,-124,'city-kit/low-building-9'],
+ ['pet','PET SHOP',296,46,'city-kit/small-building-3']
+];
+const reserved=new Set(Object.values(PLACES).flatMap(p=>p.shellParts||[]));
+G.specialStorefronts={};
+for(const [id,name,x,z,asset] of specialStores){
+ const b=buildings.filter(b=>b.x>166&&!b.specialId&&!b.parts.some(p=>reserved.has(p))&&b.kind!=='courthouse').sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
+ if(!b)continue;
+ b.specialId=id;b.kind='store';b.name=name;b.asset=asset;G.specialStorefronts[id]=b;
 }
 // Address records are stable, data-only and available to GPS/phone/map consumers.
 const streets=['Maple Avenue','Union Street','Foundry Drive','Cedar Avenue','Harbor Road','Elm Street','Civic Way','Broadway','East Avenue','Vista Drive','Juniper Road','Park Place','Linden Street','West Avenue','Lake Drive','Grove Avenue','Market Road','Crown Street'];

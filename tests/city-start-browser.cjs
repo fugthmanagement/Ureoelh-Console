@@ -1,0 +1,25 @@
+// Verify the redesigned city-specific start shell against the real city.html entry point.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),{serve}=require('./vector-browser.cjs');
+(async()=>{const server=await serve(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio','--no-sandbox']});
+try{const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true}),errors=[];
+page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());
+await page.addInitScript(()=>{if(!sessionStorage.getItem('seed-city-start')){sessionStorage.setItem('seed-city-start','1');localStorage.setItem('ureoelh-citybreakout3d',JSON.stringify({savedAt:Date.now(),cash:999999,bank:2208159.3982383935,rep:1,chapter:1,hp:100,x:22,z:22,clock:0,owned:['Fists'],weapon:'Fists'}))}});
+await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded'});
+await page.waitForSelector('#loading',{state:'detached',timeout:45000});await page.waitForSelector('#gs.city-start');
+const layout=await page.evaluate(()=>{const m=document.querySelector('#gs.city-start'),c=m.querySelector('.c'),p=document.querySelector('#mvpause'),s=getComputedStyle(m);return {bg:s.backgroundImage,color:s.backgroundColor,menuWidth:c.getBoundingClientRect().width,screenWidth:innerWidth,menuHeight:c.getBoundingClientRect().height,screenHeight:innerHeight,columns:getComputedStyle(c).gridTemplateColumns,aside:getComputedStyle(c.querySelector('.left')).backgroundImage,pauseAside:getComputedStyle(p.querySelector('.left')).backgroundImage,overflow:m.scrollWidth-m.clientWidth}});
+assert.equal(layout.bg,'none');assert.equal(layout.color,'rgb(178, 197, 153)');assert.equal(layout.menuWidth,layout.screenWidth);assert.equal(layout.menuHeight,layout.screenHeight);assert.equal(layout.aside,layout.pauseAside);assert.equal(layout.overflow,0);
+assert.ok(await page.getByText('$999,999.00',{exact:true}).isVisible());assert.ok(await page.getByText('$2,208,159.40',{exact:true}).isVisible());
+await page.screenshot({path:'/tmp/maverick-start-landscape.png'});
+await page.locator('#gs [data-a=load]').tap();assert.equal(await page.locator('#gs [data-section=load]').isVisible(),true);assert.equal(await page.locator('#gs [data-saves] button').count(),3);
+await page.locator('#gs [data-a=acct]').tap();assert.equal(await page.locator('#gs form input[type=email]').isVisible(),true);
+await page.locator('#gs [data-a=back]').tap();assert.equal(await page.locator('#gs [data-section=game]').isVisible(),true);
+await page.locator('#gs [data-a=settings]').tap();assert.equal(await page.locator('#mvpause').isVisible(),true);await page.locator('#mvresume').tap();assert.equal(await page.locator('#gs').isVisible(),true);
+await page.locator('#gs [data-a=cont]').tap();await page.waitForFunction(()=>window.__city.playing);assert.equal(await page.locator('#gs').isVisible(),false);assert.equal(await page.evaluate(()=>window.__city.s.cash),999999);await page.evaluate(()=>{let G=window.__city;G.saveSlots.save(1,{...G.s,cash:321,bank:2000},'Browser test save')});
+await page.setViewportSize({width:390,height:844});await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('#loading',{state:'detached',timeout:45000});await page.waitForSelector('#gs.city-start');await page.screenshot({path:'/tmp/maverick-start-portrait.png'});
+const portrait=await page.evaluate(()=>{const m=document.querySelector('#gs.city-start'),c=m.querySelector('.c');return {screenWidth:innerWidth,menuWidth:c.getBoundingClientRect().width,overflow:m.scrollWidth-m.clientWidth,visible:[...m.querySelectorAll('.nav button:not([hidden])')].every(b=>b.getBoundingClientRect().width>0)}});assert.equal(portrait.menuWidth,portrait.screenWidth);assert.equal(portrait.overflow,0);assert.equal(portrait.visible,true);
+await page.locator('#gs [data-a=load]').tap();page.once('dialog',d=>d.accept());await page.getByText('Slot 1 · Browser test save',{exact:false}).tap();await page.waitForLoadState('domcontentloaded');await page.waitForFunction(()=>window.__city?.playing&&window.__city.s.cash===321,null,{timeout:45000});
+assert.equal(await page.locator('#gs').isVisible(),false);
+await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('#loading',{state:'detached',timeout:45000});await page.waitForSelector('#gs.city-start');
+page.once('dialog',d=>d.accept());await page.locator('#gs [data-a=new]').tap();await page.waitForFunction(()=>window.__city?.playing&&window.__city.s.cash===12);assert.equal(await page.locator('#gs').isVisible(),false);assert.deepEqual(errors,[]);
+console.log('Opaque pause-style start, rounded currency, mobile portrait / landscape, load slot / account / settings / continue / new game pass',layout,portrait);
+}finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

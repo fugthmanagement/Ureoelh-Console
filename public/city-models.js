@@ -1,6 +1,6 @@
 // Offline-first GLB registry and shared neon-New-York material system for Maverick City.
 import * as T from './vendor/three.module.js';
-import {G} from './city3d.js?v=21';
+import {G} from './city3d.js?v=22';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {clone as cloneSkinned} from './vendor/SkeletonUtils.js';
 const loader=new GLTFLoader(),cache=new Map();
@@ -21,14 +21,16 @@ G.cityModels={load:loadCityModel,attach:attachCityModel,preload:preloadCityModel
 // with a centered base, so art and collision agree regardless of the original pivot.
 const propCache=new Map();
 export async function fitCityProp(id,parent,{position=[0,0,0],size=[1,1,1],yaw=0,hide=[]}={}) {
+ if(!parent||size.some(v=>!Number.isFinite(v)||v<=0))return null;
+ for(const m of hide)if(m?.userData)m.userData.cityMeshAwaiting=true;
  const path='./assets/models/'+id+'.glb';
  if(!propCache.has(id))propCache.set(id,loader.loadAsync(new URL(path,import.meta.url).href).then(g=>g.scene).catch(e=>{propCache.delete(id);return null}));
  const source=await propCache.get(id);if(!source)return null;
  const model=source.clone(true),fit=new T.Group(),holder=new T.Group();model.updateMatrixWorld(true);
- const b=new T.Box3().setFromObject(model),d=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
- if(!Number.isFinite(d.x+d.y+d.z)||d.x<.001||d.z<.001)return null;
+ const b=new T.Box3().setFromObject(model,true),d=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
+ if(!Number.isFinite(d.x+d.y+d.z)||d.x<.001||d.y<.00001||d.z<.001)return null;
  model.position.sub(new T.Vector3(c.x,b.min.y,c.z));fit.add(model);
  fit.scale.set(size[0]/d.x,size[1]/Math.max(.001,d.y),size[2]/d.z);holder.add(fit);holder.position.set(...position);holder.rotation.y=yaw;
- holder.userData.cityMesh=id;holder.userData.cityLodFallback=hide;parent.add(holder);for(const m of hide){m.visible=false;m.userData.cityMeshReplaced=true;}return holder;
+ holder.userData.cityMesh=id;holder.userData.cityLodFallback=hide;holder.userData.fitFootprint={width:size[0],height:size[1],depth:size[2]};parent.add(holder);for(const m of hide){m.visible=false;m.userData.cityMeshReplaced=true;delete m.userData.cityMeshAwaiting;}return holder;
 }
 G.fitCityProp=fitCityProp;

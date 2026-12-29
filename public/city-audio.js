@@ -1,5 +1,5 @@
 // Maverick City Radio: CC0 local soundtrack, streaming player, downloads, offline caching and original procedural SFX.
-import {G,say,save} from './city3d.js?v=21';
+import {G,say,save} from './city3d.js?v=22';
 const BASE='./audio/maverick-city/',CACHE='maverick-city-radio-v1',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let sceneMode='menu',tracks=[],index=0,unlocked=false,userPaused=false,ctx=null,master=null,sfxGain=null,loading=false,lastMaster=-1,lastSfx=-1;
 const audio=new Audio();audio.preload='metadata';audio.loop=false;audio.volume=.7;
@@ -38,11 +38,12 @@ audio.addEventListener('ended',()=>{if(shuffle&&tracks.length>1){let n=index;whi
 audio.addEventListener('play',()=>{if(tracks[index]){title.textContent=tracks[index].title;artist.textContent=tracks[index].artist+' · '+tracks[index].mood}});
 G.cityAudio={open,close,isActive:()=>!audio.paused,setScene(mode){sceneMode=mode;if(mode!=='game'&&root.hidden){audio.pause();persist()}else if(mode==='game'&&unlocked&&!userPaused&&tracks.length&&musicLevel()>0)audio.play().catch(()=>{})},play:()=>{userPaused=false;unlock();audio.play().catch(()=>{})},pause:()=>{userPaused=true;audio.pause()},next,prev,sfx(kind='ui',weapon=''){
  const c=audioContext();if(!c)return;if(c.state==='suspended')c.resume().catch(()=>{});const now=c.currentTime,g=c.createGain();g.gain.setValueAtTime(Math.max(.0001,sfxLevel()),now);g.connect(sfxGain||master||c.destination);
- const osc=(freq,type,dur,peak=.15,end=freq*.55)=>{const o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,now);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),now+dur);v.gain.setValueAtTime(peak,now);v.gain.exponentialRampToValueAtTime(.001,now+dur);o.connect(v);v.connect(g);o.start(now);o.stop(now+dur+.02)};
+ const osc=(freq,type,dur,peak=.15,end=freq*.55,delay=0)=>{const at=now+delay;const o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,at);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),at+dur);v.gain.setValueAtTime(peak,at);v.gain.exponentialRampToValueAtTime(.001,at+dur);o.connect(v);v.connect(g);o.start(at);o.stop(at+dur+.02)};
  if(kind==='gun'){const f={Pistol:145,Revolver:95,Uzi:230,SMG:205,Shotgun:70,Carbine:175}[weapon]||150;osc(f,'sawtooth',weapon==='Shotgun'?.24:.12,weapon==='Shotgun'?.42:.24,f*.18);osc(f*2.7,'square',.035,.06,40)}
  else if(kind==='punch'){osc(95,'triangle',.09,.18,42)}
  else if(kind==='hit'){osc(62,'sawtooth',.18,.22,28)}
  else if(kind==='door'){osc(210,'triangle',.18,.09,120)}
+ else if(kind==='notice'){osc(820,'sine',.12,.09,820);osc(1240,'sine',.18,.07,1020,.08)}
  else if(kind==='ui'){osc(620,'sine',.045,.045,840)}
  setTimeout(()=>g.disconnect(),500);
 },applyVolumes:volumes,getCurrent:()=>tracks[index]||null};
