@@ -2,7 +2,7 @@
 import {G,PLACES,person,panel,say,save} from './city3d.js?v=19';
 const now=()=>G.s.clock||0;
 const clock=t=>{const h=(16+t/40)%24,m=Math.floor((h-Math.floor(h))*60);return 'Day '+(Math.floor((16+t/40)/24)+1)+' · '+String(Math.floor(h)).padStart(2,'0')+':'+String(m).padStart(2,'0')};
-const ledger=()=>{const card=G.s.card||={};card.fines||=[];card.courtSeq=Math.max(card.courtSeq||0,...card.fines.map(f=>Number(f.id)||0));for(const f of card.fines){f.id??=++card.courtSeq;f.actorId??='player';f.hearingAt??=now()+Math.max(40,f.due||120);f.room??='ABC'[(f.id-1)%3];f.status??=f.warrant?'warrant':'scheduled';f.paid??=false;}return card};
+const ledger=()=>{const card=G.s.card||={};card.fines||=[];card.courtSeq=Math.max(card.courtSeq||0,...card.fines.map(f=>Number(f.id)||0));for(const f of card.fines){f.id??=++card.courtSeq;f.actorId??='player';f.hearingAt??=now()+Math.max(40,f.due||120);f.room??='ABC'[(f.id-1)%3];f.status??=f.warrant?'warrant':'scheduled';f.paid??=false;if(f.status==='paid'){f.paid=true;f.status=f.heardAt!=null?'closed':f.warrant?'warrant':'scheduled';}}return card};
 const events=(kind,c)=>G.events?.emit(kind,{caseId:c.id,actorId:c.actorId,charge:c.charge,room:c.room,amount:c.amt,state:c.status});
 function issue(actorId,charge='Public-order offence',amt=50){
  if(actorId===undefined||actorId===null)return null;
