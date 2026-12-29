@@ -1,5 +1,5 @@
 // CARDINAL: the city director. State -> District -> Street (city-goap) -> Agent. Shared events, records, residents, police budget.
-import {G,person,panel,say,save} from './city3d.js?v=21';
+import {G,person,panel,say,save} from './city3d.js?v=22';
 import {agent} from './goap.js?v=1';
 import {POP,DISTRICTS as DIST} from './city-population.js?v=2';
 export {POP};
@@ -28,7 +28,9 @@ G.events.on('trafficIncident',e=>{if(e.playerResponsible)return;const id=e.drive
 function records(){const c=S(),playerCases=(G.court?.cases||c.fines).filter(f=>(f.actorId??'player')==='player'),due=playerCases.filter(f=>!f.paid).reduce((a,f)=>a+(f.amt||0),0),d=district();
  panel('📋 City records',`${d} · officers ${U.officers}/50 · your fines owed $${due} · population ${POP.length}`,[
   ['Your citations and court dates',()=>{if(G.court?.openPhone)G.court.openPhone();else say('Court docket is unavailable right now.')}],
-  ['Police dispatch',()=>panel('Cardinal dispatch',((G.dispatch?.missions||[]).slice(-12).reverse().map(m=>'#'+m.id+' '+m.charge+' · '+m.state+(m.outcome?' · '+m.outcome:'')+((m.unitId||m.lastUnitId)?' · '+(m.unitId||m.lastUnitId):'')).join(' • '))||'No calls.',[['Close',()=>{}]])],
+  ['Police departments & precincts',()=>panel('County jurisdictions',(G.police?.departments||[]).map(d=>d.name+' · '+d.precincts.join(', ')).join(' • '),[['Current precinct',()=>say(G.police?.jurisdictionAt(me()).name+' · '+G.police?.jurisdictionAt(me()).precinct)],['Back',records]])],
+  ['Arrest record',()=>panel('Arrest history',(G.s.arrests||[]).slice(-12).reverse().map(a=>a.type+' · '+a.charge+' · '+a.precinct).join(' • ')||'No arrests recorded.',[['Back',records]])],
+  ['Police dispatch',()=>panel('Cardinal dispatch',((G.dispatch?.missions||[]).slice(-12).reverse().map(m=>'#'+m.id+' '+m.charge+' · '+(m.precinct||'City')+' · '+m.state+(m.outcome?' · '+m.outcome:'')+((m.unitId||m.lastUnitId)?' · '+(m.unitId||m.lastUnitId):'')).join(' • '))||'No calls.',[['Close',()=>{}]])],
   ['Recent events',()=>panel('Recent events',c.log.join(' • ')||'Quiet so far.',[['Close',()=>{}]])],
   ['Who lives here',()=>{const l=POP.filter(r=>r.district===d&&r.role==='civilian').slice(0,8);panel(d+' residents',l.map(r=>`${r.name}, ${r.job}, $${r.cash}`).join(' • '),[['Close',()=>{}]])}],['Close',()=>{}]])}
 G.records=records;

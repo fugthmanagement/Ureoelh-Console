@@ -1,9 +1,9 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=21';
+import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=22';
 import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=2';
 import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=2';
-import {line,exchange} from './city-dialogue.js?v=1';
+import {line,exchange} from './city-dialogue.js?v=2';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);

@@ -1,7 +1,7 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=21';
+import {G} from './city3d.js?v=22';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);
@@ -57,8 +57,8 @@ function shouldStop(p,yaw,{emergency=false}={}){const a=approach(p,yaw);if(!a||i
 // Swept intersection entry: a diagonal turning waypoint must obey the signal on
 // the street it enters FROM, not the instantaneous facing angle. Cars already
 // inside drain on any phase so yellow changes cannot trap them.
-function entry(p,q,s){if(inside(s,p)||!inside(s,q))return null;const dx=q.x-p.x,dz=q.z-p.z;let enter=0,axis=null;
- for(const [v,d,c,a] of [[p.x,dx,s.x,'ew'],[p.z,dz,s.z,'ns']]){if(Math.abs(v-c)<stopHalf)continue;if(Math.abs(d)<1e-9)return null;const edge=c+(v<c?-stopHalf:stopHalf),t=(edge-v)/d;if(t<0||t>1)return null;if(t>=enter){enter=t;axis=a}}
+function entry(p,q,s,r=stopHalf){if(inside(s,p,r)||!inside(s,q,r))return null;const dx=q.x-p.x,dz=q.z-p.z;let enter=0,axis=null;
+ for(const [v,d,c,a] of [[p.x,dx,s.x,'ew'],[p.z,dz,s.z,'ns']]){if(Math.abs(v-c)<r)continue;if(Math.abs(d)<1e-9)return null;const edge=c+(v<c?-r:r),t=(edge-v)/d;if(t<0||t>1)return null;if(t>=enter){enter=t;axis=a}}
  return axis?{axis,t:Math.max(0,Math.min(1,enter))}:null}
 function gateStep(c,p,q,vehicles,{emergency=false}={}){for(const s of signals.values()){const e=entry(p,q,s);if(!e)continue;const holder=reservations.get(s);const occupied=vehicles.some(v=>v!==c&&v.g?.visible&&!v.dead&&inside(s,v.g.position,6.6)&&(!v.parked||Math.abs(v.roll||v.v||0)>0.1));if((!emergency&&!isGreen(s,e.axis))||(holder&&holder!==c)||occupied){const t=Math.max(0,e.t-.03);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,blocked:true,signal:s,axis:e.axis}}
  reservations.set(s,c);return {...q,blocked:false,signal:s,axis:e.axis}}return {...q,blocked:false}}
@@ -68,7 +68,15 @@ function pedestrianAhead(p,yaw,range=7){const fx=Math.sin(yaw),fz=Math.cos(yaw);
 function stepVehicle(c,to,dt,speed=12,{emergency=false}={}){const p=c.g.position,d=dist(p,to);if(c.policeHold>0&&!emergency){c.roll=0;return 'waiting'}if(d<.35){c.roll=0;return 'arrived'}const yaw=Math.atan2(to.x-p.x,to.z-p.z),vehicles=[...(G.cars||[]),...(G.trafficPolice||[])],near=Math.min(8,d);c.g.rotation.y=yaw;
  if(pedestrianAhead(p,yaw,Math.min(near,5))){c.roll=0;return 'waiting'}if(!clearAhead(c,p,yaw,vehicles,near)){c.roll=0;return 'obstacle'}
  const n=Math.min(d,speed*dt);const raw={x:p.x+Math.sin(yaw)*n,z:p.z+Math.cos(yaw)*n},q=gateStep(c,p,raw,vehicles,{emergency});if(!free(p,q)){c.roll=0;return 'blocked'}const actual=dist(p,q);p.x=q.x;p.z=q.z;c.roll=actual/Math.max(dt,.001);if(q.blocked){c.roll=0;return 'waiting'}return 'moving'}
-const recent=new Map();
-function incident(kind,c,other=null,details={}){const id=c.driverRecord?.id??c.trafficId??'unknown',victim=other?.driverRecord?.id??other?.trafficId??other?.rid??'none',k=kind+':'+id+':'+victim;if(clock-(recent.get(k)??-999)<10)return false;recent.set(k,clock);const p=c.g.position,playerResponsible=G.car===c;const data={kind,driverId:playerResponsible?'player':id,playerResponsible,playerDriver:playerResponsible,x:p.x,z:p.z,position:{x:p.x,z:p.z},otherId:victim,vehicleId:c.trafficId,amount:kind==='red-light'?80:kind==='collision'?150:100,...details};G.events?.emit('trafficIncident',data);G.events?.emit('traffic-incident',{...data,vehicle:c});return data}
-G.traffic={signals,net,route,laneRoute,nearest,free,rebuild,update,approach,signalAt,isGreen,canCross,shouldStop,clearAhead,pedestrianAhead,stepVehicle,gateStep,reservations,incident,get time(){return clock}};
+// Cameras watch the actual stop line, not proximity to a red light. Entering on green/yellow
+// and leaving during red, reversing away, or stopping before the crosswalk does not issue a notice.
+function manualCrossing(c,p,q){if(!c||c.dead||dist(p,q)<.015)return null;
+ for(const sig of signals.values()){const crossed=entry(p,q,sig,6.0);if(!crossed)continue;
+  const yellow=sig.phase==='yellow'&&sig.next!==crossed.axis;if(isGreen(sig,crossed.axis)||yellow)return null;
+  const event=incident('red-light',c,null,{source:'camera',signal:{x:sig.x,z:sig.z,axis:crossed.axis},phase:sig.phase});return event||null;
+ }return null
+}
+const recent=new Map();let seq=0;
+function incident(kind,c,other=null,details={}){const id=c.driverRecord?.id??c.trafficId??'unknown',victim=other?.driverRecord?.id??other?.trafficId??other?.rid??'none',k=kind+':'+(c.trafficId??id)+':'+victim+(details.signal?':'+details.signal.x+','+details.signal.z:'');if(clock-(recent.get(k)??-999)<10)return false;recent.set(k,clock);const p=c.g.position,playerResponsible=G.car===c;const data={kind,eventId:Date.now().toString(36)+'-'+(++seq),registeredOwnerId:c.reg!=null?'player':c.registeredOwnerId??(c.driverRecord?.id??null),driverId:playerResponsible?'player':id,playerResponsible,playerDriver:playerResponsible,x:p.x,z:p.z,position:{x:p.x,z:p.z},otherId:victim,vehicleId:c.trafficId,amount:kind==='red-light'?80:kind==='collision'?150:100,...details};G.events?.emit('trafficIncident',data);G.events?.emit('traffic-incident',{...data,vehicle:c});return data}
+G.traffic={signals,net,route,laneRoute,nearest,free,rebuild,update,approach,signalAt,isGreen,canCross,shouldStop,clearAhead,pedestrianAhead,stepVehicle,gateStep,reservations,incident,manualCrossing,get time(){return clock}};
 let refresh=0;G.hooks.push(dt=>{if((refresh-=dt)<=0){refresh=3;rebuild()}}); 

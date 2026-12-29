@@ -1,7 +1,6 @@
-import {fitCityProp} from './city-models.js?v=2';
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=21';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=22';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=1';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
@@ -15,20 +14,33 @@ let strays=null,mine=null;
 const crew=createCrew({leader:()=>G.hero.position,facing:()=>G.hero.rotation.y,enemies:()=>[],move,los:(a,b)=>G.los(a,b),pose:()=>{}});
 function setDog(k){if(mine){G.scene.remove(mine);crew.clear();mine=null}if(!k)return;mine=animal(k);const h=G.hero.position;mine.position.set(h.x+1.5,0,h.z+1.5);crew.add({name:k,g:mine})}
 /* pet shop */
-const shop={x:HALF+130,z:40};const shopFallback=bx(G.scene,'#2e6b57',shop.x,2.5,shop.z+6,14,5,6);fitCityProp('city-kit/small-building-3',G.scene,{position:[shop.x,0,shop.z+6],size:[14,5,6],hide:[shopFallback]});solids.push({x:shop.x,z:shop.z+6,w:7,d:3});bx(G.scene,'#ffd23c',shop.x,5.6,shop.z+3,10,1,.3);
-const sign=document.createElement('canvas');sign.width=256;sign.height=64;{const g=sign.getContext('2d');g.fillStyle='#10231c';g.fillRect(0,0,256,64);g.fillStyle='#ffd23c';g.font='bold 36px system-ui';g.textAlign='center';g.fillText('PET SHOP',128,44)}
-const sm=new T.Mesh(new T.PlaneGeometry(8,2),new T.MeshBasicMaterial({map:new T.CanvasTexture(sign),side:2}));sm.position.set(shop.x,4,shop.z+2.9);sm.rotation.y=Math.PI;G.scene.add(sm);
+// The pet shop now takes an existing registered storefront instead of occupying the east road.
+const shop=G.specialStorefronts?.pet?.door||{x:308,z:57.6};
 function petShop(){const s=S(),own=s.pets||=[];panel('Pet Shop','Dogs walk with you and fight for you. Snakes and frogs live in your apartment.',Object.entries(KIND).map(([k,a])=>[own.includes(k)?(a.dog?(s.dog===k?`Leave ${a.name} home`:`Walk your ${a.name}`):`${a.name} is at home`):`${a.name} — $${a.price}`,()=>{if(!own.includes(k)){if(s.cash<a.price)return say('You need $'+a.price+'.');s.cash-=a.price;own.push(k);say(a.name+' is yours.')}if(a.dog){s.dog=s.dog===k?null:k;setDog(s.dog)}save()}]))}
 let homeShown='';function homePets(){const home=rooms.find(r=>r.id==='home'),list=(S().pets||[]).filter(k=>k!==S().dog);if(!home||list.join()===homeShown)return;homeShown=list.join();home.pets?.forEach(p=>home.g.remove(p));home.pets=list.map((k,i)=>{const g=animal(k,home.g);g.position.set(-2+i*1.6,0,4);g.rotation.y=Math.PI;return g})}
-/* ---- elevated train on a rounded loop, so the skyline is not all square ---- */
-const R=60,E=HALF-6,L=2*(E-R),ARC=Math.PI/2*R,TOTAL=4*(L+ARC);
-function track(s){s=((s%TOTAL)+TOTAL)%TOTAL;const side=s/(L+ARC)|0,u=s-side*(L+ARC),a=side*Math.PI/2;let x,z,h;
- if(u<L){x=E;z=-(E-R)+u;h=0}else{const t=(u-L)/R;x=E-R+Math.cos(t)*R;z=E-R+Math.sin(t)*R;h=-t}
- const c=Math.cos(a),n=Math.sin(a);return {x:x*c-z*n,z:x*n+z*c,h:h-a}}
-const rails=new T.InstancedMesh(unit,new T.MeshStandardMaterial({color:'#59616e'}),Math.ceil(TOTAL/4)*2),o=new T.Object3D();let n=0;
-for(let s=0;s<TOTAL;s+=4){const p=track(s);o.position.set(p.x,8.6,p.z);o.rotation.set(0,p.h,0);o.scale.set(3.4,.35,4.3);o.updateMatrix();rails.setMatrixAt(n++,o.matrix);if(n%7===1){o.position.y=4.3;o.scale.set(.7,8.6,.7);o.updateMatrix();rails.setMatrixAt(n++,o.matrix)}}rails.count=n;rails.computeBoundingSphere();G.scene.add(rails);
+/* ---- elevated train: perimeter right-of-way, never a column in an active traffic lane. ---- */
+const left=G.bounds.minX-2,right=G.bounds.maxX+8,north=G.bounds.minZ-2,south=G.bounds.maxZ+2,R=11;
+const X=(right-left)/2,Z=(south-north)/2,CX=(left+right)/2,CZ=(north+south)/2,arc=Math.PI*R/2,vert=2*(Z-R),horiz=2*(X-R),TOTAL=2*(vert+horiz)+4*arc;
+const trackParts=[
+ [vert,u=>[X,-Z+R+u,0]],
+ [arc,u=>[X-R+R*Math.cos(u/R),Z-R+R*Math.sin(u/R),-u/R]],
+ [horiz,u=>[X-R-u,Z,-Math.PI/2]],
+ [arc,u=>[-X+R+R*Math.cos(Math.PI/2+u/R),Z-R+R*Math.sin(Math.PI/2+u/R),-Math.PI/2-u/R]],
+ [vert,u=>[-X,Z-R-u,Math.PI]],
+ [arc,u=>[-X+R+R*Math.cos(Math.PI+u/R),-Z+R+R*Math.sin(Math.PI+u/R),Math.PI-u/R]],
+ [horiz,u=>[-X+R+u,-Z,Math.PI/2]],
+ [arc,u=>[X-R+R*Math.cos(1.5*Math.PI+u/R),-Z+R+R*Math.sin(1.5*Math.PI+u/R),Math.PI/2-u/R]]
+];
+function track(s){let u=((s%TOTAL)+TOTAL)%TOTAL;for(const [len,p] of trackParts){if(u<=len){const [x,z,h]=p(u);return{x:x+CX,z:z+CZ,h}}u-=len}return{x:right,z:north+R,h:0}}
+function inRoad(x,z,padding=0){const net=G.roadNetwork;if(!net)return true;return (Math.abs(z)<HALF+6&&net.xs.some(q=>Math.abs(x-q)<6+padding))||(x>G.bounds.minX-7&&x<G.bounds.maxX+7&&net.zs.some(q=>Math.abs(z-q)<6+padding))}
+const capacity=Math.ceil(TOTAL/4)*2,rails=new T.InstancedMesh(unit,new T.MeshStandardMaterial({color:'#59616e'}),capacity),o=new T.Object3D(),supports=[];let n=0,segment=0;
+for(let s=0;s<TOTAL;s+=4){const p=track(s);o.position.set(p.x,8.6,p.z);o.rotation.set(0,p.h,0);o.scale.set(3.4,.35,4.3);o.updateMatrix();rails.setMatrixAt(n++,o.matrix);if(segment++%7===0&&!inRoad(p.x,p.z,.5)){
+ o.position.y=4.3;o.scale.set(.7,8.6,.7);o.updateMatrix();rails.setMatrixAt(n++,o.matrix);supports.push({x:p.x,z:p.z});solids.push({x:p.x,z:p.z,w:.35,d:.35});
+}}rails.count=n;rails.computeBoundingSphere();G.scene.add(rails);
 const cars_=['train/locomotive-front','train/locomotive-passenger-carriage','train/locomotive-passenger-carriage'].map((id,i)=>{const g=new T.Group();bx(g,i?'#2f6fd0':'#c4323f',0,1.6,0,2.8,2.8,8.4);G.scene.add(g);if(MK.on())MK.vehicle(g,id,{length:9});return g});
-const STATIONS=[0,2].map(i=>track(i*(L+ARC)+L/2));for(const p of STATIONS){bx(G.scene,'#8a7b68',p.x*.95,.2,p.z*.95,5,.4,5);bx(G.scene,'#ffd23c',p.x*.95,2,p.z*.95,.3,3.6,.3);bx(G.scene,'#ffd23c',p.x*.95,4,p.z*.95,2.4,.8,.3)}
+const STATIONS=[{x:right-1,z:CZ},{x:left+1,z:CZ}];
+for(const p of STATIONS){bx(G.scene,'#8a7b68',p.x,.2,p.z,2,.4,5);bx(G.scene,'#d6a539',p.x,2,p.z,.3,3.6,.3);bx(G.scene,'#d6a539',p.x,4,p.z,1.8,.55,.3)}
+G.railway={supports,stations:STATIONS,track};
 let pos=0,riding=false;
 /* ---- swimming and diving ---- */
 const floor=bx(G.scene,'#1c4a52',0,-10,HALF+55,HALF*2,1,90);
@@ -58,7 +70,7 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;view();const h=G.hero.position;
  homePets();rooms.find(r=>r.id==='home')?.pets?.forEach(g=>tickAnim(g,dt));
  if(!G.car&&Math.hypot(shop.x-h.x,shop.z-h.z)<5)G.action={label:'Pet shop',run:petShop};
  pos+=dt*16;cars_.forEach((g,i)=>{const p=track(pos-i*10);g.position.set(p.x,8.8,p.z);g.rotation.y=p.h});
- if(riding){G.action={label:'Get off',run:()=>{const c=cars_[1].position,st=STATIONS.reduce((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)<Math.hypot(b.x-c.x,b.z-c.z)?a:b);riding=false;G.hero.visible=true;h.set(st.x*.92,0,st.z*.92)}};G.hero.visible=false}
- else if(!G.car)for(const s of STATIONS)if(Math.hypot(s.x*.95-h.x,s.z*.95-h.z)<4)G.action={label:'Ride train',run:()=>{riding=true}};
+ if(riding){G.action={label:'Get off',run:()=>{const c=cars_[1].position,st=STATIONS.reduce((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)<Math.hypot(b.x-c.x,b.z-c.z)?a:b);riding=false;G.hero.visible=true;h.set(st.x,0,st.z)}};G.hero.visible=false}
+ else if(!G.car)for(const s of STATIONS)if(Math.hypot(s.x-h.x,s.z-h.z)<4)G.action={label:'Ride train',run:()=>{riding=true}};
  swim(dt,t)});
 G.pets={setDog,petShop};
