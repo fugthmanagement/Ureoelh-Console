@@ -1,7 +1,7 @@
 // Punching, weapons and ammo, residents who bark and fight back.
 import * as T from './vendor/three.module.js';
 import {replaceCityWeaponArt} from './city-weapon-art.js?v=1';
-import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=19';
+import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=20';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
 const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Pistol:{dmg:60,reach:32,gun:true,rate:.42},Revolver:{dmg:72,reach:38,gun:true,rate:.62},Uzi:{dmg:35,reach:28,gun:true,rate:.14},SMG:{dmg:38,reach:30,gun:true,rate:.12},Shotgun:{dmg:82,reach:19,gun:true,rate:.82},Carbine:{dmg:58,reach:42,gun:true,rate:.22},Umbrella:{dmg:14,reach:2.6}};
 const FIREARMS=['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'];
@@ -21,7 +21,7 @@ G.hurt=(n,dmg,car)=>{if(n.down)return;G.cityAudio?.sfx('hit');n.hp=(n.hp??100)-d
  if(n.vehicle){const c=n.vehicle;c.roll=0;c.v=0;c.parked=true;c.driverDisabled=true;n.angry=false;n.down=n.hp<=0?8:0;c.driver.rotation.z=.25;c.driver.arms?.forEach(a=>a.rotation.x=-.4);if(G.ride===c)G.leaveRide?.();say(n.hp<=0?'Driver incapacitated. Vehicle stopped.':'Driver startled. Vehicle stopped.',2);return}
  if(n.hp<=0){n.down=8;n.angry=false;n.g.rotation.x=-1.5;n.g.position.y=.3;bark(n,'Ughh…');if(car)G.crime?.(1,'Hit and run.',false,G.combatPosition(n))}
  else if(n.brave){n.angry=true;bark(n,pick(['Oh, you want smoke?','Big mistake!','Catch these hands!']))}else{n.angry=false;n.speed=6;bark(n,'Help! Somebody!')}};
-function attack(){if(!G.playing||G.car||G.ride||G.paused||!document.getElementById('panel').hidden||cool>0)return;if(G.swim==='moving')return say('Tread still to shoot.',1);const w=fists[G.s.weapon||'Fists']||fists.Fists,selected=G.prepareAttack?.(w);if(!G.prepareAttack&&!G.aiming)G.assist?.(w);const h=G.hero.position,face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face);
+function attack(){if(!G.playing||G.car||G.ride||G.paused||G.wheelOpen||G.phoneOpen||G.minigameActive||!document.getElementById('panel').hidden||cool>0)return;if(G.swim==='moving')return say('Tread still to shoot.',1);const w=fists[G.s.weapon||'Fists']||fists.Fists,selected=G.prepareAttack?.(w);if(!G.prepareAttack&&!G.aiming)G.assist?.(w);const h=G.hero.position,face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face);
  if(w.gun){if(!ammoFor())return say('Out of ammo. Ammo & Supply sells more.',2);spendAmmo(G.s.weapon);G.recoil=1;G.cityAudio?.sfx('gun',G.s.weapon)}else G.cityAudio?.sfx('punch');cool=w.rate||(w.gun?.45:.4);swing=.28;
  let best=selected||null,bd=w.reach,endPoint=selected?G.combatPosition(selected):null;for(const n of selected?[]:G.combatTargets()){if(n.down)continue;const p=G.combatPosition(n),dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/(d||1)>(w.gun?.96:.3)&&(!G.los||G.los(h,p))){bd=d;best=n;endPoint=p}}
  if(w.gun){const end=endPoint||{x:h.x+fx*w.reach,z:h.z+fz*w.reach};tracer.geometry.setFromPoints([new T.Vector3(h.x,1.6,h.z),new T.Vector3(end.x,1.6,end.z)]);tracer.visible=true;shotT=.08;G.crime?.(1,'Shots fired.',true,h.clone())}

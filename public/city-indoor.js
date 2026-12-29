@@ -1,6 +1,6 @@
 // Room visibility boundary. Occupants are persistent residents, never anonymous room spawns.
 import * as T from './vendor/three.module.js';
-import {G,rooms} from './city3d.js?v=19';
+import {G,rooms} from './city3d.js?v=20';
 const shell=new T.Mesh(new T.BoxGeometry(100,45,100),new T.MeshBasicMaterial({color:'#10131d',side:T.BackSide,fog:false}));shell.visible=false;G.scene.add(shell);
 let room=null;
 const residents=()=> (G.people||[]).filter(n=>room&&n.g?.position&&Math.abs(n.g.position.x-room.x)<room.w&&Math.abs(n.g.position.z-room.z)<room.d);

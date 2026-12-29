@@ -1,6 +1,6 @@
 // Robbery, ATMs, the phone bank.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,panel,say,save} from './city3d.js?v=19';
+import {G,PLACES,person,walk,move,panel,say,save} from './city3d.js?v=20';
 const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a)),pick=a=>a[Math.random()*a.length|0];
 const acts=document.getElementById('acts'),rob=document.createElement('button');rob.id='robBtn';rob.textContent='Rob';rob.hidden=true;acts.append(rob);
 const transfer=(from,to,n)=>{const s=G.s;s.bank??=0;const amt=Math.min(n,from==='cash'?s.cash:s.bank);if(amt<=0)return say('Nothing to move.');s[from]-=amt;s[to]+=amt;say(`${to==='bank'?'Deposited':'Withdrew'} $${amt}.`);save()};
@@ -9,7 +9,7 @@ const atms=[[-28,28],[28,-28],[72,16],[-72,-16],[16,72],[-16,-72]].map(([x,z])=>
 const shops=['phone','clothes','store','guns','cards','dice'],cold={};
 function stickUp(k){const s=G.s,now=s.clock;if(now<(cold[k]||0))return say('Register is empty. Come back later.');cold[k]=now+120;const armed=s.weapon&&s.weapon!=='Fists';
  if(!armed&&Math.random()<.35){G.crime?.(1,'The clerk hit the alarm.');return say('Clerk: You ain’t even strapped. Get out!')}
- const n=rnd(30,armed?140:80);s.cash+=n;s.licks=(s.licks||0)+1;G.crime?.(armed?2:1,`Robbery: $${n}.`);save()}
+ const n=rnd(30,armed?140:80);s.cash+=n;s.licks=(s.licks||0)+1;G.crime?.(armed?2:1,`Robbery: $${n}.`);G.events?.emit('business-disruption',{sector:k==='phone'?'technology':'retail',amount:n,place:k});save()}
 function mug(n){const s=G.s,armed=s.weapon&&s.weapon!=='Fists';n.robbed=s.clock+200;const roll=Math.random();
  if(roll<(armed?.8:.45)){const c=rnd(5,45);s.cash+=c;say(`${n.name}: Aight, take it. +$${c}`);if(Math.random()<.35)G.crime?.(1,'Somebody saw that.')}
  else if(roll<.8){n.brave=true;n.angry=true;say(`${n.name}: You got me messed up!`)}
@@ -43,19 +43,8 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;const s=G.s,h=G.hero.position;
  if(!G.car&&!G.ride&&Math.hypot(diceGroup.x-h.x,diceGroup.z-h.z)<4&&G.streetDicePlayers().length>=2)G.action={label:'Shoot dice',run:()=>{if(G.streetDicePlayers().length>=2)G.dice?.({title:'Street dice',bet:10,players:G.streetDicePlayers})}}}}
  let foe=(G.people||[]).find(n=>n.angry&&!n.down);for(const n of G.people||[])if(n.crew&&!n.down){const p=n.g.position,q=foe&&foe.g.position.distanceTo(h)<14?foe.g.position:h,d=Math.hypot(q.x-p.x,q.z-p.z),stop=q===h?3:1.6;if(d>stop)move(p,(q.x-p.x)/d*7*dt,(q.z-p.z)/d*7*dt);n.g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);walk(n.g,d>stop,t);if(q!==h&&d<2&&(n.cool=(n.cool||0)-dt)<=0){n.cool=1.1;G.hurt(foe,15)}}});
 /* ---------- full map: places unlock as you get near them ---------- */
-const INFO={prison:'County lockup',phone:'Phones · robbable',clothes:'Outfits · robbable',store:'Umbrellas · robbable',dice:'Dice game',cards:'Five-card draw',court:'Day jobs and licks',home:'Your apartment',guns:'Weapons and ammo',chop:'Sell vehicles',hospital:'Heal up'};
-const sheet=document.createElement('div');sheet.hidden=true;sheet.style.cssText='position:fixed;inset:0;z-index:14;background:#061020f5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;overflow:auto;padding:8px';document.body.append(sheet);
+// The live pause map is the only map UI; do not generate a second outdated map.
 const radar=document.getElementById('radar');radar.style.pointerEvents='auto';
-function openMap(){const s=G.s,seen=s.seen||=['prison','home'],size=Math.min(innerHeight-16,innerWidth*.62,520),c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),X=v=>(v+185)/500*size;
- g.fillStyle='#1f6f9e';g.fillRect(0,0,size,size);g.fillStyle='#d9bd84';g.fillRect(X(-177),X(-177),X(177)-X(-177),X(177)-X(-177));g.fillStyle='#3a3d46';g.fillRect(X(-166),X(-166),X(166)-X(-166),X(166)-X(-166));g.fillStyle='#8d8578';for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)g.fillRect(X(a*44-15),X(b*44-15),30/370*size,30/370*size);
- const dot=(x,z,col,r,t)=>{g.fillStyle=col;g.beginPath();g.arc(X(x),X(z),r,0,7);g.fill();if(t){g.font='700 10px system-ui';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText(t,X(x),X(z)-9);g.fillText(t,X(x),X(z)-9)}};
- G.mapExtra?.(g,X);G.drawMapRoute?.(g,X);c.onclick=e=>{const r=c.getBoundingClientRect(),w=v=>v/r.width*500-185;G.nav?.set(w(e.clientX-r.left),w(e.clientY-r.top),'Waypoint');sheet.hidden=true};
- for(const [k,p] of Object.entries(PLACES))seen.includes(k)?dot(p.door.x,p.door.z,p.c,6,p.name):dot(p.door.x,p.door.z,'#555',5,'?');
- for(const a of G.atms||[])dot(a.x,a.z,'#7dffb0',3);dot(G.hero.position.x,G.hero.position.z,'#fff',5,'YOU');
- const list=document.createElement('div');list.style.cssText='display:grid;gap:5px;max-height:96vh;overflow:auto;min-width:200px';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;list.append(b)};
- add(`✕ Close (${seen.length}/${Object.keys(PLACES).length} found)`,()=>sheet.hidden=true);for(const k of seen)add(`${PLACES[k].name} · ${INFO[k]}`,()=>{G.objective={text:'Go to '+PLACES[k].name,at:k};G.manual=true;sheet.hidden=true});
- for(const [n,x,z] of G.districtLabels||[]){g.font='italic 900 13px Georgia';g.textAlign='center';g.fillStyle='#ffe9a8';g.fillText(n,X(x),X(z))}
- sheet.replaceChildren(c,list);sheet.hidden=false}
-radar.onclick=()=>{if(G.playing)openMap()};
+radar.onclick=()=>{if(G.playing)G.openMap?.()};
 G.hooks.push(()=>{const s=G.s,h=G.hero.position;s.seen||=['prison','home'];for(const [k,p] of Object.entries(PLACES))if(!s.seen.includes(k)&&Math.hypot(p.door.x-h.x,p.door.z-h.z)<22){s.seen.push(k);say('Unlocked on map: '+p.name)}
  const d=PLACES.hospital.door;if(!G.car&&Math.hypot(d.x-h.x,d.z-h.z)<5)G.action={label:'Doctor',run:()=>panel('General Hospital','Full check-up.',[['Heal — $20',()=>{if(s.cash<20)return say('Not enough cash.');s.cash-=20;s.hp=100}]])}});

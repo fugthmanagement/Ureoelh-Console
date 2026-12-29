@@ -1,0 +1,14 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),{serve}=require('./vector-browser.cjs');
+(async()=>{const server=await serve();let browser;try{browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.CHROMIUM_ARGS?JSON.parse(process.env.CHROMIUM_ARGS):['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__city?.dispatch&&window.__city?.court&&window.__city?.police);
+const result=await page.evaluate(async()=>{const G=window.__city,{spawnCar,boardRide}=await import('/city-cars.js?v=22');G.playing=true;G.s.card={};const tick=(n=1)=>{for(let i=0;i<n;i++)G.hooks.forEach(f=>f(.1,i*.1))};tick(2);
+const o=G.police.roster.find(x=>x.g.visible&&!x.down),v=G.police.roster.find(x=>x!==o&&x.g.visible&&!x.down);o.g.position.set(22,0,22);v.g.position.set(66,0,22);
+const target=G.people.find(n=>!n.cop&&!n.down&&n.g.visible);target.g.position.set(22,0,32);target.angry=false;target.squat=true;target.wait=100;target.tx=22;target.tz=32;
+const c=spawnCar(0,'#444',66,32);boardRide(c);c.parked=true;
+const driverId=c.driverRecord?.id;
+G.events.emit('npc-incident',{kind:'test-dispute',actorId:target.rid,position:{x:22,z:32}});
+G.traffic.incident('collision',c);tick(1);
+const active=G.dispatch.missions.filter(m=>['test-dispute','collision'].includes(m.charge));const assigned=active.map(m=>m.unitId);const units=assigned.map(id=>G.police.roster.find(o=>'officer-'+o.rid===id)||G.police.cruisers[Number(id.replace('cruiser-',''))]);const starts=units.map(o=>o.g.position.clone());
+G.leaveRide();tick(80);return {driverId,missions:active.map(m=>({kind:m.kind,actorId:m.actorId,state:m.state,outcome:m.outcome,history:m.history.map(h=>h.state)})),assigned,travelled:units.map((u,i)=>u.g.position.distanceTo(starts[i])),playerWanted:G.wanted,driverCited:G.court.cases.some(f=>f.actorId===driverId),playerCited:G.court.cases.some(f=>f.actorId==='player')};});
+console.log(result,errors);assert.equal(result.missions.length,2);assert.equal(new Set(result.assigned).size,2);assert.ok(result.assigned.every(Boolean));assert.ok(result.travelled.every(d=>d>2));assert.ok(result.missions.every(m=>m.history.includes('travel')&&m.history.includes('arrived')&&m.state==='resolved'));assert.equal(result.driverCited,true);assert.equal(result.playerCited,false);assert.equal(result.playerWanted,0);assert.equal(errors.length,0);
+}finally{await browser?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

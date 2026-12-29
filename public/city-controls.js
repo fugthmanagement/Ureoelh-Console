@@ -1,5 +1,5 @@
 // One fixed control layout: every button has its own slot, so nothing can sit on top of anything else.
-import {G} from './city3d.js?v=19';
+import {G} from './city3d.js?v=20';
 const $=id=>document.getElementById(id),acts=$('acts'),act=$('act'),run=$('run'),stick=$('stick'),drive=$('drive');
 const make=(id,text,parent)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;parent.append(b);return b};
 const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),more=make('moreBtn','⋯',document.body);
@@ -33,7 +33,7 @@ more.onclick=()=>{tray.hidden=!tray.hidden;gather()};
 tray.addEventListener('click',()=>setTimeout(()=>tray.hidden=true,0));
 tray.addEventListener('pointerup',e=>{if(e.target.closest('button'))setTimeout(()=>tray.hidden=true,50)});
 /* attack button: always attacks, hold to keep firing */
-let held=null;const swing=()=>{if(G.playing&&$('panel').hidden&&!G.car&&!G.ride)G.attack?.()};
+let held=null;const swing=()=>{if(G.playing&&!G.wheelOpen&&!G.phoneOpen&&$('panel').hidden&&!G.car&&!G.ride)G.attack?.()};
 atk.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(atk.hidden||held!==null)return;try{atk.setPointerCapture?.(e.pointerId)}catch{}held=e.pointerId;swing()});
 // Non-primary touch clicks need explicit dispatch; prevent duplicate native clicks.
 acts.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&b!==atk&&!b.hidden&&e.pointerType==='touch'&&!e.isPrimary){e.preventDefault();b.click()}});
@@ -43,7 +43,7 @@ auto.onclick=()=>G.ridePanel?.();side.onclick=()=>{if(!side.hidden&&$('panel').h
 const attack0=G.attack;G.attack=()=>{G.combatUntil=performance.now()+4000;attack0?.()};
 const SOCIAL=/^(Talk|Holler|Rob \/ hostage|Take hostage|Neighbor|Pet |Ride$|Taxi|Check in)/;
 let lastHp=100;
-G.hooks.push(()=>{const on=G.playing&&!G.cine,h=G.hero.position,car=G.car,ride=G.ride,trip=G.rideApp?.trip,riding=!!ride||!!car&&trip?.c===car;
+G.hooks.push(()=>{const on=G.playing&&!G.cine&&!G.wheelOpen&&!G.phoneOpen,h=G.hero.position,car=G.car,ride=G.ride,trip=G.rideApp?.trip,riding=!!ride||!!car&&trip?.c===car;
  const hp=G.s.hp??100;if(hp<lastHp)G.combatUntil=performance.now()+5000;lastHp=hp;
  const fighting=performance.now()<(G.combatUntil||0)||(G.people||[]).some(n=>n.angry&&!n.down&&n.g.position.distanceTo(h)<14);
  if((G.action&&/^(Talk|Holler|Rob \/ hostage|Take hostage|Neighbor|Pet )/.test(G.action.label||''))||(fighting&&G.action&&SOCIAL.test(G.action.label||''))||ride)G.action=null;

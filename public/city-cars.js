@@ -1,7 +1,7 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=19';
-import './city-traffic.js?v=1';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=20';
+import './city-traffic.js?v=2';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -70,7 +70,7 @@ G.hooks.push((dt,t)=>{const h=G.ride?G.ride.g.position:G.hero.position,me=G.car?
   /* weight: the body leans out of turns and dips when braking; the car keeps sliding the way it was going */
   c.lean=(c.lean||0)+((c.kind.bike?.012:-.0042)*c.st*c.v-(c.lean||0))*Math.min(1,dt*4);c.pitch=(c.pitch||0)+((c.v>1?-throttle*(throttle<0?-.04:.022):0)-(c.pitch||0))*Math.min(1,dt*5);c.g.rotation.z=c.lean;c.g.rotation.x=c.pitch;
   const a=c.g.rotation.y,p=c.g.position,bx=p.x,bz=p.z,approach=G.traffic.approach(p,a);if(c.vh===undefined||Math.abs(c.v)<3)c.vh=a;c.vh+=Math.atan2(Math.sin(a-c.vh),Math.cos(a-c.vh))*Math.min(1,dt*(c.kind.bike?9:4.2));move(p,Math.sin(c.vh)*c.v*dt,Math.cos(c.vh)*c.v*dt,c.kind.bike?.85:1.1);if(Math.hypot(p.x-bx,p.z-bz)<Math.abs(c.v)*dt*.6){if(Math.abs(c.v)>10){c.hp=Math.max(0,c.hp-Math.abs(c.v)*.6);G.traffic.incident('collision',c,null,{speed:Math.abs(c.v),object:'building'});say('Crash!',1.5)}c.v*=.3}
-  if(approach&&approach.d>5.7&&approach.d<11&&!G.traffic.isGreen(approach.s,approach.axis)&&Math.hypot(p.x-approach.s.x,p.z-approach.s.z)<7.1&&Math.abs(c.v)>2)G.traffic.incident('red-light',c);
+  if(approach&&approach.d>9&&approach.d<12&&!G.traffic.isGreen(approach.s,approach.axis)&&Math.max(Math.abs(p.x-approach.s.x),Math.abs(p.z-approach.s.z))<9&&Math.abs(c.v)>2)G.traffic.incident('red-light',c);
   for(const o of [...cars,...cops]){if(o===c||!o.g.visible)continue;const q=o.g.position,dx=p.x-q.x,dz=p.z-q.z,gap=Math.hypot(dx,dz);if(gap<3.4&&gap>0){move(p,dx/gap*(3.4-gap),dz/gap*(3.4-gap),c.kind.bike?.85:1.1);if(Math.abs(c.v)>8){c.hp=Math.max(0,c.hp-6);o.hp=Math.max(0,(o.hp??100)-4);if(o!==G.car)o.policeHold=Math.max(o.policeHold||0,4);G.traffic.incident('collision',c,o,{speed:Math.abs(c.v)});say('You hit a car!',1.2)}c.v*=-.25}}
   c.g.rotation.z=c.kind.bike?-steer*Math.min(.35,c.v/60):0;
   for(const n of G.people||[])if(!n.down&&Math.abs(c.v)>6&&n.g.position.distanceTo(p)<2){G.hurt(n,100,true);G.traffic.incident('pedestrian-collision',c,n,{speed:Math.abs(c.v)});c.v*=.7}
@@ -80,16 +80,16 @@ G.hooks.push((dt,t)=>{const h=G.ride?G.ride.g.position:G.hero.position,me=G.car?
  // Persistent cruisers: dispatch assigns existing route units, never creates units at the player.
  const stars=Math.ceil(G.wanted||0);let seen=false;
  cops.forEach((k,i)=>{
-   const p=k.g.position,route=k.route??=[{x:-110+i%3*88,z:-110+Math.floor(i/3)*88},{x:-66+i%3*88,z:-110+Math.floor(i/3)*88},{x:-66+i%3*88,z:-66+Math.floor(i/3)*88},{x:-110+i%3*88,z:-66+Math.floor(i/3)*88}];
+   const p=k.g.position,posts=[[-286,-110],[-242,66],[-110,-110],[-110,66],[22,-110],[22,66],[110,-22],[242,-66],[330,66]],base=posts[i]||posts[4],route=k.route??=[{x:base[0],z:base[1]},{x:base[0]+44,z:base[1]},{x:base[0]+44,z:base[1]+44},{x:base[0],z:base[1]+44}];
    if(!k.init){p.set(route[0].x,0,route[0].z);k.init=true;k.g.visible=true;k.routeIndex=1}
-   k.responding=!!G.dispatch?.assigned?.has(k)&&!!G.zone;
-   const known=k.responding&&G.dispatch?.identified;
+   const mission=G.dispatch?.missionFor?.(k);k.responding=!!mission;
+   const known=k.responding&&mission.actorId==='player'&&mission.kind==='crime'&&mission.identified;
    const visible=known&&p.distanceTo(me)<30&&G.los(p,me);
    if(visible){seen=true;G.zone={x:me.x,z:me.z,r:34+stars*11}}
-   const goal=k.responding?G.zone:route[k.routeIndex];
+   const goal=k.responding?(G.dispatch.targetFor(k)||mission.position):route[k.routeIndex];
    const goalKey=k.responding?Math.round(goal.x/8)+','+Math.round(goal.z/8):goal.x+','+goal.z;
    if(k.routeGoal!==goalKey){k.routeGoal=goalKey;k.path=G.traffic.laneRoute(p,goal)}
-   if(k.path?.length){const result=G.traffic.stepVehicle(k,k.path[0],dt,k.responding?12:7,{emergency:k.responding});if(result==='arrived')k.path.shift()}
+   if(k.path?.length){const result=G.traffic.stepVehicle(k,k.path[0],dt,k.responding?12:7,{emergency:k.responding});if(result==='arrived'){k.path.shift();k.stall=0}else if(result==='blocked'||result==='obstacle'){k.stall=(k.stall||0)+dt;if(k.stall>6){k.routeGoal=null;k.stall=0}}else{k.stall=0}}
    else if(!k.responding)k.routeIndex=(k.routeIndex+1)%route.length;
    k.light.visible=k.responding;
    if(!k.responding)k.out=false;

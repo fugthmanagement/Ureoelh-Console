@@ -1,7 +1,7 @@
 // CARDINAL: the city director. State -> District -> Street (city-goap) -> Agent. Shared events, records, residents, police budget.
-import {G,person,panel,say,save} from './city3d.js?v=19';
+import {G,person,panel,say,save} from './city3d.js?v=20';
 import {agent} from './goap.js?v=1';
-import {POP,DISTRICTS as DIST} from './city-population.js?v=1';
+import {POP,DISTRICTS as DIST} from './city-population.js?v=2';
 export {POP};
 const S=()=>{const c=G.s.card||={};c.grudge||={};c.log||=[];c.fines||=[];return c};
 const log=t=>{const l=S().log;l.unshift(t);l.length=Math.min(l.length,12)};
@@ -9,13 +9,13 @@ const log=t=>{const l=S().log;l.unshift(t);l.length=Math.min(l.length,12)};
 const listeners={},systemFeed=(()=>{try{return new BroadcastChannel('ureoelh-systems')}catch{return null}})();
 const plain=d=>{try{return JSON.parse(JSON.stringify(d,(k,v)=>{if(k==='g'||k==='mesh'||k==='scene'||k==='camera')return undefined;if(v&&v.isVector3)return{x:v.x,y:v.y,z:v.z};if(v&&v.isObject3D)return undefined;return v}))}catch{return{summary:String(d?.why||d?.event||'City event')}}};
 G.events={on:(k,f)=>(listeners[k]||=[]).push(f),emit:(k,d={})=>{for(const f of listeners[k]||[])f(d);systemFeed?.postMessage({type:'cardinal',game:'Maverick City',event:k,t:Date.now(),data:plain(d)})}};
-const me=()=>(G.car?.g||G.ride?.g||G.hero).position,district=()=>{const p=me();return p.x>166?(p.z<-10?'Projects':'Suburbs'):p.z<-66?'Yards':p.x>66?'Strip':p.x<-66?'Westgate':'Downtown'};
+const me=()=>(G.car?.g||G.ride?.g||G.hero).position,district=()=>{const p=me();return p.x<-220?(p.z<-22?'Maple Heights':'Foundry Quarter'):p.x<-154?'Westwood':p.x>166?(p.z<-10?'Projects':'Suburbs'):p.z<-66?'Yards':p.x>66?'Strip':p.x<-66?'Westgate':'Downtown'};
 /* ---------- State level: finite police ---------- */
 const U=G.units={officers:50,cruisers:9,out:[]};let tick=0,revengeT=0;
 /* ---------- District level: each district keeps its own security with its own goals ---------- */
 const districts=DIST.map(name=>{const d={name,heat:0,patrols:name==='Downtown'?3:1};d.brain=agent(d,{facts:{quiet:true,covered:true},goals:[{priority:2,want:{quiet:true},when:a=>!a.facts.quiet},{priority:1,want:{covered:true},when:a=>!a.facts.covered}],
  actions:[{name:'reinforce',pre:{},eff:{quiet:true},run:()=>{if(U.officers>10){d.patrols=Math.min(5,d.patrols+1)}d.heat=Math.max(0,d.heat-2);return d.heat<2}},{name:'standDown',pre:{},eff:{covered:true},run:()=>{d.patrols=Math.max(1,d.patrols-1);return true}}]});return d});
-G.events.on('crime',({stars})=>{const d=districts.find(d=>d.name===district());d.heat+=stars;d.brain.facts.quiet=false;log(`${d.name}: ${stars>1?'serious':'minor'} offence reported`)});
+G.events.on('crime',({stars})=>{const d=districts.find(d=>d.name===district())||districts[0];d.heat+=stars||0;d.brain.facts.quiet=false;log(`${d.name}: ${stars>1?'serious':'minor'} offence reported`)});
 const crime=G.crime;G.crime=(stars,why,...rest)=>{crime?.(stars,why,...rest);G.events.emit('crime',{stars,why})};
 /* ---------- people remember: hurt someone and their family holds it against you ---------- */
 G.events.on('hurt',n=>{const r=POP[n.rid],g=S().grudge;if(!r)return;G.population?.remember(r.id,'hurt',-18);g[r.family]=(g[r.family]||0)+1;log(`${r.name} (${r.job}) was hurt. The ${r.name.split(' ')[1]} family will remember.`);if(U.officers>0&&n.officer){U.officers--;U.out.push(90)}save()});
@@ -24,10 +24,11 @@ function revenge(){const g=S().grudge,p=me();if(G.car||G.ride)return;const f=Obj
 G.events.on('resident-interaction',e=>{for(const id of e.actors||[])if(POP[id])G.population?.remember(id,e.kind||'conversation')});
 G.events.on('trafficIncident',e=>{if(e.playerResponsible)return;const id=e.driverId,m=POP[id]&&G.population?.memory(id);if(!m)return;m.trafficIncidents=(m.trafficIncidents||0)+1;G.population.remember(id,e.kind||'traffic event');});
 /* ---------- the law: a petty offence gets a ticket or a court date, not a shootout ---------- */
-let ticketed=false;
+
 function records(){const c=S(),playerCases=(G.court?.cases||c.fines).filter(f=>(f.actorId??'player')==='player'),due=playerCases.filter(f=>!f.paid).reduce((a,f)=>a+(f.amt||0),0),d=district();
  panel('📋 City records',`${d} · officers ${U.officers}/50 · your fines owed $${due} · population ${POP.length}`,[
   ['Your citations and court dates',()=>{if(G.court?.openPhone)G.court.openPhone();else say('Court docket is unavailable right now.')}],
+  ['Police dispatch',()=>panel('Cardinal dispatch',((G.dispatch?.missions||[]).slice(-12).reverse().map(m=>'#'+m.id+' '+m.charge+' · '+m.state+(m.outcome?' · '+m.outcome:'')+((m.unitId||m.lastUnitId)?' · '+(m.unitId||m.lastUnitId):'')).join(' • '))||'No calls.',[['Close',()=>{}]])],
   ['Recent events',()=>panel('Recent events',c.log.join(' • ')||'Quiet so far.',[['Close',()=>{}]])],
   ['Who lives here',()=>{const l=POP.filter(r=>r.district===d&&r.role==='civilian').slice(0,8);panel(d+' residents',l.map(r=>`${r.name}, ${r.job}, $${r.cash}`).join(' • '),[['Close',()=>{}]])}],['Close',()=>{}]])}
 G.records=records;
@@ -36,11 +37,9 @@ G.hooks.push(dt=>{if(!G.playing)return;const c=S();
  for(const o of G.police?.squad||[])if(o.down>0&&!o.noted){o.noted=true;U.officers=Math.max(0,U.officers-1);U.out.push(90)}else if(!(o.down>0))o.noted=false;
  for(let i=U.out.length;i--;)if((U.out[i]-=dt)<=0){U.out.splice(i,1);U.officers=Math.min(50,U.officers+1)}
  U.cruisers=Math.max(1,Math.min(9,Math.ceil(U.officers/4)));
- if(!G.wanted)ticketed=false;
- else if(G.wanted===1&&!ticketed&&!G.car&&!G.ride&&document.getElementById('panel').hidden&&(G.police?.squad||[]).some(o=>!o.down&&o.g.visible&&o.g.position.distanceTo(me())<4&&G.los(o.g.position,me()))){ticketed=true;G.court?.offerCitation('Public-order offence',50);}
  if((tick-=dt)<0){tick=4;for(const d of districts){d.heat=Math.max(0,d.heat-.3);if(d.heat<1&&d.patrols>1)d.brain.facts.covered=false;d.brain.update(4)}}
  if((revengeT-=dt)<0){revengeT=45;revenge()}});
 
 /* ---------- Genesis actor bridge + live Cardinal telemetry ---------- */
 const genesisTools=globalThis.Genesis?.tools,genesisWorld=genesisTools?.init(G.genesisState||(G.genesisState={}));let feedClock=0;
-G.hooks.push(dt=>{if(!G.playing||!systemFeed)return;if((feedClock-=dt)>0)return;feedClock=2;const actors=POP.map(r=>{const g=G.population?.active.get(r.id),n=(G.people||[]).find(n=>n.rid===r.id),id=String(r.id);if(genesisTools){try{genesisTools.run('entity.ensure',genesisWorld,{id,name:r.name,traits:{persona:r.role,job:r.job}})}catch{}}return{id,name:r.name,kind:'human',role:r.role,district:r.district,hp:n?.down?0:n?.hp??100,max:100,alive:!n?.down,active:!!g,brain:'Genesis / Cardinal',goal:n?.goal||'offscreen-routine',decision:n?.brainEngine||'GOAP'}});systemFeed.postMessage({type:'genesis',game:'Maverick City',actors,stats:{residents:actors.length,active:actors.filter(a=>a.active).length,down:actors.filter(a=>!a.alive).length,officers:50,civilians:100}})});
+G.hooks.push(dt=>{if(!G.playing||!systemFeed)return;if((feedClock-=dt)>0)return;feedClock=2;const actors=POP.map(r=>{const g=G.population?.active.get(r.id),n=(G.people||[]).find(n=>n.rid===r.id),id=String(r.id);if(genesisTools){try{genesisTools.run('entity.ensure',genesisWorld,{id,name:r.name,traits:{persona:r.role,job:r.job}})}catch{}}return{id,name:r.name,kind:'human',role:r.role,district:r.district,hp:n?.down?0:n?.hp??100,max:100,alive:!n?.down,active:!!g,brain:'Genesis / Cardinal',goal:n?.goal||'offscreen-routine',decision:n?.brainEngine||'GOAP'}});systemFeed.postMessage({type:'genesis',game:'Maverick City',actors,stats:{residents:actors.length,active:actors.filter(a=>a.active).length,down:actors.filter(a=>!a.alive).length,officers:50,civilians:POP.filter(r=>r.role==='civilian').length}})});

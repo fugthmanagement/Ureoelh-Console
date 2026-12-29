@@ -1,6 +1,7 @@
+import {fitCityProp} from './city-models.js?v=2';
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=19';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=20';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=1';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
@@ -14,7 +15,7 @@ let strays=null,mine=null;
 const crew=createCrew({leader:()=>G.hero.position,facing:()=>G.hero.rotation.y,enemies:()=>[],move,los:(a,b)=>G.los(a,b),pose:()=>{}});
 function setDog(k){if(mine){G.scene.remove(mine);crew.clear();mine=null}if(!k)return;mine=animal(k);const h=G.hero.position;mine.position.set(h.x+1.5,0,h.z+1.5);crew.add({name:k,g:mine})}
 /* pet shop */
-const shop={x:HALF+130,z:40};bx(G.scene,'#2e6b57',shop.x,2.5,shop.z+6,14,5,6);solids.push({x:shop.x,z:shop.z+6,w:7,d:3});bx(G.scene,'#ffd23c',shop.x,5.6,shop.z+3,10,1,.3);
+const shop={x:HALF+130,z:40};const shopFallback=bx(G.scene,'#2e6b57',shop.x,2.5,shop.z+6,14,5,6);fitCityProp('city-kit/small-building-3',G.scene,{position:[shop.x,0,shop.z+6],size:[14,5,6],hide:[shopFallback]});solids.push({x:shop.x,z:shop.z+6,w:7,d:3});bx(G.scene,'#ffd23c',shop.x,5.6,shop.z+3,10,1,.3);
 const sign=document.createElement('canvas');sign.width=256;sign.height=64;{const g=sign.getContext('2d');g.fillStyle='#10231c';g.fillRect(0,0,256,64);g.fillStyle='#ffd23c';g.font='bold 36px system-ui';g.textAlign='center';g.fillText('PET SHOP',128,44)}
 const sm=new T.Mesh(new T.PlaneGeometry(8,2),new T.MeshBasicMaterial({map:new T.CanvasTexture(sign),side:2}));sm.position.set(shop.x,4,shop.z+2.9);sm.rotation.y=Math.PI;G.scene.add(sm);
 function petShop(){const s=S(),own=s.pets||=[];panel('Pet Shop','Dogs walk with you and fight for you. Snakes and frogs live in your apartment.',Object.entries(KIND).map(([k,a])=>[own.includes(k)?(a.dog?(s.dog===k?`Leave ${a.name} home`:`Walk your ${a.name}`):`${a.name} is at home`):`${a.name} — $${a.price}`,()=>{if(!own.includes(k)){if(s.cash<a.price)return say('You need $'+a.price+'.');s.cash-=a.price;own.push(k);say(a.name+' is yours.')}if(a.dog){s.dog=s.dog===k?null:k;setDog(s.dog)}save()}]))}

@@ -79,3 +79,11 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 - [x] Minimal on-foot HUD, weapon wheel in top HUD, tap target and isolated contextual actions, sprint at full stick.
 - [x] Pause-embedded map, local save slots, mission checkpoints and explicit mission start, radio/menu audio arbitration.
 - [ ] Physical Android performance and full day-cycle beta; multi-floor courthouse, full 3D table gameplay, any cat asset not present in pack.
+
+## Polish existing systems (2026-12-29)
+- [x] Additional connected western neighborhoods; actual mesh distant LOD, LED street fixtures and searchable address book.
+- [x] Permanent 220-person roster, sidewalk route and schedule improvements; preserve IDs 0–149.
+- [x] Swept signal entry and intersection reservations; traffic/police incident to report, assignment, travel, resolution and owner-specific court case.
+- [x] Unified radial equipment/backpack/wallet pages; multi-account fictional balances and event-driven local company share prices.
+- [x] In-world 3D five-card draw tables with named opponents, textured cards/chips, and single settlement.
+- [ ] Physical Android device performance and sustained citywide traffic stress testing.
