@@ -43,7 +43,7 @@ This is a research-backed design comparison, not a claim that we played every ti
 
 ### Deep-dive: San Andreas, V and VI
 
-**San Andreas** is useful because its architecture works at a small-enough visual scale: family conflict leads to a meaningful trip through recognizable places; a mission introduces a mechanic and then escalates it; neighborhoods and contacts unlock further work. The broader loop includes respect/relationships, vehicle and physical skills, clothing/appearance and city activities such as fitness, food, sports, transport and services. Use these as optional progression methods. Don't make every activity increase the same generic reputation stat. The mobile release specifically makes touch buttons contextual and revises checkpoints, which is directly applicable to the owner's screen. [Rockstar mobile release](https://www.rockstargames.com/newswire/article/o349k55252497o/grand-theft-auto-san-andreas-mobile-coming-this-december.html) · [Original manual](https://media-rockstargames-com.akamaized.net/rockstargames-newsite/img/manuals/en_us/GTA_SA_360_MANUAL_ENG.pdf).
+**San Andreas** is useful because its architecture works at a small-enough visual scale: family conflict leads to a meaningful trip through recognizable places; a mission introduces a mechanic and then escalates it; neighborhoods and contacts unlock further work. The broader loop includes respect/relationships, vehicle and physical skills, clothing/appearance and city activities such as fitness, food, sports, transport and services. Use these as optional progression methods. Don't make every activity increase the same generic reputation stat. Rockstar's [San Andreas game tips](https://support.rockstargames.com/articles/45AsV3RgyoHZqpsHgDppXu/game-tips-for-gta-san-andreas-special-ed) explicitly describe food, fitness/stamina, taxi work, clothing unlocks, game skill progression and vehicle schools. This gives concrete design targets: tutorial/skill challenges with a medal or measurable personal best, clothing choices connected to respect and unlocks, and health/rest that supports play rather than interrupts it. The mobile release specifically makes touch buttons contextual and revises checkpoints, which is directly applicable to the owner's screen. [Rockstar mobile release](https://www.rockstargames.com/newswire/article/o349k55252497o/grand-theft-auto-san-andreas-mobile-coming-this-december.html) · [Original manual](https://media-rockstargames-com.akamaized.net/rockstargames-newsite/img/manuals/en_us/GTA_SA_360_MANUAL_ENG.pdf).
 
 **GTA V:** the mission director sequences a briefing, preparation and role-specific action, followed by a changed situation and a conclusion; characters can have different assignments in the same story event. Translate the *structure*, not the actual plot or action choreography. Maverick City can have a single player and a capable AI partner first. One character remains accountable for the result even if the vehicle, job state or objective changes. [Rockstar's story and switching explanation](https://www.rockstargames.com/newswire/article/o349k552517929/asked-answered-gtav.html).
 
@@ -116,6 +116,29 @@ P0 = critical integration; P1 = next playable campaign; P2 = deepen the world; P
 | Online/co-op | Optional extended activity loop | Console/account features exist; no confirmed complete city networked multiplayer | Offline complete first; only later optional cooperative fictional missions with explicit sync and save rules | P3 |
 | Performance | Smooth and readable on intended devices | Chunk visibility, basic LOD, desktop browser tests | Device profiling, persistent state vs local visual spawn, bounded AI/path queries, idle throttling, memory and loading | P0–P2 |
 | Save and update | Preserve progress on interrupted play | Local slots/checkpoints; previous Android signer warning + safe sync source patch #63 | Test real phone, browser offline, interruption, old-save migration/export; never require uninstall to update; no incompatible APK release | P0 |
+
+### Activity and skill backlog detail — turn existing places into playable loops
+
+| Proposed Maverick City activity | Inputs and loop (fictional game only) | Meaningful result |
+|---|---|---|
+| Taxi/ride worker | Accept fare from named person → navigate → pick up passenger → deliver → complete receipt | Fare, driver rating, new regulars |
+| Parcel delivery | Collect actual parcel from depot → carry/load → confirm delivery with recipient | Pay by successful package, reliability |
+| Mechanic/garage | Accept service ticket → inspect simulated condition → simple repair minigame → return vehicle | Vehicle condition restored; parts cost/pay |
+| Community shift | Register shift → move/sort objects, help residents at location → clock out | Income, workplace trust, staff dialogue |
+| Medical/assistance | Accept a fictional nonviolent assistance call → find resident → help/escort or wait for appropriate NPC responder | Resident recovery/thanks and service reputation |
+| Driving/bike school | Original timed obstacle/course challenge, safe turns and quality checks | Personal best, vehicle-class game proficiency, unlocks |
+| Gym/sport | Timed exercise input, boxing training or basketball in dedicated venue | Stamina/fitness/skill; outfit/body display optional |
+| Style and grooming | Try on clothing/accessories/hair style, preview, purchase, equip | Persistent appearance and relevant relationship/venue feedback |
+| Food and safehouse | Order/share a meal, sit/rest, recover, use wardrobe/bed/storage | Health/energy/rest, personal progress, saved state |
+| Street and organized races | Start with actual grid/checkpoints/opponents, finish, result | Course medal, vehicle unlock, personal best |
+| Social outing | Invite friend from phone, arrange time, ride/walk to venue, play activity/talk | Relationship and future contacts; no compulsory grind |
+| City games | Actual cards/dice/pool/basketball/arcade interactions, optional fictional stakes only | Skill, records, local reputation |
+| Exploration | Distinct photo landmarks, hidden collectibles, district visits, optional map challenges | Completion codex and genuine discovery, not repeated generic markers |
+| Business owner | Acquire fictional property if eligible → configure staff, supplies and hours → visit to solve actual service problems | Virtual revenue/costs, neighborhood changes, new stories |
+| Skills | Driving/bike, stamina, social, business, exploration, and fictional combat proficiency develop through relevant activities | Visible stats panel, limited earned benefits; no arbitrary universal XP |
+| Collections and completion | Journal records missions, activities, friends, neighborhoods, vehicles, photos and properties | Transparent completion criteria, personal records; no false completion flags |
+
+Compare this catalog with the existing game modules before adding a new module. Jobs/activities should reuse core controls, actor IDs, event records and actual gameplay; not every item needs a new tab. Prioritize the first four and social outings before adding new regions.
 
 ## 5. One unified architecture, not 25 more disconnected scripts
 
