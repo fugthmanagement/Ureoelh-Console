@@ -19,3 +19,7 @@ jobs:
       - run: node tests/save-quota.cjs
       - run: node tests/smoke.cjs
       - run: node tests/native-sw-cache.cjs
+      - run: node tests/launcher-save-manager.cjs
+      - run: node tests/city-dispatch.cjs
+      - run: node tests/city-weapon-art.mjs
+      - run: node tests/maverick-city-systems.cjs
