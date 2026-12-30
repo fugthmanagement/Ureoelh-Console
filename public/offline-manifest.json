@@ -1,7 +1,7 @@
 {
- "version": "32.9+67eb43bacd4c",
- "count": 2171,
- "bytes": 261008566,
+ "version": "33.0+67e4e79dcd5b",
+ "count": 2175,
+ "bytes": 261062680,
  "files": [
   {
    "path": "CREDITS.json",
@@ -20,8 +20,8 @@
   },
   {
    "path": "app.js",
-   "size": 21286,
-   "sha256": "0c06988720eb48316f4ff88bed14fbb0ac271568d6ae2d29aa7f6159c0a81572"
+   "size": 25706,
+   "sha256": "1b04ab3dd39aaf923c061e73a2be8db63030ae12c979541888ede35bdb147d8a"
   },
   {
    "path": "assets/models/CREDITS.md",
@@ -9290,8 +9290,8 @@
   },
   {
    "path": "city-cars.js",
-   "size": 42245,
-   "sha256": "b8f820af311e0d663a1daf1169ddeb1d1e29a6e78c13d97ee8214d0af3fa4091"
+   "size": 42337,
+   "sha256": "34d8cb34b1abc715c6f55d45d0665068650cd79d908dd872f72df78e06b17573"
   },
   {
    "path": "city-chapter-one.js",
@@ -9305,8 +9305,8 @@
   },
   {
    "path": "city-combat.js",
-   "size": 23190,
-   "sha256": "c12ff8f86639d534eeb5bcfee00ee94cfd468e1b2890ed21ae066546e1b00133"
+   "size": 23210,
+   "sha256": "2bc0a8ab14741e23eb619a409e764065a90b108eb9f82f6f56bb139d2a50c0a7"
   },
   {
    "path": "city-contracts.js",
@@ -9370,8 +9370,8 @@
   },
   {
    "path": "city-hustle.js",
-   "size": 13765,
-   "sha256": "4bf0b81567a7410dc38aaee971a385d59e6de989f59bf670954201f500bb8f5d"
+   "size": 14086,
+   "sha256": "2f5d72cd01979ba0ac873b3843e3771428a70085e15e2987c8db7d709599a4d7"
   },
   {
    "path": "city-indoor.js",
@@ -9495,8 +9495,8 @@
   },
   {
    "path": "city-reactions.js",
-   "size": 7951,
-   "sha256": "9e94949de673ae2d16e3ebf8df6c217905dbb21a4ecf1d34197fdc769426b5fc"
+   "size": 11797,
+   "sha256": "1d77587f0861690e2afa33e2b89c8908985702cb4e2bd7269b46b13b85dd22b7"
   },
   {
    "path": "city-save.js",
@@ -9545,13 +9545,13 @@
   },
   {
    "path": "city-view.js",
-   "size": 5149,
-   "sha256": "f191bac629d102210a5f174e6bae5fcd152a059dd39a52f0c02874d8de0079c0"
+   "size": 6282,
+   "sha256": "b7a01957dd28ee7b797d0486c8f48411aa7a8c84bb615cbb3d19186c44f8bf15"
   },
   {
    "path": "city-weapon-art.js",
-   "size": 2151,
-   "sha256": "745a4d5e50bcba16c5fd3316a4600b0c70495ce7ce78108cf79a38c315460a28"
+   "size": 2085,
+   "sha256": "2706e52e770dc30f80790e0f304e8faebe23def962fdd0117bb97d071da282cb"
   },
   {
    "path": "city-world.js",
@@ -9561,12 +9561,12 @@
   {
    "path": "city.html",
    "size": 6538,
-   "sha256": "66ea0f57a301314ed9da6f4f25bd630d648dfe2c6963a4ebc9a378c72a6bdbc7"
+   "sha256": "d502fe3b4ce7bb3c07fff615e68caf01994e557537caf7da70ec0eefd2abb29f"
   },
   {
    "path": "city3d.js",
-   "size": 36125,
-   "sha256": "02d90330afe568497cf40d55e456850e9190066aa111a3360aa62f0cfa52a7f9"
+   "size": 36268,
+   "sha256": "54ed9e9e40c4ae7838a1eb790a0618faa80eec61f02af47d92a5870b39aad8a2"
   },
   {
    "path": "cloud.js",
@@ -9690,8 +9690,8 @@
   },
   {
    "path": "index.html",
-   "size": 5872,
-   "sha256": "d74347de625fc0a829dcab6bf0c87e6ec8de9588a42e9d878466c2a352ebaa6c"
+   "size": 8573,
+   "sha256": "53f63fdff2d41d71d03942ec18e8bcf6adadaa1dfbc29d78fa7569eaaba8282c"
   },
   {
    "path": "ios-install.html",
@@ -9767,6 +9767,16 @@
    "path": "kids.webmanifest",
    "size": 335,
    "sha256": "cff3f436faa005710af234034e3772369b96ae710a944a5ec37b08a5244f95ea"
+  },
+  {
+   "path": "launcher-info.json",
+   "size": 5922,
+   "sha256": "4852a056f82d104d6e53dc4a4547121174b7caf2fad53ff42ec12ea3dbe51e16"
+  },
+  {
+   "path": "launcher.css",
+   "size": 15443,
+   "sha256": "6b3e4a2e2ed5cab75fb41622ec0ae805363b7b6f8bfbbcb157b450d92568d322"
   },
   {
    "path": "manifest.webmanifest",
@@ -10235,13 +10245,13 @@
   },
   {
    "path": "patch.json",
-   "size": 39233,
-   "sha256": "d2df61e88e1ba8d7ba580293e7a13d9ce8c9913b886d431bcc40921e620ebfc8"
+   "size": 42183,
+   "sha256": "f30b75f29634e9776a8448613fc5dfeb3af559cc28335b4ac4f8071f2f535cde"
   },
   {
    "path": "pc-controls.js",
-   "size": 2287,
-   "sha256": "92e7e3c08754e22bed2309c6a57ad53403e2bebffda7d2eb664992680e2ec1f8"
+   "size": 2325,
+   "sha256": "9997af930af60ab35d68456378eccd552c14df3ca90d6ea5baa50d854e72a71a"
   },
   {
    "path": "play.css",
@@ -10359,6 +10369,16 @@
    "sha256": "02a14631bfe7d32b477a2c0b319040b614f044910d5d0b933c204c6a0ef58213"
   },
   {
+   "path": "save-manager.html",
+   "size": 5277,
+   "sha256": "485a142df01ce9a915796aac21902c6952f299129381492277813bee7d92899b"
+  },
+  {
+   "path": "save-manager.js",
+   "size": 11525,
+   "sha256": "0c22bca9a497471e993cacd4e803a1e00ea45d77c97103d89c93a1e56b74e3c3"
+  },
+  {
    "path": "settings.js",
    "size": 2065,
    "sha256": "8c983ae7beb52c7116d2cbb25a14f7102fe223d4abe9f9fa89ef930c77f13552"
@@ -10455,8 +10475,8 @@
   },
   {
    "path": "sw.js",
-   "size": 17773,
-   "sha256": "e9c068005d48f33ee93f469dd42fd690bb75291170a55cd87c63d18eba05acf1"
+   "size": 18122,
+   "sha256": "374192dbface15fffbdb8fdc2eacfe97c91afcf1e8455fb64340cafc61ecd56a"
   },
   {
    "path": "thumbs/blocks.svg",
