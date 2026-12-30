@@ -1,9 +1,9 @@
 // Maverick City: procedural architecture, shared habitat shells, and detailed car meshes.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=308';
-import {cars,cops} from './city-cars.js?v=308';
+import {G,PLACES,buildings} from './city3d.js?v=309';
+import {cars,cops} from './city-cars.js?v=309';
 import * as MK from './model-kit.js?v=4';
-import {fitCityProp} from './city-models.js?v=308';
+import {fitCityProp} from './city-models.js?v=309';
 const on=()=>true; // vehicle meshes only; buildings remain generated block geometry
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
 btn.hidden=true; // preserve user control slot without re-enabling primitive-only mode
@@ -31,7 +31,7 @@ function facadeDetail(b,d){const parent=b.parts[0]?.parent;if(!parent)return;con
  if(d<=20)buildingSign(b,g);parent.add(g);details.set(b.id,{b,g,sign:d<=20});
 }
 let facadeT=0;
-G.hooks.push(dt=>{if((facadeT-=dt)>0||!G.playing)return;facadeT=.36;const c=G.camera,p=G.hero.position,fr=new T.Vector3();c.getWorldDirection(fr);const indoor=G.interiorContext?.(p),candidates=buildings.map(b=>{const d=Math.hypot(b.x-c.position.x,b.z-c.position.z),dot=(b.x-c.position.x)*fr.x+(b.z-c.position.z)*fr.z;return[b,d,dot]}).filter(([b,d,dot])=>(!indoor||indoor.roof||G.renderBudget?.exterior?.mode==='exit')&&d<42&&(d<16||dot>0)&&!G.buildingInteriors?.rooms.has(b.id)&&!b.parts[0]?.userData.liveRoomHidden).sort((a,b)=>a[1]-b[1]).slice(0,24),desired=new Map(candidates.map(([b,d])=>[b.id,d]));
+G.hooks.push(dt=>{if((facadeT-=dt)>0||!G.playing)return;facadeT=.36;const c=G.camera,p=G.hero.position,fr=new T.Vector3();c.getWorldDirection(fr);const indoor=G.interiorContext?.(p),candidates=buildings.map(b=>{const d=Math.hypot(b.x-c.position.x,b.z-c.position.z),dot=(b.x-c.position.x)*fr.x+(b.z-c.position.z)*fr.z;return[b,d,dot]}).filter(([b,d,dot])=>(!indoor||indoor.roof||G.renderBudget?.exterior?.mode==='exit')&&d<42&&(d<16||dot>0)&&!G.buildingInteriors?.rooms.has(b.id)&&!b.parts[0]?.userData.liveRoomHidden).sort((a,b)=>a[1]-b[1]).slice(0,G.renderBudget?.limits?.facades||24),desired=new Map(candidates.map(([b,d])=>[b.id,d]));
  for(const [id,q] of details)if(!desired.has(id)){q.g.traverse(o=>{if(o.userData.cityOwnedSign){o.geometry.dispose();o.material.map.dispose();o.material.dispose()}});q.g.removeFromParent();if(q.b.entryMesh===q.g)delete q.b.entryMesh;details.delete(id)}
  for(const [id,d] of desired){const q=details.get(id);if(q){if(d<=20&&!q.sign){buildingSign(q.b,q.g);q.sign=true}else if(d>23&&q.sign){for(const o of [...q.g.children])if(o.userData.cityOwnedSign){o.removeFromParent();o.geometry.dispose();o.material.map.dispose();o.material.dispose()}q.sign=false}continue}const b=buildings.find(b=>b.id===id);if(b)facadeDetail(b,d)}
 });G.facadeLOD={get details(){return details.size},get materials(){return facadeMats.size}};
@@ -79,7 +79,7 @@ G.vehicleSkinBudget={get attached(){return styled.size},get pending(){return pen
 G.vehiclePaint=(c,col)=>{const color=new T.Color(col);for(const m of c.cityPaintMaterials||[])m.color.copy(color)};
 
 G.hooks.push((dt,t)=>{btn.hidden=true;if(!G.playing||!on())return;const p=(G.car?.g||G.ride?.g||G.hero).position,inside=!G.car&&!G.ride&&(p.x>=500||!!G.interiorContext?.(p)&&!G.interiorContext?.(p)?.roof);
- if((skinT-=dt)<=0){skinT=.24;const cap=G.renderBudget?.ratio<=.75?20:34;for(const c of styled)if(!c.g.parent||c!==G.car&&c!==G.ride&&(Math.hypot(c.g.position.x-p.x,c.g.position.z-p.z)>65||styled.size>cap))undressVehicle(c);const need=inside?[]:[...cars,...cops].filter(c=>c.g?.parent&&c.g.visible&&!c.sunk&&!styled.has(c)&&!pending.has(c)&&Math.hypot(c.g.position.x-p.x,c.g.position.z-p.z)<42).sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-(a.mine||a.reg!=null?12:0)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z)+(b.mine||b.reg!=null?12:0));for(const c of need.slice(0,Math.max(0,Math.min(3-pending.size,cap-styled.size-pending.size))))G.skinVehicle(c)}
+ if((skinT-=dt)<=0){skinT=.24;const cap=Math.min(G.renderBudget?.ratio<=.75?20:34,G.renderBudget?.limits?.vehicleSkins||34);for(const c of styled)if(!c.g.parent||c!==G.car&&c!==G.ride&&(Math.hypot(c.g.position.x-p.x,c.g.position.z-p.z)>65||styled.size>cap))undressVehicle(c);const need=inside?[]:[...cars,...cops].filter(c=>c.g?.parent&&c.g.visible&&!c.sunk&&!styled.has(c)&&!pending.has(c)&&Math.hypot(c.g.position.x-p.x,c.g.position.z-p.z)<42).sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-(a.mine||a.reg!=null?12:0)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z)+(b.mine||b.reg!=null?12:0));for(const c of need.slice(0,Math.max(0,Math.min(3-pending.size,cap-styled.size-pending.size))))G.skinVehicle(c)}
  for(const c of styled){const g=c.g;if(!g.parent){styled.delete(c);continue}if(!g.visible)continue;for(const child of g.children){if(child.legs)continue;if(child.isMesh&&!child.userData.cityVehicleAddon&&!child.userData.cityVehiclePrimitive){child.layers.set(1);child.userData.cityVehiclePrimitive=true}}
   for(const m of c.cityBeaconMaterials||[])m.emissiveIntensity=(c.responding||G.wanted)&&Math.sin(t*12+(m.name==='BlueLights'?Math.PI:0))>0?2.7:.12;
  }

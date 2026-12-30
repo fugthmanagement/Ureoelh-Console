@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import * as D from '../public/city-device-core.js';
+import * as B from '../public/city-hustle-book.js';
+import * as M from '../public/city-marketplace-core.js';
+const flagship={id:'flagship-sae',businessType:'electronics',name:'S.A.E. Electronics'},branches=Array.from({length:20},(_,i)=>({id:'shop-'+i,businessType:'electronics',name:'Local Electronics '+i})),corner={id:'corner-2',businessType:'grocery',name:'Corner Market'};
+assert.equal(D.retailPrice('aura-flow',flagship),105);assert.ok(new Set(branches.map(b=>D.retailPrice('aura-flow',b))).size>5);for(const b of branches)assert.equal(D.retailPrice('laptop',b),D.retailPrice('laptop',JSON.parse(JSON.stringify(b))));
+assert.ok(D.retailCatalog(flagship).includes('computer'));assert.ok(!D.retailCatalog(corner).includes('computer'));assert.ok(D.retailCatalog(corner).includes('power-bank'));
+let s={cash:600,phone:false,bag:'duffel',items:[]};D.normalizeDevices(s);assert.equal(D.buyPhoneModel(s,'aura-flow',corner).ok,false);
+const price=D.retailPrice('novex-one',branches[3]);assert.equal(D.buyPhoneModel(s,'novex-one',branches[3]).price,price);assert.equal(s.cash,600-price);
+const accessory=D.buyDevice(s,'power-bank',corner);assert.ok(accessory.ok);assert.equal(accessory.price,D.retailPrice('power-bank',corner));assert.equal(accessory.item.purchase.store,corner.id);assert.equal(s.cash,600-price-accessory.price);
+const locked=D.addUnverifiedDevice(s,'aura-flow');assert.ok(locked?.locked);assert.equal(D.phoneModel(s).id,'novex-one');assert.equal(M.resalePrice(locked),0);assert.equal(M.resalePrice({type:'item',name:'Notebook',price:4,locked:true}),0);assert.equal(D.addUnverifiedDevice(s,'aura-flow'),null);
+const r={id:12,role:'civilian',cash:300},m={cash:300},buy=D.residentDevicePurchase(m,r,branches[0],'trip-1',100);assert.ok(buy.ok);assert.equal(m.cash,300-buy.price);assert.equal(m.retailDevices.items[0].id,buy.item.id);assert.equal(D.residentDevicePurchase(m,r,branches[0],'trip-1',101).ok,false);assert.equal(m.cash,300-buy.price);assert.equal(D.residentDevicePurchase(m,r,corner,'trip-2').ok,false);
+assert.equal(D.residentDevicePurchase({cash:0},r,flagship,'poor-trip').ok,false);assert.equal(M.residentBrand(12,{retailDevices:{items:[{id:'aura-flow'}]}}),'AURA');
+let c={clock:4,contacts:[]};B.rememberContact(c,{id:12,name:'Resident',source:'app',place:'Buzz',channel:'account'});assert.deepEqual(c.contacts,[]);B.rememberContact(c,{id:12,name:'Resident',source:'street',place:'Downtown',channel:'number'});B.rememberContact(c,{id:12,name:'Resident',source:'shop',place:'S.A.E. Electronics',channel:'number'});assert.equal(c.contacts.length,1);assert.equal(c.contactResidentIds.Resident,12);assert.equal(c.contactOrigins.length,1);assert.equal(B.contactOrigin(c,12).first.source,'app');assert.deepEqual(B.contactOrigin(JSON.parse(JSON.stringify(c)),12).sources,['app','street','shop']);
+console.log('PASS physical device branch pricing, legitimate accessory shop catalog/receipt, locked quest item isolation, real resident budget receipt/dedupe, compatible resident handset, contact source persistence');

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear} from '../public/city-carry-core.js';
+const s={cash:500,clock:10,weapon:'Fists',owned:['Fists','Pistol','Carbine']};assert.equal(permitStatus(s).active,false);assert.equal(purchaseCheck(s).ok,true);assert.equal(purchaseCheck(s).permit,null);assert.deepEqual(carriedGameGear(s),{back:'Carbine',hip:'Pistol',current:'Fists',permit:false});
+assert.equal(issueGamePermit(s,[0,0,0,0]).ok,false);assert.equal(s.cash,500);
+const answers=GAME_QUIZ.map(q=>q.correct),result=issueGamePermit(s,answers);assert.ok(result.ok);assert.equal(s.cash,500-PERMIT_FEE);assert.equal(issueGamePermit(s,answers).existing,true);assert.equal(s.cash,500-PERMIT_FEE);assert.ok(purchaseCheck(s).ok);
+gearState(s).vendors.closed={licensed:false};assert.equal(purchaseCheck(s,'closed').ok,false);assert.equal(purchaseCheck(s,'branch',{review:'pending'}).ok,false);
+const r=recordGamePurchase(s,{item:'Pistol',amount:120,vendor:'ammo-supply',permitId:result.permit.id});assert.equal(r.permitId,result.permit.id);assert.equal(recordGamePurchase(s,{item:'other',amount:100}),null);assert.equal(gearState(s).receipts.length,1);
+s.weapon='Carbine';assert.equal(carriedGameGear(s).back,null);assert.equal(carriedGameGear(s).hip,'Pistol');s.weapon='Pistol';assert.equal(carriedGameGear(s).back,'Carbine');assert.equal(carriedGameGear(s).hip,null);
+const clone=JSON.parse(JSON.stringify(s));assert.ok(permitStatus(clone).active);assert.equal(gearState(clone).receipts[0].id,r.id);gearState(clone).review='pending';assert.equal(purchaseCheck(clone).ok,true);assert.equal(permitStatus(clone).active,false);assert.equal(issueGamePermit(clone,answers).ok,false);
+for(let i=0;i<50;i++)recordGamePurchase(s,{item:'Ammo for Pistol',amount:25,quantity:24,permitId:r.permitId});assert.equal(gearState(s).receipts.length,40);
+console.log('PASS fictional permit quiz, purchase check, game receipts, saved state, bounded visual equipment');

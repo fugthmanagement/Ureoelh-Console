@@ -1,8 +1,8 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=308';
-import {cops} from './city-cars.js?v=308';
-import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=308';
+import {G,person,walk,move,say,panel} from './city3d.js?v=309';
+import {cops} from './city-cars.js?v=309';
+import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=309';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
 const departments=Object.freeze([{id:'west',name:'West County Sheriff',precincts:['Maple Heights','Foundry Quarter','Westwood','Cypress Park','Sunset Acres','Westhaven','Pinewood Reserve','Seabreeze Beach']},{id:'central',name:'Maverick City Police',precincts:['Yards','Westgate','Downtown','Strip','Northgate Commons','Grand Market']},{id:'east',name:'East County Police',precincts:['Projects','Suburbs','Northeast Lakeside','North Ridge','Marina Beach']}]);
@@ -12,7 +12,7 @@ function jurisdictionAt(p){const department=p.x<-154?'west':p.x>166?'east':'cent
 function officerPanel(o,mission){const j=jurisdictionAt(o.home||o.g.position),w=G.court?.cases.find(c=>c.actorId==='player'&&c.status==='warrant');
  if(mission?.kind==='crime'&&mission.actorId==='player'&&mission.identified&&G.dispatch?.hasContact?.(o,mission))return panel(j.name+' · '+j.precinct,'Officer: Stop and identify yourself. '+mission.charge,[['Surrender peacefully',()=>{G.handsUp=true;say('You put your hands up.',2)}],['Ask why you are being stopped',()=>say('Officer: '+mission.charge,4)],['Leave',()=>{}]]);
  if(w)return panel(j.name+' · '+j.precinct,'Officer: There is an active court warrant on your record.',[['Surrender for the warrant',()=>G.busted?.('Taken in on a court warrant.',{type:'warrant',charge:w.charge,department:j.department,precinct:j.precinct,caseId:w.id})],['Ask about the hearing',()=>G.court?.openCase(w.id)],['Leave',()=>G.crime?.(2,'Outstanding court warrant.',false)]]);
- panel(j.name+' · '+j.precinct,'Officer '+o.name+': Need anything?',[['Check my record',()=>G.records?.()],['Ask about the precinct',()=>say(j.name+' serves '+j.precinct+'. Other counties handle their own calls.',4)],['Leave',()=>{}]]);}
+ panel(j.name+' · '+j.precinct,'Officer '+o.name+': Need anything?'+(G.carryPermit?.visible?.()?' I see your game equipment; you can show your fictional carry permit if you want.':''),[['Check my record',()=>G.records?.()],['Show game equipment permit',()=>G.carryPermit?.show()],['Ask about the precinct',()=>say(j.name+' serves '+j.precinct+'. Other counties handle their own calls.',4)],['Leave',()=>{}]]);}
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),me=()=> (G.car?.g||G.ride?.g||G.hero).position;
 function officer(id,x,z){const g=person('#1b2a55');g.position.set(x,0,z);const hat=new T.Mesh(unit,cap);hat.scale.set(.46,.16,.52);hat.position.set(0,2.28,.05);g.add(hat);

@@ -9,7 +9,7 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded'});await page.waitForSelector('#loading',{state:'detached',timeout:45000});
  await page.locator('#gs [data-a=new]').tap();await page.evaluate(()=>{window.__city.endCine?.()});await page.waitForFunction(()=>window.__city?.playing&&window.__city?.people?.length>50);
  const result=await page.evaluate(async()=>{
-  const {move}=await import('/city3d.js?v=308');
+  const {move}=await import('/city3d.js?v=309');
   const G=window.__city,S=()=>G.s,$=id=>document.getElementById(id),log=(x)=>console.log('MISSION TEST: '+x),check=(b,msg)=>{if(!b)throw Error(msg)},re=(s)=>typeof s==='string'?new RegExp(s.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&'),'i'):s;
   let t=0;const tick=(n=1,dt=.08)=>{for(let i=0;i<n;i++){if(!G.playing||G.cine||G.minigameActive)break;t+=dt;S().clock+=dt*(S().settings?.mods?.fastClock?8:1);G.action=null;for(const f of G.hooks)f(dt,t)}};
   function skipArc(){for(let i=0;i<10&&G.authoredStory?.scene;i++){const b=[...$('cityStoryScene').querySelectorAll('button')].find(x=>x.textContent==='Skip scene');check(b,'Authored story skip missing');b.click();tick(3)}}
@@ -36,7 +36,7 @@ try{
   // Chapter one: the scripted opening, already running on a new game. Every beat uses its real control.
   const KS=()=>S().ks,talk=()=>{for(let i=0;i<40&&G.chapterOne.scene;i++)G.chapterOne.next();tick(2)};
   tick(3);check(G.jobs.story.live===0&&KS()?.step==='release','Opening did not start on a new game');
-  for(const [dx,name] of [[-.5,'Old phone'],[0,'keys'],[.5,'Wallet']]){const p=G.chapterOne.belongingsPoint(dx);travel({x:p.x,z:p.z+1});action(new RegExp(name,'i'),{settle:false});tick(2)}talk();
+  for(const [dx,name] of [[-.5,'Old phone'],[0,'keys'],[.5,'Wallet']]){const p=G.chapterOne.belongingsPoint(dx);travel({x:p.x,z:p.z+1});action(new RegExp(name,'i'),{settle:false});tick(2)}talk();if(!$('panel').hidden&&$('panel').textContent.includes('Thank the clerk'))panel(/Thank the clerk/i);
   action(/Call Tay/,{settle:false});talk();check(KS().step==='wait','Tay call did not advance');
   for(let i=0;i<1000&&G.traffic.parking.state(G.chapterOne.ride)?.phase!=='parked';i++)tick(1,.08);const pickup=G.chapterOne.ride?.g.position;travel({x:pickup.x+2,z:pickup.z});action(/Get in/,{settle:false});talk();
   for(let i=0;i<900&&KS().step==='ride';i++){talk();if(!$('panel').hidden)panel(/sorry/i);tick(3,.1)}

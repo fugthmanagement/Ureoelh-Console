@@ -1,6 +1,6 @@
 // Offline-first GLB registry and shared neon-New-York material system for Maverick City.
 import * as T from './vendor/three.module.js';
-import {G} from './city3d.js?v=308';
+import {G} from './city3d.js?v=309';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {clone as cloneSkinned} from './vendor/SkeletonUtils.js';
 const loader=new GLTFLoader(),cache=new Map();
@@ -46,7 +46,7 @@ function detach(q){if(q.holder){q.holder.removeFromParent();q.holder=null;loaded
 function removeRecord(q){q.dead=true;G.cityFixtures?.unregisterProp?.(q);detach(q);if(q.cell){const a=cellBuckets.get(q.cell);a?.delete(q);if(!a?.size)cellBuckets.delete(q.cell)}else localProps.delete(q);stats.registered--}
 export function releaseCityProps(root){const victims=[];for(const q of localProps){for(let p=q.parent;p;p=p.parent)if(p===root){victims.push(q);break}}for(const q of victims)removeRecord(q)}
 G.releaseCityProps=releaseCityProps;
-const nearEnough=(q,cam,far=false)=>{if(q.dead||!live(q.parent))return Infinity;q.parent.localToWorld(at.fromArray(q.position));delta.subVectors(at,cam.position);const d=Math.hypot(delta.x,delta.z);if(Math.abs(delta.y)>20||d>(far?38:28))return Infinity;const horizontal=Math.hypot(forward.x,forward.z)||1,cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*horizontal);if(!far&&d>13&&cos<.20)return Infinity;return d};
+const nearEnough=(q,cam,far=false)=>{if(q.dead||!live(q.parent))return Infinity;q.parent.localToWorld(at.fromArray(q.position));delta.subVectors(at,cam.position);const d=Math.hypot(delta.x,delta.z);if(Math.abs(delta.y)>20||d>(far?Math.max(21,(G.renderBudget?.limits?.decor||28)+10):G.renderBudget?.limits?.decor||28))return Infinity;const horizontal=Math.hypot(forward.x,forward.z)||1,cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*horizontal);if(!far&&d>13&&cos<.20)return Infinity;return d};
 function wantedProps(){const cam=G.camera;if(!cam)return[];cam.getWorldDirection(forward);const list=[];for(const [cell,records] of cellBuckets){if(!cell.visible||Math.hypot(cell.cx-cam.position.x,cell.cz-cam.position.z)>94)continue;for(const q of records){const d=nearEnough(q,cam);if(Number.isFinite(d))list.push([q,d])}}for(const q of localProps){const d=nearEnough(q,cam);if(Number.isFinite(d))list.push([q,d])}return list.sort((a,b)=>a[1]-b[1]||a[0].serial-b[0].serial)}
 async function loadProp(q){pendingProps.add(q);try{const {id,parent,position,size,yaw,hide}=q;
  const path='./assets/models/'+id+'.glb';
@@ -69,13 +69,13 @@ export function fitCityProp(id,parent,{position=[0,0,0],size=[1,1,1],yaw=0,hide=
  bucket(q);stats.registered++;G.cityFixtures?.registerProp?.(q);return q;
 }
 function streamProps(dt){if(!G.playing)return;const now=performance.now();if(now<scanClock)return;scanClock=now+280;
- const list=wantedProps(),budget=G.renderBudget?.ratio<=.75?45:80,desired=new Set(list.slice(0,budget).map(a=>a[0]));
+ const list=wantedProps(),budget=Math.min(G.renderBudget?.ratio<=.75?45:80,G.renderBudget?.limits?.props||80),desired=new Set(list.slice(0,budget).map(a=>a[0]));
  for(const q of loadedProps){const d=nearEnough(q,G.camera,true);if(!Number.isFinite(d)||(!desired.has(q)&&(loadedProps.size>=budget||now-(q.lastSeen||0)>2600)))detach(q)}
  for(const q of desired)q.lastSeen=now;
- for(const q of desired){if(pendingProps.size>=2||loadedProps.size+pendingProps.size>=budget)break;if(!q.holder&&!pendingProps.has(q)&&q.failedUntil<=now)loadProp(q)}
+ for(const q of desired){if(pendingProps.size>=(G.renderBudget?.limits?.loads||2)||loadedProps.size+pendingProps.size>=budget)break;if(!q.holder&&!pendingProps.has(q)&&q.failedUntil<=now)loadProp(q)}
  // Bound source templates too. Never dispose geometry/material while a loaded
  // clone or pending fetch references it. Shared architecture atlases stay alive.
- if(propCache.size>24){const used=new Set([...loadedProps,...pendingProps].map(q=>q.id)),eligible=[...propCache.keys()].filter(id=>!used.has(id)).sort((a,b)=>(lastSourceUse.get(a)||0)-(lastSourceUse.get(b)||0));for(const id of eligible){if(propCache.size<=24)break;const entry=propCache.get(id);propCache.delete(id);lastSourceUse.delete(id);entry.then(source=>{if(!source)return;const geometries=new Set(),materials=new Set();source.root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m)});for(const g of geometries)g.dispose();const shared=new Set(architectureMaps.values()),textures=new Set();for(const m of materials){for(const key of Object.keys(m)){const v=m[key];if(v?.isTexture&&!shared.has(v))textures.add(v)}m.dispose()}for(const t of textures)t.dispose()})}}
+ const sourceLimit=G.renderBudget?.limits?.sources||24;if(propCache.size>sourceLimit){const used=new Set([...loadedProps,...pendingProps].map(q=>q.id)),eligible=[...propCache.keys()].filter(id=>!used.has(id)).sort((a,b)=>(lastSourceUse.get(a)||0)-(lastSourceUse.get(b)||0));for(const id of eligible){if(propCache.size<=sourceLimit)break;const entry=propCache.get(id);propCache.delete(id);lastSourceUse.delete(id);entry.then(source=>{if(!source)return;const geometries=new Set(),materials=new Set();source.root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m)});for(const g of geometries)g.dispose();const shared=new Set(architectureMaps.values()),textures=new Set();for(const m of materials){for(const key of Object.keys(m)){const v=m[key];if(v?.isTexture&&!shared.has(v))textures.add(v)}m.dispose()}for(const t of textures)t.dispose()})}}
  stats.attached=loadedProps.size;stats.pending=pendingProps.size;
 }
 G.hooks.push(streamProps);

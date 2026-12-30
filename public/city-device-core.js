@@ -45,12 +45,18 @@ export function normalizeDevices(s){
 export function carried(s,id){return normalizeDevices(s).find(i=>i?.type==='electronics'&&i.id===id)||null}
 export function ownsDevice(s,id){normalizeDevices(s);return !!find(s,id)}
 export function phoneModel(s){const p=carried(s,'smartphone');return p?PHONE_MODELS[modelSafe(p.model)?p.model:DEFAULT_PHONE]:null}
-export function phonePrice(s,id){const next=PHONE_MODELS[id],prior=phoneModel(s);if(!next)return null;if(prior?.id===id)return 0;return prior?Math.max(1,next.price-Math.floor(prior.price*.32)):next.price}
-export function buyPhoneModel(s,id){
- if(!modelSafe(id))return {ok:false,reason:'unknown'};normalizeDevices(s);const prior=phoneModel(s),d=PHONE_MODELS[id];if(prior?.id===id)return {ok:false,reason:'owned'};
- const price=phonePrice(s,id);if(!Number.isFinite(s.cash)||s.cash<price)return {ok:false,reason:'cash'};
+// Branch-specific stable quotes. Flagship keeps release prices; ordinary
+// general stores stock a small accessories selection rather than full phones.
+export function retailShop(shop=null){const id=String(shop?.id||'flagship-sae').slice(0,100),type=shop?.businessType||shop?.type||'electronics';return {id,type,name:String(shop?.name||'S.A.E. Electronics').slice(0,90),brandId:String(shop?.brandId||'sae'),factor:id==='flagship-sae'?1:.85+(hash32('retail:'+id)%36)/100}}
+export function retailCatalog(shop){const q=retailShop(shop);if(q.type==='electronics')return Object.keys(DEVICES).filter(id=>!['old-phone','smartphone'].includes(id));if(['market','grocery','hardware'].includes(q.type))return ['earbuds','power-bank','car-charger-type-c'];return []}
+export function retailPrice(id,shop=null){const base=PHONE_MODELS[id]?.price??DEVICES[id]?.price??(id==='recharge'?3:null);if(!Number.isFinite(base))return null;return Math.max(1,Math.round(base*retailShop(shop).factor))}
+export function storeHas(id,shop=null){const type=retailShop(shop).type;return id==='recharge'?type==='electronics':modelSafe(id)||id==='smartphone'?type==='electronics':retailCatalog(shop).includes(id)}
+export function phonePrice(s,id,shop=null){const next=PHONE_MODELS[id],prior=phoneModel(s);if(!next||!storeHas(id,shop))return null;if(prior?.id===id)return 0;const price=retailPrice(id,shop);return prior?Math.max(1,price-Math.floor(prior.price*.32)):price}
+export function buyPhoneModel(s,id,shop=null){
+ if(!modelSafe(id)||!storeHas(id,shop))return {ok:false,reason:'unknown'};normalizeDevices(s);const prior=phoneModel(s),d=PHONE_MODELS[id];if(prior?.id===id)return {ok:false,reason:'owned'};
+ const price=phonePrice(s,id,shop);if(!Number.isFinite(s.cash)||s.cash<price)return {ok:false,reason:'cash'};
  const percent=prior?phoneBattery(s):100;s.cash-=price;s.phone=true;normalizeDevices(s);
- const p=carried(s,'smartphone');p.model=id;p.charge=percent;p.price=d.price;
+ const p=carried(s,'smartphone');p.model=id;p.charge=percent;p.price=retailPrice(id,shop);p.purchase={store:retailShop(shop).id,price,verified:true};
  // Only the physical model changes. Existing contacts, photos, messages, apps,
  // music preferences, wallet, and battery state remain on the same save.
  return {ok:true,price,item:p,model:d,tradeIn:prior?.id||null};
@@ -59,13 +65,13 @@ export function phoneBattery(s){const p=carried(s,'smartphone');return p?clampCh
 export function headset(s){if(!['earbuds','headphones'].includes(s.equippedHeadphones))return null;return (s.items||[]).some(i=>i?.type==='electronics'&&i.id===s.equippedHeadphones)?s.equippedHeadphones:null}
 export function canUsePhone(s){return !!carried(s,'smartphone')&&phoneBattery(s)>0.01}
 export function canPlayMusic(s){return canUsePhone(s)&&!!headset(s)}
-export function buyDevice(s,id){if(id==='smartphone')return phoneModel(s)?{ok:false,reason:'owned'}:buyPhoneModel(s,DEFAULT_PHONE);const list=normalizeDevices(s),d=DEVICES[id];if(!d||id==='old-phone')return {ok:false,reason:'unknown'};if(ownsDevice(s,id))return {ok:false,reason:'owned'};
+export function buyDevice(s,id,shop=null){if(!storeHas(id,shop))return {ok:false,reason:'unknown'};if(id==='smartphone')return phoneModel(s)?{ok:false,reason:'owned'}:buyPhoneModel(s,DEFAULT_PHONE,shop);const list=normalizeDevices(s),d=DEVICES[id];if(!d||id==='old-phone')return {ok:false,reason:'unknown'};if(ownsDevice(s,id))return {ok:false,reason:'owned'};
  if(d.bag==='backpack'&&!['backpack','duffel'].includes(s.bag)||d.bag==='duffel'&&s.bag!=='duffel')return {ok:false,reason:'bag'};
  if(id!=='smartphone'&&list.length>=inventoryCapacity(s))return {ok:false,reason:'full'};
- if(!Number.isFinite(s.cash)||s.cash<d.price)return {ok:false,reason:'cash'};s.cash-=d.price;
- list.push(newItem(id));
+ const price=retailPrice(id,shop);if(!Number.isFinite(s.cash)||s.cash<price)return {ok:false,reason:'cash'};s.cash-=price;
+ const item=newItem(id);item.price=price;item.purchase={store:retailShop(shop).id,price,verified:true};list.push(item);
  if(['earbuds','headphones'].includes(id)&&!s.equippedHeadphones)s.equippedHeadphones=id;
- normalizeDevices(s);return {ok:true,price:d.price,item:carried(s,id)}
+ normalizeDevices(s);return {ok:true,price,item:carried(s,id)}
 }
 export function equipHeadset(s,id){if(id===null){s.equippedHeadphones=null;return true}if(!['earbuds','headphones'].includes(id)||!carried(s,id))return false;s.equippedHeadphones=id;return true}
 export function powerBankTransfer(s){const p=carried(s,'smartphone'),b=carried(s,'power-bank');if(!p||!b)return {ok:false,reason:'missing'};const amount=Math.min(25,100-p.charge,b.charge);if(amount<=.01)return {ok:false,reason:b.charge<=.01?'empty':'full'};p.charge=clampCharge(p.charge+amount);b.charge=clampCharge(b.charge-amount);return {ok:true,amount,battery:p.charge,reserve:b.charge}}
@@ -156,4 +162,17 @@ export function payService(s,month,{method='cash',automatic=false}={}){
 }
 export function networkState(s,month,wifiAvailable=false){
  const r=serviceState(s),p=activePlan(s,month);return r.wifi&&wifiAvailable?{online:true,label:'Wi-Fi',speed:100,delay:50}:r.data&&p?{online:true,label:p.name+' data',speed:p.speed,delay:p.delay}:{online:false,label:'Offline',speed:0,delay:0}
+}
+
+export function addUnverifiedDevice(s,modelId){if(!modelSafe(modelId)||!Array.isArray(s.items)||s.items.length>=inventoryCapacity(s))return null;
+ const key='unverified:'+modelId;if(s.items.some(i=>i.id===key&&i.type==='sealed-device'))return null;
+ const item={id:key,type:'sealed-device',name:'Sealed story device · '+PHONE_MODELS[modelId].brand+' '+PHONE_MODELS[modelId].model,model:modelId,price:0,locked:true,c:'#6a7180'};s.items.push(item);return item}
+export function residentDevicePurchase(memory,record,shop,taskId,at=0){
+ if(!record||record.role!=='civilian'||!Number.isInteger(record.id)||memory?.deceased||!shop||retailShop(shop).type!=='electronics'||!taskId)return {ok:false,reason:'invalid'};
+ const state=memory.retailDevices??={items:[],receipts:[]};if(!Array.isArray(state.items)||!Array.isArray(state.receipts))return {ok:false,reason:'invalid'};
+ if(state.receipts.some(x=>x.taskId===taskId)||state.items.length>=6)return {ok:false,reason:'owned'};
+ const catalog=[...Object.keys(PHONE_MODELS).filter(()=>!state.items.some(x=>modelSafe(x.id))),...['earbuds','headphones','power-bank','laptop','computer']].filter(id=>!state.items.some(x=>x.id===id)),cash=Number(memory.cash??record.cash)||0;
+ const options=catalog.filter(id=>retailPrice(id,shop)<=cash);if(!options.length)return {ok:false,reason:'funds'};
+ const selected=options[hash32(record.id+':'+taskId)%options.length],price=retailPrice(selected,shop),model=PHONE_MODELS[selected],item={id:selected,name:model?model.brand+' '+model.model:DEVICES[selected].name,price,store:retailShop(shop).id,verified:true};
+ memory.cash=cash-price;state.items.push(item);state.receipts.push({taskId:String(taskId).slice(0,100),item:item.id,price,store:item.store,at:Number(at)||0});state.receipts=state.receipts.slice(-12);return {ok:true,price,item}
 }

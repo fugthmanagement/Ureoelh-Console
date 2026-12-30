@@ -1,8 +1,8 @@
 // Resident conversation is an on-demand view of actual save-local identity,
 // observed event facts, completed tasks, relationships and authored Buzz posts.
-import {G,panel,say,save} from './city3d.js?v=308';
-import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=308';
-import {isSAEClerk,saeAnswer,dayAt,roleOf} from './city-resident-facts-core.js?v=308';
+import {G,panel,say,save} from './city3d.js?v=309';
+import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=309';
+import {isSAEClerk,saeAnswer,dayAt,roleOf} from './city-resident-facts-core.js?v=309';
 const now=()=>Number(G.s.clock)||0,record=id=>G.population?.records?.[id],memory=n=>G.population.memory(n.rid),name=id=>record(id)?.name||'a resident';
 const personaOf=n=>n?.clerk?'employee':n?.persona||(/engineer|tech|math|repair/i.test(n?.job||'')?'geek':'resident');
 const phoneReady=()=>G.devices?.canUsePhone?.()??!!G.s.phone;
@@ -77,8 +77,8 @@ function ask(n,topic='day',key=null){
 }
 function number(n){
  if(!ready(n))return say('Move closer to ask for their number.');if(!phoneReady())return say('Get a working smartphone to save resident contacts.');const list=G.s.contacts??=[],links=G.s.contactResidentIds??={};
- if(links[n.name]===n.rid||list.includes(n.name)&&links[n.name]==null){links[n.name]=n.rid;save();return say('You already have '+n.name+' in contacts.')}
- list.push(n.name);links[n.name]=n.rid;G.population.remember(n.rid,'shared-contact',3);save();say(n.name+' saved in your phone.')
+ if(links[n.name]===n.rid||list.includes(n.name)&&links[n.name]==null){links[n.name]=n.rid;G.contactsBook?.remember({id:n.rid,name:n.name,...G.contactsBook.place(),channel:'number'});save();return say('You already have '+n.name+' in contacts.')}
+ if(!list.includes(n.name))list.push(n.name);links[n.name]=n.rid;G.contactsBook?.remember({id:n.rid,name:n.name,...G.contactsBook.place(),channel:'number'});G.population.remember(n.rid,'shared-contact',3);save();say(n.name+' saved in your phone.')
 }
 function openResident(n){
  if(!ready(n))return say('Move closer to talk.');

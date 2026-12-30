@@ -1,9 +1,9 @@
 // The phone sees real, local game simulation; it never invents a remote crime
 // scene, position or photograph. Historical cards keep their recorded location.
 import * as T from './vendor/three.module.js';
-import {G,save} from './city3d.js?v=308';
-import {DISTRICT_CENTERS} from './city-population.js?v=308';
-import {LIMITS,account,actorId,publicPhotos,socialState,trim,addPhoto,deletePhoto,addPost,sharePhoto,generateCaption,generateComments,reactLike,follow,comment,eventKind,hash,authorPhotos,recentAuthors,distinctRecentCaption} from './city-social-core.js?v=308';
+import {G,save} from './city3d.js?v=309';
+import {DISTRICT_CENTERS} from './city-population.js?v=309';
+import {LIMITS,account,actorId,publicPhotos,socialState,trim,addPhoto,deletePhoto,addPost,sharePhoto,generateCaption,generateComments,reactLike,follow,comment,eventKind,hash,authorPhotos,recentAuthors,distinctRecentCaption} from './city-social-core.js?v=309';
 const at=()=>Number(G.s.clock)||0,dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z),hero=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const record=id=>id==='player'?'player':G.population?.records?.[id],profile=id=>account(record(id));
 const isLive=n=>Number.isInteger(n?.rid)&&n.g?.parent===G.scene&&n.g.visible&&G.population?.active.get(n.rid)===n.g&&!n.dead&&!n.down&&!n.vehicle&&!n.homeLifeHidden;
@@ -25,10 +25,10 @@ function captureThumb(){
 }
 let lastAutoPhoto=-999,scope=null,watchClock=0,lastRoutine=-999,lastByAuthor=new Map(),lastByKind=new Map(),bound=false;
 function worldScope(){if(scope===G.s)return;scope=G.s;lastByAuthor=new Map();lastByKind=new Map();lastAutoPhoto=-999;lastRoutine=-999;watchClock=0;const s=trim(G.s);if(!s.migratedFollows){for(const name of Array.isArray(G.s.follows)?G.s.follows:[]){const r=G.population?.records?.find(r=>r.name===name);if(r&&!s.follows.includes(r.id))s.follows.push(r.id)}s.migratedFollows=true;trim(G.s)}for(const photo of s.photos)if(photo.owner!=='player')lastAutoPhoto=Math.max(lastAutoPhoto,photo.at||0);for(const p of s.posts){if(!lastByAuthor.has(p.author))lastByAuthor.set(p.author,p.at);if(!lastByKind.has(p.kind))lastByKind.set(p.kind,p.at)}}
-function eventPost(kind,key,p,author,participants=[],{media=false}={}){
+function eventPost(kind,key,p,author,participants=[],{media=false,publicShop=null}={}){
  worldScope();if(!G.playing||!valid(p)||!actorId(author)||!profile(author))return null;
  const n=author==='player'?null:live(author);if(!n&&author!=='player'||author!=='player'&&!visibleTo(n,p,46))return null;
- const cooldown={rain:75,traffic:22,conflict:12,police:18,pursuit:25,emergency:18,social:20,shopping:20,work:30,meetup:12,walk:90,errands:60}[kind]||15;if(at()-(lastByKind.get(kind)??-999)<cooldown)return null;const state=socialState(G.s),label=area(p),actualKey=String(key),caption=distinctRecentCaption(G.s,kind,label,actualKey);
+ const cooldown={rain:75,traffic:22,conflict:12,police:18,pursuit:25,emergency:18,social:20,shopping:20,work:30,meetup:12,walk:90,errands:60}[kind]||15;if(at()-(lastByKind.get(kind)??-999)<cooldown)return null;const state=socialState(G.s),label=publicShop?.name||area(p),actualKey=String(key),caption=distinctRecentCaption(G.s,kind,label,actualKey);
  if(state.seen.includes(actualKey)||!caption)return null;if(state.posts.some(x=>x.kind===kind&&x.author===author&&x.place===label&&at()-x.at<120))return null;
  const ids=commentAuthors(author,p).filter(id=>profile(id)),previous=state.posts.slice(0,5).flatMap(p=>p.comments.map(c=>c.text));
  const post=addPost(G.s,{key:actualKey,author,kind,place:label,at:at(),caption,participants,comments:generateComments(kind,author,ids,actualKey,previous)});
@@ -63,6 +63,7 @@ function rememberEvent(type,e={}){
   if(e.state==='travel'&&e.reason==='target-moved'){const q=position;if(valid(q))return reported('pursuit','law:'+e.missionId+':moving',q,[id].filter(actorId))}
  }
  if(type==='emergency-call'&&['arrived','scene','treating','completed','resolved'].includes(e.state||e.phase)){return reported('emergency','emergency:'+(e.missionId||e.id||e.caseId||stamp)+':'+(e.state||e.phase),position,[id].filter(actorId))}
+ if(type==='shopping'&&e.businessId&&who&&observed(who)){const branch=G.businessDirectory?.byId?.get(e.businessId),room=branch?.placeId?G.cityLandmarks?.roomById?.(branch.placeId):G.buildingInteriors?.rooms?.get(branch?.id),q=who.g.position;if(branch&&room?.g?.visible&&Math.abs(q.x-room.x)<room.w&&Math.abs(q.z-room.z)<room.d)return eventPost('shopping','shop:'+id+':'+(e.taskId||stamp),q,id,[],{publicShop:branch})}
  if(!who||!observed(who)||!publicPlace(who.g.position))return;
  if(type==='rain-touch'&&at()-(lastByAuthor.get(id)??-999)>65)return eventPost('rain','rain:'+id+':'+Math.floor(at()/120),who.g.position,id);
  if(type==='resident-work')return eventPost('work','work:'+id+':'+(e.taskId||stamp),who.g.position,id);

@@ -59,6 +59,12 @@ jobs:
       - run: node tests/city-melee.mjs
       - run: node tests/city-rent-core.mjs
       - run: node tests/city-no-street-fire.cjs
+      - run: node tests/city-resilience.mjs
+      - run: node tests/city-carry-core.mjs
+      - run: node tests/city-precinct-dialogue.cjs
+      - run: node tests/city-venue-core.mjs
+      - run: node tests/city-electronics-expansion.mjs
+      - run: node tests/city-campaign-core.mjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
       - run: node tests/cardinal-persistence.cjs

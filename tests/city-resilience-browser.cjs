@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),{serve}=require('./vector-browser.cjs');
+(async()=>{const server=await serve(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});try{
+ const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,serviceWorkers:'block'}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded',timeout:180000});await page.waitForFunction(()=>window.__city?.renderBudget?.limits&&window.__city?.firstPersonView,null,{timeout:180000});
+ await page.evaluate(()=>{const G=__city;G.playing=true;G.endCine();G.heroDown=0;G.s.settings.pauseOnFocus=false;G.s.ks={step:'done'};G.hero.position.set(22,0,22);G.setRenderQuality(.5);G.firstPersonView.set(false);G.hero.visible=false});
+ await page.waitForFunction(()=>__city.hero.visible&&__city.renderBudget.avatarRecoveries>0,null,{timeout:60000});const before=await page.evaluate(()=>({count:__city.renderBudget.avatarRecoveries,pressure:__city.renderBudget.pressure,limit:__city.renderBudget.limits.props}));
+ await page.evaluate(()=>__city.firstPersonView.set(true));await page.waitForFunction(()=>__city.firstPersonView.active()&&__city.hero.visible===false,null,{timeout:60000});
+ await page.evaluate(()=>__city.firstPersonView.set(false));await page.waitForFunction(()=>__city.hero.visible&&!__city.firstPersonView.active(),null,{timeout:60000});
+ assert.deepEqual(errors,[]);console.log('PASS actual third-person recovery, first-person intentional visibility, adaptive budget telemetry',before);
+}finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,7 +1,7 @@
 // Side hustles, hit-up calls, licks with a partner and cousin talks. The main mission and its waypoint are never touched here.
-import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=308';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=308';
-import {crewState,transitionCrew,setCrewMode,changeCrewDestination,updateCrew,canCommitCrew,commitCrew,canFinishCrew,settleCrew,reasonText,CREW_LIMITS,point as crewPoint} from './city-crew-scenario.js?v=308';
+import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=309';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=309';
+import {crewState,transitionCrew,setCrewMode,changeCrewDestination,updateCrew,canCommitCrew,commitCrew,canFinishCrew,settleCrew,reasonText,CREW_LIMITS,point as crewPoint} from './city-crew-scenario.js?v=309';
 const S=()=>G.s,list=()=>S().side||=[],me=()=>(G.car?.g||G.ride?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=(css,text,tag='div')=>{const e=document.createElement(tag);e.style.cssText=css;if(text!=null)e.textContent=text;return e};
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -22,7 +22,7 @@ function cancelCrew(h,reason='player'){if(!list().includes(h))return false;if(h.
 function drop(h){if(!h)return;if(h.type==='lick')return cancelCrew(h,'player');removeOffer(h)}
 function done(h,pay,line){if(!list().includes(h)||h.status!=='on'||h.claimed)return;if(h.type==='lick')return;h.claimed=true;S().cash=(S().cash||0)+pay;S().rep=(S().rep||0)+1;if(h.type==='favor')G.recordFavor?.(h);removeOffer(h);say(line||`Side hustle done: +$${pay}`,5);save()}
 function completeCrew(h,observation){if(!canFinishCrew(h,observation))return false;const cut=Math.ceil(h.pay*(h.kind==='Rider'?.6:.5)),receipt=crewReceipt(h,'completed',cut,observation);if(!receipt)return false;removeOffer(h);const text=`We finished the ${h.targetName} scenario together. Your agreed cut: $${receipt.pay}.`;crewText(h,'complete','Crew scenario complete',text);say(h.from+': “'+text+'”',5);return true}
-function checkIn(h){panel('Contract check-in',h.text+'\n\nYou made it to the right place. Confirm your check-in to collect the agreed payment.',[['Check in · collect $'+h.pay,()=>done(h,h.pay)],['Review details',()=>say(h.text,5)],['Cancel contract',()=>drop(h)]])}
+function checkIn(h){question('Contract check-in',h.text+'\n\nYou made it to the right place. Confirm your check-in to collect the agreed payment.',[['Check in · collect $'+h.pay,()=>done(h,h.pay)],['Review details',()=>say(h.text,5)],['Cancel contract',()=>drop(h)]],{tag:'Side mission • Check in',dismissible:true})}
 /* ---- the phone list ---- */
 function open(){const h=activeCrew();panel('⏱ Side hustles',list().length?'Choose a recorded game mission. Your main objective keeps its own marker.':'Nothing on the table. You can plan a crew scenario with a resident.',[
  ['Plan a crew scenario',()=>chooseScenario()],
@@ -141,7 +141,7 @@ function runLick(h,dt,t){if(h.status!=='on'||!h.target)return;const p=me(),oldSt
  else if(d>2.6)companionStep(pal,p,dt,t);else walk(pal,false,t);
  cs.partnerPosition=observedPartner(n);
  if(h.stage==='go'&&h.id===S().sideTrack&&!c&&canCommitCrew(h,{player:p,partner:observedPartner(n),vehicle:false})){
-  G.sideAction=G.action={label:'Start crew scenario · '+h.targetName,run:()=>panel(h.from+': “We made it to '+h.targetName+'.”','This is the fictional mission marker. Confirm to play the abstract story scene together.',[['Play the crew scenario',()=>hit(h)],['Talk with partner',()=>partnerPanel(h)],['Call it off',()=>cancelCrew(h,'player')]])}
+  G.sideAction=G.action={label:'Start crew scenario · '+h.targetName,run:()=>question(h.from+': “We made it to '+h.targetName+'.”','This is the fictional mission marker. Confirm to play the abstract story scene together.',[['Play the crew scenario',()=>hit(h)],['Talk with partner',()=>partnerPanel(h)],['Call it off',()=>cancelCrew(h,'player')]],{speaker:()=>pal,tag:'Crew mission • '+h.targetName,dismissible:true})}
  }else if(!c&&d<3.1&&h.stage==='go'&&!G.action?.label)G.sideAction=G.action={label:'Talk to '+h.from,run:()=>partnerPanel(h)};
  if(h.stage==='away'){const hurt=(S().hp??100)<45;
   if(hurt&&h.kind!=='Rider'){cancelCrew(h,'injured');return}

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {performanceGovernor,QUALITY_TIERS,shouldShowAvatar} from '../public/city-resilience-core.js?v=309';
+const g=performanceGovernor();
+for(let i=0;i<32;i++)g.sample(80);assert.equal(g.level,3);assert.ok(g.limits.props<QUALITY_TIERS[0].props&&g.limits.outdoor>75);
+for(let i=0;i<250;i++)g.sample(90,{active:false});assert.equal(g.level,3);
+for(let i=0;i<430;i++)g.sample(16);assert.equal(g.level,0);
+const fps30=performanceGovernor();for(let i=0;i<100;i++)fps30.sample(34,{cap:30});assert.equal(fps30.level,0);
+assert.equal(shouldShowAvatar({playing:true}),true);
+for(const k of ['firstPerson','interiorEye','transit','medical','switching'])assert.equal(shouldShowAvatar({playing:true,[k]:true}),false);
+assert.equal(shouldShowAvatar({playing:true,cinematic:true,firstPerson:true}),true);
+assert.equal(shouldShowAvatar({playing:false}),false);
+console.log('PASS sustained render adaptation/recovery, intentional FPS cap, avatar expected visibility gates');

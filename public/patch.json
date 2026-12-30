@@ -1,8 +1,15 @@
 {
-  "patch": "33.8",
-  "updated": "2026-12-30T21:57:08.580096Z",
+  "patch": "33.9",
+  "updated": "2026-12-30T22:07:00.409135Z",
   "branch": "main",
   "notes": [
+    "Maverick City 33.9: third-person avatar visibility recovery respects first-person and intentional transit/camera states; sustained frame pressure reduces optional exterior, prop, vehicle-art and detail budgets without changing game logic.",
+    "County release belongings counter and upgraded original Central Police public desk; actual resident visitors, saved advice responses and Tay callback.",
+    "A larger physically walkable S.A.E. electronics showroom, price variations, actual receipts, resident purchases, contact origin tags and ordinary-item-only fictional marketplace.",
+    "Visible carried equipment and fictional optional carry permit separate from purchases; abstract game safety quiz and signed purchase receipts.",
+    "Actual H7 folded umbrella carry and gradual open/close animation; bounded physical resident visits to public venues with collision-aware entrances, maintained identities and departure.",
+    "Unified narrative question UI with cinematic HUD/input control, explicit choices and one-time callbacks.",
+    "Five chapters with stable authored missions and actual follow-up activities; source-aware fictional rent history and mod-generated money tracking, preserving manual routes and old progress.",
     "Maverick City 33.8: Mama's rent mission uses actual earned wages, recorded payments, remaining balance and one-time completion; existing saved/manual waypoints preserved.",
     "Rebuilt the home project as an original worn apartment block inspired by publicly visible South Florida architecture, with lobby, mailroom, round wall opening and open lit hallway; preserved existing fictional character and mission identities.",
     "Neighborhood streetscape refresh inspired by 6th Avenue in North Miami: scaled streets, curbs, crossings and residential character; existing roads remain connected to mission and traffic systems.",
@@ -343,9 +350,16 @@
       ]
     },
     "citybreakout": {
-      "version": 15,
-      "updated": "2026-12-30T21:57:08.580096Z",
+      "version": 16,
+      "updated": "2026-12-30T22:07:00.409135Z",
       "notes": [
+        "Maverick City 33.9: third-person avatar visibility recovery respects first-person and intentional transit/camera states; sustained frame pressure reduces optional exterior, prop, vehicle-art and detail budgets without changing game logic.",
+        "County release belongings counter and upgraded original Central Police public desk; actual resident visitors, saved advice responses and Tay callback.",
+        "A larger physically walkable S.A.E. electronics showroom, price variations, actual receipts, resident purchases, contact origin tags and ordinary-item-only fictional marketplace.",
+        "Visible carried equipment and fictional optional carry permit separate from purchases; abstract game safety quiz and signed purchase receipts.",
+        "Actual H7 folded umbrella carry and gradual open/close animation; bounded physical resident visits to public venues with collision-aware entrances, maintained identities and departure.",
+        "Unified narrative question UI with cinematic HUD/input control, explicit choices and one-time callbacks.",
+        "Five chapters with stable authored missions and actual follow-up activities; source-aware fictional rent history and mod-generated money tracking, preserving manual routes and old progress.",
         "Maverick City 33.8: Mama's rent mission uses actual earned wages, recorded payments, remaining balance and one-time completion; existing saved/manual waypoints preserved.",
         "Rebuilt the home project as an original worn apartment block inspired by publicly visible South Florida architecture, with lobby, mailroom, round wall opening and open lit hallway; preserved existing fictional character and mission identities.",
         "Neighborhood streetscape refresh inspired by 6th Avenue in North Miami: scaled streets, curbs, crossings and residential character; existing roads remain connected to mission and traffic systems.",

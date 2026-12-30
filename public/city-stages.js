@@ -2,8 +2,9 @@
 // live H7 dialogue/props, consequential choices and recovery of older staged saves.
 // Native commerce, vehicle, law and heist systems remain authoritative.
 import * as T from './vendor/three.module.js';
-import {RENT_DUE,normalizeRent,rentStatus,creditDelivery,payRent,canFinishRent} from './city-rent-core.js?v=308';
-import {G,PLACES,person,walk,say,save,panel} from './city3d.js?v=308';
+import {RENT_DUE,normalizeRent,rentStatus,creditDelivery,payRent,canFinishRent} from './city-rent-core.js?v=309';
+import {rentSources,rentTone} from './city-campaign-money.js?v=309';
+import {G,PLACES,person,walk,say,save,panel,question} from './city3d.js?v=309';
 const S=()=>G.s,arc=()=>S().storyArc,main=()=>G.jobs?.story,active=()=>main()?.live;
 const near=(p,r=3.4)=>!!p&&!G.car&&!G.ride&&Math.hypot(G.hero.position.x-p.x,G.hero.position.z-p.z)<r;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),copy=p=>({x:p.x,z:p.z});
@@ -104,31 +105,31 @@ function routeChoice(c){const n=c.n;let opts=[];
  if(n===1)opts=[['Work the court supply shift · 3 crates',()=>chooseWork('shift')],['Deliver the neighborhood parcels · 2 stops',()=>chooseWork('parcels')]];
  if(n===2)opts=[['Run the club deliveries',()=>chooseWork('club')],['Accept Big Ru’s fictional inventory',()=>{const h=S().hustle||={g:0,bags:0,size:3,debt:0,who:null,left:0,cut:[]};const baseline=h.soldBags||0;h.bags+=4;S().phone=true;S().frontSalesBaseline=baseline;update('sell',{route:'stock',baseline,saleKeys:[]});say('Big Ru: We count actual new transactions. Return the remaining inventory.',5)}]];
  if(n>=3)opts=[['Speak to the '+(n===3?'jewelry clerk':'bank teller')+' · recover records',()=>update('operation',{route:'records',operationLoot:[]})],['Follow Tay’s original '+(n===3?'Ice Box score':'First City score'),()=>update('operation',{route:'score',operationLoot:[]})]];
- panel(main().list[n].name+' · Choose your approach',n===1?'Mama needs the last $150 for rent. Choose paid deliveries; each confirmed handover pays your real wallet. The rent is not paid until you hand the money to Mama inside her apartment.':n===2?'Your choice changes how you earn trust on the block.': 'Your approach changes the next scene and consequences. No reward is granted just for reaching a marker.',opts);
+ question(main().list[n].name+' · Choose your approach',n===1?'Mama needs the last $150 for rent. Choose paid deliveries; each confirmed handover pays your real wallet. The rent is not paid until you hand the money to Mama inside her apartment.':n===2?'Your choice changes how you earn trust on the block.': 'Your approach changes the next scene and consequences. No reward is granted just for reaching a marker.',opts,{speaker:()=>cast.get(contacts[n]),tag:'Chapter '+(n+1)+' • '+main().list[n].name});
 }
 function beginBrief(c){const p=meetAt(c.n),who=contacts[c.n],lines=briefLines[c.n].map(q=>q.slice()),prior=(S().storyArcHistory||[]).find(h=>h.n===c.n-1);
- if(c.n===2&&prior)lines[0]=['Big Ru',prior.rent>=150?'Tay says the rent is handled. You did not leave Mama waiting.':'Tay says you worked even when the rent was still short. I respect showing up.'];
+ if(c.n===2&&prior)lines[0]=['Big Ru',prior.rentTone==='cheat'?'Tay says the rent was paid with the game’s cash shortcut. What you do from here still matters.':prior.rentTone==='concern'?'Tay says the rent is handled, but Mama worried about the choices behind it. You get to choose what happens next.':prior.rent>=150?'Tay says the rent is handled. You did not leave Mama waiting.':'Tay says you worked even when the rent was still short. I respect showing up.'];
  if(c.n===3&&prior)lines.splice(1,0,['Kiko',prior.route==='club'?'Manny says you delivered every parcel without a fuss. That is why Tay sent me.':'Ru says you brought his work back. He is not the only one with a say in your future.']);
  if(c.n===4&&prior)lines.splice(1,0,['Simone',prior.route==='records'?'Kiko got the receipt you recovered. There is a matching household record at First City.':'Kiko heard what happened at Ice Box. The paperwork is still at First City; you can handle this differently.']);
  play('brief',lines,{[who]:dock(p)},()=>{update('decision');routeChoice(c)})}
 function rentChoice(c){
  if(c!==arc()||!valid(1,'rent')||!mamaInside())return false;
- normalizeRent(c);const r=rentStatus(c,S().cash),opts=[];
+ normalizeRent(c);const r=rentStatus(c,S().cash),opts=[];if(r.remaining===0){update('closing',{ending:'rent'});return true;}
  const payment=amount=>{if(c!==arc()||!valid(1,'rent')||!mamaInside()||!clearHeat())return say('Talk to Mama inside after the search is clear.',3);
   const paid=payRent(c,S(),amount);if(!paid){say('You don’t have that money available.',3);return rentChoice(c)}
-  if(canFinishRent(c)){trust('Mama',3);update('closing',{ending:'rent'});return say('Rent fully paid. $'+paid+' handed over.',3)}
+  if(canFinishRent(c)){trust('Mama',['concern','cheat'].includes(rentTone(c))?1:3);update('closing',{ending:'rent'});return say('Rent fully paid. $'+paid+' handed over.',3)}
   trust('Mama',1);save();say('Mama received $'+paid+'. $'+rentStatus(c).remaining+' still due.',3);rentChoice(c);
  };
  if(r.remaining&&r.wallet>=r.remaining)opts.push(['Pay the $'+r.remaining+' rent',()=>payment(r.remaining)]);
  if(r.wallet>0&&r.remaining>0){const amount=Math.min(75,r.wallet,r.remaining);if(amount<r.remaining)opts.push(['Hand over a partial payment ($'+amount+')',()=>payment(amount)])}
  if(r.remaining>0){opts.push(['Ask Dre for another paid crate shift',()=>chooseWork('shift',{extra:true})],['Ask Manny for another paid delivery round',()=>chooseWork('parcels',{extra:true})],['I’ll come back with the rest',()=>{say('Mama: Come back safe. The remaining $'+rentStatus(c).remaining+' is still due.',4);save()}])}
- panel('Mama · The rent notice',rentLine(c)+'\nWallet: $'+r.wallet+'\nOnly actual handovers reduce the rent due. If you spent the wages, take more work, earn elsewhere, or come back later.',opts);return true;
+ question('Mama · The rent notice',rentLine(c)+'\nWallet: $'+r.wallet+'\nOnly actual handovers reduce the rent due. If you spent the wages, take more work, earn elsewhere, or come back later.',opts,{speaker:()=>cast.get('Mama'),tag:'Chapter 2 • Run That Money'});return true;
 }
 function returnTalk(c){if(c.n===1&&!mamaInside())return;const p=home(),who=c.n===1?'Mama':'Tay',lines=c.n===1?[['Mama','Come sit down. Tay told me you were working. How did it go?'],['Mael','I got paid $'+rentStatus(c).earned+' for the work I did. I brought what I could.'],['Mama','Let’s count what’s left. If you don’t have the whole amount, don’t lie to me. We’ll work it out.']]:c.n===2?[['Tay','Ru heard you followed through. That matters around here.'],['Mael','I picked my own lane. Tell him I kept my word.']]:c.n===3?[['Tay','Kiko called. Mama was waiting by the window.'],['Mael','Whatever happened out there stays out there. I know where I live.']]:[['Mama','I don’t want the city talking about you. I want you here tomorrow.'],['Mael','You will see me tomorrow. I need to finish what I started.']];
  play('return',lines,{[who]:c.n===1?mamaActorPoint():dock(p)},()=>{if(c.n===1){update('rent');rentChoice(c)}else{update('closing');closeTalk(c)}})
 }
 function closeTalk(c){if(c.n===1&&(!mamaInside()||!canFinishRent(c)))return;const p=home(),who=c.n===1||c.n===4?'Mama':'Tay',lines=c.n===1?(c.ending==='rent'?[['Mama','That’s the whole $150. I can put this notice away now. Thank you, baby.'],['Mael','You don’t have to carry it alone anymore.'],['Mama','Just keep coming home. That matters more than money.']]:[['Mama','We’ll stretch it. Come back safe, and keep your promise.'],['Mael','I will.']]):c.n===2?(c.route==='stock'?[['Tay','Big Ru got the message. He knows you followed through.'],['Mael','That does not mean I owe him every tomorrow.']]:[['Tay','Manny says the deliveries were clean.'],['Mael','Work feels different when nobody is looking over my shoulder.']]):c.n===3?(c.route==='records'?[['Tay','Kiko has the papers. Mama will be glad.'],['Mael','Good. Some doors are better opened with words.']]:[['Tay','Kiko said you came back. That was the deal.'],['Mael','It cost more than you think.']]):c.route==='records'?[['Mama','These are the records I was looking for. We can start over.'],['Mael','That is the point.']]:[['Mama','The door is open. But don’t turn this home into a hiding place.'],['Mael','I know. Tomorrow, my own choices.']];
- play('closing',lines,{[who]:c.n===1?mamaActorPoint():dock(p)},()=>{if(c.n===1&&!canFinishRent(c))return;remember(who);update('done');const history=S().storyArcHistory||=[];if(!history.some(q=>q.n===c.n)){history.push({n:c.n,route:c.route,ending:c.ending||null,earned:c.earned||0,rent:c.rent||0,clock:S().clock||0});history.splice(0,Math.max(0,history.length-5))}save()})
+ if(c.n===1&&canFinishRent(c)){const tone=rentTone(c);if(tone==='cheat')lines.splice(1,0,['Mama','Some of that rent came from the game’s cash shortcut. I want to see what you can build with your own choices.']);else if(tone==='concern')lines.splice(1,0,['Mama','Some of that money came from choices I worry about. Paying a bill does not erase what happened. I need you safe.']);else if(tone==='uncertain')lines.splice(1,0,['Mama','I know not every dollar came with a receipt. I want you working toward something honest.']);else lines.splice(1,0,['Mama','You put in honest hours for this. That means something.']);}play('closing',lines,{[who]:c.n===1?mamaActorPoint():dock(p)},()=>{if(c.n===1&&!canFinishRent(c))return;remember(who);update('done');const history=S().storyArcHistory||=[];if(!history.some(q=>q.n===c.n)){history.push({n:c.n,route:c.route,ending:c.ending||null,earned:c.earned||0,rent:c.rent||0,...(c.n===1?{rentSources:rentSources(c),rentTone:rentTone(c)}:{}),clock:S().clock||0});history.splice(0,Math.max(0,history.length-5))}save()})
 }
 function handover(c){
  const p=c.n===2?outside('dice',3,4):c.n===3?outside('diner',-5,5):outside('court',4,4),who=contacts[c.n];atActor(who,dock(p));objective(p,clearHeat()?'Meet '+who+' for the handover':'Clear the active police search before the handover');
@@ -139,7 +140,7 @@ function handover(c){
 function handoverChoice(c,p,who){
  let opts;if(c.n===2&&c.route==='stock'){opts=[['Settle the mission inventory · keep future choices open',()=>{const h=S().hustle;if(h&&c.baseline!=null){const remaining=Math.min(h.bags||0,Math.max(0,4-Math.max(0,(h.soldBags||0)-c.baseline)));h.bags-=remaining}trust(who,2);update('return',{ending:'settled'})}],['Decline another front · keep your independence',()=>{trust(who,-1);update('return',{ending:'independent'})}]]}
  else opts=[['Resolve it quietly · build family trust',()=>{trust('Mama',2);trust(who,1);update('return',{ending:'family'})}],['Ask for your own future work · build contact trust',()=>{trust(who,3);update('return',{ending:'contact'})}]];
- panel(who+' · Handover','This is a relationship choice, not an automatic payout. The final reward is awarded once after you return home.',opts)
+ question(who+' · Handover','This is a relationship choice, not an automatic payout. The final reward is awarded once after you return home.',opts,{speaker:()=>cast.get(who),tag:'Chapter '+(c.n+1)+' • '+main().list[c.n].name})
 }
 function opRoom(c){return c.n===3?'jewels':'bank'}
 function operation(c){const id=opRoom(c),r=room(id),outsidePoint=meetAt(c.n),inside=inRoom(id);
@@ -162,7 +163,7 @@ function operation(c){const id=opRoom(c),r=room(id),outsidePoint=meetAt(c.n),ins
  if(c.stage==='exit'){objective(safeRoomPoint(r,0,7.4),'Exit with the sealed records');return null}
  return null
 }
-function recordChoice(c,q){panel('Clerk · Document request','The requested fictional household record is ready for release.',[['Confirm and collect the sealed records',()=>update('records-collect')],['Ask for a written receipt',()=>{trust('Mama',1);update('records-collect',{receipt:true})}]])}
+function recordChoice(c,q){question('Clerk · Document request','The requested fictional household record is ready for release.',[['Confirm and collect the sealed records',()=>update('records-collect')],['Ask for a written receipt',()=>{trust('Mama',1);update('records-collect',{receipt:true})}]],{speaker:()=>cast.get('Clerk'),tag:'Mission • Document request'})}
 function recordSale(saleKey){const c=arc();if(active()!==2||c?.n!==2||c.stage!=='sell'||c.route!=='stock')return;c.saleKeys||=[];if(!c.saleKeys.includes(String(saleKey))){c.saleKeys.push(String(saleKey));save()}}
 function recordLoot(id,key){const c=arc();if(!c||active()!==c.n||c.n<3||c.route!=='score'||opRoom(c)!==id)return;c.operationLoot||=[];if(!c.operationLoot.includes(key)){c.operationLoot.push(key);save()}}
 function recordExit(id){const c=arc();if(!c||active()!==c.n||c.n<3||opRoom(c)!==id)return;if(c.route==='records'&&c.stage==='exit'&&c.cargo){update('handover',{cargo:null});return}if(c.route==='score'&&c.stage==='operation'&&(c.operationLoot||[]).length>=(c.n===3?2:1))update('handover')}
@@ -193,7 +194,7 @@ function director(dt,t){
    keepActors.clear();atActor('Mama',mamaActorPoint());sweepActors();
    if(near(mamaPoint(),2.8)&&!G.doorBusy&&!G.heroDown&&!G.cinematicActive?.()&&document.getElementById('panel').hidden){
     const a={label:'Talk to Mama about rent',run:()=>{if(!mamaInside()||active()>=0||(S().mission||0)!==1)return;
-      panel('Mama · Friday rent','“I’m $150 short. I’ll make it work somehow, but if you want to help, Tay knows some paid shifts.”',[['Ask Tay about paid work',()=>{if(mamaInside()&&active()<0)main().mark(1)}],['I need a little time',()=>say('Mama: Take your time, baby. We’ll talk later.',3)]])}};
+      question('Mama · Friday rent','“I’m $150 short. I’ll make it work somehow, but if you want to help, Tay knows some paid shifts.”',[['Ask Tay about paid work',()=>{if(mamaInside()&&active()<0)main().mark(1)}],['I need a little time',()=>say('Mama: Take your time, baby. We’ll talk later.',3)]],{speaker:()=>cast.get('Mama'),tag:'Family • Friday rent',dismissible:true})}};
     G.storyAction=a;G.action=a;
    }
    return;

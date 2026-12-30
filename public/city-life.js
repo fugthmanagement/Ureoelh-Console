@@ -1,23 +1,22 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=308';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=308';
-import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=308';
+import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=309';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=309';
+import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=309';
 import {taskFor,setTask,advanceTask,terminal,taskTarget} from './cardinal-actor-tasks.js?v=3';
-import './city-dialogue.js?v=308';
-import {weatherAt,sunlight} from './city-calendar.js?v=308';
-import {installLocalWeather} from './city-weather-local.js?v=308';
-import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=308';
+import './city-dialogue.js?v=309';
+import {weatherAt,sunlight} from './city-calendar.js?v=309';
+import {installLocalWeather} from './city-weather-local.js?v=309';
+import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=309';
+import {installVenueLife} from './city-venue-life.js?v=309';
+import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=309';
 const rnd=(a,b)=>a+Math.random()*(b-a),ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
 for(const district of ['Maple Heights','Foundry Quarter','Westwood'])initial.push(...POP.filter(r=>r.id>=150&&r.district===district).slice(0,6));
 const initialIds=new Set(initial.map(r=>r.id));
-const rainMats=new Map();
-const mesh=(p,geo,c,x,y,z,sx,sy,sz,basic)=>{const key=c+'|'+!!basic;let mat=rainMats.get(key);if(!mat){mat=new (basic?T.MeshBasicMaterial:T.MeshStandardMaterial)({color:c});rainMats.set(key,mat)}const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
-const unit=new T.BoxGeometry(1,1,1),canopy=new T.ConeGeometry(1,1,10);
 const shirts=['#ffad72','#76d9ff','#d58bff','#f5d46a','#74d6a0','#ff7d9d','#e8e8f0'],skins=['#8d5a3b','#c68a5e','#e0ac7e','#6b4128'],pants=['#1d2233','#2c3e57','#3a3228','#22252b'],hair=['#14100e','#2a1a10','#4a2c17','#0c0a09'],shoes=['#f4f1ea','#15130f','#8a5a32','#b03a32'],colors=['#e2495a','#4fc8ff','#ffe14d','#c49bff','#222'];
-function umbrella(g,color){const um=new T.Group();um.name='Rain umbrella';mesh(um,unit,'#999',.3,2.3,0,.05,.9,.05);mesh(um,canopy,color,.3,2.95,0,1,.45,1);um.visible=false;g.add(um);return um}
+function umbrella(g,color){const um=createUmbrella(color);g.add(um);return um}
 function ownership(r,m){return m.umbrellaOwned??=(r.role==='civilian'&&r.id%3!==0)}
 // sidewalk lines run along both edges of every block, so routes never cross a building
 const lanes=[];for(let b=-3;b<=3;b++){lanes.push(b*44-15,b*44+15)}
@@ -141,6 +140,7 @@ function completeArrival(n,t){
   advanceTask(m,n.rid,t.id,'performing',c);n.wait=2;return true
  }
  const branch=t.target.businessId&&G.businessDirectory?.byId?.get(t.target.businessId),atBusiness=branch&&Math.hypot(p.x-branch.x,p.z-branch.z)<25;
+ if(atBusiness&&['work','errands'].includes(t.kind)&&(t.venuePending||G.venueLife?.expects(branch))){t.venuePending=true;advanceTask(m,n.rid,t.id,G.venueLife?.expects(branch)?'performing':'deferred',c);n.wait=3;return true}
  if(t.kind==='work'&&atBusiness&&n.record.job!=='unemployed'&&n.record.job!=='retired'){
   const day=dayAt(c),earned=m.lastWageDay!==day;
   if(!settle(n,t,'completed',earned?'work-credited':'work-already-credited'))return false;
@@ -188,6 +188,24 @@ function finishShopping(n,id,items,complete){
  if(total){m.cash-=total;m.shoppingTrips=(m.shoppingTrips||0)+1;G.events?.emit('shopping',{actorId:n.rid,items:goods,total,amount:total,place:'store',taskId:id});G.population.remember(n.rid,'shopping')}
  return true
 }
+function completeVenue(n,id,branch,staff){
+ const m=G.population.memory(n.rid),t=taskFor(m,n.rid),c=G.s.clock;
+ if(!t||t.id!==id||terminal(t)||t.target.businessId!==branch.id)return false;
+ advanceTask(m,n.rid,id,'performing',c);
+ if(t.kind==='work'&&staff){
+  const day=dayAt(c),earned=m.lastWageDay!==day;if(!settle(n,t,'completed',earned?'work-credited':'work-already-credited'))return false;
+  if(earned){const amount=25+n.rid%16;m.cash=(m.cash??n.record.cash)+amount;m.lastWageDay=day;G.events?.emit('resident-work',{actorId:n.rid,businessId:branch.id,amount,taskId:id})}return true;
+ }
+ if(t.kind==='errands'&&!staff){
+  m.cash??=n.record.cash;if((m.lastLocalShop??-999)+110>=c)return settle(n,t,'completed','cooldown');
+  let price=2+n.rid%5,items=['local goods'],itemId=null;
+  if(branch.businessType==='electronics'||branch.brandId==='sae'){
+   const result=G.devices?.residentPurchase?.(n,branch,id);if(!result?.ok)return settle(n,t,'failed',/fund|cash|afford/i.test(result?.reason||'')?'insufficient-funds':'interrupted');price=result.price;items=[result.item.name];itemId=result.item.id;
+  }else{if(m.cash<price)return settle(n,t,'failed','insufficient-funds');m.cash-=price}
+  if(!settle(n,t,'completed','purchase'))return false;m.lastLocalShop=c;G.events?.emit('shopping',{actorId:n.rid,businessId:branch.id,place:branch.name,amount:price,items,itemId,taskId:id});return true;
+ }return false;
+}
+function cancelVenue(n,id){const m=G.population.memory(n.rid),t=taskFor(m,n.rid);if(!t||t.id!==id||terminal(t))return false;return advanceTask(m,n.rid,id,'planned',G.s.clock)}
 function courtProgress(actorId,caseId,phase){
  const n=npcs.find(a=>a.rid===actorId),m=G.population.memory(actorId);let t=taskFor(m,actorId);
  if((!t||t.kind!=='court'||t.target.caseId!==caseId)&&m.courtAppointment?.caseId===caseId){const a=m.courtAppointment;t=setTask(m,actorId,{key:'court:'+caseId,kind:'court',scope:'appointment',target:{...safePoint(a.x,a.z),caseId}},G.s.clock)}
@@ -225,7 +243,7 @@ function rainStep(dt=.25){
  if(automaticUmbrella&&s.weapon!=='Umbrella'){automaticUmbrella=false;manualSuppression=true}
  if(!raining||covered)manualSuppression=false;
  const permitted=s.weapon==='Fists'||!s.weapon||s.weapon==='Umbrella';
- heroRain=rainContact(heroRain,{raining,covered,owned,eligible:!G.heroDown,canOpen:permitted&&!G.aiming&&!G.handsUp,dt,suppressed:manualSuppression});
+ heroRain=rainContact(heroRain,{raining,covered,owned,eligible:!G.heroDown,canOpen:permitted&&!G.aiming&&!G.handsUp&&!G.doorBusy&&!G.phoneOpen&&!G.cityFixtures?.sessions?.has(g),dt,suppressed:manualSuppression});
  if(heroRain.touch)emitTouch('player',p,heroRain);
  if(heroRain.open&&s.weapon!=='Umbrella'){s.weapon='Umbrella';automaticUmbrella=true}
  else if(!heroRain.open&&s.weapon==='Umbrella'&&(!raining||covered||!owned||G.heroDown)){s.weapon='Fists';automaticUmbrella=false}
@@ -239,35 +257,38 @@ function rainStep(dt=.25){
   const prev=rainActors.get(g)||{},state=rainContact(prev,{raining,covered:inside,owned,eligible:!n.dead&&!m.deceased&&!n.down&&!n.vehicle,canOpen:!busy,dt});
   rainActors.set(g,state);n.rainExposure=state.exposed;n.wetness=state.wetness;
   if(state.touch)emitTouch(n.rid,rainPoint,state);
-  if(state.open&&!n.um)n.um=umbrella(g,colors[n.rid%colors.length]);
-  if(n.um)n.um.visible=state.open;
+  if(owned&&!n.um)n.um=umbrella(g,colors[n.rid%colors.length]);
+  if(n.um)carryUmbrella(n.um,g,{owned,open:state.open,blocked:!!(n.dead||n.down||n.vehicle||n.homeLifeHidden||g.userData.swimming||!g.visible),stow:busy,dt:0});
+ }
+}
+function umbrellaPose(dt){
+ const hero=G.hero,s=G.s,owned=!!(s.umbrella||s.owned?.includes('Umbrella')),blocked=!!(G.car||G.ride||G.heroDown||G.swim||!hero.parent||G.cityFixtures?.objectSessions?.has(hero)),busy=!!(G.aiming||G.handsUp||G.doorBusy||G.phoneOpen||G.cityFixtures?.sessions?.has(hero)||hero.h7?.poseUntil>G.h7Time&&hero.h7.pose!=='idle'),weapon=s.weapon||'Fists',stow=busy||!['Fists','Umbrella'].includes(weapon);
+ carryUmbrella(heroUm,hero,{owned,open:heroRain.open&&weapon==='Umbrella',blocked,stow,dt,color:s.umColor||'#45e6ff'});
+ for(const n of G.people||[]){
+  const g=n.g,st=g&&rainActors.get(g);if(!g)continue;
+  const dead=!!(n.dead||n.emergencyCase||mDeceased(n)||n.down||n.vehicle||n.homeLifeHidden||!g.visible||!g.parent||g.userData.swimming||G.cityFixtures?.objectSessions?.has(g));
+  const busy=!!(n.calling||n.angry||n.squat||n.activityOverride||n.encounterId||g.h7?.poseUntil>G.h7Time&&g.h7.pose!=='idle');
+  if(n.um)carryUmbrella(n.um,g,{owned:!!n.hasUm,open:!!st?.open,blocked:dead,stow:busy,dt});
+  if(!n.hasUm&&st?.contact&&!busy&&!dead){g.arms[0].rotation.x=-2.3;g.arms[1].rotation.x=-2.7}
  }
 }
 function rainPose(dt){
  if(!G.playing)return;
  if((rainClock-=dt)<=0){const elapsed=Math.max(.01,Math.min(.4,.22-rainClock));rainClock=.22;rainStep(elapsed)}
- heroUm.visible=heroRain.open&&!G.car&&!G.ride&&!G.heroDown&&!G.swim&&G.s.weapon==='Umbrella';
- if(heroUm.visible)G.hero.arms[1].rotation.x=-2.3;
- for(const n of G.people||[]){
-  const g=n.g,st=g&&rainActors.get(g);
-  if(!g||!st||n.dead||n.emergencyCase||mDeceased(n)||n.down||n.calling||n.angry||n.vehicle||n.squat||n.activityOverride||n.encounterId){if(n.um)n.um.visible=false;continue}
-  if(n.um)n.um.visible=!!st.open;
-  if(st.open)g.arms[1].rotation.x=-2.3;
-  else if(st.contact){g.arms[0].rotation.x=-2.3;g.arms[1].rotation.x=-2.7}
- }
+ umbrellaPose(dt);
 }
 G.localWeather=installLocalWeather(G,sheltered);
-G.rain={sheltered,step:rainStep,state:n=>n==='player'?{...heroRain}:{...(rainActors.get(n?.g||n)||{})},get heroOpen(){return heroRain.open&&G.s.weapon==='Umbrella'&&!G.car&&!G.ride}};
+G.rain={sheltered,step(dt){rainStep(dt);umbrellaPose(dt)},visualProgress:()=>heroUm.userData.umbrella.progress,get heroCarry(){return !!(heroUm.visible&&!G.car&&!G.ride&&!G.swim&&!G.heroDown&&['Fists','Umbrella'].includes(G.s.weapon||'Fists'))},state:n=>n==='player'?{...heroRain}:{...(rainActors.get(n?.g||n)||{})},get heroOpen(){return heroRain.open&&G.s.weapon==='Umbrella'&&!G.car&&!G.ride}};
 if(document.readyState==='loading'||document.readyState==='interactive')window.addEventListener('load',()=>G.hooks.push(rainPose,dt=>G.localWeather.step(dt)),{once:true});else G.hooks.push(rainPose,dt=>G.localWeather.step(dt));
 G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain',day=h>7&&h<19,sunny=!wet&&h>9&&h<18.5,hero=(G.car?.g||G.ride?.g||G.hero).position;
  if(w!==was){if(wet||was==='rain')say(wet?'It is starting to rain.':'The rain is letting up.');was=w}
  sky.set(h>=7&&h<17.5?DAY:h>=17.5&&h<20?DUSK:h>=5&&h<7?DUSK:NIGHT);if(w!=='clear')sky.lerp(cloudTint,wet?.7:.35);G.scene.background.lerp(sky,dt*.6);G.scene.fog.color.copy(G.scene.background);G.scene.fog.far=wet?140:230;
  G.hemi.color.set(day?(wet?'#d7e1e8':'#f4f5ff'):'#7ea6de');G.hemi.groundColor.set(day?'#918c80':'#20273a');G.sun.color.set(day?(wet?'#d3dce6':'#fff1d7'):'#99b5ef');G.hemi.intensity+=((day?1.65:.85)-G.hemi.intensity)*dt;G.sun.intensity+=((day&&w==='clear'?2.25:day&&w==='cloudy'?1:.5)-G.sun.intensity)*dt;if(day!==towerDay||towerCount!==G.towers.length){towerDay=day;towerCount=G.towers.length;for(const m of G.towers)m.material.emissiveIntensity=day?.25:.95;}
  const light=sunlight(h);disc.visible=w==='clear'&&light.daylight>.02;disc.position.set(hero.x+light.x*180,light.y*180,hero.z+light.z*180);G.localWeather.shadow(dt,h,w);if(!G.sun.castShadow){G.sun.target.position.set(hero.x,0,hero.z);G.sun.position.set(hero.x+light.x*100,light.y*100,hero.z+light.z*100)}
- rain.visible=wet&&hero.x<500&&!sheltered(hero);if(rain.visible){rain.position.set(hero.x,0,hero.z);const field=coverage(),um=heroUm.visible;
+ rain.visible=wet&&hero.x<500&&!sheltered(hero);if(rain.visible){rain.position.set(hero.x,0,hero.z);const field=coverage(),um=heroUm.userData.umbrella.progress>.8&&G.rain.heroOpen;
   for(let i=1;i<pos.length;i+=6){pos[i]-=30*dt;pos[i+3]-=30*dt;const x=hero.x+pos[i-1],z=hero.z+pos[i+1];let floor=Math.max(0,field.roof(x,z));if((G.car||G.ride)&&Math.abs(x-hero.x)<2.4&&Math.abs(z-hero.z)<2.4)floor=Math.max(floor,2.3);if(um&&Math.hypot(x-hero.x,z-hero.z)<1.3)floor=Math.max(floor,hero.y+2.8);
    if(Math.min(pos[i],pos[i+3])<floor){const len=Math.abs(pos[i]-pos[i+3]);pos[i]=Math.max(30,floor+2)+Math.random()*4;pos[i+3]=pos[i]+len}}geo.attributes.position.needsUpdate=true}
- if(G.s.umColor&&heroUm.userData.c!==G.s.umColor){heroUm.userData.c=G.s.umColor;heroUm.traverse(o=>{if(o.isMesh){o.userData.own||=(o.material=o.material.clone());if(o.geometry.type!=='CylinderGeometry'&&(o.geometry.type==='ConeGeometry'||o.scale.x>.5))o.material.color.set(G.s.umColor)}})}
+
  let near=null,best=3;routeBudget=4;const crowd=new Map();for(const n of npcs){if(n.down||n.g.parent!==G.scene||!n.g.visible||n.activityOverride)continue;const p=n.g.position,key=Math.floor(p.x/3)+','+Math.floor(p.z/3);(crowd.get(key)||crowd.set(key,[]).get(key)).push(n)}
  const avoidCrowd=(n,dx,dz)=>{const p=n.g.position,cx=Math.floor(p.x/3),cz=Math.floor(p.z/3);let ax=0,az=0;for(let ix=-1;ix<=1;ix++)for(let iz=-1;iz<=1;iz++)for(const other of crowd.get((cx+ix)+','+(cz+iz))||[]){if(other===n)continue;const q=other.g.position,x=p.x-q.x,z=p.z-q.z,d=Math.hypot(x,z);if(d<1.15){const factor=(1.15-d)*.38;if(d<.01){ax+=(n.rid%2?1:-1)*factor;az+=((n.rid%3)-1)*factor}else{ax+=x/d*factor;az+=z/d*factor}}}const vx=dx+ax,vz=dz+az,k=Math.hypot(vx,vz)||1;return[vx/k,vz/k]};
  const nCount=npcs.length;routeCursor=nCount?(routeCursor+4)%nCount:0;for(let idx=0;idx<nCount;idx++){const n=npcs[(routeCursor+idx)%nCount];if(n.pendingVenueExit&&!n.down&&!n.angry&&!n.activityOverride){const p=n.pendingVenueExit;n.g.position.set(p.x,0,p.z);delete n.pendingVenueExit;n.replanPending=true}if(!n.dead&&!n.emergencyCase&&!mDeceased(n)&&G.cityFixtures?.npcStep(n,dt,t)){recordLocation(n);continue}if(n.dead||n.emergencyCase||mDeceased(n)||n.down||n.angry||n.squat||n.crew||n.activityOverride||!n.g.parent)continue;const p=n.g.position,m=G.population.memory(n.rid),appointment=m.courtAppointment;if(appointment?.entered){walk(n.g,false,t);continue}if((n.replanPending)||(appointment&&n.goal!=='court')||(!appointment&&n.goal==='court')||(n.activity&&(n.activity!==n.goal||n.activityKey!==JSON.stringify(n.activityTarget||null)))||(!n.activity&&n.activityKey)||(n.goalHour!==undefined&&n.goalHour!==scheduleAt(G.s.clock)&&!appointment&&!n.activity)){newGoal(n,h,wet)}if(n.hazard&&G.s.clock>=n.hazard.until){delete n.hazard;delete m.hazard;n.replanPending=true}if(n.replanPending){walk(n.g,false,t);continue}const dx=n.tx-p.x,dz=n.tz-p.z,d=Math.hypot(dx,dz);let moving=false;
@@ -288,7 +309,7 @@ function reactToIncident(e){if(!e.position||e.state!=='incident'||!['crime','npc
   n.hazard={target,until:G.s.clock+30};m.hazard={...n.hazard};n.wait=0;n.replanPending=true;m.lastResponse='seeking-safety';G.population.remember(n.rid,'witnessed-'+e.kind);G.events?.emit('npc-witness',{actorId:n.rid,kind:e.kind,response:'seek-safety',position:{x:p.x,z:p.z}});
  }}
 G.hooks.push(()=>{if(!eventsBound&&G.events?.on){eventsBound=true;G.events.on('law-mission',reactToIncident)}});
-G.residentAI={get active(){return npcs},adoptDriver(g,r){if(!g?.parent||!r||G.population.forMesh(g)?.id!==r.id)return null;const existing=npcs.find(n=>n.rid===r.id);if(existing)return existing.g===g?existing:null;const m=G.population.memory(r.id),p=g.position,n={id:'resident-'+r.id,rid:r.id,record:r,name:r.name,job:r.job,g,persona:'resident',speed:2.3+(r.id%7)*.12,tx:p.x,tz:p.z,axis:r.id%2,wait:0,met:(m.encounters||0)>0,dialogueHistory:{},replanPending:true,visit:m.visitCount||0,hasUm:false,vehicle:null};m.location={x:p.x,z:p.z};npcs.push(n);if(!G.people.some(a=>a.g===g))G.people.push(n);return n},reactToIncident,beginShopping,finishShopping,courtProgress,homeProgress(id,taskId,phase,outcome){const n=npcs.find(a=>a.rid===id),m=G.population.memory(id),task=taskFor(m,id);if(!n||!task||task.id!==taskId||terminal(task))return false;return ['completed','failed','cancelled'].includes(phase)?settle(n,task,phase,outcome):advanceTask(m,id,taskId,phase,G.s.clock)},getTask:id=>taskFor(G.population.memory(id),id),ensureExact(id){
+G.residentAI={get active(){return npcs},adoptDriver(g,r){if(!g?.parent||!r||G.population.forMesh(g)?.id!==r.id)return null;const existing=npcs.find(n=>n.rid===r.id);if(existing)return existing.g===g?existing:null;const m=G.population.memory(r.id),p=g.position,n={id:'resident-'+r.id,rid:r.id,record:r,name:r.name,job:r.job,g,persona:'resident',speed:2.3+(r.id%7)*.12,tx:p.x,tz:p.z,axis:r.id%2,wait:0,met:(m.encounters||0)>0,dialogueHistory:{},replanPending:true,visit:m.visitCount||0,hasUm:false,vehicle:null};m.location={x:p.x,z:p.z};npcs.push(n);if(!G.people.some(a=>a.g===g))G.people.push(n);return n},reactToIncident,beginShopping,finishShopping,completeVenue,cancelVenue,courtProgress,homeProgress(id,taskId,phase,outcome){const n=npcs.find(a=>a.rid===id),m=G.population.memory(id),task=taskFor(m,id);if(!n||!task||task.id!==taskId||terminal(task))return false;return ['completed','failed','cancelled'].includes(phase)?settle(n,task,phase,outcome):advanceTask(m,id,taskId,phase,G.s.clock)},getTask:id=>taskFor(G.population.memory(id),id),ensureExact(id){
  if(!Number.isInteger(id)||POP[id]?.role!=='civilian'||G.population.memory(id).deceased)return null;
  const existing=(G.people||[]).find(n=>n.rid===id&&n.g?.parent);
  if(existing)return existing;
@@ -356,3 +377,5 @@ function refreshFocus(dt=1){
 }
 G.hooks.push(dt=>{if(!G.playing||(materializeClock-=dt)>0)return;const elapsed=Math.min(2,1.1-materializeClock);materializeClock=1.1;refreshFocus(elapsed)});
 G.populationDirector={refresh:refreshFocus,get focus(){return focusAreas.map(o=>({...o}))},stats(){const p=(G.car?.g||G.ride?.g||G.hero).position;return{cap:MAX_WALKERS,walkers:npcs.length,near:npcs.filter(n=>n.g.visible&&gap(n.g.position,p)<125).length,ahead:npcs.filter(n=>focusAreas.slice(1).some(a=>gap(n.g.position,a)<a.radius)).length,identities:G.population.records.length,areas:focusAreas.map(a=>({...a}))}}};
+
+G.venueLife=installVenueLife(G,move,walk);G.hooks.push((dt,t)=>G.venueLife.tick(dt,t));

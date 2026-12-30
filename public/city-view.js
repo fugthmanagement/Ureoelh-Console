@@ -1,9 +1,10 @@
+import {createUmbrella,sampleUmbrella} from './city-umbrella.js?v=309';
 // H7 embodied first-person view: the same anatomical arm builder, two-bone
 // joints, actual gait/strike state, and camera grip anchors for game props.
 import * as T from './vendor/three.module.js';
-import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=308';
-import {makeH7ViewArms,reachH7View} from './city-h7.js?v=308';
-import {G,save,say,panel} from './city3d.js?v=308';
+import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=309';
+import {makeH7ViewArms,reachH7View} from './city-h7.js?v=309';
+import {G,save,say,panel} from './city3d.js?v=309';
 const button=document.createElement('button');button.id='cityViewToggle';button.textContent='1P';button.title='Toggle first-person / third-person view';
 button.style.cssText='position:fixed;right:12px;top:54px;z-index:7;min-width:58px;height:42px;border-radius:12px;background:#071a2bef;border:1px solid #39e8ff;color:#fff;font:800 13px system-ui';document.body.append(button);
 const mirrorButton=document.createElement('button');mirrorButton.id='cityVehicleMirror';mirrorButton.textContent='🪞 Car mirror';mirrorButton.hidden=true;mirrorButton.title='Use the vanity mirror while safely seated and stopped';document.body.append(mirrorButton);
@@ -16,7 +17,7 @@ const leftMarker=new T.Object3D();leftMarker.name='Maverick first-person left gr
 const metal=new T.MeshStandardMaterial({color:'#394653',metalness:.7,roughness:.35}),dark=new T.MeshStandardMaterial({color:'#171d27',metalness:.25,roughness:.6}),wood=new T.MeshStandardMaterial({color:'#866344',roughness:.8}),glass=new T.MeshBasicMaterial({color:'#46e6ff',transparent:true,opacity:.65});
 const box=(p,m,x,y,z,w,h,d)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
 const cyl=(p,m,x,y,z,r,l)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,l,12),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);p.add(o);return o};
-function makeWeapon(name,optic){const g=new T.Group();if(name==='Fists')return g;if(name==='Knife'){box(g,dark,0,-.04,-.20,.10,.14,.22);box(g,metal,0,-.04,-.40,.07,.075,.27);return g}if(name==='Bat'){cyl(g,wood,0,-.04,-.63,.065,.8);box(g,dark,0,-.04,-.25,.12,.12,.12);return g}if(name==='Umbrella'){cyl(g,dark,0,-.1,-.6,.025,.8);box(g,metal,0,.22,-.56,.5,.05,.5);return g}
+function makeWeapon(name,optic){const g=new T.Group();if(name==='Fists')return g;if(name==='Knife'){box(g,dark,0,-.04,-.20,.10,.14,.22);box(g,metal,0,-.04,-.40,.07,.075,.27);return g}if(name==='Bat'){cyl(g,wood,0,-.04,-.63,.065,.8);box(g,dark,0,-.04,-.25,.12,.12,.12);return g}if(name==='Umbrella')return createUmbrella(G.s.umColor||'#45e6ff')
  const long=['Shotgun','Carbine'].includes(name),smg=['Uzi','SMG'].includes(name);box(g,metal,0,-.08,-.42,smg?.3:.23,.17,long?1.05:smg?.8:.56);cyl(g,dark,0,-.055,-.84,long?.045:.032,long?.55:.38);box(g,dark,0,-.2,-.38,.13,.28,.2);box(g,metal,0,-.08,-.13,.14,.09,.12);if(name==='Revolver')box(g,dark,0,-.08,-.28,.23,.19,.22);if(long)box(g,wood,0,-.08,.02,.22,.2,.48);
  // Iron sights are built in on every firearm; paid optics are optional.
  box(g,dark,-.055,.035,-.34,.045,.08,.08);box(g,dark,.055,.035,-.34,.045,.08,.08);box(g,metal,0,.045,-.87,.055,.1,.07);
@@ -40,10 +41,10 @@ function heroVisibility(){// Restore only visibility controlled by this view, ne
 }
 function refreshModel(){
  view.sync(G.hero);
- const actual=G.s.weapon||'Fists',held=G.range?.active?'Pistol':actual==='Umbrella'&&!G.rain?.heroOpen?'Fists':actual;
+ const actual=G.s.weapon||'Fists',held=G.range?.active?'Pistol':G.rain?.heroCarry&&['Fists','Umbrella'].includes(actual)?'Umbrella':actual==='Umbrella'&&!G.rain?.heroOpen?'Fists':actual;
  const name=currentVehicle()?'Fists':held,optic=G.s.attachments?.[name]?.optic||'Iron Sights';
  if(active===name+'|'+optic)return;
- active=name+'|'+optic;if(model){rig.remove(model);model.traverse(o=>{if(o.isMesh&&!o.parent?.name?.startsWith('console-art:')&&!o.userData?.shared&&o.parent===model)o.geometry?.dispose()})}
+ active=name+'|'+optic;if(model){rig.remove(model);if(!model.userData.umbrella)model.traverse(o=>{if(o.isMesh&&!o.parent?.name?.startsWith('console-art:')&&!o.userData?.shared&&o.parent===model)o.geometry?.dispose()})}
  model=makeWeapon(name,optic);rig.add(model);model.visible=name!=='Fists';model.name='H7 held fictional prop · '+name;
 }
 function gripPoint(i){rig.updateWorldMatrix(true,true);return rig.worldToLocal(view.arms[i].grip.getWorldPosition(V()))}
@@ -72,14 +73,14 @@ function propPose(t){
   else if(isGun){const kick=(G.recoil||0)*.045,target=V(aim?.015:.17,aim?-.105:-.205+idle*.42,-.47+kick);
    if(i){grip.copy(target);axis=V(0,-.36,-.93).normalize();curl=.86}
    else{grip.copy(target);grip.x-=.12;grip.y+=.015;grip.z-=Math.min(.16,(CITY_WEAPON_ART[held]?.[1]||.7)*.15);axis=V(.32,-.12,-.94).normalize();curl=.76}
-  }else if(held==='Bat'||held==='Knife'||held==='Umbrella'){if(i){grip.set(.20,-.16+idle*.5,-.45);if((held==='Bat'||held==='Knife')&&pulse>.01){grip.y+=.08*pulse;grip.z-=.09*pulse;shoulder.z-=.06*pulse}axis=V(0,-.45,-.90).normalize();curl=.9}}
+  }else if(held==='Bat'||held==='Knife'||held==='Umbrella'){if(i){grip.set(.20,held==='Umbrella'&&!G.rain?.heroOpen?-.29:-.16+idle*.5,-.45);if((held==='Bat'||held==='Knife')&&pulse>.01){grip.y+=.08*pulse;grip.z-=.09*pulse;shoulder.z-=.06*pulse}axis=V(0,-.45,-.90).normalize();curl=.9}}
   if(hPose==='idle'&&!aim&&pulse<.01){if(held==='Fists'){grip.x+=side*.10*stretchIdle;grip.y+=.06*stretchIdle;grip.z+=.04*stretchIdle}else if(i||isGun){grip.y+=.09*inspectionIdle;grip.z+=.05*inspectionIdle;axis.y-=.25*inspectionIdle;axis.normalize()}}
   if(/^push|^forearm/.test(hPose)&&i===Number(!hPose.endsWith('-left'))){grip.set(side*.12,-.15,-.59);shoulder.z-=.04;curl=.10}
   else if(hPose==='fixture-wash'){grip.set(side*.09,-.27,-.40);axis=V(0,-.36,-.94).normalize();curl=.3}
   aimArm(i,shoulder,grip,axis,curl,null,isGun&&i?-.22:0)
  }
  leftMarker.position.copy(gripPoint(0));handMarker.position.copy(gripPoint(1));
- if(model){model.visible=held!=='Fists';model.position.copy(handMarker.position);model.rotation.set((G.recoil||0)*.05-((held==='Bat'||held==='Knife')?pulse*.65:0),0,held==='Bat'?-.28+Math.sin(t*1.6)*.02:0)}
+ if(model){model.visible=held!=='Fists'&&(held!=='Umbrella'||!G.doorBusy&&!G.handsUp&&!G.phoneOpen&&hPose==='idle');model.position.copy(handMarker.position);if(held==='Umbrella')sampleUmbrella(model,G.rain?.visualProgress?.()||0,G.s.umColor||'#45e6ff');else model.rotation.set((G.recoil||0)*.05-((held==='Bat'||held==='Knife')?pulse*.65:0),0,held==='Bat'?-.28+Math.sin(t*1.6)*.02:0)}
 }
 function update(dt,t){
  if(t!==lastPose){lastPose=t;const p=G.hero.getWorldPosition(V()),d=lastFoot?p.distanceTo(lastFoot):0,velocity=!currentVehicle()&&d<2.2?d/Math.max(.01,dt):0;lastFoot=p;

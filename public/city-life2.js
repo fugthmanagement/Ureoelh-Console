@@ -1,9 +1,9 @@
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=308';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=309';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=3';
-import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=308';
+import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=309';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* ---- animals ---- */
@@ -165,4 +165,5 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;view();const h=G.hero.position;
  if(riding){G.action={label:'Get off',run:()=>{const c=cars_[1].position,st=STATIONS.reduce((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)<Math.hypot(b.x-c.x,b.z-c.z)?a:b);riding=false;G.hero.visible=true;h.set(st.x,0,st.z)}};G.hero.visible=false}
  else if(!G.car)for(const s of STATIONS)if(Math.hypot(s.x-h.x,s.z-h.z)<4)G.action={label:'Ride train',run:()=>{riding=true}};
  swim(dt,t)});
+G.metroRideActive=()=>riding;
 G.pets={setDog,petShop,refresh:refreshPets,tick:petTick,get linked(){return (strays||[]).filter(s=>s.g?.parent).map(s=>({g:s.g,ownerId:s.ownerId,owner:s.owner}))},get dog(){return mine}};

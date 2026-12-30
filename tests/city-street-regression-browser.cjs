@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{ser
  await p.waitForFunction(()=>/Open AMMO/i.test(window.__city.action?.label||''));await p.locator('#act').tap();
  await p.waitForFunction(()=>window.__city.hero.position.x>500);
  await p.evaluate(()=>{const G=window.__city,r=G.cityOverhaul.namedRooms.get('guns'),s=r.spots.find(s=>s.label==='Talk to ammo clerk');G.hero.position.set(s.x,0,s.z)});
- await p.waitForFunction(()=>window.__city.action?.label==='Talk to ammo clerk');await p.locator('#act').tap();await p.getByRole('button',{name:'Pistol + 24 rounds — $120',exact:true}).tap();
+ await p.waitForFunction(()=>window.__city.action?.label==='Talk to ammo clerk');await p.locator('#act').tap();await p.getByRole('button',{name:'Pistol + 24 rounds — $120',exact:true}).tap();await p.getByRole('button',{name:'Confirm game purchase',exact:true}).tap();
  const weapon=await p.evaluate(()=>({cash:window.__city.s.cash,equipped:window.__city.s.weapon,ammo:window.__city.s.ammoByWeapon.Pistol}));
  assert.deepEqual(weapon,{cash:380,equipped:'Pistol',ammo:24});
  // Controlled on-street setup; actual vehicle UI input and auto-route functions run the game.

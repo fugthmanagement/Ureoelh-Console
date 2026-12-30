@@ -1,0 +1,51 @@
+// Persistent follow-up story missions. One real objective/carry state per
+// save. Story HUD text is independent from a player-set manual GPS waypoint.
+import * as T from './vendor/three.module.js';
+import {G,PLACES,panel,say,save,person} from './city3d.js?v=309';
+import {CHAPTERS,SIDE,campaignState,unlocked,beginCampaign,collectCampaign,finishCampaign,chaptersFor} from './city-campaign-core.js?v=309';
+import {creditGameCash,rentTone,markModUse,noteCheatGrant} from './city-campaign-money.js?v=309';
+const S=()=>G.s,near=(p,r=2.1)=>p&&Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r,distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const ROOM_LABELS={store:/checkout|counter|pay/i,phone:/electronic|phone|counter/i,hospital:/reception/i,courthouse:/court clerk|clerk/i};
+const areaNames={home:'the projects',courthouse:'the civic district'};
+const placeLabel=k=>({mail:'Project lobby mailbox',family:'Mama’s apartment',store:'Corner Store counter',phone:'S.A.E. counter',hospital:'Hospital reception',courthouse:'Justice Center clerk'}[k]||k);
+const goalFor=k=>{if(k==='family'||k==='mail'){const p=PLACES.home.door;G.cityLandmarks?.roomById?.('home');if(!G.cityLandmarks?.insideLandmark?.('home'))return p;if(k==='family')return G.homeApartment?.contains()?G.homeApartment.point(2.4,.8):G.homeApartment?.entry()||p;return G.homeApartment?.room?.spots.find(q=>q.label==='Check mailbox')||p}
+ const p=PLACES[k]?.door;if(!p||!G.cityLandmarks?.insideLandmark?.(k))return p;const m=G.cityLandmarks.roomById(k);return m?.spots.find(q=>ROOM_LABELS[k]?.test(q.label)&&!/^Exit/i.test(q.label))||m?.spots.find(q=>!/^Exit/i.test(q.label))||p};
+function at(k,r=2.3){if(G.car||G.ride||G.cityLandmarks?.busy||G.habitatFloors?.active)return false;const p=goalFor(k);if(!near(p,r))return false;if(k==='family')return !!G.homeApartment?.contains();if(k==='mail')return G.cityLandmarks?.insideLandmark?.('home')&&!G.homeApartment?.contains();return !!G.cityLandmarks?.insideLandmark?.(k)}
+const pack=new T.Mesh(new T.BoxGeometry(.28,.18,.37),new T.MeshStandardMaterial({color:'#b49872',roughness:.9}));pack.name='Campaign parcel';pack.visible=false;G.scene.add(pack);
+let mama=null,owner=null,lastGoal='',bound=false;
+function clearMama(){mama?.removeFromParent();if(mama)G.releaseH7?.(mama);mama=null}
+function showMama(){if(!G.homeApartment?.contains())return clearMama();if(!mama){mama=person('#7a3fa0',{skin:'#8d5a3b',hairColor:'#191311',hairStyle:'Half-up dreads'});mama.name='Mama · family check-in';G.scene.add(mama)}const p=G.homeApartment.point(2.4,-.4);mama.position.set(p.x,0,p.z);mama.rotation.y=Math.atan2(G.hero.position.x-p.x,G.hero.position.z-p.z)}
+function finish(id,evidence,verify){if(!verify())return false;const result=finishCampaign(S(),id,evidence,true);if(!result)return false;const before=S().cash;S().cash=(S().cash||0)+result.pay;if(result.pay)creditGameCash(S(),result.pay,'wages',before);S().rep=(S().rep||0)+result.rep;G.missionCheckpoint?.clear('campaign');G.manual=false;pack.visible=false;clearMama();lastGoal='';save();G.missionDone?.(result.name,result.pay,result.rep,'Follow-up mission completed. Your choices stay in your journal.');return true}
+const reject=text=>{say(text);return false};
+function start(id){if((G.jobs?.story?.live??-1)>=0||(G.jobs?.story?.selected??-1)>=0||G.journal?.active)return reject('Finish the active story or journal assignment first.');if(!SIDE[id]||!unlocked(S(),id)||campaignState(S()).done[id])return reject('That chapter follow-up is not available.');if(campaignState(S()).active)return reject('Finish or drop the active chapter follow-up first.');G.missionCheckpoint?.capture('campaign',SIDE[id].name);if(!beginCampaign(S(),id)){G.missionCheckpoint?.clear('campaign');return reject('That chapter follow-up is not available yet.')}lastGoal='';save();say(SIDE[id].name+' · '+SIDE[id].desc,5);return true}
+function drop(){const q=campaignState(S());if(!q.active)return false;q.active=null;pack.visible=false;clearMama();G.missionCheckpoint?.clear('campaign');G.manual=false;lastGoal='';save();return true}
+function panelFor(id){const m=SIDE[id],a=campaignState(S()).active;if(!m)return;panel(m.name,m.desc+(a?.id===id?'\nProgress: '+(a.phase==='deliver'?'Carrying '+a.carry:a.phase==='report'?'Return to Mama to confirm.':'Current objective'):'')+'\nGame reward: $'+m.pay+' · 1 reputation',[...(a?.id===id?[['Resume tracking',()=>{lastGoal='';say(m.desc,4)}],['Drop this follow-up',()=>drop()]]:[['Start follow-up',()=>start(id)]]),['Back to journal',()=>G.missionMenu?.()]])}
+function toneLine(){const h=(S().storyArcHistory||[]).find(x=>x.n===1),tone=h?.rentTone||((h?.rentSources?.questionable||0)>0?'concern':h?.rentSources?.wages>=150?'wages':'uncertain');return tone==='cheat'?'Mama: Some of the rent came from the game’s cash shortcut. I want you to find a path you can build on.':tone==='concern'?'Mama: The rent got paid, but some of that money came from choices I worried about. I want you safe, not another story on the street.':tone==='wages'?'Mama: You earned that rent with your work. That means more than you know. Keep building a future you can be proud of.':'Mama: The rent is paid. I know there were things I didn’t see. Let tomorrow be honest work.'}
+function homeReport(m,a){showMama();const line=m.id==='future-family'?toneLine():m.type==='conversation'?'Mama: It matters that you know the people around you. Keep checking on each other.':'Mama: I’m glad you found a way to earn. Keep showing up.';panel('Mama · '+m.name,line,[['Finish the conversation',()=>finish(m.id,a.verified?.evidence||'family-conversation',()=>at('family')&&(m.type==='family'||campaignState(S()).active?.verified!=null))]])}
+function setGoal(p,text){if(!p)return;const key=text+'|'+p.x+'|'+p.z;if(key!==lastGoal){lastGoal=key;G.markMissionObjective?.({text,x:p.x,z:p.z},false)}}
+function action(label,run){G.campaignAction={label,run};G.action=G.campaignAction}
+function onCredit(amount,kind,origin){const q=campaignState(S()),a=q.active,m=SIDE[a?.id];if(kind!=='wages'||!(Number(amount)>0)||m?.type!=='wage'||a.phase!=='objective'||m.source!==origin)return false;a.verified={evidence:'confirmed-'+origin,amount:Math.floor(amount)};a.phase='report';lastGoal='';save();say('Paid work verified. Return to Mama to finish the follow-up.',3);return true}
+function recordCash(amount,kind,origin,before){creditGameCash(S(),amount,kind,before);if(kind==='cheat'&&origin==='infiniteCash'){const first=!S().modUse?.firstCashGrant;noteCheatGrant(S(),amount);if(first)save()}onCredit(amount,kind,origin)}
+function recordMod(key){if(markModUse(S(),key)){save();return true}return false}
+function onDialogue(d){const a=campaignState(S()).active,m=SIDE[a?.id];if(m?.type!=='conversation'||a.phase!=='objective'||!Number.isInteger(d.actorId)||!['day','people'].includes(d.topic))return;const record=G.population.records[d.actorId],g=G.population.active.get(d.actorId),p=PLACES[m.area]?.door;if(!p||record?.role!=='civilian'||!g?.parent||!g.visible||distance(g.position,G.hero.position)>5.6||distance(G.hero.position,p)>120||G.car||G.ride)return;a.verified={evidence:'resident-'+d.actorId,topic:d.topic};a.phase='report';lastGoal='';save();say('You spoke with a real resident. Return to Mama to finish the follow-up.',3)}
+G.hooks.push(()=>{
+ if(!bound&&G.events){bound=true;G.events.on('dialogue',onDialogue)}
+ if(owner!==S()){owner=S();lastGoal='';pack.visible=false;clearMama()}
+ G.campaignAction=null;
+ const a=campaignState(S()).active,m=SIDE[a?.id];if(!G.playing||!m||(G.jobs?.story?.live??-1)>=0||(G.jobs?.story?.selected??-1)>=0||G.journal?.active){pack.visible=false;clearMama();return}
+ if(G.car||G.ride){pack.visible=false;clearMama();return}
+ const panelOpen=!document.getElementById('panel')?.hidden;const canAct=!panelOpen&&!G.cine&&!G.doorBusy&&!G.habitatFloors?.active;
+ if(m.type==='parcel'){
+  const k=a.phase==='collect'?m.from:m.to,p=goalFor(k);setGoal(p,(a.phase==='collect'?'Collect ':'Deliver ')+m.item+' · '+placeLabel(k)+' · '+m.name);
+  if(a.phase==='collect'&&at(k,7)){pack.visible=true;pack.position.set(p.x,.89,p.z)}else if(a.phase==='deliver'&&G.hero.h7?.arms?.[1]?.grip){pack.visible=true;G.hero.h7.arms[1].grip.getWorldPosition(pack.position);pack.position.y-=.055}else pack.visible=false;
+  if(k==='family'&&a.phase==='deliver')showMama();else clearMama();
+  if(canAct&&at(k)){if(a.phase==='collect')action('Collect '+m.item,()=>{if(collectCampaign(S(),m.id,at(k))){lastGoal='';save();say(m.item+' collected. Deliver it to '+placeLabel(m.to)+'.',3)}});else action('Deliver '+m.item,()=>{if(!at(k))return;panel(placeLabel(k),'Hand over the sealed '+m.item.toLowerCase()+'.',[['Confirm delivery',()=>finish(m.id,'delivered-'+m.item,()=>at(k))]])})}return
+ }
+ pack.visible=false;
+ if(a.phase==='report'||m.type==='family'){setGoal(goalFor('family'),'Go to Mama’s apartment · '+m.name);showMama();if(canAct&&at('family'))action('Talk to Mama · '+m.name,()=>{if(at('family'))homeReport(m,a)});return}
+ clearMama();
+ if(m.type==='conversation'){setGoal(PLACES[m.area].door,'Talk to a local resident near '+areaNames[m.area]+' · '+m.name);return}
+ if(m.type==='wage'){if(m.source==='shift'){const b=G.buildings?.find(b=>b.id===S().localShift?.id);setGoal(b?.door||PLACES.court.door,m.desc+' · '+m.name)}else{const c=G.contracts?.active,p=c&&PLACES[c.stage==='delivery'?c.destination:c.place]?.door;if(p)setGoal(p,m.desc+' · '+m.name);else if(lastGoal!=='contract-menu'){lastGoal='contract-menu';G.markMissionObjective?.({text:'Open Contacts to accept a paid delivery contract · '+m.name})}}return}
+ if(m.type==='handset'){setGoal(goalFor('phone'),'Check in at S.A.E. with a working smartphone · '+m.name);if(canAct&&at('phone')&&G.devices?.canUsePhone?.())action('Check in with the phone clerk',()=>{if(!at('phone'))return;if(!G.devices?.canUsePhone?.())return say('Get a working smartphone at this counter first.');panel('S.A.E. · '+m.name,'The clerk checks that your phone is working. Stay connected with your family.',[['Confirm handset',()=>finish(m.id,'working-handset',()=>at('phone')&&G.devices?.canUsePhone?.())]])})}
+});
+G.campaign={chapters:()=>chaptersFor(S()),state:()=>campaignState(S()),start,drop,panel:panelFor,recordCash,recordMod,onCredit,goalFor,at,definitions:CHAPTERS};
