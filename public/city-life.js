@@ -1,6 +1,6 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=26';
+import {G,PLACES,person,walk,move,say,panel} from './city3d.js?v=27';
 import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=4';
 import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=3';
 import {line,exchange} from './city-dialogue.js?v=5';
@@ -46,7 +46,7 @@ function walkGraph(){
  for(let z=22+44*Math.ceil((bounds.minZ+7-22)/44);z<=bounds.maxZ-7;z+=44)zs.push(z);
  const key=[...xs,...zs].join(',');if(graphKey!==key||!graph){graphKey=key;graph=pedestrianGraph(xs,zs,(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z))}return graph;
 }
-let routeBudget=3;
+let routeBudget=3,routeCursor=0;
 function newGoal(n,h=hour(G.s.clock),wet=weather(G.s.clock)==='rain'){
  if(!n.record)return false;if(routeBudget<=0){n.replanPending=true;return false}routeBudget--;n.replanPending=false;const p=n.g.position;
  const appointment=G.population.memory(n.rid).courtAppointment;
@@ -56,7 +56,7 @@ function newGoal(n,h=hour(G.s.clock),wet=weather(G.s.clock)==='rain'){
  else {const d=intent(n,n.record,{hour:h,wet,near:false},G.population);n.goal=d.kind;n.brainEngine=d.engine;n.goalTarget=targetPlace(n,d.kind);}
  const dest=n.goalTarget;
  n.route=sidewalkRoute(p,dest,walkGraph(),(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z));n.routeIndex=0;
- if(!n.route.length){n.route=[{x:p.x,z:p.z}];n.wait=3;reward(G.population.memory(n.rid),n.goal,-.15)}
+ if(!n.route.length){n.route=[{x:p.x,z:p.z}];n.wait=3;reward(G.population.memory(n.rid),n.goal,-.15);if(!appointment&&!n.hazard&&!n.activity){const graph=walkGraph(),blocked=(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z),near=graph.filter(q=>Math.hypot(q.x-p.x,q.z-p.z)>8&&Math.hypot(q.x-p.x,q.z-p.z)<36).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));for(const q of near.slice(0,4)){const path=sidewalkRoute(p,q,graph,blocked);if(path.length){n.route=path;n.wait=1;break}}}}
  n.tx=n.route[0].x;n.tz=n.route[0].z;n.goalHour=Math.floor(h);n.activityKey=n.activity?JSON.stringify(n.activityTarget||null):'';return true;
 }
 function advance(n){
@@ -68,7 +68,7 @@ function advance(n){
 const N=900,pos=new Float32Array(N*6);for(let i=0;i<N;i++){const x=rnd(-30,30),y=rnd(0,30),z=rnd(-30,30);pos.set([x,y,z,x-.15,y-1.1,z],i*6)}
 const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));const rain=new T.LineSegments(geo,new T.LineBasicMaterial({color:'#a9ccff',transparent:true,opacity:.55}));rain.frustumCulled=false;rain.visible=false;G.scene.add(rain);
 const disc=new T.Mesh(ball,new T.MeshBasicMaterial({color:'#ffd36b',fog:false}));disc.scale.setScalar(8);G.scene.add(disc);
-const heroUm=new T.Group();mesh(heroUm,unit,'#999',.3,2.3,0,.05,.9,.05);mesh(heroUm,new T.ConeGeometry(1,1,10),'#45e6ff',.3,2.95,0,1,.45,1);G.hero.add(heroUm);
+const heroUm=new T.Group();mesh(heroUm,unit,'#999',.3,2.3,0,.05,.9,.05);mesh(heroUm,new T.ConeGeometry(1,1,10),'#45e6ff',.3,2.95,0,1,.45,1);heroUm.visible=false;G.hero.add(heroUm);
 const sky=new T.Color(),DAY='#7fb6ef',DUSK='#d9688a',NIGHT='#10142e';
 // 0-5 min dry, 5-8 rain, then dry, repeating every 12 minutes
 export const weather=c=>{const m=c%720;return m>=300&&m<480?'rain':'clear'};
@@ -88,7 +88,7 @@ G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain
  {const o=G.s.owned||=['Fists'];if(G.s.umbrella&&!o.includes('Umbrella'))o.push('Umbrella');if(G.s.weapon==='Umbrella'&&!(G.s.umbrella||o.includes('Umbrella')))G.s.weapon='Fists';heroUm.visible=G.s.weapon==='Umbrella'&&(G.s.umbrella||o.includes('Umbrella'))&&!G.car&&!G.ride;if(heroUm.visible)G.hero.arms[1].rotation.x=-2.3}
  let near=null,best=3;routeBudget=4;const crowd=new Map();for(const n of npcs){if(n.down||n.g.parent!==G.scene||!n.g.visible||n.activityOverride)continue;const p=n.g.position,key=Math.floor(p.x/3)+','+Math.floor(p.z/3);(crowd.get(key)||crowd.set(key,[]).get(key)).push(n)}
  const avoidCrowd=(n,dx,dz)=>{const p=n.g.position,cx=Math.floor(p.x/3),cz=Math.floor(p.z/3);let ax=0,az=0;for(let ix=-1;ix<=1;ix++)for(let iz=-1;iz<=1;iz++)for(const other of crowd.get((cx+ix)+','+(cz+iz))||[]){if(other===n)continue;const q=other.g.position,x=p.x-q.x,z=p.z-q.z,d=Math.hypot(x,z);if(d<1.15){const factor=(1.15-d)*.38;if(d<.01){ax+=(n.rid%2?1:-1)*factor;az+=((n.rid%3)-1)*factor}else{ax+=x/d*factor;az+=z/d*factor}}}const vx=dx+ax,vz=dz+az,k=Math.hypot(vx,vz)||1;return[vx/k,vz/k]};
- for(const n of npcs){if(n.pendingVenueExit&&!n.down&&!n.angry&&!n.activityOverride){const p=n.pendingVenueExit;n.g.position.set(p.x,0,p.z);delete n.pendingVenueExit;n.replanPending=true}if(n.down||n.angry||n.squat||n.crew||n.activityOverride||!n.g.parent)continue;const p=n.g.position,appointment=G.population.memory(n.rid).courtAppointment;if(appointment?.entered){walk(n.g,false,t);continue}if((n.replanPending)||(appointment&&n.goal!=='court')||(!appointment&&n.goal==='court')||(n.activity&&(n.activity!==n.goal||n.activityKey!==JSON.stringify(n.activityTarget||null)))||(!n.activity&&n.activityKey)||(n.goalHour!==undefined&&n.goalHour!==Math.floor(h)&&!appointment&&!n.activity)){newGoal(n,h,wet)}if(n.hazard&&G.s.clock>=n.hazard.until){delete n.hazard;n.replanPending=true}if(n.replanPending){walk(n.g,false,t);continue}const dx=n.tx-p.x,dz=n.tz-p.z,d=Math.hypot(dx,dz);let moving=false;
+ const nCount=npcs.length;routeCursor=nCount?(routeCursor+4)%nCount:0;for(let idx=0;idx<nCount;idx++){const n=npcs[(routeCursor+idx)%nCount];if(n.pendingVenueExit&&!n.down&&!n.angry&&!n.activityOverride){const p=n.pendingVenueExit;n.g.position.set(p.x,0,p.z);delete n.pendingVenueExit;n.replanPending=true}if(n.down||n.angry||n.squat||n.crew||n.activityOverride||!n.g.parent)continue;const p=n.g.position,appointment=G.population.memory(n.rid).courtAppointment;if(appointment?.entered){walk(n.g,false,t);continue}if((n.replanPending)||(appointment&&n.goal!=='court')||(!appointment&&n.goal==='court')||(n.activity&&(n.activity!==n.goal||n.activityKey!==JSON.stringify(n.activityTarget||null)))||(!n.activity&&n.activityKey)||(n.goalHour!==undefined&&n.goalHour!==Math.floor(h)&&!appointment&&!n.activity)){newGoal(n,h,wet)}if(n.hazard&&G.s.clock>=n.hazard.until){delete n.hazard;n.replanPending=true}if(n.replanPending){walk(n.g,false,t);continue}const dx=n.tx-p.x,dz=n.tz-p.z,d=Math.hypot(dx,dz);let moving=false;
   if(n.calling){walk(n.g,false,t);n.g.arms[1].rotation.x=-1.65;continue}if(n.wait>0)n.wait-=dt;else if(d<.5){advance(n)}else if(!G.traffic?.canCross||G.traffic.canCross(p,{x:n.tx,z:n.tz})){const speed=Math.min(d,n.speed*(n.goal==='safety'?1.7:wet&&!n.hasUm?1.9:1)*dt),bx=p.x,bz=p.z;const [vx,vz]=avoidCrowd(n,dx/d,dz/d);move(p,vx*speed,vz*speed);n.g.rotation.y=Math.atan2(vx,vz);moving=Math.hypot(p.x-bx,p.z-bz)>.001;if(!moving){n.blockedTime=(n.blockedTime||0)+dt;if(n.blockedTime>2.5){n.blockedTime=0;reward(G.population.memory(n.rid),n.goal,-.2);newGoal(n)}}else n.blockedTime=0;}
   walk(n.g,moving,t+n.speed);shelter(n.g,n.um,n.hasUm,wet,sunny&&(t+n.speed*7)%11<4);const q=Math.hypot(p.x-hero.x,p.z-hero.z);if(q<best){best=q;near=n}}
  if(near&&G.talk&&!G.car&&!G.ride){G.action={label:'Talk',run:()=>G.talk(near)}}});

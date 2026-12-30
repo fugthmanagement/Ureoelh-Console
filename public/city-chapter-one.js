@@ -2,8 +2,8 @@
 // Release -> belongings -> call Tay -> ride home with a reply -> family reunion -> apartment -> done.
 // Progress is plain data in G.s.ks, so Continue resumes at the last finished beat.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=26';
-import {spawnCar,cars} from './city-cars.js?v=28';
+import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=27';
+import {spawnCar,cars} from './city-cars.js?v=29';
 const COUNTY={x:-88,z:97},CLERK={x:-92.5,z:95},TABLE={x:-90.5,z:96.5},CURB={x:-80,z:110};
 const ITEMS=[['phone','Old phone','#3b4a55',-.5],['keys','Apartment keys','#d9b23a',0],['wallet','Wallet · $12','#6b4128',.5]];
 const holder=new T.Group();holder.name='chapter-one';G.scene.add(holder);

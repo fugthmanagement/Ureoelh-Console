@@ -1,5 +1,5 @@
 // Every person has a plan, every faction has a leader and missions, and you have a campaign to win.
-import{plan}from'./qicube-goap.js?v=1';
+import{plan}from'./qicube-goap.js?v=2';
 export function init(Q){const W=Q.world,{hero,EX,T,scene,camera,renderer}=Q,S=()=>W.S,lore=()=>Q.state.lore||(Q.state.lore={skills:[],cult:[],flags:{}}),hyp=Math.hypot,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],say=(t,s=5)=>Q.say(t,s);
  const A=(id,cost,pre,eff)=>({id,cost,pre,eff});
  const LIFE=[A('sleep',1,{night:true},{rested:true}),A('eat',1,{meal:true},{fed:true}),A('report',1,{hasMission:true},{atPost:true}),A('mission',1,{atPost:true},{served:true}),

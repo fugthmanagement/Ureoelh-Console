@@ -24,3 +24,8 @@ Add game metadata to catalog in public/games.js and an engine factory to engines
 
 ## For the next AI
 Active work is listed in [CITY-BREAKOUT-TODO.md](CITY-BREAKOUT-TODO.md) (and QICUBE-ROADMAP.md). Read it first, add what you break down, tick what you finish, and push after each section.
+
+## Cross-game development
+
+- [Console-level owner checklist](CONSOLE-TODO.md)
+- [Cardinal / Genesis shared architecture and admin diagnostics](docs/CARDINAL-GENESIS.md)

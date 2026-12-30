@@ -153,8 +153,8 @@
  function build(T,world,shore){
   const z=root.MurimCivilization?.state;if(!z)return;
   const wall=new T.MeshStandardMaterial({color:'#b8b3a3',roughness:.92}),wood=new T.MeshStandardMaterial({color:'#64432f',roughness:.9}),roof=new T.MeshStandardMaterial({color:'#8e5143',roughness:.8}),roof2=new T.MeshStandardMaterial({color:'#526c77',roughness:.8}),gold=new T.MeshStandardMaterial({color:'#c4a66a',roughness:.7});
-  const put=(g,x,y,zv)=>{g.position.set(x,y,zv);world.add(g)};
-  const house=(x,zv,kind,color=0)=>{const g=new T.Group(),wm=kind==='city'?roof2:roof,h=kind==='city'?5:3.4,w=kind==='city'?6:4.5,d=kind==='city'?5:3.8;
+  const H=root.CardinalHabitat,habitats=H?.createRegistry({maxPlans:24});if(habitats)root.MurimHabitatRegistry=habitats;const put=(g,x,y,zv)=>{g.position.set(x,y,zv);world.add(g)};
+  const house=(x,zv,kind,color=0,lot=null)=>{const g=new T.Group(),wm=kind==='city'?roof2:roof,h=kind==='city'?5:3.4,w=lot?.width|| (kind==='city'?6:4.5),d=lot?.depth||(kind==='city'?5:3.8),spec=lot&&habitats?.register({...lot,height:h});if(spec)g.userData.habitatId=spec.id;
    const base=new T.Mesh(new T.BoxGeometry(w,h,d),wall);base.position.y=h/2;g.add(base);
    const r=new T.Mesh(new T.ConeGeometry(w*.72,kind==='city'?2.8:1.8,4),color?roof2:wm);r.position.y=h+(kind==='city'?1.2:.7);r.rotation.y=Math.PI/4;g.add(r);
    const door=new T.Mesh(new T.BoxGeometry(.75,1.8,.12),wood);door.position.set(0,.9,d/2+.07);g.add(door);
@@ -164,13 +164,13 @@
   const draw=(h,cityIndex)=>{const isCity=h.kind==='city',size=isCity?58:22;
    const ground=new T.Mesh(new T.CylinderGeometry(isCity?35:14,isCity?38:16,.7,32),new T.MeshStandardMaterial({color:biomeColor(h.biome),roughness:1}));
    put(ground,h.x,shore(h.x,h.z)-.15,h.z);
-   const limit=isCity?11:3;
-   for(let i=0;i<limit;i++){const a=i*2.399+cityIndex*.41,r=isCity?8+(i%4)*8:3+(i%3)*3;house(h.x+Math.cos(a)*r,h.z+Math.sin(a)*r,h.kind,i%3===0?1:0)}
+   const limit=isCity?11:3,layout=H?.village({id:h.id,name:h.name,x:h.x,z:h.z,homes:limit,radius:isCity?24:8});
+   if(layout)for(const [i,lot] of layout.homes.entries())house(lot.x,lot.z,h.kind,i%3===0?1:0,lot);else for(let i=0;i<limit;i++){const a=i*2.399+cityIndex*.41,r=isCity?8+(i%4)*8:3+(i%3)*3;house(h.x+Math.cos(a)*r,h.z+Math.sin(a)*r,h.kind,i%3===0?1:0)}
    if(isCity){for(let k=-2;k<=2;k++){const road=new T.Mesh(new T.BoxGeometry(size,.08,2.5),wood);put(road,h.x,shore(h.x,h.z)+.22,h.z+k*10);const cross=new T.Mesh(new T.BoxGeometry(2.5,.09,size),wood);put(cross,h.x+k*10,shore(h.x,h.z)+.23,h.z)}}
    else{const shrine=new T.Mesh(new T.ConeGeometry(2,3,4),gold);put(shrine,h.x,shore(h.x,h.z)+2,h.z)}
   };
   function biomeColor(b){return b.includes('coastal')?'#789a9a':b.includes('mountain')||b.includes('highland')?'#8d8a72':b.includes('marsh')?'#718b66':b.includes('bamboo')?'#527d5a':b.includes('river')?'#729477':'#6b895e'}
-  [...z.cities,...z.villages].forEach((h,i)=>draw(h,i));
+  [...z.cities,...z.villages].forEach((h,i)=>draw(h,i));if(habitats)root.UreoelhDiagnostics?.publish('murim','habitat',{...habitats.stats(),rooms:0,doors:0,streamed:habitats.catalog.size})
  }
  function tick(s,dt){
   const z=s.civilization||init(s);if(!z)return;z.clock+=dt;z.t=(z.t||0)+dt;if(z.t<3)return;dt=z.t;z.t=0;init(s);

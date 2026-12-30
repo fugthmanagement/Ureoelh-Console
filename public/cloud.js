@@ -6,6 +6,10 @@ const auth=getAuth(app),db=getFirestore(app);let queue=Promise.resolve();
 const user=()=>auth.currentUser;
 window.UreoelhCloud={
  get user(){return user()},
+ // The only accepted administrator marker is a Firebase custom claim refreshed
+ // from Auth. Neither profile fields, email strings nor local storage grant it.
+ async checkAdministrator(){const u=user();if(!u)return false;try{const token=await u.getIdTokenResult(true);return user()?.uid===u.uid&&token.claims.admin===true}catch{return false}},
+
  async loadWorld(id){const uid=user()?.uid;if(!uid)return null;const snap=await getDoc(doc(db,'players',uid,'worlds',id));return snap.exists()?JSON.parse(snap.data().payload):null},
  async saveWorld(id,data){const uid=user()?.uid;if(!uid)return;const payload=JSON.stringify(data);if(payload.length>700000)throw Error('World save too large');await setDoc(doc(db,'players',uid,'worlds',id),{payload,savedAt:data.savedAt})},
  login:(e,p)=>signInWithEmailAndPassword(auth,e,p),register:(e,p)=>createUserWithEmailAndPassword(auth,e,p),logout:()=>signOut(auth),

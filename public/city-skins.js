@@ -1,14 +1,15 @@
-// Maverick City 3D set: real building and car models. People are always the cube characters.
+// Maverick City: procedural architecture, shared habitat shells, and detailed car meshes.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=26';
-import {cars,cops} from './city-cars.js?v=28';
+import {G,PLACES,buildings} from './city3d.js?v=27';
+import {cars,cops} from './city-cars.js?v=29';
 import * as MK from './model-kit.js?v=4';
 import {fitCityProp} from './city-models.js?v=6';
-const on=()=>true; // mesh city is the default; fallback shells only cover missing assets
+const on=()=>true; // vehicle meshes only; buildings remain generated block geometry
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
 btn.hidden=true; // preserve user control slot without re-enabling primitive-only mode
-/* All buildings use fit-to-footprint kit meshes; simple collision and fallback shells remain. */
-const range=(n,c)=>Array.from({length:c},(_,i)=>`city-kit/${n}-${i+1}`),TALL=range('skyscraper',6),MID=range('large-building',7),LOW=[...range('low-building',9),...range('small-building',6)];
+/* Architecture uses procedural blocks and a reusable surface rather than imported building GLBs. */
+const facadeTextures=new Map();
+function facadeTexture(era,palette){const key=era+palette.join(',');if(facadeTextures.has(key))return facadeTextures.get(key);const cv=document.createElement('canvas');cv.width=128;cv.height=256;const c=cv.getContext('2d');c.fillStyle=palette[0];c.fillRect(0,0,128,256);const seed=globalThis.CardinalHabitat.hash(key),rng=globalThis.CardinalHabitat.rng(seed);for(let y=5;y<256;y+=31){c.fillStyle=palette[2];c.fillRect(0,y+22,128,4);for(let x=7;x<128;x+=30){c.fillStyle=palette[1];c.fillRect(x,y,18,19);c.fillStyle=era==='neon'&&rng()>.45?palette[3]:'#3f6171';c.fillRect(x+2,y+2,14,15);c.fillStyle='#a9bdcb66';c.fillRect(x+3,y+2,1,15)}}if(era==='neon'){c.fillStyle=palette[3];c.fillRect(1,0,3,256);c.fillRect(124,0,3,256)}const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;facadeTextures.set(key,tex);return tex}
 const signTex=new Map();
 function buildingSign(b){
  if(!b.name||!b.address||b.kind==='house'||(b.kind==='apartment'&&b.biome&&!b.named))return;
@@ -17,31 +18,9 @@ function buildingSign(b){
  if(!texture){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const ctx=cv.getContext('2d');ctx.fillStyle='#263341';ctx.fillRect(0,0,256,64);ctx.fillStyle=b.brandColor||'#a5b6bf';ctx.fillRect(4,4,248,b.brandName?5:2);ctx.fillRect(4,56,248,4);ctx.font='800 '+(b.brandName?23:19)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f5f3d9';ctx.fillText(text,128,31,244);texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace;signTex.set(key,texture);}
  const m=new T.Mesh(new T.PlaneGeometry(Math.min(b.w*.72,8),1.1),new T.MeshBasicMaterial({map:texture}));m.position.set(b.x,Math.min(3.45,b.h-1),b.z+b.d/2+.22);const parent=b.parts[0].parent;parent.add(m);if(b.mesh)b.mesh.attach(m);m.userData.cityAddress=b.address
 }
-async function dress(b,i){
- const list=b.kind==='house'?Array.from({length:20},(_,i)=>'houses/house-'+String(i+1).padStart(2,'0')):b.h>22?TALL:b.h>10?MID:LOW;
- const prop=await fitCityProp(b.asset||list[i%list.length],b.parts[0].parent,{position:[b.x,0,b.z],size:[b.w,b.h,b.d],hide:b.parts});
- if(!prop)return;
- b.mesh=prop;if(b.entryMesh)prop.attach(b.entryMesh);buildingSign(b);
- // High-detail house pack meshes get a local packed real-building model at mid distance.
- // Both alternatives use the identical footprint; never resurrect the fallback primitive.
- if(b.kind==='house'){
-  const near=prop.children[0],far=await fitCityProp(LOW[i%LOW.length],prop,{size:[b.w,b.h,b.d]});
-  if(far){far.visible=false;prop.userData.cityLod={near,far,distance:65}}
- }
-}
-const duplicate=new Set;
-for(const [id,p] of Object.entries(PLACES)){
- if(id==='court'||id==='chop'||!p.shellParts?.length)continue;
- const match=buildings.find(b=>b.parts?.some(o=>p.shellParts.includes(o)));
- if(match){
-  duplicate.add(match);const key=id==='courthouse'?'city-kit/large-building-3':id==='home'?'city-kit/large-building-2':'city-kit/low-wide-2';
-  match.name=p.name;match.named=true;fitCityProp(key,match.parts[0].parent,{position:[match.x,0,match.z],size:[match.w,match.h,match.d],hide:match.parts}).then(prop=>{if(prop){match.mesh=prop;p.signMesh&&(p.signMesh.visible=false);buildingSign(match)}});continue
- }
- const key=id==='hospital'?'city-kit/large-building-4':id==='guns'?'city-kit/low-wide-2':id==='phone'?'city-kit/low-building-6':'city-kit/low-wide-1';
- fitCityProp(key,G.chunkAt?.(p.x,p.z)||G.scene,{position:[p.x,0,p.z-4],size:[22,5.5,16],hide:p.shellParts}).then(prop=>{if(prop){p.signMesh&&(p.signMesh.visible=false);buildingSign({name:p.name,address:p.name,kind:'store',x:p.x,z:p.z-4,w:22,h:5.5,d:16,parts:[prop],mesh:prop})}});
-}
-if(G.retiredHomeFacade){const p=G.retiredHomeFacade;fitCityProp('city-kit/low-wide-2',G.chunkAt(p.x,p.z),{position:[p.x,0,p.z-4],size:[22,5.5,16],hide:p.shellParts});}
-buildings.filter(b=>!duplicate.has(b)).forEach(dress);
+function dress(b){const h=b.habitat;if(!h)return;const body=b.parts?.[0];if(body?.isMesh){body.material=new T.MeshStandardMaterial({map:facadeTexture(h.era,h.palette),color:'#ffffff',roughness:.84,...(h.era==='neon'?{emissiveMap:facadeTexture(h.era,h.palette),emissive:'#446677',emissiveIntensity:.65}:{})});body.userData.habitatFacade=h.era;body.userData.habitatPreset=h.type==='house'?'window':'shopfront';}buildingSign(b)}
+for(const [id,p] of Object.entries(PLACES)){const match=buildings.find(b=>b.parts?.some(o=>p.shellParts?.includes(o)));if(match){match.name=p.name;match.named=true}}
+buildings.forEach(dress);
 // Road surface tiles from the actual local pack. Segments stop at intersections to leave crosswalks visible.
 const net=G.roadNetwork;
 const ledMaterial=new T.MeshBasicMaterial({color:'#fff4d6'}),bulbGeo=new T.BoxGeometry(.44,.06,.28);

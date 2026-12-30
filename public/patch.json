@@ -1,8 +1,16 @@
 {
-  "patch": "33.0",
-  "updated": "2026-12-30T03:16:54.785Z",
+  "patch": "33.1",
+  "updated": "2026-12-30T06:54:38.938700Z",
   "branch": "main",
   "notes": [
+    "Cardinal 33.1: shared deterministic Habitat generator with compact tagged building and village blueprints, property styles, room vectors, multi-unit apartment footprints, commercial presets and door poses.",
+    "Maverick City: one procedural articulated H7 for player and human NPCs; jointed knees, ankles, feet, toes, wrists, fingers and 14 moving dreadlocks, four saved styles and a live bathroom grooming mirror. Removed captured HUD intro images and automatic imported humanoid GLBs.",
+    "Maverick City: block architecture with neon skyline, mesh vehicles; ordinary registered lots stream interiors only near the door. Real same-world doors, selected left/right palm or forearm gestures, shop checkout and unload; special story landmarks remain on their legacy interior transitions.",
+    "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",
+    "QI Cube and Starland Wuxia: shared procedural village layouts and stable blueprint metadata; full in-world interiors in these games remain future work.",
+    "Cardinal/Genesis Administration: trusted refreshed Firebase admin custom claim, real local aggregate diagnostic observations, bounded City NPC goal/GOAP/Q-learning brain samples, and explicitly unavailable neural telemetry. No owner role provisioned, private data uploaded or trained neural network claimed.",
+    "Maverick City: contextual cruiser interactions with assigned officer and department, and fair resident planning with bounded fallback routes.",
+    "New whole-console roadmap records tested systems and open work, including legacy story interiors, remaining cinematic missions, upper floors, cross-session shared companion state and physical Android verification.",
     "Ureoelh Console 33.0: matching original Steam-inspired mobile Store, Library, Search, Settings and dedicated game detail pages; explicit Play/Get/Favorite; local ownership, recent games and game-specific patch notes.",
     "Local save manager: compatible progress and preferences can be exported/imported as a bounded JSON backup, with review, conflict protection and legacy copy/paste fallback; no sign-in tokens.",
     "Native Android launcher: actual Store/Library/Search/Settings and game detail screens, native Files backup picker and selectable hash-verified content-cache folder; local game engines remain embedded and usable offline.",
@@ -146,9 +154,12 @@
   ],
   "games": {
     "murim": {
-      "version": 200,
-      "updated": "2026-12-29T09:01:48-05:00",
+      "version": 201,
+      "updated": "2026-12-30T06:54:38.938700Z",
       "notes": [
+        "Cardinal 33.1: shared deterministic Habitat generator with compact tagged building and village blueprints, property styles, room vectors, multi-unit apartment footprints, commercial presets and door poses.",
+        "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",
+        "QI Cube and Starland Wuxia: shared procedural village layouts and stable blueprint metadata; full in-world interiors in these games remain future work.",
         "Starland Wuxia: corrected undead combat cooldown, active guard response, recall and follower targeting, and ongoing simulation in soul form.",
         "Improved mainland navigation, isolated NPC system failures, dynamic resident dialogue and cultivation/power progression.",
         "Expanded searchable settlement map, local market production and faction dedication, timed captive rescue missions.",
@@ -159,9 +170,10 @@
       ]
     },
     "fps": {
-      "version": 82,
-      "updated": "2026-12-29T09:01:48-05:00",
+      "version": 83,
+      "updated": "2026-12-30T06:54:38.938700Z",
       "notes": [
+        "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",
         "Vector Strike: distinct Subway station with platforms and trains, taller Downtown, neighborhood lawns and setbacks, and improved Mid-City.",
         "Camera-aware static chunk/GLB culling, simplified distant bot posing, horizon atlas instead of full skyline objects, and clearer map detail.",
         "Fixed duplicated or invisible vehicles; improved collision-matched model fallbacks.",
@@ -282,9 +294,13 @@
       ]
     },
     "citybreakout": {
-      "version": 7,
-      "updated": "2026-12-30T03:16:54.785Z",
+      "version": 8,
+      "updated": "2026-12-30T06:54:38.938700Z",
       "notes": [
+        "Maverick City: one procedural articulated H7 for player and human NPCs; jointed knees, ankles, feet, toes, wrists, fingers and 14 moving dreadlocks, four saved styles and a live bathroom grooming mirror. Removed captured HUD intro images and automatic imported humanoid GLBs.",
+        "Maverick City: block architecture with neon skyline, mesh vehicles; ordinary registered lots stream interiors only near the door. Real same-world doors, selected left/right palm or forearm gestures, shop checkout and unload; special story landmarks remain on their legacy interior transitions.",
+        "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",
+        "Maverick City: contextual cruiser interactions with assigned officer and department, and fair resident planning with bounded fallback routes.",
         "Maverick City: reviewed Claude’s police dispatch reach and route retry, mutual response, bounded search and unit-arrival HUD; 12 reach scenarios passed in browser tests.",
         "Maverick City: single tracked objective and separated police indicator; fixed coordinate-distance fallback and named contextual vehicle prompts.",
         "Maverick City: six third-person prop grip fixes and additional first-person visible hand alignment; hide held prop during swimming/downed states.",
@@ -320,9 +336,12 @@
       ]
     },
     "qicube": {
-      "version": 1,
-      "updated": "2026-12-29T09:01:48-05:00",
+      "version": 2,
+      "updated": "2026-12-30T06:54:38.938700Z",
       "notes": [
+        "Cardinal 33.1: shared deterministic Habitat generator with compact tagged building and village blueprints, property styles, room vectors, multi-unit apartment footprints, commercial presets and door poses.",
+        "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",
+        "QI Cube and Starland Wuxia: shared procedural village layouts and stable blueprint metadata; full in-world interiors in these games remain future work.",
         "QI Cube Starland: real Bae & Sons smithy, ore and wood, furnace/anvil stages, heat and casting, persisted blade quality and combat effect.",
         "Protected local/online save reconciliation and backup; fixed circular NPC combat references that prevented saving; durable summoned and recalled retainers.",
         "Improved combat, missions, map navigation and faction progression."

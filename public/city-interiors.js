@@ -1,7 +1,7 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=26';
-import {cars} from './city-cars.js?v=28';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=27';
+import {cars} from './city-cars.js?v=29';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];
@@ -32,7 +32,44 @@ solid(home,'#2b2b2b',3.4,-5.8,3,1,.8);bx(home.g,'#0c0f16',3.4,1.8,-6,2.8,1.6,.15
 solid(home,'#8b6238',3.4,-1.6,2,1.2,.6);bx(home.g,'#c23b3b',3,.75,-1.6,.25,.3,.25);bx(home.g,'#b98c4a',3.9,.65,-1.5,.8,.1,.5);
 solid(home,'#5a3a22',-.5,-6.3,2.6,1,3.2);bx(home.g,'#c9a15a',-.5,1.6,-5.75,.08,2.6,.05);
 solid(home,'#4a4f58',6.9,-3,1.3,1.3,1.5);bx(home.g,'#c9ced8',6.2,.9,-3,.08,.35,.35);
-for(const [x,c] of [[-3.5,'#d8b23a'],[1.3,'#b5433f'],[6,'#3f8fb5']])bx(home.g,c,x,2.6,-6.8,1.3,1.7,.06);
+for(const [x,c] of [[-3.5,'#d8b23a'],[1.3,'#b5433f']])bx(home.g,c,x,2.6,-6.8,1.3,1.7,.06);
+// Private bathroom built into the apartment footprint. The wall blocks traversal;
+ // a real opening from the living space and a marked grooming station remain walkable.
+const bath={x:6.45,z:-5.55};
+bx(home.g,'#bec9c4',6.58,.09,-5.78,2.7,.08,2.3);
+for(const z of [-6.8,-6.25,-5.7,-5.15])bx(home.g,'#758a8b',6.58,.136,z,2.65,.012,.021);
+solid(home,'#9db3b4',5.19,-5.98,.18,1.95,2.5);
+solid(home,'#b9c9cc',6.47,-6.45,1.22,.63,.86);
+bx(home.g,'#e6e4d9',6.47,.91,-6.46,1.3,.12,.71);
+bx(home.g,'#9fb5bb',6.47,.98,-6.43,.75,.045,.39);
+bx(home.g,'#697e87',6.47,1.10,-6.67,.075,.27,.07);
+bx(home.g,'#697e87',6.47,1.21,-6.50,.075,.06,.35);
+solid(home,'#dddeda',7.36,-4.72,.64,.72,.47);bx(home.g,'#f2f2ec',7.36,.52,-4.72,.66,.12,.79);bx(home.g,'#dce4df',7.36,.74,-5.03,.56,.47,.21);
+bx(home.g,'#32414b',6.47,1.77,-6.83,1.25,1.32,.08);
+const mirrorTarget=new T.WebGLRenderTarget(192,256,{depthBuffer:true});
+const mirror=new T.Mesh(new T.PlaneGeometry(1.14,1.22),new T.MeshBasicMaterial({map:mirrorTarget.texture}));mirror.name='H7 grooming mirror · live character preview';mirror.position.set(6.47,1.77,-6.775);home.g.add(mirror);
+const mirrorScene=new T.Scene();mirrorScene.background=new T.Color('#263941');mirrorScene.add(new T.HemisphereLight('#d4e8ee','#3d4956',1.9));const mirrorLight=new T.DirectionalLight('#f4f0dd',1.8);mirrorLight.position.set(2,4,4);mirrorScene.add(mirrorLight);
+const mirrorHero=G.makeH7(G.hero.h7.profile.shirt,{...G.hero.h7.profile,hero:true});mirrorScene.add(mirrorHero);mirrorHero.position.set(0,0,0);
+const mirrorCamera=new T.PerspectiveCamera(37,192/256,.1,10);mirrorCamera.position.set(0,1.75,2.85);mirrorCamera.lookAt(0,1.45,0);
+let mirrorT=0,mirroredStyle='';
+function refreshMirror(dt,t){const h=G.hero.position;if(Math.hypot(h.x-home.x-bath.x,h.z-bath.z)>3.4)return;if((mirrorT-=dt)>0)return;mirrorT=.12;
+ const style=G.hero.userData.h7HairStyle;if(mirroredStyle!==style){mirroredStyle=style;G.styleH7?.(mirrorHero,style)}
+ mirrorHero.children[0].material=G.hero.children[0].material;for(let i=0;i<2;i++)mirrorHero.arms[i].children[0].material=G.hero.arms[i].children[0].material;
+ mirrorHero.rotation.y=Math.sin(t*.45)*.42;mirrorHero.h7.head.rotation.y=Math.sin(t*.8)*.07;
+ const previous=G.renderer.getRenderTarget();try{G.renderer.setRenderTarget(mirrorTarget);G.renderer.render(mirrorScene,mirrorCamera)}finally{G.renderer.setRenderTarget(previous)}
+}
+const mirrorCss=document.createElement('style');mirrorCss.textContent=`body.h7-grooming-view #hud,body.h7-grooming-view #say,body.h7-grooming-view #mission,body.h7-grooming-view #acts,body.h7-grooming-view #stick,body.h7-grooming-view #moreBtn,body.h7-grooming-view #menuBtn,body.h7-grooming-view #weaponBtn,body.h7-grooming-view #tray,body.h7-grooming-view #radar{visibility:hidden!important}#panel.h7-grooming{width:min(282px,37vw);left:auto;right:max(12px,env(safe-area-inset-right));transform:none;bottom:14px;max-height:90vh;z-index:15}#panel.h7-grooming button{padding:8px 6px;font-size:12px}#panel.h7-grooming h3{font-size:15px}#panel.h7-grooming p{font-size:11px}@media(orientation:portrait){#panel.h7-grooming{width:94vw;left:3vw;right:auto;max-height:44vh;grid-template-columns:1fr 1fr}#panel.h7-grooming h3,#panel.h7-grooming p{grid-column:1/-1}}`;document.head.append(mirrorCss);
+function hairMenu(){
+ const current=G.s.hairStyle||G.H7HairStyles[0];G.hero.rotation.y=Math.PI;
+ panel('Bathroom · grooming mirror','Live H7 preview. Only your dreadlock arrangement changes; your face and body remain the same.',G.H7HairStyles.map(style=>[(style===current?'✓ ':'')+style,()=>{G.setH7Hair(style);save();hairMenu()}]));
+ document.getElementById('panel').classList.add('h7-grooming');
+}
+function groomingView(dt){const p=document.getElementById('panel'),active=!p.hidden&&p.classList.contains('h7-grooming')&&Math.hypot(G.hero.position.x-home.x-bath.x,G.hero.position.z-bath.z)<=3.4;document.body.classList.toggle('h7-grooming-view',active);if(!active)return;
+ const target=new T.Vector3(home.x+5.55,2.25,-3.28);G.hero.visible=true;const arms=G.camera.getObjectByName('Maverick first-person arms and weapon');if(arms)arms.visible=false;G.camera.position.copy(target);G.camera.lookAt(home.x+6.67,1.66,-6.45);
+}
+spot(home,bath.x,bath.z,'Bathroom mirror',hairMenu);
+G.h7Mirror={spot:{x:home.x+bath.x,z:bath.z},mesh:mirror,preview:mirrorHero,open:hairMenu,view:groomingView};
+G.hooks.push(refreshMirror);
 function sleep(){const s=S();s.heat=Math.max(0,(s.heat||0)-1);s.clock=(s.clock||0)+240;s.hp=100;save();try{localStorage.setItem('city-bed-save',JSON.stringify(s))}catch{}say('💾 You slept. Game saved to your bed file.',4)}
 spot(home,-4,-4,'Sleep',()=>panel('Your bed','Sleeping heals you and writes your file save. Autosave keeps running too.',[['😴 Sleep and save',sleep],['Load my bed save',()=>{try{const d=JSON.parse(localStorage.getItem('city-bed-save'));if(!d)return say('No bed save yet.');Object.assign(G.s,d);shown='';say('Bed save loaded.')}catch{say('No bed save yet.')}}]]));
 spot(home,-.5,-4.8,'Wardrobe',()=>{const s=S(),own=s.wardrobe||[];panel('Wardrobe',own.length?'Change your look. A new look helps lose the police.':'Nothing here yet. Buy clothes at Threads.',[...own.map(o=>[`${o.name}`,()=>wear(o)]),...(own.length?[['Take everything off',()=>{s.look={}}]]:[])])});
@@ -85,7 +122,7 @@ function enter(id){const m=R[id],h=G.hero.position;back={x:h.x,z:h.z};h.set(m.x,
 function exit(){const h=G.hero.position,go=()=>{h.set(back?.x??G.s.x,0,back?.z??G.s.z);back=null};
  const b=basket();if(!b.length){cart=null;return go()}
  panel('You have not paid',b.map(i=>i.name).join(', '),[['🏃 Run out with it',()=>{go();loot=b.slice();cart=loot.length>2?loot:null;hand=cart?[]:loot;G.crime?.(loot.length>2?2:1,'Shoplifting!');say('Get it to your car! Unload it there.',5)}]])}
-G.hooks.push((dt,t)=>{G.personalRoomAction=null;G.personalDoorAction=null;const h=G.hero.position;bagBtn.hidden=!G.playing;if(!G.playing)return;dress();
+G.hooks.push((dt,t)=>{G.personalRoomAction=null;G.personalDoorAction=null;const h=G.hero.position;bagBtn.hidden=!G.playing;if(!G.playing)return;dress();if(G.s.hairStyle&&G.hero.userData.h7HairStyle!==G.s.hairStyle)G.setH7Hair(G.s.hairStyle);
  /* never save a position inside a room */
  if(h.x>850){}else if(h.x>500){const m=rooms.find(r=>R[r.id]===r&&Math.abs(h.x-r.x)<r.w&&Math.abs(h.z-r.z)<r.d);if(!m||G.car)return;G.action=null;const near=m.spots.find(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8);if(near)G.personalRoomAction=G.action={label:near.label,run:near.run};else if(h.z>m.d-1.7&&back)G.personalRoomAction=G.action={label:'Exit',run:exit};else if(!back&&R[m.id]===m){h.set(PLACES.home.door.x,0,PLACES.home.door.z+2)}}
  else{for(const id of ['home','clothes','store']){const d=PLACES[id].door;if(!G.car&&Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.personalDoorAction=G.action={label:id==='home'?'Go inside':'Shop',run:()=>enter(id)}}

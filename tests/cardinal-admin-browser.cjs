@@ -1,0 +1,40 @@
+// Auth emulation only: does not create or change any Firebase user/claim.
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),{serve}=require('./vector-browser.cjs');
+(async()=>{const server=await serve(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',args:['--no-sandbox']});try{
+ const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());
+ const base='http://127.0.0.1:'+server.address().port+'/';await p.goto(base+'index.html?tab=admin');await p.waitForSelector('#settingsPage');
+ assert.equal(await p.locator('#adminNav').isVisible(),false);
+ assert.equal(await p.locator('#administration').isVisible(),false);
+ assert.equal(await p.locator('#adminBody').textContent(),'');
+ await p.evaluate(()=>{localStorage.setItem('admin','true');window.dispatchEvent(new CustomEvent('ureoelh-auth-state',{detail:{uid:'mock',admin:true}}))});
+ assert.equal(await p.locator('#adminNav').isVisible(),false,'event/localStorage not authorization');
+ await p.evaluate(()=>{window.UreoelhCloud={user:{uid:'mock',email:'founder@example.invalid'},checkAdministrator:async()=>false};window.dispatchEvent(new CustomEvent('ureoelh-auth-state'))});
+ await p.waitForFunction(()=>!window.UreoelhAdmin.isVerified());assert.equal(await p.locator('#adminEntry').isVisible(),false);
+ await p.evaluate(()=>{window.UreoelhCloud.checkAdministrator=async()=>true;window.UreoelhDiagnostics.publish('qicube','goap',{decisions:42,plans:10,secret:'NOPE'});window.UreoelhDiagnostics.publish('citybreakout','qlearning',{qValues:7,qMean:-0.2});window.UreoelhDiagnostics.publishBrains('citybreakout',[{id:22,engine:'GOAP',goal:'work',q:{qMean:.2,qValues:2},name:'PRIVATE_FIXTURE'}]);window.dispatchEvent(new CustomEvent('ureoelh-auth-state'))});
+ await p.waitForFunction(()=>window.UreoelhAdmin.isVerified());
+ assert.equal(await p.locator('#adminNav').isVisible(),true);
+ await p.locator('#adminNav').tap();
+ assert.equal(await p.locator('#administration').isVisible(),true);
+ assert.match(await p.locator('#adminBody').textContent(),/QI Cube Starland/);
+ assert.match(await p.locator('#adminBody').textContent(),/Decisions42/);
+ assert.match(await p.locator('#adminBody').textContent(),/Mean observed Q-0.2/);
+ assert.doesNotMatch(await p.locator('#adminBody').textContent(),/NOPE/);
+ assert.match(await p.locator('#adminBody').textContent(),/No trained neural-network runtime/);
+ assert.match(await p.locator('#adminBody').textContent(),/entity.ensure/);
+ await p.selectOption('#adminSystem','brain');assert.match(await p.locator('#adminBody').textContent(),/Resident #22/);assert.match(await p.locator('#adminBody').textContent(),/Goal: work/);assert.doesNotMatch(await p.locator('#adminBody').textContent(),/PRIVATE_FIXTURE/);
+ await p.selectOption('#adminSystem','habitat');
+ assert.match(await p.locator('#adminBody').textContent(),/Blueprint|blueprint/);
+ assert.doesNotMatch(await p.locator('#adminBody').textContent(),/Decisions42/);
+ await p.locator('#adminRefresh').tap();
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ await p.screenshot({path:'/tmp/cardinal-admin-portrait.png'});
+ await p.evaluate(()=>{window.UreoelhCloud.user=null;window.dispatchEvent(new CustomEvent('ureoelh-auth-state'))});
+ assert.equal(await p.locator('#adminNav').isVisible(),false);
+ assert.equal(await p.locator('#administration').isVisible(),false);
+ assert.equal(await p.locator('#adminBody').textContent(),'');
+ // Pending claim check must not reopen Administration after sign-out.
+ await p.evaluate(()=>{let finish;window.UreoelhCloud.user={uid:'late'};window.UreoelhCloud.checkAdministrator=()=>new Promise(r=>finish=r);window.dispatchEvent(new CustomEvent('ureoelh-auth-state'));window.UreoelhCloud.user=null;window.dispatchEvent(new CustomEvent('ureoelh-auth-state'));finish(true)});
+ assert.equal(await p.locator('#adminNav').isVisible(),false);
+ assert.deepEqual(errors,[]);
+ console.log('PASS admin-only launcher, denied deep link, mocked claim, real local report, mobile, sign-out and race');
+ }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

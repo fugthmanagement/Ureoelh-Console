@@ -1,6 +1,6 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=26';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=27';
 import './city-traffic.js?v=7';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -189,14 +189,14 @@ G.hooks.push((dt,t)=>{G.policeAction=null;const h=G.ride?G.ride.g.position:G.her
   for(const n of G.people||[])if(G.car===c&&!n.down&&!n.vehicle&&n.g?.parent===G.scene&&n.g.visible!==false&&Math.abs(c.v)>6&&n.g.position.distanceTo(p)<2){G.hurt(n,100,true);G.traffic.incident('pedestrian-collision',c,n,{speed:Math.abs(c.v)});c.v*=.7}
   if(G.car===c)G.action={label:'Gas',run(){}};
   const d=PLACES.chop.door,inShop=G.car===c&&Math.hypot(p.x-d.x,p.z-d.z)<9&&Math.abs(c.v)<3;if(inShop&&!chopAsked)sell(c);chopAsked=inShop}
- else if(!c&&!G.ride){let best=null,bd=3.6;for(const v of cars){if(v.dead||v.sinking||v.sunk||!v.g.visible)continue;const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best){const name=best.taxi?'Taxi':best.kind?.name||'vehicle';G.action=best.driver&&!best.driverDisabled?{label:best.taxi?'Taxi':'Ride',detail:best.taxi?'':name,run:()=>requestRide(best)}:{label:'Drive',detail:name,run:()=>enter(best)};if(lastRideOffer!==best){lastRideOffer=best;say(best.taxi?'🚕 Taxi nearby · tap TAXI to request a ride.':'🚗 Driver nearby · tap RIDE to ask for a lift.',2.2)}}else lastRideOffer=null}
+ else if(!c&&!G.ride){let best=null,bd=3.6;for(const v of [...cars,...cops]){if(v.dead||v.sinking||v.sunk||!v.g.visible)continue;const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best&&cops.includes(best)){G.action={label:'Police cruiser',detail:best.precinct||'Patrol',run:()=>G.police?.interactCruiser?.(best)};lastRideOffer=null}else if(best){const name=best.taxi?'Taxi':best.kind?.name||'vehicle';G.action=best.driver&&!best.driverDisabled?{label:best.taxi?'Taxi':'Ride',detail:best.taxi?'':name,run:()=>requestRide(best)}:{label:'Drive',detail:name,run:()=>enter(best)};if(lastRideOffer!==best){lastRideOffer=best;say(best.taxi?'🚕 Taxi nearby · tap TAXI to request a ride.':'🚗 Driver nearby · tap RIDE to ask for a lift.',2.2)}}else lastRideOffer=null}
  // Persistent cruisers: dispatch assigns existing route units, never creates units at the player.
  const stars=Math.ceil(G.wanted||0);let seen=false;
  cops.forEach((k,i)=>{
    const p=k.g.position,posts=[[-286,-110],[-506,-374],[-110,-110],[-374,-286],[22,-110],[22,66],[110,-22],[242,-66],[330,-374]],base=posts[i]||posts[4],route=k.route??=[{x:base[0],z:base[1]},{x:base[0]+44,z:base[1]},{x:base[0]+44,z:base[1]+44},{x:base[0],z:base[1]+44}];
    if(k.sinking||k.sunk){if(k.out&&k.driver?.parent===G.scene){const d=k.driver.position,q=G.shorePoint?.(d.x,d.z)||k.home;if(q&&G.isWater?.(d.x,d.z)){G.police?.moveToward(k.footAgent,q.x,q.z,3,dt);walk(k.driver,true,t)}else walk(k.driver,false,t)}return}
    if(!k.init){k.home={...route[0]};const j=G.police?.jurisdictionAt(k.home);k.department=j?.department;k.precinct=j?.precinct;p.set(route[0].x,0,route[0].z);k.init=true;k.g.visible=true;k.routeIndex=1}
-   const mission=G.dispatch?.missionFor?.(k);k.responding=!!mission;
+   const mission=G.dispatch?.missionFor?.(k);k.responding=!!mission;k.contactHold=Math.max(0,(k.contactHold||0)-dt);if(k.contactHold>0&&!k.responding&&!k.out){k.roll=0;k.light.visible=false;return}
    const known=k.responding&&mission.actorId==='player'&&mission.kind==='crime'&&mission.identified;
    const officerPoint=k.out?k.driver.position:p,visible=known&&officerPoint.distanceTo(me)<30&&G.los(officerPoint,me);
    if(visible){seen=true;G.zone={x:me.x,z:me.z,r:34+stars*11}}

@@ -1,7 +1,7 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=26';
-import {cops} from './city-cars.js?v=28';
+import {G,person,walk,move,say,panel} from './city3d.js?v=27';
+import {cops} from './city-cars.js?v=29';
 import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=3';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
@@ -54,6 +54,14 @@ G.hooks.push((dt,t)=>{if(!officers.length)init();const p=me();
  const z=o.home.z+Math.sin((t+o.rid)/9)*8,x=o.home.x;toward(o,x,z,1.4,dt);walk(o.g,true,t);
  }
 });
-G.police={departments,jurisdictionAt,footResponse:response,moveToward:toward,get cruisers(){return cops},get squad(){return squad},get patrols(){return patrols},get roster(){return officers},incident:e=>G.dispatch?.onTraffic(e)};
+function interactCruiser(k){
+ const p=me(),q=k?.g?.position;if(!k||!cops.includes(k)||!q||G.car||G.ride||!k.g.visible||k.dead||k.sinking||k.sunk||dist(p,q)>4.5)return say('Move closer to the cruiser.',2);
+ const j=jurisdictionAt(k.home||q),mission=G.dispatch?.missionFor?.(k),id=k.trafficId?.split('-').at(-1),name=k.driverRecord?.name||k.footAgent?.name||'Patrol officer';
+ const status=mission?'Responding to a call':k.out?'Officer out of vehicle':'On patrol';
+ const choices=[];if(!k.out&&!mission){k.contactHold=10;choices.push(['Speak to '+name,()=>{if(dist(me(),k.g.position)>5)return say('The cruiser has moved on.',2);if(G.dispatch?.missionFor?.(k))return say('Officer: I have a call to answer.',2);k.contactHold=8;officerPanel({g:k.driver||k.g,home:k.home,name},null)}])}
+ if(k.out&&k.footAgent&&!k.footAgent.down&&dist(p,k.footAgent.g.position)<4.5)choices.push(['Speak to officer',()=>officerPanel(k.footAgent,G.dispatch?.missionFor?.(k)||null)]);
+ choices.push(['Close',()=>{}]);return panel('Police cruiser · Unit '+(id??'?'),j.name+' · '+j.precinct+' · '+status+' · '+Math.round(k.hp??100)+'% condition. Assigned officer: '+name+(mission?' · Crew is busy.':''),choices);
+}
+G.police={departments,jurisdictionAt,interactCruiser,footResponse:response,moveToward:toward,get cruisers(){return cops},get squad(){return squad},get patrols(){return patrols},get roster(){return officers},incident:e=>G.dispatch?.onTraffic(e)};
 const vh=document.createElement('div');vh.style.cssText='position:fixed;right:12px;top:132px;width:118px;height:8px;border:2px solid #000a;background:#0008;z-index:6;pointer-events:none';vh.innerHTML='<i style="display:block;height:100%"></i>';vh.hidden=true;document.body.append(vh);
 G.hooks.push(()=>{const c=G.car;vh.hidden=!c||!G.playing;if(c){const h=Math.max(0,c.hp??100),i=vh.firstChild;i.style.width=h+'%';i.style.background=h>60?'#3ee07a':h>30?'#ffc23c':'#ff3c4c'}});
