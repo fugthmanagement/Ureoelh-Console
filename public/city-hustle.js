@@ -40,8 +40,16 @@ function bank(){close();G.wallet?.open?.()||(!G.wallet&&G.bank?.())}
 function social(){const s=S(),body=frame('Buzz');feed();body.append(el('div','opacity:.8',`Followers ${s.followers||0} · Following ${(s.follows||[]).length}`));
  for(const p of [...shots,...posts]){const card=el('div','background:#0006;border-radius:14px;padding:10px;display:grid;gap:6px');card.append(el('b','',p.who),el('span','',p.text));if(p.img){const i=el('img','width:100%;border-radius:10px');i.src=p.img;card.append(i)}const b=row(card,`${liked.has(p.id)?'❤️':'🤍'} ${p.likes+(liked.has(p.id)?1:0)}`,()=>{liked.has(p.id)?liked.delete(p.id):liked.add(p.id);social()});b.style.padding='6px';body.append(card)}
  row(body,'Refresh feed',()=>{posts=[];social()})}
-function camera(){close();say('📷 Snap…',1);requestAnimationFrame(()=>requestAnimationFrame(()=>{}));requestAnimationFrame(()=>{const c=[...document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0],o=el('canvas');o.width=360;o.height=360*c.height/c.width;o.getContext('2d').drawImage(c,0,0,o.width,o.height);const img=o.toDataURL('image/jpeg',.7),body=frame('Camera'),i=el('img','width:100%;border-radius:12px');i.src=img;body.append(i);
- row(body,'Post to Buzz',()=>{const s=S(),likes=rnd(3,40+(s.followers||0)*2);s.followers=(s.followers||0)+rnd(1,6);shots.unshift({id:Math.random(),who:'You',text:pick(['Out here.','City nights.','Me and mine.','No caption needed.']),img,likes});shots.length=Math.min(shots.length,6);social()});row(body,'Delete',open)})}
+function camera(){close();say('📷 Snap…',1);requestAnimationFrame(()=>{
+ try{
+  const c=G.renderer.domElement,o=el('canvas');o.width=360;o.height=Math.round(360*c.height/c.width);
+  // Read the game renderer immediately after rendering; no device camera or screen capture required.
+  G.renderer.render(G.scene,G.camera);o.getContext('2d').drawImage(c,0,0,o.width,o.height);
+  const img=o.toDataURL('image/jpeg',.7),reaction=G.reactions?.capturePhoto?.(),body=frame('Camera'),i=el('img','width:100%;border-radius:12px');i.src=img;body.append(i);
+  if(reaction&&reaction.attitude!=='ignore')body.append(el('p','margin:0;padding:10px;background:#ffffff16;border-radius:8px',reaction.name+': “'+reaction.phrase+'”'));
+  row(body,'Post to Buzz',()=>{const s=S(),likes=rnd(3,40+(s.followers||0)*2);s.followers=(s.followers||0)+rnd(1,6);shots.unshift({id:Math.random(),who:'You',text:pick(['Out here.','City nights.','Me and mine.','No caption needed.']),img,likes});shots.length=Math.min(shots.length,6);social()});row(body,'Delete',open)
+ }catch(e){say('Photo could not be captured. Try again.',3);open()}
+})}
 function stashApp(){const h=H(),body=frame('Stash');body.append(el('div','',`Loose: ${h.g} g · Bags ready: ${h.bags} (${h.size} g each)`));
  for(const z of [1,3,7])row(body,`Break it all into ${z} g bags`,()=>{h.g+=h.bags*h.size;h.size=z;h.bags=Math.floor(h.g/z);h.g%=z;stashApp()});
  row(body,'Use one yourself',()=>{if(!h.bags)return;h.bags--;close();const c=document.querySelector('canvas');c.style.filter='hue-rotate(60deg) saturate(1.7) blur(1px)';S().hp=Math.min(100,(S().hp??100)+10);say('Whoa… the city is moving.',4);setTimeout(()=>c.style.filter='',20000)});
