@@ -1,8 +1,9 @@
 {
-  "patch": "33.2",
-  "updated": "2026-12-30T07:29:00.646017Z",
+  "patch": "33.2.1",
+  "updated": "2026-12-30T07:34:13.842714Z",
   "branch": "main",
   "notes": [
+    "33.2.1: Gray Mountain checkpoint resume and new deployment share the protected startup; failed launch restores saved camp/task data, clears transition UI and returns to lobby.",
     "Cardinal 33.2: durable versioned NPC task and actor registry; restore exact IDs, native references, step/phase/outcome without reissuing side effects. Actual game Save/Continue regression for City crew, QI Cube expeditions and Starland assignments; recall/cancellation and reward-once guard.",
     "Maverick City: autonomous resident tasks persist their target, observed position, phase and settlement receipt. Work and shopping outcomes settle once, court/law records retain identity, and offscreen movement is deferred rather than silently teleported or falsely rewarded. Admin brain inspection shows actual task phases.",
     "Maverick City: 12 named landmark interiors including County, apartment, clothing, grocery, phone, ammo, diner, hospital, casino and courthouse are now actual world-space rooms. Heist / club halls register with shared doors; normal entrance and exit are physical, not remote room teleports.",
@@ -178,9 +179,10 @@
       ]
     },
     "fps": {
-      "version": 84,
-      "updated": "2026-12-30T07:29:00.646017Z",
+      "version": 85,
+      "updated": "2026-12-30T07:34:13.842714Z",
       "notes": [
+        "33.2.1: Gray Mountain checkpoint resume and new deployment share the protected startup; failed launch restores saved camp/task data, clears transition UI and returns to lobby.",
         "Vector Strike: Gray Mountain camp restart persists the native checkpoint round, exact squad IDs and shared order/task state. Regular offline matches without a saved world explicitly record abandoned tasks on reload. Camp restarts are not exact transient wave snapshots.",
         "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",
         "Vector Strike: distinct Subway station with platforms and trains, taller Downtown, neighborhood lawns and setbacks, and improved Mid-City.",
