@@ -3,7 +3,7 @@ import {dress,bind as bindPack} from './vector-pack.js?v=6';
 import {createObjectives} from './vector-objectives.js?v=5';
 import * as T from './vendor/three.module.js';
 import {loadWeaponAsset} from './vector-glb-weapons.js?v=3';
-import {attachCityTraffic} from './vector-city-glb.js?v=3';
+import {attachCityTraffic} from './vector-city-glb.js?v=303';
 import {DESIGNS,FINISHES,buildWeapon} from './vector-guns.js?v=1';
 import {CUSTOM_MAPS,buildMap,createArena} from './vector-arena.js?v=36';import {createPlus} from './vector-plus.js?v=1';const PLUS=createPlus();
 import {createAI} from './vector-ai.js?v=1';

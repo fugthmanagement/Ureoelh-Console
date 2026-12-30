@@ -1,7 +1,7 @@
 // Authored City landmarks keep their authored layouts, but inhabit their real building lot.
 // One controller handles animated, collision-checked crossings by players and residents.
 import * as T from './vendor/three.module.js';
-import {G,rooms,PLACES,move,walk,say,save} from './city3d.js?v=28';
+import {G,rooms,PLACES,move,walk,say,save} from './city3d.js?v=303';
 import './cardinal-habitat.js?v=2';
 const H=globalThis.CardinalHabitat,registry=new Map(),doorJobs=new Map(),visits=new Map(),geo=new T.BoxGeometry(1,1,1),materials=new Map();
 let crossing=null,heroInside=null,sequence=0,scan=0;
@@ -17,23 +17,27 @@ function prepare(e){if(e.ready)return e.room;const {id,room:m,options:o,old}=e,p
  // Existing named mission shell and frontage remain in their original city block.
  const front=b?b.z+b.d/2:id==='chop'?door.z-.5:door.z-1.5,
  width=b?.w||22,depth=b?.d||(id==='chop'?10.5:16),x=b?.x??door.x,z=b?.z??front-depth/2;
- m.legacy={...old};m.scaleX=width/(old.w*2);m.scaleZ=depth/(old.d*2);m.x=x;m.z=z;m.w=width/2;m.d=depth/2;m.y=0;m.g.position.set(x,0,z);m.g.scale.set(m.scaleX,1,m.scaleZ);m.doorWidth=Math.max(2,Math.min(2.6,width*.16));m.entry={x,z:front+1.0};m.front=front;m.open=false;
+ m.legacy={...old};m.scaleX=width/(old.w*2);m.scaleZ=depth/(old.d*2);m.x=x;m.z=z;m.w=width/2;m.d=depth/2;m.y=0;m.ceilingHeight=3.76;m.g.position.set(x,0,z);m.g.scale.set(m.scaleX,1,m.scaleZ);m.doorWidth=Math.max(2,Math.min(2.6,width*.16));m.entry={x,z:front+1.0};m.front=front;m.open=false;
  const convert=q=>{q.x=x+(q.x-old.x)*m.scaleX;q.z=z+(q.z-old.z)*m.scaleZ;return q};m.solids=m.solids.map(q=>{convert(q);q.w*=m.scaleX;q.d*=m.scaleZ;return q}).filter(q=>Math.abs(q.z-front)>.36);m.spots?.forEach(convert);
  // Replace the front wall's old placeholder marker with a physical aperture and hinge leaf.
- for(const child of [...m.g.children])if(child.isMesh&&Math.abs(child.position.z-old.d)<.30&&(child.scale.y>1.6||child.position.y<.55))m.g.remove(child);
+ for(const child of [...m.g.children]){if(child.isMesh&&Math.abs(child.position.z-old.d)<.30&&(child.scale.y>1.6||child.position.y<.55)){m.g.remove(child);continue}if(child.isMesh&&child.position.y<=.18&&child.scale.y<=.18)child.position.y+=.13;if(child.isMesh&&child.position.y>3.65&&child.position.y<3.9&&child.scale.y<.4)child.position.y-=.24;if(child.isPointLight&&child.position.y>3.35)child.position.y=3.35;}
  const sx=m.scaleX,sz=m.scaleZ,half=m.doorWidth/2,span=m.w-half,wall=p?.c||b?.habitat?.palette?.[0]||'#556471';
- for(const sign of [-1,1]){const center=sign*(half+span/2),q=box(m.g,wall,center/sx,1.55,m.d/sz,span/sx,3.1,.28/sz);q.userData.habitatPreset='front-wall';m.solids.push({x:x+center,z:front,w:span/2,d:.14})}
+ for(const sign of [-1,1]){const center=sign*(half+span/2),q=box(m.g,wall,center/sx,1.9,m.d/sz,span/sx,3.8,.28/sz);q.userData.habitatPreset='front-wall';m.solids.push({x:x+center,z:front,w:span/2,d:.14})}
  for(const [px,pz,hw,hd] of [[x-m.w,z,.16,m.d],[x+m.w,z,.16,m.d],[x,z-m.d,m.w,.16]])if(!m.solids.some(s=>Math.abs(s.x-px)<.35&&Math.abs(s.z-pz)<.35&&s.w>=hw*.7&&s.d>=hd*.7))m.solids.push({x:px,z:pz,w:hw,d:hd});
+ // Actual plaster ceiling and lintel are independent of the exterior tower shell.
+ const ceiling=box(m.g,'#d2d1c5',0,3.835,0,width/sx+.045,.15,depth/sz+.045);ceiling.name='Opaque landmark ceiling slab';box(m.g,wall,0,3.08,m.d/sz,m.doorWidth/sx,1.44,.28/sz);
+ for(const k of [-1,1]){box(m.g,'#4e5754',k*(m.w-.13)/sx,.23,0,.085/sx,.14,(depth-.26)/sz);box(m.g,'#4e5754',k*(half+span/2)/sx,.23,(m.d-.18)/sz,span/sx,.14,.065/sz)}
+ if(id==='home'){for(const q of [-.43,.43]){box(m.g,'#f0e9d6',q*width/sx,3.64,0,2.45/sx,.095,.75/sz);const l=new T.PointLight('#ffe4b0',30,23,1.55);l.position.set(q*width/sx,3.35,0);m.g.add(l)}}
  const hinge=new T.Group();hinge.position.set(-half/sx,0,m.d/sz+.08/sz);m.g.add(hinge);box(hinge,'#43505d',half/sx,1.18,0,m.doorWidth/sx,2.36,.12/sz);box(hinge,'#d9c390',(m.doorWidth-.25)/sx,1.1,.12,.1/sx,.09,.08);m.hinge=hinge;
  // Far exterior remains cheap. Near the door it is replaced by the room and an actual upper shell.
  e.parts=b?.parts||p?.shellParts||[];e.height=b?.h||5.5;e.parent=e.parts[0]?.parent||G.chunkAt?.(x,z)||G.scene;const upper=new T.Group();upper.position.set(x,0,z);e.upper=upper;
- const roof=box(upper,'#26333e',0,3.85,0,width+.2,.24,depth+.2);roof.userData.habitatPreset='roof';if(e.height>4){const tower=box(upper,b?.color||'#4b6170',0,(3.97+e.height)/2,0,width,Math.max(.08,e.height-3.97),depth);if(b?.parts[0]?.material)tower.material=b.parts[0].material}
+ const roof=box(upper,'#26333e',0,3.99,0,width+.2,.15,depth+.2);roof.userData.habitatPreset='roof';if(e.height>4){const tower=box(upper,b?.color||'#4b6170',0,(3.97+e.height)/2,0,width,Math.max(.08,e.height-3.97),depth);if(b?.parts[0]?.material)tower.material=b.parts[0].material}
  const oldDoor=G.cityOverhaul?.doorMap?.get(id);if(oldDoor)oldDoor.visible=false;
  e.ready=true;e.place=p;e.building=b;
  // Court records and the in-world courtroom map are references used by the docket scheduler.
  if(id==='courthouse'&&G.courthouse){convert(G.courthouse.lobby);for(const c of G.courthouse.rooms)convert(c)}
  if(id==='home'&&G.h7Mirror){const s=m.spots.find(s=>s.label==='Bathroom mirror');if(s)Object.assign(G.h7Mirror.spot,s)}
- if(b?.kind==='apartment')G.habitatFloors?.register(b,m);o.onReady?.(m);return m
+ if(b&&G.habitatFloors?.isMultiFloor(b))G.habitatFloors.register(b,m);o.onReady?.(m);return m
 }
 function load(e){const m=prepare(e);if(e.loaded||!e.ready)return m;e.loaded=true;m.g.visible=true;G.scene.add(m.g);e.parent.add(e.upper);for(const a of e.parts){a.userData.liveRoomHidden=true;a.visible=false}const legacy=G.cityOverhaul?.doorMap?.get(e.id);if(legacy)legacy.visible=false;return m}
 function unload(e){if(!e.loaded)return;const m=e.room;m.g.removeFromParent();e.upper.removeFromParent();for(const a of e.parts){delete a.userData.liveRoomHidden;a.visible=true}const legacy=G.cityOverhaul?.doorMap?.get(e.id);if(legacy)legacy.visible=true;m.open=false;m.hinge.rotation.y=0;doorJobs.delete(e.id);e.loaded=false}
@@ -50,7 +54,7 @@ function npcTick(e,dt){const m=e.room;for(const [n,v] of visits){if(v.e!==e)cont
 // Preserve save-slot location by translating legacy virtual-room coordinates instead of dropping chapter progress.
 export function restore(s){for(const e of registry.values())prepare(e);const p={x:+s.x,z:+s.z,y:0};for(const e of registry.values()){const m=e.room,o=e.old;if(!e.ready)continue;if(Math.abs(p.x-o.x)<o.w&&Math.abs(p.z-o.z)<o.d){load(e);const q=worldPoint(m,p.x-o.x,p.z-o.z);return{x:q.x,z:q.z,y:0}}if(inBounds(m,p)){load(e);return p}}return null}
 G.cityLandmarks={registry,registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn,roomById,collision,restore,openDoor,openFor(id,actor,speed=1.8){const e=registry.get(id);if(!e)return null;return openDoor(e,actor,speed)},load(id){const e=registry.get(id);return e?load(e):null},get busy(){return !!crossing},get inside(){return heroInside?.id||null}};
-G.hooks.push((dt,t)=>{if(!G.playing)return;const p=(G.car?.g||G.ride?.g||G.hero).position,driving=!!(G.car||G.ride);if(driving&&crossing){crossing=null;G.doorBusy=false}else tickCross(dt);tickDoors(dt);if((scan-=dt)<=0){scan=.2;for(const e of registry.values()){const m=prepare(e);if(!e.ready)continue;const inside=!driving&&inBounds(m,p),dist=planar(p,m.entry);if(!driving&&(inside||dist<4.7))load(e);if(e.loaded&&!inside&&dist>Math.max(m.w,m.d)+13&&crossing?.e!==e&&![...visits.values()].some(v=>v.e===e)&&!(G.people||[]).some(n=>n.activityOverride&&['shopping','casino','court-visit'].includes(n.activityOverride)&&(inBounds(m,n.g.position)||planar(n.g.position,m.entry)<7)))unload(e)}}
+G.hooks.push((dt,t)=>{if(!G.playing)return;const p=(G.car?.g||G.ride?.g||G.hero).position,driving=!!(G.car||G.ride);if(driving&&crossing){crossing=null;G.doorBusy=false}else tickCross(dt);tickDoors(dt);if((scan-=dt)<=0){scan=.2;for(const e of registry.values()){const m=prepare(e);if(!e.ready)continue;const inside=!driving&&inBounds(m,p),dist=planar(p,m.entry);if(!driving&&(inside||dist<4.7))load(e);if(e.loaded&&!inside&&dist>Math.max(m.w,m.d)+13&&crossing?.e!==e&&!G.homeLife?.holds?.(e.building?.id||e.id)&&(!G.habitatFloors?.active||G.habitatFloors.active.buildingId!==e.building?.id)&&(!G.habitatFloors?.riding||G.habitatFloors.ridingBuildingId!==e.building?.id)&&![...visits.values()].some(v=>v.e===e)&&!(G.people||[]).some(n=>n.activityOverride&&['shopping','casino','court-visit'].includes(n.activityOverride)&&(inBounds(m,n.g.position)||planar(n.g.position,m.entry)<7)))unload(e)}}
  const next=!driving&&[...registry.values()].find(e=>e.loaded&&inBounds(e.room,p));if(!crossing&&next!==heroInside){if(heroInside)heroInside.options.afterExit?.(heroInside.room);heroInside=next||null;if(next)next.options.afterEnter?.(next.room)}
- for(const e of registry.values())if(e.loaded){const m=e.room;e.upper.visible=heroInside!==e&&(!G.habitatFloors?.active||G.habitatFloors.active.buildingId!==e.building?.id)&&(!G.habitatFloors?.riding||G.habitatFloors.ridingBuildingId!==e.building?.id);npcTick(e,dt);if(!driving&&!crossing&&!G.habitatFloors?.active&&!G.habitatFloors?.riding&&!m.open&&Math.abs(p.x-m.x)<m.doorWidth/2&&Math.abs(p.z-m.front)<1.8&&(G.keys?.w||G.keys?.s||G.keys?.a||G.keys?.d||Math.hypot(G.joy?.x||0,G.joy?.y||0)>.22))openDoor(e,G.hero,3)}
+ for(const e of registry.values())if(e.loaded){const m=e.room,higher=G.habitatFloors?.active?.buildingId===e.building?.id&&!!G.habitatFloors?.active||G.habitatFloors?.lifting&&G.habitatFloors?.ridingBuildingId===e.building?.id;m.g.visible=!higher;e.upper.visible=heroInside!==e&&(!G.habitatFloors?.active||G.habitatFloors.active.buildingId!==e.building?.id)&&(!G.habitatFloors?.riding||G.habitatFloors.ridingBuildingId!==e.building?.id);npcTick(e,dt);if(!driving&&!crossing&&!G.habitatFloors?.active&&!G.habitatFloors?.riding&&!m.open&&Math.abs(p.x-m.x)<m.doorWidth/2&&Math.abs(p.z-m.front)<1.8&&(G.keys?.w||G.keys?.s||G.keys?.a||G.keys?.d||Math.hypot(G.joy?.x||0,G.joy?.y||0)>.22))openDoor(e,G.hero,3)}
 });

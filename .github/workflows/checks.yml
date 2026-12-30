@@ -25,6 +25,8 @@ jobs:
       - run: node tests/maverick-city-systems.cjs
       - run: node tests/cardinal-companions.cjs
       - run: node tests/cardinal-habitat.cjs
+      - run: node tests/city-floor-plan.cjs
+      - run: node tests/city-residential-life.mjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
       - run: node tests/cardinal-persistence.cjs

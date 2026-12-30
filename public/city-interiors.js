@@ -1,8 +1,8 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=28';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=1';
-import {cars} from './city-cars.js?v=29';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=303';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=303';
+import {cars} from './city-cars.js?v=303';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];
@@ -34,6 +34,12 @@ solid(home,'#8b6238',3.4,-1.6,2,1.2,.6);bx(home.g,'#c23b3b',3,.75,-1.6,.25,.3,.2
 solid(home,'#5a3a22',-.5,-6.3,2.6,1,3.2);bx(home.g,'#c9a15a',-.5,1.6,-5.75,.08,2.6,.05);
 solid(home,'#4a4f58',6.9,-3,1.3,1.3,1.5);bx(home.g,'#c9ced8',6.2,.9,-3,.08,.35,.35);
 for(const [x,c] of [[-3.5,'#d8b23a'],[1.3,'#b5433f']])bx(home.g,c,x,2.6,-6.8,1.3,1.7,.06);
+// Keep chapter interaction coordinates; enclose the bed area with a real door
+// aperture and add a small kitchen at the opposite end of the original hall.
+solid(home,'#b9ac95',-3.35,-6.05,.24,1.90,3.76);solid(home,'#b9ac95',-3.35,-2.25,.24,1.10,3.76);solid(home,'#b9ac95',-5.72,-1.70,4.7,.20,3.76);bx(home.g,'#b9ac95',-3.35,3.10,-4.15,.24,1.32,1.90);
+for(const z of [-5.12,-3.17])bx(home.g,'#655743',-3.34,1.18,z,.28,2.36,.12);bx(home.g,'#655743',-3.34,2.38,-4.15,.30,.11,2.04);
+solid(home,'#77817a',-6.65,4.5,1.4,2.45,1.05);bx(home.g,'#d0c1a7',-6.65,1.11,4.5,1.48,.12,2.5);bx(home.g,'#97aeb0',-6.65,1.19,4.1,.75,.055,.70);bx(home.g,'#b1babc',-7.0,1.36,4.1,.09,.31,.09);bx(home.g,'#e8e1cb',-6.65,2.24,4.5,1.35,.9,2.45);
+for(const x of [-7.15,-6.35])bx(home.g,'#526968',x,2.22,5.72,.07,.72,.035);bx(home.g,'#cfc1a5',-1.65,2.64,-6.76,1.1,.82,.09);
 // Private bathroom built into the apartment footprint. The wall blocks traversal;
  // a real opening from the living space and a marked grooming station remain walkable.
 const bath={x:6.45,z:-5.55};

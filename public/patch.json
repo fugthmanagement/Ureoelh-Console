@@ -1,8 +1,11 @@
 {
-  "patch": "33.2.1",
-  "updated": "2026-12-30T07:34:13.842714Z",
+  "patch": "33.3",
+  "updated": "2026-12-30T19:32:59.079804Z",
   "branch": "main",
   "notes": [
+    "Maverick City 33.3: enclosed solid interior floors, ceilings and room boundaries; indoor camera respects the occupied floor and walls.",
+    "Maverick City: deterministic per-building, per-floor apartment and high-rise layouts, room doors, furnishings, connected corridors and working elevators.",
+    "Maverick City: resident apartment routines and home meetups use local unit navigation; gas stations stock a pocket lighter for NPC light requests.",
     "33.2.1: Gray Mountain checkpoint resume and new deployment share the protected startup; failed launch restores saved camp/task data, clears transition UI and returns to lobby.",
     "Cardinal 33.2: durable versioned NPC task and actor registry; restore exact IDs, native references, step/phase/outcome without reissuing side effects. Actual game Save/Continue regression for City crew, QI Cube expeditions and Starland assignments; recall/cancellation and reward-once guard.",
     "Maverick City: autonomous resident tasks persist their target, observed position, phase and settlement receipt. Work and shopping outcomes settle once, court/law records retain identity, and offscreen movement is deferred rather than silently teleported or falsely rewarded. Admin brain inspection shows actual task phases.",
@@ -305,9 +308,12 @@
       ]
     },
     "citybreakout": {
-      "version": 9,
-      "updated": "2026-12-30T07:29:00.646017Z",
+      "version": 10,
+      "updated": "2026-12-30T19:32:59.079804Z",
       "notes": [
+        "Maverick City 33.3: enclosed solid interior floors, ceilings and room boundaries; indoor camera respects the occupied floor and walls.",
+        "Maverick City: deterministic per-building, per-floor apartment and high-rise layouts, room doors, furnishings, connected corridors and working elevators.",
+        "Maverick City: resident apartment routines and home meetups use local unit navigation; gas stations stock a pocket lighter for NPC light requests.",
         "Cardinal 33.2: durable versioned NPC task and actor registry; restore exact IDs, native references, step/phase/outcome without reissuing side effects. Actual game Save/Continue regression for City crew, QI Cube expeditions and Starland assignments; recall/cancellation and reward-once guard.",
         "Maverick City: autonomous resident tasks persist their target, observed position, phase and settlement receipt. Work and shopping outcomes settle once, court/law records retain identity, and offscreen movement is deferred rather than silently teleported or falsely rewarded. Admin brain inspection shows actual task phases.",
         "Maverick City: 12 named landmark interiors including County, apartment, clothing, grocery, phone, ammo, diner, hospital, casino and courthouse are now actual world-space rooms. Heist / club halls register with shared doors; normal entrance and exit are physical, not remote room teleports.",

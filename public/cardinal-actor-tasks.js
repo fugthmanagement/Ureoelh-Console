@@ -11,6 +11,9 @@ export function taskTarget(value){if(!value||!finite(value.x)||!finite(value.z)|
  const target={x:Math.round(value.x*1000)/1000,z:Math.round(value.z*1000)/1000};
  if(typeof value.businessId==='string'&&value.businessId.length<=100)target.businessId=value.businessId;
  if(int(value.caseId))target.caseId=value.caseId;if(value.legacyGrocery===true)target.legacyGrocery=true;
+ // Optional city residential metadata is bounded and carried across save slots.
+ if(typeof value.buildingId==='string'&&value.buildingId.length<=120&&typeof value.unitId==='string'&&value.unitId.length<=120&&int(value.floor)&&value.floor<=32){target.buildingId=value.buildingId;target.unitId=value.unitId;target.floor=value.floor;if(int(value.unitNumber)&&value.unitNumber<4000)target.unitNumber=value.unitNumber}
+ if(typeof value.meetupId==='string'&&value.meetupId.length<=120&&int(value.meetupHost)&&int(value.meetupVisitor)&&value.meetupHost!==value.meetupVisitor&&['home','public'].includes(value.meetupLocation)){target.meetupId=value.meetupId;target.meetupHost=value.meetupHost;target.meetupVisitor=value.meetupVisitor;target.meetupLocation=value.meetupLocation}
  return target
 }
 export const terminal=t=>!!t&&['completed','failed','cancelled'].includes(t.phase);
