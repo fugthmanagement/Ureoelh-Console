@@ -183,3 +183,9 @@ Check: `node tests/smoke.cjs`, then `node tools/make-offline-manifest.js`. Bump 
 ## P0 fix pass notes (branch city-p0-fixes)
 - [ ] Three browser tests already fail on main: city-rides-services, city-population (walkable routes), city-polish.
 - [ ] Physical Android check of this pass (not run).
+
+### Follow-up review
+- MC-P0-01: camera-mounted first-person prop and visible hand alignment use the same authored grip origin; holsters and real-phone appearance still require validation.
+- MC-P0-04: nearby ride/drive action includes vehicle model text without changing the action's semantic identifier.
+- MC-P0-05/06: recovery now distinguishes an actual player-driven stolen bike from a passenger/owned-vehicle state; drivers stay in street registries during a temporary exit; photograph targets use line-of-sight and varied reaction/recovery with repeated objections.
+- MC-P0-07/08/09 remain open. The new opening is one authored sequence, not a completed five-mission campaign.
