@@ -1,15 +1,15 @@
 // The phone sees real, local game simulation; it never invents a remote crime
 // scene, position or photograph. Historical cards keep their recorded location.
 import * as T from './vendor/three.module.js';
-import {G,save} from './city3d.js?v=311';
-import {DISTRICT_CENTERS} from './city-population.js?v=311';
-import {LIMITS,account,actorId,publicPhotos,socialState,trim,addPhoto,deletePhoto,addPost,sharePhoto,generateCaption,generateComments,reactLike,follow,comment,eventKind,hash,authorPhotos,recentAuthors,distinctRecentCaption} from './city-social-core.js?v=311';
+import {G,save} from './city3d.js?v=312';
+import {DISTRICT_CENTERS} from './city-population.js?v=312';
+import {LIMITS,account,actorId,publicPhotos,socialState,trim,addPhoto,deletePhoto,addPost,sharePhoto,generateCaption,generateComments,reactLike,follow,comment,eventKind,hash,authorPhotos,recentAuthors,distinctRecentCaption,socialPlace} from './city-social-core.js?v=312';
 const at=()=>Number(G.s.clock)||0,dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z),hero=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const record=id=>id==='player'?'player':G.population?.records?.[id],profile=id=>account(record(id));
 const isLive=n=>Number.isInteger(n?.rid)&&n.g?.parent===G.scene&&n.g.visible&&G.population?.active.get(n.rid)===n.g&&!n.dead&&!n.down&&!n.vehicle&&!n.homeLifeHidden;
 const live=id=>G.people?.find(n=>n.rid===id&&isLive(n));
 const walkables=()=>(G.people||[]).filter(n=>isLive(n)&&n.record?.role==='civilian'&&!n.cop&&!n.officer);
-function area(p){if(!valid(p))return 'Maverick City';if(p.x>500)return 'Indoor location';let best=null,d=Infinity;for(const [name,xy] of Object.entries(DISTRICT_CENTERS)){const k=Math.hypot(p.x-xy[0],p.z-xy[1]);if(k<d){best=name;d=k}}return best||'Maverick City'}
+function area(p){const t=G.countyTerrain;return socialPlace(p,{county:valid(p)?t?.countyAt(p.x,p.z):null,island:t?.island,points:t?.points||[],districts:DISTRICT_CENTERS})}
 function publicPlace(p){return valid(p)&&p.x<500&&Math.abs(p.y||0)<3&&!G.rain?.sheltered?.(p)}
 function observed(n){return n?.g?.parent===G.scene&&n.g.visible!==false&&!n.homeLifeHidden&&valid(n.g.position)&&G.population.active.get(n.rid)===n.g}
 const sameFloor=(a,b)=>Math.abs((a.y||0)-(b.y||0))<2.2;

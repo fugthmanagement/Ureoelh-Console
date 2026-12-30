@@ -2,14 +2,14 @@
  * Geometry is owned by the prop/room system; affordances never request a GLB.
  * Spatial bins prevent citywide scans in gameplay, and active uses alone tick. */
 import * as T from './vendor/three.module.js';
-import {G,walk,say,panel,save} from './city3d.js?v=311';
-import {propType,createOccupancy,DEFAULT_ACTIONS} from './city-affordance-core.js?v=311';
-const labels={hydrant:'Fire hydrant',seat:'Seat',bed:'Bed',sink:'Sink',light:'Light',bin:'Trash bin',vending:'Vending machine',fridge:'Refrigerator',door:'Door','stop-sign':'Stop sign','traffic-light':'Traffic signal'};
+import {G,walk,say,panel,save} from './city3d.js?v=312';
+import {propType,createOccupancy,DEFAULT_ACTIONS,foodPurchase} from './city-affordance-core.js?v=312';
+const labels={hydrant:'Fire hydrant',seat:'Seat',bed:'Bed',sink:'Sink',light:'Light',bin:'Trash bin',vending:'Vending machine',fridge:'Refrigerator','food-counter':'Food counter',door:'Door','stop-sign':'Stop sign','traffic-light':'Traffic signal'};
 const actorOf=a=>a?.g||a,planar=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),cellKey=(x,z)=>Math.floor(x/24)+','+Math.floor(z/24);
 function attached(o,visible=false){for(let n=o;n;n=n.parent){if(visible&&!n.visible)return false;if(n===G.scene)return true}return false}
 function under(node,root){for(let n=node;n;n=n.parent)if(n===root)return true;return false}
 const dog=a=>['pug','shepherd','dog'].includes(a?.userData?.kind);
-const resident=a=>(G.residentAI?.active||G.people||[]).find(n=>n.g===a);
+const resident=a=>(G.residentAI?.active||[]).find(n=>n.g===a)||(G.people||[]).find(n=>n.g===a);
 const state=a=>a===G.hero?G.s:resident(a)?.rid!=null?G.population?.memory?.(resident(a).rid):a.userData;
 const actorId=a=>a===G.hero?'player':resident(a)?.rid??a.id;
 function alive(a,role){if(!a?.position||!attached(a))return false;if(role==='service')return a.userData?.emergencyCrew===true||a.userData?.emergencyVehicle===true||a.userData?.emergencyService==='Fire';if(role==='dog')return dog(a)&&a.visible;
@@ -67,10 +67,11 @@ export function createWorldAffordances(){
   const q=point(f),p=a.getWorldPosition(new T.Vector3()),radius=d.role==='service'?5:d.role==='dog'?1.4:f.type==='bed'?2.5:1.9;
   if(planar(p,q)>radius||Math.abs(p.y-q.y)>1.65)return false;if(a===G.hero&&G.doorBusy)return false;
   if(d.kind==='discard'&&a===G.hero&&!G.s.items?.includes(payload?.item))return false;
-  if(d.kind==='drink'&&a===G.hero&&(G.s.cash??0)<3)return false;
+  if(['drink','meal'].includes(d.kind)){const mem=state(a),n=resident(a),price=d.kind==='meal'?(f.metadata.price||8):3,prior=d.kind==='meal'?mem?.lastMeal:mem?.lastDrink;if(!mem||!n&&a!==G.hero||(mem.cash??n?.record?.cash??0)<price||a!==G.hero&&prior&&G.s.clock-prior.at<15)return false;}
   return typeof d.canUse!=='function'||d.canUse(a,payload,f)!==false;
  }
  function use(f,input,action,payload){
+  if(saveRef!==G.s){for(const a of [...sessions.keys()])cancel(a,false);saveRef=G.s}
   const a=actorOf(input),d=f.actions[action];if(!canUse(f,a,action,payload)||!f.state.reserve(a,action,d.duration??1,payload))return false;
   const q={f,a,action,d,payload,prior:a.position.clone(),priorYaw:a.rotation.y,pose:null,fx:null,clock:0};sessions.set(a,q);active.add(f);
   try{if(typeof d.run==='function'&&d.run(a,payload,f)===false){cancel(a);return false}}catch{cancel(a);return false}
@@ -83,7 +84,7 @@ export function createWorldAffordances(){
    // never a street teleport. Restore the original walkable spot afterward.
    if(planar(a.position,p)<1.9&&Math.abs(a.position.y-p.y)<.7){a.position.x=p.x+front.x;a.position.z=p.z+front.z;a.userData.fixtureSeatY=a.position.y-.29}
   }else if(d.kind==='rest'){q.pose='fixture-rest'}
-  else if(d.kind==='drink'){q.pose='fixture-drink'}
+  else if(d.kind==='drink'||d.kind==='meal'){q.pose='fixture-drink'}
   else if(d.kind==='sniff'){a.rotation.y=Math.atan2(p.x-a.position.x,p.z-a.position.z);a.userData.anim='Idle'}
   else if(d.kind==='discard')q.pose='fixture-reach';
   if(q.pose)G.poseH7?.(a,q.pose,1,d.duration??1);
@@ -100,7 +101,7 @@ export function createWorldAffordances(){
  function complete(q){const {a,f,d,payload}=q,m=state(a);let result=true;
   if(d.kind==='rest'&&a===G.hero)G.s.hp=Math.min(100,(G.s.hp??100)+20);
   if(d.kind==='wash'&&m){m.hygiene=1;m.lastHandWash=G.s.clock}
-  if(d.kind==='drink'&&a===G.hero){if(G.s.cash<3)result=false;else {G.s.cash-=3;G.s.hp=Math.min(100,(G.s.hp??100)+6)}}
+  if(['drink','meal'].includes(d.kind)){const n=resident(a),id=actorId(a),price=d.kind==='meal'?(f.metadata.price||8):3,receipt=foodPurchase(m,{price,clock:G.s.clock,kind:d.kind,fixtureId:f.id,actorId:id,openingCash:n?.record?.cash??0,taskId:payload?.taskId||null,businessId:f.metadata.businessId||null});result=!!receipt;if(receipt){G.events?.emit?.('resident-food',{actorId:id,...receipt});if(receipt.businessId&&id==='player')G.events?.emit?.('business-sale',{actorId:id,businessId:receipt.businessId,sector:'retail',amount:price});if(id!=='player'&&!receipt.taskId)G.events?.emit?.('shopping',{actorId:id,businessId:receipt.businessId,place:f.metadata.businessName||'Food counter',amount:price,items:[d.kind==='meal'?'meal':'water'],receiptId:receipt.id});if(id!=='player')save()}}
   if(d.kind==='discard'&&a===G.hero){const i=G.s.items?.indexOf(payload?.item)??-1;if(i<0)result=false;else G.s.items.splice(i,1)}
   try{if(typeof d.complete==='function'&&d.complete(a,payload,f)===false)result=false}catch{result=false}
   cleanup(q,result);if(a===G.hero){if(result){say(d.kind==='inspect'?labels[f.type]+' · '+(f.descriptor?.id||'City fixture'):'Done.',2);save()}else say('That item is no longer available.',2)}
@@ -137,8 +138,8 @@ export function createWorldAffordances(){
   const a=actorOf(n);if(n?.dead||n?.emergencyCase||n?.down||n?.angry||n?.calling||n?.hazard){cancel(a);return false}if(sessions.has(a)){walk(a,false,t);return true}
   if(!n?.record||n.record.role!=='civilian'||n.down||n.angry||n.calling||n.activityOverride||n.vehicle||n.hazard||(n.goal&&n.goal!=='social'&&n.goal!=='errands'))return false;
   if(planar(a.position,G.hero.position)>32||(a.userData.objectTryAfter||0)>clock)return false;a.userData.objectTryAfter=clock+18+(n.rid%9);
-  const f=nearby(null,a.position,1.5,{visible:true}).find(f=>!f.passive&&['seat','sink','vending'].includes(f.type)&&f.state.user===null);if(!f||Math.abs((n.wait||0))<.3&&n.goal!=='social')return false;
-  const action=f.type==='seat'?'sit':f.type==='sink'?'wash':'drink';return f.use(a,action);
+  const f=nearby(null,a.position,1.5,{visible:true}).find(f=>!f.passive&&['seat','sink','vending','food-counter'].includes(f.type)&&f.state.user===null);if(!f||Math.abs((n.wait||0))<.3&&n.goal!=='social')return false;
+  const action=f.type==='seat'?'sit':f.type==='sink'?'wash':f.type==='food-counter'?'meal':'drink';return f.use(a,action);
  }
  function dogStep(a,dt,host){
   if(sessions.has(a)){a.userData.anim='Idle';return true}

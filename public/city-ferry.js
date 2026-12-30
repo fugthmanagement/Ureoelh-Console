@@ -1,8 +1,8 @@
 // Original coastal ferry and three streamed piers. No real transport data.
 import * as T from './vendor/three.module.js';
-import {G,panel,say,save,landHeight} from './city3d.js?v=311';
-import {travelRestricted} from './city-airport-core.js?v=311';
-import {DOCKS,getDock,ferryRoute,pathPosition,ferryPose,startFerry,advanceFerry} from './city-ferry-core.js?v=311';
+import {G,panel,say,save,landHeight} from './city3d.js?v=312';
+import {travelRestricted} from './city-airport-core.js?v=312';
+import {DOCKS,getDock,ferryRoute,pathPosition,ferryPose,startFerry,advanceFerry} from './city-ferry-core.js?v=312';
 const W=-.72,mat=new Map(),geo=new T.BoxGeometry(1,1,1);
 const box=(group,c,x,y,z,w,h,d)=>{if(!mat.has(c))mat.set(c,new T.MeshStandardMaterial({color:c,roughness:.82}));const m=new T.Mesh(geo,mat.get(c));m.scale.set(w,h,d);m.position.set(x,y,z);group.add(m);return m};
 function pier(d){const g=new T.Group(),a=d.land,b=d.moor,len=Math.abs(b.z-a.z),center=(a.z+b.z)/2;g.name=d.name;box(g,'#77604d',a.x,.18,center,3.8,.26,len+2);for(let i=0;i<=len;i+=5){const z=a.z+Math.sign(b.z-a.z)*i;for(const side of [-1,1]){box(g,'#534a40',a.x+side*1.75,-1.6,z,.19,3.4,.19);if(i<len)box(g,'#d1b18c',a.x+side*1.7,.7,z,.12,.8,.12)}}box(g,'#687b83',a.x+5,1.75,a.z-2,5,.24,4.8);for(const side of [-1,1])box(g,'#61747b',a.x+5+side*2.2,.89,a.z-2,.16,1.75,.16);box(g,'#ddd1bb',a.x+5,.54,a.z-2,3,.8,.6);return g}
@@ -12,7 +12,7 @@ const banner=document.createElement('div');banner.id='cityFerryTrip';banner.hidd
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),attach=(g,on)=>{g.visible=on;if(on&&g.parent!==G.scene)G.scene.add(g);else if(!on&&g.parent===G.scene)g.removeFromParent()};
 const ready=id=>{const q=docks.get(id);return q&&G.isOutside(q.land.x,q.land.z)&&!G.isWater(q.land.x,q.land.z)&&G.isWater(q.moor.x,q.moor.z)};
 const waterRoute=(a,b)=>{const r=ferryRoute(a,b);if(!r||!ready(a)||!ready(b))return false;for(let d=0;d<=r.length;d+=4){const q=pathPosition(r.points,d);if(G.isOutside(q.x,q.z)){if(!G.isWater(q.x,q.z))return false}else if(!(q.x>=-1370&&q.x<=-990&&q.z>252&&q.z<335))return false}return true};
-const allowed=()=>!travelRestricted(G.s)&&!G.station?.inCustody&&!G.held&&!G.arrestScene&&!G.wanted&&!G.car&&!G.ride&&!G.airport?.tripActive&&!G.heroDown;
+const allowed=()=>!travelRestricted(G.s)&&!G.station?.inCustody&&!G.held&&!G.arrestScene&&!G.wanted&&!G.car&&!G.ride&&!G.airport?.tripActive&&!G.boats?.active&&!G.heroDown;
 const active=()=>G.s.ferryTrip?.state==='underway';
 function commit(from,to,receipt){const a=docks.get(from);if(!allowed()||!waterRoute(from,to)||distance(G.hero.position,a.land)>6)return false;const t=startFerry(G.s,from,to,receipt);if(!t)return false;G.resetMovement?.();G.doorBusy=true;G.events?.emit?.('ferry-departure',{from,to});save();return true}
 function purchase(from,to){const r=ferryRoute(from,to);if(!r||!allowed())return say('This fictional journey is unavailable while a game travel hold is active.');if(G.gamePayments?.choose)return G.gamePayments.choose(r.fare,'Domestic ferry · '+getDock(to).name,receipt=>commit(from,to,receipt));

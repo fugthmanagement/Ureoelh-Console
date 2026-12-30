@@ -17,4 +17,4 @@ export function blendPeer(a,b,dt){const f=1-Math.exp(-Math.min(.15,Math.max(0,dt
 
 // Fictional character backstories select existing safe public arrival regions.
 // Presence does not publish backstory or affiliation to other players.
-export function arrivalPoint(origin,airport=null){if(origin==='boat')return{x:242,z:132};if(origin==='flight')return{x:airport?.x??220,z:(airport?.z??-566)+4};return{x:22,z:22}}
+export function arrivalPoint(origin,airport=null,pier=null){if(origin==='boat')return{x:pier?.x??-396,z:(pier?.z??170)-6};if(origin==='flight')return{x:airport?.x??220,z:(airport?.z??-566)+4};return{x:22,z:22}}

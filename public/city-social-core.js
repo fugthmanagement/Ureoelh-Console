@@ -66,3 +66,14 @@ export const eventKind=k=>['conflict','traffic','police','pursuit','emergency'].
 export function authorPhotos(save,id){if(!actorId(id))return [];return socialState(save).photos.filter(p=>p.owner===id)}
 export function recentAuthors(save,limit=10){return [...new Set(socialState(save).posts.map(p=>p.author).filter(actorId))].slice(0,Math.max(0,Math.min(20,Number(limit)||0)))}
 export function distinctRecentCaption(save,kind,place,key){const history=socialState(save).posts.filter(p=>p.kind===kind&&p.place===place).map(p=>p.caption);return generateCaption(kind,{key,place,prior:history,strict:true})}
+
+// Fictional world location metadata only. Keep postings anchored to the actual
+// nearby landmark or county rather than labeling offshore travel as downtown.
+export function socialPlace(p,{county=null,island=null,points=[],districts={}}={}){
+ if(!p||!Number.isFinite(p.x+p.z))return 'Maverick City';
+ if(p.x>500)return 'Indoor location';
+ const near=(rows,r)=>rows.filter(q=>Number.isFinite(q.x+q.z)&&typeof q.name==='string').map(q=>({name:q.name,d:Math.hypot(p.x-q.x,p.z-q.z)})).filter(q=>q.d<=r).sort((a,b)=>a.d-b.d)[0]?.name;
+ if(island&&p.x>=island.landBounds.minX&&p.x<=island.landBounds.maxX&&p.z>=island.landBounds.minZ&&p.z<=island.landBounds.maxZ)return island.name;
+ if(county&&county.id!=='maverick')return near(points,100)||county.name;
+ return near(Object.entries(districts).map(([name,xy])=>({name,x:xy[0],z:xy[1]})),350)|| (county?.name||'Maverick City');
+}

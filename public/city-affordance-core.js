@@ -31,8 +31,24 @@ export const DEFAULT_ACTIONS=Object.freeze({
  light:{inspect:{label:'Inspect light',duration:.20,kind:'inspect',role:'human'}},
  bin:{discard:{label:'Put item in bin',duration:1,kind:'discard',role:'human'}},
  fridge:{inspect:{label:'Inspect refrigerator',duration:.20,kind:'inspect',role:'human'}},
+ 'food-counter':{meal:{label:'Eat a meal',duration:3.4,kind:'meal',role:'human'}},
  vending:{drink:{label:'Get water · $3',duration:1.4,kind:'drink',role:'human'}},
  door:{inspect:{label:'Inspect door',duration:.15,kind:'inspect',role:'human'}},
  'stop-sign':{observe:{label:'Observe stop sign',duration:.15,kind:'inspect',role:'human'}},
  'traffic-light':{observe:{label:'Observe signal',duration:.15,kind:'inspect',role:'human'}}
 });
+
+// Shared game-only purchase effect for player or persistent resident memory.
+// Charge only on completion, never on reservation, cancellation or movement.
+export function foodPurchase(state,{price,clock,kind,fixtureId,actorId,openingCash=0,taskId=null,businessId=null}={}){
+ if(!state||!Number.isSafeInteger(price)||price<1||!['meal','drink'].includes(kind)||!fixtureId)return null;
+ const funds=Number.isFinite(state.cash)?state.cash:openingCash;if(!Number.isFinite(funds)||funds<price)return null;
+ const now=Number(clock)||0,prior=kind==='meal'?state.lastMeal:state.lastDrink;
+ if(actorId!=='player'&&prior&&now-prior.at<15)return null;
+ state.cash=funds-price;state.foodSeq=Math.max(0,Math.floor(Number(state.foodSeq)||0))+1;
+ const r={id:'food:'+String(actorId)+':'+state.foodSeq,fixtureId:String(fixtureId),kind,price,at:now,taskId,businessId};
+ if(kind==='meal'){state.lastMeal=r;state.meals=(Number(state.meals)||0)+1;state.hunger=0}
+ else{state.lastDrink=r;state.drinks=(Number(state.drinks)||0)+1;state.thirst=0}
+ if(actorId==='player')state.hp=Math.min(100,(state.hp??100)+(kind==='meal'?35:6));
+ return r
+}

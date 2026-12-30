@@ -2,12 +2,12 @@
 // apartment/office plan, never a roofless city cutaway. Doors, geometry and routes
 // share collision-sized local-metre coordinates; the elevator keeps the lot ID.
 import * as T from './vendor/three.module.js';
-import {at} from './city-entrances.js?v=311';
-import {G,person,walk,move,panel,say,save} from './city3d.js?v=311';
+import {at} from './city-entrances.js?v=312';
+import {G,person,walk,move,panel,say,save} from './city3d.js?v=312';
 import './cardinal-habitat.js?v=2';
-import './city-floor-plan.js?v=311';
-import './city-home-rentals.js?v=311';
-import {fitCityProp} from './city-models.js?v=311';
+import './city-floor-plan.js?v=312';
+import './city-home-rentals.js?v=312';
+import {fitCityProp} from './city-models.js?v=312';
 const H=globalThis.CardinalHabitat,P=globalThis.CityFloorPlan,registered=new Map(),geo=new T.BoxGeometry(1,1,1),mats=new Map(),floorHeight=P.HEIGHT,unitCache=new Map();
 let active=null,ride=null,doorCount=0;
 const mat=(c,glow=false)=>{const key=c+glow;if(!mats.has(key))mats.set(key,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.82}));return mats.get(key)};
@@ -99,6 +99,7 @@ function buildFloor(e,floor,groundHost){const {b}=e,y=floor*floorHeight,g=ground
  // Wall-mounted frosted panes with an opaque back and picture frames lend depth
  // without allowing adjacent lot geometry or a lower floor to show through.
  if(!ground)for(const u of units){const [a,c,d,f]=u.bounds;for(const x of [a,d])if(Math.abs(Math.abs(x)-hw)<.03){const z=(c+f)/2,sign=Math.sign(x),xx=x-sign*.108,w=Math.min(1.6,(f-c)*.62);box(g,'#4b5f68',xx,1.82,z,.055,1.18,w);box(g,'#9ab7bd',xx-sign*.036,1.82,z,.028,.99,w-.14);box(g,'#617680',xx-sign*.055,1.82,z,.025,.99,.035)}}
+ if(b.resort&&b.businessType==='hotel'&&floor>0){for(const o of p.fixtures.filter(q=>q.type==='bed')){const u=units.find(q=>q.id===o.unitId);if(!u)continue;const [x0,z0,x1,z1]=u.bounds;const localCandidates=[[o.x+o.w/2+.65,o.z],[o.x-o.w/2-.65,o.z],[o.x,o.z+o.d/2+.65],[o.x,o.z-o.d/2-.65]];const q=localCandidates.map(([x,z])=>({x:b.x+x,z:b.z+z})).find(q=>q.x>b.x+x0+.48&&q.x<b.x+x1-.48&&q.z>b.z+z0+.48&&q.z<b.z+z1-.48&&!solids.some(s=>blockedBy(s,q.x,q.z,.43)));if(q)spots.push({...q,label:'Rest in your guest room',run:()=>{const h=G.hero.position;if(active?.buildingId!==b.id||active.floor!==floor||!G.homeRentals?.activeKey(u.id)||Math.hypot(h.x-q.x,h.z-q.z)>1.6)return say('A valid reservation is required.');G.s.hp=100;G.s.clock+=120;G.events?.emit?.('resort-activity',{kind:'hotel-rest',unitId:u.id});save();say('Rested in your guest room.')}})}}
  const elevator={...e.point,y};elevatorPanel(g,b,e,floor,ground);spots.push({...elevator,label:'Use elevator',run:()=>selectFloor(b.id)});text(g,`FLOOR ${floor+1}  ·  ${units.length} SUITES`,0,2.66,hd-.13,Math.min(2.85,b.w*.30),Math.PI);
  const lamp=new T.PointLight('#ffe8c3',37,Math.max(b.w,b.d)*1.3,1.55);lamp.position.set(0,2.68,p.corridorZ);g.add(lamp);
  const switchMesh=box(g,'#8b9a91',hw-.12,1.25,p.corridorZ,.09,.18,.24);
@@ -125,7 +126,7 @@ function setFloor(id,floor,position){const e=registered.get(id);if(!e||!Number.i
 function open(d,actor,speed=2,explicit=false){if(!d||!actor||G.homeRentals?.gate(d,actor,explicit)===false)return false;const anim=H.doorMotion({actorId:actor.userData?.residentId??actor.id,doorId:d.id,speed,count:doorCount++});anim.angle=Math.abs(anim.angle)*((d.normal.x>0||d.normal.z>0)?1:-1);d.motion={anim,actor,t:0};d.open=true;d.hold=2.3;G.events?.emit?.('habitat-door',{buildingId:active?.buildingId||d.u?.id?.split(':floor:')[0],unit:d.u?.number,actorId:actor.id,variant:anim.variant});G.cityAudio?.sfx('door','',actor.position);return true}
 function doorBlocks(d,x,z,r){return !d.open&&(d.axis==='x'?Math.abs(d.x-x)<d.w/2+r&&Math.abs(d.z-z)<.11+r:Math.abs(d.z-z)<d.w/2+r&&Math.abs(d.x-x)<.11+r)}
 export function collision(x,z,r,y=0){if(y<1.45){for(const e of registered.values())if(e.ground?.doors.some(d=>doorBlocks(d,x,z,r)))return true;return null}if(ride?.phase==='lift')return false;if(!active||Math.abs(y-active.y)>1.5)return true;const {b}=active.e;if(Math.abs(x-b.x)>b.w/2-r||Math.abs(z-b.z)>b.d/2-r)return true;if(active.solids.some(s=>blockedBy(s,x,z,r)))return true;return active.doors.some(d=>doorBlocks(d,x,z,r))}
-function routeFor(id,floor,start,end){const b=getBuilding(id);if(!b)return[];const e=registered.get(id),y=floor*floorHeight;let bounds,obstacles;if(floor===0&&e?.ground){bounds=[e.m.x-e.m.w,e.m.z-e.m.d,e.m.x+e.m.w,e.m.z+e.m.d];obstacles=e.m.solids}else if(active?.buildingId===id&&active.floor===floor){bounds=active.bounds;obstacles=active.solids}else{const p=rawPlan(b,floor,e);bounds=[b.x-b.w/2,b.z-b.d/2,b.x+b.w/2,b.z+b.d/2];obstacles=P.obstacleList(p).map(o=>({...o,x:o.x+b.x,z:o.z+b.z}))}return P.route(bounds,obstacles,start,end,.38,.30).map(q=>({...q,y}))}
+function routeFor(id,floor,start,end){const b=getBuilding(id);if(!b)return[];const e=registered.get(id),y=floor*floorHeight;let bounds,obstacles;if(floor===0&&e?.ground){bounds=[e.m.x-e.m.w,e.m.z-e.m.d,e.m.x+e.m.w,e.m.z+e.m.d];obstacles=e.m.solids}else if(active?.buildingId===id&&active.floor===floor){bounds=active.bounds;obstacles=active.solids}else{const p=rawPlan(b,floor,e);bounds=[b.x-b.w/2,b.z-b.d/2,b.x+b.w/2,b.z+b.d/2];obstacles=P.obstacleList(p).map(o=>({...o,x:o.x+b.x,z:o.z+b.z}))}return P.route(bounds,obstacles,start,end,b.resort?.43:.38,.30).map(q=>({...q,y}))}
 function openUnitFor(actor,unitId){const rooms=[...(active?[active]:[]),...[...registered.values()].map(e=>e.ground).filter(Boolean)];for(const f of rooms){const d=f.doors.find(d=>d.kind==='entry'&&d.u.id===unitId);if(d&&Math.abs((actor?.position?.y||0)-f.y)<1.3&&close(actor.position,d)<2.1)return G.homeRentals?.permit(d,actor)!==false&&(d.open||open(d,actor,1.7))}return false}
 function cameraRoom(){if(ride?.phase==='lift'&&ride.kind==='stairs')return{x:ride.e.point.x,z:ride.e.point.z-1.18,w:1.30,d:1.48,y:Math.min(ride.from,ride.to),ceilingHeight:Math.abs(ride.to-ride.from)+2.66,elevator:true,solids:[]};if(ride?.phase==='lift')return{x:ride.e.point.x,z:ride.e.point.z,w:.89,d:.86,y:G.hero.position.y,ceilingHeight:2.72,elevator:true,solids:[]};if(active)return{x:active.e.b.x,z:active.e.b.z,open:!!active.roof,roof:!!active.roof,w:active.e.b.w/2,d:active.e.b.d/2,y:active.y,ceilingHeight:active.ceilingHeight,solids:active.solids,doors:active.doors};return null}
 function capture(s,at){if(ride){if(ride.floor===0){delete s.habitatFloor;s.x=ride.e.point.x;s.z=ride.e.point.z}else s.habitatFloor={v:2,buildingId:ride.e.b.id,floor:ride.floor,roof:ride.floor===ride.e.roofFloor,x:ride.e.point.x-ride.e.b.x,z:ride.e.point.z-ride.e.b.z};return}if(!active||at.y<1.45){delete s.habitatFloor;return}const {b}=active.e,u=active.units.find(u=>at.x-b.x>u.bounds[0]&&at.x-b.x<u.bounds[2]&&at.z-b.z>u.bounds[1]&&at.z-b.z<u.bounds[3]);s.habitatFloor={v:2,buildingId:b.id,floor:active.floor,roof:!!active.roof,unit:u?.number??null,x:at.x-b.x,z:at.z-b.z}}

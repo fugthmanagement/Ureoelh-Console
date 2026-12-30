@@ -1,5 +1,5 @@
 // One fixed control layout: every button has its own slot, so nothing can sit on top of anything else.
-import {G} from './city3d.js?v=311';
+import {G} from './city3d.js?v=312';
 const $=id=>document.getElementById(id),acts=$('acts'),act=$('act'),run=$('run'),stick=$('stick'),drive=$('drive');
 const make=(id,text,parent)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;parent.append(b);return b};
 const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),manualAim=make('freeAimBtn','Aim',acts),more=make('moreBtn','',document.body);
@@ -41,7 +41,7 @@ more.onclick=()=>{tray.hidden=!tray.hidden;gather()};
 tray.addEventListener('click',()=>setTimeout(()=>tray.hidden=true,0));
 tray.addEventListener('pointerup',e=>{if(e.target.closest('button'))setTimeout(()=>tray.hidden=true,50)});
 /* attack button: always attacks, hold to keep firing */
-let held=null;const fireAllowed=()=>!G.airport?.tripActive&&!G.ferry?.tripActive&&!G.cinematicInputLocked?.()&&!G.carjack?.active&&!G.car&&(!G.ride||G.range?.active||['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'].includes(G.s.weapon));const swing=()=>{if(G.playing&&!G.wheelOpen&&!G.phoneOpen&&$('panel').hidden&&fireAllowed()&&!G.heroDown)G.attack?.()};
+let held=null;const fireAllowed=()=>!G.airport?.tripActive&&!G.ferry?.tripActive&&!G.boats?.active&&!G.cinematicInputLocked?.()&&!G.carjack?.active&&!G.car&&(!G.ride||G.range?.active||['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'].includes(G.s.weapon));const swing=()=>{if(G.playing&&!G.wheelOpen&&!G.phoneOpen&&$('panel').hidden&&fireAllowed()&&!G.heroDown)G.attack?.()};
 atk.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(atk.hidden||held!==null)return;try{atk.setPointerCapture?.(e.pointerId)}catch{}held=e.pointerId;swing()});
 // Non-primary touch clicks need explicit dispatch; prevent duplicate native clicks.
 acts.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&b!==atk&&!b.hidden&&e.pointerType==='touch'&&!e.isPrimary){e.preventDefault();b.click()}});
@@ -49,17 +49,17 @@ for(const n of ['pointerup','pointercancel','lostpointercapture'])atk.addEventLi
 addEventListener('pointerup',e=>{if(e.pointerId===held)held=null});addEventListener('blur',()=>held=null);
 manualAim.onclick=()=>G.toggleManualAim?.();auto.onclick=()=>G.ridePanel?.();side.onclick=()=>{if(!side.hidden&&$('panel').hidden)G.sideAction?.run?.()};
 G.resetCombatInput=()=>{held=null;tray.hidden=true};
-const attack0=G.attack;G.attack=()=>{if(G.cinematicInputLocked?.())return;G.combatUntil=performance.now()+4000;attack0?.()};
+const attack0=G.attack;G.attack=()=>{if(G.cinematicInputLocked?.()||G.boats?.active)return;G.combatUntil=performance.now()+4000;attack0?.()};
 const SOCIAL=/^(Talk|Holler|Rob \/ hostage|Take hostage|Neighbor|Pet |Ride$|Taxi|Check in)/;
 let lastHp=100;
-G.hooks.push(()=>{const on=G.playing&&!G.airport?.tripActive&&!G.ferry?.tripActive&&!G.cinematicInputLocked?.()&&!G.wheelOpen&&!G.phoneOpen&&!G.heroDown&&!G.carjack?.active,h=G.hero.position,car=G.car,ride=G.ride,trip=G.rideApp?.trip,riding=!!ride||!!car&&trip?.c===car;
- const hp=G.s.hp??100;if(hp<lastHp)G.combatUntil=performance.now()+5000;lastHp=hp;
+G.hooks.push(()=>{const on=G.playing&&!G.airport?.tripActive&&!G.ferry?.tripActive&&!G.boats?.active&&!G.cinematicInputLocked?.()&&!G.wheelOpen&&!G.phoneOpen&&!G.heroDown&&!G.carjack?.active,h=G.hero.position,car=G.car,ride=G.ride,trip=G.rideApp?.trip,riding=!!ride||!!car&&trip?.c===car;
+ if(G.boats?.active){G.action={label:'Throttle',run(){}};const onBoat=G.playing&&!G.cinematicInputLocked?.()&&!G.phoneOpen&&!G.wheelOpen;act.hidden=!onBoat;run.hidden=!onBoat;act.textContent='Throttle';run.textContent='Brake / reverse';drive.hidden=!onBoat;stick.hidden=true;atk.hidden=manualAim.hidden=auto.hidden=side.hidden=more.hidden=true;tray.hidden=true;$('exitBtn').hidden=!onBoat;$('exitBtn').textContent='Dock / exit';for(const id of ['itemsWheelBtn','sellBtn','diveBtn','cannonBtn','weaponBtn','robBtn','aimBtn'])if($(id))$(id).hidden=true;return}if(run.textContent==='Brake / reverse')run.textContent=car?'Brake':'Run';const hp=G.s.hp??100;if(hp<lastHp)G.combatUntil=performance.now()+5000;lastHp=hp;
  const fighting=performance.now()<(G.combatUntil||0)||(G.people||[]).some(n=>n.angry&&!n.down&&n.g.position.distanceTo(h)<14);
  // Social context is deliberately hidden during a fight, not during peaceful street play.
  if((fighting&&G.action&&SOCIAL.test(G.action.label||''))||ride)G.action=null;
  side.hidden=!on||!G.sideAction||!(car||ride);side.textContent=G.sideAction?.label||'Pickup';
  const urgentPolice=G.policeAction&&(G.wanted>0||G.held||G.court?.cases.some(c=>c.actorId==='player'&&c.status==='warrant'));
- if(!car&&!ride)G.action=G.storyAction||G.journalAction||G.campaignAction||G.contractAction||G.pickupAction||G.airportAction||G.ferryAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.fixtureAction||G.floorAction||G.habitatAction||G.namedRoomAction||G.personalRoomAction||G.worldObjectAction||G.namedDoorAction||G.personalDoorAction||G.action||G.policeAction;
+ if(!car&&!ride)G.action=G.storyAction||G.journalAction||G.campaignAction||G.contractAction||G.pickupAction||G.airportAction||G.ferryAction||G.boatAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.fixtureAction||G.floorAction||G.habitatAction||G.namedRoomAction||G.personalRoomAction||G.worldObjectAction||G.namedDoorAction||G.personalDoorAction||G.action||G.policeAction;
  if(car&&!riding)G.action={label:'Gas',run(){}};
  if(!on||!fireAllowed()||!$('panel').hidden)held=null;else if(held!==null)swing();
  atk.hidden=!on||!fireAllowed();atk.textContent=G.ride||G.range?.active?'Shoot':G.combatLabel||'Punch';

@@ -1,12 +1,12 @@
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=311';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=312';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=3';
-import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=311';
-import {mountAnimalArt} from './city-animal-art.js?v=311';
-import {installWildlife} from './city-wildlife.js?v=311';
-import {installAnimalStruggle} from './city-animal-struggle.js?v=311';
+import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=312';
+import {mountAnimalArt} from './city-animal-art.js?v=312';
+import {installWildlife} from './city-wildlife.js?v=312';
+import {installAnimalStruggle} from './city-animal-struggle.js?v=312';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* ---- animals ---- */
@@ -74,9 +74,9 @@ function poseSwimmer(g,moving,t,dt,submerged=0){const p=g.position,u=g.userData,
  const float=go?W-.38:W-1.65,target=Math.max(floor+.09,float-submerged+Math.sin(t*3)*.07);p.y+=(target-p.y)*Math.min(1,dt*11);
  let m=motion.get(g);if(!m){m={x:p.x,z:p.z,nextRipple:0};motion.set(g,m)}m.nextRipple-=dt;if(submerged<.22&&(m.nextRipple<=0)){if(go||g===G.hero)ripple(p.x,p.z,go?1.05:.72);m.nextRipple=go?.29:.85}
  return go?'moving':'still'}
-function swim(dt,t){if(G.airport?.tripActive||G.ferry?.tripActive){G.swim=null;diveBtn.hidden=true;air.hidden=true;tint.hidden=true;wasWet=false;diving=false;depth=0;breath=20;return}const g=G.hero,h=g.position,wet=!G.heroDown&&!G.car&&!G.ride&&!riding&&G.isWater(h.x,h.z),ground=G.landHeight(h.x,h.z),available=G.waterDepth(h.x,h.z);
+function swim(dt,t){if(G.airport?.tripActive||G.ferry?.tripActive||G.boats?.active){G.swim=null;diveBtn.hidden=true;air.hidden=true;tint.hidden=true;wasWet=false;diving=false;depth=0;breath=20;return}const g=G.hero,h=g.position,wet=!G.heroDown&&!G.car&&!G.ride&&!riding&&G.isWater(h.x,h.z),ground=G.landHeight(h.x,h.z),available=G.waterDepth(h.x,h.z);
  diveBtn.hidden=!wet||available<1.8;
- if(!wet){const resurfaced=wasWet;if(wasWet){wasWet=false;diving=false;depth=0;breath=20;resetSwim(g);tint.hidden=true;air.hidden=true}G.swim=null;if(!G.heroDown&&!G.car&&!G.ride&&G.isOutside(h.x,h.z)&&(resurfaced||h.z>=G.bounds.maxZ||G.countyTerrain?.countyAt(h.x,h.z)?.id!=='maverick'&&!!G.countyTerrain?.countyAt(h.x,h.z)))h.y=ground;
+ if(!wet){const resurfaced=wasWet;if(wasWet){wasWet=false;diving=false;depth=0;breath=20;resetSwim(g);tint.hidden=true;air.hidden=true}G.swim=null;if(!G.heroDown&&!G.car&&!G.ride&&!G.resort?.upperHero()&&G.isOutside(h.x,h.z)&&(resurfaced||h.z>=G.bounds.maxZ||G.countyTerrain?.countyAt(h.x,h.z)?.id!=='maverick'&&!!G.countyTerrain?.countyAt(h.x,h.z)))h.y=ground;
  }else{wasWet=true;const moving=Math.hypot(G.joy.x,G.joy.y)>.1||G.keys.w||G.keys.s||G.keys.a||G.keys.d;
   const maxDepth=Math.max(0,Math.min(4.6,available-1.05));if(maxDepth<.6)diving=false;depth+=((diving?maxDepth:0)-depth)*Math.min(1,dt*2.2);G.swim=poseSwimmer(g,!!moving,t,dt,depth);
   const under=depth>.8;tint.hidden=!under;air.hidden=!under;breath=under?Math.max(0,breath-dt):Math.min(20,breath+dt*6);diveBtn.textContent=diving?'Surface ▲':'Dive ▼';

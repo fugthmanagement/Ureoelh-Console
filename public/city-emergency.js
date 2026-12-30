@@ -1,9 +1,9 @@
 // Cardinal's bounded fictional municipal services: incidents, actual street travel,
 // on-scene crews, non-graphic patient transport, fire suppression and water refill.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,walk,move,say,save} from './city3d.js?v=311';
-import {leave} from './city-cars.js?v=311';
-import {fitCityProp} from './city-models.js?v=311';
+import {G,PLACES,walk,move,say,save} from './city3d.js?v=312';
+import {leave} from './city-cars.js?v=312';
+import {fitCityProp} from './city-models.js?v=312';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),copy=p=>({x:p.x,y:p.y||0,z:p.z}),valid=p=>p&&Number.isFinite(p.x+p.z),closed=m=>['completed','expired','cancelled'].includes(m.state);
 const hospital=()=>PLACES.hospital.door||PLACES.hospital,player=()=>G.hero.position,geo=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.24,10),fireGeo=new T.ConeGeometry(.5,1,6),mats=new Map();
 const material=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76}));return mats.get(c)};

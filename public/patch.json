@@ -1,8 +1,16 @@
 {
-  "patch": "34.1",
-  "updated": "2026-12-30T22:28:33.494542Z",
+  "patch": "34.2",
+  "updated": "2026-12-30T22:40:17.834521Z",
   "branch": "main",
   "notes": [
+    "Maverick City 34.2: actual manual recreational boating (four marinas across coast and lake), local dry boarding/disembarking and collision-aware hull movement with saved location and game travel holds.",
+    "Lantern Key resort district: beach boardwalk, original shops and hotel with upper guest floors and actual keyed rooms, separate local visitor budget and real shop checkout.",
+    "Airport arrivals include physical NPC baggage collection and public exits, player claim recorded once, and actual terminal visitor amenities.",
+    "Nearby scenic plants using existing game assets and bounded original instancing; meadow flowers and wetland reeds, adaptive pressure and distance, streamed forest and shoreline with unchanged terrain physics.",
+    "First-time Online origins now have an actual local arrival cinematic at the plaza, ferry waterfront or airport. Controls/HUD lock then return, arrival seen is persisted, single-player save unaffected. Public room presence remains free-roam alpha.",
+    "Dad is a persistent fictional family contact after completed home chapter; compatible bank send/request and once-only receipts. Explicit radio playback stops on power off, headset removal or airplane mode.",
+    "Player and NPC use the same actual meal counter with exclusive fixture reservation, own money debit, and saved meal state; local venue director uses physical routes. NPC vending is no longer free.",
+    "Voluntary fictional affiliation conversation using actual resident trust, local driver frustration that cools down without ignoring collision rules, and location-correct county/island social content. No omniscient event banner.",
     "Maverick City 34.1: three-bedroom, three-bath family apartment, private room, $2,500 rent with real partial wages/cash/bank receipts and completed legacy saves preserved. Stable keyed rental and hotel rooms, public business hours and physical door access.",
     "All in-game accounts available together; cash and bank HUD, bank-to-bank and compatible contact transfers, optional monthly fees, supported checkout and ride payment source selection; phone power/airplane state uses actual app connectivity rules.",
     "Authentored regional airports and Lantern Key resort island terrain; three scheduled local airports, passengers and baggage, ticketing and arrival paths, physical aircraft movement, bounded nearby populations. Passenger ferry service across actual water between three docks; distant terrain streams out. No free boat steering yet.",
@@ -364,9 +372,17 @@
       ]
     },
     "citybreakout": {
-      "version": 18,
-      "updated": "2026-12-30T22:28:33.494542Z",
+      "version": 19,
+      "updated": "2026-12-30T22:40:17.834521Z",
       "notes": [
+        "Maverick City 34.2: actual manual recreational boating (four marinas across coast and lake), local dry boarding/disembarking and collision-aware hull movement with saved location and game travel holds.",
+        "Lantern Key resort district: beach boardwalk, original shops and hotel with upper guest floors and actual keyed rooms, separate local visitor budget and real shop checkout.",
+        "Airport arrivals include physical NPC baggage collection and public exits, player claim recorded once, and actual terminal visitor amenities.",
+        "Nearby scenic plants using existing game assets and bounded original instancing; meadow flowers and wetland reeds, adaptive pressure and distance, streamed forest and shoreline with unchanged terrain physics.",
+        "First-time Online origins now have an actual local arrival cinematic at the plaza, ferry waterfront or airport. Controls/HUD lock then return, arrival seen is persisted, single-player save unaffected. Public room presence remains free-roam alpha.",
+        "Dad is a persistent fictional family contact after completed home chapter; compatible bank send/request and once-only receipts. Explicit radio playback stops on power off, headset removal or airplane mode.",
+        "Player and NPC use the same actual meal counter with exclusive fixture reservation, own money debit, and saved meal state; local venue director uses physical routes. NPC vending is no longer free.",
+        "Voluntary fictional affiliation conversation using actual resident trust, local driver frustration that cools down without ignoring collision rules, and location-correct county/island social content. No omniscient event banner.",
         "Maverick City 34.1: three-bedroom, three-bath family apartment, private room, $2,500 rent with real partial wages/cash/bank receipts and completed legacy saves preserved. Stable keyed rental and hotel rooms, public business hours and physical door access.",
         "All in-game accounts available together; cash and bank HUD, bank-to-bank and compatible contact transfers, optional monthly fees, supported checkout and ride payment source selection; phone power/airplane state uses actual app connectivity rules.",
         "Authentored regional airports and Lantern Key resort island terrain; three scheduled local airports, passengers and baggage, ticketing and arrival paths, physical aircraft movement, bounded nearby populations. Passenger ferry service across actual water between three docks; distant terrain streams out. No free boat steering yet.",

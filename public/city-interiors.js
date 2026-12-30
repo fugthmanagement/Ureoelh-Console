@@ -1,13 +1,13 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=311';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=311';
-import {cars} from './city-cars.js?v=311';
-import {attachBathroom,attachMirror} from './city-fixtures.js?v=311';
-import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=311';
-import {installFittingPreview} from './city-fitting-preview.js?v=311';
-import {isPhone} from './city-device-core.js?v=311';
-import {installStoreRooms} from './city-store-rooms.js?v=311';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=312';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=312';
+import {cars} from './city-cars.js?v=312';
+import {attachBathroom,attachMirror} from './city-fixtures.js?v=312';
+import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=312';
+import {installFittingPreview} from './city-fitting-preview.js?v=312';
+import {isPhone} from './city-device-core.js?v=312';
+import {installStoreRooms} from './city-store-rooms.js?v=312';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];
@@ -26,14 +26,14 @@ const worn=new T.Group(),headwear=new T.Group(),wornBag=new T.Group();worn.name=
 const defaultMaterials=new Map();G.hero.traverse(m=>{if(m.isMesh&&(/H7 hips| thigh| knee cap| calf| ankle block| shoe heel| toe shoe| toe [1-5]$/.test(m.name)))defaultMaterials.set(m,m.material)});
 function clothingMaterial(c){return mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.76})}
 function clearWear(group){group.traverse(o=>{if(o.isMesh&&o.geometry!==unit)o.geometry.dispose()});group.clear()}
-function dress(look){const s=S(),l=normalizeLook(look||previewLook||s.look||{}),top=previewItem?.type==='shirt'&&previewItem.c===l.shirt?previewItem:(s.wardrobe||[]).find(o=>o.type==='shirt'&&o.c===l.shirt),style=(top?.name||'').toLowerCase(),online=G.onlineMode?G.hero.h7.profile:null,key=JSON.stringify([l,s.bag,s.bagColor,s.fit,style,online?.shirt,online?.pants,online?.shoe]);wornBag.visible=!(G.car||G.ride)||!!(G.car||G.ride)?.kind?.bike;const expected=l.shirt||online?.shirt||({Streetwear:'#22b8a6',Designer:'#d9b23a'}[s.fit]||'#d96b2b');if(key===shown&&G.hero.children[0]?.material===clothingMaterial(expected))return;shown=key;clearWear(worn);clearWear(headwear);clearWear(wornBag);
+function dress(look){const s=S(),l=normalizeLook(look||previewLook||s.look||{}),top=previewItem?.type==='shirt'&&previewItem.c===l.shirt?previewItem:(s.wardrobe||[]).find(o=>o.type==='shirt'&&o.c===l.shirt),style=(top?.name||'').toLowerCase(),bottom=previewItem?.type==='pants'&&previewItem.c===l.pants?previewItem:(s.wardrobe||[]).find(o=>o.type==='pants'&&o.c===l.pants),shorts=/\bshorts\b/i.test(bottom?.name||''),online=G.onlineMode?G.hero.h7.profile:null,key=JSON.stringify([l,s.bag,s.bagColor,s.fit,style,shorts,online?.shirt,online?.pants,online?.shoe]);wornBag.visible=!(G.car||G.ride)||!!(G.car||G.ride)?.kind?.bike;const expected=l.shirt||online?.shirt||({Streetwear:'#22b8a6',Designer:'#d9b23a'}[s.fit]||'#d96b2b');if(key===shown&&G.hero.children[0]?.material===clothingMaterial(expected))return;shown=key;clearWear(worn);clearWear(headwear);clearWear(wornBag);
  const torso=[G.hero.children[0],G.hero.arms[0].children[0],G.hero.arms[1].children[0]];const defaultShirt=online?.shirt||(s.fit==='Streetwear'?'#22b8a6':s.fit==='Designer'?'#d9b23a':'#d96b2b'),c=l.shirt||defaultShirt;for(const m of torso){if(!m?.material)continue;m.material=clothingMaterial(c)}
  const long=/hoodie|jacket/.test(style);for(const a of G.hero.h7.arms){for(const name of ['forearm','elbow joint']){const m=a.g.getObjectByName((a===G.hero.h7.arms[0]?'left':'right')+' '+name);if(m)m.material=long?clothingMaterial(c):a.palm.material}}
  if(style.includes('hoodie')){const hood=new T.Mesh(new T.SphereGeometry(1,9,6),clothingMaterial(c));hood.position.set(0,1.66,-.155);hood.scale.set(.22,.18,.13);worn.add(hood);bx(worn,c,0,1.16,.176,.30,.12,.035);for(const sign of [-1,1])bx(worn,'#87909a',sign*.055,1.48,.181,.019,.20,.018)}
  else if(style.includes('jacket')){bx(worn,'#222831',0,1.31,.175,.035,.55,.023);for(const sign of [-1,1]){const lapel=bx(worn,c,sign*.09,1.55,.176,.10,.19,.045);lapel.rotation.z=sign*.30}bx(worn,'#b0a9a2',0,1.48,.197,.038,.035,.026)}
  else if(style.includes('jersey')){for(const sign of [-1,1])bx(worn,'#e9e5dc',sign*.21,1.50,.171,.038,.24,.025);bx(worn,'#e9e5dc',0,1.30,.175,.095,.07,.018)}
  else if(style.includes('tee')){bx(worn,c,0,1.61,.142,.23,.055,.10)}
- for(const [m,original] of defaultMaterials){const isShoe=/ shoe heel| toe shoe| toe [1-5]$/.test(m.name),col=isShoe?(l.shoes||online?.shoe):(l.pants||online?.pants);m.material=col?clothingMaterial(col):original}
+ for(const [m,original] of defaultMaterials){const isShoe=/ shoe heel| toe shoe| toe [1-5]$/.test(m.name),col=isShoe?(l.shoes||online?.shoe):(l.pants||online?.pants);m.material=shorts&&/ knee cap| calf| ankle block/.test(m.name)?G.hero.h7.arms[0].palm.material:col?clothingMaterial(col):original}
  if(l.hat){const top=new T.Mesh(new T.SphereGeometry(.5,10,8,0,Math.PI*2,0,Math.PI*.54),clothingMaterial(l.hat));top.position.set(0,.175,0);top.scale.set(.46,.27,.45);headwear.add(top);bx(headwear,l.hat,0,.19,.18,.40,.05,.35)}
  if(l.glasses){for(const x of [-.1,.1])bx(headwear,l.glasses,x,.04,.219,.15,.08,.04);bx(headwear,l.glasses,0,.045,.219,.08,.02,.03)}
  if(l.mask){const cloth=new T.Mesh(new T.SphereGeometry(1,10,6),clothingMaterial(l.mask));cloth.name='Cosmetic face covering';cloth.position.set(0,-.076,.156);cloth.scale.set(.138,.095,.068);headwear.add(cloth);for(const dx of [-.13,.13])bx(headwear,l.mask,dx,-.047,.123,.025,.032,.10)}

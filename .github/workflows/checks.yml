@@ -81,6 +81,12 @@ jobs:
       - run: node tests/city-wallet-phone-core.mjs
       - run: node tests/city-affiliations.mjs
       - run: node tests/city-vendor-inventory-core.mjs
+      - run: node tests/city-boats.cjs
+      - run: node tests/city-shared-food-core.mjs
+      - run: node tests/city-family-wallet.mjs
+      - run: node tests/city-driver-mood.mjs
+      - run: node tests/city-342-resort-core.mjs
+      - run: node tests/city-county-scenery.mjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
       - run: node tests/cardinal-persistence.cjs

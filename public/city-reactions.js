@@ -1,8 +1,8 @@
 // Drivers and riders react to what happens to them: get up, check the damage, speak, get back on.
 // One small state machine per person, using the same driver mesh and resident identity throughout.
 import * as T from './vendor/three.module.js';
-import {G,move,walk,say,save} from './city3d.js?v=311';
-import {cars} from './city-cars.js?v=311';
+import {G,move,walk,say,save} from './city3d.js?v=312';
+import {cars} from './city-cars.js?v=312';
 const active=[],recent=new WeakMap(),photos=[];let saveState=G.s;
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const COLOURS={'#c4323f':'Red','#2f6fd0':'Blue','#e0b030':'Gold','#1f9b8b':'Teal','#7a3fa0':'Purple','#d8d8e0':'White','#222831':'Black','#d5d5d6':'Silver','#397479':'Green','#646b78':'Grey','#e4bd35':'Yellow'};

@@ -1,15 +1,15 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=311';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=311';
-import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=311';
+import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=312';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=312';
+import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=312';
 import {taskFor,setTask,advanceTask,terminal,taskTarget} from './cardinal-actor-tasks.js?v=3';
-import './city-dialogue.js?v=311';
-import {weatherAt,sunlight} from './city-calendar.js?v=311';
-import {installLocalWeather} from './city-weather-local.js?v=311';
-import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=311';
-import {installVenueLife} from './city-venue-life.js?v=311';
-import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=311';
+import './city-dialogue.js?v=312';
+import {weatherAt,sunlight} from './city-calendar.js?v=312';
+import {installLocalWeather} from './city-weather-local.js?v=312';
+import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=312';
+import {installVenueLife} from './city-venue-life.js?v=312';
+import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=312';
 const rnd=(a,b)=>a+Math.random()*(b-a),ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
@@ -140,7 +140,7 @@ function completeArrival(n,t){
   advanceTask(m,n.rid,t.id,'performing',c);n.wait=2;return true
  }
  const branch=t.target.businessId&&G.businessDirectory?.byId?.get(t.target.businessId),atBusiness=branch&&Math.hypot(p.x-branch.x,p.z-branch.z)<25;
- if(atBusiness&&['work','errands'].includes(t.kind)&&(t.venuePending||G.venueLife?.expects(branch))){t.venuePending=true;advanceTask(m,n.rid,t.id,G.venueLife?.expects(branch)?'performing':'deferred',c);n.wait=3;return true}
+ if(atBusiness&&['work','errands'].includes(t.kind)&&(t.venuePending||G.venueLife?.expects(branch)||t.kind==='errands'&&['restaurant','cafe'].includes(branch.businessType))){t.venuePending=true;advanceTask(m,n.rid,t.id,G.venueLife?.expects(branch)?'performing':'deferred',c);n.wait=3;return true}
  if(t.kind==='work'&&atBusiness&&n.record.job!=='unemployed'&&n.record.job!=='retired'){
   const day=dayAt(c),earned=m.lastWageDay!==day;
   if(!settle(n,t,'completed',earned?'work-credited':'work-already-credited'))return false;
@@ -188,7 +188,7 @@ function finishShopping(n,id,items,complete){
  if(total){m.cash-=total;m.shoppingTrips=(m.shoppingTrips||0)+1;G.events?.emit('shopping',{actorId:n.rid,items:goods,total,amount:total,place:'store',taskId:id});G.population.remember(n.rid,'shopping')}
  return true
 }
-function completeVenue(n,id,branch,staff){
+function completeVenue(n,id,branch,staff,foodReceipt=null){
  const m=G.population.memory(n.rid),t=taskFor(m,n.rid),c=G.s.clock;
  if(!t||t.id!==id||terminal(t)||t.target.businessId!==branch.id)return false;
  advanceTask(m,n.rid,id,'performing',c);
@@ -197,6 +197,8 @@ function completeVenue(n,id,branch,staff){
   if(earned){const amount=25+n.rid%16;m.cash=(m.cash??n.record.cash)+amount;m.lastWageDay=day;G.events?.emit('resident-work',{actorId:n.rid,businessId:branch.id,amount,taskId:id})}return true;
  }
  if(t.kind==='errands'&&!staff){
+  if(foodReceipt){if(m.lastMeal?.id!==foodReceipt.id||foodReceipt.taskId!==id||foodReceipt.businessId!==branch.id)return false;if(!settle(n,t,'completed','meal-purchase'))return false;m.lastLocalShop=c;G.events?.emit('shopping',{actorId:n.rid,businessId:branch.id,place:branch.name,amount:foodReceipt.price,items:['meal'],taskId:id,receiptId:foodReceipt.id});return true}
+  if(['restaurant','cafe'].includes(branch.businessType))return false;
   m.cash??=n.record.cash;if((m.lastLocalShop??-999)+110>=c)return settle(n,t,'completed','cooldown');
   let price=2+n.rid%5,items=['local goods'],itemId=null;
   if(branch.businessType==='electronics'||branch.brandId==='sae'){

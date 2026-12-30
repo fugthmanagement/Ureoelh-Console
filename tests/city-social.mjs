@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {POP} from '../public/city-population.js';
-import {LIMITS,account,publicPhotos,socialState,addPhoto,addPost,sharePhoto,deletePhoto,trim,generateCaption,generateComments,reactLike,follow,comment,eventKind,authorPhotos,recentAuthors,distinctRecentCaption} from '../public/city-social-core.js';
+import {socialPlace,LIMITS,account,publicPhotos,socialState,addPhoto,addPost,sharePhoto,deletePhoto,trim,generateCaption,generateComments,reactLike,follow,comment,eventKind,authorPhotos,recentAuthors,distinctRecentCaption} from '../public/city-social-core.js';
 assert.equal(new Set(POP.map(r=>account(r).handle)).size,400);
 const a=account(POP[5]);assert.equal(a.id,5);assert.equal(a.name,POP[5].name);
 const s={clock:30},img='data:image/jpeg;base64,'+'A'.repeat(20_000);
@@ -24,3 +24,8 @@ assert.equal(used.length,8);assert.equal(distinctRecentCaption(repeat,'walk','Do
 const sharedSave={clock:3},one=addPhoto(sharedSave,{img,place:'Downtown'});assert.ok(sharePhoto(sharedSave,one.id,'One share'));sharedSave.citySocial.posts=[];sharedSave.citySocial.seen=[];assert.equal(sharePhoto(sharedSave,one.id,'Cannot publish twice'),null);assert.equal(authorPhotos(sharedSave,'player')[0].shared,true);
 const none=generateComments('traffic',5,[1,2,3],'key',['Be careful on the roads.','Hope nobody got hurt.','Take your time out there.','That route gets busy.','Stay safe driving.','Roads can be unpredictable.']);assert.equal(none.length,0);
 console.log('PASS bounded distinct observed captions, no repeated comment filler, read projections and one-time photo share after feed eviction');
+
+assert.equal(socialPlace({x:-1180,z:405},{island:{name:'Lantern Key',landBounds:{minX:-1290,maxX:-1070,minZ:335,maxZ:475}},county:{id:'verdant',name:'Verdant County'}}),'Lantern Key');
+assert.equal(socialPlace({x:-955,z:-22},{county:{id:'verdant',name:'Verdant County'},points:[{name:'Verdant Airfield',x:-955,z:-37}],districts:{Downtown:[0,0]}}),'Verdant Airfield');
+assert.equal(socialPlace({x:0,z:-1450},{county:{id:'ashen',name:'Ashen County'},points:[]}), 'Ashen County');
+assert.equal(socialPlace({x:0,z:1},{county:{id:'maverick',name:'Maverick County'},districts:{Downtown:[0,0]}}),'Downtown'); console.log('PASS social post location matches actual fictional county or island');

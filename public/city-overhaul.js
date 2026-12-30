@@ -1,13 +1,13 @@
 // Maverick City immersion pass: animated doors, staffed named interiors, interaction repair, and mod effects.
 import * as T from './vendor/three.module.js';
-import {PHONE_MODELS} from './city-device-core.js?v=311';
-import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=311';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=311';
-import {fitCityProp} from './city-models.js?v=311';
-import {authorHospital} from './city-hospital.js?v=311';
-import {installStoreRooms} from './city-store-rooms.js?v=311';
-import {authorCountyProperty} from './city-county-property.js?v=311';
-import {authorStation} from './city-station.js?v=311';
+import {PHONE_MODELS} from './city-device-core.js?v=312';
+import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=312';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=312';
+import {fitCityProp} from './city-models.js?v=312';
+import {authorHospital} from './city-hospital.js?v=312';
+import {installStoreRooms} from './city-store-rooms.js?v=312';
+import {authorCountyProperty} from './city-county-property.js?v=312';
+import {authorStation} from './city-station.js?v=312';
 const S=()=>G.s,box=new T.BoxGeometry(1,1,1),mats=new Map();
 const material=(c,emissive=false)=>{const k=c+emissive;if(!mats.has(k))mats.set(k,emissive?new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.7,roughness:.45}):new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(k)};
 const mesh=(g,c,x,y,z,sx,sy,sz,glow=false)=>{const m=new T.Mesh(box,material(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
@@ -95,7 +95,7 @@ function makeRoom(id,index){const p=PLACES[id],x=id==='station'?2980:2400+index*
  }else if(id==='hospital'){
   authorHospital(room,{mesh,fixture,placard});
  }else if(id==='diner'){
-  fixture(room,'furniture/kitchen-d-01',0,-5,6,1.25,1.3,'#b88949');
+  fixture(room,'furniture/kitchen-d-01',0,-5,6,1.25,1.3,'#b88949');const branch=G.businessDirectory?.locations?.find(q=>q.placeId==='diner');G.cityFixtures?.registerObject({id:'diner:meal-counter',type:'food-counter',parent:room.g,position:[0,.6,-3.15],metadata:{roomId:room.id,businessId:branch?.id||'flagship-burger',businessName:'Burger Stop',price:12},actions:{meal:{label:'Meal — $12 (+35 health)',kind:'meal',role:'human',duration:3.4}}});
   for(const dx of [-5.4,5.4]){fixture(room,'furniture/kitchen-table-09',dx,1,2.6,1.2,1.8);fixture(room,'furniture/chair-17',dx,3,1,1.1,1);fixture(room,'furniture/chair-17',dx,-1,1,1.1,1)}
  }else if(id==='cards'||id==='dice'){
   for(const dx of [-w+1.6,w-1.6])for(const dz of [-d+3,d-3])fixture(room,'furniture/couch-08',dx,dz,2.4,1.3,2.5,'#754125')
@@ -108,7 +108,7 @@ function makeRoom(id,index){const p=PLACES[id],x=id==='station'?2980:2400+index*
  else if(id==='guns')talk('Talk to ammo clerk',()=>{if(G.weaponShop)G.weaponShop();else say('Ammo & Supply is not ready yet. Try again.')})
  else if(id==='hospital'){room.spots.push({x:x-5.7,z:5,label:'Talk to hospital reception',run:()=>panel('General Hospital','Triage and serious injury wards. Medical services are available.',[['Treatment — $25',()=>{if(S().cash<25)return say('You need $25.');S().cash-=25;S().hp=100;G.injury?.clear?.(G.hero);save();say('You are patched up.')}],['Ward directory',()=>G.hospitalWard.directory()]])});}
  else if(id==='courthouse')talk('Talk to court clerk',()=>panel('Community Court','The clerk can help with city paperwork.',[['Review citations',()=>G.hustle?.citations?.()||say('No citation desk is available.')],['Ask about day work',()=>say('Clerk: Check the job board and come back tomorrow.')]]));
- else if(id==='diner')talk('Talk to the cashier',()=>panel('Burger Stop','A hot meal and a minute off the street.',[['Meal — $12 (+35 health)',()=>{if(S().cash<12)return say('You need $12.');S().cash-=12;S().hp=Math.min(100,(S().hp??100)+35);S().meals=(S().meals||0)+1;save();say('Meal finished. +35 health.')}]]));
+ else if(id==='diner')talk('Talk to the cashier',()=>panel('Burger Stop','A hot meal and a minute off the street.',[['Meal — $12 (+35 health)',()=>{if(!G.cityFixtures?.request(G.hero,'diner:meal-counter','meal'))say('Move closer to the available meal counter or check your game cash.')}]]));
  else if(id==='dice')talk('Talk to the host',()=>G.dice?.()||panel('Dice Alley','The table is open.',[['Play dice',()=>say('The next table round is opening soon.')]]));
  else if(id==='cards')talk('Talk to the dealer',()=>G.poker?.()||panel('Card Room','The dealer is ready.',[['Play cards',()=>say('The next card round is opening soon.')]]));
  else if(id==='chop')talk('Talk to the mechanic',()=>panel('Chop Shop','Repairs and vehicle services.',[['Repair your car — $40',()=>{if(!G.car)return say('Bring your vehicle inside the service bay.');if(S().cash<40)return say('You need $40.');S().cash-=40;G.car.hp=100;save();say('Vehicle repaired.')}]]));

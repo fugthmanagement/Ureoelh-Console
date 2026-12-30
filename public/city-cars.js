@@ -1,8 +1,8 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=311';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=311';
-import './city-traffic.js?v=311';
+import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=312';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=312';
+import './city-traffic.js?v=312';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -186,7 +186,7 @@ function vehicleOptions(c){const law=cops.includes(c),label=law?'Police cruiser'
  choices.push(['Cancel',()=>{}]);panel(label,'Choose an interaction.',choices)}
 G.carjack={begin:beginCarjack,cancel:cancelCarjack,options:vehicleOptions,get active(){return jacking},step:stepCarjack};
 export function leave(quiet){const c=G.car;if(!c)return;if(!quiet&&!sideAccess(c))return say('No clear exit. Reposition the vehicle.',2);G.rideApp?.stop(c);if(!c.driver||c.playerTaken)c.parked=true;c.g.rotation.x=c.g.rotation.z=0;c.vh=undefined;c.st=0;c.v=c.roll=0;G.car=null;roadside(c,G.hero,2.2);G.side?.vehicleChanged?.(null,c);ui(false);c.playerParked=true;rememberParking(c);save()}
-exitBtn.onclick=()=>G.ride?G.leaveRide?.():leave();
+exitBtn.onclick=()=>G.boats?.active?G.boats.leave():G.ride?G.leaveRide?.():leave();
 function sell(c){if(G.wanted>0)return say('Chop shop: You are too hot. Lose the police first.');const value=Math.round(c.kind.price*(c.hp/100)*(c.hot?.6:1));
  panel('Chop Shop',`${c.kind.name}, ${Math.round(c.hp)}% condition${c.hot?', reported stolen (pays less)':''}.`,[['📝 Register to me — $20',()=>G.register?.(c)],[`Sell for $${value}`,()=>{if(c.reg!=null)return say('That one is registered to you. It is not for sale.');leave();G.s.cash+=value;c.mine=c.hot=false;forgetParking(c);c.registeredOwnerId=60+(cars.indexOf(c)%30);c.hp=100;c.parked=true;c.g.position.set(rnd(-150,150),0,(Math.random()<.5?-1:1)*(44*(1+Math.random()*2|0))+19);say('Sold: +$'+value)}]])}
 let chopAsked=false,lastRideOffer=null;
@@ -361,7 +361,7 @@ G.hooks.push((dt,t)=>{parkingTick(dt);stepCarjack(dt,t);G.policeAction=null;cons
   const target=c.trafficPath[0],before={x:p.x,z:p.z};const result=traffic.stepVehicle(c,target,step,traffic.driveSpeed(c,c.speed||12),{points:c.trafficPath});
   if(result==='arrived'){c.trafficPath.shift();c.blockedT=0;}
   else if(result==='blocked'){if((c.blockedT=(c.blockedT||0)+step)>2){c.trafficPath=null;c.flowAnchor=null;c.blockedT=0}}
-  else if(result==='waiting'||result==='obstacle'){if(['signal','stop-sign','pedestrian','pedestrian-crossing','police'].includes(c.trafficWaitReason)){c.wait=0;continue}c.wait=(c.wait||0)+step;if(c.wait>12&&result==='obstacle'||c.wait>32&&result==='waiting'){const avoid=traffic.parkedObstaclesNear(p,35,c),go=c.flowAnchor||c.trafficPath?.at(-1);if(avoid.length&&go&&civilianRouteBudget>0){civilianRouteBudget--;const alternate=traffic.laneRoute(p,go,{avoid});if(alternate.length)c.trafficPath=alternate;else if(c.ambient&&!retained(c)&&!near)roadSpawn(c,focus(),false);else {c.trafficPath=null;c.flowAnchor=null}}else{c.trafficPath=null;c.flowAnchor=null;if(c.ambient&&!retained(c)&&!near)roadSpawn(c,focus(),false)}c.wait=0}if(c.wait>4&&c.wait-step<=4&&planar(p,me)<12)say('🚗 HONK! HONK!',1.2)}
+  else if(result==='waiting'||result==='obstacle'){if(['signal','stop-sign','pedestrian','pedestrian-crossing','police'].includes(c.trafficWaitReason)){c.wait=0;continue}c.wait=(c.wait||0)+step;if(c.wait>12&&result==='obstacle'||c.wait>32&&result==='waiting'){const avoid=traffic.parkedObstaclesNear(p,35,c),go=c.flowAnchor||c.trafficPath?.at(-1);if(avoid.length&&go&&civilianRouteBudget>0){civilianRouteBudget--;const alternate=traffic.laneRoute(p,go,{avoid});if(alternate.length)c.trafficPath=alternate;else if(c.ambient&&!retained(c)&&!near)roadSpawn(c,focus(),false);else {c.trafficPath=null;c.flowAnchor=null}}else{c.trafficPath=null;c.flowAnchor=null;if(c.ambient&&!retained(c)&&!near)roadSpawn(c,focus(),false)}c.wait=0}if(c.wait>4&&c.wait-step<=4&&planar(p,me)<35){traffic.frustrate?.(c,.75);G.cityAudio?.sfx('horn','',p)}}
   else{c.wait=0;c.blockedT=0;const land=G.landHeight?.(p.x,p.z);if(Number.isFinite(land))p.y=land}
 
  }

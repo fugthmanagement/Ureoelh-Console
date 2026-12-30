@@ -1,8 +1,9 @@
 // Resident conversation is an on-demand view of actual save-local identity,
 // observed event facts, completed tasks, relationships and authored Buzz posts.
-import {G,panel,say,save} from './city3d.js?v=311';
-import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=311';
-import {isSAEClerk,saeAnswer,dayAt,roleOf} from './city-resident-facts-core.js?v=311';
+import {G,panel,say,save} from './city3d.js?v=312';
+import {affiliationChoice} from './city-affiliations-core.js?v=312';
+import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=312';
+import {isSAEClerk,saeAnswer,dayAt,roleOf} from './city-resident-facts-core.js?v=312';
 const now=()=>Number(G.s.clock)||0,record=id=>G.population?.records?.[id],memory=n=>G.population.memory(n.rid),name=id=>record(id)?.name||'a resident';
 const personaOf=n=>n?.clerk?'employee':n?.persona||(/engineer|tech|math|repair/i.test(n?.job||'')?'geek':'resident');
 const phoneReady=()=>G.devices?.canUsePhone?.()??!!G.s.phone;
@@ -80,10 +81,11 @@ function number(n){
  if(links[n.name]===n.rid||list.includes(n.name)&&links[n.name]==null){links[n.name]=n.rid;G.contactsBook?.remember({id:n.rid,name:n.name,...G.contactsBook.place(),channel:'number'});save();return say('You already have '+n.name+' in contacts.')}
  if(!list.includes(n.name))list.push(n.name);links[n.name]=n.rid;G.contactsBook?.remember({id:n.rid,name:n.name,...G.contactsBook.place(),channel:'number'});G.population.remember(n.rid,'shared-contact',3);save();say(n.name+' saved in your phone.')
 }
+function circleTalk(n){if(!ready(n))return say('Move closer to talk.');const a=G.affiliations;if(!a)return;const m=memory(n),choice=affiliationChoice(G.s,n.rid,{talks:m.playerChats||0,trust:m.trust||0}),crew=a.crews.find(c=>c.id===choice.crew),mine=a.crews.find(c=>c.id===choice.current);if(!crew)return ask(n,'people');if(!choice.eligible)return panel(n.name,'We barely know each other. Let’s talk a little more first.',[['Talk about the day',()=>ask(n,'day')]]);a.reveal(n.rid);const opts=[];if(!mine)opts.push(['Choose '+crew.name+' as your fictional affiliation',()=>{if(!ready(n)||a.of('player'))return;if(!affiliationChoice(G.s,n.rid,{talks:m.playerChats||0,trust:m.trust||0}).eligible)return;a.assign('player',crew.id);a.remember('player',n.rid,'cooperation');say('Your affiliation: '+crew.name);save();}]);else if(mine.id===crew.id)opts.push(['Leave this circle',()=>{if(!ready(n)||a.of('player')!==crew.id)return;a.assign('player',null);a.remember('player',n.rid,'deescalation');say('You chose to remain independent.');save()}]);opts.push(['Keep talking',()=>openResident(n)]);panel(n.name+' · '+crew.name,mine?mine.id===crew.id?'We’re in the same circle. Your choices are still your own.':'You are with '+mine.name+'. We don’t have to agree to talk.':'That is the circle I know. You can stay independent or choose this fictional affiliation. No favor or initiation is required.',opts)}
 function openResident(n){
  if(!ready(n))return say('Move closer to talk.');
  face(n);
- const choices=[['How’s your day?',()=>ask(n,'day')],['What happened?',()=>ask(n,'incident')],['What did you witness?',()=>ask(n,'witness')],['Any tickets or court dates?',()=>ask(n,'legal')],['Tell me about yourself / who you know',()=>ask(n,'people')],['Have we met before?',()=>ask(n,'relationship')],['Any recent Buzz posts?',()=>ask(n,'posts')],['Get their number',()=>number(n)],['Open / follow their Buzz account',()=>openProfile(n.rid)],...(G.lighter?.choices(n)||[]),...(G.homeLife?.talkChoices(n)||[]),...(G.side?.partnerTalkChoices?.(n)||[]),...(G.marketplace?.talkChoices(n)||[])];
+ const choices=[['How’s your day?',()=>ask(n,'day')],['What happened?',()=>ask(n,'incident')],['What did you witness?',()=>ask(n,'witness')],['Any tickets or court dates?',()=>ask(n,'legal')],['Tell me about yourself / who you know',()=>ask(n,'people')],['Have we met before?',()=>ask(n,'relationship')],['Any recent Buzz posts?',()=>ask(n,'posts')],['Get their number',()=>number(n)],['Open / follow their Buzz account',()=>openProfile(n.rid)],...(G.affiliations?.of(n.rid)?[['Talk about their circle',()=>circleTalk(n)]]:[]),...(G.lighter?.choices(n)||[]),...(G.homeLife?.talkChoices(n)||[]),...(G.side?.partnerTalkChoices?.(n)||[]),...(G.marketplace?.talkChoices(n)||[])];
  panel(n.name,greeting(n),choices)
 }
 // S.A.E. is a clerk-only running joke, with persistent per-employee ask count.

@@ -69,7 +69,7 @@ export function setHandsetPower(s,on){const r=handsetState(s);if(on&&phoneBatter
 export function setAirplane(s,on){const r=handsetState(s);if(!r.on)return false;r.airplane=!!on;return true}
 export function resetStoryLine(s){const r=handsetState(s);if(!r.on||r.lineRevision>=9999)return false;r.lineRevision++;r.storyFlag='normal';return true}
 export function canUsePhone(s){return !!carried(s,'smartphone')&&handsetState(s).on&&phoneBattery(s)>0.01}
-export function canPlayMusic(s){return canUsePhone(s)&&!!headset(s)}
+export function canPlayMusic(s){return canUsePhone(s)&&!handsetState(s).airplane&&!!headset(s)}
 export function buyDevice(s,id,shop=null,paidReceipt=null){if(!storeHas(id,shop))return {ok:false,reason:'unknown'};if(id==='smartphone')return phoneModel(s)?{ok:false,reason:'owned'}:buyPhoneModel(s,DEFAULT_PHONE,shop,paidReceipt);const list=normalizeDevices(s),d=DEVICES[id];if(!d||id==='old-phone')return {ok:false,reason:'unknown'};if(ownsDevice(s,id))return {ok:false,reason:'owned'};
  if(d.bag==='backpack'&&!['backpack','duffel'].includes(s.bag)||d.bag==='duffel'&&s.bag!=='duffel')return {ok:false,reason:'bag'};
  if(id!=='smartphone'&&list.length>=inventoryCapacity(s))return {ok:false,reason:'full'};

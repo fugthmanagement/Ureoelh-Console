@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const context={};vm.runInNewContext(fs.readFileSync('public/city-boat-core.js','utf8').replace(/\bexport /g,'')+'\nglobalThis.B={BOAT_DOCKS,boatState,boatDock,waterDomain,hullClear,stepBoat,beginBoat,finishBoat}',context);
+const B=context.B,s={},a=B.boatState(s),d=B.BOAT_DOCKS[0],b=a.vessels['boat-'+d.id],wet=(w,x,z)=>B.waterDomain(w,x,z)&&z>180&&z<240;
+assert.ok(B.beginBoat(s,b.id,d.id));assert.equal(B.beginBoat(s,b.id,d.id),null);a.active.phase='piloting';const initial=b.z;
+for(let i=0;i<60;i++) B.stepBoat(b,{throttle:1,steer:0},.1,wet);assert.ok(b.z>initial+15);assert.ok(b.z<239);assert.equal(b.speed,0);
+const saved=JSON.parse(JSON.stringify(s));const restored=B.boatState(saved).vessels[b.id];assert.equal(restored.z,b.z);assert.equal(B.finishBoat(saved,d.id),false);
+restored.x=d.berth.x;restored.z=d.berth.z;restored.speed=1;assert.equal(B.finishBoat(saved,d.id),false);restored.speed=0;assert.equal(B.finishBoat(saved,d.id),true);
+const turn={x:-378,z:200,yaw:0,speed:3,water:'coast'};for(let i=0;i<8;i++)B.stepBoat(turn,{throttle:1,steer:1},.1,wet);assert.ok(turn.yaw>.5&&turn.x>-378);
+assert.equal(B.hullClear(turn,turn.yaw,'coast',wet,[{x:turn.x,z:turn.z,radius:2}]),false);
+console.log('PASS boat saved hull state, steering/acceleration, sweep to shallow boundary, obstacle and dock speed constraints');

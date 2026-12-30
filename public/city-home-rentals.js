@@ -1,6 +1,6 @@
-import {G,panel,say,save} from './city3d.js?v=311';
-import {venueHours,publicVenue,venueKind} from './city-venue-core.js?v=311';
-import * as R from './city-home-rentals-core.js?v=311';
+import {G,panel,say,save} from './city3d.js?v=312';
+import {venueHours,publicVenue,venueKind} from './city-venue-core.js?v=312';
+import * as R from './city-home-rentals-core.js?v=312';
 const S=()=>G.s,clock=()=>Number(S().clock)||0,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),hour=()=>((16+clock()/40)%24+24)%24;
 const hotel=b=>b?.businessType==='hotel'&&!b.specialId;
 const eligible=b=>b&&!b.project&&!b.named&&!b.specialId&&(b.kind==='apartment'||hotel(b))&&G.habitatFloors?.isMultiFloor(b);
@@ -8,7 +8,7 @@ const occupied=()=>new Set([...(G.homeLife?.directory?.()?.values()||[])].map(q=
 const row=(b,u)=>({id:u.id,buildingId:b.id,number:u.number,floor:u.floor,area:(u.bounds[2]-u.bounds[0])*(u.bounds[3]-u.bounds[1]),beds:u.bedrooms,baths:u.baths,hotel:hotel(b),name:b.name,address:b.address,x:b.door.x,z:b.door.z});
 function find(id){if(typeof id!=='string')return null;const b=G.buildings.find(b=>id.startsWith(b.id+':floor:')&&eligible(b)),u=b&&G.habitatFloors.unitsFor(b.id).find(q=>q.id===id&&q.floor>=(hotel(b)?1:0));return u?row(b,u):null}
 function catalog(kind='apartment',buildingId=null){const taken=occupied(),keys=R.housingState(S()).keys,h=G.hero.position,buildings=G.buildings.filter(b=>eligible(b)&&(buildingId?b.id===buildingId:kind==='hotel'?hotel(b):!hotel(b))).sort((a,b)=>dist(a,h)-dist(b,h)),out=[];
- for(const b of buildings.slice(0,32)){const units=G.habitatFloors.unitsFor(b.id).filter(u=>u.floor>=(hotel(b)?1:0)&&u.bedrooms>0&&(hotel(b)||u.baths>0)&&!taken.has(u.id)&&!R.activeKey(S(),u.id)).sort((a,b)=>Number(a.floor===0)-Number(b.floor===0)||a.floor-b.floor).slice(0,3);for(const u of units)out.push(row(b,u));if(out.length>=20)break}return out.slice(0,20)}
+ for(const b of buildings.slice(0,32)){const units=G.habitatFloors.unitsFor(b.id).filter(u=>u.floor>=(hotel(b)?1:0)&&u.bedrooms>0&&(hotel(b)||u.baths>0)&&!taken.has(u.id)&&!R.activeKey(S(),u.id)).sort((a,b)=>Number(a.floor===0)-Number(b.floor===0)||a.floor-b.floor).slice(0,buildingId?20:3);for(const u of units)out.push(row(b,u));if(out.length>=20)break}return out.slice(0,20)}
 function validRow(q,mode){const actual=q?.id&&find(q.id);return actual&&actual.hotel===(mode==='hotel')&&(!occupied().has(actual.id)||R.activeKey(S(),actual.id))&&R.housingState(S()).keys[actual.id]?.mode!=='owned'?actual:null}
 function buy(q,mode){const actual=validRow(q,mode);if(!actual)return say('This property is no longer available.'),false;const price=R.priceFor(actual,mode),state=S();
  const commit=receipt=>{if(S()!==state||!validRow(actual,mode))return false;const key=R.grantKey(state,actual,mode,clock());if(!key)return false;key.payment=String(receipt?.account||receipt?.method||'cash').slice(0,50);save();say('Game key issued · '+actual.name+' unit '+actual.number,4);showKeys();return true};

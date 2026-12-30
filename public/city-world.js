@@ -1,10 +1,11 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=311';
-import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=311';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=311';
-import {cars,spawnCar,leave} from './city-cars.js?v=311';
-import {POP,DISTRICT_CENTERS} from './city-population.js?v=311';
+import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=312';
+import {createResort} from './city-resort.js?v=312';
+import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=312';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=312';
+import {cars,spawnCar,leave} from './city-cars.js?v=312';
+import {POP,DISTRICT_CENTERS} from './city-population.js?v=312';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -150,6 +151,8 @@ for(const d of boroughs.filter(b=>b.biome==='woods'||b.biome==='park')){
  const fascia=bx(g,'#273e55',x,3.96,z+12.08,20,1.1,.19),canvas=document.createElement('canvas');canvas.width=512;canvas.height=80;const c=canvas.getContext('2d');c.fillStyle='#23374a';c.fillRect(0,0,512,80);c.fillStyle='#f3f6ef';c.font='bold 34px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('MAVERICK CENTRAL POLICE',256,40,492);const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;const plaque=new T.Mesh(new T.PlaneGeometry(16,.9),new T.MeshBasicMaterial({map:texture}));plaque.position.set(x,3.96,z+12.2);g.add(plaque);b.parts.push(fascia,plaque);for(const q of b.parts)reserved.add(q);
  PLACES.station={x,z,name:b.name,c:'#739abc',door:b.door,shellParts:b.parts};
 }
+// Append stable resort lots after legacy IDs; regular business/habitat systems own them.
+createResort({G,buildings,solids,person,walk,move,say,panel,save});
 // Address records are stable, data-only and available to GPS/phone/map consumers.
 const streets=['Maple Avenue','Union Street','Foundry Drive','Cedar Avenue','Harbor Road','Elm Street','Civic Way','Broadway','East Avenue','Vista Drive','Juniper Road','Park Place','Linden Street','West Avenue','Lake Drive','Grove Avenue','Market Road','Crown Street'];const westStreets=['Pacific Highway','Pine Road','Cypress Avenue','Sunset Drive','Meadow Way','Fairview Road','Willow Avenue'];
 for(const b of buildings){const i=Math.max(0,Math.min(streets.length-1,Math.round((b.x+330)/44)));b.street??=b.x<-342?westStreets[Math.max(0,Math.min(westStreets.length-1,Math.floor((b.x+650)/44)))]:streets[i];b.houseNumber??=b.z<-166?2000+Math.round((b.z+562)*4)+Math.abs(Math.round((b.x+342)%44)):Math.round((b.z+180)*4)+Math.round((b.x+342)%44);b.address??=b.houseNumber+' '+b.street;b.district??=b.x>166?'Eastside':b.x<22?'Old Town':'Downtown';b.name??=b.kind==='store'?'Local business':b.kind==='apartment'?'Apartments':'Residence'}
@@ -174,7 +177,7 @@ function deriveType(b){if(b.businessType)return b.businessType;const n=b.name||'
 const branchTag=(r)=>r.ownership==='franchise'?'Independent franchise':r.ownership==='company'?'Company-owned branch':r.ownership==='flagship'?'Flagship':'Independent local business';
 function register({id,door,name,address,district,brand,businessType,building,placeId,ownership}){
  const owner=chooseOwner(district,door.x,door.z),brandId=brand?.id||id,kind=businessType||brand?.type||'market';
- if(ownership==='independent'&&building&&!building.specialId){const personal=(owner?.name||'Local Proprietor').split(' ')[0],suffix={liquor:'Liquor Store',pawn:'Pawn & Trade',salon:'Hair Studio',grocery:'Fresh Market',market:'General Store',restaurant:'Kitchen',cafe:'Coffee House',pharmacy:'Pharmacy',bookstore:'Books',hardware:'Hardware',clothing:'Clothing',repair:'Auto Service',clinic:'Clinic',gallery:'Gallery',gym:'Fitness',hotel:'Inn',office:'Offices',beach:'Beach Cafe'}[kind]||hints[kind]||'Shop';name=`${personal}’s ${suffix} · ${district} ${building.houseNumber||building.id.split('-').at(-1)}`;building.name=name}
+ if(ownership==='independent'&&building&&!building.specialId&&!building.resort){const personal=(owner?.name||'Local Proprietor').split(' ')[0],suffix={liquor:'Liquor Store',pawn:'Pawn & Trade',salon:'Hair Studio',grocery:'Fresh Market',market:'General Store',restaurant:'Kitchen',cafe:'Coffee House',pharmacy:'Pharmacy',bookstore:'Books',hardware:'Hardware',clothing:'Clothing',repair:'Auto Service',clinic:'Clinic',gallery:'Gallery',gym:'Fitness',hotel:'Inn',office:'Offices',beach:'Beach Cafe'}[kind]||hints[kind]||'Shop';name=`${personal}’s ${suffix} · ${district} ${building.houseNumber||building.id.split('-').at(-1)}`;building.name=name}
  const row={id,name,address,district,x:door.x,z:door.z,kind:'store',businessType:kind,category:hints[kind]||kind,brandId,brand:brand?.name||name,ownership,ownerId:owner?.id,ownerName:owner?.name||'Local proprietor',color:brand?.c||'#b7c3c8',icon:brand?.icon||'·',placeId,sector:brand?.sector||'retail'};
  row.ownershipLabel=branchTag(row);row.legalOwner=ownership==='company'||ownership==='flagship'?row.brand+' Holdings':row.ownerName;if(building){building.businessType=kind;building.business=row;building.branchId=id;building.ownerId=row.ownerId;building.ownerName=row.ownerName;}
  locations.push(row);byId.set(id,row);return row;
