@@ -1,6 +1,6 @@
 // Extras on top of city-buildings: deeds, licks with your people, repeat-buyer deliveries, scouting, East Side map.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings,say,save,panel} from './city3d.js?v=304';
+import {G,PLACES,buildings,say,save,panel} from './city3d.js?v=305';
 const HALF=166,S=()=>G.s;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),new T.MeshStandardMaterial({color:c}));m.position.set(x,y,z);p.add(m)};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
@@ -9,12 +9,7 @@ const go=(text,x,z,pay=0)=>G.side?.add('Contact',text,{x,z},pay),done=text=>G.si
 /* ---- who your people are ---- */
 const TRAITS=[['Rider','down for any lick'],['Hustler','in if the cut is fair'],['Scared','will not rob anybody'],['Snake','says yes, then takes your money'],['Civilian','just a friend']];
 const trait=n=>TRAITS[hash(n)%TRAITS.length];
-let lick=null;
-function setupLick(name){const [kind]=trait(name);if(kind==='Scared'||kind==='Civilian')return say(`${name}: "Nah, that ain't me."`,3);const {x,z}=spotOut();G.side?.lick(name,{x,z},300+Math.random()*700|0,kind,'their spot')}
-function hitLick(){const l=lick;lick=null;panel(`${l.name}: "Somebody inside is holding $${l.take}."`,'How are we doing this?',[
- ['Quiet: in through the back',()=>{const ok=Math.random()<.65;if(ok)pay(l,.5);else{say('They woke up! Run!',3);G.crime?.(2,'Break-in reported.')}}],
- ['Loud: kick the door',()=>{pay(l,.6);G.crime?.(3,'Home invasion!')}],['Call it off',()=>say(`${l.name}: "Man, you wasting my time."`)]])}
-function pay(l,share){if(l.kind==='Snake'&&Math.random()<.6){S().cash=Math.max(0,S().cash-80);say(`${l.name} ran off with the bag and lifted $80 off you.`,5);return}const v=l.take*(l.kind==='Rider'?share+.1:share)|0;S().cash+=v;S().licks=(S().licks||0)+1;say(`Your cut: $${v}.`,4);save()}
+function setupLick(name){const [kind]=trait(name);if(kind==='Scared'||kind==='Civilian')return say(`${name}: "Nah, that ain't me."`,3);G.side?.chooseScenario(name,{kind,pay:300})}
 const pendingOrder=()=>S().repeatOrder||null;
 function clearOrder(o){for(const h of G.side?.list().filter(h=>h.type==='delivery'&&h.missionKey===o.id)||[])G.side.drop(h);S().repeatOrder=null;save()}
 function markOrder(o){G.side?.add('Customer','Deliver to '+o.name,o,0,900,{type:'delivery',missionKey:o.id})}
@@ -38,5 +33,4 @@ G.hooks.push(dt=>{if(!G.playing)return;const h=G.hero.position;
  if(intel){intel.end-=dt;for(const m of gems){m.rotation.y+=dt*3;if(m.visible&&Math.hypot(m.position.x-h.x,m.position.z-h.z)<1.8){m.visible=false;intel.left--;say(`Intel ${3-intel.left}/3`,2)}}
   if(!intel.left){const q=intel;intel=null;if(!(S().scoutedContracts||={})[q.key]){S().scoutedContracts[q.key]=true;S().cash+=120;S().rep=(S().rep||0)+1;q.then?.();save();say('Scouted. You know the layout now. +$120 tip money.',5)}}else if(intel.end<=0){gems.forEach(m=>m.visible=false);intel=null;say('The window closed. Handle it anyway.',4)}}
  if(G.car||h.x>500)return;
- if(lick&&Math.hypot(lick.x-h.x,lick.z-h.z)<5){G.action={label:'Hit the lick',run:hitLick};return}
  const o=pendingOrder();if(o&&!G.ride&&!G.contractAction&&Math.hypot(o.x-h.x,o.z-h.z)<5)G.contractAction=G.action={label:'Hand it over · '+o.name,run:()=>panel('Repeat delivery',o.name+' ordered '+o.units+' item(s). Payment: $'+o.price,[['Confirm handover',()=>{if(pendingOrder()?.id!==o.id)return;const stash=S().hustle,c=(S().customers||[]).find(q=>q.name===o.name);if(!stash||stash.bags<o.units||!c)return say('Bring the full order first.',3);stash.bags-=o.units;stash.soldBags=(stash.soldBags||0)+o.units;S().cash+=o.price;c.purchases++;c.total=(c.total||0)+o.price;c.loyalty=Math.min(100,(c.loyalty||0)+12);clearOrder(o);say('+$'+o.price+'. '+o.name+' will hit you up again.',4);save()}],['Cancel delivery',()=>clearOrder(o)]])}});

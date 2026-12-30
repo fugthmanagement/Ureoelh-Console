@@ -35,6 +35,20 @@ jobs:
       - run: node tests/city-device-core.cjs
       - run: node tests/city-audio-gate.cjs
       - run: node tests/city-social.mjs
+      - run: node tests/city-game-perks.mjs
+      - run: node tests/city-phone-models.cjs
+      - run: node tests/city-police-evidence.cjs
+      - run: node tests/city-resident-dialogue.mjs
+      - run: node tests/city-injury-core.mjs
+      - run: node tests/city-firstperson-h7.mjs
+      - run: node tests/city-crew-scenario.mjs
+      - run: node tests/city-store-plan.cjs
+      - run: node tests/city-hospital.cjs
+      - run: node tests/city-airport.cjs
+      - run: node tests/city-calendar.mjs
+      - run: node tests/city-phone-service.cjs
+      - run: node tests/city-marketplace-core.mjs
+      - run: node tests/city-save-menu.cjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
       - run: node tests/cardinal-persistence.cjs

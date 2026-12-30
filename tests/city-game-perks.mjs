@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import {PERKS,normalizeBuff,buyPerk,activatePerk,stepPerks,perkEffects,cancelPerk} from '../public/city-game-buff-core.js';
+import {ledger,recordContact,bookView} from '../public/city-hustle-book.js';
+let s={cash:100,items:[],customers:[{name:'Sam',rid:4,purchases:2,total:20}],hustle:{g:0,bags:0,who:'Morgan',debt:20}};
+assert.equal(bookView(s,'customer').length,1);assert.equal(bookView(s,'supplier').length,1);
+recordContact(s,{id:4,name:'Sam',role:'customer',count:1,total:10,clock:30});recordContact(s,{id:5,name:'Sam',role:'customer',count:1,total:10,clock:40});assert.equal(bookView(s,'customer').length,2);assert.equal(bookView(s,'customer').find(r=>r.id===4).count,3);assert.equal(ledger(s).receipts.length,2);
+assert.equal(perkEffects(s).damage,1);assert.ok(buyPerk(s,'volium',4).ok);assert.equal(s.cash,65);assert.ok(buyPerk(s,'rushleaf',4).ok);let v=s.items[0];assert.ok(activatePerk(s,v).ok);assert.equal(s.items.length,1);assert.equal(perkEffects(s).damage,PERKS.volium.damage);assert.ok(!activatePerk(s,s.items[0]).ok);assert.equal(perkEffects(s).speed,PERKS.volium.speed);for(let i=0;i<64;i++)stepPerks(s,.5);assert.equal(perkEffects(s).damage,1);assert.ok(perkEffects(s).recovery>0);for(let i=0;i<36;i++)stepPerks(s,.5);assert.ok(activatePerk(s,s.items[0]).ok);assert.ok(cancelPerk(s));assert.equal(perkEffects(s).speed,1);assert.equal(normalizeBuff({gamePerk:{id:'bad',remaining:4,recovery:NaN}}).id,null);
+console.log('PASS game-only consumables: inventory and cash, one active effect, time/recovery, safe cancellation, recorded supplier/customer history and stable IDs');

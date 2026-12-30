@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../public/city-device-core.js'),'utf8').replace(/\bexport /g,'')+'\nglobalThis.D={PHONE_PLANS,serviceState,fallbackMonth,activePlan,setPlan,payService,networkState};';
+const context={};vm.runInNewContext(src,context);const D=context.D,s={cash:12,bank:14,clock:0};
+assert.equal(D.fallbackMonth(s),'2025-01');const jan='2025-01',feb='2025-02',mar='2025-03';
+assert.equal(D.networkState(s,jan).online,false);assert.equal(D.networkState(s,jan,true).label,'Wi-Fi');
+assert.equal(D.setPlan(s,'basic',false),true);assert.ok(D.payService(s,jan).ok);assert.equal(s.cash,11);assert.equal(D.activePlan(s,jan).price,1);assert.equal(D.payService(s,jan).reason,'paid');
+D.setPlan(s,'premium',true);assert.equal(D.networkState(s,jan).speed,2,'switch cannot double charge/alter paid month');assert.equal(D.activePlan(s,feb),null);
+const pay=D.payService(s,feb,{method:'bank',automatic:true});assert.ok(pay.ok);assert.equal(s.bank,9);assert.equal(D.networkState(s,feb).speed,50);assert.equal(D.payService(s,feb,{method:'bank',automatic:true}).reason,'paid');
+let r=D.serviceState(s);r.data=false;assert.equal(D.networkState(s,feb).online,false);assert.equal(D.networkState(s,feb,true).online,true);r.data=true;
+D.setPlan(s,null,false);assert.equal(D.networkState(s,feb).online,true,'cancellation keeps paid month');assert.equal(D.networkState(s,mar).online,false);
+D.setPlan(s,'standard',true);s.bank=0;assert.equal(D.payService(s,mar,{method:'bank',automatic:true}).reason,'funds');s.bank=10;assert.equal(D.payService(s,mar,{method:'bank',automatic:true}).reason,'attempted');assert.equal(s.bank,10);assert.ok(D.payService(s,mar,{method:'bank'}).ok);assert.equal(s.bank,7);
+const restore=JSON.parse(JSON.stringify(s));assert.equal(D.payService(restore,mar,{method:'bank',automatic:true}).reason,'paid');assert.equal(D.networkState(restore,mar).speed,15);
+const upgrade=fs.readFileSync(path.join(__dirname,'../public/city-upgrade.js'),'utf8');assert.doesNotMatch(upgrade,/radioBtn|musicBus|allowLegacy|function music\(/);assert.match(upgrade,/export function sfx/);assert.match(upgrade,/sfx\('engine'\)/);
+console.log('PASS monthly fictional service billing, single debit, plan renewal/cancellation, insufficient funds, persisted usage, connection speed, legacy autoplay removed and SFX retained');

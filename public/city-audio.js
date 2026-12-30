@@ -1,6 +1,6 @@
 // Maverick City Radio: CC0 local soundtrack, streaming player, downloads, offline caching and original procedural SFX.
-import {G,say,save} from './city3d.js?v=304';
-import './city-devices.js?v=304';
+import {G,say,save} from './city3d.js?v=305';
+import './city-devices.js?v=305';
 const BASE='./audio/maverick-city/',CACHE='maverick-city-radio-v1',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let sceneMode='menu',tracks=[],index=0,unlocked=false,musicRequested=false,ctx=null,master=null,sfxGain=null,loading=false,lastMaster=-1,lastSfx=-1;
 const audio=new Audio();audio.preload='none';audio.loop=false;audio.volume=.7;
@@ -30,7 +30,7 @@ seek.oninput=()=>{audio.currentTime=Number(seek.value);timeLabel.textContent=fmt
 function renderList(){if(!list||!tracks.length)return;list.replaceChildren();tracks.forEach((t,i)=>{const row=document.createElement('div');row.className='track'+(i===index?' active':'');const num=document.createElement('small');num.textContent=String(i+1).padStart(2,'0');const b=document.createElement('button');b.innerHTML='';const strong=document.createElement('strong');strong.textContent=t.title;const sub=document.createElement('small');sub.textContent=t.mood+' · '+t.artist;b.append(strong,sub);b.onclick=()=>{loadTrack(i,musicRequested)};const a=document.createElement('a');a.href=BASE+t.file;a.download=t.file;a.textContent='↓';a.setAttribute('aria-label','Download '+t.title);row.append(num,b,a);list.append(row)});if(tracks[index]){download.href=BASE+tracks[index].file;download.download=tracks[index].file}}
 const allowed=()=>!!G.playing&&!!G.devices?.canPlayMusic?.();
 const gadget=root.querySelector('#mvrdevice'),equipBtn=root.querySelector('#mvrequip');
-function syncDevice(){const headset=G.devices?.headset?.(),have=G.devices?.carried?.('headphones')||G.devices?.carried?.('earbuds');gadget.textContent='Battery '+Math.floor(G.devices?.battery?.()||0)+'% · '+(headset?'Headphones worn':have?'Equip headphones or earbuds':'Buy headphones or earbuds at S.A.E.');equipBtn.hidden=!!headset||!have;playBtn.disabled=!allowed();}
+function syncDevice(){const headset=G.devices?.headset?.(),have=G.devices?.carried?.('headphones')||G.devices?.carried?.('earbuds');gadget.textContent='Battery '+Math.floor(G.devices?.battery?.()||0)+'%'+(G.devices?.isCharging?.()?' ⚡ charging':'')+' · '+(headset?'Headphones worn':have?'Equip headphones or earbuds':'Buy headphones or earbuds at S.A.E.');equipBtn.hidden=!!headset||!have;playBtn.disabled=!allowed();}
 equipBtn.onclick=()=>{const item=G.devices?.carried?.('headphones')||G.devices?.carried?.('earbuds');if(item)G.devices.equip(item.id);syncDevice()};
 function tryPlay(){if(!allowed()||!musicRequested||!tracks.length||sceneMode!=='game')return false;if(!audio.src)loadTrack(index,false);audio.play().catch(()=>{musicRequested=false;playBtn.textContent='▶ Play';if(!root.hidden)say('Audio could not start. Tap Play again.',2)});return true}
 function stop(){musicRequested=false;audio.pause();if(typeof playBtn!=='undefined')playBtn.textContent='▶ Play';persist()}

@@ -1,9 +1,9 @@
 /* Streamed environment fixtures: actionable objects, shared AI affordances,
  * bounded live planar mirrors using the real animated scene, and restroom needs. */
 import * as T from './vendor/three.module.js';
-import {G,walk,say,panel,save} from './city3d.js?v=304';
-import {createWorldAffordances} from './city-world-affordances.js?v=304';
-import {RESTROOM_ACTIONS,updateNeeds,chooseNeed,createToiletState,finishNeed} from './city-fixture-core.js?v=304';
+import {G,walk,say,panel,save} from './city3d.js?v=305';
+import {createWorldAffordances} from './city-world-affordances.js?v=305';
+import {RESTROOM_ACTIONS,updateNeeds,chooseNeed,createToiletState,finishNeed} from './city-fixture-core.js?v=305';
 
 const propAffordances=createWorldAffordances();
 const fixtures=new Map(),mirrors=new Map(),sessions=new Map(),jobs=new Map(),geo=new T.BoxGeometry(1,1,1),mats=new Map();
@@ -45,7 +45,7 @@ function finish(f,result){
  G.events?.emit?.('fixture-use',{fixtureId:f.id,actorId:a===G.hero?'player':resident?.rid??a.id,action:result.action,phase:'completed'});
 }
 function removeFixture(f){if(!f)return;const user=f.state.status.user;if(user)clearSession(user);for(const [a,j] of jobs)if(j.fixture===f)jobs.delete(a);if(fixtures.get(f.id)===f){fixtures.delete(f.id);propAffordances.allObjects.delete(f.id)}delete f.mesh.userData.cityAffordance;delete f.mesh.cityActions;f.mesh.removeFromParent()}
-function removeMirror(m){if(!m)return;m.target?.dispose();m.mesh.geometry.dispose();m.mesh.material.dispose();m.mesh.removeFromParent();if(mirrors.get(m.id)===m){mirrors.delete(m.id);propAffordances.allObjects.delete(m.id)}}
+function removeMirror(m){if(!m)return;m.target?.dispose();m.mesh.geometry.dispose();(m.material||m.mesh.material).dispose();m.mesh.removeFromParent();if(mirrors.get(m.id)===m){mirrors.delete(m.id);propAffordances.allObjects.delete(m.id)}}
 export function detach(parent){propAffordances.detach(parent);for(const f of fixtures.values())if(under(f.mesh,parent))removeFixture(f);for(const m of mirrors.values())if(under(m.mesh,parent))removeMirror(m)}
 function under(o,p){for(let n=o;n;n=n.parent)if(n===p)return true;return false}
 function closeMirror(a,m){const p=world(m.mesh),h=actorOf(a).position;return attached(m.mesh,true)&&Math.abs(h.y-(p.y-1.68))<1.0&&planar(h,p)<2.0}
@@ -92,14 +92,15 @@ const fragment=`
  }
 `;
 function reflect(m,renderer,scene,camera){
- if(reflecting||!G.playing||G.car||G.ride||!camera.isPerspectiveCamera||camera!==G.camera||!attached(m.mesh,true))return;
+ const occupied=G.car||G.ride||null,vehicleMirror=!!m.vehicle;
+ if(reflecting||!G.playing||!camera.isPerspectiveCamera||camera!==G.camera||!attached(m.mesh,true)||vehicleMirror&&(occupied!==m.vehicle||!G.firstPersonView?.active?.()||G.hero.parent!==m.vehicle.g)||!vehicleMirror&&occupied)return;
  const clock=performance.now(),frame=G.h7Time??clock;
  // At most one extra low-resolution render every 66 ms, and only for a mirror
  // in the actual renderer's frustum, facing the current room/camera, nearby.
  if(lastMirrorFrame===frame||clock-lastMirrorRender<66)return;
  m.mesh.updateWorldMatrix(true,false);const p=new T.Vector3().setFromMatrixPosition(m.mesh.matrixWorld),eye=new T.Vector3().setFromMatrixPosition(camera.matrixWorld),normal=new T.Vector3(0,0,1).applyMatrix3(new T.Matrix3().getNormalMatrix(m.mesh.matrixWorld)).normalize();
- const inside=G.interiorContext?.(G.hero.position);
- if(!inside||Math.abs(p.x-inside.x)>inside.w+.25||Math.abs(p.z-inside.z)>inside.d+.25||p.y<inside.y||p.y>inside.y+inside.ceilingHeight||eye.distanceToSquared(p)>40||G.hero.position.distanceToSquared(p)>30||eye.clone().sub(p).dot(normal)<=.01)return;
+ const inside=G.interiorContext?.(G.hero.position),heroPoint=G.hero.getWorldPosition(new T.Vector3());
+ if((!vehicleMirror&&(!inside||Math.abs(p.x-inside.x)>inside.w+.25||Math.abs(p.z-inside.z)>inside.d+.25||p.y<inside.y||p.y>inside.y+inside.ceilingHeight))||eye.distanceToSquared(p)>(vehicleMirror?5:40)||heroPoint.distanceToSquared(p)>(vehicleMirror?5:30)||eye.clone().sub(p).dot(normal)<=.01)return;
  const view=eye.clone().sub(p),c=m.virtual;
  // Plane-reflected eye, target and up transform the REAL camera, not a
  // stationary second avatar. Reflected poses, clothes and scene share geometry.
@@ -124,11 +125,11 @@ function reflect(m,renderer,scene,camera){
   m.mesh.material.uniforms.ready.value=1;m.renders++;m.eye.copy(c.position);m.lastSeen=now;
  }finally{renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=shadows;renderer.setRenderTarget(previous,cube,level);for(const o of hidden)o.visible=true;G.hero.visible=heroVisible;if(firstRig)firstRig.visible=rig;reflecting=false}
 }
-export function attachMirror({parent,id,x=0,y=1.77,z=0,width=1.14,height=1.22,yaw=0,keep=false}={}){
+export function attachMirror({parent,id,x=0,y=1.77,z=0,width=1.14,height=1.22,yaw=0,keep=false,vehicle=null,onGroom=null}={}){
  if(!parent||!id)return null;removeMirror(mirrors.get(id));const textureMatrix=new T.Matrix4();
  const material=new T.ShaderMaterial({uniforms:{mirrorMap:{value:null},textureMatrix:{value:textureMatrix},ready:{value:0}},vertexShader:vertex,fragmentShader:fragment,toneMapped:false});
  const mesh=new T.Mesh(new T.PlaneGeometry(width,height),material);mesh.name='Live planar mirror · '+id;mesh.position.set(x,y,z);mesh.rotation.y=yaw;parent.add(mesh);mesh.userData.cityMirror=true;
- const m={id,type:'mirror',mesh,worldPoint:()=>world(mesh),actions:{groom:{label:'Groom hair'}},use(actor,action){if(actorOf(actor)!==G.hero||action!=='groom'||!closeMirror(G.hero,m))return false;groomMenu(m);return true},textureMatrix,virtual:new T.PerspectiveCamera(),target:null,renders:0,eye:new T.Vector3(),lastSeen:now,keep};mesh.onBeforeRender=(renderer,scene,camera)=>reflect(m,renderer,scene,camera);mirrors.set(id,m);propAffordances.allObjects.set(id,m);return m;
+ const m={id,type:'mirror',mesh,material,vehicle,worldPoint:()=>world(mesh),actions:{groom:{label:'Groom hair'}},use(actor,action){if(actorOf(actor)!==G.hero||action!=='groom')return false;if(vehicle)return !!onGroom?.();if(!closeMirror(G.hero,m))return false;groomMenu(m);return true},textureMatrix,virtual:new T.PerspectiveCamera(),target:null,renders:0,eye:new T.Vector3(),lastSeen:now,keep};mesh.onBeforeRender=(renderer,scene,camera)=>reflect(m,renderer,scene,camera);mirrors.set(id,m);propAffordances.allObjects.set(id,m);return m;
 }
 function route(f,actor,to=world(f.approach)){
  const coords=actor.position,nav=G.habitatFloors;

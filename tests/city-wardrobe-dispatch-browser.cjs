@@ -24,7 +24,7 @@ try{
  await click('Outfit storage');await click('Backpack wardrobe');await panel.getByRole('button',{name:/^Wear 1:/}).click();
  assert.equal(await page.evaluate(()=>window.__city.s.look.pants),'#294b80');
  await panel.getByRole('button',{name:'Close',exact:true}).click();
- const vehicle=await page.evaluate(async()=>{const G=window.__city,{spawnCar}=await import('/city-cars.js?v=304');G.hero.position.set(22,0,22);G.cityLandmarks.close?.();const c=spawnCar(0,'#555555',24,22);G.register(c);G.wardrobe.openStorage();return c.kind.name+' #'+(c.reg+1)});
+ const vehicle=await page.evaluate(async()=>{const G=window.__city,{spawnCar}=await import('/city-cars.js?v=305');G.hero.position.set(22,0,22);G.cityLandmarks.close?.();const c=spawnCar(0,'#555555',24,22);G.register(c);G.wardrobe.openStorage();return c.kind.name+' #'+(c.reg+1)});
  await click(vehicle);await click('Save current outfit');await panel.getByRole('button',{name:'Close',exact:true}).click();
  const saved=await page.evaluate(()=>{const G=window.__city;return JSON.parse(JSON.stringify(G.s.garage[0].outfits[0]))});assert.equal(saved.look.shoes,'#f4f1ea');
  await page.evaluate(()=>{const G=window.__city;G.dispatch.reportPlayer('Scanner witness test',{x:22,z:22},'witness');G.hustle.open()});

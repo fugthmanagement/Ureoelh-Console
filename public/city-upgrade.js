@@ -1,15 +1,13 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=304';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=305';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
 /* ---------- audio: everything is synthesised here, so it works offline and uses no licensed songs ---------- */
-let ac=null,master,musicBus,sfxBus,noise,step=0,nextNote=0,station=0,radio=false;
-export const STATIONS=[{name:'West Side FM',bpm:92,root:41,scale:[0,3,5,7,10],lead:'sawtooth'},{name:'Bay Bounce 104',bpm:102,root:38,scale:[0,2,3,7,9],lead:'square'},{name:'Night Drive',bpm:80,root:43,scale:[0,3,7,8,10],lead:'triangle'}];
-const hz=m=>440*2**((m-69)/12);
-function start(){if(ac){ac.resume?.().catch(()=>{});return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}master=ac.createGain();master.connect(ac.destination);musicBus=ac.createGain();musicBus.connect(master);sfxBus=ac.createGain();sfxBus.connect(master);
+let ac=null,master,sfxBus,noise;
+function start(){if(ac){ac.resume?.().catch(()=>{});return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}master=ac.createGain();master.connect(ac.destination);sfxBus=ac.createGain();sfxBus.connect(master);
  noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
 addEventListener('pointerdown',start,true);addEventListener('keydown',start,true);
 function tone(bus,f,t,dur,vol,type='sine',to){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.02)}
@@ -17,17 +15,10 @@ function hiss(bus,t,dur,vol,freq,type='highpass'){const s=ac.createBufferSource(
 export function sfx(kind){if(!ac||ac.state!=='running')return;const t=ac.currentTime;
  if(kind==='step')hiss(sfxBus,t,.06,.18,700,'lowpass');else if(kind==='splash')hiss(sfxBus,t,.35,.3,1200,'bandpass');else if(kind==='punch'){tone(sfxBus,130,t,.12,.6,'sine',50);hiss(sfxBus,t,.05,.25,500,'lowpass')}
  else if(kind==='shot'){hiss(sfxBus,t,.22,.8,900,'lowpass');tone(sfxBus,180,t,.15,.5,'square',40)}else if(kind==='cash'){tone(sfxBus,1200,t,.08,.2,'square');tone(sfxBus,1700,t+.08,.12,.2,'square')}else if(kind==='engine')tone(sfxBus,55+Math.abs(G.car?.v||0)*3,t,.13,.1,'sawtooth')}
-function music(){const st=STATIONS[station],len=60/st.bpm/4;if(nextNote<ac.currentTime)nextNote=ac.currentTime+.05;
- while(nextNote<ac.currentTime+.25){const s=step%64,bar=s%16,t=nextNote,chord=[0,0,3,4][(s/16)|0];
-  if(bar===0||bar===7||bar===10)tone(musicBus,110,t,.18,.7,'sine',42);if(bar===4||bar===12){hiss(musicBus,t,.14,.35,1500);tone(musicBus,190,t,.09,.2,'triangle')}if(bar%2===0)hiss(musicBus,t,.03,bar%4?.12:.07,7000);
-  if([0,3,6,10,13].includes(bar))tone(musicBus,hz(st.root+st.scale[chord]+(bar===13?12:0)),t,len*2.4,.32,'triangle');
-  if(s%32>7&&[0,2,5,8,11,14].includes(bar))tone(musicBus,hz(st.root+36+st.scale[(s*5+chord*3)%5]),t,len*1.6,.055,st.lead);
-  if(bar===0)for(const n of [0,2,4])tone(musicBus,hz(st.root+24+st.scale[(chord+n)%5]),t,len*14,.035,'sawtooth');step++;nextNote+=len}}
-const radioBtn=el('button','position:fixed;left:150px;top:10px;z-index:6;height:36px;border-radius:10px;border:1px solid #7de;background:#0b1424cc;color:#fff;font:700 12px system-ui;padding:0 10px','📻 Off');radioBtn.hidden=true;
-radioBtn.onclick=()=>{start();if(!radio){radio=true;station=0}else if(++station>=STATIONS.length){station=0;radio=false}step=0;say(radio?'📻 '+STATIONS[station].name:'Radio off.',2)};
-let wasCar=false,stride=0,lastAmmo=null,lastCash=null,swing=0,engine=0,last=new T.Vector3();
-setInterval(()=>{if(!ac||ac.state!=='running')return;const s=G.s?.settings||{},menu=!G.playing;master.gain.value=(s.master??100)/100;const allowLegacy=(!G.cityAudio&&radio)||(menu&&!G.cityAudio?.isActive?.());musicBus.gain.value=allowLegacy?(s.music??70)/100*.5:0;sfxBus.gain.value=(s.sfx??85)/100;
- if(document.hidden)return;if(allowLegacy)music()},100);
+// Radio lives exclusively in the purchased smartphone Music app. Legacy
+// audio context is retained only for footsteps, engine and game sound effects.
+let stride=0,lastAmmo=null,swing=0,engine=0,last=new T.Vector3();
+setInterval(()=>{if(!ac||ac.state!=='running')return;const s=G.s?.settings||{};master.gain.value=(s.master??100)/100;sfxBus.gain.value=(s.sfx??85)/100;},100);
 const attack=G.attack;G.attack=(...a)=>{const gun=G.combatLabel==='Shoot',before=G.s.ammo;attack?.(...a);if(performance.now()-swing>350){swing=performance.now();if(!gun)sfx('punch')}};
 
 /* ---------- top-right weapon button (opens the wheel) and camera button under it ---------- */
@@ -49,17 +40,8 @@ G.useHeroPhysicsModel=()=>{G.hero.userData.citySkinActive=false;G.hero.userData.
 /* ---------- movement: sprint lean (water animation is handled by the water physics system) ---------- */
 function animate(t,speed){const g=G.hero;if(G.swim||g.userData.swimming||G.ragdoll?.bodies.has(g)||G.heroDown>0||g.userData.fall)return;if(speed>10&&!G.aiming){g.rotation.x=.18;walk(g,true,t*1.5);for(const j of [...g.legs,...g.arms])j.rotation.x*=1.32}else if(!G.aiming)g.rotation.x=0}
 
-/* ---------- hits: knockback by weapon, stumble, the struck part jerks, falls slide and tumble ---------- */
-const FORCE={Fists:1.6,Bat:3.2,Pistol:2.6,Revolver:4,Uzi:2,SMG:2.2,Shotgun:8,Carbine:5},bodies=[];
-function impact(n,force,from){const p=n.g.position,dx=p.x-from.x,dz=p.z-from.z,l=Math.hypot(dx,dz)||1,part=['arm0','arm1','leg0','leg1','torso'][Math.random()*5|0];bodies.push({n,vx:dx/l*force*2.2,vz:dz/l*force*2.2,vy:n.down?Math.min(5,force*.7):0,t:0,part,spin:(Math.random()-.5)*force*.4,force})}
-const hurt=G.hurt;G.hurt=(n,d,car)=>{const was=n.down;hurt?.(n,d,car);if(was||n.down||n.vehicle)return;impact(n,car?Math.min(12,Math.abs(G.car?.v||8)):FORCE[S().weapon||'Fists']||2,(G.car?.g||G.ride?.g||G.hero).position)};
-function physics(dt){for(let i=bodies.length-1;i>=0;i--){const b=bodies[i],g=b.n.g;b.t+=dt;move(g.position,b.vx*dt,b.vz*dt);b.vx*=Math.exp(-dt*5);b.vz*=Math.exp(-dt*5);const k=Math.max(0,1-b.t*2.2),limb=b.part[0]==='a'?g.arms[+b.part[3]]:b.part[0]==='l'?g.legs[+b.part[3]]:null;
-  if(limb){limb.rotation.x-=k*b.force*.28;limb.rotation.z=(b.part.endsWith('0')?-1:1)*k*b.force*.12}
-  if(b.n.down){b.vy-=18*dt;g.position.y=Math.max(.3,g.position.y+b.vy*dt);g.rotation.x=Math.max(-1.5,-b.t*5);g.rotation.z=b.spin*Math.min(1,b.t*2)}else{g.rotation.x=-k*b.force*.09;g.rotation.z=b.spin*k*.3}
-  if(b.t>.9){if(!b.n.down){g.rotation.x=g.rotation.z=0;for(const a of [...g.arms,...g.legs])a.rotation.z=0}bodies.splice(i,1)}}
- for(const n of G.people||[])if(!n.down&&n.g.userData.wasDown){n.g.rotation.x=n.g.rotation.z=0;n.g.position.y=0;for(const a of [...n.g.arms,...n.g.legs])a.rotation.set(0,0,0)}for(const n of G.people||[])n.g.userData.wasDown=!!n.down}
-let lastHp=100,stagger=0;
-
+/* ---------- compatibility: game injury state owns hit presentations ---------- */
+const impact=(n,force,from)=>G.injury?.react?.(n,{region:'core',force,stagger:.32},from);
 /* ---------- citations: misdemeanours get a ticket, felonies get stars ---------- */
 const MISD=/shoplift|assault\.|jaywalk|disorder|trespass|graffiti|litter|speed/i;let ticket=null;
 const crime=G.crime;G.crime=(n=1,why='',...rest)=>crime?.(n,why,...rest);
@@ -99,10 +81,8 @@ function missions(){const s=S();if(s.chapter<2||G.manual)return;s.atHome=current
  if(s.line)return;const a=plan(s);if(a){if(a.id!==current){current=a.id;say('New mission: '+a.text,5)}G.objective={text:a.text,at:a.at}}}
 
 G.hooks.push((dt,t)=>{if(!G.playing)return;const p=h(),speed=Math.min(30,p.distanceTo(last)/Math.max(dt,.001));last.copy(p);
- wbtn.hidden=!!G.car;wbtn.textContent=ICONS[S().weapon||'Fists']||'👊';radioBtn.hidden=!(G.car||S().phone||radio);radioBtn.textContent=radio?'📻 '+STATIONS[station].name:'📻 Off';
- if(!!G.car!==wasCar){wasCar=!!G.car;if(G.car){radio=true;step=0}else radio=false}
+ wbtn.hidden=!!G.car;wbtn.textContent=ICONS[S().weapon||'Fists']||'👊';
  if(G.car){if((engine-=dt)<0){engine=.11;sfx('engine')}}else if(speed>1&&(stride-=dt)<0){stride=speed>10?.25:.45;sfx(G.swim?'splash':'step')}
  const ammo=S().ammo;if(lastAmmo!==null&&ammo<lastAmmo&&lastAmmo-ammo<3)sfx('shot');lastAmmo=ammo;
- const hp=S().hp??100;if(hp<lastHp-3)stagger=.45;lastHp=hp;if(stagger>0&&!G.swim&&!G.heroDown){stagger-=dt;G.hero.rotation.z=Math.sin(stagger*28)*stagger*.5;G.hero.userData.fall=1}else if(G.hero.userData.fall){G.hero.userData.fall=0;G.hero.rotation.z=0}
- if(!G.car)animate(t,speed);if((dressTick-=dt)<0){dressTick=1;dressUp()}physics(dt);police(dt,t);doors();missions()});
+ if(!G.car)animate(t,speed);if((dressTick-=dt)<0){dressTick=1;dressUp()}police(dt,t);doors();missions()});
 G.upgrade={plan,sfx,impact,meals};

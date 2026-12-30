@@ -1,7 +1,7 @@
 // The city runs itself: GOAP police who ask what happened, homeless, hood life, gang drive-bys, heavier traffic.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,panel,say} from './city3d.js?v=304';
-import {spawnCar,ensureDriver} from './city-cars.js?v=304';
+import {G,person,walk,move,panel,say} from './city3d.js?v=305';
+import {spawnCar,ensureDriver} from './city-cars.js?v=305';
 import {agent} from './goap.js?v=1';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],S=()=>G.s,HALF=166;
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,closed=()=>document.getElementById('panel').hidden;
@@ -9,7 +9,7 @@ let T0=0;
 const reports=new Map();
 G.report=(type,who,pos,detail={})=>{if(!pos)return;const id=who?.rid??who?.name??type,key=type+':'+id+(detail.encounterId?':'+detail.encounterId:'');if(T0-(reports.get(key)??-999)<15)return;reports.set(key,T0);
  G.events?.emit('npc-incident',{kind:type,actorId:who?.rid,position:{x:pos.x,z:pos.z},...detail})};
-const goTo=(g,x,z,speed,dt,near=1.6)=>{const p=g.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<near){walk(g,false,T0);return true}const bx=p.x,bz=p.z;move(p,dx/d*speed*dt,dz/d*speed*dt);if(Math.hypot(p.x-bx,p.z-bz)<speed*dt*.3)move(p,-dz/d*speed*dt,dx/d*speed*dt);g.rotation.y=Math.atan2(dx,dz);walk(g,true,T0);return false};
+const goTo=(g,x,z,speed,dt,near=1.6)=>{speed*=G.injury?.moveScale(g)??1;const p=g.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<near){walk(g,false,T0);return true}if(G.traffic?.canCross&&!G.traffic.canCross(p,{x,z})){walk(g,false,T0);return false}const bx=p.x,bz=p.z;move(p,dx/d*speed*dt,dz/d*speed*dt);if(Math.hypot(p.x-bx,p.z-bz)<speed*dt*.3)move(p,-dz/d*speed*dt,dx/d*speed*dt);g.rotation.y=Math.atan2(dx,dz);walk(g,true,T0);return false};
 /* ---------- homeless: their own goals ---------- */
 const bums=[];
 function makeHomeless(x,z){const g=person(pick(['#5a5347','#48503e','#564048']));g.position.set(x,0,z);if(!G.population?.claim(g,{role:'civilian',job:'unemployed',key:'homeless-'+x+','+z})){G.scene.remove(g);return}const card=new T.Mesh(new T.BoxGeometry(1.8,.08,1),new T.MeshStandardMaterial({color:'#9a7a4a'}));card.position.set(x,.1,z);G.scene.add(card);const home={x,z};
@@ -59,7 +59,7 @@ function finish(e,reason='completed'){if(!encounters.has(e.id))return;encounters
 }
 const valid=(n,e)=>n?.g?.parent===G.scene&&n.encounterId===e.id&&n.activityOverride==='npc-'+e.kind&&!n.angry&&!n.crew&&!n.calling&&!n.down;
 function face(a,b){a.g.rotation.y=Math.atan2(b.g.position.x-a.g.position.x,b.g.position.z-a.g.position.z)}
-function approachPeer(a,b,dt,speed){const p=a.g.position,q=b.g.position,d=distance(p,q);if(d<2.6){walk(a.g,false,T0);face(a,b);return}const step=Math.min((d-2.35)*.5,speed*dt);if(step<=0)return;if(G.traffic?.canCross&&!G.traffic.canCross(p,q)){walk(a.g,false,T0);return}const x=p.x,z=p.z;move(p,(q.x-x)/d*step,(q.z-z)/d*step);face(a,b);walk(a.g,distance(p,{x,z})>.01,T0)}
+function approachPeer(a,b,dt,speed){const p=a.g.position,q=b.g.position,d=distance(p,q);if(d<2.6){walk(a.g,false,T0);face(a,b);return}const step=Math.min((d-2.35)*.5,speed*(G.injury?.moveScale(a)??1)*dt);if(step<=0)return;if(G.traffic?.canCross&&!G.traffic.canCross(p,q,{actor:a})){walk(a.g,false,T0);return}const x=p.x,z=p.z;move(p,(q.x-x)/d*step,(q.z-z)/d*step);face(a,b);walk(a.g,distance(p,{x,z})>.01,T0)}
 function turn(e,state){e.stage=state;e.stageTime=0;event(e,state)}
 function peerTick(e,dt){if(!valid(e.a,e)||!valid(e.b,e)){finish(e,e.hits?'injury-or-interruption':'interrupted');return}e.elapsed+=dt;e.stageTime+=dt;const [a,b]=[e.a,e.b],d=distance(a.g.position,b.g.position);
  if(e.elapsed>30||!G.los(a.g.position,b.g.position)){finish(e,'separated');return}

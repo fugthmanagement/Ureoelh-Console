@@ -1,8 +1,8 @@
 // One fixed control layout: every button has its own slot, so nothing can sit on top of anything else.
-import {G} from './city3d.js?v=304';
+import {G} from './city3d.js?v=305';
 const $=id=>document.getElementById(id),acts=$('acts'),act=$('act'),run=$('run'),stick=$('stick'),drive=$('drive');
 const make=(id,text,parent)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;parent.append(b);return b};
-const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),manualAim=make('freeAimBtn','Aim',acts),more=make('moreBtn','⋯',document.body);
+const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),manualAim=make('freeAimBtn','Aim',acts),more=make('moreBtn','',document.body);
 const tray=document.createElement('div');tray.id='tray';tray.hidden=true;document.body.append(tray);
 const css=document.createElement('style');css.textContent=`
 #acts{grid-template-columns:repeat(3,var(--ctl))!important;grid-auto-rows:var(--ctl);gap:6px;--ctl:clamp(42px,13vw,62px);pointer-events:none;z-index:5}
@@ -16,7 +16,7 @@ const css=document.createElement('style');css.textContent=`
 #mission{top:auto!important;bottom:10px!important;width:max-content;max-width:min(440px,calc(100vw - 300px))!important;font-size:12px;line-height:1.3;white-space:normal!important;text-align:center;z-index:4}
 #mission:empty{display:none}
 @media(orientation:portrait){#mission{bottom:calc(150px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 100px)!important}}
-#moreBtn{position:fixed;right:62px;top:10px;width:44px;height:38px;padding:0;z-index:6}
+#moreBtn{position:fixed;right:62px;top:10px;width:44px;height:38px;padding:0;z-index:6;display:grid;place-items:center}#moreBtn svg{width:23px;height:23px;pointer-events:none}#moreBtn[hidden]{display:none!important}
 #tray{position:fixed;right:10px;top:54px;z-index:9;display:flex;flex-direction:column;align-items:stretch;gap:6px;max-height:60vh;overflow:auto;padding:8px;background:#0b1024f5;border:1px solid #39e8ff;border-radius:14px}
 #tray>button{position:static!important;transform:none!important;width:150px!important;min-height:40px;height:auto!important;margin:0;font-size:14px!important;border-radius:10px!important}
 #sideRing{top:150px!important}
@@ -28,9 +28,14 @@ const css=document.createElement('style');css.textContent=`
 #drive{gap:6px;left:10px}#drive button{width:clamp(42px,13vw,70px);height:clamp(42px,13vw,70px)}`;
 document.head.append(css);
 /* utility buttons live in one tray instead of floating over the game */
-const UTIL=b=>b.id==='diveBtn'||b.id==='camBtn'||b.id==='cityViewToggle'||b.id==='rideBtn'||b.id==='mvradio-launch'||/^(📱|🎒|🎬|📻|3D city|🎨)/.test(b.textContent.trim());
-function gather(){const weapon=$('weaponBtn');if(weapon&&weapon.parentNode!==document.body)document.body.append(weapon);for(const id of ['itemsWheelBtn','robBtn']){const item=$(id);if(item&&item.parentNode!==tray)tray.append(item);}for(const b of document.querySelectorAll('body>button'))if(b!==more&&UTIL(b))tray.append(b);
- for(const id of ['sellBtn']){const b=$(id);if(b&&b.parentNode!==acts)acts.append(b)}}
+// A true inventory-shaped tray control; music can only be launched in the phone app.
+const ICONS={bag:'<path d="M9 5V3h6v2M6 8V7q0-2 2-2h8q2 0 2 2v1M5 8h14v13H5zM8 14h8v5H8zM5 11H3v7h2m14-7h2v7h-2"/>',pocket:'<path d="M4 4h16v13l-8 4-8-4zM4 8h16M9 11h6"/>',duffel:'<path d="M3 9h18v10H3zM8 9V6h8v3M6 9v10m12-10v10"/>'};
+let iconMode=null;function syncTrayIcon(){const mode=G.s.bag==='backpack'?'bag':G.s.bag==='duffel'?'duffel':'pocket';if(mode!==iconMode){iconMode=mode;const name=mode==='bag'?'Backpack':mode==='duffel'?'Duffel':'Pockets';more.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[mode]+'</svg>';more.setAttribute('aria-label',name+' & quick controls');more.title=name+' & quick controls';}more.setAttribute('aria-expanded',String(!tray.hidden));}
+more.setAttribute('aria-controls','tray');tray.setAttribute('role','group');tray.setAttribute('aria-label','Inventory and quick controls');
+const legacyMusic=b=>b.id==='mvradio-launch'||b.id==='radioBtn'||/^📻/.test(b.textContent.trim())||/^(radio|music|audio)(?:\s|$)/i.test(b.textContent.trim());
+const UTIL=b=>b.id==='diveBtn'||b.id==='camBtn'||b.id==='cityViewToggle'||b.id==='cityVehicleMirror'||b.id==='rideBtn'||/^(📱|🎒|🎬|3D city|🎨)/.test(b.textContent.trim());
+function gather(){const weapon=$('weaponBtn');if(weapon&&weapon.parentNode!==document.body)document.body.append(weapon);for(const id of ['itemsWheelBtn','robBtn']){const item=$(id);if(item&&item.parentNode!==tray)tray.append(item);}for(const b of document.querySelectorAll('body>button,#tray>button')){if(legacyMusic(b)){b.remove();continue}if(b!==more&&UTIL(b)&&b.parentNode!==tray)tray.append(b)}
+ for(const id of ['sellBtn']){const b=$(id);if(b&&b.parentNode!==acts)acts.append(b)}syncTrayIcon()}
 gather();setTimeout(gather,800);setTimeout(gather,3000);setTimeout(gather,8000);
 more.onclick=()=>{tray.hidden=!tray.hidden;gather()};
 tray.addEventListener('click',()=>setTimeout(()=>tray.hidden=true,0));
@@ -53,7 +58,7 @@ G.hooks.push(()=>{const on=G.playing&&!G.cine&&!G.wheelOpen&&!G.phoneOpen&&!G.he
  if((fighting&&G.action&&SOCIAL.test(G.action.label||''))||ride)G.action=null;
  side.hidden=!on||!G.sideAction||!(car||ride);side.textContent=G.sideAction?.label||'Pickup';
  const urgentPolice=G.policeAction&&(G.wanted>0||G.held||G.court?.cases.some(c=>c.actorId==='player'&&c.status==='warrant'));
- if(!car&&!ride)G.action=G.storyAction||G.journalAction||G.contractAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.fixtureAction||G.floorAction||G.habitatAction||G.namedRoomAction||G.personalRoomAction||G.worldObjectAction||G.namedDoorAction||G.personalDoorAction||G.action||G.policeAction;
+ if(!car&&!ride)G.action=G.storyAction||G.journalAction||G.contractAction||G.pickupAction||G.airportAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.fixtureAction||G.floorAction||G.habitatAction||G.namedRoomAction||G.personalRoomAction||G.worldObjectAction||G.namedDoorAction||G.personalDoorAction||G.action||G.policeAction;
  if(car&&!riding)G.action={label:'Gas',run(){}};
  if(!on||!fireAllowed()||!$('panel').hidden)held=null;else if(held!==null)swing();
  atk.hidden=!on||!fireAllowed();atk.textContent=G.ride||G.range?.active?'Shoot':G.combatLabel||'Punch';
@@ -65,4 +70,4 @@ G.hooks.push(()=>{const on=G.playing&&!G.cine&&!G.wheelOpen&&!G.phoneOpen&&!G.he
  for(const id of ['sellBtn','diveBtn','cannonBtn']){const b=$(id);if(b&&(!on||riding))b.hidden=true;}
  if($('weaponBtn'))$('weaponBtn').hidden=!on||!!car||!!G.range?.active;if($('robBtn')&&(!on||riding||fighting||G.selectedTarget))$('robBtn').hidden=true;if($('aimBtn'))$('aimBtn').hidden=true;
  $('exitBtn').hidden=!on||!(car||ride)||!!ride?.ks;$('exitBtn').textContent=ride?'Exit ride':'Get out';
- more.hidden=!on;if(!on)tray.hidden=true;});
+ more.hidden=!on;if(!on)tray.hidden=true;syncTrayIcon();});

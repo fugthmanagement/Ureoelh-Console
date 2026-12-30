@@ -103,23 +103,27 @@ export function makeH7(shirt,opts={}){
  g.h7={profile,head,legs,arms,detail:details,hair:dreadRoots(head,profile,details),lastYaw:0,lastX:0,lastZ:0,velocity:0,turn:0,pose:'idle',poseUntil:0,phase:0,moving:false};
  styleH7(g,profile.hairStyle);return g;
 }
-export function walkH7(g,moving,t,rate=9){
+export function walkH7(g,moving,t,rate=9,motion=null){
  if(!g?.h7)return;
- const r=g.h7;r.moving=!!moving;r.phase=t*rate;
+ const r=g.h7;r.moving=!!moving;r.phase=motion?.phase??t*rate;
+ const blend=motion?(r.gaitBlend??0)+((moving?Math.min(1,motion.speed/(motion.sprint?5.5:2.6)):0)-(r.gaitBlend??0))*(1-Math.exp(-motion.dt*11)):(moving?1:0);
+ r.gaitBlend=blend;
+ if(!motion){for(let i=0;i<2;i++){const phase=t*rate+i*Math.PI,s=moving?Math.sin(phase):0;g.legs[i].rotation.x=s*.64;g.arms[i].rotation.x=-s*.61;const l=r.legs[i],a=r.arms[i];l.knee.rotation.x=moving?Math.max(0,Math.sin(phase+.65))*.65:0;l.ankle.rotation.x=moving?(-s*.26-l.knee.rotation.x*.24):0;l.toe.rotation.x=moving?Math.max(0,-Math.sin(phase+.9))*.25:0;if(r.poseUntil<=t){a.elbow.rotation.x=moving?-.12-Math.max(0,-s)*.28:0;a.wrist.rotation.x=moving?s*.07:0}}return}
+ const run=motion?.sprint?Math.min(1,motion.speed/6):0;
  for(let i=0;i<2;i++){
-  const phase=t*rate+i*Math.PI,s=moving?Math.sin(phase):0;
-  g.legs[i].rotation.x=s*.64;g.arms[i].rotation.x=-s*.61;
+  const phase=r.phase+i*Math.PI,s=Math.sin(phase)*blend;
+  g.legs[i].rotation.x=s*(.48+.22*run);g.arms[i].rotation.x=-s*(.40+.22*run);
   const l=r.legs[i],a=r.arms[i];
-  l.knee.rotation.x=moving?Math.max(0,Math.sin(phase+.65))*.65:0;
-  l.ankle.rotation.x=moving?(-s*.26-l.knee.rotation.x*.24):0;
-  l.toe.rotation.x=moving?Math.max(0,-Math.sin(phase+.9))*.25:0;
-  if(r.poseUntil<=t){a.elbow.rotation.x=moving?-.12-Math.max(0,-s)*.28:0;a.wrist.rotation.x=moving?s*.07:0}
+  l.knee.rotation.x=Math.max(0,Math.sin(phase+.65))*(.45+.36*run)*blend;
+  l.ankle.rotation.x=-s*.26-l.knee.rotation.x*.24;
+  l.toe.rotation.x=Math.max(0,-Math.sin(phase+.9))*.25*blend;
+  if(r.poseUntil<=t){a.g.rotation.z=0;a.elbow.rotation.x=-.12*blend-Math.max(0,-s)*(.24+run*.18);a.wrist.rotation.x=s*.07}
  }
 }
 export function poseH7(g,pose,t=0,strength=1,duration=.24){
  if(!g?.h7)return false;g.h7.pose=pose;g.h7.poseStrength=clamp(Number(strength)||0,0,1);g.h7.poseStart=t;g.h7.poseUntil=t+duration;return true;
 }
-export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seated=false}={}){
+export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seated=false,look=null,motion=null,aiming=false}={}){
  const r=g?.h7;if(!r)return;
  const world=g.getWorldPosition(_v),m=clamp(Math.hypot(world.x-r.lastX,world.z-r.lastZ)/Math.max(dt,.016),0,15);
  const yaw=g.rotation.y,dy=Math.atan2(Math.sin(yaw-r.lastYaw),Math.cos(yaw-r.lastYaw));
@@ -147,6 +151,21 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
   a.thumb.rotation.x=-(grip||strike>0?.71:.06);a.thumbTip.rotation.x=-(grip||strike>0?.9:.13);
  }
  if(groom){r.groomingActive=true;groomHead(r,t)}
+ // Independent gaze plus restrained idle variations. Higher-priority
+ // interaction, aiming and vehicle poses hold their existing control.
+ if(hero){
+  const free=look&&motion&&!seated&&explicit==='idle'&&!strike&&!aiming,rest=free&&motion.idle>2.5,cycle=rest?(motion.idle-2.5)%19:0,
+   stretch=rest&&!held&&cycle>6&&cycle<9?Math.sin((cycle-6)/3*Math.PI)**2:0,
+   inspect=rest&&held&&cycle>2&&cycle<4.8?Math.sin((cycle-2)/2.8*Math.PI)**2:0,
+   neck=rest&&cycle>13&&cycle<16?Math.sin((cycle-13)/3*Math.PI)**2:0,
+   gazeY=free?clamp(look.yaw,-1.05,1.05)+neck*.16:0,gazeX=free?-clamp(look.pitch,-.40,.40)+inspect*.35-stretch*.12:0,headAlpha=1-Math.exp(-dt*8);
+  r.idleInspection=inspect;r.idleStretch=stretch;
+  r.head.rotation.y+=(clamp(gazeY,-1.1,1.1)-r.head.rotation.y)*headAlpha;
+  r.head.rotation.x+=(gazeX-r.head.rotation.x)*headAlpha;
+  r.head.rotation.z+=(neck*.18-r.head.rotation.z)*headAlpha;
+  if(free&&!held){for(const [i,a] of r.arms.entries()){a.g.rotation.z=(i?1:-1)*stretch*.55;a.g.rotation.x-=stretch*.42;a.elbow.rotation.x-=stretch*.45}}
+  if(free&&held&&inspect){const a=r.arms[1];a.g.rotation.x-=inspect*.20;a.elbow.rotation.x-=inspect*.28}
+ }
  if(!near)return;
  for(const [i,l] of r.hair.locks.entries()){
   const loosen=r.profile.hairStyle==='Tied-back dreads'?.31:r.profile.hairStyle==='Half-up dreads'&&i%2===0?.4:1,phase=t*6+i*.9;
@@ -167,3 +186,34 @@ function groomHead(r,t){
  a.g.quaternion.copy(q0).slerp(q1,blend);a.elbow.quaternion.copy(q0).slerp(q2,blend);a.wrist.rotation.x=.16*blend*Math.sin(t*9);
 }
 const _v=new T.Vector3();
+
+// Camera rendering uses the same shoulder/elbow/wrist/finger builder as the
+// actual H7. A two-bone reach keeps every joint connected; nothing scales an
+// arm into a stick to chase a prop. Materials are private to the view model.
+export function makeH7ViewArms(source){
+ const profile=source?.h7?.profile||{shirt:'#263d55',skin:'#8d5a3b'},root=new T.Group(),detail=[],arms=[arm(root,profile,-1,detail),arm(root,profile,1,detail)];
+ const sleeveMat=new T.MeshStandardMaterial({color:profile.shirt,roughness:.8}),skinMat=new T.MeshStandardMaterial({color:profile.skin,roughness:.9});
+ root.name='Articulated H7 first-person upper body';root.userData.h7ViewArms=true;
+ for(const a of arms)a.g.traverse(o=>{if(!o.isMesh)return;o.material=/upper arm/.test(o.name)?sleeveMat:skinMat;o.castShadow=false;o.receiveShadow=false});
+ return{root,arms,sleeveMat,skinMat,sync(s){const shirt=s?.children[0]?.material?.color,skin=s?.h7?.arms?.[1]?.palm?.material?.color;if(shirt)sleeveMat.color.copy(shirt);if(skin)skinMat.color.copy(skin)}};
+}
+const axisDown=new T.Vector3(0,-1,0),eyeZ=new T.Vector3(0,0,-1);
+export function reachH7View(rig,index,{shoulder,wrist,pole=null,handAxis=null,curl=.65,spread=0}={}){
+ const a=rig.arms[index],side=index?1:-1;
+ if(!a||!shoulder?.isVector3||!wrist?.isVector3)return false;
+ a.g.position.copy(shoulder);
+ const delta=wrist.clone().sub(shoulder),distance=delta.length(),d=clamp(distance,.09,.584),direction=distance>.0001?delta.divideScalar(distance):eyeZ.clone();
+ const upper=.32,lower=.267,along=(upper*upper-lower*lower+d*d)/(2*d),height=Math.sqrt(Math.max(0,upper*upper-along*along));
+ const bend=(pole||new T.Vector3(side*.65,-.78,.15)).clone();bend.addScaledVector(direction,-bend.dot(direction));
+ if(bend.lengthSq()<.0001)bend.set(side,0,0).addScaledVector(direction,-side*direction.x);
+ bend.normalize();
+ const elbow=shoulder.clone().addScaledVector(direction,along).addScaledVector(bend,height);
+ const end=shoulder.clone().addScaledVector(direction,d),upperRotation=new T.Quaternion().setFromUnitVectors(axisDown,elbow.clone().sub(shoulder).normalize());
+ const lowerDirection=end.clone().sub(elbow).normalize(),lowerRotation=new T.Quaternion().setFromUnitVectors(axisDown,lowerDirection.clone().applyQuaternion(upperRotation.clone().invert()));
+ a.g.quaternion.copy(upperRotation);a.elbow.quaternion.copy(lowerRotation);
+ const total=upperRotation.clone().multiply(lowerRotation),desired=new T.Quaternion().setFromUnitVectors(axisDown,(handAxis||lowerDirection).clone().normalize());
+ a.wrist.quaternion.copy(total.invert().multiply(desired));
+ for(const [j,f] of a.fingers.entries()){const bend=clamp(curl+(j===0?spread:0),0,1);f.base.rotation.x=-1.05*bend;f.end.rotation.x=-1.13*bend}
+ a.thumb.rotation.x=-.71*curl;a.thumbTip.rotation.x=-.85*curl;
+ return true;
+}

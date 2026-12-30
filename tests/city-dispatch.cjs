@@ -8,7 +8,7 @@ const G={hero:{position:pos(0,0)},playing:true,hooks:[],s:{record:[]},people:[],
 let random=.99;
 const mockMath=Object.create(Math);mockMath.random=()=>random;
 const source=fs.readFileSync(require('node:path').join(__dirname,'../public/city-dispatch.js'),'utf8').replace(/^import .*$/gm,'');
-vm.runInNewContext(source,{G,cops,say:()=>{},Math:mockMath,Set});
+const ctx=vm.createContext({G,cops,say:()=>{},Math:mockMath,Set});vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../public/city-police-evidence.js'),'utf8'),ctx);vm.runInContext(source,ctx);
 const tick=dt=>G.hooks.forEach(fn=>fn(dt));
 G.crime(1,'Shots fired.',true);tick(4);
 assert.equal(confirmed.length,0,'no nearby patrol or witness means no wanted escalation');

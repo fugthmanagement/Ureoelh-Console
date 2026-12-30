@@ -1,7 +1,8 @@
 // Punching, weapons and ammo, residents who bark and fight back.
 import * as T from './vendor/three.module.js';
-import {replaceCityWeaponArt} from './city-weapon-art.js?v=304';
-import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=304';
+import {replaceCityWeaponArt} from './city-weapon-art.js?v=305';
+import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=305';
+import './city-injury.js?v=305';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
 const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Pistol:{dmg:60,reach:32,gun:true,rate:.42},Revolver:{dmg:72,reach:38,gun:true,rate:.62},Uzi:{dmg:35,reach:28,gun:true,rate:.14},SMG:{dmg:38,reach:30,gun:true,rate:.12},Shotgun:{dmg:82,reach:19,gun:true,rate:.82},Carbine:{dmg:58,reach:42,gun:true,rate:.22},Umbrella:{dmg:14,reach:2.6}};
 const FIREARMS=['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'];
@@ -16,32 +17,74 @@ let cool=0,swing=0,shotT=0,speaker=null,bubbleT=0,quiet=3;
 function bark(n,text){speaker=n;bubble.textContent=text;bubbleT=2.6}
 const driverRecords=new WeakMap();
 G.combatPosition=n=>n.g.getWorldPosition(new T.Vector3());
-G.combatTargets=()=>{const people=[...(G.people||[])].filter(n=>!n.vehicle&&n.g?.parent===G.scene&&n.g.visible!==false);for(const c of G.cars||[]){if(!c.driver||!c.g.parent||!c.g.visible||c.dead||c===G.car||c===G.ride)continue;let n=driverRecords.get(c.driver);if(!n){n={g:c.driver,vehicle:c,name:c.taxi?'Taxi driver':c.kind?.bike?'Rider':'Driver',hp:100};driverRecords.set(c.driver,n)}n.rid=c.driverRecord?.id;n.record=c.driverRecord;n.name=c.driverRecord?.name||n.name;people.push(n)}return people};
-G.hurt=(n,dmg,car)=>{if(n.down)return;n.damageSource='player';G.cityAudio?.sfx('hit');n.hp=(n.hp??100)-dmg;n.hitFlash=.3;n.brave??=Math.random()<.45;
- if(n.vehicle){const c=n.vehicle;c.roll=0;c.v=0;c.parked=true;c.driverDisabled=true;n.angry=false;n.down=n.hp<=0?8:0;c.driver.rotation.z=.25;c.driver.arms?.forEach(a=>a.rotation.x=-.4);if(G.ride===c)G.leaveRide?.();say(n.hp<=0?'Driver incapacitated. Vehicle stopped.':'Driver startled. Vehicle stopped.',2);return}
- if(n.hp<=0){n.down=8;n.angry=false;n.g.rotation.x=-1.5;n.g.position.y=.3;bark(n,'Ughh…');if(car)G.crime?.(1,'Hit and run.',false,G.combatPosition(n))}
- else if(n.brave){n.angry=true;bark(n,pick(['Oh, you want smoke?','Big mistake!','Catch these hands!']))}else{n.angry=false;n.speed=6;bark(n,'Help! Somebody!')}};
-// Autonomous harm has its own cause. Never route it through the player's attack/wanted hooks.
-G.worldDamage=(n,damage,source='world')=>{if(!n||n.down||!n.g?.parent)return false;n.damageSource=source;n.hp=Math.max(0,(n.hp??100)-damage);n.hitFlash=.3;if(n.hp<=0){n.down=7;n.angry=false;n.g.rotation.x=-1.5;n.g.position.y=.3}G.events?.emit('npc-injury',{actorId:n.rid,source,down:!!n.down,damage});return true};
-function attack(){if(!G.playing||G.car||G.paused||G.wheelOpen||G.phoneOpen||G.minigameActive||G.heroDown||!document.getElementById('panel').hidden||cool>0)return;
+const vehicles=()=>[...(G.cars||[]),...(G.trafficPolice||[])].filter(c=>c?.g?.parent&&c.g.visible!==false&&!c.dead&&!c.sinking&&!c.sunk&&c!==G.car&&c!==G.ride);
+G.combatTargets=()=>{const people=[...(G.people||[])].filter(n=>!n.vehicle&&n.g?.parent===G.scene&&n.g.visible!==false&&!n.dead&&!n.emergencyCarried),seen=new Set(people.map(n=>n.g));for(const c of vehicles()){
+ if(!c.driver?.getWorldPosition||c.driver.parent!==c.g||seen.has(c.driver)||!c.kind?.bike)continue;
+ // Closed car bodies are solid at game level; exposed riders remain normal
+ // character targets and leave the same vehicle via the existing game physics.
+ let n=driverRecords.get(c.driver);if(!n){n={g:c.driver,vehicle:c,name:'Rider',hp:100};driverRecords.set(c.driver,n)}n.vehicle=c;n.rid=c.driverRecord?.id;n.record=c.driverRecord;n.name=c.driverRecord?.name||n.name;people.push(n);seen.add(n.g)}return people};
+G.hurt=(n,dmg,car=false,context={})=>{if(!n)return false;const from=context.from||((G.car?.g||G.ride?.g||G.hero).position),result=G.injury.damageNPC(n,dmg,{...context,source:'player',actorId:'player',from,kinetic:!!car||!!context.kinetic,region:context.region||'core'});if(!result)return false;
+ G.cityAudio?.sfx('hit');if(n.cop||n.record?.role==='police')G.crime?.(1,'You attacked an officer.',false,G.combatPosition(n));if(car)G.crime?.(1,'Hit and run.',false,G.combatPosition(n));
+ if(!n.vehicle&&!n.generic&&!n.wrapped){if(result.down)bark(n,'Down!');else if(n.angry)bark(n,pick(['Hey!','Back off!','What was that?']));else bark(n,'Get help!')}return result};
+G.worldDamage=(n,damage,source='world',context={})=>G.injury.damageNPC(n,damage,{...context,source,actorId:context.actorId??null});
+// One game hit query shared by tap-selected melee, assisted fire, free aim,
+// and vehicle contact. Coarse rigid-body proxy volumes follow the rendered H7
+// rig rather than an infinite cylinder or a hidden person's root coordinates.
+// No region has a real-world vulnerability multiplier.
+const box=(a,b)=>new T.Box3(new T.Vector3(...a),new T.Vector3(...b));
+const coreBox=box([-.51,.77,-.31],[.51,1.72,.31]),edgeBox=box([-.28,1.72,-.28],[.28,2.34,.31]),lowerBox=box([-.36,0,-.35],[.36,.79,.35]),legBox=box([-.17,-.9,-.17],[.17,.08,.23]);
+function boxContact(ray,g,b,max){if(!g)return null;g.updateWorldMatrix(true,false);const inv=g.matrixWorld.clone().invert(),local=ray.clone().applyMatrix4(inv),q=local.intersectBox(b,new T.Vector3());if(!q)return null;const p=g.localToWorld(q),d=p.distanceTo(ray.origin);return d<=max?{point:p,distance:d}:null}
+function actorHit(ray,n,max){const g=n.g,rig=g.h7;let best=null;const test=(node,b,region)=>{const x=boxContact(ray,node,b,max);if(x&&(!best||x.distance<best.distance))best={...x,type:'actor',target:n,region}};
+ test(g,coreBox,'core');test(g,edgeBox,'edge');
+ // The motion proxy is attached to the game's articulated lower rig so it
+ // follows seated/stepping poses. Fallback for the few older generic meshes.
+ if(rig?.legs?.length)for(const l of rig.legs)test(l.g,legBox,'movement');else test(g,lowerBox,'movement');return best
+}
+const vehicleBoxes={car:box([-1.15,.08,-2.19],[1.15,1.68,2.19]),bike:box([-.47,.12,-1.13],[.47,.88,1.13]),tank:box([-1.65,.05,-2.65],[1.65,2.12,2.65])};
+function vehicleHit(ray,c,max){const hit=boxContact(ray,c.g,c.kind?.bike?vehicleBoxes.bike:c.tank?vehicleBoxes.tank:vehicleBoxes.car,max);return hit&&{...hit,type:'vehicle',target:c,region:'core'}}
+const floorBase=()=>G.habitatFloors?.active?.y??(G.car?.g||G.ride?.g||G.hero).position.y??0;
+function sameFloor(n,base){return Math.abs(G.combatPosition(n).y-base)<1.6}
+G.combatSameFloor=n=>sameFloor(n,floorBase());
+function worldContact(ray,max,base){const h=(G.car?.g||G.ride?.g||G.hero).position,room=G.interiorContext?.(h);
+ for(let d=.18;d<=max;d+=.22){const q=ray.at(d,new T.Vector3());if(room&&!room.open&&(q.y<room.y+.09||q.y>room.y+room.ceilingHeight-.10)||G.blocked(q.x,q.z,.035,base))return{point:q,distance:d,type:'world',region:'core'}}return null}
+function traceGameImpact(ray,reach,{world=true,base=floorBase()}={}){if(!ray||!Number.isFinite(reach)||reach<=0)return null;
+ let best=null,bd=reach;const near=(g,r)=>{const p=g.getWorldPosition(new T.Vector3());return p.distanceTo(ray.origin)<=bd+r&&ray.distanceSqToPoint(p)<r*r};
+ // Body volumes can be visited only if they are a currently visible actor on
+ // the same game floor and within a broad inexpensive radius test.
+ for(const n of G.combatTargets()){if(n.down||!sameFloor(n,base)||!near(n.g,2.8))continue;const q=actorHit(ray,n,bd);if(q){best=q;bd=q.distance}}
+ for(const c of vehicles()){if(Math.abs(c.g.position.y-base)>1.6||!near(c.g,3.5))continue;const q=vehicleHit(ray,c,bd);if(q){best=q;bd=q.distance}}
+ if(world){const q=worldContact(ray,bd,base);if(q&&(!best||q.distance<best.distance-.035))return q}
+ return best
+}
+function damageVehicle(c,amount,{melee=false}={}){if(!c||c.dead||c.sinking||c.sunk||!c.g?.parent)return false;
+ const hp=Math.max(0,Number.isFinite(c.hp)?c.hp:100),loss=Math.min(hp,melee?Math.max(1,Math.min(6,Math.round(amount*.12))):Math.max(1,Math.min(24,Math.round(amount*.25))));if(!loss)return false;
+ c.damageSource='player';c.damageActorId='player';c.hp=hp-loss;c.hitFlash=.18;G.injury?.flash?.(c.g,{region:'core'});G.cityAudio?.sfx?.('hit');G.events?.emit?.('combat-hit',{actorId:'player',targetId:c.trafficId||null,source:'player',region:'vehicle',damage:loss,armorAbsorbed:0,down:c.hp<=0,position:{x:c.g.position.x,y:c.g.position.y,z:c.g.position.z}});if(c.hp>0&&c.hp<40)say('Vehicle damaged.',1.1);return true
+}
+G.gameCombat={trace:traceGameImpact,damageVehicle,actorHit,vehicleHit};
+G.combatLOS=n=>{const base=floorBase();if(!n?.g?.parent||!sameFloor(n,base))return false;const h=(G.car?.g||G.ride?.g||G.hero).position,source=new T.Vector3(h.x,base+1.12,h.z),q=n.g.localToWorld(new T.Vector3(0,1.12,0)),d=q.distanceTo(source);if(d<.15)return true;const ray=new T.Ray(source,q.clone().sub(source).normalize());return !worldContact(ray,Math.max(.05,d-.20),base)};
+function attack(){if(!G.playing||G.car||G.paused||G.wheelOpen||G.phoneOpen||G.minigameActive||G.heroDown||G.carjack?.active||!document.getElementById('panel').hidden||cool>0)return;
  if(G.range?.active){if(G.range.shoot()){cool=.28;G.lastWeaponShot=(G.lastWeaponShot||0)+1;G.recoil=1;G.cityAudio?.sfx('gun','Pistol')}return}
  if(G.swim==='moving')return say('Tread still to shoot.',1);const w=fists[G.s.weapon||'Fists']||fists.Fists;if(G.ride&&!w.gun)return;
- const manual=w.gun&&(G.manualAimActive?.()||!!G.ride),h=(G.ride?.g||G.hero).position,selected=manual?null:G.prepareAttack?.(w);if(!G.prepareAttack&&!G.aiming&&!manual)G.assist?.(w);
- const face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face);
- if(w.gun){if(!ammoFor())return say('Out of ammo. Ammo & Supply sells more.',2);spendAmmo(G.s.weapon);G.lastWeaponShot=(G.lastWeaponShot||0)+1;G.recoil=1;G.cityAudio?.sfx('gun',G.s.weapon)}else G.cityAudio?.sfx('punch');cool=w.rate||(w.gun?.45:.4);swing=.28;
- let best=selected||null,bd=w.reach,endPoint=selected?G.combatPosition(selected):null;
- if(manual){const ray=G.aimRay?.();if(ray){const source=new T.Vector3(h.x,(G.ride?2:1.55),h.z),far=ray.at(w.reach+5,new T.Vector3()),direction=far.clone().sub(source).normalize(),shot=new T.Ray(source,direction);
-  let endpoint=shot.at(w.reach,new T.Vector3());const targetSpot=new T.Vector3();for(const n of G.combatTargets()){if(n.down)continue;const center=G.combatPosition(n);center.y+=n.vehicle?.90:1.13;if(center.distanceTo(source)>w.reach||!G.los(h,center))continue;shot.closestPointToPoint(center,targetSpot);const along=targetSpot.distanceTo(source);if(along<bd&&targetSpot.distanceTo(center)<(n.vehicle?.62:.53)){best=n;bd=along;endpoint=targetSpot.clone()}}
-  // Collide the visual shot ray with terrain/building footprints rather than passing through walls.
-  for(let d=1;d<bd;d+=.6){const q=shot.at(d,new T.Vector3());if(G.blocked(q.x,q.z,.05)){endpoint=q;best=null;break}}
-  tracer.geometry.setFromPoints([source,endpoint]);tracer.visible=true;shotT=.10;G.crime?.(1,'Shots fired.',true,source.clone());if(best)G.hurt(best,w.dmg);if(G.ride)G.rideApp?.passengerFire?.();return
- }}
- for(const n of selected?[]:G.combatTargets()){if(n.down)continue;const p=G.combatPosition(n),dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/(d||1)>(w.gun?.96:.3)&&(!G.los||G.los(h,p))){bd=d;best=n;endPoint=p}}
- if(w.gun){const end=endPoint||{x:h.x+fx*w.reach,z:h.z+fz*w.reach};tracer.geometry.setFromPoints([new T.Vector3(h.x,1.6,h.z),new T.Vector3(end.x,1.6,end.z)]);tracer.visible=true;shotT=.08;G.crime?.(1,'Shots fired.',true,h.clone());if(G.ride)G.rideApp?.passengerFire?.()}
- if(best){G.hurt(best,w.dmg);if(!w.gun)G.crime?.(1,'Assault.',false,h.clone())}}
+ const manual=w.gun&&(G.manualAimActive?.()||!!G.ride),h=(G.ride?.g||G.hero).position,selected=manual?null:G.prepareAttack?.(w);
+ if(!G.prepareAttack&&!G.aiming&&!manual)G.assist?.(w);const face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face),base=floorBase(),source=new T.Vector3(h.x,base+(G.ride?1.55:w.gun?1.48:1.12),h.z);
+ if(w.gun){if(!ammoFor())return say('Out of ammo. Ammo & Supply sells more.',2);spendAmmo(G.s.weapon);G.lastWeaponShot=(G.lastWeaponShot||0)+1;G.recoil=1;G.cityAudio?.sfx('gun',G.s.weapon)}else{G.cityAudio?.sfx('punch');G.h7SwingSerial=(G.h7SwingSerial||0)+1;G.h7AttackPose={startedAt:G.h7Time||0,kind:'melee'};G.h7StrikeUntil=(G.h7Time||0)+.28}
+ cool=w.rate||(w.gun?.45:.4);swing=.28;
+ let target=null,aimAt=null;if(manual){const cameraRay=G.aimRay?.();if(cameraRay){const preview=traceGameImpact(cameraRay,w.reach+Math.min(8,cameraRay.origin.distanceTo(source)),{base,world:false});aimAt=preview?.point||cameraRay.at(w.reach+5,new T.Vector3())}}
+ else{
+  // Tap selection / assisted mode supplies only a valid visible game actor.
+  // No ghost hits when a solid vehicle or wall lies in front of that actor.
+  target=selected&&sameFloor(selected,base)?selected:null;
+  if(!target){let bd=w.reach;for(const n of G.combatTargets()){if(n.down||!sameFloor(n,base))continue;const p=G.combatPosition(n),dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/(d||1)>(w.gun?.96:.3)){bd=d;target=n}}}
+  if(target)aimAt=target.g.localToWorld(new T.Vector3(0,1.16,0))
+ }
+ const dir=aimAt?aimAt.clone().sub(source).normalize():new T.Vector3(fx,0,fz),ray=new T.Ray(source,dir),hit=traceGameImpact(ray,w.reach,{base}),endpoint=hit?.point||ray.at(w.reach,new T.Vector3());
+ if(w.gun){tracer.geometry.setFromPoints([source,endpoint]);tracer.visible=true;shotT=.08;G.crime?.(1,'Shots fired.',true,source.clone());if(G.ride)G.rideApp?.passengerFire?.()}
+ if(hit?.type==='actor'){const result=G.hurt(hit.target,w.dmg,false,{region:hit.region,from:source});if(result&&!w.gun)G.crime?.(1,'Assault.',false,h.clone())}
+ else if(hit?.type==='vehicle'){if(damageVehicle(hit.target,w.dmg,{melee:!w.gun})&&!w.gun)G.crime?.(1,'Vehicle damage.',false,hit.point)}
+}
 addEventListener('keydown',e=>{if(e.key==='f')attack()});
 const shop=(branch=null)=>{const location=branch?.business,choices=[
- ['Pistol + 24 rounds — $120',()=>buy('Pistol',120,24)],['Revolver + 18 rounds — $160',()=>buy('Revolver',160,18)],['Uzi + 60 rounds — $220',()=>buy('Uzi',220,60)],['SMG + 60 rounds — $285',()=>buy('SMG',285,60)],['Shotgun + 24 rounds — $280',()=>buy('Shotgun',280,24)],['Carbine + 90 rounds — $360',()=>buy('Carbine',360,90)],['Bat — $20',()=>buy('Bat',20)],['Ammo for equipped firearm — $25',()=>buy(null,25,24)],['Red-dot optic — $95',()=>buyAttachment('optic','Red Dot',95)],['2× optic — $160',()=>buyAttachment('optic','2× Scope',160)],['Holographic sight — $125',()=>buyAttachment('optic','Holographic',125)],['🎯 Shooting range — $5',()=>range()],['Snack (restore health) — $5',()=>{if(G.s.cash<5)return say('Not enough cash.');G.s.cash-=5;G.s.hp=100;save()}]];
+ ['Pistol + 24 rounds — $120',()=>buy('Pistol',120,24)],['Revolver + 18 rounds — $160',()=>buy('Revolver',160,18)],['Uzi + 60 rounds — $220',()=>buy('Uzi',220,60)],['SMG + 60 rounds — $285',()=>buy('SMG',285,60)],['Shotgun + 24 rounds — $280',()=>buy('Shotgun',280,24)],['Carbine + 90 rounds — $360',()=>buy('Carbine',360,90)],['Bat — $20',()=>buy('Bat',20)],['Ammo for equipped firearm — $25',()=>buy(null,25,24)],['Red-dot optic — $95',()=>buyAttachment('optic','Red Dot',95)],['2× optic — $160',()=>buyAttachment('optic','2× Scope',160)],['Holographic sight — $125',()=>buyAttachment('optic','Holographic',125)],['🎯 Shooting range — $5',()=>range()],['Protective gear (100 game armor) — $65',()=>{if(G.s.cash<65)return say('Not enough cash.');if((G.s.armor||0)>=100)return say('Gear already full.');G.s.cash-=65;G.s.armor=100;save();say('Protective gear equipped.')}],['Snack (restore health) — $5',()=>{if(G.s.cash<5)return say('Not enough cash.');G.s.cash-=5;G.s.hp=100;save()}]];
  if(location){const options=choices.filter(([label])=>!label.includes('Shooting range')).map(([label,fn])=>[label,()=>{const before=G.s.cash;fn();if(G.s.cash<before){G.events?.emit('business-sale',{businessId:branch.id,ownerId:location.ownerId,brandId:location.brandId,sector:location.sector,amount:before-G.s.cash});save()}}]);options.push(['About this branch',()=>G.businessDirectory?.about(location,()=>shop(branch))]);return panel(branch.name,location.ownershipLabel+' · '+location.ownerName+' · Equipment and supplies. Practice range remains at the original downtown shop.',options)}return panel('AMMO & SUPPLY','Firearms, ammunition and optional sight upgrades. Every firearm includes usable iron sights at no extra cost.',choices)};
 G.weaponShop=shop;
 function buy(item,cost,ammo=0){if(G.s.cash<cost)return say('You need $'+cost+'.');const target=item||G.s.weapon;if(ammo&&!FIREARMS.includes(target))return say('Buy a firearm before purchasing ammunition.');const o=G.s.owned||=['Fists'];if(item&&o.includes(item)&&!ammo)return say('You already have it.');G.s.cash-=cost;if(item){if(!o.includes(item))o.push(item);if(FIREARMS.includes(item))G.s.weapon=item}if(ammo)addAmmo(target,ammo);G.s.ammo=ammoFor();save();say((item||'Ammo for '+target)+' purchased.')}
@@ -51,13 +94,13 @@ G.hooks.push((dt,t)=>{cool-=dt;const h=(G.car?.g||G.ride?.g||G.hero).position;hi
  if(!G.car&&!G.ride){const d=PLACES.guns.door;if(Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.action={label:'Shop',run:shop}}
  let near=null,nd=7;for(const n of G.people||[]){const p=n.g.position;
   if(n.wrapped||n.generic||!n.g.parent||n.g.visible===false)continue;
-  if(n.down){if((n.down-=dt)<=0){n.down=0;n.hp=100;n.g.rotation.x=0;p.y=0;n.tx=p.x;n.tz=p.z;delete n.damageSource}continue}
+  if(n.down){if(n.emergencyCase||n.emergencyCarried)continue;if((n.down-=dt)<=0){n.down=0;if(n.hp<=0)n.hp=100;n.g.rotation.x=0;p.y=G.habitatFloors?.active?.y??G.landHeight?.(p.x,p.z)??0;n.tx=p.x;n.tz=p.z;if(n.hp>=100)G.injury?.clear(n);delete n.damageSource}continue}
   const dx=h.x-p.x,dz=h.z-p.z,d=Math.hypot(dx,dz)||1;
-  if(n.angry&&n.armed&&d<16&&!G.car&&!G.ride&&G.los(p,h)){n.g.rotation.y=Math.atan2(dx,dz);n.g.arms[1].rotation.x=-1.55;walk(n.g,false,t);n.cool=(n.cool||1)-dt;if(n.cool<=0){n.cool=1.4;if(Math.random()<.55){G.s.hp=(G.s.hp??100)-9;say('Shots! You are hit.',1)}else say('A shot flies past.',1)}continue}
-  if(n.angry){if(d>24||G.car||G.ride){n.angry=false;n.tx=p.x;n.tz=p.z;continue}n.g.rotation.y=Math.atan2(dx,dz);if(d>1.6)move(p,dx/d*5.5*dt,dz/d*5.5*dt);walk(n.g,d>1.6,t);n.cool=(n.cool||0)-dt;n.g.arms[1].rotation.x=n.cool>.7?-1.6:-.9;if(d<=1.9&&n.cool<=0&&G.los(p,h)){n.cool=1;G.s.hp=(G.s.hp??100)-5;say('You got hit!',1);G.report?.('assault',n,n.g.position);G.events?.emit('crime',{stars:1,why:`${n.name||'An NPC'} assaulted the player.`,source:'npc-assault'});G.events?.emit('assault',{attacker:n,victim:'player',position:{x:h.x,z:h.z}});if(G.s.hp<=0){n.angry=false;G.hospital?.('You got knocked out.')}}}
+  if(n.angry&&n.armed&&d<16&&!G.car&&!G.ride&&G.los(p,h)){n.g.rotation.y=Math.atan2(dx,dz);n.g.arms[1].rotation.x=-1.55;walk(n.g,false,t);n.cool=(n.cool||1)-dt;if(n.cool<=0){n.cool=1.4;if(Math.random()<.55){G.injury.damagePlayer(9,{source:'npc',actorId:n.rid,region:'core',from:p,message:'You were injured.'});say('Shots! You are hit.',1)}else say('A shot flies past.',1)}continue}
+  if(n.angry){if(d>24||G.car||G.ride){n.angry=false;n.tx=p.x;n.tz=p.z;continue}n.g.rotation.y=Math.atan2(dx,dz);if(d>1.6)move(p,dx/d*5.5*dt*(G.injury?.moveScale(n)??1),dz/d*5.5*dt*(G.injury?.moveScale(n)??1));walk(n.g,d>1.6,t);n.cool=(n.cool||0)-dt;n.g.arms[1].rotation.x=n.cool>.7?-1.6:-.9;if(d<=1.9&&n.cool<=0&&G.los(p,h)){n.cool=1;G.injury.damagePlayer(5,{source:'npc',actorId:n.rid,region:'core',from:p,message:'You got knocked out.'});say('You got hit!',1);G.report?.('assault',n,n.g.position);G.events?.emit('crime',{stars:1,why:`${n.name||'An NPC'} assaulted the player.`,source:'npc-assault'});G.events?.emit('assault',{attacker:n,victim:'player',position:{x:h.x,z:h.z}});if(G.s.hp<=0){n.angry=false;G.hospital?.('You got knocked out.')}}}
   else if(d<nd){nd=d;near=n}}
  if((quiet-=dt)<0&&near){bark(near,pick(barks));quiet=5+Math.random()*6}
- if((G.s.hp??100)<100&&!(G.people||[]).some(n=>n.angry))G.s.hp=Math.min(100,(G.s.hp??100)+dt*2);
+ if((G.s.hp??100)>0&&(G.s.hp??100)<100&&!G.emergencyServices?.playerWaiting&&!G.heroDown&&!G.injury?.state(G.hero)&&!(G.people||[]).some(n=>n.angry))G.s.hp=Math.min(100,(G.s.hp??100)+dt*2);
  bubbleT-=dt;bubble.hidden=bubbleT<=0||!speaker;if(!bubble.hidden){const v=G.combatPosition(speaker);v.y+=2.8;v.project(G.camera);bubble.hidden=v.z>1;bubble.style.left=(v.x*.5+.5)*innerWidth+'px';bubble.style.top=(.5-v.y*.5)*innerHeight+'px'}});
 
 /* ---------- visible, hand-fitted third-person weapon models ---------- */

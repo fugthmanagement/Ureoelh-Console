@@ -59,7 +59,14 @@ export function buildPopulation(){
  }
  return Object.freeze(result);
 }
-export const POP=buildPopulation();
+// Baseline identities remain immutable. Save-specific new arrivals append
+// stable IDs; deceased residents remain in history and are never overwritten.
+const BASE_POP=buildPopulation();export const POP=BASE_POP.slice();
+const MAX_ARRIVALS=24;
+function arrivalRecord(a){const source=POP[a.replaces]||BASE_POP[a.replaces];if(!source||source.role!=='civilian')return null;const id=a.id,first=String(a.first||'').slice(0,40),last=String(a.last||'').slice(0,40);if(!first||!last)return null;
+ return Object.freeze({...source,id,first,last,name:first+' '+last,family:10000+id,age:22+(id*7)%35,job:['retail worker','cook','office worker','service worker','student'][id%5],cash:120,arrived:true,origin:String(a.origin||'Meridian Falls').slice(0,70),traits:{social:rng(id+100),caution:rng(id+400),patience:rng(id+600)}})}
+export function syncArrivalPopulation(save){POP.splice(BASE_POP.length);const entries=Array.isArray(save?.airportResidents)?save.airportResidents:[];for(const a of entries.slice(0,MAX_ARRIVALS)){if(!a||a.id!==POP.length||!Number.isInteger(a.replaces)||a.replaces>=a.id)break;const r=arrivalRecord(a);if(!r)break;POP.push(r)}return POP.length}
+export function addAirportResident(save,arrivalId,origin){if(!save||!arrivalId)return null;syncArrivalPopulation(save);const entries=save.airportResidents??=[];if(entries.length>=MAX_ARRIVALS||entries.some(x=>x.arrivalId===arrivalId))return null;const used=new Set(entries.map(x=>x.replaces)),victim=POP.find(r=>r.role==='civilian'&&r.job!=='judge'&&save.population?.[r.id]?.deceased===true&&!used.has(r.id));if(!victim)return null;const id=POP.length,existing=new Set(POP.map(r=>r.name));let first=FIRST[id%FIRST.length],last=LAST[(id*29+41)%LAST.length],i=0;while(existing.has(first+' '+last)&&i<LAST.length)last=LAST[(id*29+42+i++)%LAST.length];const a={id,replaces:victim.id,arrivalId:String(arrivalId).slice(0,80),origin:String(origin||'Meridian Falls').slice(0,70),first,last};entries.push(a);const r=arrivalRecord(a);if(r)POP.push(r);return r}
 export function createRegistry(getSave){
  const active=new Map(),byMesh=new WeakMap();const keys=()=>getSave().populationBindings??={};
  const state=()=>getSave().population??={};
@@ -83,5 +90,5 @@ export function createRegistry(getSave){
  function bind(n,opts={}){const r=claim(n.g,{role:n.cop||n.officer?'police':'civilian',name:n.name,...opts});if(!r)return null;n.rid=r.id;n.id='resident-'+r.id;n.name=r.name;n.job=r.job;n.profileId=r.id;n.record=r;n.persona=n.persona||r.job;return r}
  function remember(id,event,delta=0){if(!POP[id])return null;const m=memory(id);m.trust=Math.max(-100,Math.min(100,(m.trust||0)+delta));m.encounters=(m.encounters||0)+1;m.events.push({kind:event,at:Number(getSave().clock)||0});m.events.splice(0,Math.max(0,m.events.length-12));return m}
  function interact(a,b,kind){if(a===b||!POP[a]||!POP[b])return;for(const [id,other] of [[a,b],[b,a]]){const m=memory(id),relations=m.relations??={},r=relations[other]??={talks:0,conflicts:0,games:0,affinity:0};if(kind==='conversation')r.talks++;else if(kind==='conflict')r.conflicts++;else if(kind==='game')r.games++;r.affinity=Math.max(-100,Math.min(100,r.affinity+(kind==='conflict'?-8:2)));r.lastAt=Number(getSave().clock)||0;const list=Object.entries(relations);if(list.length>24)delete relations[list.filter(([k])=>+k!==other).sort((a,b)=>a[1].lastAt-b[1].lastAt)[0][0]];}}
- return {records:POP,active,claim,bind,release,sweep,inScene,memory,remember,interact,forMesh:g=>POP[byMesh.get(g)],stats:()=>({...COUNTS,active:active.size,offscreen:COUNTS.total-active.size}),};
+ return {records:POP,active,claim,bind,release,sweep,inScene,memory,remember,interact,forMesh:g=>POP[byMesh.get(g)],syncArrivals:()=>syncArrivalPopulation(getSave()),addArrival:(arrivalId,origin)=>addAirportResident(getSave(),arrivalId,origin),stats:()=>({...COUNTS,total:POP.length,civilian:POP.filter(r=>r.role==='civilian').length,living:POP.filter(r=>!state()[r.id]?.deceased).length,active:active.size,offscreen:Math.max(0,POP.filter(r=>!state()[r.id]?.deceased).length-active.size)}),};
 }

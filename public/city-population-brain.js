@@ -24,14 +24,20 @@ export function pedestrianGraph(xs,zs,blocked){
  const curb=a=>[...new Set(a.flatMap(v=>[v-7,v+7]))].sort((x,y)=>x-y),X=curb(xs),Z=curb(zs),nodes=[],grid=[];
  for(let i=0;i<X.length;i++){grid[i]=[];for(let j=0;j<Z.length;j++){const p={x:X[i],z:Z[j],edges:[]};if(blocked(p.x,p.z,.5))continue;p.id=nodes.length;grid[i][j]=p;nodes.push(p)}}
  for(let i=0;i<X.length;i++)for(let j=0;j<Z.length;j++){const a=grid[i][j];if(!a)continue;for(const b of [grid[i+1]?.[j],grid[i]?.[j+1]])if(b&&clearWalk(a,b,blocked)){const cost=gap(a,b);a.edges.push([b,cost]);b.edges.push([a,cost])}}
- return nodes;
+ Object.defineProperty(nodes,'roadAxes',{value:{xs:[...xs],zs:[...zs]},enumerable:false});return nodes;
+}
+// A straight shortcut or anchor must not cut across a street between zebras.
+// The generated sidewalk graph already uses the two curb paths at +/-7.
+function crossingSafe(a,b,axes){if(!axes)return true;const dx=b.x-a.x,dz=b.z-a.z;
+ const permitted=(u,v,primary,other)=>{const d=v-u;if(Math.abs(d)<.2)return true;for(const road of primary){const t=(road-u)/d;if(t<=.02||t>=.98)continue;const side=primary===axes.xs?a.z+dz*t:a.x+dx*t;if(!other.some(r=>Math.abs(r-side)<=9.3))return false}return true};
+ return permitted(a.x,b.x,axes.xs,axes.zs)&&permitted(a.z,b.z,axes.zs,axes.xs)
 }
 export function sidewalkRoute(from,to,nodes,blocked){
- const start={x:from.x,z:from.z},end={x:to.x,z:to.z};
- if(gap(start,end)<9&&clearWalk(start,end,blocked))return [end];
- const anchors=p=>nodes.filter(n=>Math.abs(n.x-p.x)<55&&Math.abs(n.z-p.z)<55).map(n=>({n,d:gap(p,n)})).filter(a=>a.d<55).sort((a,b)=>a.d-b.d).slice(0,24).filter(a=>clearWalk(p,a.n,blocked)).slice(0,4);
+ const start={x:from.x,z:from.z},end={x:to.x,z:to.z},axes=nodes.roadAxes;
+ if(gap(start,end)<9&&crossingSafe(start,end,axes)&&clearWalk(start,end,blocked))return [end];
+ const anchors=p=>nodes.filter(n=>Math.abs(n.x-p.x)<55&&Math.abs(n.z-p.z)<55).map(n=>({n,d:gap(p,n)})).filter(a=>a.d<55).sort((a,b)=>a.d-b.d).slice(0,24).filter(a=>crossingSafe(p,a.n,axes)&&clearWalk(p,a.n,blocked)).slice(0,4);
  const starts=anchors(start),ends=anchors(end);
- if(!starts.length||!ends.length)return clearWalk(start,end,blocked)?[end]:[];
+ if(!starts.length||!ends.length)return crossingSafe(start,end,axes)&&clearWalk(start,end,blocked)?[end]:[];
  const terminals=new Map(ends.map(a=>[a.n.id,a.d])),open=[],costs=new Map(),parent=new Map();
  // Binary heap instead of sorting the entire frontier at each step: scales to outer districts.
  const push=v=>{let i=open.length;open.push(v);while(i>0){const p=(i-1)>>1;if(open[p].f<=v.f)break;open[i]=open[p];i=p;open[i]=v}};

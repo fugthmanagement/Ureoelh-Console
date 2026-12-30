@@ -1,15 +1,16 @@
 // Over-the-shoulder aiming with soft lock, and stick-ups ("run that money").
 import * as T from './vendor/three.module.js';
-import {G,move,say,save} from './city3d.js?v=304';
+import {G,move,say,save} from './city3d.js?v=305';
 let aim=false,mark=null,grab=0,tick=0,face=0,robbery=false;
 const GUNS=()=>['Pistol','Uzi','Revolver','Shotgun','Carbine','SMG'].includes(G.s.weapon);
 const dot=document.createElement('div');dot.id='npcTargetRing';dot.style.cssText='position:fixed;width:26px;height:26px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;z-index:4;pointer-events:none;box-shadow:0 0 7px #000';dot.hidden=true;document.body.append(dot);
 const actions=document.createElement('div');actions.id='npcActions';actions.hidden=true;actions.style.cssText='position:fixed;left:50%;bottom:clamp(142px,25vh,210px);transform:translateX(-50%);display:flex;gap:5px;z-index:5;align-items:center;padding:5px;background:#101727e8;border-radius:14px;max-width:96vw';document.body.append(actions);
 const btn=(id,label,fn)=>{const b=document.createElement('button');b.id=id;b.textContent=label;b.style.cssText='min-height:40px;padding:6px 9px;white-space:nowrap;font-size:12px';b.onclick=fn;actions.append(b);return b};
-const pos=n=>G.combatPosition?.(n)||n.g.position, dist=n=>pos(n).distanceTo(G.hero.position), valid=n=>!!n&&!n.down&&n.g?.parent&&n.g.visible!==false, enabled=()=>G.playing&&!G.car&&!G.range?.active&&!G.cine&&!G.heroDown&&document.getElementById('panel').hidden;
+const pos=n=>G.combatPosition?.(n)||n.g.position, dist=n=>pos(n).distanceTo(G.hero.position), valid=n=>!!n&&!n.down&&n.g?.parent&&n.g.visible!==false, enabled=()=>G.playing&&!G.car&&!G.range?.active&&!G.cine&&!G.heroDown&&!G.carjack?.active&&document.getElementById('panel').hidden;
 actions.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&e.pointerType==='touch'&&!e.isPrimary){e.preventDefault();b.click()}});
 let lock=null, auto=null, manual=false;
 const ret=document.createElement('div');ret.id='cityFreeReticle';ret.style.cssText='position:fixed;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);pointer-events:none;z-index:8;background:linear-gradient(#fff,#fff) center top/2px 9px no-repeat,linear-gradient(#fff,#fff) center bottom/2px 9px no-repeat,linear-gradient(#fff,#fff) left center/9px 2px no-repeat,linear-gradient(#fff,#fff) right center/9px 2px no-repeat;filter:drop-shadow(0 1px 2px #000)';ret.hidden=true;document.body.append(ret);
+const canSee=n=>G.combatLOS?G.combatLOS(n):G.los(G.hero.position,pos(n));
 const free=()=>G.s.settings?.autoAim===false||G.s.settings?.targeting==='Free aim';
 G.manualAimActive=()=>!!G.range?.active||GUNS()&&(free()||manual||!!G.ride);
 G.toggleManualAim=()=>{lock=auto=G.selectedTarget=null;robbery=false;manual=!manual;G.aiming=manual;return manual};
@@ -20,15 +21,15 @@ const talk=btn('npcTalk','Talk',()=>{if(valid(lock)&&dist(lock)<5&&!lock.angry&&
 const interact=btn('npcInteract','Select',()=>{if(!valid(lock))return;if(GUNS()&&!lock.vehicle&&!lock.angry&&dist(lock)<10){robbery=true;aim=G.aiming=true;}else{aim=G.aiming=GUNS();say('Target selected.',1)}});
 btn('npcCancel','Cancel',clear);
 function projection(n){v.copy(pos(n));v.y+=1.2;v.project(G.camera);if(v.z>1||v.z<-1)return null;return{x:(v.x*.5+.5)*innerWidth,y:(.5-v.y*.5)*innerHeight}}
-G.selectAt=(x,y)=>{if(!enabled()||G.manualAimActive()||G.ride)return;let best=null,bd=48;for(const n of G.combatTargets?.()||G.people||[]){if(!valid(n)||dist(n)>40||!G.los(G.hero.position,pos(n)))continue;const p=projection(n);if(!p)continue;const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=n}}if(!best){clear();return}lock=G.selectedTarget=best;robbery=false;aim=G.aiming=GUNS();actions.hidden=false};
-function nearest(range){let best=null,score=Infinity;const h=G.hero.position,f=G.hero.rotation.y;for(const n of G.combatTargets?.()||G.people||[]){if(!valid(n))continue;const p=pos(n),dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz)||.01;if(d>range||!G.los(h,p))continue;const c=(dx*Math.sin(f)+dz*Math.cos(f))/d;if(c<.55&&!n.angry)continue;const rank=d*(n.angry?.5:1)*(2-c);if(rank<score){score=rank;best=n}}return best}
-G.prepareAttack=w=>{if(!enabled()||G.range?.active||w?.gun&&G.manualAimActive())return null;const h=G.hero.position,range=w?.reach||2.4;const target=valid(lock)&&dist(lock)<=range&&G.los(h,pos(lock))?lock:(!lock&&G.s.settings?.autoAim!==false&&G.s.settings?.targeting!=='Free aim'?nearest(range):null);if(target){const p=pos(target);G.hero.rotation.y=Math.atan2(p.x-h.x,p.z-h.z)}return target};
+G.selectAt=(x,y)=>{if(!enabled()||G.manualAimActive()||G.ride)return;let best=null,bd=48;for(const n of G.combatTargets?.()||G.people||[]){if(!valid(n)||dist(n)>40||!canSee(n))continue;const p=projection(n);if(!p)continue;const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=n}}if(!best){clear();return}lock=G.selectedTarget=best;robbery=false;aim=G.aiming=GUNS();actions.hidden=false};
+function nearest(range){let best=null,score=Infinity;const h=G.hero.position,f=G.hero.rotation.y;for(const n of G.combatTargets?.()||G.people||[]){if(!valid(n))continue;const p=pos(n),dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz)||.01;if(d>range||!canSee(n))continue;const c=(dx*Math.sin(f)+dz*Math.cos(f))/d;if(c<.55&&!n.angry)continue;const rank=d*(n.angry?.5:1)*(2-c);if(rank<score){score=rank;best=n}}return best}
+G.prepareAttack=w=>{if(!enabled()||G.range?.active||w?.gun&&G.manualAimActive())return null;const h=G.hero.position,range=w?.reach||2.4;const target=valid(lock)&&dist(lock)<=range&&canSee(lock)?lock:(!lock&&G.s.settings?.autoAim!==false&&G.s.settings?.targeting!=='Free aim'?nearest(range):null);if(target){const p=pos(target);G.hero.rotation.y=Math.atan2(p.x-h.x,p.z-h.z)}return target};
 const base=G.view;
 G.view=(dt,at,yaw,pitch)=>{base?.(dt,at,yaw,pitch);
- const canAim=(GUNS()||G.range?.active)&&G.playing&&!G.car&&!G.cine&&!G.heroDown&&!G.wheelOpen&&!G.phoneOpen&&document.getElementById('panel').hidden;
+ const canAim=(GUNS()||G.range?.active)&&G.playing&&!G.car&&!G.cine&&!G.heroDown&&!G.carjack?.active&&!G.wheelOpen&&!G.phoneOpen&&document.getElementById('panel').hidden;
  if(canAim&&G.manualAimActive()){G.aiming=true;dot.hidden=true;actions.hidden=true;ret.hidden=false;
-  if(!G.firstPerson||G.ride){const dir=new T.Vector3(-Math.sin(yaw),Math.sin(pitch-.25)*.8,-Math.cos(yaw)).normalize(),right=new T.Vector3(dir.z,0,-dir.x).normalize(),origin=at.clone();origin.y=(G.ride?2.6:1.95);origin.addScaledVector(right,.63);
-    const back=origin.clone().addScaledVector(dir,-(G.ride?3.8:2.6));if(!G.blocked(back.x,back.z,.25))G.camera.position.copy(back);else G.camera.position.copy(origin);
+  if(!G.firstPerson||G.ride&&!G.firstPersonView?.active?.()){const dir=new T.Vector3(-Math.sin(yaw),Math.sin(pitch-.25)*.8,-Math.cos(yaw)).normalize(),right=new T.Vector3(dir.z,0,-dir.x).normalize(),origin=at.clone();origin.y=(at.y||0)+(G.ride?2.6:1.95);origin.addScaledVector(right,.63);
+    const back=origin.clone().addScaledVector(dir,-(G.ride?3.8:2.6));if(!G.blocked(back.x,back.z,.25,at.y||0))G.camera.position.copy(back);else G.camera.position.copy(origin);
     G.camera.lookAt(G.camera.position.clone().addScaledVector(dir,50));if(!G.ride)G.hero.rotation.y=Math.atan2(dir.x,dir.z)}
   return;
  }
@@ -39,7 +40,7 @@ const LINES=['"Run that money!"','"Empty them pockets. NOW."','"Slow. Hands wher
 function release(n,flee){n.held=null;n.mood=null;n.g.scale.y=1;n.g.arms[0].rotation.x=n.g.arms[1].rotation.x=0;if(flee){n.speed=6;n.tx=n.g.position.x*2-G.hero.position.x;n.tz=n.g.position.z*2-G.hero.position.z}}
 G.hooks.push((dt)=>{if(!enabled()){if(mark){release(mark,false);mark=null}return}
  const h=G.hero.position,f=G.hero.rotation.y;let n=null;
- if(aim&&robbery&&valid(lock))for(const p of G.people||[]){if(p!==lock||p.down||p.angry||p.robbed)continue;const dx=p.g.position.x-h.x,dz=p.g.position.z-h.z,d=Math.hypot(dx,dz)||1;if(d<10&&(dx*Math.sin(f)+dz*Math.cos(f))/d>.95&&G.los(h,p.g.position)){n=p;break}}
+ if(aim&&robbery&&valid(lock))for(const p of G.people||[]){if(p!==lock||p.down||p.angry||p.robbed)continue;const dx=p.g.position.x-h.x,dz=p.g.position.z-h.z,d=Math.hypot(dx,dz)||1;if(d<10&&(dx*Math.sin(f)+dz*Math.cos(f))/d>.95&&canSee(p)){n=p;break}}
  if(mark&&mark!==n){release(mark,true);mark=null}
  if(!n)return;if(mark!==n){mark=n;grab=0;tick=0;n.cash??=5+Math.random()*90|0;n.held={x:n.g.position.x,z:n.g.position.z};const r=Math.random();n.mood=r<.25?'cower':r<.45?'back':r<.83?'hands':r<.92?'fists':'gun';say(LINES[Math.random()*3|0],2);
    if(n.mood==='fists'||n.mood==='gun'){n.angry=true;n.brave=true;n.armed=n.mood==='gun';mark=null;release(n);return say(n.armed?'"Wrong one!" They pulled a piece!':'"You got me messed up!" They are swinging.',2)}}

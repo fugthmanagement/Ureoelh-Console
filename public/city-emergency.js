@@ -1,9 +1,9 @@
 // Cardinal's bounded fictional municipal services: incidents, actual street travel,
 // on-scene crews, non-graphic patient transport, fire suppression and water refill.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,walk,move,say,save} from './city3d.js?v=304';
-import {leave} from './city-cars.js?v=304';
-import {fitCityProp} from './city-models.js?v=304';
+import {G,PLACES,walk,move,say,save} from './city3d.js?v=305';
+import {leave} from './city-cars.js?v=305';
+import {fitCityProp} from './city-models.js?v=305';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),copy=p=>({x:p.x,y:p.y||0,z:p.z}),valid=p=>p&&Number.isFinite(p.x+p.z),closed=m=>['completed','expired','cancelled'].includes(m.state);
 const hospital=()=>PLACES.hospital.door||PLACES.hospital,player=()=>G.hero.position,geo=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.24,10),fireGeo=new T.ConeGeometry(.5,1,6),mats=new Map();
 const material=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76}));return mats.get(c)};
@@ -18,7 +18,7 @@ function record(m,state,reason=''){
  if(m.state===state)return;m.state=state;m.updatedAt=now;m.reason=reason||'';const e={missionId:m.id,service:m.service,state,reason,at:now,position:m.position,unit:m.unit||null,precinct:G.police?.jurisdictionAt?.(m.position)?.precinct||'City'};
  (m.history??=[]).push({state,at:now,reason});m.history=m.history.slice(-15);
  G.events?.emit?.('emergency-call',e);
- G.dispatch?.publishService?.({...e,line:state==='reported'?`${m.service} dispatch: ${m.label} reported in ${e.precinct}.`:state==='travel'?`${e.unit}, responding to ${m.label}.`:state==='arrived'?`${e.unit}, on scene. Crew approaching.`:state==='transport'?`${e.unit}, patient loaded. Traveling to General Hospital.`:state==='refill'?`${e.unit}, low water. Routing to a street hydrant.`:state==='completed'?`${e.unit||m.service} reports ${reason}.`:state==='expired'||state==='deferred'?`${m.service}: call pending, ${reason.replaceAll('-',' ')}.`:''});
+ G.dispatch?.publishService?.({...e,line:state==='reported'?`${m.service} dispatch: ${m.label} reported in ${e.precinct}.`:state==='travel'?`${e.unit}, responding to ${m.label}.`:state==='arrived'?`${e.unit}, on scene. Crew approaching.`:state==='transport'?`${e.unit}, patient loaded. Traveling to General Hospital.`:state==='refill'?`${e.unit}, low water. Routing to a street hydrant.`:state==='admitted'?`${e.unit}, patient admitted to General Hospital.`:state==='completed'?`${e.unit||m.service} reports ${reason}.`:state==='expired'||state==='deferred'?`${m.service}: call pending, ${reason.replaceAll('-',' ')}.`:''});
  save();
 }
 function makeCase(service,p,label,{actorId=null,severity='minor',temperature=0}={}){
@@ -28,7 +28,7 @@ function makeCase(service,p,label,{actorId=null,severity='minor',temperature=0}=
  const m={id:++s.seq,service,label,position:copy(p),actorId,severity,temperature,createdAt:now,updatedAt:now,history:[],state:'new',unit:null};s.calls.push(m);
  while(s.calls.length>60){const i=s.calls.findIndex(closed);if(i<0)break;s.calls.splice(i,1)}record(m,'reported');return m
 }
-function caseKind(n){return n.dead===true||n.emergencyFatal===true?'fatal':(n.hp??100)<=0?'critical':'minor'}
+function caseKind(n){return n.dead===true||n.emergencyFatal===true?'fatal':(n.hp??100)<=0?'critical':(n.hp??100)<35?'triage':'minor'}
 function reportInjury(n,{severity=n?caseKind(n):'minor',source=n?.damageSource||'local emergency'}={}){
  if(!n?.g?.parent||n.emergencyCarried||n.g.visible===false||n.vehicle||!valid(n.g.position)||n.serviceCrew)return null;
  const prior=knownTargets.get(n.g);if(prior&&all().includes(prior)&&!closed(prior))return prior;
@@ -36,13 +36,13 @@ function reportInjury(n,{severity=n?caseKind(n):'minor',source=n?.damageSource||
  if(!m)return null;m.source=source;knownTargets.set(n.g,m);activeCases.set(m.id,{n,oldActivity:n.activityOverride,oldSquat:n.squat});n.emergencyCase=m.id;n.angry=false;n.calling=false;n.squat=false;n.activityOverride='emergency-patient';n.down=Math.max(Number(n.down)||0,2);return m
 }
 function reportFire(p,temperature=125){return makeCase('Fire',p,'Vehicle or street fire',{temperature:Math.max(20,Math.min(230,Number(temperature)||125))})}
-function getTarget(m){if(m.actorId==='player')return playerCase===m?G.hero:null;let data=activeCases.get(m.id);if(!data&&m.actorId!=null){const n=(G.people||[]).find(x=>x.rid===m.actorId&&x.g?.parent&&!x.dead);if(n&&dist(n.g.position,m.position)<20){data={n,oldActivity:n.activityOverride,oldSquat:n.squat};activeCases.set(m.id,data);knownTargets.set(n.g,m);n.emergencyCase=m.id;n.activityOverride='emergency-patient';n.down=Math.max(2,n.down||0)}}return data?.n?.g?.parent?data.n.g:null}
+function getTarget(m){if(m.actorId==='player')return playerCase===m?G.hero:null;let data=activeCases.get(m.id);if(!data&&m.actorId!=null){const n=(G.people||[]).find(x=>x.rid===m.actorId&&x.g?.parent&&!x.dead);if(n&&(m.admission||dist(n.g.position,m.position)<20)){data={n,oldActivity:n.activityOverride,oldSquat:n.squat};activeCases.set(m.id,data);knownTargets.set(n.g,m);n.emergencyCase=m.id;n.activityOverride='emergency-patient';n.down=Math.max(2,n.down||0)}}return data?.n?.g?.parent?data.n.g:null}
 function clearPatient(m,{delivered=false}={}){
  const data=activeCases.get(m.id),n=data?.n;if(n){
   n.emergencyCase=null;n.emergencyCarried=false;n.angry=false;n.squat=!!data.oldSquat;n.activityOverride=data.oldActivity==='emergency-patient'?null:data.oldActivity;n.replanPending=true;
   if(delivered&&m.severity==='fatal'){
    n.dead=true;n.g.visible=false;if(Number.isInteger(n.rid)){const mem=G.population?.memory?.(n.rid);if(mem){mem.deceased=true;mem.deceasedAt=G.s.clock||0;mem.location=copy(hospital())}G.population?.release?.(n.g)}n.g.removeFromParent();
-  }else {n.g.visible=true;n.down=delivered?0:Math.max(1,n.down||0);if(delivered){n.hp=100;n.g.rotation.x=n.g.rotation.z=0;n.g.position.y=G.landHeight?.(n.g.position.x,n.g.position.z)||0;if(Number.isInteger(n.rid))G.population?.remember?.(n.rid,'medical-treatment',0)}}
+  }else {n.g.visible=true;n.down=delivered?0:Math.max(1,n.down||0);if(delivered){n.hp=100;G.injury?.clear?.(n);n.g.rotation.x=n.g.rotation.z=0;n.g.position.y=G.landHeight?.(n.g.position.x,n.g.position.z)||0;if(Number.isInteger(n.rid))G.population?.remember?.(n.rid,'medical-treatment',0)}}
  }
  activeCases.delete(m.id)
 }
@@ -86,7 +86,50 @@ function spray(v,from,to,t){if(!v.waterSpray){const geometry=new T.BufferGeometr
 function fireVisual(m,t){let g=fireFX.get(m.id);const visible=dist(m.position,player())<130&&!closed(m)&&m.temperature>0;if(!visible){if(g)g.visible=false;return}if(!g){g=new T.Group();for(let i=0;i<5;i++)box(g,i%2?'#ffb13a':'#d84a24',Math.sin(i*2)*.48,.55,Math.cos(i*2)*.48,.5,1.2,.5,fireGeo);g.position.set(m.position.x,m.position.y||0,m.position.z);G.scene.add(g);fireFX.set(m.id,g)}g.visible=true;for(const [i,o] of g.children.entries()){const a=.45+Math.min(1.5,(m.temperature||0)/100)*(.55+.16*Math.sin(t*12+i*2));o.scale.set(.5*a,1.3*a,.5*a);o.rotation.y=t*.3+i}}
 function hydrantNear(v){let best=null,d=Infinity;for(const f of G.cityFixtures?.objects?.values?.()||[]){if(f.type!=='hydrant')continue;const p=f.worldPoint?.();if(!valid(p))continue;const q=G.traffic.nearest(p)?.q;if(!q||dist(q,p)>13)continue;if(dist(v.g.position,q)<d){d=dist(v.g.position,q);best={f,p:copy(p)}}}return best}
 function reboard(v){clearCrew(v);v.roll=v.v=0;v.parked=false;v.state='return';v.case=null;v.carry=false;v.wait=0;v.work=0;v.stuck=0;plan(v,v.home)}
-function finish(v,m,reason){record(m,'completed',reason);clearPatient(m,{delivered:true});const fx=fireFX.get(m.id);if(fx){fx.removeFromParent();fireFX.delete(m.id)}reboard(v)}
+function finish(v,m,reason){clearPatient(m,{delivered:true});record(m,'completed',reason);const fx=fireFX.get(m.id);if(fx){fx.removeFromParent();fireFX.delete(m.id)}reboard(v)}
+// Admission records persist in the same save as the emergency call. The fictional
+// outcome is assigned once at handoff, not rerolled by reloading a slot.
+const outcomeFor=m=>{const a=Number(m.actorId)||0,k=(Math.imul(m.id+31,1103515245)^Math.imul(a+7919,2654435761))>>>0;return m.severity==='critical'&&k%20===0?'fatal':'recovered'};
+function admit(v,m,target){
+ const ward=G.hospitalWard;if(!ward||m.severity==='fatal')return false;
+ const kind=m.severity==='critical'?'serious':'triage',occupied=all().filter(c=>c.state==='admitted').map(c=>c.admission?.bed),bed=ward.nearestBed(kind,occupied);if(!bed)return false;
+ const p=ward.worldBed(bed);if(!p)return false;
+ // On ambulance arrival, handoff places the actual patient in the assigned bed.
+ m.admission={ward:kind,bed,position:copy(p),admittedAt:now,due:now+(kind==='serious'?12:6),outcome:m.actorId==='player'?'recovered':outcomeFor(m)};
+ if(m.actorId==='player'){G.cityLandmarks?.load?.('hospital');target.position.set(p.x,p.y,p.z);target.rotation.set(-Math.PI/2,0,0);target.visible=true;}
+ const n=activeCases.get(m.id)?.n;
+ if(n){n.emergencyCarried=true;n.activityOverride='emergency-patient';target.position.set(p.x,p.y,p.z);target.rotation.set(-Math.PI/2,0,0);target.visible=ward.visible()}
+ if(G.population?.records?.[m.actorId]){const mem=G.population.memory(m.actorId);mem.emergencyCase=m.id;mem.location=copy(p);}
+ record(m,'admitted','patient handed off to '+kind+' ward');reboard(v);return true
+}
+function tickAdmission(m){
+ const a=m.admission,ward=G.hospitalWard;if(!a||!ward)return;
+ if(m.actorId==='player'){
+  G.cityLandmarks?.load?.('hospital');const p=ward.worldBed(a.bed);if(!p)return;
+  G.hero.position.set(p.x,p.y,p.z);G.hero.rotation.set(-Math.PI/2,0,0);G.hero.visible=true;
+  if(now<a.due)return;record(m,'completed','player recovered in hospital ward');playerCase=null;delete G.s.emergencyPlayer;G.heroDown=0;G.hero.rotation.x=G.hero.rotation.z=0;originals.hospital?.('Emergency crew brought you to General Hospital.');save();return
+ }
+ let g=getTarget(m);if(!g&&Number.isInteger(m.actorId)&&G.population?.records?.[m.actorId]){
+  const n=G.residentAI?.ensureExact?.(m.actorId);if(n)g=getTarget(m);
+ }
+ const n=activeCases.get(m.id)?.n;
+ if(n&&g){const p=ward.worldBed(a.bed);if(!p)return;
+  n.emergencyCase=m.id;n.emergencyCarried=true;n.activityOverride='emergency-patient';n.down=Math.max(2,n.down||0);n.angry=false;
+  g.position.set(p.x,p.y,p.z);g.rotation.set(-Math.PI/2,0,0);g.visible=ward.visible();clearRagdoll(g);
+ }
+ // No patient object or exact identity means no invented completed treatment.
+ if(!g||!n||now<a.due)return;
+ const mem=G.population?.records?.[m.actorId]?G.population.memory(m.actorId):null;
+ const exit=ward.discharge();g.position.set(exit.x,0,exit.z);g.rotation.set(0,0,0);g.visible=true;clearPatient(m);
+ if(mem){delete mem.emergencyCase;mem.location=copy(exit);}
+ if(a.outcome==='fatal'){
+  n.dead=true;n.emergencyFatal=true;n.hp=0;n.down=5;knownTargets.delete(g);
+  const call=reportInjury(n,{severity:'fatal',source:'hospital-care'});if(call){a.coronerCase=call.id;record(m,'completed','hospital care ended; coroner called');}else{n.emergencyCase=m.id;n.emergencyCarried=true;n.activityOverride='emergency-patient';activeCases.set(m.id,{n});}
+ }else{
+  n.hp=100;n.down=0;n.emergencyCarried=false;n.activityOverride=null;n.pendingVenueExit=null;G.injury?.clear?.(n);n.replanPending=true;
+  if(mem)G.population.remember(m.actorId,'hospital-discharge',0);record(m,'completed','patient recovered and discharged from '+a.ward+' ward');
+ }
+}
 function assign(){let budget=1;for(const m of all()){if(budget<=0)break;if(closed(m)||!['reported','deferred'].includes(m.state)||m.retryAt>now)continue;const target=m.service==='Fire'?null:getTarget(m);if(m.service!=='Fire'&&!target){m.retryAt=now+8;continue}
   const v=fleet.filter(v=>v.service===m.service&&v.state==='idle').sort((a,b)=>dist(a.g.position,m.position)-dist(b.g.position,m.position))[0];if(!v)continue;
   v.case=m;v.wait=v.stuck=v.work=0;m.unit=v.g.name;
@@ -116,7 +159,7 @@ function process(v,dt,t){nearModel(v);v.flare.visible=v.state!=='idle'&&v.state!
  }
  if(v.state==='transport'){
   target.position.copy(v.g.position);target.visible=false;
-  if(drive(v,dt)){target.position.copy(v.g.position);if(m.actorId==='player'){record(m,'completed','patient delivered to General Hospital');playerCase=null;delete G.s.emergencyPlayer;G.heroDown=0;G.hero.rotation.x=G.hero.rotation.z=0;G.hero.visible=true;reboard(v);originals.hospital?.('Emergency crew brought you to General Hospital.');save()}else finish(v,m,m.severity==='fatal'?'coroner delivered covered casualty to hospital morgue':'patient delivered to General Hospital')}else if((v.wait+=dt)>90)defer(v,m,'hospital route blocked');return
+  if(drive(v,dt)){target.position.copy(v.g.position);if(m.actorId==='player'&&!G.hospitalWard){record(m,'completed','patient delivered to General Hospital');playerCase=null;delete G.s.emergencyPlayer;G.heroDown=0;G.hero.rotation.x=G.hero.rotation.z=0;G.hero.visible=true;reboard(v);originals.hospital?.('Emergency crew brought you to General Hospital.');save()}else if(m.severity==='fatal')finish(v,m,'coroner delivered covered casualty to hospital receiving');else if(G.hospitalWard){if(!admit(v,m,target)){v.wait=0;return}}else finish(v,m,'patient delivered to General Hospital')}else if((v.wait+=dt)>90)defer(v,m,'hospital route blocked');return
  }
  if(v.state==='spray'){
   const a=v.crew[0],p=m.position;if(v.water<=.01){if(v.waterSpray)v.waterSpray.visible=false;const h=hydrantNear(v);if(!h){defer(v,m,'no reachable hydrant');return}v.hydrant=h;clearCrew(v);v.state='refill-drive';v.wait=0;record(m,'refill');plan(v,h.p);return}
@@ -139,8 +182,8 @@ function ensurePlayer(why){if(loaded!==store())sync();if(playerCase&&!closed(pla
  playerCase=m;G.s.emergencyPlayer={id:m.id,why,at:now};G.s.hp=0;G.heroDown=2;G.resetMovement?.();G.ragdoll?.launch?.(G.hero,{speed:2,seconds:2});G.hero.visible=true;overlay.hidden=false;overlay.textContent='WASTED · Emergency services called';save();return m
 }
 G.hospital=why=>ensurePlayer(why||'You were knocked out.');
-G.hurt=(n,dmg,car)=>{const result=originals.hurt?.(n,dmg,car);if(n?.down>1.25&&n.g?.parent&&dist(n.g.position,player())<125)reportInjury(n);return result};
-G.worldDamage=(n,dmg,source)=>{const result=originals.worldDamage?.(n,dmg,source);if(n?.down>1.25&&n.g?.parent&&dist(n.g.position,player())<125)reportInjury(n,{source});return result};
+G.hurt=(n,dmg,car,context)=>{const result=originals.hurt?.(n,dmg,car,context);if(n?.down>1.25&&n.g?.parent&&dist(n.g.position,player())<125)reportInjury(n);return result};
+G.worldDamage=(n,dmg,source,context)=>{const result=originals.worldDamage?.(n,dmg,source,context);if(n?.down>1.25&&n.g?.parent&&dist(n.g.position,player())<125)reportInjury(n,{source});return result};
 function onExplosion(e){if(!valid(e.position))return;reportFire(e.position,145);for(const n of G.people||[]){if(!n.g?.parent||!n.down||n.g.visible===false||dist(n.g.position,e.position)>8||n.vehicle)continue;
  // City game rule: close-blast critical casualty can require coroner recovery;
  // ordinary knockouts elsewhere remain recoverable medical cases.
@@ -148,12 +191,13 @@ function onExplosion(e){if(!valid(e.position))return;reportFire(e.position,145);
  reportInjury(n,{source:'explosion'})
  }}
 function sync(){const s=store();if(loaded===s)return;if(loaded){for(const v of fleet){clearCrew(v);v.case=null;v.stuck=v.wait=v.work=0;v.state='idle';v.water=v.capacity;v.parked=true;v.responding=false;v.g.position.set(v.home.x,0,v.home.z)}for(const fx of fireFX.values())fx.removeFromParent();fireFX.clear();activeCases.clear();playerCase=null}
- loaded=s;now=s.clock||0;for(const m of all())if(!closed(m)){m.state='reported';m.unit=null;if(m.actorId==='player'&&previousPlayer()?.id===m.id){playerCase=m;G.s.hp=0;G.heroDown=2}}
+ loaded=s;now=s.clock||0;for(const m of all())if(!closed(m)){if(m.state!=='admitted'||!m.admission){m.state='reported';m.unit=null;}if(m.actorId==='player'&&previousPlayer()?.id===m.id){playerCase=m;G.s.hp=0;G.heroDown=2}}
 }
 function tick(dt,t){if(!G.playing||!G.traffic?.nearest)return;sync();now+=dt;store().clock=now;initFleet();
  if(!installed&&G.events?.on){installed=true;G.events.on('world-explosion',onExplosion)}
  if((scan-=dt)<=0){scan=.45;for(const n of G.people||[]){if(n.emergencyCase||n.serviceCrew||n.vehicle||!n.g?.parent||n.g.visible===false||dist(n.g.position,player())>125)continue;if(n.dead===true||n.emergencyFatal===true||n.down>1.25&&(n.damageSource||n.hp<=0))reportInjury(n)}}
  for(const m of all())if(!closed(m)){
+  if(m.state==='admitted'){tickAdmission(m);continue}
   if(m.service==='Fire')fireVisual(m,t);else if(m.actorId!=='player'){
    const g=getTarget(m),n=activeCases.get(m.id)?.n;if(n&&g){n.down=Math.max(2,Number(n.down)||0);n.activityOverride='emergency-patient';if(n.emergencyCarried){clearRagdoll(g);g.visible=false}else m.position=copy(g.position)}
   }
@@ -161,9 +205,9 @@ function tick(dt,t){if(!G.playing||!G.traffic?.nearest)return;sync();now+=dt;sto
    record(m,'expired','response not reached');clearPatient(m);const fx=fireFX.get(m.id);if(fx){fx.removeFromParent();fireFX.delete(m.id)}
   }}
  assign();for(const v of fleet)process(v,dt,t);
- if(playerCase&&!closed(playerCase)){G.s.hp=0;G.heroDown=Math.max(G.heroDown||0,1);G.resetMovement?.();const v=fleet.find(v=>v.case===playerCase);if(v?.carry){clearRagdoll(G.hero);G.hero.visible=false}else if(now-playerCase.createdAt>2.7){G.hero.rotation.x=-Math.PI/2;G.hero.position.y=(G.landHeight?.(G.hero.position.x,G.hero.position.z)||0)+.24}
-  const text='WASTED · '+(v?.state==='transport'?'Ambulance en route to hospital':v?.state==='carry'?'Crew loading you':v?.state==='treat'?'Medics are assisting':v?'Ambulance responding':'Waiting for EMS');if(overlay.textContent!==text)overlay.textContent=text;overlay.hidden=false;
-  if(now-playerCase.createdAt>110){const m=playerCase;if(v)reboard(v);record(m,'expired','ambulance could not reach patient');playerCase=null;delete G.s.emergencyPlayer;G.hero.visible=true;G.hero.rotation.x=G.hero.rotation.z=0;G.heroDown=0;originals.hospital?.('Emergency recovery · ambulance route unavailable.');save()}
+ if(playerCase&&!closed(playerCase)){G.s.hp=0;G.heroDown=Math.max(G.heroDown||0,1);G.resetMovement?.();const v=fleet.find(v=>v.case===playerCase);if(playerCase.state==='admitted'){G.hero.visible=true}else if(v?.carry){clearRagdoll(G.hero);G.hero.visible=false}else if(now-playerCase.createdAt>2.7){G.hero.rotation.x=-Math.PI/2;G.hero.position.y=(G.landHeight?.(G.hero.position.x,G.hero.position.z)||0)+.24}
+  const text='WASTED · '+(playerCase.state==='admitted'?'Receiving care · General Hospital':v?.state==='transport'?'Ambulance en route to hospital':v?.state==='carry'?'Crew loading you':v?.state==='treat'?'Medics are assisting':v?'Ambulance responding':'Waiting for EMS');if(overlay.textContent!==text)overlay.textContent=text;overlay.hidden=false;
+  if(playerCase.state!=='admitted'&&now-playerCase.createdAt>110){const m=playerCase;if(v)reboard(v);record(m,'expired','ambulance could not reach patient');playerCase=null;delete G.s.emergencyPlayer;G.hero.visible=true;G.hero.rotation.x=G.hero.rotation.z=0;G.heroDown=0;originals.hospital?.('Emergency recovery · ambulance route unavailable.');save()}
  }else overlay.hidden=true;
 }
 G.hooks.push(tick);

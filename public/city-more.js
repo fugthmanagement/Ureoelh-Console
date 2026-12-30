@@ -1,6 +1,6 @@
 // Robbery, ATMs, the phone bank.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,panel,say,save} from './city3d.js?v=304';
+import {G,PLACES,person,walk,move,panel,say,save} from './city3d.js?v=305';
 const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a)),pick=a=>a[Math.random()*a.length|0];
 const acts=document.getElementById('acts'),rob=document.createElement('button');rob.id='robBtn';rob.textContent='Rob';rob.hidden=true;acts.append(rob);
 const transfer=(from,to,n)=>{const s=G.s;s.bank??=0;const amt=Math.min(n,from==='cash'?s.cash:s.bank);if(amt<=0)return say('Nothing to move.');s[from]-=amt;s[to]+=amt;say(`${to==='bank'?'Deposited':'Withdrew'} $${amt}.`);save()};
@@ -15,7 +15,7 @@ function mug(n){const s=G.s,armed=s.weapon&&s.weapon!=='Fists';n.robbed=s.clock+
  else if(roll<.8){n.brave=true;n.angry=true;say(`${n.name}: You got me messed up!`)}
  else{n.speed=6;say(`${n.name} ran off yelling for the police!`);G.crime?.(1)}save()}
 // knocked-out residents leave cash behind
-const hurt=G.hurt;G.hurt=(n,d,car)=>{const was=n.down;hurt?.(n,d,car);if(!was&&n.down){const c=rnd(4,30);G.s.cash+=c;say(`Took $${c} off ${n.name}.`)}};
+const hurt=G.hurt;G.hurt=(n,d,car,context)=>{const was=n.down,result=hurt?.(n,d,car,context);if(result&&!was&&n.down&&n.hp<=0){const c=rnd(4,30);G.s.cash+=c;say(`Took $${c} off ${n.name}.`)}return result};
 let target=null;rob.onclick=()=>{if(target&&document.getElementById('panel').hidden)target()};
 G.hooks.push(()=>{target=null;if(!G.car){const h=G.hero.position;
   for(const k of shops){const d=PLACES[k].door;if(Math.hypot(d.x-h.x,d.z-h.z)<5){target=()=>stickUp(k);break}}

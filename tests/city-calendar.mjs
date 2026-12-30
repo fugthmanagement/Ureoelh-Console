@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {advanceClock,calendarAt,createCalendar,weatherAt,groundWetness,localPuddles,puddleAt,contactPuddle,sunlight} from '../public/city-calendar.js';
+assert.equal(advanceClock(0,2),2/3);assert.equal(calendarAt(advanceClock(0,2)).time,'16:01');assert.equal(advanceClock(0,120),40);assert.equal(calendarAt(advanceClock(0,2880)).dateKey,'2025-01-02');
+assert.equal(calendarAt(320).dayIndex,1);assert.equal(calendarAt(320).time,'00:00');
+assert.equal(calendarAt(30*960+320).monthKey,'2025-02');assert.equal(calendarAt(advanceClock(0,2,true)).time,'16:08');
+let c=0;const cal=createCalendar(()=>c);assert.equal(cal.monthKey(),'2025-01');c=30*960+320;assert.equal(cal.monthKey(),'2025-02');
+assert.equal(weatherAt(280),'cloudy');assert.equal(weatherAt(330),'rain');assert.equal(weatherAt(490),'cloudy');assert.equal(weatherAt(540),'clear');
+assert.ok(groundWetness(480)>groundWetness(490));assert.equal(groundWetness(540),0);assert.ok(sunlight(12).daylight>.9);assert.ok(sunlight(7).x<0&&sunlight(17).x>0);assert.equal(sunlight(0).daylight,0);
+const focus={x:22,z:22},patches=localPuddles(focus,p=>p.x>20,10);assert.ok(patches.length>1&&patches.length<=10);assert.deepEqual(patches,localPuddles(focus,p=>p.x>20,10));assert.ok(patches.every(p=>p.x>20));
+const p=patches[0],center={x:p.x,z:p.z};assert.equal(puddleAt(center,patches).id,p.id);let q=contactPuddle(null,{x:p.x+p.rx+1,z:p.z},patches);assert.equal(q.splash,false);q=contactPuddle(q,center,patches);assert.equal(q.splash,true);
+q.sx=center.x;q.sz=center.z;assert.equal(contactPuddle(q,center,patches).splash,false);assert.equal(contactPuddle(q,{x:p.x+.3,z:p.z},patches,false).splash,false);assert.equal(contactPuddle(q,{x:p.x+.3,z:p.z},patches,true,0).splash,false);
+console.log('PASS legacy clock pacing, midnight/month boundary, deterministic bounded puddles and actual contact, moving sun');

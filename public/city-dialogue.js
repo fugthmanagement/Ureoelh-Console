@@ -1,40 +1,100 @@
-// Shared reusable dialogue bank for Maverick City. Persona/topic selection avoids immediate repeats.
-import {G} from './city3d.js?v=304';
-const BANK={
- ambient:[
-  {id:'amb-01',personas:['resident','employee','geek'],text:'City changed since you were last around. Keep your eyes open.'},
-  {id:'amb-02',personas:['resident','customer'],text:'You hear the court has day work if you need a little cash?'},
-  {id:'amb-03',personas:['geek','employee'],text:'Everybody wants the newest phone. Nobody wants to read the manual.'},
-  {id:'amb-04',personas:['resident'],text:'Weather is turning later. Grab an umbrella before you get caught out.'},
-  {id:'amb-05',personas:['resident','customer'],text:'Keep your head down. People remember how you move around here.'},
-  {id:'amb-06',personas:['geek'],text:'I was explaining a perfectly normal circuit diagram. They called it nerd stuff.'},
-  {id:'amb-07',personas:['employee'],text:'Long shift, short lunch. You know how it goes.'},
-  {id:'amb-08',personas:['resident','customer'],text:'You looking for something, or just taking in the neighborhood?'}
- ],
- followup:[
-  {id:'follow-01',personas:['resident','customer'],text:'Stay up out here. This city has a long memory.'},
-  {id:'follow-02',personas:['geek'],text:'If it has a circuit board, I can probably fix it. Probably.'},
-  {id:'follow-03',personas:['employee'],text:'Come back when you need something. I will be around.'}
- ],
- 'sae.ask':[
-  {id:'sae-q1',personas:['resident','customer','geek','employee'],text:'Hold on. What does S.A.E. actually stand for?'},
-  {id:'sae-q2',personas:['resident','customer','geek'],text:'Why is the electronics shop called S.A.E.? Is that an acronym or an attitude?'},
-  {id:'sae-q3',personas:['employee','geek'],text:'I have worked here a minute and still want to know who approved that name.'}
- ],
- 'sae.explain':[
-  {id:'sae-a1',personas:['geek','employee'],text:'Smart Ass Electronic. The founder was a mathematician who tried to prove every circuit had a personality. His equation apparently ended with an attitude problem.'},
-  {id:'sae-a2',personas:['geek'],text:'Smart Ass Electronic. The founder used to explain voltage with imaginary numbers, then tell customers the device was smarter than they were. Classic mathematician behavior.'},
-  {id:'sae-a3',personas:['geek','employee'],text:'Smart Ass Electronic. He said S.A.E. was the sum of Smart design, Applied electronics, and an Excess of attitude. Nobody has checked his math.'},
-  {id:'sae-a4',personas:['employee'],text:'It means Smart Ass Electronic. The founder was a math guy. He said the name was mathematically inevitable. We stopped asking follow-up questions.'},
-  {id:'sae-a5',personas:['resident','customer'],text:'Smart Ass Electronic. I asked the technician once and got a ten-minute lecture about resistance. I just wanted a charger.'},
-  {id:'sae-a6',personas:['resident'],text:'Smart Ass Electronic. Honestly, I think the founder just liked messing with people.'},
-  {id:'sae-a7',personas:['geek'],text:'Smart Ass Electronic. The founder claimed the initials formed a stable acronym under Boolean reduction. That is not how naming works, but he had a whiteboard.'},
-  {id:'sae-a8',personas:['employee','customer'],text:'Smart Ass Electronic. We sell phones and fix electronics. The name is a warning label, basically.'}
- ]
-};
-const personaOf=a=>{if(a?.persona)return a.persona;const j=String(a?.job||'').toLowerCase();return /engineer|tech|math|program|scient|repair/.test(j)?'geek':/clerk|employee|service|sales/.test(j)?'employee':'resident'};
-const seen=(a,t)=>{a.dialogueHistory??={};return a.dialogueHistory[t]??=[]};
-function record(topic,a,item){const id=String(a?.id??a?.rid??a?.name??'unknown'),event={actorId:id,actorName:a?.name||id,topic,lineId:item.id,text:item.text,persona:personaOf(a)};G.events?.emit('dialogue',event);const tools=globalThis.Genesis?.tools;if(tools){try{const w=tools.init(G.genesisState||(G.genesisState={}));tools.run('entity.ensure',w,{id,name:event.actorName,traits:{persona:event.persona}});tools.run('memory.record',w,{id,event:{type:'dialogue',topic,lineId:item.id,text:item.text}})}catch{}}return item.text}
-export function line(topic,actor={}){const pool=BANK[topic]||BANK.ambient,p=personaOf(actor),h=seen(actor,topic);let a=pool.filter(x=>x.personas.includes(p)&&!h.includes(x.id));if(!a.length){h.length=0;a=pool.filter(x=>x.personas.includes(p))}const item=a[Math.floor(Math.random()*a.length)]||pool[0];h.push(item.id);if(h.length>12)h.shift();return record(topic,actor,item)}
-export function exchange(topic,asker,responder){const q=line('sae.ask',asker),a=line(topic,responder);G.events?.emit('dialogue.exchange',{actorId:String(asker?.id??asker?.name??'player'),actorName:asker?.name||'Player',topic,question:q,response:a,responderId:String(responder?.id??responder?.name??'unknown'),responderName:responder?.name||'Resident'});return(asker?.name||'You')+': “'+q+'”\n'+(responder?.name||'Resident')+': “'+a+'”'}
-export const topics=Object.keys(BANK);G.dialogue={line,exchange,persona:personaOf,topics};
+// Resident conversation is an on-demand view of actual save-local identity,
+// observed event facts, completed tasks, relationships and authored Buzz posts.
+import {G,panel,say,save} from './city3d.js?v=305';
+import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=305';
+import {isSAEClerk,saeAnswer,dayAt,roleOf} from './city-resident-facts-core.js?v=305';
+const now=()=>Number(G.s.clock)||0,record=id=>G.population?.records?.[id],memory=n=>G.population.memory(n.rid),name=id=>record(id)?.name||'a resident';
+const personaOf=n=>n?.clerk?'employee':n?.persona||(/engineer|tech|math|repair/i.test(n?.job||'')?'geek':'resident');
+const phoneReady=()=>G.devices?.canUsePhone?.()??!!G.s.phone;
+function face(n){if(n?.g?.position){n.g.rotation.y=Math.atan2(G.hero.position.x-n.g.position.x,G.hero.position.z-n.g.position.z);n.wait=Math.max(n.wait||0,4)}}
+function ready(n){return !!(!G.car&&!G.ride&&n?.g?.parent&&n.g.visible&&!n.down&&!n.dead&&!n.emergencyCase&&!n.vehicle&&!n.calling&&Number.isInteger(n.rid)&&record(n.rid)&&G.population.active.get(n.rid)===n.g&&n.g.position.distanceTo(G.hero.position)<5.5)}
+function log(n,topic,text,fact=null){
+ const id=n?.rid??n?.id;if(id==null)return text;
+ const event={actorId:id,actorName:n.name||String(id),topic,text,persona:personaOf(n),factKey:fact?.key||null};
+ G.events?.emit('dialogue',event);return text
+}
+function touch(n,topic,fact=null){
+ const m=memory(n),before=Math.max(0,Number(m.playerChats)||0),last=m.lastPlayerChatAt;
+ if(!before){m.playerMetAt=now();G.s.rep=(G.s.rep||0)+1}
+ m.playerChats=Math.min(100000,before+1);m.lastPlayerChatAt=now();m.lastPlayerTopic=topic;if(fact)m.lastDiscussedFact=fact.key;
+ if(!Number.isFinite(last)||now()-last>=18)G.population.remember(n.rid,'player-conversation',2);face(n)
+}
+function greeting(n){
+ const m=memory(n),light=G.lighter?.line(n);if(light)return light;
+ if(m.trust<-15&&(m.events||[]).some(e=>e.kind==='hurt-by-player'))return 'I remember what happened between us. Keep it brief.';
+ return m.playerChats>0?'Hey, good to see you again. What’s on your mind?':'Hey. What’s on your mind?'
+}
+function dayAnswer(n){
+ const facts=get(n.rid,'today'),f=facts.find(x=>['work','shopping','meeting','conversation','rain','lighter'].includes(x.kind))||facts[0];
+ if(f)return {text:render(n.rid,f),fact:f};
+ const task=G.residentAI?.getTask(n.rid),job=n.record?.job||record(n.rid).job;
+ if(task&&['travel','performing','planned','blocked'].includes(task.phase)){
+  const b=task.target?.businessId&&G.businessDirectory?.byId?.get(task.target.businessId),where=b?.name?' at '+b.name:'';
+  if(task.kind==='work')return {text:task.phase==='performing'?'I am at work right now'+where+'.':'I am getting to my shift'+where+'. I have not finished it yet.'};
+  if(task.kind==='errands')return {text:'I have errands to take care of'+where+'. Not done with them yet.'};
+  if(task.kind==='home')return {text:'I am trying to get home.'};
+  if(task.kind==='social')return {text:'I am considering meeting up with somebody.'};
+ }
+ return {text:job==='unemployed'||job==='retired'?'I am taking the day as it comes. Nothing particular to report yet.':`I work as a ${job}. No particular completed thing to report today.`}
+}
+function peopleAnswer(n){
+ const m=memory(n),r=record(n.rid),rels=Object.entries(m.relations||{}).filter(([id,v])=>record(Number(id))&&((v.talks||0)+(v.conflicts||0)+(v.games||0)>0)).sort((a,b)=>(b[1].lastAt||0)-(a[1].lastAt||0));
+ const household=G.population.records.filter(q=>q.id!==r.id&&q.household===r.household).slice(0,3).map(q=>q.name),out=[`I’m ${r.name}. I live in ${r.district}. ${r.job==='unemployed'?'I am between jobs.':r.job==='retired'?'I am retired.':r.job==='student'?'I am a student.':'I work as a '+r.job+'.'}`];
+ if(rels.length){const [id,v]=rels[0],other=name(Number(id));out.push((v.talks||0)>0?`I know ${other}; we have talked ${v.talks} time${v.talks===1?'':'s'}.`:(v.conflicts||0)>0?`I have had a disagreement with ${other}.`:`I have played a game with ${other}.`)}
+ if(household.length)out.push('My household includes '+household.join(', ')+'.');
+ return {text:out.join(' '),links:[...new Set([...rels.slice(0,4).map(([id])=>Number(id)),...G.population.records.filter(q=>q.household===r.household&&q.id!==r.id).map(q=>q.id)])].slice(0,5)}
+}
+function postAnswer(n){
+ const p=G.social?.profile?.(n.rid)?.posts?.[0];
+ return p?{text:`I posted this from ${p.place||'Maverick City'}: “${p.caption}”`,post:p}:{text:'I have not put anything up on Buzz recently.'}
+}
+function relationshipAnswer(n){const m=memory(n),recent=m.crewMissions?.last,injury=get(n.rid,'incident').find(f=>f.kind==='injury'&&f.detail.source==='player'&&roleOf(f,n.rid)==='victim');
+ if(injury)return {text:render(n.rid,injury),fact:injury};
+ if(recent)return {text:recent.outcome==='completed'?"We finished the "+recent.target+" crew scenario together. I remember how you followed through.":"We agreed on "+recent.target+", but our scenario ended before completion. I remember that."};
+ if(m.playerChats>0)return {text:`We have talked ${m.playerChats} time${m.playerChats===1?'':'s'}. I remember our conversations.`};
+ return {text:'I do not remember us having a conversation before.'}
+}
+export function answer(n,topic='day',factKey=null){
+ if(!n||!Number.isInteger(n.rid)||!record(n.rid))return {text:'I do not have a real record to share.'};
+ if(factKey){const f=get(n.rid).find(x=>x.key===factKey)||get(n.rid,'legal').find(x=>x.key===factKey);return f?{text:render(n.rid,f),fact:f}:{text:'I do not have that event in my recent memory.'}}
+ if(topic==='day')return dayAnswer(n);if(topic==='people')return peopleAnswer(n);if(topic==='posts')return postAnswer(n);if(topic==='relationship')return relationshipAnswer(n);
+ if(topic==='legal'){const f=get(n.rid,'legal')[0];return f?{text:render(n.rid,f),fact:f}:{text:'I do not have a citation or court event on my record to tell you about.'}}
+ if(topic==='witness'){const f=get(n.rid,'incident').find(f=>roleOf(f,n.rid)==='witness');return f?{text:render(n.rid,f),fact:f}:{text:'I did not witness a particular incident I can tell you about. I do not want to repeat a rumour.'}}
+ if(topic==='incident'){const f=get(n.rid,'incident')[0]||get(n.rid,'legal')[0];if(f)return {text:render(n.rid,f),fact:f};const post=G.social?.profile?.(n.rid)?.posts?.find(p=>['conflict','traffic','police','pursuit','emergency'].includes(p.kind));return post?{text:`I posted this when it happened around ${post.place}: “${post.caption}”`,post}:{text:'Nothing happened that I personally saw or was involved in. I would rather not make up a story.'}}
+ return {text:'I am here if you want to talk.'}
+}
+function openProfile(id){if(!phoneReady())return say('Get a working smartphone to open Buzz.');if(G.hustle?.openBuzzProfile)return G.hustle.openBuzzProfile(id);G.hustle?.social?.('people')}
+function linkedChoices(ids,n){return [...new Set(ids||[])].filter(id=>record(id)&&id!==n.rid).slice(0,4).map(id=>[`View ${name(id)} on Buzz`,()=>openProfile(id)])}
+function ask(n,topic='day',key=null){
+ if(!ready(n))return say('Move closer to speak to this resident.');
+ const m=memory(n),before=m.lastDiscussedFact,out=answer(n,topic,key);touch(n,topic,out.fact);const repeated=out.fact&&before===out.fact.key,text=log(n,topic,(repeated?'Like I said, ':'')+out.text,out.fact),choices=[];
+ if(out.fact){const f=out.fact,known=new Set(knownIds(n.rid));choices.push(...linkedChoices(f.participants.filter(x=>x.id!==n.rid&&(roleOf(f,n.rid)!=='witness'||known.has(x.id))).map(x=>x.id),n));const post=G.social?.state?.posts?.find(p=>p.key===f.key&&(p.author===n.rid||known.has(p.author)));if(post)choices.push(['See the actual Buzz post by '+name(post.author),()=>openProfile(post.author)])}
+ if(out.links)choices.push(...linkedChoices(out.links,n));
+ if(out.post)choices.push(['Open their Buzz profile',()=>openProfile(n.rid)]);
+ const topicFacts=topic==='incident'||topic==='witness'?get(n.rid,'incident'):topic==='legal'?get(n.rid,'legal'):get(n.rid,'today');
+ if(['incident','witness','legal','day'].includes(topic))for(const f of topicFacts.filter(f=>f.key!==out.fact?.key&&(topic!=='witness'||roleOf(f,n.rid)==='witness')).slice(0,4))choices.push([`Tell me about: ${factTitle(f)} · Day ${f.day}`,()=>ask(n,topic,f.key)]);
+ choices.push(['Back to conversation',()=>openResident(n)]);panel(n.name,text,choices);save();return out
+}
+function number(n){
+ if(!ready(n))return say('Move closer to ask for their number.');if(!phoneReady())return say('Get a working smartphone to save resident contacts.');const list=G.s.contacts??=[],links=G.s.contactResidentIds??={};
+ if(links[n.name]===n.rid||list.includes(n.name)&&links[n.name]==null){links[n.name]=n.rid;save();return say('You already have '+n.name+' in contacts.')}
+ list.push(n.name);links[n.name]=n.rid;G.population.remember(n.rid,'shared-contact',3);save();say(n.name+' saved in your phone.')
+}
+function openResident(n){
+ if(!ready(n))return say('Move closer to talk.');
+ face(n);
+ const choices=[['How’s your day?',()=>ask(n,'day')],['What happened?',()=>ask(n,'incident')],['What did you witness?',()=>ask(n,'witness')],['Any tickets or court dates?',()=>ask(n,'legal')],['Tell me about yourself / who you know',()=>ask(n,'people')],['Have we met before?',()=>ask(n,'relationship')],['Any recent Buzz posts?',()=>ask(n,'posts')],['Get their number',()=>number(n)],['Open / follow their Buzz account',()=>openProfile(n.rid)],...(G.lighter?.choices(n)||[]),...(G.homeLife?.talkChoices(n)||[]),...(G.side?.partnerTalkChoices?.(n)||[]),...(G.marketplace?.talkChoices(n)||[])];
+ panel(n.name,greeting(n),choices)
+}
+// S.A.E. is a clerk-only running joke, with persistent per-employee ask count.
+const saeQuestion='What does S.A.E. actually stand for?';
+export function line(topic,actor={}){
+ if(topic==='sae.ask')return saeQuestion;
+ if(topic==='sae.explain'){const joke=saeAnswer(G.s,actor);return joke?log(actor,topic,joke.text):'Ask the salesperson at S.A.E. Electronics.'}
+ if(Number.isInteger(actor.rid)&&record(actor.rid))return topic==='ambient'?greeting(actor):answer(actor,'day').text;
+ return 'Hey. What’s on your mind?'
+}
+export function exchange(topic,asker,responder){if(topic==='sae.explain'&&!isSAEClerk(responder))return 'Ask the salesperson at the S.A.E. counter.';const q=saeQuestion,a=line(topic,responder);G.events?.emit('dialogue.exchange',{actorId:String(asker?.id??'player'),actorName:asker?.name||'Player',topic,question:q,response:a,responderId:String(responder?.id??'unknown'),responderName:responder?.name||'Resident'});return (asker?.name||'You')+': “'+q+'”\n'+(responder?.name||'Salesperson')+': “'+a+'”'}
+function saeChoices(clerk,opts={}){if(!isSAEClerk(clerk))return [];const askClerk=()=>{const text=exchange('sae.explain',{id:'player',name:'You'},clerk),choices=[['Ask for another explanation',askClerk]];const back=typeof opts==='function'?opts:opts.reopen;if(back)choices.push(['Back to electronics shop',back]);else if(G.devices?.openShop)choices.push(['Back to electronics shop',()=>G.devices.openShop({title:'S.A.E. Electronics',clerk})]);panel(clerk.name||'S.A.E. salesperson',text,choices);save()};return [['Ask what S.A.E. stands for',askClerk]]}
+export const topics=['day','incident','witness','legal','people','relationship','posts','sae.explain'];
+G.dialogue={line,exchange,answer,ask,openResident,saeChoices,persona:personaOf,topics};

@@ -1,0 +1,9 @@
+// Organizes fictional contacts using only observed in-game transactions.
+const int=n=>Number.isFinite(Number(n))?Math.max(0,Math.floor(Number(n))):0;
+const label=n=>String(n??'Unknown contact').slice(0,80);
+export function ledger(save){const h=save.hustle??={g:0,bags:0,size:3,debt:0,who:null,left:0,cut:[]};if(!Array.isArray(h.book))h.book=[];if(!Array.isArray(h.receipts))h.receipts=[];if(!Array.isArray(h.cut))h.cut=[];
+ // Migrate prior completed purchases and the current offered contact only.
+ if(!h.bookVersion){for(const c of save.customers||[])merge(h,{id:c.rid??null,name:c.name,role:'customer',count:int(c.purchases),total:int(c.total),clock:0});for(const name of new Set(h.cut))if(typeof name==='string'&&name)merge(h,{id:null,name,role:'supplier',count:1,total:0,clock:0});if(h.who&&!h.cut.includes(h.who))merge(h,{id:null,name:h.who,role:'supplier',count:1,total:0,clock:0});h.bookVersion=1}return h}
+function merge(h,{id=null,name,role,count=0,total=0,clock=0}){const n=label(name);if(!['customer','supplier'].includes(role)||!n)return null;let r=h.book.find(x=>x.role===role&&(id!=null&&x.id===id||x.id==null&&x.name===n));if(!r){r={id,name:n,role,count:0,total:0,clock:0};h.book.push(r)}if(id!=null)r.id=id;r.count=Math.min(10000,int(r.count)+int(count));r.total=Math.min(10000000,int(r.total)+int(total));r.clock=Math.max(int(r.clock),int(clock));h.book=h.book.slice(-160);return r}
+export function recordContact(save,record){const h=ledger(save),r=merge(h,record);if(!r)return null;h.receipts.unshift({role:r.role,id:r.id,name:r.name,clock:int(record.clock),amount:int(record.total),kind:record.kind||'transaction'});h.receipts=h.receipts.slice(0,40);return r}
+export function bookView(save,role){const h=ledger(save);return h.book.filter(r=>r.role===role).sort((a,b)=>b.clock-a.clock||a.name.localeCompare(b.name))}

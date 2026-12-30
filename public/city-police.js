@@ -1,8 +1,8 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=304';
-import {cops} from './city-cars.js?v=304';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=304';
+import {G,person,walk,move,say,panel} from './city3d.js?v=305';
+import {cops} from './city-cars.js?v=305';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=305';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
 const departments=Object.freeze([{id:'west',name:'West County Sheriff',precincts:['Maple Heights','Foundry Quarter','Westwood','Cypress Park','Sunset Acres','Westhaven','Pinewood Reserve','Seabreeze Beach']},{id:'central',name:'Maverick City Police',precincts:['Yards','Westgate','Downtown','Strip','Northgate Commons','Grand Market']},{id:'east',name:'East County Police',precincts:['Projects','Suburbs','Northeast Lakeside','North Ridge','Marina Beach']}]);
@@ -10,7 +10,7 @@ function jurisdictionAt(p){const department=p.x<-154?'west':p.x>166?'east':'cent
  const expanded=p.z<-166?(department==='west'?(p.x<-400?(p.z<-400?'Pinewood Reserve':p.z<-260?'Westhaven':'Sunset Acres'):'Cypress Park'):department==='east'?(p.z<-420?'North Ridge':'Northeast Lakeside'):(p.z<-300?'Northgate Commons':'Grand Market')):p.z>120&&p.x<-342?'Seabreeze Beach':p.z>120&&p.x>286?'Marina Beach':null;
  return {department,precinct:expanded||precinct,name:departments.find(d=>d.id===department).name};}
 function officerPanel(o,mission){const j=jurisdictionAt(o.home||o.g.position),w=G.court?.cases.find(c=>c.actorId==='player'&&c.status==='warrant');
- if(mission?.kind==='crime'&&mission.actorId==='player'&&mission.identified)return panel(j.name+' · '+j.precinct,'Officer: Stop and identify yourself. '+mission.charge,[['Surrender peacefully',()=>{G.handsUp=true;say('You put your hands up.',2)}],['Ask why you are being stopped',()=>say('Officer: '+mission.charge,4)],['Leave',()=>{}]]);
+ if(mission?.kind==='crime'&&mission.actorId==='player'&&mission.identified&&G.dispatch?.hasContact?.(o,mission))return panel(j.name+' · '+j.precinct,'Officer: Stop and identify yourself. '+mission.charge,[['Surrender peacefully',()=>{G.handsUp=true;say('You put your hands up.',2)}],['Ask why you are being stopped',()=>say('Officer: '+mission.charge,4)],['Leave',()=>{}]]);
  if(w)return panel(j.name+' · '+j.precinct,'Officer: There is an active court warrant on your record.',[['Surrender for the warrant',()=>G.busted?.('Taken in on a court warrant.',{type:'warrant',charge:w.charge,department:j.department,precinct:j.precinct,caseId:w.id})],['Ask about the hearing',()=>G.court?.openCase(w.id)],['Leave',()=>G.crime?.(2,'Outstanding court warrant.',false)]]);
  panel(j.name+' · '+j.precinct,'Officer '+o.name+': Need anything?',[['Check my record',()=>G.records?.()],['Ask about the precinct',()=>say(j.name+' serves '+j.precinct+'. Other counties handle their own calls.',4)],['Leave',()=>{}]]);}
 
@@ -26,18 +26,23 @@ function init(){// 9 cruiser driver IDs are allocated separately in city-cars; 4
 let walkNet=null,walkSource=null;
 function graph(){const net=G.roadNetwork;if(net!==walkSource||!walkNet){walkSource=net;walkNet=pedestrianGraph(net?.xs||[-154,-110,-66,-22,22,66,110,154],net?.zs||[-154,-110,-66,-22,22,66,110,154],(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z))}return walkNet}
 const toward=(o,x,z,speed,dt)=>{const p=o.g.position,target={x,z};if(dist(p,target)<.4)return false;
- let dest=target;if(G.isWater?.(x,z)){const shore=G.shorePoint?.(x,z);if(shore){x=target.x=shore.x;z=target.z=shore.z;dest=target}else return false}if(!G.los(p,dest)&&p.x<500&&x<500){o.routeWait=Math.max(0,(o.routeWait||0)-dt);if(!o.walkTo||dist(o.walkTo,target)>7||!o.walkPath?.length&&o.routeWait<=0){o.walkTo={x,z};o.walkPath=sidewalkRoute(p,target,graph(),(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z));o.routeWait=3}while(o.walkPath?.length&&dist(p,o.walkPath[0])<.8)o.walkPath.shift();dest=o.walkPath?.[0]||target}
+ let dest=target;const mission=G.dispatch?.missionFor?.(o);if(mission&&Math.abs((o.g.position.y||0)-(mission.position?.y||0))<1.45){
+  const landmark=[...(G.cityLandmarks?.registry?.values()||[])].find(e=>e.loaded&&e.room&&Math.abs(target.x-e.room.x)<e.room.w&&Math.abs(target.z-e.room.z)<e.room.d&&Math.hypot(p.x-e.room.x,p.z-e.room.front)<2&& !e.room.open);
+  if(landmark)G.cityLandmarks.openFor(landmark.id,o.g,1.7);
+  const room=[...(G.buildingInteriors?.rooms?.values()||[])].find(m=>Math.abs(target.x-m.x)<m.w&&Math.abs(target.z-m.z)<m.d&&Math.hypot(p.x-m.x,p.z-m.z-m.d)<2&&!m.open);
+  if(room){const b=G.buildings.find(x=>x.id===room.id);if(b)G.habitat?.doorMotion?.(o.g,b,room,1.7)}
+ }if(G.isWater?.(x,z)){const shore=G.shorePoint?.(x,z);if(shore){x=target.x=shore.x;z=target.z=shore.z;dest=target}else return false}if(!G.los(p,dest)&&p.x<500&&x<500){o.routeWait=Math.max(0,(o.routeWait||0)-dt);if(!o.walkTo||dist(o.walkTo,target)>7||!o.walkPath?.length&&o.routeWait<=0){o.walkTo={x,z};o.walkPath=sidewalkRoute(p,target,graph(),(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z));o.routeWait=3}while(o.walkPath?.length&&dist(p,o.walkPath[0])<.8)o.walkPath.shift();dest=o.walkPath?.[0]||target}
  else{o.walkPath=null;o.walkTo=null}
- const dx=dest.x-p.x,dz=dest.z-p.z,d=Math.hypot(dx,dz);if(d<.1)return false;if(G.traffic?.canCross&&!G.traffic.canCross(p,dest))return false;const v=Math.min(d,speed*dt),bx=p.x,bz=p.z;move(p,dx/d*v,dz/d*v);o.g.rotation.y=Math.atan2(dx,dz);return Math.hypot(p.x-bx,p.z-bz)>.01};
-function visible(o,p,r){return !o.down&&o.g.visible&&dist(o.g.position,p)<r&&G.los(o.g.position,p)}
+ const dx=dest.x-p.x,dz=dest.z-p.z,d=Math.hypot(dx,dz);if(d<.1)return false;if(G.traffic?.canCross&&!G.traffic.canCross(p,dest,{actor:o}))return false;const v=Math.min(d,speed*dt),bx=p.x,bz=p.z;move(p,dx/d*v,dz/d*v);o.g.rotation.y=Math.atan2(dx,dz);return Math.hypot(p.x-bx,p.z-bz)>.01};
+function visible(o,p,r){return !o.down&&o.g.visible&&(G.dispatch?.canSee?.(o.g.position,p,r)??(dist(o.g.position,p)<r&&G.los(o.g.position,p)))}
 function response(o,p,dt,t,m){
- const pursuit=m.kind==='crime'&&m.actorId==='player'&&m.identified&&G.wanted>0;
- const moving=dist(o.g.position,p)>(pursuit?1.8:3.5)&&toward(o,p.x,p.z,pursuit?7.5:4.3,dt);walk(o.g,!!moving,t*(pursuit?1.7:1));
- o.state=pursuit?'pursuit':'responding';
+ const interview=G.dispatch?.isInterview?.(o,m),pursuit=!interview&&m.kind==='crime'&&m.actorId==='player'&&m.identified&&G.wanted>0&&G.dispatch?.hasContact?.(o,m);
+ const moving=dist(o.g.position,p)>(pursuit?1.8:m.npcCustody?1.6:3.5)&&toward(o,p.x,p.z,pursuit?7.5:4.3,dt);walk(o.g,!!moving,t*(pursuit?1.7:1));
+ o.state=interview?'interviewing':pursuit?'pursuit':m.search?'searching':'responding';
  if(pursuit&&visible(o,me(),8)&&!G.car&&!G.ride){const a=dist(o.g.position,me());if(a<5){o.g.rotation.y=Math.atan2(me().x-o.g.position.x,me().z-o.g.position.z);G.policeAction={label:'Speak to officer',run:()=>officerPanel(o,m)}}if(a<2.8)G.held=true}
 
- if(m.kind!=='crime'||m.actorId!=='player'||!m.identified||!G.lethal?.()||!visible(o,me(),5))return;
- if((o.cool-=dt)<=0){o.cool=2;G.s.hp=Math.max(0,(G.s.hp??100)-5);G.cityAudio?.sfx('gun','Pistol');if(G.s.hp<=0)G.hospital?.('You were injured.')}
+ if(!pursuit||!G.lethal?.()||!visible(o,me(),5))return;
+ if((o.cool-=dt)<=0){o.cool=2;if(G.injury?.damagePlayer)G.injury.damagePlayer(5,{source:'npc',actorId:o.rid,region:'core'});else{G.s.hp=Math.max(0,(G.s.hp??100)-5);if(G.s.hp<=0)G.hospital?.('You were injured.')}G.cityAudio?.sfx('gun','Pistol')}
 }
 G.hooks.push((dt,t)=>{if(!officers.length)init();const p=me();
  const hour=(16+(G.s.clock||0)/40)%24;
@@ -47,7 +52,7 @@ G.hooks.push((dt,t)=>{if(!officers.length)init();const p=me();
  if(!mission){o.state=onShift?'patrol':'reserve';o.g.visible=onShift;}
  if(o.down>0){o.down=Math.max(0,o.down-dt);if(!o.down){o.hp=70;o.g.rotation.x=o.g.rotation.z=0;o.g.position.y=0}continue}
  if(o.state==='reserve')continue;
- if(mission){if(mission.kind==='crime'&&mission.actorId==='player'&&mission.identified)squad.push(o);const target=G.dispatch.targetFor(o);if(target)response(o,target,dt,t,mission);continue}
+ if(mission){if(mission.kind==='crime'&&mission.actorId==='player'&&mission.identified&&!G.dispatch?.isInterview?.(o,mission))squad.push(o);const target=G.dispatch.targetFor(o);if(target)response(o,target,dt,t,mission);continue}
  const warrant=G.court?.cases.find(c=>c.actorId==='player'&&c.status==='warrant');if(!G.car&&!G.ride&&visible(o,p,3.2)&&!G.policeAction)G.policeAction={label:'Speak to officer',run:()=>officerPanel(o,null)};
  if(warrant&&!G.wanted&&!G.car&&!G.ride&&visible(o,p,4)&&(G.s.clock||0)-warrantNotice>40&&document.getElementById('panel').hidden){warrantNotice=G.s.clock||0;say('Officer: An unresolved court warrant is on record. Attend your hearing.',4);G.events?.emit('court-warrant-contact',{caseId:warrant.id,officerId:o.rid});}
 

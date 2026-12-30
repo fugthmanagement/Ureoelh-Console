@@ -1,7 +1,7 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=304';
+import {G} from './city3d.js?v=305';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);
@@ -42,7 +42,7 @@ function requestAsset(){if(loading)return;loading=true;signalLoader.load('./asse
 // Durable graph-local control objects; no hard-coded world positions. A quiet
 // three-way street can have a genuine stop sign while busy crossroads use lights.
 const controlKind=(p,n)=>((n.links.get(key(p))?.length||0)===3&&(Math.abs(p.x)>150||Math.abs(p.z)>150)&&Math.abs(Math.round(p.x*11+p.z*7))%3===0)?'stop':'signal';
-function addSignal(p,kind='signal',custom=false){const s={id:'traffic:'+key(p),kind,x:p.x,z:p.z,phase:kind==='stop'?'stop':'ns',left:9+(Math.abs(p.x*3+p.z*7)%13),elapsed:0,queues:{ns:0,ew:0},corners:[],custom,requests:new Map()};signals.set(key(p),s);if(kind==='stop')stopSigns.set(s.id,s);return s}
+function addSignal(p,kind='signal',custom=false){const s={id:'traffic:'+key(p),kind,x:p.x,z:p.z,phase:kind==='stop'?'stop':'ns',left:9+(Math.abs(p.x*3+p.z*7)%13),elapsed:0,queues:{ns:0,ew:0},corners:[],custom,requests:new Map(),walkers:new Map(),walkQueue:new Map(),vehicleClaims:new Map(),clearance:0};signals.set(key(p),s);if(kind==='stop')stopSigns.set(s.id,s);return s}
 function registerControl(p){if(!Number.isFinite(p?.x+p?.z)||!['stop','signal'].includes(p.kind))return null;const prev=signals.get(key(p));if(prev){unmountSignal(prev);stopSigns.delete(prev.id);reservations.delete(prev)}const s=addSignal(p,p.kind,true);signalGraph=null;rebuild();return s}
 let stopTex=null;
 function stopMaterial(){if(stopTex)return stopTex;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#be252b';g.beginPath();for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4,x=64+Math.cos(a)*59,y=64+Math.sin(a)*59;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fill();g.lineWidth=5;g.strokeStyle='#fff';g.stroke();g.font='bold 36px system-ui';g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText('STOP',64,62);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return stopTex=new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide})}
@@ -63,11 +63,64 @@ let signalGraph=null;function rebuild(){const n=net(),intersections=n.nodes.filt
 function signalAt(p){let best=null,d=Infinity;for(const s of nearSignals(p,10)){const gap=dist(s,p);if(gap<d){best=s;d=gap}}return d<9?best:null}
 function approach(p,yaw){const x=Math.sin(yaw),z=Math.cos(yaw),axis=Math.abs(x)>Math.abs(z)?'ew':'ns';let hit=null,d=Infinity;for(const s of nearSignals(p,26)){const dx=s.x-p.x,dz=s.z-p.z,f=dx*x+dz*z,side=Math.abs(dx*z-dz*x);if(f>=0&&f<25&&side<5&&f<d){hit=s;d=f}}return hit?{s:hit,axis,d}:null}
 function isGreen(s,axis){return s.kind!=='stop'&&s.phase===axis}
-function nextPhase(s){if(s.phase==='ns'||s.phase==='ew'){s.next=s.phase==='ns'?'ew':'ns';s.phase='yellow';s.left=2}else if(s.phase==='yellow'){s.phase='allred';s.left=1}else{const a=s.next||'ns',q=s.queues[a]||0,other=s.queues[a==='ew'?'ns':'ew']||0;s.phase=a;s.left=clamp(8+q*4-other*1.5,6,27);s.elapsed=0}}
+function nextPhase(s){if(s.phase==='ns'||s.phase==='ew'){s.next=s.phase==='ns'?'ew':'ns';s.phase='yellow';s.left=2}else if(s.phase==='yellow'){s.phase='allred';s.left=1;s.clearance=0}else{const a=s.next||'ns',q=s.queues[a]||0,other=s.queues[a==='ew'?'ns':'ew']||0;s.phase=a;s.left=clamp(8+q*4-other*1.5,6,27);s.elapsed=0}}
 const stopHalf=9;const reservations=new Map();
 const liveVehicle=c=>!!c?.g?.parent&&c.g.visible!==false&&!c.dead&&!c.sinking&&!c.sunk;
 const inside=(s,p,r=stopHalf)=>Math.abs(p.x-s.x)<r&&Math.abs(p.z-s.z)<r;
-function releaseReservations(){for(const [s,c] of reservations){if(!liveVehicle(c)||!inside(s,c.g.position,stopHalf+.4)||c.driverDisabled||c.parked&&G.rideApp?.trip?.c!==c&&G.car!==c&&G.ride!==c&&!c.responding)reservations.delete(s)}}
+function releaseReservations(){for(const [s,c] of reservations){const claims=s.vehicleClaims;if(!claims?.size){reservations.delete(s);continue}
+ for(const [v] of claims)if(!liveVehicle(v)||!inside(s,v.g.position,stopHalf+.45)||v.driverDisabled||v.parked&&G.rideApp?.trip?.c!==v&&G.car!==v&&G.ride!==v&&!v.responding)claims.delete(v);
+ const holder=claims.keys().next().value;if(holder)reservations.set(s,holder);else reservations.delete(s)}
+ // Explicit debug reset/graph replacement must not leave a secondary claim alive.
+ for(const s of signals.values())if(!reservations.has(s)&&s.vehicleClaims?.size)s.vehicleClaims.clear();
+}
+const walkState=new WeakMap();
+const allVehicles=()=>[...(G.cars||[]),...(G.trafficPolice||[]),...(G.emergencyServices?.vehicles||[])];
+function intersectionWalk(s,from,to){
+ const dx=to.x-from.x,dz=to.z-from.z,d=Math.hypot(dx,dz);if(d<.03)return null;
+ const axis=Math.abs(dx)>Math.abs(dz)?'ew':'ns',coord=axis==='ew'?'x':'z',side=axis==='ew'?'z':'x',a=from[coord]-s[coord],b=to[coord]-s[coord],v=from[side]-s[side];
+ // Graph sidewalks at +/-7 line up with the painted crossing. For
+ // corner-cutting actors only the same physical crossing is admitted.
+ if(Math.abs(v)<4.3||Math.abs(v)>10.4||Math.abs(a)>9.6||Math.abs(b-a)<.09||a*(b-a)>=0)return null;
+ if(Math.abs(b)>6.85&&Math.sign(b)===Math.sign(a))return null;
+ return{s,axis,coord,side,sign:Math.sign(v),fromSign:Math.sign(a)||-Math.sign(b),a,b}
+}
+const walkIn=(w,p)=>Math.abs(p[w.coord]-w.s[w.coord])<6.85&&Math.abs(p[w.side]-(w.s[w.side]+w.sign*6.3))<3.0;
+function removeWalker(p,w){w.s.walkers.delete(p);w.s.walkQueue.delete(p);if(walkState.get(p)===w)walkState.delete(p)}
+function pruneWalk(s){for(const [p,w] of s.walkers){const valid=w.actor?!!w.actor.g?.parent&&w.actor.g.visible!==false&&!w.actor.down&&!w.actor.vehicle:true;
+ if(!valid||clock-w.lastSeen>2.8||clock-w.enteredAt>14||w.entered&&!walkIn(w,p)||!w.entered&&clock-w.enteredAt>1.5){removeWalker(p,w);continue}
+ if(walkIn(w,p))w.entered=true
+ }for(const [p,w] of s.walkQueue)if(clock-w.lastSeen>2.8)s.walkQueue.delete(p)}
+function walkingConflicts(s,axis){for(const w of s.walkers.values())if(w.axis!==axis)return true;return false}
+function carCrosswalkConflict(w,vehicles){const s=w.s,center=s[w.side]+w.sign*6.3;
+ for(const c of vehicles){if(!liveVehicle(c)||Math.abs(c.g.position.y||0)>1.6)continue;const p=c.g.position;if(dist(s,p)>18)continue;
+  const speed=Math.max(Math.abs(c.roll||0),Math.abs(c.v||0)),fx=Math.sin(c.g.rotation.y),fz=Math.cos(c.g.rotation.y),dv=w.side==='x'?fx:fz,dc=w.coord==='x'?fx:fz;
+  const width=c.kind?.bike?.7:1.2,length=c.kind?.bike?1.35:2.35,halfSide=Math.abs(dv)*length+Math.abs(dc)*width,halfCross=Math.abs(dc)*length+Math.abs(dv)*width;
+  // This path physically intersects the selected zebra strip. Adjacent
+  // parallel lanes do not block a WALK signal on the other side.
+  const overlap=(x,z)=>{const q={x,z};return Math.abs(q[w.side]-center)<halfSide+1.10&&Math.abs(q[w.coord]-s[w.coord])<6.6+halfCross};
+  if(overlap(p.x,p.z))return true;
+  if(speed>.4&&speed<100){const travel=Math.min(7.5,speed*.85+2);for(let d=.8;d<=travel;d+=.8)if(overlap(p.x+fx*d,p.z+fz*d))return true}
+ }
+ return false
+}
+function canCross(from,to,{actor=null}={}){if(!from||!to||Math.abs(from.y||0)>1.6||Math.hypot(to.x-from.x,to.z-from.z)<.025)return true;
+ let active=walkState.get(from);
+ if(active){const w=active,insideWalk=walkIn(w,from);if(insideWalk){w.entered=true;w.lastSeen=clock;return true}
+  if(w.entered||Math.abs(from[w.coord]-w.s[w.coord])>9.6||clock-w.enteredAt>1.45){removeWalker(from,w);active=null}
+  else if(w.s.kind==='stop'||isGreen(w.s,w.axis)){w.lastSeen=clock;return true}else{removeWalker(from,w);active=null}}
+ let vehicles;
+ for(const s of nearSignals(from,12)){const w=intersectionWalk(s,from,to);if(!w)continue;const prev=s.walkQueue.get(from);const request={...w,actor,lastSeen:clock,requestedAt:prev?.requestedAt??clock};if(s.walkQueue.size<70||prev)s.walkQueue.set(from,request);
+  // A pedestrian already physically in the crossing (e.g. a saved actor
+  // mid-way or a delayed frame) may finish. No new entry on the wrong phase.
+  const alreadyInside=Math.abs(w.a)<5.65;
+  if(!alreadyInside&&(s.kind!=='stop'&&!isGreen(s,w.axis)||carCrosswalkConflict(w,vehicles??=allVehicles())))return false;
+  if(s.walkers.size>=32&&!alreadyInside)return false;
+  const accepted={...request,entered:alreadyInside,enteredAt:clock,lastSeen:clock};s.walkQueue.delete(from);s.walkers.set(from,accepted);walkState.set(from,accepted);return true
+ }
+ return true
+}
+function walkwayStats(){let active=0,waiting=0,claims=0;for(const s of signals.values()){active+=s.walkers.size;waiting+=s.walkQueue.size;claims+=s.vehicleClaims.size}return{active,waiting,claims}}
+
 function stopped(c){return Math.max(Math.abs(c.v||0),Math.abs(c.roll||0))<.22}
 function controlObservation(c,a,dt){const old=c.controlStop;if(!a||inside(a.s,c.g.position)||Math.abs(c.g.position[a.axis==='ew'?'x':'z']-a.s[a.axis==='ew'?'x':'z'])>stopHalf+1.4){if(old){old.s.requests.delete(c);if(old.arrived!==null&&inside(old.s,c.g.position))c.lastControlStop={...old,passedAt:clock}}c.controlStop=null;return}const {s,axis}=a,d=Math.abs(c.g.position[axis==='ew'?'x':'z']-s[axis==='ew'?'x':'z']);if(d<stopHalf-.05)return;let r=old;if(!r||r.s!==s||r.axis!==axis){if(r)r.s.requests.delete(c);r=c.controlStop={s,axis,held:0,arrived:null,lastObserved:-1};if(s.kind==='stop'||!isGreen(s,axis))G.events?.emit?.('traffic-control-request',{controlId:s.id,kind:s.kind,vehicleId:c.trafficId,axis,phase:s.phase})}if(r.lastObserved===clock)return;r.lastObserved=clock;if(stopped(c)){r.held+=dt;if(r.held>=.65&&r.arrived===null){r.arrived=clock;s.requests.set(c,r)}}else if(r.arrived===null)r.held=0;
  // Once stopped, it may creep to the line without losing its completed stop.
@@ -87,8 +140,7 @@ function controlPermit(c,s,axis,p,points,vehicles,emergency){if(emergency)return
  return true
 }
 function update(dt,vehicles){clock+=dt;releaseReservations();for(const s of signals.values()){s.queues.ns=s.queues.ew=0}for(const c of vehicles){if(!liveVehicle(c)){if(c.controlStop)c.controlStop.s.requests.delete(c);c.controlStop=null;continue}const a=approach(c.g.position,c.g.rotation.y);if(a&&a.d<22)a.s.queues[a.axis]++;if(c.controlStop&&a&&c.controlStop.s===a.s&&a.axis!==c.controlStop.axis&&Math.abs(c.g.position[c.controlStop.axis==='ew'?'x':'z']-a.s[c.controlStop.axis==='ew'?'x':'z'])>stopHalf-.05)controlObservation(c,{s:a.s,axis:c.controlStop.axis},dt);else controlObservation(c,a,dt)}
- const h=(G.car?.g||G.ride?.g||G.hero).position;for(const s of signals.values()){if(s.kind!=='stop'){s.left-=dt;s.elapsed+=dt;if((s.phase==='ns'||s.phase==='ew')&&s.elapsed>=6){const q=s.queues[s.phase],other=s.queues[s.phase==='ns'?'ew':'ns'];if(!q&&other)s.left=Math.min(s.left,2)}if(s.left<=0)nextPhase(s)}const d=dist(s,h),visible=d<125;if(visible&&!s.corners.length)mountSignal(s);else if(d>190&&s.corners.length)unmountSignal(s);for(const [index,c] of s.corners.entries()){c.group.visible=visible;if(visible)registerFixture(s,c,index);if(visible&&!c.stop){const sec=Math.max(0,Math.ceil(s.left)),tag=sec+':'+s.phase;if(c.timerTag!==tag){c.timerTag=tag;c.timer.material=timerMaterial(sec,c.dir===s.phase)}}}if(!visible||s.kind==='stop'||s.painted===s.phase)continue;s.painted=s.phase;for(const c of s.corners){const on=s.phase===c.dir?2:s.phase==='yellow'&&s.next!==c.dir?1:0;for(let i=0;i<c.lamps.length;i++){const palette=['#e72d32','#e9bb34','#46e06f'];c.lamps[i].material.color.set(palette[i]).multiplyScalar(on===i?1:.13)}}}}
-function canCross(from,to){const dx=to.x-from.x,dz=to.z-from.z,axis=Math.abs(dx)>Math.abs(dz)?'ew':'ns';if(Math.hypot(dx,dz)<.01)return true;for(const s of nearSignals(from,12)){const a=axis==='ew'?from.x-s.x:from.z-s.z,b=axis==='ew'?to.x-s.x:to.z-s.z,side=axis==='ew'?Math.abs(from.z-s.z):Math.abs(from.x-s.x);if(side>10||side<4||Math.abs(a)<5.8)continue;if(Math.abs(a)<9&&a*(b-a)<0){if(s.kind!=='stop'&&!isGreen(s,axis))return false;for(const c of G.cars||[])if(liveVehicle(c)&&dist(c.g.position,s)<8&&Math.abs(c.roll||c.v||0)>1)return false}}return true}
+ const h=(G.car?.g||G.ride?.g||G.hero).position;for(const s of signals.values()){pruneWalk(s);if(s.kind!=='stop'){s.left-=dt;s.elapsed+=dt;if((s.phase==='ns'||s.phase==='ew')&&s.elapsed>=6){const q=s.queues[s.phase],other=s.queues[s.phase==='ns'?'ew':'ns'],waiting=[...s.walkQueue.values()].some(w=>w.axis!==s.phase);const walking=[...s.walkers.values()].some(w=>w.axis===s.phase);if(!q&&(other||waiting)&&!walking)s.left=Math.min(s.left,2)}if(s.left<=0){if(s.phase==='allred'&&(s.walkers.size||reservations.has(s))&&s.clearance<3.5){s.clearance+=.3;s.left=.3}else nextPhase(s)}}const d=dist(s,h),visible=d<125;if(visible&&!s.corners.length)mountSignal(s);else if(d>190&&s.corners.length)unmountSignal(s);for(const [index,c] of s.corners.entries()){c.group.visible=visible;if(visible)registerFixture(s,c,index);if(visible&&!c.stop){const sec=Math.max(0,Math.ceil(s.left)),tag=sec+':'+s.phase;if(c.timerTag!==tag){c.timerTag=tag;c.timer.material=timerMaterial(sec,c.dir===s.phase)}}}if(!visible||s.kind==='stop'||s.painted===s.phase)continue;s.painted=s.phase;for(const c of s.corners){const on=s.phase===c.dir?2:s.phase==='yellow'&&s.next!==c.dir?1:0;for(let i=0;i<c.lamps.length;i++){const palette=['#e72d32','#e9bb34','#46e06f'];c.lamps[i].material.color.set(palette[i]).multiplyScalar(on===i?1:.13)}}}}
 function shouldStop(p,yaw,{emergency=false}={}){const a=approach(p,yaw);if(!a||inside(a.s,p)||a.d>stopHalf+4)return false;return !emergency&&!isGreen(a.s,a.axis)}
 // Swept intersection entry: a diagonal turning waypoint must obey the signal on
 // the street it enters FROM, not the instantaneous facing angle. Cars already
@@ -96,15 +148,22 @@ function shouldStop(p,yaw,{emergency=false}={}){const a=approach(p,yaw);if(!a||i
 function entry(p,q,s,r=stopHalf){if(inside(s,p,r)||!inside(s,q,r))return null;const dx=q.x-p.x,dz=q.z-p.z;let enter=0,axis=null;
  for(const [v,d,c,a] of [[p.x,dx,s.x,'ew'],[p.z,dz,s.z,'ns']]){if(Math.abs(v-c)<r)continue;if(Math.abs(d)<1e-9)return null;const edge=c+(v<c?-r:r),t=(edge-v)/d;if(t<0||t>1)return null;if(t>=enter){enter=t;axis=a}}
  return axis?{axis,t:Math.max(0,Math.min(1,enter))}:null}
-function gateStep(c,p,q,vehicles,{emergency=false,points=[],dt=0}={}){for(const s of nearSignals(p,stopHalf+dist(p,q)+1)){const e=entry(p,q,s);if(!e)continue;const holder=reservations.get(s);controlObservation(c,{s,axis:e.axis},dt);
- // A vehicle already inside never needs a second reservation. Stopped/static
- // obstructions are dealt with by physical clearance, not a phantom occupancy.
- const occupied=vehicles.some(v=>v!==c&&liveVehicle(v)&&inside(s,v.g.position,6.6)&&(!parkedObstacle(v)||Math.abs(v.roll||v.v||0)>.4));
+function claimIntent(s,axis,p,points){const coord=axis==='ew'?'x':'z',side=axis==='ew'?'z':'x',dir=Math.sign(s[coord]-p[coord]),lane=p[side]-s[side];let straight=false;
+ for(const q of points||[]){const f=q[coord]-s[coord],v=q[side]-s[side];if(Math.abs(v)>7&&Math.abs(f)<8)break;if(Math.abs(f)>=8&&Math.sign(f)===dir){straight=Math.abs(v)<4.5;break}}
+ return{axis,dir,lane,straight}
+}
+const compatibleClaim=(a,b)=>a.straight&&b?.straight&&a.axis===b.axis&&a.dir!==b.dir&&Math.abs(a.lane-b.lane)>3.2;
+function gateStep(c,p,q,vehicles,{emergency=false,points=[],dt=0}={}){for(const s of nearSignals(p,stopHalf+dist(p,q)+1)){const e=entry(p,q,s);if(!e)continue;controlObservation(c,{s,axis:e.axis},dt);
+ const intent=claimIntent(s,e.axis,p,points),claims=s.vehicleClaims;
+ // Opposing through traffic can use its separate lanes at the same time.
+ // Unknown/turning claims remain exclusive; cars already inside always drain.
+ const conflict=[...claims].some(([v,a])=>v!==c&&!compatibleClaim(intent,a));
+ const occupied=vehicles.some(v=>v!==c&&liveVehicle(v)&&inside(s,v.g.position,6.6)&&(!parkedObstacle(v)||Math.abs(v.roll||v.v||0)>.4)&&!compatibleClaim(intent,claims.get(v)));
  const permitted=controlPermit(c,s,e.axis,p,points,vehicles,emergency);
- if(!permitted||(holder&&holder!==c)||occupied){const t=Math.max(0,e.t-.03);return{x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,blocked:true,signal:s,axis:e.axis,reason:!permitted?(s.kind==='stop'?'stop-sign':'signal'):'intersection'}}
- reservations.set(s,c);s.requests.delete(c);G.events?.emit?.('traffic-control-release',{controlId:s.id,kind:s.kind,vehicleId:c.trafficId,axis:e.axis,override:emergency});if(c.controlStop?.s===s){c.lastControlStop={...c.controlStop,passedAt:clock};c.controlStop=null}return {...q,blocked:false,signal:s,axis:e.axis}}
+ const walkConflict=walkingConflicts(s,e.axis)||(!intent.straight&&s.walkers.size>0);
+ if(!permitted||conflict||occupied||walkConflict){const t=Math.max(0,e.t-.03);return{x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,blocked:true,signal:s,axis:e.axis,reason:!permitted?(s.kind==='stop'?'stop-sign':'signal'):walkConflict?'pedestrian-crossing':'intersection'}}
+ claims.set(c,intent);if(!reservations.has(s))reservations.set(s,c);s.requests.delete(c);G.events?.emit?.('traffic-control-release',{controlId:s.id,kind:s.kind,vehicleId:c.trafficId,axis:e.axis,override:emergency});if(c.controlStop?.s===s){c.lastControlStop={...c.controlStop,passedAt:clock};c.controlStop=null}return {...q,blocked:false,signal:s,axis:e.axis}}
  return {...q,blocked:false}}
-
 
 const parkedObstacle=c=>c.driverDisabled||c.parked&&G.rideApp?.trip?.c!==c&&G.car!==c&&G.ride!==c&&!c.responding||(!c.driver&&G.car!==c&&G.ride!==c&&!c.responding);
 function aheadBlock(c,p,yaw,vehicles,range=8){const fx=Math.sin(yaw),fz=Math.cos(yaw);let hit=null;for(const o of vehicles){if(o===c||!liveVehicle(o))continue;const dx=o.g.position.x-p.x,dz=o.g.position.z-p.z,f=dx*fx+dz*fz;if(f>0&&f<Math.max(3.5,range)&&Math.abs(dx*fz-dz*fx)<2.4&&(!hit||f<hit.f))hit={vehicle:o,f,kind:parkedObstacle(o)?'obstacle':'waiting'}}
@@ -138,7 +197,7 @@ function wait(c,reason,dt,result='waiting'){c.roll=0;c.trafficWaitReason=reason;
 function stepVehicle(c,to,dt,speed=12,{emergency=false,points=[]}={}){const p=c.g.position,vehicles=[...(G.cars||[]),...(G.trafficPolice||[]),...(G.emergencyServices?.vehicles||[])];
  if(c.sunk||c.sinking||!dry(p.x,p.z))return wait(c,'blocked',dt,'blocked');if(c.policeHold>0&&!emergency)return wait(c,'police',dt);
  const id=key(to);if(c.localBypass?.id!==id)c.localBypass=null;let detour=c.localBypass,goal=detour?.pts[0]||to,d=dist(p,goal);
- if(d<.35){if(detour){detour.pts.shift();if(!detour.pts.length)c.localBypass=null;return 'moving'}c.trafficWaitReason=null;c.trafficWait=0;return 'arrived'}
+ if(d<.35){if(detour){detour.pts.shift();if(!detour.pts.length){c.localBypass=null;if(detour.skip)return 'arrived'}return 'moving'}c.trafficWaitReason=null;c.trafficWait=0;return 'arrived'}
  let yaw=Math.atan2(goal.x-p.x,goal.z-p.z);const near=Math.min(Math.max(5,3+speed*.42),d+1);c.g.rotation.y=yaw;
  // A turn uses its street of entry; once inside the intersection, clear it even
  // if the light changes. Wait for an actual crossing pedestrian, not a mere
@@ -146,7 +205,7 @@ function stepVehicle(c,to,dt,speed=12,{emergency=false,points=[]}={}){const p=c.
  const risk=pedestrianRisk(p,yaw,Math.max(4,Math.min(12,3+speed*.46)));if(risk){const late=!detour&&risk.f<1.65&&Math.abs(c.roll||0)>7;if(!late)return wait(c,'pedestrian',dt);speed=Math.max(0,Math.abs(c.roll)-18*dt);if(speed<5)return wait(c,'pedestrian',dt)}
  const block=aheadBlock(c,p,yaw,vehicles,Math.min(near,d));if(block){const gap=c.kind?.bike?2.6:4.15;
   const mayBypass=!detour&&(block.kind==='obstacle'||block.kind==='waiting'&&(c.trafficWait||0)>2.3&&!!signalAt(p));
-  if(mayBypass){const pts=bypass(c,p,to,block,vehicles);if(pts){c.localBypass={id,pts};return wait(c,'detour',dt,'moving')}}
+  if(mayBypass){let target=to,skip=false;if(dist(p,to)<block.f+3.1&&Array.isArray(points)&&points.length>1){const ahead=points[1],len=dist(p,to)||1,far=dist(p,ahead),dx=to.x-p.x,dz=to.z-p.z;if(far>block.f+4&&((ahead.x-p.x)*dx+(ahead.z-p.z)*dz)/(far*len)>.95){target=ahead;skip=true}}const pts=bypass(c,p,target,block,vehicles);if(pts){c.localBypass={id,pts,skip};return wait(c,'detour',dt,'moving')}}
   if(block.kind!=='waiting'){if(detour)c.localBypass=null;return wait(c,block.kind,dt,block.kind)}
   speed=Math.min(speed,Math.max(0,(block.f-gap)*2));if(speed<.4)return wait(c,'vehicle',dt)
  }
@@ -171,5 +230,5 @@ function manualCrossing(c,p,q){if(!c||c.dead||dist(p,q)<.015)return null;
 }
 const recent=new Map();let seq=0;
 function incident(kind,c,other=null,details={}){if(recent.size>240)for(const [k,t] of recent)if(clock-t>60)recent.delete(k);const id=c.driverRecord?.id??c.trafficId??'unknown',victim=other?.driverRecord?.id??other?.trafficId??other?.rid??'none',k=kind+':'+(c.trafficId??id)+':'+victim+(details.signal?':'+details.signal.x+','+details.signal.z:'');if(clock-(recent.get(k)??-999)<10)return false;recent.set(k,clock);const p=c.g.position,playerResponsible=G.car===c;const data={kind,eventId:Date.now().toString(36)+'-'+(++seq),registeredOwnerId:c.reg!=null?'player':c.registeredOwnerId??(c.driverRecord?.id??null),driverId:playerResponsible?'player':id,playerResponsible,playerDriver:playerResponsible,x:p.x,z:p.z,position:{x:p.x,z:p.z},otherId:victim,vehicleId:c.trafficId,amount:kind==='red-light'?80:kind==='collision'?150:100,...details};G.events?.emit('trafficIncident',data);G.events?.emit('traffic-incident',{...data,vehicle:c,other});return data}
-G.traffic={signals,controls:signals,stopSigns,registerControl,net,route,laneRoute,nearest,free,dry,edgeClear,rebuild,update,approach,signalAt,isGreen,canCross,shouldStop,clearAhead,parkedObstaclesNear,pedestrianAhead,pedestrianRisk,stepVehicle,gateStep,rightTurn,controlPermit,reservations,incident,manualCrossing,get time(){return clock}};
+G.traffic={signals,controls:signals,stopSigns,registerControl,net,route,laneRoute,nearest,free,dry,edgeClear,rebuild,update,approach,signalAt,isGreen,canCross,crossingFor:p=>walkState.has(p),shouldStop,clearAhead,parkedObstaclesNear,pedestrianAhead,pedestrianRisk,stepVehicle,gateStep,rightTurn,controlPermit,reservations,walkwayStats,incident,manualCrossing,get time(){return clock}};
 let refresh=0;G.hooks.push(dt=>{if((refresh-=dt)<=0){refresh=3;rebuild()}}); 

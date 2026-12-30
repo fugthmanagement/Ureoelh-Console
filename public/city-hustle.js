@@ -1,17 +1,21 @@
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=304';
-import './city-social.js?v=304';
+import {G,person,say,save,panel} from './city3d.js?v=305';
+import './city-social.js?v=305';
+import './city-marketplace.js?v=305';
+import './city-game-buffs.js?v=305';
+import './city-pickup-mission.js?v=305';
+import {ledger,recordContact,bookView} from './city-hustle-book.js?v=305';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
  const type=r<(rich?.3:.06)?'caller':r<(rich?.4:.12)?'snitch':r<(rich?.46:.16)?'undercover':r<(rich?.5:.34)?'setup':r<.55?'square':'buyer';
  return n.profile={type,cheap:Math.random()<.35,money:rich?rnd(60,400):rnd(8,90)}}
 /* goods: fictional product, sold by the bag */
-const H=()=>S().hustle||={g:0,bags:0,size:3,debt:0,who:null,left:0,cut:[]};
+const H=()=>ledger(S());
 const CONNECTS=['Big Ru','Peanut','Tasha G','Old Man Cole'];
 function offer(){const h=H(),who=pick(CONNECTS.filter(c=>!h.cut.includes(c)));if(!who||h.who)return;const oz=rnd(1,3),owe=oz*170;
- panel('📲 '+who,`"I got ${oz} ounce${oz>1?'s':''}. You want to help me push it? Bring me back $${owe}."`,[['Take the front',()=>{h.g+=oz*28;h.who=who;h.debt=owe;h.left=900;S().contacts.includes(who)||S().contacts.push(who);(S().contactProfiles||={})[who]||={type:'friend',risk:'medium',trust:20};say(`${oz} oz fronted. Bag it up in your phone → Stash.`,5)}],['Not right now',()=>{}]])}
-function payUp(){const h=H();if(!h.who)return;if(S().cash<h.debt)return say(`You need $${h.debt} cash for ${h.who}.`);S().cash-=h.debt;say(`${h.who}: "That is what I like to see."`);h.who=null;h.debt=0;S().rep+=3}
+ panel('📲 '+who,`"I got ${oz} ounce${oz>1?'s':''}. You want to help me push it? Bring me back $${owe}."`,[['Take the front',()=>{if(!G.storyPickup?.queue(who,oz*28,owe))return say('No accessible story pickup right now.');h.who=who;h.debt=0;h.left=0;recordContact(S(),{name:who,role:'supplier',count:1,clock:S().clock,kind:'agreement'});S().contacts.includes(who)||S().contacts.push(who);(S().contactProfiles||={})[who]||={type:'friend',risk:'medium',trust:20};say('Story pickup sent to your map and Messages. Collect it before the appointment expires.',5)}],['Not right now',()=>{}]])}
+function payUp(){const h=H();if(!h.who)return;if(S().cash<h.debt)return say(`You need $${h.debt} cash for ${h.who}.`);S().cash-=h.debt;recordContact(S(),{name:h.who,role:'supplier',total:h.debt,clock:S().clock,kind:'settlement'});say(`${h.who}: "That is what I like to see."`);h.who=null;h.debt=0;S().rep+=3}
 function fighters(count,why){const me=G.hero.position;if(me.x>500||!G.people)return;const people=G.people.filter(n=>!n.cop&&!n.down&&!n.crew&&!n.angry&&!n.squat&&!n.activityOverride&&!n.vehicle&&n.g.position.distanceTo(me)<30).slice(0,count);for(const n of people){n.angry=true;n.brave=true}if(people.length)say(why,4)}
 function cutOff(){const h=H();if(!h.who)return;h.cut.push(h.who);say(`You and ${h.who} are done. They are sending people.`,4);h.who=null;h.debt=0;fighters(3,'Their people pulled up. Handle it.')}
 function sell(n){const h=H(),p=profile(n),each=h.size*10;if(!h.bags)return say('No bags ready. Break it down in your phone → Stash.');if(!n?.g?.visible||n.cop||n.down||n.vehicle||n.g.position.distanceTo(G.hero.position)>5)return say('Move closer to an available customer.',2);const saleKey=String(n.rid??n.name),last=(h.lastSales||={})[saleKey],now=S().clock||0;if(Number.isFinite(last)&&now-last<60)return say(`${n.name}: "I am good for now."`);
@@ -20,23 +24,121 @@ function sell(n){const h=H(),p=profile(n),each=h.size*10;if(!h.bags)return say('
  if(p.type==='undercover'){G.crime?.(3,'Undercover! Run!');return}
  if(p.type==='setup')return fighters(2,`${n.name} texted their people. It is a setup!`);
  const price=Math.round(p.cheap?each*.55:each*(.9+Math.random()*.4));
- panel(n.name,p.cheap?`"I only got $${price}."`:`"Yeah, I will take one for $${price}."`,[['Deal',()=>{if(!h.bags||(Number.isFinite(h.lastSales[saleKey])&&now-h.lastSales[saleKey]<60))return;h.lastSales[saleKey]=S().clock||0;h.bags--;h.soldBags=(h.soldBags||0)+1;S().cash+=price;G.storyEvents?.sale(saleKey);const customers=S().customers||=[];let q=customers.find(x=>x.name===n.name);if(!q){q={name:n.name,purchases:0,total:0,loyalty:0};customers.push(q)}q.purchases++;q.total+=price;q.loyalty=Math.min(100,q.loyalty+12);const book=S().contactProfiles||={};book[n.name]={type:'customer',risk:'low',repeatBuyer:q.purchases>1,trust:q.loyalty};if(!S().contacts.includes(n.name))S().contacts.push(n.name);say(q.purchases>1?n.name+' is a repeat customer · '+q.purchases+' purchases.':'Customer saved: '+n.name);save()}],['No deal',()=>{}]])}
+ panel(n.name,p.cheap?`"I only got $${price}."`:`"Yeah, I will take one for $${price}."`,[['Deal',()=>{if(!h.bags||(Number.isFinite(h.lastSales[saleKey])&&now-h.lastSales[saleKey]<60))return;h.lastSales[saleKey]=S().clock||0;h.bags--;h.soldBags=(h.soldBags||0)+1;S().cash+=price;G.storyEvents?.sale(saleKey);const customers=S().customers||=[];let q=customers.find(x=>Number.isInteger(n.rid)&&x.rid===n.rid||x.rid==null&&x.name===n.name);if(!q){q={rid:Number.isInteger(n.rid)?n.rid:null,name:n.name,purchases:0,total:0,loyalty:0};customers.push(q)}if(Number.isInteger(n.rid))q.rid=n.rid;q.purchases++;q.total+=price;recordContact(S(),{id:Number.isInteger(n.rid)?n.rid:null,name:n.name,role:'customer',count:1,total:price,clock:S().clock,kind:'transaction'});q.loyalty=Math.min(100,q.loyalty+12);const book=S().contactProfiles||={};book[n.name]={type:'customer',risk:'low',repeatBuyer:q.purchases>1,trust:q.loyalty};if(!S().contacts.includes(n.name))S().contacts.push(n.name);say(q.purchases>1?n.name+' is a repeat customer · '+q.purchases+' purchases.':'Customer saved: '+n.name);save()}],['No deal',()=>{}]])}
 /* the phone */
 let phone;const phoneAllowed=()=>G.devices?.canUsePhone?.()??!!S().phone;
 function phoneAccess(){if(phoneAllowed())return true;if(S().phone&&G.devices?.battery?.()<=0)say('Battery empty; use your power bank or electronics counter.',4);else G.oldPhone?.();return false}
-const phoneCSS=document.createElement('style');phoneCSS.textContent=`#citySmartphone .cityPhoneGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}#citySmartphone .cityPhoneGrid>button{min-width:0;word-break:break-word}#citySmartphone .phoneHomeBar{min-height:10px;padding:0!important}#citySmartphone .cityPhoneBody{overscroll-behavior:contain;touch-action:pan-y} @media(orientation:landscape) and (max-height:500px){#citySmartphone .cityPhoneFrame{width:min(590px,95vw)!important;border-radius:26px!important;border-width:6px!important}#citySmartphone .cityPhoneBody{padding:7px 10px!important}#citySmartphone .cityPhoneGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px 4px!important}#citySmartphone .cityPhoneGrid>button{font-size:10px!important;gap:2px!important}#citySmartphone .cityPhoneGrid>button span:first-child{width:43px!important;height:43px!important;font-size:23px!important;border-radius:11px!important}}`;document.head.append(phoneCSS);
+const phoneCSS=document.createElement('style');
+phoneCSS.textContent=`
+#citySmartphone .cityPhoneFrame{width:min(440px,94vw);height:min(640px,96dvh);border:8px solid #050507;border-radius:28px;color:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000c}
+#citySmartphone .cityPhoneBody{overscroll-behavior:contain;touch-action:pan-y;min-height:0}
+#citySmartphone .cityPhoneGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+#citySmartphone .cityPhoneGrid>button{background:none;border:0;color:#fff;font:600 11px system-ui;display:grid;justify-items:center;gap:4px;padding:0;min-width:0;word-break:break-word}
+#citySmartphone .cityPhoneGrid>button span:first-child{width:54px;height:54px;border-radius:14px;background:var(--app-color);display:grid;place-items:center;font-size:27px}
+#citySmartphone .phoneNav{display:flex;align-items:center;justify-content:space-around;gap:6px;padding:4px 10px 8px}
+#citySmartphone .phoneNav button{background:#ffffff16;border:1px solid #ffffff32;border-radius:8px;color:#fff;padding:6px 16px;min-width:60px;font:600 11px system-ui;touch-action:manipulation}
+#citySmartphone .phoneHomeBar{min-height:10px;padding:0!important}
+#citySmartphone .phoneBrand{font:800 12px system-ui;letter-spacing:1.5px;color:#dcecfb;text-align:center}
+#citySmartphone .phoneTopbar{display:flex;justify-content:space-between;padding:8px 14px;gap:4px;align-items:center;font:700 11px system-ui}
+#citySmartphone .phoneTopbar .phoneClose{border:0;background:#ffffff16;color:#fff;border-radius:6px;padding:4px 8px}
+#citySmartphone .os-grid .cityPhoneFrame{background:linear-gradient(145deg,#0d2a52,#263c80 68%,#4965a1);border-radius:25px}
+#citySmartphone .os-grid .phoneTopbar{background:#0a1835}
+#citySmartphone .os-tile .cityPhoneFrame{background:#102f36;border-radius:9px;border-color:#0b2229}
+#citySmartphone .os-tile .phoneTopbar{background:#0d4650}
+#citySmartphone .os-tile .cityPhoneGrid:not(.appList){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#citySmartphone .os-tile .cityPhoneGrid:not(.appList)>button{background:var(--app-color);padding:10px;min-height:82px;grid-template-rows:1fr auto;justify-items:start;align-items:start;border-radius:3px;text-align:left;font-size:12px}
+#citySmartphone .os-tile .cityPhoneGrid:not(.appList)>button span:first-child{background:none;width:36px;height:36px;border-radius:0;font-size:24px}
+#citySmartphone .os-tile .cityPhoneGrid:not(.appList)>button[data-wide=true]{grid-column:span 2}
+#citySmartphone .os-tile .appList{grid-template-columns:1fr}
+#citySmartphone .os-tile .appList>button{display:flex;background:#ffffff0b;padding:5px 10px;gap:10px;align-items:center;justify-content:flex-start;font-size:13px;text-align:left}
+#citySmartphone .os-tile .appList>button span:first-child{width:28px;height:28px;border-radius:3px;font-size:17px}
+#citySmartphone .os-gesture .cityPhoneFrame{background:radial-gradient(ellipse at 22% 14%,#c783d5 0,#54418a 48%,#121838 100%);border-radius:38px}
+#citySmartphone .os-gesture .phoneTopbar{background:#2b204b}
+#citySmartphone .os-gesture .phoneDock{padding:10px;border-radius:18px;background:#ffffff28;grid-template-columns:repeat(4,minmax(0,1fr))}
+#citySmartphone .os-gesture .phoneWidget{background:#ffffff20;border:1px solid #ffffff40;border-radius:18px;padding:12px;display:grid;gap:5px}
+#citySmartphone .os-gesture .phoneGesture{width:140px!important;min-height:12px!important;background:#e9e4f5!important;border-radius:8px!important;padding:0!important;touch-action:none!important;min-width:0!important}
+#citySmartphone .phoneToolbar{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:4px 0}
+#citySmartphone .phoneToolbar button{background:#ffffff1f;color:white;border:1px solid #ffffff30;border-radius:8px;padding:7px;font:600 12px system-ui}
+#citySmartphone .phoneSearch{width:100%;background:#ffffff20;border:1px solid #ffffff40;padding:8px;border-radius:10px;color:white;box-sizing:border-box}
+#citySmartphone .phoneSearch::placeholder{color:#e7edf1aa}
+@media(orientation:landscape) and (max-height:500px){#citySmartphone .cityPhoneFrame{width:min(640px,95vw)!important;border-radius:20px!important;border-width:6px!important}#citySmartphone .cityPhoneBody{padding:7px 10px!important}#citySmartphone .cityPhoneGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 4px}#citySmartphone .cityPhoneGrid>button{font-size:10px;gap:2px}#citySmartphone .cityPhoneGrid>button span:first-child{width:43px;height:43px;font-size:23px;border-radius:11px}#citySmartphone .os-tile .cityPhoneGrid:not(.appList){grid-template-columns:repeat(4,minmax(0,1fr))}#citySmartphone .os-tile .cityPhoneGrid:not(.appList)>button{min-height:66px;padding:6px}#citySmartphone .os-tile .cityPhoneGrid:not(.appList)>button span:first-child{width:28px;height:28px;font-size:20px}#citySmartphone .os-gesture .phoneDock{grid-template-columns:repeat(4,minmax(0,1fr))}#citySmartphone .os-tile .appList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;document.head.append(phoneCSS);
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css||'';if(text!=null)e.textContent=text;return e};
-function frame(title){stopScanner();phone?.remove();phone=el('div','position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:#0008;font-family:-apple-system,system-ui');const f=el('div','width:min(440px,94vw);height:min(640px,96vh);background:linear-gradient(160deg,#1c2250,#4a1d5c);border:8px solid #050507;border-radius:40px;color:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000c');
- f.className='cityPhoneFrame';const bar=el('div','display:flex;justify-content:space-between;padding:8px 18px;font:700 12px system-ui'),clock=el('span','',document.querySelector('.clock')?.textContent||'9:41'),battery=el('span','',`5G ▮ ${Math.round(G.devices?.battery?.()??100)}%`);battery.id='cityPhoneBattery';bar.append(clock,el('span','width:90px;height:22px;background:#000;border-radius:12px'),battery);
- const body=el('div','flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px');const home=el('button','margin:6px auto 10px;width:130px;height:8px;border:0;border-radius:5px;background:#fff');body.className='cityPhoneBody';home.className='phoneHomeBar';home.onclick=()=>title==='Home'?close():open();
- body.append(el('h3','margin:0',title==='Home'?'':title));f.append(bar,body,home);phone.id='citySmartphone';body.style.touchAction='pan-y';phone.append(f);document.body.append(phone);G.phoneOpen=true;G.resetMovement?.();return body}
-const close=()=>{stopScanner();phone?.remove();phone=null;G.phoneOpen=false;save()};
+const phoneModel=()=>G.devices?.model?.()||{brand:'NOVEX',model:'One',os:'Orbit OS',layout:'grid'};
+let tileList=false,gestureDrawer=false,networkTimer=0;
+function frame(title){
+ clearTimeout(networkTimer);stopScanner();phone?.remove();const model=phoneModel(),layout=model.layout;phone=el('div','position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:#0008;font-family:system-ui');phone.dataset.foregroundApp=title;phone.dataset.os=layout;phone.dataset.model=model.id||'novex-one';
+ const theme=el('div','display:contents');theme.className='os-'+layout;const f=el('div','');f.className='cityPhoneFrame';
+ const bar=el('div','');bar.className='phoneTopbar';const clock=el('span','',document.querySelector('.clock')?.textContent||'9:41'),brand=el('span','',model.brand+' · '+model.os),battery=el('span','',`${G.devices?.service?.network?.().label||'Offline'} ▮ ${Math.round(G.devices?.battery?.()??100)}%${G.devices?.isCharging?.()?' ⚡':''}`);brand.className='phoneBrand';battery.id='cityPhoneBattery';const x=el('button','','✕');x.className='phoneClose';x.setAttribute('aria-label','Close handset');x.onclick=close;bar.append(clock,brand,battery,x);
+ const body=el('div','flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px');body.className='cityPhoneBody';
+ const nav=el('nav','');nav.className='phoneNav';
+ const button=(label,aria,action)=>{const b=el('button','',label);b.setAttribute('aria-label',aria);b.onclick=action;nav.append(b);return b};
+ const returnHome=()=>{if(title==='Home'){gestureDrawer=false;tileList=false;open()}else open()};
+ if(layout==='tile'){button('‹','Back to Start',()=>title==='Home'?close():open());button('▦ Start','Start home',returnHome);button(tileList?'Tiles':'All apps','Toggle app list',()=>{tileList=!tileList;open()});}
+ else if(layout==='gesture'){
+  button('‹','Go back',()=>title==='Home'&&gestureDrawer?(gestureDrawer=false,open()):title==='Home'?close():open());const home=button('','Swipe up for apps or home',()=>{if(title==='Home')gestureDrawer=!gestureDrawer;else gestureDrawer=false;open()});home.className='phoneHomeBar phoneGesture';let down=null,moved=false;
+  home.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};moved=false;home.setPointerCapture?.(e.pointerId)});
+  home.addEventListener('pointerup',e=>{if(!down)return;const dy=down.y-e.clientY,dx=Math.abs(down.x-e.clientX);down=null;if(dy>18||dx>24){moved=true;e.preventDefault();if(title==='Home')gestureDrawer=true;else gestureDrawer=false;open()}});
+  home.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false}},true);button('Apps','Open app drawer',()=>{gestureDrawer=true;open()})
+ }else{button('‹','Back',()=>title==='Home'?close():open());const home=button('●','Home screen',returnHome);home.className='phoneHomeBar';button('▢','All applications',returnHome);}
+ body.append(el('h3','margin:0',title==='Home'?'':title));f.append(bar,body,nav);theme.append(f);phone.id='citySmartphone';body.style.touchAction='pan-y';phone.append(theme);document.body.append(phone);G.phoneOpen=true;G.resetMovement?.();return body
+}
+const close=()=>{clearTimeout(networkTimer);stopScanner();phone?.remove();phone=null;G.phoneOpen=false;tileList=false;gestureDrawer=false;save()};
 const row=(body,label,fn)=>{const b=el('button','padding:12px;border:0;border-radius:14px;background:#ffffff22;color:#fff;font:600 14px system-ui;text-align:left',label);b.onclick=fn;body.append(b);return b};
 let oldPhone=null;
 function citations(){close();G.court?.openPhone?.()}
 function web(){if(!phoneAccess())return;const body=frame('Web');body.append(el('div','opacity:.8','Preset city websites'));row(body,'Harbor Trust - Bank',()=>bank());row(body,'County Court - Citations',()=>citations());row(body,'City Records',()=>{close();if(G.records)G.records();else say('City records are unavailable right now.')});row(body,'Public Safety - Wanted status',()=>{const b=frame('Public Safety');b.append(el('div','', 'Wanted level: '+Math.ceil(G.wanted||0)+' / 6'));row(b,'Back to Web',web)});row(body,'Back to phone',open)}
-function open(){if(!phoneAccess())return;const body=frame('Home'),grid=el('div','display:grid');grid.className='cityPhoneGrid';body.append(grid);const extras=G.phoneApps||[],rideApps=extras.filter(a=>['Cabby','No Step','Garage'].includes(a[1])),otherApps=extras.filter(a=>!rideApps.includes(a));
- for(const [icon,name,c,fn] of [...rideApps,['🎬','Missions','#ff375f',()=>{close();G.missionMenu?.()}],['📞','Calls','#35c759',()=>{close();G.oldPhone?.()}],['🏦','Bank','#0a84ff',bank],['📨','Messages'+(G.inbox?.unread()?' · '+G.inbox.unread():''),'#35c759',()=>{close();G.inbox?.open()}],['💬','Buzz','#ff2d55',()=>social('home')],['⚡','Shenanigans','#f08a30',()=>social('activity')],['📷','Camera','#8e8e93',camera],['🖼️','Gallery','#a665df',gallery],['📦','Stash','#30a46c',stashApp],['💼','Side jobs','#5d6bba',sideJobs],['👥','Contacts','#ff9f0a',()=>{close();if(G.contracts?.openContacts)G.contracts.openContacts();else contacts()}],['📋','Contracts','#39e8ff',()=>{close();G.contracts?.open?.()}],['🧾','Citations','#b8860b',citations],['🌐','Web','#2a7ab8',web],['✖','Close','#555',close],...otherApps]){const b=el('button','background:none;border:0;color:#fff;font:600 11px system-ui;display:grid;justify-items:center;gap:4px;padding:0');b.append(el('span',`width:54px;height:54px;border-radius:14px;background:${c};display:grid;place-items:center;font-size:27px`,icon),el('span','',name));b.onclick=fn;grid.append(b)}}
+function open(){
+ if(!phoneAccess())return;const body=frame('Home'),layout=phoneModel().layout,extras=G.phoneApps||[],rideApps=extras.filter(a=>['Cabby','No Step','Garage'].includes(a[1])),otherApps=extras.filter(a=>!rideApps.includes(a));
+ const all=[...rideApps,['🎬','Missions','#ff375f',()=>{close();G.missionMenu?.()}],['📞','Calls','#35c759',()=>{close();G.oldPhone?.()}],['🏦','Bank','#0a84ff',bank],['📨','Messages'+(G.inbox?.unread()?' · '+G.inbox.unread():''),'#35c759',()=>{close();G.inbox?.open()}],['💬','Buzz','#ff2d55',()=>social('home','buzz')],['⚡','Shenanigans','#f08a30',()=>social('activity','buzz')],['⚙️','Settings','#667b8d',settingsApp],['🔋','Battery','#378755',batteryApp],['📷','Camera','#8e8e93',camera],['🖼️','Gallery','#a665df',gallery],['📦','Stash','#30a46c',stashApp],['💼','Side jobs','#5d6bba',sideJobs],['👥','Contacts','#ff9f0a',()=>{close();if(G.contracts?.openContacts)G.contracts.openContacts();else contacts()}],['📋','Contracts','#39e8ff',()=>{close();G.contracts?.open?.()}],['🧾','Citations','#b8860b',citations],['🌐','Web','#2a7ab8',web],...otherApps,['✖','Close','#555',close]];
+ const priority=['Calls','Messages','Bank','Settings','Battery','Camera','Gallery','Music','Buzz','Shenanigans','Police Dispatch','Vehicle Power','Cabby','No Step','Garage'];const rank=name=>{const i=priority.findIndex(p=>name===p||name.startsWith(p+' ·'));return i<0?999:i};all.sort((a,b)=>rank(a[1])-rank(b[1]));
+ const grid=el('div','');grid.className='cityPhoneGrid';
+ function fill(apps){grid.replaceChildren();for(const [icon,name,c,fn] of apps){const b=el('button','');b.style.setProperty('--app-color',c);b.dataset.app=name;b.dataset.wide=String(layout==='tile'&&['Buzz','Shenanigans','Police Dispatch'].includes(name));b.append(el('span','',icon),el('span','',name));b.onclick=()=>{if(phoneAccess())launchPhoneApp(name,()=>{fn();if(!document.getElementById('citySmartphone')&&document.getElementById('mvradio')?.hidden!==false){const p=document.getElementById('panel');if(p&&!p.hidden){const h=p.querySelector('h3');if(h)h.dataset.phoneApp=name.split(' · ')[0]}}});};grid.append(b)}}
+ if(layout==='tile'){
+  const toolbar=el('div','');toolbar.className='phoneToolbar';toolbar.append(el('b','',tileList?'All applications':'Start · live tiles'));const toggle=el('button','',tileList?'Tiles':'All apps');toggle.onclick=()=>{tileList=!tileList;open()};toolbar.append(toggle);body.append(toolbar,grid);if(tileList){grid.classList.add('appList');fill([...all].sort((a,b)=>a[1].localeCompare(b[1])))}else fill(all);
+ }else if(layout==='gesture'&&!gestureDrawer){
+  const widget=el('section','');widget.className='phoneWidget';widget.append(el('strong','font-size:21px;letter-spacing:.5px',document.querySelector('.clock')?.textContent||'9:41'),el('span','font-size:13px','Maverick City · '+Math.round(G.devices?.battery?.()??100)+'% battery'),el('small','opacity:.8','Swipe up on the home bar for your applications.'));
+  const drawer=el('button','padding:10px;border-radius:13px;background:#ffffff20;color:white;border:1px solid #ffffff40','↑ Open app drawer');drawer.onclick=()=>{gestureDrawer=true;open()};body.append(widget,drawer,grid);grid.classList.add('phoneDock');fill(all.filter(a=>['Calls','Camera','Music','Buzz'].includes(a[1])));
+ }else{
+  const title=el('div','font-size:12px;font-weight:700;opacity:.8',layout==='gesture'?'Application drawer':'Home · applications');const search=el('input','');search.className='phoneSearch';search.placeholder='Search apps';search.setAttribute('aria-label','Search apps');search.oninput=()=>fill(all.filter(a=>a[1].toLowerCase().includes(search.value.toLowerCase())));body.append(title,search,grid);fill(all);
+ }
+}
+// Simulated service speed only controls one app-open UI transition. It never
+// sleeps the render loop, fetches external content or logs app data.
+const NETWORK_APPS=new Set(['Buzz','Shenanigans','Pulse','Frame','Loop Local Beta','Web','Cabby','No Step','Police Dispatch','Messages','Bank']);
+function launchPhoneApp(name,fn){
+ const key=name.split(' · ')[0],service=G.devices?.service,net=service?.network?.(),owner=G.s;
+ if(!NETWORK_APPS.has(key)||!service){fn();return}
+ if(!net.online){const b=frame('Settings');b.append(el('strong','','No connection'),el('small','opacity:.9','Turn on Wi-Fi at a supported location or activate a fictional city mobile plan to open '+key+'. Your local apps and radio still work.' ));row(b,'Open phone settings',settingsApp);row(b,'Back to Home',open);return}
+ const body=frame(key);body.append(el('div','padding:20px;text-align:center;background:#ffffff16;border-radius:14px','Connecting via '+net.label+' · '+net.speed+' Mbps…'));
+ networkTimer=setTimeout(()=>{if(G.s===owner&&body.isConnected&&phoneAllowed()&&G.devices?.service?.network?.().online)fn()},net.delay);
+}
+function settingsApp(){
+ if(!phoneAccess())return;const service=G.devices?.service;if(!service)return;const b=frame('Settings'),r=service.state(),net=service.network(),active=service.active();
+ const info=el('section','padding:12px;border-radius:14px;background:#142c36;display:grid;gap:7px');
+ info.append(el('strong','font-size:18px','Network · '+net.label),el('small','','Simulated connection: '+net.speed+' Mbps · '+service.month()),el('small','','Paid plan: '+(active?active.name+' · $'+active.price+' this month':'No active plan this month')),el('small','','Renewal: '+(r.plan?service.plans[r.plan].name+' · $'+service.plans[r.plan].price+'/month':'None')+' · '+(r.autopay?'Automatic bank debit':'Manual payment')));
+ b.append(info,el('small','opacity:.8','All charges use fictional game dollars. No real telecom account, network traffic or payment information. Wi-Fi is available in selected apartments and public interiors.'));
+ row(b,'Wi-Fi: '+(r.wifi?'ON':'OFF')+(service.wifiAvailable()?' · network available here':' · no hotspot here'),()=>{service.toggle('wifi');settingsApp()});
+ row(b,'Mobile data: '+(r.data?'ON':'OFF'),()=>{service.toggle('data');settingsApp()});
+ row(b,'Bank auto-pay: '+(r.autopay?'ON':'OFF'),()=>{if(!r.plan){say('Select a plan first.');return}service.toggle('autopay');settingsApp()});
+ if(r.plan&&!active){row(b,'Pay this month from cash — $'+service.plans[r.plan].price,()=>{service.pay('cash');settingsApp()});row(b,'Pay this month from bank — $'+service.plans[r.plan].price,()=>{service.pay('bank');settingsApp()})}
+ b.append(el('b','','Choose a phone plan'));
+ for(const [id,p] of Object.entries(service.plans)){row(b,p.name+' · $'+p.price+'/month · '+p.speed+' Mbps'+(r.plan===id?' · selected':''),()=>planDetails(id))}
+ if(r.plan)row(b,'Cancel renewal',()=>{const body=frame('Settings');body.append(el('strong','','Cancel phone service?'),el('small','','Your paid month stays active. No further monthly debit.'));row(body,'Confirm cancellation',()=>{service.choose(null,false);settingsApp()});row(body,'Keep plan',settingsApp)});
+ row(b,'Battery and usage',batteryApp);row(b,'Vehicle power',()=>{close();G.devices.vehicleCharging()});row(b,'Back to Home',open)
+}
+function planDetails(id){
+ const service=G.devices.service,p=service.plans[id],active=service.active(),body=frame('Settings');body.append(el('strong','font-size:18px',p.name+' · $'+p.price+'/month'),el('small','','Simulated data speed '+p.speed+' Mbps. '+(active?'Your '+active.name+' plan stays active for the paid month; this choice takes effect next month.':'Activate with game cash or bank funds. Auto-renewal can be canceled at any time.')));
+ if(active){row(body,'Select · manual renewal',()=>{service.choose(id,false);settingsApp()});row(body,'Select · monthly bank debit',()=>{service.choose(id,true);settingsApp()})}
+ else{row(body,'Activate with game cash — $'+p.price,()=>{service.choose(id,false);service.pay('cash');settingsApp()});row(body,'Activate with game bank — $'+p.price+' and auto-renew',()=>{service.choose(id,true);service.pay('bank');settingsApp()});row(body,'Select without payment yet',()=>{service.choose(id,false);settingsApp()})}
+ row(body,'Back to Settings',settingsApp)
+}
+function batteryApp(){
+ if(!phoneAccess())return;const body=frame('Battery'),summary=el('div','padding:14px;border-radius:14px;background:#142c36;display:grid;gap:8px'),charge=el('strong','font-size:24px;color:#a8ffbe'),estimate=el('small','opacity:.9'),meter=el('progress','width:100%;accent-color:#63e29a');meter.max=100;const reserve=el('small','opacity:.9'),list=el('section','display:grid;gap:6px');summary.append(charge,meter,estimate,reserve);body.append(summary,el('strong','','App usage · this save'),el('small','opacity:.8','Actual foreground play time and radio listening, in minutes. Only app totals, no message or content history.'),list);
+ const draw=()=>{const d=G.devices,b=Math.round(d?.battery?.()||0),n=d?.runtime?.({screen:true,app:'Battery',music:!!G.cityAudio?.isActive?.()})||0;charge.textContent=b+'%'+(d?.isCharging?.()?' ⚡ Charging':'');meter.value=b;estimate.textContent='Estimated '+Math.floor(n/60)+'h '+n%60+'m at current use (not including charging)';const bank=d?.carried?.('power-bank');reserve.textContent=bank?'Power bank: '+Math.round(bank.charge)+'%'+(d.bankCharging?.()?' ⚡ Charging':'')+' · Type-C input':'No power bank carried.';const records=Object.entries(d?.usage?.()||{}).sort((a,b)=>b[1]-a[1]);list.replaceChildren(...(records.length?records.map(([name,seconds])=>el('div','padding:8px;background:#ffffff12;border-radius:8px',name+' · '+(seconds/60).toFixed(1)+' min')):[el('small','','No measured app use yet.')]))};
+ draw();let t=0;batteryRefresh=()=>{if(!body.isConnected){batteryRefresh=null;return}if(++t%5===0)draw()}
+}
+let batteryRefresh=null;
 /* Live fictional in-game police scanner. The phone owns audio lifetime: no
  * dispatch speech when leaving the app, closing the handset or switching saves. */
 let scanner=null,scannerLast=0,scannerTick=0,scannerScope='city',scannerVoice=true,speaking=false,speechQueue=[],scannerSave=null,scannerHasSpeech=false;
@@ -79,6 +181,14 @@ function bank(){close();G.wallet?.open?.()||(!G.wallet&&G.bank?.())}
 // Instagram-like fictional city feed. Cards stay tied to accounts and observed
 // events; no stock photo masquerades as an NPC photograph.
 const buzzCSS=document.createElement('style');buzzCSS.textContent=`
+#citySmartphone [data-social-skin=pulse] .buzzCard{background:#0e292e;border:0;border-left:3px solid #32d6bc;border-radius:7px;gap:6px;padding:9px}
+#citySmartphone [data-social-skin=pulse] .buzzCard img{max-height:108px;object-fit:cover}
+#citySmartphone [data-social-skin=pulse] .buzzAvatar{width:32px;height:32px;border-color:#32d6bc}
+#citySmartphone [data-social-skin=pulse] .buzzTabs>button[aria-pressed=true]{background:#14675d;border-color:#32d6bc}
+#citySmartphone [data-social-skin=frame] .buzzCard{background:#241e38;border-radius:6px 6px 18px 18px;border:1px solid #ac90db66;padding:8px;gap:10px}
+#citySmartphone [data-social-skin=frame] .buzzCard img{max-height:360px;object-fit:contain;border-radius:4px;order:-1}
+#citySmartphone [data-social-skin=frame] .buzzAvatar{border-color:#b59af2;border-radius:12px}
+#citySmartphone [data-social-skin=frame] .buzzTabs>button[aria-pressed=true]{background:#6b45a0;border-color:#b59af2}
 #citySmartphone .buzzHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #citySmartphone .buzzTabs{display:flex;gap:6px;overflow:auto;flex:0 0 auto}
 #citySmartphone .buzzTabs>button{border:1px solid #ffffff27;border-radius:20px;color:#f0edf7;background:#17182b;font:700 12px system-ui;padding:8px 10px;white-space:nowrap}
@@ -115,9 +225,10 @@ function postCard(p,rerender){
 function buzzTabs(body,current){
  const tabs=el('nav');tabs.className='buzzTabs';for(const [k,name] of [['home','For you'],['following','Following'],['activity','Shenanigans'],['people','People'],['profile','Profile']]){const b=button(name,()=>k==='profile'?buzzProfile('player'):social(k));b.setAttribute('aria-pressed',String(current===k));tabs.append(b)}body.append(tabs);
 }
-function social(tab='home'){
- if(!phoneAccess())return;const body=frame(tab==='activity'?'Shenanigans':'Buzz');G.social.refresh();
- const banner=el('div');banner.className='buzzHeader';banner.append(el('b','font:800 22px system-ui;letter-spacing:-1px',tab==='activity'?'City shenanigans':'Buzz'),button('＋ Photo',camera,'background:#e94b8b;border:0;border-radius:12px;padding:8px;color:#fff;font-weight:700'));body.append(banner);buzzTabs(body,tab);
+const skins={buzz:'Buzz',pulse:'Pulse',frame:'Frame'};let socialSkin='buzz';
+function social(tab='home',skin=socialSkin){
+ if(!phoneAccess())return;socialSkin=Object.hasOwn(skins,skin)?skin:'buzz';const body=frame(socialSkin==='buzz'&&tab==='activity'?'Shenanigans':skins[socialSkin]);body.dataset.socialSkin=socialSkin;G.social.refresh();
+ const banner=el('div');banner.className='buzzHeader';banner.append(el('b','font:800 22px system-ui;letter-spacing:-1px',tab==='activity'?'City shenanigans':skins[socialSkin]),button('＋ Photo',camera,'background:#e94b8b;border:0;border-radius:12px;padding:8px;color:#fff;font-weight:700'));body.append(banner);if(socialSkin!=='buzz'){body.append(small(socialSkin==='pulse'?'Local timeline · the same observed city feed':'Your visual city journal · the same shared gallery'));row(body,'Your photo gallery',gallery)}buzzTabs(body,tab);
  if(tab==='people')return explore(body);
  if(tab==='activity')body.append(small('Real observed city events only. No fabricated location or camera image.'));
  const feed=G.social.feed(tab);if(!feed.length)body.append(el('p','padding:12px;background:#ffffff15;border-radius:10px;line-height:1.45',tab==='following'?'Follow resident accounts to see their observed updates here.':tab==='activity'?'No locally witnessed street incidents have been posted yet.':'Quiet right now. Actual resident updates will appear as the city plays.'));
@@ -128,7 +239,7 @@ function explore(body){
  const display=()=>{list.replaceChildren();const term=q.value.toLowerCase().trim(),seen=new Set(G.social.state.posts.map(p=>p.author)),source=G.population.records.filter(r=>r.role==='civilian'&&(term?(r.name.toLowerCase().includes(term)||String(r.id)===term||G.social.account(r.id).handle.includes(term)):seen.has(r.id)));const entries=source.length?source:G.population.records.filter(r=>r.role==='civilian'&&!term);for(const r of entries.slice(0,24)){const a=G.social.account(r.id),b=row(list,a.name+' · '+a.handle,()=>buzzProfile(a.id));b.style.background='#ffffff12'}if(!entries.length)list.append(small('No matching resident.'))};q.oninput=display;display();row(body,'Back to feed',()=>social('home'))
 }
 function buzzProfile(id){
- if(!phoneAccess())return;const info=G.social.profile(id),a=info.account;if(!a)return social('home');const body=frame('Profile');buzzTabs(body,'profile');const header=el('div','display:flex;align-items:center;gap:12px');const txt=el('div','display:grid;gap:5px;min-width:0');txt.append(el('strong','font-size:20px;color:white',a.name),small(a.handle,'color:#fcb3d5;font-weight:700'),small(id==='player'?`${S().followers||0} followers · ${G.social.state.follows.length} following`:info.posts.length+' observed updates'));header.append(avatar(a,64),txt);body.append(header);
+ if(!phoneAccess())return;const info=G.social.profile(id),a=info.account;if(!a)return social('home');const body=frame('Profile');body.dataset.socialSkin=socialSkin;buzzTabs(body,'profile');const header=el('div','display:flex;align-items:center;gap:12px');const txt=el('div','display:grid;gap:5px;min-width:0');txt.append(el('strong','font-size:20px;color:white',a.name),small(a.handle,'color:#fcb3d5;font-weight:700'),small(id==='player'?`${S().followers||0} followers · ${G.social.state.follows.length} following`:info.posts.length+' observed updates'));header.append(avatar(a,64),txt);body.append(header);
  if(id!=='player'){const rec=G.population.records[id];body.append(small(rec.job+' · Lives in '+rec.district));if(info.observation)body.append(small((info.observation.live?'Visible nearby: ':'Last posted in ')+info.observation.place+' · '+timeLabel(info.observation.at)));else body.append(small('No recent observed location.'));row(body,G.social.state.follows.includes(id)?'Unfollow':'Follow',()=>{G.social.follow(id);buzzProfile(id)})}
  else row(body,'Your photo gallery',gallery);
  for(const post of info.posts)body.append(postCard(post,()=>buzzProfile(id)));row(body,'Back to feed',()=>social('home'))
@@ -155,11 +266,17 @@ function photoDetail(id,reaction=null){
  else body.append(small('The pictured resident did not pose for sharing. This photo stays in your private in-game gallery.'));
  row(body,'Delete from gallery',()=>{G.social.removePhoto(id);gallery()});row(body,'Back to Gallery',gallery);row(body,'Take another photo',camera)
 }
-function stashApp(){if(!phoneAccess())return;const h=H(),body=frame('Stash');body.append(el('div','',`Loose: ${h.g} g · Bags ready: ${h.bags} (${h.size} g each)`));
- for(const z of [1,3,7])row(body,`Break it all into ${z} g bags`,()=>{h.g+=h.bags*h.size;h.size=z;h.bags=Math.floor(h.g/z);h.g%=z;stashApp()});
- row(body,'Use one yourself',()=>{if(!h.bags)return;h.bags--;close();const c=document.querySelector('canvas');c.style.filter='hue-rotate(60deg) saturate(1.7) blur(1px)';S().hp=Math.min(100,(S().hp??100)+10);say('Whoa… the city is moving.',4);setTimeout(()=>c.style.filter='',20000)});
- if(h.who){body.append(el('div','',`You owe ${h.who} $${h.debt} · ${Math.ceil(h.left/60)} min left`));row(body,'Pay them',()=>{payUp();stashApp()});row(body,'Not paying. Take them on.',()=>{close();cutOff()})}
- else row(body,'Buy 1 oz with your own money — $220',()=>{if(S().cash<220)return say('You need $220.');S().cash-=220;h.g+=28;stashApp()})}
+function stashApp(tab='overview'){if(!phoneAccess())return;const h=H(),body=frame('Stash · Side hustle');
+ const top=el('div','display:grid;gap:5px;padding:12px;background:#102b2977;border:1px solid #8dd9bd55;border-radius:12px');top.append(el('strong','','SIDE HUSTLE'),el('span','color:#c9e7d9;font-size:12px','Game-only contacts and records · '+h.book.length+' known contacts'));body.append(top);
+ const tabs=el('div','display:flex;flex-shrink:0;min-height:42px;gap:5px;overflow:auto;overscroll-behavior:contain;padding:2px 0');for(const [key,label] of [['overview','Overview'],['customers','Customers'],['supplier','Suppliers'],['inventory','Stash'],['receipts','History'],['perks','Perks']]){const b=el('button','flex:0 0 auto;min-height:36px;white-space:nowrap;border:1px solid #ffffff44;color:white;border-radius:9px;padding:8px;background:'+(tab===key?'#28785a':'#ffffff18'),label);b.setAttribute('aria-pressed',String(tab===key));b.onclick=()=>stashApp(key);tabs.append(b)}body.append(tabs);
+ const card=(title,detail)=>{const c=el('div','display:grid;gap:4px;padding:12px;background:#ffffff13;border-radius:10px');c.append(el('strong','',title),el('span','font-size:12px;color:#e7e9ef',detail));body.append(c);return c};
+ if(tab==='overview'){card('Stock on hand',h.bags+' available · '+(h.g||0)+' loose units');card('Contacts',bookView(S(),'customer').length+' prior customers · '+bookView(S(),'supplier').length+' known suppliers');card('Current arrangement',h.pendingPickup?'Pickup at '+h.pendingPickup.name+' · '+h.pendingPickup.state:h.who?'Active with '+h.who:'None');if(h.pendingPickup){row(body,'Set pickup waypoint',()=>{G.nav?.setMission(h.pendingPickup,{id:h.pendingPickup.id,expiresAt:h.pendingPickup.expiresAt});close()});row(body,'Cancel appointment',()=>{G.storyPickup?.cancel();stashApp('overview')})}if(h.who)row(body,'View active arrangement',()=>stashApp('supplier'));row(body,'Browse fictional game perks',()=>stashApp('perks'));}
+ else if(tab==='customers'){const list=bookView(S(),'customer');if(!list.length)card('No actual customers yet','A contact appears here after a completed in-game interaction.');for(const c of list){const p=Number.isInteger(c.id)?G.population?.records?.[c.id]:null;card(p?.name||c.name,c.count+' completed transaction'+(c.count===1?'':'s')+' · game total $'+c.total);if(p&&G.social?.profile)row(body,'View '+c.name+' profile',()=>buzzProfile(c.id))}}
+ else if(tab==='supplier'){const list=bookView(S(),'supplier');if(!list.length)card('No known suppliers','Contacts are added when an actual in-game arrangement is accepted.');for(const c of list)card(c.name,h.who===c.name?'Current arrangement · $'+h.debt+' remaining':h.cut.includes(c.name)?'Past arrangement · inactive':'Known contact · '+c.count+' completed acceptance'+(c.count===1?'':'s'));if(h.who&&!h.pendingPickup){row(body,'Settle current arrangement',()=>{payUp();stashApp('supplier')});row(body,'End arrangement',()=>{close();cutOff()})}}
+ else if(tab==='inventory'){card('Stock',h.bags+' bags ready · '+h.g+' loose');for(const z of [1,3,7])row(body,'Game packaging preset '+z,()=>{h.g+=h.bags*h.size;h.size=z;h.bags=Math.floor(h.g/z);h.g%=z;save();stashApp('inventory')});if(!h.who)row(body,'Restock using game cash — $220',()=>{if(S().cash<220)return say('You need $220.');S().cash-=220;h.g+=28;save();stashApp('inventory')});}
+ else if(tab==='receipts'){if(!h.receipts.length)card('Nothing recorded','Only actual transactions appear in this history.');for(const r of h.receipts)card(r.name,r.kind+' · '+r.role+(r.amount?' · $'+r.amount:'')+' · game clock '+r.clock)}
+ else if(tab==='perks'){const e=G.gameBuffs?.state;card('Fictional temporary game effects',e?.active?e.active+' · '+Math.ceil(e.remaining)+' seconds':e?.recovery?'Recovering · '+Math.ceil(e.recovery)+' seconds':'No active effect. Items use inventory slots and do not stack.');for(const [id,p] of Object.entries(G.gameBuffs?.perks||{})){card(p.name,p.detail+' · '+p.duration+' game seconds');row(body,'Buy '+p.name+' · $'+p.price,()=>{G.gameBuffs.buy(id);stashApp('perks')});const owned=(S().items||[]).find(i=>i.type==='game-perk'&&i.id===id);if(owned)row(body,'Use '+p.name,()=>{close();G.gameBuffs.use(owned)})}}
+ row(body,'Back to phone',open)}
 function sideJobs(){const body=frame('Side jobs'),jobs=(S().side||[]).filter(j=>j.status==='on');body.append(el('div','padding:10px;background:#ffffff16;border-radius:12px',jobs.length?jobs.length+' active side jobs · select below to manage objectives.':'No active side job. Contracts and missed calls offer city tasks.'));for(const job of jobs)row(body,(job.title||'Side job')+' · $'+(job.pay||0),()=>{close();G.side?.open?.()});row(body,'Manage side jobs',()=>{close();G.side?.open?.()});row(body,'Contracts',()=>{close();G.contracts?.open?.()});row(body,'Missed calls',()=>{close();G.oldPhone?.()});row(body,'Back to phone',open)}
 function contacts(){const s=S(),f=s.follows||=[],body=frame('Contacts');if(!s.contacts.length)body.append(el('div','','No numbers yet. Talk to people.'));
  for(const c of s.contacts)row(body,`${c} · ${f.includes(c)?'Following ✓':'Follow'}`,()=>{if(!f.includes(c)){f.push(c);s.followers=(s.followers||0)+1}contacts()})}
@@ -170,7 +287,8 @@ let connectT=60,connectSave=null;
 G.hooks.push((dt)=>{if(!G.playing)return;const s=S(),h=H(),me=G.hero.position;if(connectSave!==s){connectSave=s;connectT=60}buyer=null;let bd=4;
  if(h.bags&&!G.car)for(const n of G.people||[]){if(n.down||n.angry||n.temp||n.cop||n.vehicle||!n.g?.visible||n.activityOverride)continue;const d=n.g.position.distanceTo(me);if(d<bd){bd=d;buyer=n}}deal.hidden=!buyer;
  if(s.phone&&!h.who&&!G.wanted&&!G.phoneOpen&&!G.wheelOpen&&!G.journal?.active&&!(G.jobs?.story?.live>=0)&&!G.contracts?.active&&document.getElementById('panel').hidden&&(connectT-=dt)<=0&&me.x<500){connectT=200+Math.random()*200;offer()}
- if(h.who&&(h.left-=dt)<=0){say(`${h.who}: "Time is up."`,4);cutOff()}
+ if(h.who&&!h.pendingPickup&&(h.left-=dt)<=0){say(`${h.who}: "Time is up."`,4);cutOff()}
  for(let i=(G.people?.length||0)-1;i>=0;i--){const n=G.people[i];if(n.temp&&(n.temp-=dt)<=0){G.scene.remove(n.g);G.people.splice(i,1)}}});
-G.hooks.push(()=>{if(!phone?.isConnected)return;if(!phoneAllowed()){close();say(S().phone?'Battery empty; use your power bank or electronics counter.':'Smartphone not available.',4);return}const node=phone.querySelector('#cityPhoneBattery'),text=`5G ▮ ${Math.round(G.devices?.battery?.()??100)}%`;if(node&&node.textContent!==text)node.textContent=text});
-G.hustle={open,offer,profile,sell,citations,web,stash:stashApp,close,social,gallery,camera};
+let phoneBatteryRefresh=0;G.hooks.push(dt=>{if(!phone?.isConnected||(phoneBatteryRefresh-=dt)>0)return;phoneBatteryRefresh=.3;if(!phoneAllowed()){close();say(S().phone?'Battery empty; use your power bank or electronics counter.':'Smartphone not available.',4);return}const node=phone.querySelector('#cityPhoneBattery'),text=`${G.devices?.service?.network?.().label||'Offline'} ▮ ${Math.round(G.devices?.battery?.()??100)}%${G.devices?.isCharging?.()?' ⚡':''}`;if(node&&node.textContent!==text)node.textContent=text;batteryRefresh?.()});
+G.phoneApps??=[];G.phoneApps.push(['◇','Pulse','#23a097',()=>social('home','pulse')],['▣','Frame','#7565c4',()=>social('home','frame')]);
+G.hustle={open,openAppFrame:title=>phoneAccess()?frame(title):null,offer,profile,sell,citations,web,stash:stashApp,close,social,gallery,camera,openBuzzProfile:buzzProfile};

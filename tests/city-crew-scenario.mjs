@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {crewState,transitionCrew,updateCrew,setCrewMode,changeCrewDestination,canCommitCrew,commitCrew,canFinishCrew,settleCrew,CREW_LIMITS,relationDelta} from '../public/city-crew-scenario.js';
+const make=()=>({id:'crew-1',actorId:1,status:'on',stage:'pickup',target:{x:70,z:20},targetName:'Public marker',left:420});
+let h=make(),p={x:0,z:0},n={x:1,z:0};let r=updateCrew(h,{dt:1,player:p,partner:n});assert.equal(r.mode,'wait');assert.equal(r.cancel,null);
+assert.equal(changeCrewDestination(h,{x:60,z:10,name:'Chosen scene',id:'place-2'}),true);assert.equal(h.targetName,'Chosen scene');
+transitionCrew(h,'go');let warned=false;for(let i=0;i<12;i++){r=updateCrew(h,{dt:1,player:p,partner:n});warned ||= r.notices.includes('lead')}assert.ok(warned);assert.equal(crewState(h).mode,'lead');assert.equal(setCrewMode(h,'follow'),true);assert.equal(crewState(h).mode,'follow');
+for(let i=0;i<44;i++)r=updateCrew(h,{dt:1,player:p,partner:n});assert.equal(r.cancel,'idle');
+h=make();transitionCrew(h,'go');for(let i=0;i<15;i++)r=updateCrew(h,{dt:1,player:{x:1000,z:1000},partner:n});assert.equal(r.cancel,'separated');
+h=make();for(let i=0;i<34;i++)r=updateCrew(h,{dt:1,player:p,partner:null});assert.equal(r.cancel,'unavailable');
+h=make();h.left=1;r=updateCrew(h,{dt:1,player:p,partner:n});assert.equal(r.cancel,'time');
+h=make();transitionCrew(h,'go');assert.equal(canCommitCrew(h,{player:h.target,partner:n}),false);assert.equal(commitCrew(h,{player:h.target,partner:n}),false);
+const obs={player:{x:70,z:20,y:0},partner:{x:73,z:22,y:0},vehicle:false};assert.ok(canCommitCrew(h,obs));assert.ok(commitCrew(h,obs));assert.equal(h.stage,'away');assert.equal(crewState(h).attempted,true);assert.equal(changeCrewDestination(h,{x:100,z:20,name:'Late change'}),false);
+const save={cash:10,rep:1,clock:500};assert.equal(settleCrew(save,h,'completed',90),null);assert.equal(save.cash,10);
+assert.equal(canFinishCrew(h,{player:{x:150,z:20},partner:n,heatClear:true}),false);
+const outcome={player:{x:150,z:20},partner:{x:152,z:20},heatClear:true};assert.ok(canFinishCrew(h,outcome));assert.equal(settleCrew(save,h,'completed',90,outcome).pay,90);assert.equal(save.cash,100);assert.equal(save.licks,1);assert.equal(settleCrew(save,h,'completed',90,outcome),null);
+let cancelled=make();cancelled.id='crew-cancel';const no=settleCrew(save,cancelled,'separated');assert.ok(no.delta<0);assert.equal(no.pay,0);assert.equal(save.cash,100);assert.equal(relationDelta('unavailable'),0);
+let restored=JSON.parse(JSON.stringify(h));assert.equal(crewState(restored).attempted,true);assert.equal(restored.status,'done');
+console.log('PASS selected marker, guide/stall/separation/time states, no phantom partner completion, one-time payout, relationship cancellation and persistent scenario.');

@@ -1,17 +1,18 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=304';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=304';
-import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=304';
+import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=305';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=305';
+import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=305';
 import {taskFor,setTask,advanceTask,terminal,taskTarget} from './cardinal-actor-tasks.js?v=3';
-import {line,exchange} from './city-dialogue.js?v=304';
-import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=304';
-const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ball=new T.SphereGeometry(1,10,8);
+import './city-dialogue.js?v=305';
+import {weatherAt,sunlight} from './city-calendar.js?v=305';
+import {installLocalWeather} from './city-weather-local.js?v=305';
+import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=305';
+const rnd=(a,b)=>a+Math.random()*(b-a),ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
 for(const district of ['Maple Heights','Foundry Quarter','Westwood'])initial.push(...POP.filter(r=>r.id>=150&&r.district===district).slice(0,6));
 const initialIds=new Set(initial.map(r=>r.id));
-const lines=['Welcome home. City changed since you left.','Court got day work if you need cash.','Get you a real phone, I can text you.','Weather turning later, grab an umbrella.','Keep your head down, heat been high.'];
 const rainMats=new Map();
 const mesh=(p,geo,c,x,y,z,sx,sy,sz,basic)=>{const key=c+'|'+!!basic;let mat=rainMats.get(key);if(!mat){mat=new (basic?T.MeshBasicMaterial:T.MeshStandardMaterial)({color:c});rainMats.set(key,mat)}const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const unit=new T.BoxGeometry(1,1,1),canopy=new T.ConeGeometry(1,1,10);
@@ -200,9 +201,9 @@ const N=500,pos=new Float32Array(N*6);for(let i=0;i<N;i++){const x=rnd(-30,30),y
 const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));const rain=new T.LineSegments(geo,new T.LineBasicMaterial({color:'#a9ccff',transparent:true,opacity:.55}));rain.frustumCulled=false;rain.visible=false;G.scene.add(rain);
 const disc=new T.Mesh(ball,new T.MeshBasicMaterial({color:'#ffd36b',fog:false}));disc.scale.setScalar(8);G.scene.add(disc);
 const heroUm=umbrella(G.hero,'#45e6ff');
-const sky=new T.Color(),DAY='#7fb6ef',DUSK='#d9688a',NIGHT='#10142e';
+const sky=new T.Color(),cloudTint=new T.Color('#2b3448'),DAY='#7fb6ef',DUSK='#d9688a',NIGHT='#10142e';
 // 0-5 min dry, 5-8 rain, then dry, repeating every 12 minutes
-export const weather=c=>{const m=c%720;return m>=300&&m<480?'rain':'clear'};
+export const weather=weatherAt;
 export const hour=c=>(16+c/40)%24;
 let was='clear',towerDay=null,towerCount=-1;
 // Geometry coverage is independent of rendering: hidden, unstreamed or
@@ -255,13 +256,14 @@ function rainPose(dt){
   else if(st.contact){g.arms[0].rotation.x=-2.3;g.arms[1].rotation.x=-2.7}
  }
 }
+G.localWeather=installLocalWeather(G,sheltered);
 G.rain={sheltered,step:rainStep,state:n=>n==='player'?{...heroRain}:{...(rainActors.get(n?.g||n)||{})},get heroOpen(){return heroRain.open&&G.s.weapon==='Umbrella'&&!G.car&&!G.ride}};
-if(document.readyState==='loading'||document.readyState==='interactive')window.addEventListener('load',()=>G.hooks.push(rainPose),{once:true});else G.hooks.push(rainPose);
+if(document.readyState==='loading'||document.readyState==='interactive')window.addEventListener('load',()=>G.hooks.push(rainPose,dt=>G.localWeather.step(dt)),{once:true});else G.hooks.push(rainPose,dt=>G.localWeather.step(dt));
 G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain',day=h>7&&h<19,sunny=!wet&&h>9&&h<18.5,hero=(G.car?.g||G.ride?.g||G.hero).position;
- if(w!==was){say(wet?'It is starting to rain.':'The rain is letting up.');was=w}
- sky.set(h>=7&&h<17.5?DAY:h>=17.5&&h<20?DUSK:h>=5&&h<7?DUSK:NIGHT);if(wet)sky.lerp(new T.Color('#2b3448'),.7);G.scene.background.lerp(sky,dt*.6);G.scene.fog.color.copy(G.scene.background);G.scene.fog.far=wet?140:230;
- G.hemi.color.set(day?(wet?'#d7e1e8':'#f4f5ff'):'#7ea6de');G.hemi.groundColor.set(day?'#918c80':'#20273a');G.sun.color.set(day?(wet?'#d3dce6':'#fff1d7'):'#99b5ef');G.hemi.intensity+=((day?1.65:.85)-G.hemi.intensity)*dt;G.sun.intensity+=((day&&!wet?2.25:.5)-G.sun.intensity)*dt;if(day!==towerDay||towerCount!==G.towers.length){towerDay=day;towerCount=G.towers.length;for(const m of G.towers)m.material.emissiveIntensity=day?.25:.95;}
- disc.visible=sunny||(!wet&&h>=18.5&&h<19.5);const a=(h-6)/13*Math.PI;disc.position.set(hero.x-Math.cos(a)*160,Math.sin(a)*90+4,hero.z-200);
+ if(w!==was){if(wet||was==='rain')say(wet?'It is starting to rain.':'The rain is letting up.');was=w}
+ sky.set(h>=7&&h<17.5?DAY:h>=17.5&&h<20?DUSK:h>=5&&h<7?DUSK:NIGHT);if(w!=='clear')sky.lerp(cloudTint,wet?.7:.35);G.scene.background.lerp(sky,dt*.6);G.scene.fog.color.copy(G.scene.background);G.scene.fog.far=wet?140:230;
+ G.hemi.color.set(day?(wet?'#d7e1e8':'#f4f5ff'):'#7ea6de');G.hemi.groundColor.set(day?'#918c80':'#20273a');G.sun.color.set(day?(wet?'#d3dce6':'#fff1d7'):'#99b5ef');G.hemi.intensity+=((day?1.65:.85)-G.hemi.intensity)*dt;G.sun.intensity+=((day&&w==='clear'?2.25:day&&w==='cloudy'?1:.5)-G.sun.intensity)*dt;if(day!==towerDay||towerCount!==G.towers.length){towerDay=day;towerCount=G.towers.length;for(const m of G.towers)m.material.emissiveIntensity=day?.25:.95;}
+ const light=sunlight(h);disc.visible=w==='clear'&&light.daylight>.02;disc.position.set(hero.x+light.x*180,light.y*180,hero.z+light.z*180);G.localWeather.shadow(dt,h,w);if(!G.sun.castShadow){G.sun.target.position.set(hero.x,0,hero.z);G.sun.position.set(hero.x+light.x*100,light.y*100,hero.z+light.z*100)}
  rain.visible=wet&&hero.x<500&&!sheltered(hero);if(rain.visible){rain.position.set(hero.x,0,hero.z);const field=coverage(),um=heroUm.visible;
   for(let i=1;i<pos.length;i+=6){pos[i]-=30*dt;pos[i+3]-=30*dt;const x=hero.x+pos[i-1],z=hero.z+pos[i+1];let floor=Math.max(0,field.roof(x,z));if((G.car||G.ride)&&Math.abs(x-hero.x)<2.4&&Math.abs(z-hero.z)<2.4)floor=Math.max(floor,2.3);if(um&&Math.hypot(x-hero.x,z-hero.z)<1.3)floor=Math.max(floor,hero.y+2.8);
    if(Math.min(pos[i],pos[i+3])<floor){const len=Math.abs(pos[i]-pos[i+3]);pos[i]=Math.max(30,floor+2)+Math.random()*4;pos[i+3]=pos[i]+len}}geo.attributes.position.needsUpdate=true}
@@ -269,11 +271,11 @@ G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain
  let near=null,best=3;routeBudget=4;const crowd=new Map();for(const n of npcs){if(n.down||n.g.parent!==G.scene||!n.g.visible||n.activityOverride)continue;const p=n.g.position,key=Math.floor(p.x/3)+','+Math.floor(p.z/3);(crowd.get(key)||crowd.set(key,[]).get(key)).push(n)}
  const avoidCrowd=(n,dx,dz)=>{const p=n.g.position,cx=Math.floor(p.x/3),cz=Math.floor(p.z/3);let ax=0,az=0;for(let ix=-1;ix<=1;ix++)for(let iz=-1;iz<=1;iz++)for(const other of crowd.get((cx+ix)+','+(cz+iz))||[]){if(other===n)continue;const q=other.g.position,x=p.x-q.x,z=p.z-q.z,d=Math.hypot(x,z);if(d<1.15){const factor=(1.15-d)*.38;if(d<.01){ax+=(n.rid%2?1:-1)*factor;az+=((n.rid%3)-1)*factor}else{ax+=x/d*factor;az+=z/d*factor}}}const vx=dx+ax,vz=dz+az,k=Math.hypot(vx,vz)||1;return[vx/k,vz/k]};
  const nCount=npcs.length;routeCursor=nCount?(routeCursor+4)%nCount:0;for(let idx=0;idx<nCount;idx++){const n=npcs[(routeCursor+idx)%nCount];if(n.pendingVenueExit&&!n.down&&!n.angry&&!n.activityOverride){const p=n.pendingVenueExit;n.g.position.set(p.x,0,p.z);delete n.pendingVenueExit;n.replanPending=true}if(!n.dead&&!n.emergencyCase&&!mDeceased(n)&&G.cityFixtures?.npcStep(n,dt,t)){recordLocation(n);continue}if(n.dead||n.emergencyCase||mDeceased(n)||n.down||n.angry||n.squat||n.crew||n.activityOverride||!n.g.parent)continue;const p=n.g.position,m=G.population.memory(n.rid),appointment=m.courtAppointment;if(appointment?.entered){walk(n.g,false,t);continue}if((n.replanPending)||(appointment&&n.goal!=='court')||(!appointment&&n.goal==='court')||(n.activity&&(n.activity!==n.goal||n.activityKey!==JSON.stringify(n.activityTarget||null)))||(!n.activity&&n.activityKey)||(n.goalHour!==undefined&&n.goalHour!==scheduleAt(G.s.clock)&&!appointment&&!n.activity)){newGoal(n,h,wet)}if(n.hazard&&G.s.clock>=n.hazard.until){delete n.hazard;delete m.hazard;n.replanPending=true}if(n.replanPending){walk(n.g,false,t);continue}const dx=n.tx-p.x,dz=n.tz-p.z,d=Math.hypot(dx,dz);let moving=false;
-  if(n.calling){walk(n.g,false,t);n.g.arms[1].rotation.x=-1.65;continue}if(n.wait>0)n.wait-=dt;else if(d<.5){advance(n)}else if(!G.traffic?.canCross||G.traffic.canCross(p,{x:n.tx,z:n.tz})){const speed=Math.min(d,n.speed*(n.goal==='safety'?1.7:n.rainExposure&&!n.hasUm?1.6:1)*dt),bx=p.x,bz=p.z;const [vx,vz]=avoidCrowd(n,dx/d,dz/d);move(p,vx*speed,vz*speed);n.g.rotation.y=Math.atan2(vx,vz);moving=Math.hypot(p.x-bx,p.z-bz)>.001;if(!moving){n.blockedTime=(n.blockedTime||0)+dt;if(n.blockedTime>2.5){n.blockedTime=0;reward(G.population.memory(n.rid),n.goal,-.2);newGoal(n)}}else n.blockedTime=0;}
+  if(n.calling){walk(n.g,false,t);n.g.arms[1].rotation.x=-1.65;continue}if(n.wait>0)n.wait-=dt;else if(d<.5){advance(n)}else if(!G.traffic?.canCross||G.traffic.canCross(p,{x:n.tx,z:n.tz},{actor:n})){const speed=Math.min(d,n.speed*(n.goal==='safety'?1.7:n.rainExposure&&!n.hasUm?1.6:1)*(G.injury?.moveScale(n)??1)*dt),bx=p.x,bz=p.z;const [vx,vz]=G.traffic?.crossingFor?.(p)?[dx/d,dz/d]:avoidCrowd(n,dx/d,dz/d);move(p,vx*speed,vz*speed);n.g.rotation.y=Math.atan2(vx,vz);moving=Math.hypot(p.x-bx,p.z-bz)>.001;if(!moving){n.blockedTime=(n.blockedTime||0)+dt;if(n.blockedTime>2.5){n.blockedTime=0;reward(G.population.memory(n.rid),n.goal,-.2);newGoal(n)}}else n.blockedTime=0;}
   recordLocation(n);walk(n.g,moving,t+n.speed);const q=Math.hypot(p.x-hero.x,p.z-hero.z);if(q<best){best=q;near=n}}
  if(near&&G.talk&&!G.car&&!G.ride){G.action={label:'Talk',run:()=>G.talk(near)}}});
-G.talk=n=>{n.wait=Math.max(n.wait||0,3);n.g.rotation.y=Math.atan2(G.hero.position.x-n.g.position.x,G.hero.position.z-n.g.position.z);if(!Number.isInteger(n.rid)&&!G.population.bind(n))return;const m=G.population.memory(n.rid),ambient=G.lighter?.line(n)|| (m.trust<-15?'I remember what happened. Leave me alone.':m.encounters>0?'Good to see you again. '+(line('ambient',n)||pick(lines)):line('ambient',n)||pick(lines));panel(n.name,ambient,[['Chat',()=>{if(!n.met){n.met=true;G.s.rep++}G.population.remember(n.rid,'conversation',2);say(n.name+': '+(line('followup',n)||'Stay up out here.'))}],['Ask about S.A.E.',()=>say(exchange('sae.explain',{id:'player',name:'Mael',persona:'resident'},n),7)],['Get their number',()=>{if(!G.s.phone)return say('Your old phone is full. Buy a smartphone first.');if(G.s.contacts.includes(n.name))return say('You already have '+n.name+'.');G.s.contacts.push(n.name);G.population.remember(n.rid,'shared-contact',3);say(n.name+' saved in your phone.')}],['Ask for the S.A.E. technician',()=>say(exchange('sae.explain',{id:'player',name:'Mael',persona:'resident'},{id:'sae-clerk',name:'S.A.E. technician',persona:'geek',job:'electronics technician'}),7)],...(G.lighter?.choices(n)||[]),...(G.homeLife?.talkChoices(n)||[])])};
-let saeConversation=18;G.hooks.push(dt=>{if((saeConversation-=dt)>0)return;saeConversation=18+Math.random()*12;const n=npcs.find(p=>Math.hypot(p.g.position.x-PLACES.phone.x,p.g.position.z-PLACES.phone.z)<24);if(n&&Math.random()<.55)exchange('sae.explain',n,{id:'sae-clerk',name:'S.A.E. technician',persona:'geek',job:'electronics technician'})});
+// All resident and generic street contacts use real identity-bound dialogue.
+G.talk=n=>{if(!n?.g?.parent)return;if(!Number.isInteger(n.rid)&&!G.population.bind(n))return;return G.dialogue?.openResident?.(n)};
 if(window.__city)window.__city.npcs=npcs;
 G.people=[...npcs];
 // A real city event changes nearby residents' GOAP goals; distant residents keep their own schedule.

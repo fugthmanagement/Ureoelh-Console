@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const context={globalThis:{},Date,JSON,Number,String};vm.runInNewContext(fs.readFileSync('public/city-save.js','utf8').replace('export function','function')+'\nglobalThis.create=createCitySlots;',context);
+const m=new Map(),storage={getItem:k=>m.get(k),setItem(k,v){if(this.fail&&k==='city')throw new Error('quota');m.set(k,v)},removeItem:k=>m.delete(k)};
+const S=context.globalThis.create(storage,'city'),state={x:1,z:2,cash:88,chapter:3,contacts:[7]};
+assert.ok(S.restore(state));assert.ok(S.save(1,state,'Manual 1'));assert.ok(S.save(2,{...state,cash:64},'Manual 2'));assert.ok(S.checkpoint(state,'Story checkpoint'));assert.equal(S.autosave().cash,88);
+const raw=m.get('city'),one=m.get('city:slot:1'),two=m.get('city:slot:2'),checkpoint=m.get('city:mission-checkpoint');storage.fail=true;assert.equal(S.startNew({x:-88,z:97,cash:12}),false);assert.equal(m.get('city'),raw);assert.equal(m.get('city:mission-checkpoint'),checkpoint);storage.fail=false;
+assert.ok(S.startNew({x:-88,z:97,cash:12,chapter:1}));assert.equal(S.autosave().cash,12);assert.equal(S.autosave().freshStartPending,true);assert.equal(S.autosave().contacts,undefined);assert.equal(m.get('city:slot:1'),one);assert.equal(m.get('city:slot:2'),two);assert.ok(!S.getCheckpoint());assert.equal(S.load(1).chapter,3);assert.ok(S.restore(S.load(2)));assert.equal(S.autosave().cash,64);assert.equal(m.get('city:slot:1'),one);assert.equal(m.get('city:slot:2'),two);
+console.log('PASS fresh autosave is transactional, preserves manual slots, clears checkpoint only on successful write, and restores selected slot');

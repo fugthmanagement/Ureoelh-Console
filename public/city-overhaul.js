@@ -1,8 +1,11 @@
 // Maverick City immersion pass: animated doors, staffed named interiors, interaction repair, and mod effects.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=304';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=304';
-import {fitCityProp} from './city-models.js?v=304';
+import {PHONE_MODELS} from './city-device-core.js?v=305';
+import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=305';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=305';
+import {fitCityProp} from './city-models.js?v=305';
+import {authorHospital} from './city-hospital.js?v=305';
+import {installStoreRooms} from './city-store-rooms.js?v=305';
 const S=()=>G.s,box=new T.BoxGeometry(1,1,1),mats=new Map();
 const material=(c,emissive=false)=>{const k=c+emissive;if(!mats.has(k))mats.set(k,emissive?new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.7,roughness:.45}):new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(k)};
 const mesh=(g,c,x,y,z,sx,sy,sz,glow=false)=>{const m=new T.Mesh(box,material(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
@@ -29,7 +32,7 @@ function placard(room,text,x,z){
  const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#162338';ctx.fillRect(0,0,256,64);ctx.font='bold 30px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,128,32);
  const m=new T.Mesh(new T.PlaneGeometry(4,.95),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:T.DoubleSide}));m.position.set(x,3.1,z);room.g.add(m);
 }
-function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthouse'?24:id==='cards'?13:9,d=id==='courthouse'?15:id==='cards'?12:8,g=new T.Group();g.position.set(x,0,0);G.scene.add(g);const room={id:'named-'+id,kind:id==='cards'?'casino':id,x,z:0,w,d,solids:[],spots:[],g};rooms.push(room);namedRooms.set(id,room);
+function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthouse'?24:id==='cards'?13:id==='hospital'?11:9,d=id==='courthouse'?15:id==='cards'?12:8,g=new T.Group();g.position.set(x,0,0);G.scene.add(g);const room={id:'named-'+id,kind:id==='cards'?'casino':id,x,z:0,w,d,solids:[],spots:[],g};rooms.push(room);namedRooms.set(id,room);
  const floor=mesh(g,styles[id]?.wall||'#29394d',0,0,0,w*2,.12,d*2);floor.material=floor.material.clone();floor.material.map=floorTexture;
  const light=new T.PointLight('#f3e9d0',38,23,1.35);g.add(new T.AmbientLight('#fff5e0',.52));light.position.set(0,3.7,-1);g.add(light);
  for(const dz of [-d*.52,d*.52])mesh(g,'#dde4de',0,3.83,dz,w*.62,.16,.35,true);
@@ -53,6 +56,8 @@ function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthous
  }else if(id==='phone'){
   for(const dx of [-5,5]){fixture(room,'furniture/work-table-06',dx,-4,3,1.1,1.6);fixture(room,'furniture/computer-01',dx,-3.7,1,1,.8,'#1c2534');fixture(room,'furniture/closet-01',dx,-6.8,3,2.8,1.25)}
   fixture(room,'furniture/work-table-06',0,-4.7,5,1.25,1.3);placard(room,'S.A.E. ELECTRONICS',0,-7.6);
+  // Three physical demonstration handsets stand on the showroom table.
+  for(const [i,m] of Object.values(PHONE_MODELS).entries()){const xx=(i-1)*1.45;mesh(g,'#647d91',xx,1.32,-4.7,.66,.16,.55);mesh(g,'#181c29',xx,1.67,-4.72,.38,.61,.075);mesh(g,m.color,xx,1.68,-4.665,.30,.51,.021);for(let row=0;row<3;row++)for(let col=0;col<2;col++)mesh(g,'#d6eefb',xx+(col-.5)*.1,1.61+row*.10,-4.646,.07,.07,.012);room.spots.push({x:x+xx,z:-3.52,label:'Browse '+m.brand+' '+m.model,run:()=>G.devices?.openShop?.({title:'S.A.E. Electronics showroom',focus:m.id,info:'Demonstration models. Trade-in preserves your account and battery.'})})}
  }else if(id==='guns'){
   fixture(room,null,0,-4.2,6,1.15,1.35,'#33404a');
   const displayGlass=new T.MeshStandardMaterial({color:'#9cbdc8',transparent:true,opacity:.18,roughness:.1,metalness:.15,depthWrite:false});
@@ -67,9 +72,7 @@ function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthous
   mesh(g,'#172225',6.2,1.45,-d+.25,1.8,2.8,.18);mesh(g,'#d4ab6c',6.9,1.3,-d+.38,.1,.13,.09);
   room.spots.push({x:x+6.2,z:-5.5,label:'Open practice range',run:()=>panel('Practice range','$5 per session. 20 practice rounds. Drag the camera to aim and use Shoot. Auto aim is disabled in this room.',[['Enter range — $5',()=>G.range?.open()]] )});
  }else if(id==='hospital'){
-  fixture(room,'furniture/work-table-06',0,-4.7,5,1.2,1.4);
-  for(const dx of [-5.7,5.7])fixture(room,'furniture/bed-02',dx,-3,2.1,1.25,4);
-  for(const dx of [-5,5])fixture(room,'furniture/chair-17',dx,3,1.3,1.2,1.2);placard(room,'GENERAL HOSPITAL',0,-7.6);
+  authorHospital(room,{mesh,fixture,placard});
  }else if(id==='diner'){
   fixture(room,'furniture/kitchen-d-01',0,-5,6,1.25,1.3,'#b88949');
   for(const dx of [-5.4,5.4]){fixture(room,'furniture/kitchen-table-09',dx,1,2.6,1.2,1.8);fixture(room,'furniture/chair-17',dx,3,1,1.1,1);fixture(room,'furniture/chair-17',dx,-1,1,1.1,1)}
@@ -80,16 +83,20 @@ function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthous
   for(const dx of [-6,6])fixture(room,'city/box',dx,-4,4,1.8,2,'#545950');
   fixture(room,'furniture/work-table-06',0,-4.7,5,1.2,1.4)
  }else{fixture(room,'furniture/work-table-06',0,-4.7,5,1.2,1.4);for(const dx of [-6,6])fixture(room,'furniture/chair-17',dx,1,1.3,1.25,1.3)}
- if(id==='phone'){const shop=()=>panel('S.A.E. Electronics','Phones, headphones, computers and chargers. Purchased devices stay in your inventory.',G.devices?.shopChoices?.({reopen:shop})||[]);talk('Talk to S.A.E. technician',shop)}
+ if(id==='phone'){const shop=()=>G.devices?.openShop?.({title:'S.A.E. Electronics',info:'Compare platforms, laptops, headphones and compatible car chargers.',clerk:{id:'sae-clerk-main',clerk:true,shop:'sae',name:'S.A.E. salesperson'}});talk('Talk to S.A.E. technician',shop)}
  else if(id==='guns')talk('Talk to ammo clerk',()=>{if(G.weaponShop)G.weaponShop();else say('Ammo & Supply is not ready yet. Try again.')})
- else if(id==='hospital')talk('Talk to reception',()=>panel('General Hospital','Medical services are available.',[['Treatment — $25',()=>{if(S().cash<25)return say('You need $25.');S().cash-=25;S().hp=100;save();say('You are patched up.')}],['Leave',()=>{}]]));
+ else if(id==='hospital'){room.spots.push({x:x-5.7,z:5,label:'Talk to hospital reception',run:()=>panel('General Hospital','Triage and serious injury wards. Medical services are available.',[['Treatment — $25',()=>{if(S().cash<25)return say('You need $25.');S().cash-=25;S().hp=100;G.injury?.clear?.(G.hero);save();say('You are patched up.')}],['Ward directory',()=>G.hospitalWard.directory()]])});}
  else if(id==='courthouse')talk('Talk to court clerk',()=>panel('Community Court','The clerk can help with city paperwork.',[['Review citations',()=>G.hustle?.citations?.()||say('No citation desk is available.')],['Ask about day work',()=>say('Clerk: Check the job board and come back tomorrow.')]]));
  else if(id==='diner')talk('Talk to the cashier',()=>panel('Burger Stop','A hot meal and a minute off the street.',[['Meal — $12 (+35 health)',()=>{if(S().cash<12)return say('You need $12.');S().cash-=12;S().hp=Math.min(100,(S().hp??100)+35);S().meals=(S().meals||0)+1;save();say('Meal finished. +35 health.')}]]));
  else if(id==='dice')talk('Talk to the host',()=>G.dice?.()||panel('Dice Alley','The table is open.',[['Play dice',()=>say('The next table round is opening soon.')]]));
  else if(id==='cards')talk('Talk to the dealer',()=>G.poker?.()||panel('Card Room','The dealer is ready.',[['Play cards',()=>say('The next card round is opening soon.')]]));
  else if(id==='chop')talk('Talk to the mechanic',()=>panel('Chop Shop','Repairs and vehicle services.',[['Repair your car — $40',()=>{if(!G.car)return say('Bring your vehicle inside the service bay.');if(S().cash<40)return say('You need $40.');S().cash-=40;G.car.hp=100;save();say('Vehicle repaired.')}]]));
  else if(id==='prison')talk('Talk to the desk officer',()=>panel('County Lockup','Keep your record clean. The desk is not a place to hang around.',[['Ask about visiting hours',()=>say('Visiting hours are posted at the front desk.')]]));
- room.spots.push({x,z:d-1.1,label:'Exit building',run:()=>exitRoom(id)});return room}
+ room.spots.push({x,z:d-1.1,label:'Exit building',run:()=>exitRoom(id)});
+ // The authored S.A.E. display handsets and checkout spots remain unchanged.
+ // Its existing rear closets become a separate staff space, not a mission route.
+ if(id==='phone'||id==='guns'){const stock=G.cityStoreRooms.plan({id:room.id,kind:id==='phone'?'electronics':'guns',seed:'showroom-v1',w,d,width:22,depth:16,named:true});if(stock)installStoreRooms(room,stock,{authored:true,stockProps:false})}
+ return room}
 const namedIds=['phone','guns','hospital','diner','dice','cards','prison','chop','courthouse'];namedIds.forEach((id,i)=>registerLandmark(id,makeRoom(id,i),{place:PLACES[id],afterEnter:()=>say(PLACES[id]?.name+' · inside',2)}));
 // Separate room, not an overlay. The player looks through the scene camera at
 // animated target geometry. Targets use visual bullseye disks with hit-test faces.
@@ -118,7 +125,7 @@ function releaseDuty(){if(!duty)return;const {n,prior,r}=duty;duty=null;r.clerk=
 function staff(r,id){if(duty?.r===r)return;releaseDuty();if(!r||!['phone','guns','hospital','diner','chop','prison'].includes(id))return;const jobs={phone:'electronics',guns:'clerk',hospital:'nurse',diner:'cook',chop:'mechanic',prison:'clerk'},p=PLACES[id]?.door;
  const eligible=(G.people||[]).filter(n=>n.g?.parent===G.scene&&!n.down&&!n.angry&&!n.squat&&!n.crew&&!n.vehicle&&!n.cop&&!n.activityOverride&&n.g.position.x<500);
  eligible.sort((a,b)=>((a.job===jobs[id]?0:1000)+Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z))-((b.job===jobs[id]?0:1000)+Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z)));
- const n=eligible[0];if(!n)return;const prior={p:n.g.position.clone(),yaw:n.g.rotation.y,activity:n.activityOverride,squat:n.squat,visible:n.g.visible};duty={r,n,prior};n.activityOverride='named-clerk';n.squat=true;n.g.visible=true;const spot=pointIn(r,0,-5.7);n.g.position.set(spot.x,0,spot.z);n.g.rotation.y=0;r.clerk=n;
+ const n=eligible[0];if(!n)return;const prior={p:n.g.position.clone(),yaw:n.g.rotation.y,activity:n.activityOverride,squat:n.squat,visible:n.g.visible};duty={r,n,prior};n.activityOverride='named-clerk';n.squat=true;n.g.visible=true;let spot=id==='hospital'?G.hospitalWard.reception():pointIn(r,0,-5.7);if(r.stockPlan&&G.blocked(spot.x,spot.z,.36,0)){for(const [x,z] of [[2.6,-5.25],[-2.6,-5.25],[3.4,-4.9],[-3.4,-4.9],[0,-3.2]]){const q=pointIn(r,x,z);if(!G.blocked(q.x,q.z,.36,0)){spot=q;break}}}n.g.position.set(spot.x,0,spot.z);n.g.rotation.y=0;r.clerk=n;
 }
 function enterPlace(id){return enterLandmark(id)}
 function exitRoom(id){return exitLandmark(id,()=>say('Back outside.',2))}
@@ -127,7 +134,7 @@ G.hooks.push((dt,t)=>{
  G.namedDoorAction=null;G.namedRoomAction=null;modTick(dt);
  if(G.cityLandmarks.busy)return;
  const h=G.hero.position,inside=namedIds.find(id=>insideLandmark(id));
- if(inside){const r=namedRooms.get(inside);staff(r,inside);const near=r.spots.find(q=>Math.hypot(q.x-h.x,q.z-h.z)<2.35);G.namedRoomAction=G.action=near?{label:near.label,run:near.run}:null;return}
+ if(inside){const r=namedRooms.get(inside);staff(r,inside);const near=r.spots.filter(q=>Math.hypot(q.x-h.x,q.z-h.z)<2.35).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];G.namedRoomAction=G.action=near?{label:near.label,run:near.run}:null;return}
  releaseDuty();if(!G.playing||G.car)return;
  for(const id of namedIds){const p=PLACES[id],d=Math.hypot(h.x-p.door.x,h.z-p.door.z);if(d<4.8){G.namedDoorAction=G.action={label:'Open '+p.name,run:()=>enterPlace(id),__doorWrapped:true};return}}
 
