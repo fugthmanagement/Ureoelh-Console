@@ -1,8 +1,8 @@
 // Unified, non-graphic fictional game hit/recovery state; all actual damage is
 // settled once through one balance rule. No real-world injury simulation.
 import * as T from './vendor/three.module.js';
-import {G,move,say} from './city3d.js?v=306';
-import {resolveGameImpact,normalizeRegion,cap} from './city-injury-core.js?v=306';
+import {G,move,say} from './city3d.js?v=307';
+import {resolveGameImpact,normalizeRegion,cap} from './city-injury-core.js?v=307';
 const active=new Map(),drivers=new Map(),glints=[];let saveRef=G.s,heroSerial=0,screenFlash=0;
 const flashHUD=document.createElement('div');flashHUD.id='cityHitFeedback';flashHUD.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;border:5px solid #f5bd73;opacity:0;box-shadow:inset 0 0 17px #edb06088';document.body.append(flashHUD);
 let impactTexture=null;function tex(){if(!impactTexture){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(32,32,15,0,Math.PI*2);x.stroke();for(let i=0;i<6;i++){const a=i*Math.PI/3;x.beginPath();x.moveTo(32+Math.cos(a)*20,32+Math.sin(a)*20);x.lineTo(32+Math.cos(a)*28,32+Math.sin(a)*28);x.stroke()}impactTexture=new T.CanvasTexture(c)}return impactTexture}
@@ -23,7 +23,7 @@ function moveScale(a){const g=actorMesh(a),s=state(a);if(g===G.hero&&G.heroDown|
 function react(a,result,from=null){const g=actorMesh(a);if(!g?.parent)return;let old=active.get(g);const source=from||posSource(),p=world(g),dx=(p?.x||0)-(source?.x||0),dz=(p?.z||0)-(source?.z||0),d=Math.hypot(dx,dz)||1;
  const next={actor:a,region:result.region||'core',movement:Math.max(result.movement||0,old?.movement||0),stagger:Math.max(result.stagger||0,old?.stagger||0),period:Math.max(.12,result.stagger||0),vx:dx/d*Math.min(2,result.force||0),vz:dz/d*Math.min(2,result.force||0),lastHP:result.hp??old?.lastHP,maxHP:g===G.hero?100:a?.cop?70:100,visual:false};active.set(g,next);return next}
 function event(n,ctx,result,down){const target=n===G.hero?'player':n.rid??n.record?.id??null,source=ctx.source||'world',actorId=ctx.actorId??(source==='player'?'player':null),p=point(actorMesh(n));
- const e={actorId,targetId:target,source,region:result.region,damage:result.damage,armorAbsorbed:result.armorAbsorbed,down:!!down,position:p};
+ const e={actorId,targetId:target,source,region:result.region,damage:result.damage,armorAbsorbed:result.armorAbsorbed,down:!!down,action:ctx.action||null,position:p};
  flash(actorMesh(n),result);G.events?.emit?.('combat-hit',e);
  if(n!==G.hero&&down)G.events?.emit?.('npc-injury',{...e,actorId:target,sourceActorId:actorId});
 }
@@ -35,11 +35,12 @@ function damagePlayer(amount,ctx={}){if(G.s.settings?.mods?.godMode||G.emergency
  if(result.down&&!G.car&&!G.ride&&!G.swim&&!G.cine){const at=ctx.from||posSource(),yaw=ctx.yaw??Math.atan2(g.position.x-at.x,g.position.z-at.z);G.ragdoll?.launch?.(g,{speed:result.force,yaw,seconds:result.down})}
  return result
 }
-function damageNPC(n,amount,ctx={}){if(!validActor(n)||n.down>0||n.emergencyCase&&n.hp<=0)return false;
+function damageNPC(n,amount,ctx={}){const grounded=ctx.action==='stomp'&&n?.down>0&&n.hp>0&&!n.emergencyCase&&!n.vehicle;if(!validActor(n)||n.down>0&&!grounded||n.emergencyCase&&n.hp<=0)return false;
  const g=n.g,old=state(n),source=ctx.source||'world',armor=n.armor??g.userData.cityArmor??((n.cop||n.record?.role==='police')?30:0),owner=n.owner;
- const result=resolveGameImpact({hp:n.hp??100,armor,amount,region:ctx.region,priorMovement:old?.movement,kinetic:ctx.kinetic,canFall:!(owner&&typeof owner.down==='boolean')});
+ const result=resolveGameImpact({hp:n.hp??100,armor,amount,region:ctx.region,priorMovement:old?.movement,kinetic:ctx.kinetic,canFall:!grounded&&!(owner&&typeof owner.down==='boolean')});
  if(!result.accepted)return false;n.hp=result.hp;n.armor=g.userData.cityArmor=result.armor;n.damageSource=source;n.damageActorId=ctx.actorId??(source==='player'?'player':null);n.hitFlash=.23;n.callInterrupted=true;n.replanPending=true;
  const from=ctx.from||posSource(),p=world(g),yaw=Math.atan2(p.x-from.x,p.z-from.z);
+ if(grounded){n.down=Math.max(n.down||0,result.down||.75);event(n,ctx,result,true);return result}
  react(n,result,from);if(source==='player'&&Number.isInteger(n.rid))G.population?.remember?.(n.rid,'player-contact',-6);
  if(n.vehicle){const c=n.vehicle;if(c.kind?.bike&&result.down&&G.vehiclePhysics?.ejectBike?.(c,9,yaw,{damage:false})){
    // Reuse the existing living rider, not a duplicate spawned body. Health

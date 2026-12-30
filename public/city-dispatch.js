@@ -1,8 +1,8 @@
 // Cardinal law queue: observation -> report -> finite available patrol -> travel -> arrival -> outcome.
 // Persistent plain records; the live meshes are resolved by stable roster/vehicle IDs, never saved.
-import {G,say,save} from './city3d.js?v=306';
-import {cops} from './city-cars.js?v=306';
-import './city-police-evidence.js?v=306';
+import {G,say,save} from './city3d.js?v=307';
+import {cops} from './city-cars.js?v=307';
+import './city-police-evidence.js?v=307';
 const E=globalThis.CityPoliceEvidence;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const active=n=>!!n?.g?.parent&&n.g.visible!==false&&!n.down&&!(n.out&&n.footAgent?.down>0);
@@ -87,13 +87,15 @@ function target(m,viewer=unitOf(m)){
  if(m.kind==='traffic'){const v=vehicleOf(m);if(v&&v.g.visible!==false&&visible(unitPoint(u),v.g.position,25)){updateLocation(m,v.g.position);return E.point(v.g.position);}}
  if(m.kind==='npc'&&m.npcCustody?.destination&&m.state==='arrived')return m.npcCustody.destination;
  if(m.actorId!=='player'&&m.identified){const n=(G.people||[]).find(n=>String(n.rid)===String(m.actorId)&&active(n));if(n&&visible(unitPoint(u),n.g.position,24)){updateLocation(m,n.g.position);return E.point(n.g.position);}}
- if(m.actorId==='player'&&m.kind==='crime'){const contact=actorContact(m,u);if(contact)return contact;if(m.state==='arrived'&&m.search?.point)return m.search.point;}
+ if(m.actorId==='player'&&m.kind==='crime'){const contact=actorContact(m,u);if(contact){delete m.staging;return contact}if(m.state==='arrived'&&m.search?.point)return m.search.point;if(G.blocked?.(m.position.x,m.position.z,.55,m.position.y||0)||(m.position.y||0)>1.45){const origin=m.position;if(!m.staging||dist(m.staging.origin,origin)>2){const candidates=[];for(const r of [4,8,12,16])for(let i=0;i<8;i++){const a=i*Math.PI/4,q={x:origin.x+Math.cos(a)*r,y:0,z:origin.z+Math.sin(a)*r};if(!G.blocked?.(q.x,q.z,.55,0)&&!G.isWater?.(q.x,q.z))candidates.push(q)}candidates.sort((a,b)=>dist(a,origin)+dist(a,unitPoint(u))*.2-dist(b,origin)-dist(b,unitPoint(u))*.2);if(candidates.length)m.staging={origin:E.point(origin),point:candidates[0]}}if(m.staging)return m.staging.point;}}
  return m.position;
 }
 function hasContact(u,m=missionFor(u)){if(!m||m.unitId!==unitKey(u)||isInterview(u,m)||m.kind!=='crime'||m.actorId!=='player')return false;return !!actorContact(m,unitOf(m))}
 function searchPoint(m,index=0){const anchor=m.search?.origin||m.position,phase=(m.id*1.83+index*1.61),r=5+Math.min(index,3)*3;for(let i=0;i<5;i++){const a=phase+i*1.27,p={x:anchor.x+Math.cos(a)*r,y:anchor.y||0,z:anchor.z+Math.sin(a)*r};if(!G.blocked?.(p.x,p.z,.42,p.y)&&!G.isWater?.(p.x,p.z))return p}return E.point(anchor)}
-function searchScene(m,u,dt){if(!m.search){m.search={phase:'searching',origin:E.point(m.position),startedAt:now,index:0,point:null,nextAt:now};radioMessage(m,'search');if(typeof save==='function')save();}
- const s=m.search;if(now-s.startedAt>26){end(m,'resolved','searched-scene');return}if(!s.point||dist(unitPoint(u),s.point)<2.5||now>=s.nextAt){s.point=searchPoint(m,s.index++);s.nextAt=now+7;}
+function searchScene(m,u,dt){if(!m.search){m.search={phase:'searching',origin:E.point(m.position),startedAt:now,index:0,visited:0,point:null,nextAt:now};radioMessage(m,'search');if(typeof save==='function')save();}
+ const s=m.search;if(now-s.startedAt>26){end(m,'resolved',s.visited>0?'searched-scene':'scene-access-blocked');return}
+ const reached=s.point&&dist(unitPoint(u),s.point)<2.5&&visible(unitPoint(u),s.point,4);if(reached){s.visited=(s.visited||0)+1;G.events?.emit('police-search-step',{missionId:m.id,unitId:unitKey(u),position:E.point(s.point)})}
+ if(!s.point||reached||now>=s.nextAt){s.point=searchPoint(m,s.index++);s.nextAt=now+7;}
 }
 function syncStore(){
  const s=store();if(loaded===s)return s;

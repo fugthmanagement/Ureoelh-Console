@@ -1,7 +1,7 @@
 // Side hustles, hit-up calls, licks with a partner and cousin talks. The main mission and its waypoint are never touched here.
-import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=306';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=306';
-import {crewState,transitionCrew,setCrewMode,changeCrewDestination,updateCrew,canCommitCrew,commitCrew,canFinishCrew,settleCrew,reasonText,CREW_LIMITS,point as crewPoint} from './city-crew-scenario.js?v=306';
+import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=307';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=307';
+import {crewState,transitionCrew,setCrewMode,changeCrewDestination,updateCrew,canCommitCrew,commitCrew,canFinishCrew,settleCrew,reasonText,CREW_LIMITS,point as crewPoint} from './city-crew-scenario.js?v=307';
 const S=()=>G.s,list=()=>S().side||=[],me=()=>(G.car?.g||G.ride?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=(css,text,tag='div')=>{const e=document.createElement(tag);e.style.cssText=css;if(text!=null)e.textContent=text;return e};
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -171,8 +171,8 @@ const box=el('position:fixed;left:50%;bottom:14px;transform:translateX(-50%);wid
 let talk=null;
 G.talkScene=(lines,then)=>{end();const h=G.hero.position,f=G.hero.rotation.y,n=(G.people||[]).find(n=>n.name==='Tay'&&!n.down&&!n.activityOverride)||(G.people||[]).find(n=>!n.cop&&!n.down&&!n.angry&&!n.activityOverride&&!n.crew&&n.g);if(!n){G.cutscene(lines.map(([who,line])=>who+': '+line),h.x,h.z);then?.();return}const cuz=n.g,prior=cuz.position.clone();n.activityOverride='dialogue';n.squat=true;cuz.position.set(h.x+Math.sin(f)*1.9,0,h.z+Math.cos(f)*1.9);cuz.rotation.y=f+Math.PI;
  G.cutscene([''],h.x,h.z);if(G.cine){G.cine.dur=1e9;clearInterval(G.cine.timer);G.cine.focusHero=true}
- const reel=[...document.body.children].find(e=>e.style.zIndex==='18');if(reel)reel.hidden=true;talk={cuz,n,prior,lines,i:0,then};show();box.hidden=false};
-function show(){const [who,text]=talk.lines[talk.i];box.replaceChildren(el('color:#ffc93c;font:900 12px system-ui;letter-spacing:2px',who.toUpperCase()),el('margin-top:4px',text),el('opacity:.55;font:600 11px system-ui;margin-top:6px',`tap · ${talk.i+1}/${talk.lines.length}`));talk.cuz.arms[0].rotation.x=who==='Tay'?-1.1:0}
+ const reel=document.getElementById('cityLiveCinematic');if(reel)reel.hidden=true;talk={cuz,n,prior,lines,i:0,then};show();box.hidden=false;G.syncCinematic?.()};
+function show(){const [who,text]=talk.lines[talk.i];box.replaceChildren(el('color:#ffc93c;font:900 12px system-ui;letter-spacing:2px',who.toUpperCase()),el('margin-top:4px',text),el('opacity:.55;font:600 11px system-ui;margin-top:6px',`tap · ${talk.i+1}/${talk.lines.length}`));const skip=document.createElement('button');skip.textContent='Skip scene';skip.style.cssText='float:right;margin-top:5px';skip.onclick=e=>{e.stopPropagation();end()};box.append(skip);talk.cuz.arms[0].rotation.x=who==='Tay'?-1.1:0}
 function end(){if(!talk)return;const t=talk;talk=null;box.hidden=true;t.cuz.position.copy(t.prior);t.n.activityOverride=null;t.n.squat=false;G.endCine();t.then?.()}
-box.onclick=()=>{if(!talk)return;if(++talk.i>=talk.lines.length)end();else show()};
-G.endTalk=end;
+function talkNext(){if(!talk)return;if(++talk.i>=talk.lines.length)end();else show()}box.onclick=talkNext;
+G.endTalk=end;G.talkCinematic={get active(){return !!talk},next:talkNext};

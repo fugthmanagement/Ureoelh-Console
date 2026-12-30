@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {POP} from '../public/city-population.js';
-import {LIMITS,account,publicPhotos,socialState,addPhoto,addPost,sharePhoto,deletePhoto,trim,generateCaption,generateComments,reactLike,follow,comment,eventKind} from '../public/city-social-core.js';
+import {LIMITS,account,publicPhotos,socialState,addPhoto,addPost,sharePhoto,deletePhoto,trim,generateCaption,generateComments,reactLike,follow,comment,eventKind,authorPhotos,recentAuthors,distinctRecentCaption} from '../public/city-social-core.js';
 assert.equal(new Set(POP.map(r=>account(r).handle)).size,400);
 const a=account(POP[5]);assert.equal(a.id,5);assert.equal(a.name,POP[5].name);
 const s={clock:30},img='data:image/jpeg;base64,'+'A'.repeat(20_000);
@@ -18,3 +18,9 @@ assert.equal(addPost(s,{author:5,key:'k59',caption:'duplicate'}),null);assert.eq
 for(let i=0;i<30;i++)addPhoto(s,{img,owner:'player',at:i});assert.ok(s.citySocial.photos.reduce((n,p)=>n+p.img.length,0)<=LIMITS.mediaBytes);assert.ok(s.citySocial.photos.length<=LIMITS.photos);assert.equal(JSON.parse(JSON.stringify(s)).citySocial.posts.length,LIMITS.posts);
 assert.ok(deletePhoto(s,s.citySocial.photos[0].id));assert.ok(eventKind('pursuit'));assert.ok(!eventKind('photo'));
 assert.equal(socialState({}).posts.length,0);console.log('PASS stable accounts, varied event captions/comments, save-bound posts, photo sharing consent, duplicate guards, gallery quota and social actions');
+
+const repeat={clock:1},used=[];for(let i=0;i<12;i++){const caption=distinctRecentCaption(repeat,'walk','Downtown','walk-'+i);if(!caption)continue;assert.ok(!used.includes(caption));used.push(caption);addPost(repeat,{key:'walk-'+i,author:i,kind:'walk',place:'Downtown',caption})}
+assert.equal(used.length,8);assert.equal(distinctRecentCaption(repeat,'walk','Downtown','other'),null);assert.equal(recentAuthors(repeat).length,8);assert.ok(authorPhotos(s,'player').length>0);
+const sharedSave={clock:3},one=addPhoto(sharedSave,{img,place:'Downtown'});assert.ok(sharePhoto(sharedSave,one.id,'One share'));sharedSave.citySocial.posts=[];sharedSave.citySocial.seen=[];assert.equal(sharePhoto(sharedSave,one.id,'Cannot publish twice'),null);assert.equal(authorPhotos(sharedSave,'player')[0].shared,true);
+const none=generateComments('traffic',5,[1,2,3],'key',['Be careful on the roads.','Hope nobody got hurt.','Take your time out there.','That route gets busy.','Stay safe driving.','Roads can be unpredictable.']);assert.equal(none.length,0);
+console.log('PASS bounded distinct observed captions, no repeated comment filler, read projections and one-time photo share after feed eviction');

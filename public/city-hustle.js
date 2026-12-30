@@ -1,10 +1,10 @@
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=306';
-import './city-social.js?v=306';
-import './city-marketplace.js?v=306';
-import './city-game-buffs.js?v=306';
-import './city-pickup-mission.js?v=306';
-import {ledger,recordContact,bookView} from './city-hustle-book.js?v=306';
+import {G,person,say,save,panel} from './city3d.js?v=307';
+import './city-social.js?v=307';
+import './city-marketplace.js?v=307';
+import './city-game-buffs.js?v=307';
+import './city-pickup-mission.js?v=307';
+import {ledger,recordContact,bookView} from './city-hustle-book.js?v=307';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
@@ -34,7 +34,15 @@ phoneCSS.textContent=`
 #citySmartphone .cityPhoneBody{overscroll-behavior:contain;touch-action:pan-y;min-height:0;scrollbar-width:thin}
 #citySmartphone .cityPhoneBody>*{flex-shrink:0}
 #citySmartphone .phoneTopbar,#citySmartphone .phoneNav{flex-shrink:0}
-#citySmartphone .cityPhoneBody>button{min-height:40px;touch-action:manipulation}
+#citySmartphone .cityPhoneBody>button{min-height:44px;touch-action:manipulation}
+#citySmartphone button{cursor:pointer;-webkit-tap-highlight-color:#ffffff30}
+#citySmartphone .cityPhoneBody{min-width:0;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#citySmartphone .servicePlans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#citySmartphone .servicePlans button{min-height:55px;padding:8px!important;font-size:12px!important;line-height:1.3;white-space:normal}
+#citySmartphone .serviceControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#citySmartphone .serviceControls button{min-height:44px;padding:8px!important;font-size:12px!important;line-height:1.3}
+@media(max-width:340px){#citySmartphone .servicePlans{grid-template-columns:1fr}}
+
 #citySmartphone .cityPhoneGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
 #citySmartphone .cityPhoneGrid>button{background:none;border:0;color:#fff;font:600 11px system-ui;display:grid;justify-items:center;gap:4px;padding:0;min-width:0;word-break:break-word}
 #citySmartphone .cityPhoneGrid>button span:first-child{width:54px;height:54px;border-radius:14px;background:var(--app-color);display:grid;place-items:center;font-size:27px}
@@ -84,10 +92,10 @@ function frame(title){
   home.addEventListener('pointerup',e=>{if(!down)return;const dy=down.y-e.clientY,dx=Math.abs(down.x-e.clientX);down=null;if(dy>18||dx>24){moved=true;e.preventDefault();if(title==='Home')gestureDrawer=true;else gestureDrawer=false;open()}});
   home.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false}},true);button('Apps','Open app drawer',()=>{gestureDrawer=true;open()})
  }else{button('‹','Back',()=>title==='Home'?close():open());const home=button('●','Home screen',returnHome);home.className='phoneHomeBar';button('▢','All applications',returnHome);}
- body.append(el('h3','margin:0',title==='Home'?'':title));f.append(bar,body,nav);theme.append(f);phone.id='citySmartphone';body.style.touchAction='pan-y';phone.append(theme);document.body.append(phone);G.phoneOpen=true;G.resetMovement?.();return body
+ if(title!=='Home')body.append(el('h3','margin:0',title));f.append(bar,body,nav);theme.append(f);phone.id='citySmartphone';body.style.touchAction='pan-y';phone.append(theme);document.body.append(phone);G.phoneOpen=true;G.resetMovement?.();return body
 }
 const close=()=>{clearTimeout(networkTimer);stopScanner();phone?.remove();phone=null;G.phoneOpen=false;tileList=false;gestureDrawer=false;save()};
-const row=(body,label,fn)=>{const b=el('button','padding:12px;border:0;border-radius:14px;background:#ffffff22;color:#fff;font:600 14px system-ui;text-align:left',label);b.onclick=fn;body.append(b);return b};
+const row=(body,label,fn)=>{const b=el('button','padding:12px;border:0;border-radius:14px;background:#ffffff22;color:#fff;font:600 14px system-ui;text-align:left',label);b.type='button';b.onclick=fn;body.append(b);return b};
 let oldPhone=null;
 function citations(){close();G.court?.openPhone?.()}
 function web(){if(!phoneAccess())return;const body=frame('Web');body.append(el('div','opacity:.8','Preset city websites'));row(body,'Harbor Trust - Bank',()=>bank());row(body,'County Court - Citations',()=>citations());row(body,'City Records',()=>{close();if(G.records)G.records();else say('City records are unavailable right now.')});row(body,'Public Safety - Wanted status',()=>{const b=frame('Public Safety');b.append(el('div','', 'Wanted level: '+Math.ceil(G.wanted||0)+' / 6'));row(b,'Back to Web',web)});row(body,'Back to phone',open)}
@@ -114,19 +122,20 @@ function launchPhoneApp(name,fn){
  if(!NETWORK_APPS.has(key)||!service){fn();return}
  if(!net.online){const b=frame('Settings');b.append(el('strong','','No connection'),el('small','opacity:.9','Turn on Wi-Fi at a supported location or activate a fictional city mobile plan to open '+key+'. Your local apps and radio still work.' ));row(b,'Open phone settings',settingsApp);row(b,'Back to Home',open);return}
  const body=frame(key);body.append(el('div','padding:20px;text-align:center;background:#ffffff16;border-radius:14px','Connecting via '+net.label+' · '+net.speed+' Mbps…'));
- networkTimer=setTimeout(()=>{if(G.s===owner&&body.isConnected&&phoneAllowed()&&G.devices?.service?.network?.().online)fn()},net.delay);
+ networkTimer=setTimeout(()=>{if(G.s!==owner||!body.isConnected||!phoneAllowed())return;if(G.devices?.service?.network?.().online)fn();else launchPhoneApp(name,fn)},net.delay);
 }
 function settingsApp(){
  if(!phoneAccess())return;const service=G.devices?.service;if(!service)return;const b=frame('Settings'),r=service.state(),net=service.network(),active=service.active();
  const info=el('section','padding:12px;border-radius:14px;background:#142c36;display:grid;gap:7px');
  info.append(el('strong','font-size:18px','Network · '+net.label),el('small','','Simulated connection: '+net.speed+' Mbps · '+service.month()),el('small','','Paid plan: '+(active?active.name+' · $'+active.price+' this month':'No active plan this month')),el('small','','Renewal: '+(r.plan?service.plans[r.plan].name+' · $'+service.plans[r.plan].price+'/month':'None')+' · '+(r.autopay?'Automatic bank debit':'Manual payment')));
  b.append(info,el('small','opacity:.8','All charges use fictional game dollars. No real telecom account, network traffic or payment information. Wi-Fi is available in selected apartments and public interiors.'));
- row(b,'Wi-Fi: '+(r.wifi?'ON':'OFF')+(service.wifiAvailable()?' · network available here':' · no hotspot here'),()=>{service.toggle('wifi');settingsApp()});
- row(b,'Mobile data: '+(r.data?'ON':'OFF'),()=>{service.toggle('data');settingsApp()});
- row(b,'Bank auto-pay: '+(r.autopay?'ON':'OFF'),()=>{if(!r.plan){say('Select a plan first.');return}service.toggle('autopay');settingsApp()});
+ b.append(el('b','','Choose a phone plan'));const plans=el('div','');plans.className='servicePlans';
+ for(const [id,p] of Object.entries(service.plans))row(plans,p.name+' · $'+p.price+'/month · '+p.speed+' Mbps'+(r.plan===id?' · selected':''),()=>planDetails(id));b.append(plans);
+ const controls=el('div','');controls.className='serviceControls';
+ row(controls,'Wi-Fi: '+(r.wifi?'ON':'OFF')+(service.wifiAvailable()?' · network available here':' · no hotspot here'),()=>{service.toggle('wifi');settingsApp()});
+ row(controls,'Mobile data: '+(r.data?'ON':'OFF'),()=>{service.toggle('data');settingsApp()});
+ row(controls,'Bank auto-pay: '+(r.autopay?'ON':'OFF'),()=>{if(!r.plan){say('Select a plan first.');return}service.toggle('autopay');settingsApp()});b.append(controls);
  if(r.plan&&!active){row(b,'Pay this month from cash — $'+service.plans[r.plan].price,()=>{service.pay('cash');settingsApp()});row(b,'Pay this month from bank — $'+service.plans[r.plan].price,()=>{service.pay('bank');settingsApp()})}
- b.append(el('b','','Choose a phone plan'));
- for(const [id,p] of Object.entries(service.plans)){row(b,p.name+' · $'+p.price+'/month · '+p.speed+' Mbps'+(r.plan===id?' · selected':''),()=>planDetails(id))}
  if(r.plan)row(b,'Cancel renewal',()=>{const body=frame('Settings');body.append(el('strong','','Cancel phone service?'),el('small','','Your paid month stays active. No further monthly debit.'));row(body,'Confirm cancellation',()=>{service.choose(null,false);settingsApp()});row(body,'Keep plan',settingsApp)});
  row(b,'Battery and usage',batteryApp);row(b,'Vehicle power',()=>{close();G.devices.vehicleCharging()});row(b,'Back to Home',open)
 }
@@ -184,68 +193,93 @@ function bank(){close();G.wallet?.open?.()||(!G.wallet&&G.bank?.())}
 // Instagram-like fictional city feed. Cards stay tied to accounts and observed
 // events; no stock photo masquerades as an NPC photograph.
 const buzzCSS=document.createElement('style');buzzCSS.textContent=`
-#citySmartphone [data-social-skin=pulse] .buzzCard{background:#0e292e;border:0;border-left:3px solid #32d6bc;border-radius:7px;gap:6px;padding:9px}
-#citySmartphone [data-social-skin=pulse] .buzzCard img{max-height:108px;object-fit:cover}
-#citySmartphone [data-social-skin=pulse] .buzzAvatar{width:32px;height:32px;border-color:#32d6bc}
-#citySmartphone [data-social-skin=pulse] .buzzTabs>button[aria-pressed=true]{background:#14675d;border-color:#32d6bc}
-#citySmartphone [data-social-skin=frame] .buzzCard{background:#241e38;border-radius:6px 6px 18px 18px;border:1px solid #ac90db66;padding:8px;gap:10px}
+#citySmartphone [data-social-skin]{--social-accent:#ff5e97;--social-panel:#191723;background:#100f19;padding:10px!important;gap:10px!important}
+#citySmartphone [data-social-skin=pulse]{--social-accent:#39d6b2;--social-panel:#10282e;background:#07191c}
+#citySmartphone [data-social-skin=frame]{--social-accent:#bd9af4;--social-panel:#282238;background:#171221}
+#citySmartphone [data-social-skin]>h3{display:none}
+#citySmartphone .buzzHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 2px;color:white}
+#citySmartphone .buzzHeader .socialTitle{display:grid;gap:2px}
+#citySmartphone .buzzHeader button{min-height:40px;background:var(--social-accent);color:#111;border:0;border-radius:12px;padding:8px 12px;font-weight:800}
+#citySmartphone .buzzTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;flex:0 0 auto;border-bottom:1px solid #ffffff20;padding-bottom:5px}
+#citySmartphone .buzzTabs>button{border:0;border-radius:8px;color:#c7c4d1;background:transparent;font:700 11px system-ui;padding:6px 2px;min-height:40px;display:grid;justify-items:center;gap:3px}
+#citySmartphone .buzzTabs>button span:first-child{font-size:17px}
+#citySmartphone .buzzTabs>button[aria-pressed=true]{background:#ffffff12;color:var(--social-accent);box-shadow:inset 0 -2px var(--social-accent)}
+#citySmartphone .storyStrip{display:flex;overflow:auto;gap:12px;scrollbar-width:thin;padding:5px 0 8px;border-bottom:1px solid #ffffff20}
+#citySmartphone .storyStrip button{min-width:60px;max-width:68px;background:none;color:#eae6f2;border:0;display:grid;justify-items:center;gap:4px;font:650 10px system-ui;text-align:center}
+#citySmartphone .storyStrip .buzzAvatar{outline:2px solid var(--social-accent);outline-offset:2px}
+#citySmartphone .buzzCard{background:var(--social-panel);border:1px solid #ffffff1a;border-radius:12px;overflow:hidden;display:grid;gap:9px;padding:10px;flex:0 0 auto}
+#citySmartphone [data-social-skin=pulse] .buzzCard{border:0;border-radius:4px;border-left:3px solid var(--social-accent);gap:6px}
+#citySmartphone [data-social-skin=pulse] .buzzCard img{max-height:130px;object-fit:cover}
+#citySmartphone [data-social-skin=pulse] .buzzIdentity{grid-template-columns:34px minmax(0,1fr) auto}
+#citySmartphone [data-social-skin=pulse] .buzzIdentity .buzzAvatar{width:32px!important;height:32px!important}
+#citySmartphone [data-social-skin=frame] .buzzCard{border:1px solid #b59af244;border-radius:6px;padding:8px;gap:10px}
 #citySmartphone [data-social-skin=frame] .buzzCard img{max-height:360px;object-fit:contain;border-radius:4px;order:-1}
-#citySmartphone [data-social-skin=frame] .buzzAvatar{border-color:#b59af2;border-radius:12px}
-#citySmartphone [data-social-skin=frame] .buzzTabs>button[aria-pressed=true]{background:#6b45a0;border-color:#b59af2}
-#citySmartphone .buzzHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#citySmartphone .buzzTabs{display:flex;gap:6px;overflow:auto;flex:0 0 auto}
-#citySmartphone .buzzTabs>button{border:1px solid #ffffff27;border-radius:20px;color:#f0edf7;background:#17182b;font:700 12px system-ui;padding:8px 10px;white-space:nowrap}
-#citySmartphone .buzzTabs>button[aria-pressed=true]{background:#eb3f86;border-color:#eb3f86;color:white}
-#citySmartphone .buzzCard{background:#161827;border:1px solid #ffffff1a;border-radius:14px;overflow:hidden;display:grid;gap:9px;padding:12px;flex:0 0 auto}
-#citySmartphone .buzzIdentity{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:9px}
-#citySmartphone .buzzAvatar{width:42px;height:42px;border-radius:50%;border:2px solid #ec62a5;color:white;font:800 14px system-ui;display:grid;place-items:center}
-#citySmartphone .buzzCard img{width:100%;max-height:250px;object-fit:contain;background:#0b1020;border-radius:9px}
-#citySmartphone .buzzLine{font:600 12px/1.35 system-ui;color:#d9d5e8;overflow-wrap:anywhere}
-#citySmartphone .buzzActions{display:flex;gap:8px;flex-wrap:wrap}
-#citySmartphone .buzzActions>button,#citySmartphone .buzzIdentity>button{background:#ffffff16;border:0;border-radius:10px;color:white;font:700 12px system-ui;padding:7px 10px}
+#citySmartphone [data-social-skin=frame] .buzzAvatar{border-radius:12px}
+#citySmartphone .buzzIdentity{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:9px}
+#citySmartphone .buzzAvatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--social-accent,#ec62a5);color:white;font:800 14px system-ui;display:grid;place-items:center}
+#citySmartphone .buzzCard img{width:100%;max-height:290px;object-fit:contain;background:#0b1020;border-radius:5px}
+#citySmartphone .buzzLine{font:600 12px/1.4 system-ui;color:#d9d5e8;overflow-wrap:anywhere}
+#citySmartphone .buzzActions{display:flex;gap:6px;flex-wrap:wrap}
+#citySmartphone .buzzActions>button,#citySmartphone .buzzIdentity>button{background:#ffffff12;border:0;border-radius:10px;color:white;font:700 12px system-ui;padding:7px 10px;min-height:36px}
 #citySmartphone .buzzInput{background:#101222;border:1px solid #ffffff2b;border-radius:10px;padding:10px;color:white;font:14px system-ui;min-width:0}
+#citySmartphone .socialMeta{display:flex;gap:7px;align-items:center;color:#ddd7e8;font-size:11px}
+#citySmartphone .socialMeta b{background:#ffffff14;border-radius:5px;padding:4px 6px;color:var(--social-accent)}
+#citySmartphone .socialPhotoGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#citySmartphone .socialPhotoGrid button{padding:0;border:0;background:#171321;aspect-ratio:1;overflow:hidden;border-radius:3px}
+#citySmartphone .socialPhotoGrid img{width:100%;height:100%;object-fit:cover;display:block}
+#citySmartphone .socialStats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;font-size:11px;color:#cac5d5}
+#citySmartphone .socialStats strong{display:block;font-size:19px;color:#fff}
+#citySmartphone .socialSectionTitle{font-size:12px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--social-accent)}
 #citySmartphone .galleryGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 #citySmartphone .galleryGrid button{display:grid;gap:4px;background:#191a2a;border:1px solid #ffffff25;border-radius:9px;color:white;text-align:left;padding:4px;min-width:0}
 #citySmartphone .galleryGrid img{width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:6px}
 `;document.head.append(buzzCSS);
 const timeLabel=at=>{const clock=16+(Number(at)||0)/40,h=Math.floor(clock%24),m=Math.floor((clock%1)*60);return 'Day '+(1+Math.floor(clock/24))+' · '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
 const small=(text,css='opacity:.75;font-size:11px')=>el('small',css,text);
-const button=(label,fn,css='')=>{const b=el('button',css,label);b.onclick=fn;return b};
+const button=(label,fn,css='')=>{const b=el('button',css,label);b.type='button';b.onclick=fn;return b};
 function avatar(account,size=42){const d=el('span',`background:${account?.color||'#6c5c80'};width:${size}px;height:${size}px`,account?.initials||'?');d.className='buzzAvatar';return d}
 const tags={conflict:'Street incident',traffic:'Traffic',police:'Police response',pursuit:'Moving response',emergency:'Emergency response',walk:'City life',rain:'Weather',work:'Work',errands:'Errands',shopping:'Shopping',social:'Conversation',meetup:'Meetup',photo:'Camera photo'};
 function postCard(p,rerender){
  const a=G.social.account(p.author);if(!a)return el('div');
  const card=el('article');card.className='buzzCard';card.dataset.postId=p.id;
- const head=el('div');head.className='buzzIdentity';const bio=el('div','min-width:0');const name=button(a.name+' '+a.handle,()=>buzzProfile(p.author),'padding:0;border:0;background:none;color:white;text-align:left;font:800 13px system-ui;overflow-wrap:anywhere');bio.append(name,el('div','font-size:11px;color:#b8b9cd',p.place+' · '+timeLabel(p.at)));
+ const head=el('div');head.className='buzzIdentity';const bio=el('div','min-width:0');const name=button(a.name,()=>buzzProfile(p.author),'padding:0;border:0;background:none;color:white;text-align:left;font:800 13px system-ui;overflow-wrap:anywhere');bio.append(name,el('div','font-size:10px;color:#d2cde0',a.handle),el('div','font-size:11px;color:#b8b9cd',p.place+' · '+timeLabel(p.at)));
  head.append(avatar(a),bio);if(p.author!=='player')head.append(button(G.social.state.follows.includes(p.author)?'Following':'Follow',()=>{G.social.follow(p.author);rerender()}));card.append(head);
  const image=p.photo&&G.social.photo(p.photo);if(image){const img=el('img');img.src=image.img;img.alt=image.source==='Observed public scene'?'Observed in-game public scene':'Captured game camera photo';card.append(img,small(image.source+' · '+(image.owner==='player'?'in-game camera':'locally rendered public scene')))}
- else{const tag=el('div','padding:8px 10px;border-radius:8px;background:#30304d;color:#ffc6e2;font-size:12px;font-weight:750',((tags[p.kind]||'City update')+' · '+(p.mediaExpired?'Photo no longer in gallery':'Observed event/update · no photo')));card.append(tag)}
+ else{const tag=el('div','');tag.className='socialMeta';tag.append(el('b','',tags[p.kind]||'City update'),small(p.mediaExpired?'Photo no longer in gallery':'Observed update · no photo'));card.append(tag)}
  const body=el('p','margin:0;font-size:14px;line-height:1.45;color:#fff',p.caption);card.append(body);const act=el('div');act.className='buzzActions';const liked=G.social.state.likes.includes(p.id);
  act.append(button(`${liked?'❤️':'♡'} ${p.likes+(liked?1:0)}`,()=>{G.social.like(p.id);rerender()}),button('💬 '+p.comments.length+' comments',()=>{const input=card.querySelector('.buzzInput');input?.focus();input?.scrollIntoView({block:'nearest'})}));card.append(act);
  for(const c of p.comments){const who=G.social.account(c.author);if(!who)continue;const line=el('div');line.className='buzzLine';line.append(el('b','color:#fff',who.handle+' '),document.createTextNode(c.text));card.append(line)}
  const form=el('form','display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px'),input=el('input');input.className='buzzInput';input.maxLength=120;input.placeholder='Add a comment…';input.setAttribute('aria-label','Add a comment');const submit=el('button','border:0;border-radius:9px;background:#dc4c92;color:white;padding:8px 10px;font:700 12px system-ui','Post');submit.type='submit';form.onsubmit=e=>{e.preventDefault();if(G.social.comment(p.id,input.value))rerender()};form.append(input,submit);card.append(form);return card
 }
 function buzzTabs(body,current){
- const tabs=el('nav');tabs.className='buzzTabs';for(const [k,name] of [['home','For you'],['following','Following'],['activity','Shenanigans'],['people','People'],['profile','Profile']]){const b=button(name,()=>k==='profile'?buzzProfile('player'):social(k));b.setAttribute('aria-pressed',String(current===k));tabs.append(b)}body.append(tabs);
+ const tabs=el('nav');tabs.className='buzzTabs';for(const [k,icon,name] of [['home','⌂','Feed'],['following','♡','Following'],['activity','⚡','Activity'],['people','⌕','People'],['profile','◉','Profile']]){const b=button('',()=>k==='profile'?buzzProfile('player'):social(k));b.append(el('span','',icon),el('span','',name));b.setAttribute('aria-label',k==='activity'?'Shenanigans':k==='home'?'For you':name);b.setAttribute('aria-pressed',String(current===k));tabs.append(b)}body.append(tabs);
 }
-const skins={buzz:'Buzz',pulse:'Pulse',frame:'Frame'};let socialSkin='buzz';
-function social(tab='home',skin=socialSkin){
- if(!phoneAccess())return;socialSkin=Object.hasOwn(skins,skin)?skin:'buzz';const body=frame(socialSkin==='buzz'&&tab==='activity'?'Shenanigans':skins[socialSkin]);body.dataset.socialSkin=socialSkin;G.social.refresh();
- const banner=el('div');banner.className='buzzHeader';banner.append(el('b','font:800 22px system-ui;letter-spacing:-1px',tab==='activity'?'City shenanigans':skins[socialSkin]),button('＋ Photo',camera,'background:#e94b8b;border:0;border-radius:12px;padding:8px;color:#fff;font-weight:700'));body.append(banner);if(socialSkin!=='buzz'){body.append(small(socialSkin==='pulse'?'Local timeline · the same observed city feed':'Your visual city journal · the same shared gallery'));row(body,'Your photo gallery',gallery)}buzzTabs(body,tab);
+const skins={buzz:'Buzz',pulse:'Pulse',frame:'Frame'};let socialSkin='buzz',feedLimit=8,feedView='home';
+function preserveScroll(body,draw){const y=body.scrollTop;draw();const next=document.querySelector('#citySmartphone .cityPhoneBody');if(next)next.scrollTop=y}
+function photoTiles(body,photos){if(!photos.length)return;const grid=el('div','');grid.className='socialPhotoGrid';for(const p of photos){const b=button('',()=>p.owner==='player'?photoDetail(p.id):publicPhoto(p));const img=el('img');img.src=p.img;img.alt='Observed photo · '+p.place;b.setAttribute('aria-label','View photo from '+p.place);b.append(img);grid.append(b)}body.append(grid)}
+function publicPhoto(p){const body=frame('Photo');body.dataset.socialSkin=socialSkin;const a=G.social.account(p.owner);body.append(el('strong','',a?.name||'Resident'),el('small','',p.place+' · '+timeLabel(p.at)));const img=el('img','width:100%;max-height:380px;object-fit:contain;background:#100f19');img.src=p.img;img.alt='Actual observed public scene';body.append(img);row(body,'Back to profile',()=>buzzProfile(p.owner))}
+function social(tab='home',skin=socialSkin,keepLimit=false){
+ if(!phoneAccess())return;const next=Object.hasOwn(skins,skin)?skin:'buzz';if(!keepLimit||next!==socialSkin||tab!==feedView)feedLimit=8;socialSkin=next;feedView=tab;
+ const body=frame(socialSkin==='buzz'&&tab==='activity'?'Shenanigans':skins[socialSkin]);body.dataset.socialSkin=socialSkin;G.social.refresh();
+ const banner=el('div');banner.className='buzzHeader';const title=el('div');title.className='socialTitle';title.append(el('b','font:900 27px system-ui;letter-spacing:-1px',skins[socialSkin]),small(socialSkin==='pulse'?'City timeline':socialSkin==='frame'?'City journal':'Your city, your people'));banner.append(title,button('＋ Photo',camera));body.append(banner);buzzTabs(body,tab);
  if(tab==='people')return explore(body);
- if(tab==='activity')body.append(small('Real observed city events only. No fabricated location or camera image.'));
- const feed=G.social.feed(tab);if(!feed.length)body.append(el('p','padding:12px;background:#ffffff15;border-radius:10px;line-height:1.45',tab==='following'?'Follow resident accounts to see their observed updates here.':tab==='activity'?'No locally witnessed street incidents have been posted yet.':'Quiet right now. Actual resident updates will appear as the city plays.'));
- for(const p of feed)body.append(postCard(p,()=>social(tab)));row(body,'↻ Refresh observed feed',()=>social(tab));row(body,'Back to phone',open)
+ const feed=G.social.feed(tab);if(tab==='home'&&socialSkin==='buzz'){const strip=el('div','');strip.className='storyStrip';for(const id of G.social.recentAuthors()){const a=G.social.account(id);if(!a)continue;const b=button('',()=>buzzProfile(id));b.setAttribute('aria-label','Profile '+a.name);b.append(avatar(a,46),el('span','',a.name.split(' ')[0]));strip.append(b)}if(strip.childElementCount)body.append(strip)}
+ if(tab==='home'&&socialSkin==='frame'){const photos=feed.map(p=>p.photo&&G.social.photo(p.photo)).filter(Boolean);body.append(el('b','', 'Recent photographs'));photoTiles(body,photos.slice(0,9));if(!photos.length)body.append(small('No public photos yet. Only original game-camera images appear here.'));row(body,'Your photo gallery',gallery)}
+ const section=el('div');section.className='socialSectionTitle';section.textContent=tab==='activity'?'Locally witnessed events':tab==='following'?'Following accounts':socialSkin==='pulse'?'Latest observed timeline':'Recent posts';body.append(section);
+ if(!feed.length)body.append(el('p','padding:12px;background:#ffffff15;border-radius:10px;line-height:1.45',tab==='following'?'Follow resident accounts to see their observed updates here.':tab==='activity'?'No locally witnessed street incidents have been posted yet.':'Quiet right now. Actual resident updates will appear as the city plays.'));
+ const visible=feed.slice(0,feedLimit),refresh=()=>preserveScroll(body,()=>social(tab,socialSkin,true));for(const p of visible)body.append(postCard(p,refresh));if(feed.length>visible.length)row(body,'Load more · '+(feed.length-visible.length)+' remaining',()=>{feedLimit+=8;refresh()});row(body,'↻ Refresh observed feed',()=>social(tab,socialSkin));row(body,'Back to phone',open)
 }
 function explore(body){
  const q=el('input');q.className='buzzInput';q.placeholder='Search resident name / ID';q.setAttribute('aria-label','Search resident accounts');const list=el('section','display:grid;gap:6px');body.append(q,list);
  const display=()=>{list.replaceChildren();const term=q.value.toLowerCase().trim(),seen=new Set(G.social.state.posts.map(p=>p.author)),source=G.population.records.filter(r=>r.role==='civilian'&&(term?(r.name.toLowerCase().includes(term)||String(r.id)===term||G.social.account(r.id).handle.includes(term)):seen.has(r.id)));const entries=source.length?source:G.population.records.filter(r=>r.role==='civilian'&&!term);for(const r of entries.slice(0,24)){const a=G.social.account(r.id),b=row(list,a.name+' · '+a.handle,()=>buzzProfile(a.id));b.style.background='#ffffff12'}if(!entries.length)list.append(small('No matching resident.'))};q.oninput=display;display();row(body,'Back to feed',()=>social('home'))
 }
 function buzzProfile(id){
- if(!phoneAccess())return;const info=G.social.profile(id),a=info.account;if(!a)return social('home');const body=frame('Profile');body.dataset.socialSkin=socialSkin;buzzTabs(body,'profile');const header=el('div','display:flex;align-items:center;gap:12px');const txt=el('div','display:grid;gap:5px;min-width:0');txt.append(el('strong','font-size:20px;color:white',a.name),small(a.handle,'color:#fcb3d5;font-weight:700'),small(id==='player'?`${S().followers||0} followers · ${G.social.state.follows.length} following`:info.posts.length+' observed updates'));header.append(avatar(a,64),txt);body.append(header);
+ if(!phoneAccess())return;const info=G.social.profile(id),a=info.account;if(!a)return social('home');const body=frame('Profile');body.dataset.socialSkin=socialSkin;buzzTabs(body,'profile');const header=el('div','display:flex;align-items:center;gap:12px');const txt=el('div','display:grid;gap:5px;min-width:0');txt.append(el('strong','font-size:20px;color:white',a.name),small(a.handle,'color:var(--social-accent);font-weight:700'));header.append(avatar(a,66),txt);body.append(header);
+ const photos=G.social.photosFor(id),stats=el('div','');stats.className='socialStats';for(const [value,label] of [[info.posts.length,'Posts'],[photos.length,'Photos'],[id==='player'?G.social.state.follows.length:info.posts.reduce((n,p)=>n+p.likes,0),id==='player'?'Following':'Post likes']]){const box=el('div');box.append(el('strong','',String(value)),el('span','',label));stats.append(box)}body.append(stats);
  if(id!=='player'){const rec=G.population.records[id];body.append(small(rec.job+' · Lives in '+rec.district));if(info.observation)body.append(small((info.observation.live?'Visible nearby: ':'Last posted in ')+info.observation.place+' · '+timeLabel(info.observation.at)));else body.append(small('No recent observed location.'));row(body,G.social.state.follows.includes(id)?'Unfollow':'Follow',()=>{G.social.follow(id);buzzProfile(id)})}
- else row(body,'Your photo gallery',gallery);
- for(const post of info.posts)body.append(postCard(post,()=>buzzProfile(id)));row(body,'Back to feed',()=>social('home'))
+ else {body.append(small((S().followers||0)+' followers'));row(body,'Your photo gallery',gallery)}
+ const section=el('div');section.className='socialSectionTitle';section.textContent=id==='player'?'My gallery · private':'Public photo grid';body.append(section);photoTiles(body,photos);if(id==='player')body.append(small('Only photos you explicitly publish appear publicly.'));if(!photos.length)body.append(small(id==='player'?'No camera photos yet.':'No actual published photos from this account.'));
+ const label=el('div');label.className='socialSectionTitle';label.textContent='Updates';body.append(label);for(const post of info.posts.slice(0,8))body.append(postCard(post,()=>preserveScroll(body,()=>buzzProfile(id))));if(!info.posts.length)body.append(small('No observed updates yet.'));row(body,'Back to feed',()=>social('home'))
 }
 function camera(){
  if(!phoneAccess())return;const body=frame('Camera');body.append(el('div','border:1px solid #ffffff35;border-radius:14px;background:#0c1121;padding:20px;text-align:center;line-height:1.6','📷 Frame your shot in the game, then tap the shutter. Your original in-game image is saved to Gallery automatically.'));
@@ -263,9 +297,9 @@ function gallery(){
 function photoDetail(id,reaction=null){
  const p=G.social.photo(id);if(!p)return gallery();const body=frame('Photo');const img=el('img','width:100%;max-height:250px;object-fit:contain;background:#101120;border-radius:12px');img.src=p.img;img.alt='Saved in-game camera image';body.append(img,small(p.place+' · '+timeLabel(p.at)));
  if(reaction&&reaction.attitude!=='ignore')body.append(el('p','margin:0;padding:10px;background:#ffffff16;border-radius:8px',reaction.name+': “'+reaction.phrase+'”'));
- const shared=G.social.state.posts.some(post=>post.key==='player-photo:'+id);
- if(shared)body.append(el('div','color:#b0ffc8','Already shared to Buzz.'));
- else if(G.social.canShare(p)){const caption=el('textarea');caption.className='buzzInput';caption.placeholder='Write a caption…';caption.rows=2;caption.maxLength=220;body.append(caption);row(body,'Post this photo to Buzz',()=>{if(G.social.publish(id,caption.value))social('home');else say('This photo cannot be shared again.')})}
+ const shared=p.shared||G.social.state.posts.some(post=>post.key==='player-photo:'+id);
+ if(shared)body.append(el('div','color:#b0ffc8','Already shared to your city feed.'));
+ else if(G.social.canShare(p)){const caption=el('textarea');caption.className='buzzInput';caption.placeholder='Write a caption…';caption.rows=2;caption.maxLength=220;body.append(caption);row(body,'Post this photo to '+skins[socialSkin],()=>{const service=G.devices?.service;if(service&&!service.network().online){say('No connection. Photo remains saved in your gallery.');return}if(G.social.publish(id,caption.value))social('home');else say('This photo cannot be shared again.')})}
  else body.append(small('The pictured resident did not pose for sharing. This photo stays in your private in-game gallery.'));
  row(body,'Delete from gallery',()=>{G.social.removePhoto(id);gallery()});row(body,'Back to Gallery',gallery);row(body,'Take another photo',camera)
 }

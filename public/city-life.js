@@ -1,13 +1,13 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=306';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=306';
-import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=306';
+import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=307';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=307';
+import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=307';
 import {taskFor,setTask,advanceTask,terminal,taskTarget} from './cardinal-actor-tasks.js?v=3';
-import './city-dialogue.js?v=306';
-import {weatherAt,sunlight} from './city-calendar.js?v=306';
-import {installLocalWeather} from './city-weather-local.js?v=306';
-import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=306';
+import './city-dialogue.js?v=307';
+import {weatherAt,sunlight} from './city-calendar.js?v=307';
+import {installLocalWeather} from './city-weather-local.js?v=307';
+import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=307';
 const rnd=(a,b)=>a+Math.random()*(b-a),ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
@@ -288,7 +288,7 @@ function reactToIncident(e){if(!e.position||e.state!=='incident'||!['crime','npc
   n.hazard={target,until:G.s.clock+30};m.hazard={...n.hazard};n.wait=0;n.replanPending=true;m.lastResponse='seeking-safety';G.population.remember(n.rid,'witnessed-'+e.kind);G.events?.emit('npc-witness',{actorId:n.rid,kind:e.kind,response:'seek-safety',position:{x:p.x,z:p.z}});
  }}
 G.hooks.push(()=>{if(!eventsBound&&G.events?.on){eventsBound=true;G.events.on('law-mission',reactToIncident)}});
-G.residentAI={get active(){return npcs},reactToIncident,beginShopping,finishShopping,courtProgress,homeProgress(id,taskId,phase,outcome){const n=npcs.find(a=>a.rid===id),m=G.population.memory(id),task=taskFor(m,id);if(!n||!task||task.id!==taskId||terminal(task))return false;return ['completed','failed','cancelled'].includes(phase)?settle(n,task,phase,outcome):advanceTask(m,id,taskId,phase,G.s.clock)},getTask:id=>taskFor(G.population.memory(id),id),ensureExact(id){
+G.residentAI={get active(){return npcs},adoptDriver(g,r){if(!g?.parent||!r||G.population.forMesh(g)?.id!==r.id)return null;const existing=npcs.find(n=>n.rid===r.id);if(existing)return existing.g===g?existing:null;const m=G.population.memory(r.id),p=g.position,n={id:'resident-'+r.id,rid:r.id,record:r,name:r.name,job:r.job,g,persona:'resident',speed:2.3+(r.id%7)*.12,tx:p.x,tz:p.z,axis:r.id%2,wait:0,met:(m.encounters||0)>0,dialogueHistory:{},replanPending:true,visit:m.visitCount||0,hasUm:false,vehicle:null};m.location={x:p.x,z:p.z};npcs.push(n);if(!G.people.some(a=>a.g===g))G.people.push(n);return n},reactToIncident,beginShopping,finishShopping,courtProgress,homeProgress(id,taskId,phase,outcome){const n=npcs.find(a=>a.rid===id),m=G.population.memory(id),task=taskFor(m,id);if(!n||!task||task.id!==taskId||terminal(task))return false;return ['completed','failed','cancelled'].includes(phase)?settle(n,task,phase,outcome):advanceTask(m,id,taskId,phase,G.s.clock)},getTask:id=>taskFor(G.population.memory(id),id),ensureExact(id){
  if(!Number.isInteger(id)||POP[id]?.role!=='civilian'||G.population.memory(id).deceased)return null;
  const existing=(G.people||[]).find(n=>n.rid===id&&n.g?.parent);
  if(existing)return existing;

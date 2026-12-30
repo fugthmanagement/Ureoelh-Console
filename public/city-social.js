@@ -1,13 +1,14 @@
 // The phone sees real, local game simulation; it never invents a remote crime
 // scene, position or photograph. Historical cards keep their recorded location.
 import * as T from './vendor/three.module.js';
-import {G,save} from './city3d.js?v=306';
-import {DISTRICT_CENTERS} from './city-population.js?v=306';
-import {LIMITS,account,actorId,publicPhotos,socialState,trim,addPhoto,deletePhoto,addPost,sharePhoto,generateCaption,generateComments,reactLike,follow,comment,eventKind,hash} from './city-social-core.js?v=306';
+import {G,save} from './city3d.js?v=307';
+import {DISTRICT_CENTERS} from './city-population.js?v=307';
+import {LIMITS,account,actorId,publicPhotos,socialState,trim,addPhoto,deletePhoto,addPost,sharePhoto,generateCaption,generateComments,reactLike,follow,comment,eventKind,hash,authorPhotos,recentAuthors,distinctRecentCaption} from './city-social-core.js?v=307';
 const at=()=>Number(G.s.clock)||0,dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z),hero=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const record=id=>id==='player'?'player':G.population?.records?.[id],profile=id=>account(record(id));
-const live=id=>G.people?.find(n=>n.rid===id&&n.g?.parent===G.scene&&n.g.visible&&G.population?.active.get(id)===n.g&&!n.dead&&!n.down&&!n.vehicle&&!n.homeLifeHidden);
-const walkables=()=>[...(G.people||[])].filter(n=>Number.isInteger(n.rid)&&live(n.rid)===n&&n.record?.role==='civilian'&&!n.cop&&!n.officer);
+const isLive=n=>Number.isInteger(n?.rid)&&n.g?.parent===G.scene&&n.g.visible&&G.population?.active.get(n.rid)===n.g&&!n.dead&&!n.down&&!n.vehicle&&!n.homeLifeHidden;
+const live=id=>G.people?.find(n=>n.rid===id&&isLive(n));
+const walkables=()=>(G.people||[]).filter(n=>isLive(n)&&n.record?.role==='civilian'&&!n.cop&&!n.officer);
 function area(p){if(!valid(p))return 'Maverick City';if(p.x>500)return 'Indoor location';let best=null,d=Infinity;for(const [name,xy] of Object.entries(DISTRICT_CENTERS)){const k=Math.hypot(p.x-xy[0],p.z-xy[1]);if(k<d){best=name;d=k}}return best||'Maverick City'}
 function publicPlace(p){return valid(p)&&p.x<500&&Math.abs(p.y||0)<3&&!G.rain?.sheltered?.(p)}
 function observed(n){return n?.g?.parent===G.scene&&n.g.visible!==false&&!n.homeLifeHidden&&valid(n.g.position)&&G.population.active.get(n.rid)===n.g}
@@ -23,21 +24,21 @@ function captureThumb(){
  }catch{}finally{if(old)renderer.setRenderTarget(old)}return null
 }
 let lastAutoPhoto=-999,scope=null,watchClock=0,lastRoutine=-999,lastByAuthor=new Map(),lastByKind=new Map(),bound=false;
-function worldScope(){if(scope===G.s)return;scope=G.s;lastByAuthor=new Map();lastByKind=new Map();lastAutoPhoto=-999;lastRoutine=-999;watchClock=0;const s=trim(G.s);if(!s.migratedFollows){for(const name of Array.isArray(G.s.follows)?G.s.follows:[]){const r=G.population?.records?.find(r=>r.name===name);if(r&&!s.follows.includes(r.id))s.follows.push(r.id)}s.migratedFollows=true;trim(G.s)}for(const p of s.posts){if(!lastByAuthor.has(p.author))lastByAuthor.set(p.author,p.at);if(!lastByKind.has(p.kind))lastByKind.set(p.kind,p.at)}}
+function worldScope(){if(scope===G.s)return;scope=G.s;lastByAuthor=new Map();lastByKind=new Map();lastAutoPhoto=-999;lastRoutine=-999;watchClock=0;const s=trim(G.s);if(!s.migratedFollows){for(const name of Array.isArray(G.s.follows)?G.s.follows:[]){const r=G.population?.records?.find(r=>r.name===name);if(r&&!s.follows.includes(r.id))s.follows.push(r.id)}s.migratedFollows=true;trim(G.s)}for(const photo of s.photos)if(photo.owner!=='player')lastAutoPhoto=Math.max(lastAutoPhoto,photo.at||0);for(const p of s.posts){if(!lastByAuthor.has(p.author))lastByAuthor.set(p.author,p.at);if(!lastByKind.has(p.kind))lastByKind.set(p.kind,p.at)}}
 function eventPost(kind,key,p,author,participants=[],{media=false}={}){
  worldScope();if(!G.playing||!valid(p)||!actorId(author)||!profile(author))return null;
  const n=author==='player'?null:live(author);if(!n&&author!=='player'||author!=='player'&&!visibleTo(n,p,46))return null;
- const cooldown={rain:25,traffic:10,conflict:8,police:8,pursuit:12,emergency:8}[kind]||0;if(at()-(lastByKind.get(kind)??-999)<cooldown)return null;const state=socialState(G.s),prior=state.posts.filter(x=>x.kind===kind).map(x=>x.caption).slice(0,8),label=area(p),actualKey=String(key);
- if(state.seen.includes(actualKey))return null;
+ const cooldown={rain:75,traffic:22,conflict:12,police:18,pursuit:25,emergency:18,social:20,shopping:20,work:30,meetup:12,walk:90,errands:60}[kind]||15;if(at()-(lastByKind.get(kind)??-999)<cooldown)return null;const state=socialState(G.s),label=area(p),actualKey=String(key),caption=distinctRecentCaption(G.s,kind,label,actualKey);
+ if(state.seen.includes(actualKey)||!caption)return null;if(state.posts.some(x=>x.kind===kind&&x.author===author&&x.place===label&&at()-x.at<120))return null;
  const ids=commentAuthors(author,p).filter(id=>profile(id)),previous=state.posts.slice(0,5).flatMap(p=>p.comments.map(c=>c.text));
- const post=addPost(G.s,{key:actualKey,author,kind,place:label,at:at(),caption:generateCaption(kind,{key:actualKey,place:label,prior}),participants,comments:generateComments(kind,author,ids,actualKey,previous)});
+ const post=addPost(G.s,{key:actualKey,author,kind,place:label,at:at(),caption,participants,comments:generateComments(kind,author,ids,actualKey,previous)});
  if(post){lastByAuthor.set(author,at());lastByKind.set(kind,at())}
  // A fictional resident can share a public scene image only when every
  // participating actor's account opts in, is physically present, and the
  // actual player's rendered view contains the witnessed moment. Otherwise
  // the post remains a truthful text/event card (including police/fight news).
  if(post&&media&&at()-lastAutoPhoto>85&&!document.hidden&&!G.phoneOpen&&author!=='player'&&publicPhotos(record(author))&&participants.every(id=>publicPhotos(record(id)))&&sceneSeen(p)&&inFrame(n.g.position)){
-  const stateScope=G.s;lastAutoPhoto=at();requestAnimationFrame(()=>{if(G.s!==stateScope||!sceneSeen(p)||!live(author)||!inFrame(live(author).g.position)||!participants.every(id=>live(id)&&inFrame(live(id).g.position)))return;const img=captureThumb();if(!img)return;const photo=addPhoto(G.s,{img,owner:author,place:label,at:post.at,source:'Observed public scene'});if(photo&&socialState(G.s).posts.includes(post))post.photo=photo.id;trim(G.s)});
+  const stateScope=G.s;lastAutoPhoto=at();requestAnimationFrame(()=>{if(G.s!==stateScope||!socialState(G.s).posts.includes(post)||G.phoneOpen||document.hidden||!sceneSeen(p)||!live(author)||!inFrame(live(author).g.position)||!participants.every(id=>live(id)&&inFrame(live(id).g.position)))return;const img=captureThumb();if(!img)return;const photo=addPhoto(G.s,{img,owner:author,place:label,at:post.at,source:'Observed public scene'});if(photo&&socialState(G.s).posts.includes(post))post.photo=photo.id;trim(G.s)});
  }
  return post
 }
@@ -59,7 +60,7 @@ function rememberEvent(type,e={}){
  if(type==='traffic-incident'&&e.kind==='collision')return reported('traffic','traffic:'+(e.eventId||e.vehicleId+':'+stamp),position,[e.driverId,e.otherId].filter(actorId));
  if(type==='law-mission'){
   if(e.state==='arrived')return reported('police','law:'+e.missionId+':arrived',position,[id].filter(actorId));
-  if(e.state==='travel'&&e.reason==='target-moved'){const q=id==='player'?hero():who?.g.position;if(valid(q))return reported('pursuit','law:'+e.missionId+':moving',q,[id].filter(actorId))}
+  if(e.state==='travel'&&e.reason==='target-moved'){const q=position;if(valid(q))return reported('pursuit','law:'+e.missionId+':moving',q,[id].filter(actorId))}
  }
  if(type==='emergency-call'&&['arrived','scene','treating','completed','resolved'].includes(e.state||e.phase)){return reported('emergency','emergency:'+(e.missionId||e.id||e.caseId||stamp)+':'+(e.state||e.phase),position,[id].filter(actorId))}
  if(!who||!observed(who)||!publicPlace(who.g.position))return;
@@ -69,13 +70,14 @@ function rememberEvent(type,e={}){
  if(type==='resident-meetup')return eventPost('meetup','meetup:'+e.meetupId,who.g.position,id,[id,e.visitorId].filter(actorId),{media:true});
 }
 function bind(){if(bound||!G.events?.on)return;bound=true;for(const type of ['npc-encounter','resident-interaction','assault','traffic-incident','law-mission','emergency-call','rain-touch','resident-work','shopping','resident-meetup'])G.events.on(type,e=>{try{rememberEvent(type,e)}catch(err){console.debug('City social observation skipped',err?.message||err)}})}
-function observeRoutine(force=false){
- worldScope();if(!G.playing||!force&&at()-lastRoutine<16)return null;
- const p=hero(),people=walkables().filter(n=>!n.angry&&!n.calling&&!n.encounterId&&!n.squat&&!n.emergencyCase&&!n.activityOverride&&publicPlace(n.g.position)&&dist(n.g.position,p)<110&&at()-(lastByAuthor.get(n.rid)??-999)>65);
- // Pick the next actual resident rather than allocating fictional handles.
+function observeRoutine(){
+ worldScope();if(!G.playing||at()-lastRoutine<60)return null;
+ // Real movement or a live travelling task only; idle residents are never
+ // presented as walking. Refreshing the UI is read-only, not a post producer.
+ lastRoutine=at();const p=hero(),people=walkables().filter(n=>!n.angry&&!n.calling&&!n.encounterId&&!n.squat&&!n.emergencyCase&&!n.activityOverride&&n.g.h7?.moving&&publicPlace(n.g.position)&&dist(n.g.position,p)<70&&at()-(lastByAuthor.get(n.rid)??-999)>180);
  people.sort((a,b)=>(lastByAuthor.get(a.rid)??-999)-(lastByAuthor.get(b.rid)??-999)||((hash(at()+'|'+a.rid)%999)-(hash(at()+'|'+b.rid)%999)));
- for(const n of people){const task=G.residentAI?.getTask(n.rid);const kind=n.rainExposure?'rain':task?.phase==='travel'&&['work','errands'].includes(task.kind)?task.kind:'walk',key='routine:'+n.rid+':'+Math.floor(at()/95);if(socialState(G.s).seen.includes(key))continue;
-  const post=eventPost(kind,key,n.g.position,n.rid);if(post){lastRoutine=at();return post}
+ for(const n of people){const task=G.residentAI?.getTask(n.rid),kind=n.rainExposure?'rain':task?.phase==='travel'&&['work','errands'].includes(task.kind)?task.kind:'walk',key='routine:'+n.rid+':'+kind+':'+(task?.id||Math.floor(at()/480));if(socialState(G.s).seen.includes(key))continue;
+  const post=eventPost(kind,key,n.g.position,n.rid,[],{media:true});if(post)return post
  }
  return null
 }
@@ -89,4 +91,4 @@ function publish(id,caption){
 }
 if(document.readyState==='complete')bind();else window.addEventListener('load',bind,{once:true});
 G.hooks.push(dt=>{if(!G.playing)return;worldScope();bind();if((watchClock-=dt)>0)return;watchClock=5;observeRoutine()});
-G.social={get state(){worldScope();bind();return socialState(G.s)},account:profile,area,feed(tab='home'){const s=socialState(G.s);return s.posts.filter(p=>tab==='following'?s.follows.includes(p.author):tab==='activity'?eventKind(p.kind):true)},profile(id){const posts=socialState(G.s).posts.filter(p=>p.author===id),n=live(id);return{account:profile(id),posts,observation:n&&dist(n.g.position,hero())<100&&observed(n)?{place:area(n.g.position),at:at(),live:true}:posts.length?{place:posts[0].place,at:posts[0].at,live:false}:null}},refresh(){bind();return observeRoutine(false)},capture:galleryPhoto,publish,removePhoto(id){const ok=deletePhoto(G.s,id);if(ok)save();return ok},like(id){const result=reactLike(G.s,id);save();return result},follow(id){const result=follow(G.s,id);save();return result},comment(id,body){const ok=comment(G.s,id,body);if(ok)save();return ok},canShare(p){return p?.owner==='player'&&(!p.attitude||p.attitude==='pose')&&(p.subjectId===null||p.attitude==='pose')},photo:id=>socialState(G.s).photos.find(p=>p.id===id)||null};
+G.social={get state(){worldScope();bind();return socialState(G.s)},account:profile,area,feed(tab='home'){const s=socialState(G.s);return s.posts.filter(p=>tab==='following'?s.follows.includes(p.author):tab==='activity'?eventKind(p.kind):true)},profile(id){const posts=socialState(G.s).posts.filter(p=>p.author===id),n=live(id);return{account:profile(id),posts,observation:n&&dist(n.g.position,hero())<100&&observed(n)&&G.los?.(hero(),n.g.position)!==false?{place:area(n.g.position),at:at(),live:true}:posts.length?{place:posts[0].place,at:posts[0].at,live:false}:null}},refresh(){worldScope();bind();return socialState(G.s).posts.length},recentAuthors:()=>recentAuthors(G.s),photosFor:id=>authorPhotos(G.s,id),capture:galleryPhoto,publish,removePhoto(id){if(!authorPhotos(G.s,'player').some(p=>p.id===id))return false;const ok=deletePhoto(G.s,id);if(ok)save();return ok},like(id){const result=reactLike(G.s,id);save();return result},follow(id){const result=follow(G.s,id);save();return result},comment(id,body){const ok=comment(G.s,id,body);if(ok)save();return ok},canShare(p){return p?.owner==='player'&&!p.shared&&(!p.attitude||p.attitude==='pose')&&(p.subjectId===null||p.attitude==='pose')},photo:id=>socialState(G.s).photos.find(p=>p.id===id)||null};

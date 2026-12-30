@@ -2,7 +2,7 @@
 // live H7 dialogue/props, consequential choices and recovery of older staged saves.
 // Native commerce, vehicle, law and heist systems remain authoritative.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,say,save,panel} from './city3d.js?v=306';
+import {G,PLACES,person,walk,say,save,panel} from './city3d.js?v=307';
 const S=()=>G.s,arc=()=>S().storyArc,main=()=>G.jobs?.story,active=()=>main()?.live;
 const near=(p,r=3.4)=>!!p&&!G.car&&!G.ride&&Math.hypot(G.hero.position.x-p.x,G.hero.position.z-p.z)<r;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),copy=p=>({x:p.x,z:p.z});
@@ -48,7 +48,7 @@ function play(key,lines,whoAt,done){
  endScene(true);const c=arc(),prior=c.dialogue?.key===key?c.dialogue.i:0;
  const actors=[];for(const [name,p] of Object.entries(whoAt||{}))actors.push(atActor(name,p));
  scene={key,lines,whoAt:whoAt||{},i:Math.max(0,Math.min(lines.length-1,Number(prior)||0)),done,actors,oldBusy:!!G.doorBusy,oldFirst:!!G.firstPerson};G.storySceneActive=true;G.doorBusy=true;G.resetMovement?.();G.hero.visible=true;document.body.classList.add('city-story-scene');ui.hidden=false;
- drawLine();
+ drawLine();G.syncCinematic?.();
 }
 function drawLine(){
  if(!scene)return;const line=scene.lines[scene.i],who=line[0],speaker=who==='Mael'?G.hero:cast.get(who)||G.hero;
@@ -57,15 +57,12 @@ function drawLine(){
  arc().dialogue={key:scene.key,i:scene.i};save();
 }
 function advanceScene(){if(scene&&++scene.i>=scene.lines.length)endScene();else if(scene)drawLine()}
-function endScene(silent=false){if(!scene)return;const s=scene;scene=null;G.storySceneActive=false;G.doorBusy=s.oldBusy;document.body.classList.remove('city-story-scene');ui.hidden=true;for(const g of s.actors)walk(g,false,0);if(!silent&&arc()){arc().dialogue=null;s.done?.();save()}}
+function endScene(silent=false){if(!scene)return;const s=scene;scene=null;G.storySceneActive=false;G.doorBusy=s.oldBusy;document.body.classList.remove('city-story-scene');ui.hidden=true;G.syncCinematic?.();for(const g of s.actors)walk(g,false,0);if(!silent&&arc()){arc().dialogue=null;s.done?.();save()}}
 ui.onclick=advanceScene;
 addEventListener('keydown',e=>{if(!scene)return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')endScene();else if(e.key===' '||e.key==='Enter')advanceScene()},true);
-const look=new T.Vector3(),eye=new T.Vector3();
-function shot(){if(!scene)return;const g=scene.speaker||G.hero,at=g.getWorldPosition(look),yaw=g.rotation.y+(scene.i%2===0?.48:-.55),wide=scene.i===0,range=wide?4.3:2.7;
- let a=yaw,r=range;for(let j=0;j<12;j++){const x=at.x+Math.sin(a)*r,z=at.z+Math.cos(a)*r;if(!G.blocked(x,z,.1))break;a+=Math.PI/6;if(j===5)r=2.1}
- eye.set(at.x+Math.sin(a)*r,at.y+(wide?2.35:1.94),at.z+Math.cos(a)*r);G.camera.position.copy(eye);look.y+=wide?1.3:1.65;G.camera.lookAt(look);G.hero.visible=true;const arms=G.camera.getObjectByName('Maverick first-person arms and weapon');if(arms)arms.visible=false;
-}
-G.storyCinematic={view:shot,get active(){return !!scene}};
+function shot(dt){if(!scene)return;const g=scene.speaker||G.hero,wide=scene.i===0;
+ G.cinematicShot?.(dt,'story-'+scene.key+'-'+g.uuid,g,{heading:g.rotation.y+(scene.i%2===0?.48:-.55),range:wide?4.3:2.7,height:wide?2.35:1.94,lookHeight:wide?1.3:1.65});G.hero.visible=true}
+G.storyCinematic={view:shot,next:advanceScene,skip:()=>endScene(),get active(){return !!scene},get speaker(){return scene?.speaker||G.hero}};
 function sceneTick(dt,t){if(!scene)return;for(const g of scene.actors){g.visible=true;g.rotation.y=Math.atan2(G.hero.position.x-g.position.x,G.hero.position.z-g.position.z)}if(scene.speaker!==G.hero&&scene.speaker?.arms){scene.speaker.arms[0].rotation.x=-.38-Math.abs(Math.sin(t*3.2))*.31;G.poseH7?.(scene.speaker,'push-left',.22,.24)}if((scene.left-=dt)<=0)advanceScene()}
 const dock=(p)=>worldPoint(p,1.8,.7);
 const plans={

@@ -1,12 +1,12 @@
 // Maverick City immersion pass: animated doors, staffed named interiors, interaction repair, and mod effects.
 import * as T from './vendor/three.module.js';
-import {PHONE_MODELS} from './city-device-core.js?v=306';
-import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=306';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=306';
-import {fitCityProp} from './city-models.js?v=306';
-import {authorHospital} from './city-hospital.js?v=306';
-import {installStoreRooms} from './city-store-rooms.js?v=306';
-import {authorStation} from './city-station.js?v=306';
+import {PHONE_MODELS} from './city-device-core.js?v=307';
+import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=307';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=307';
+import {fitCityProp} from './city-models.js?v=307';
+import {authorHospital} from './city-hospital.js?v=307';
+import {installStoreRooms} from './city-store-rooms.js?v=307';
+import {authorStation} from './city-station.js?v=307';
 const S=()=>G.s,box=new T.BoxGeometry(1,1,1),mats=new Map();
 const material=(c,emissive=false)=>{const k=c+emissive;if(!mats.has(k))mats.set(k,emissive?new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.7,roughness:.45}):new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(k)};
 const mesh=(g,c,x,y,z,sx,sy,sz,glow=false)=>{const m=new T.Mesh(box,material(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};

@@ -24,7 +24,9 @@ tick(2);assert.equal(m.interview.status,'cooperated');assert.equal(m.interview.u
 G.s.citySocial={posts:[{id:'post-test',kind:'police',author:7,participants:['player'],at:0,place:'Reported scene'}]};
 tick(5);assert.ok(m.evidence.some(e=>e.source==='social-post'&&e.position.x===0&&!e.known));
 closed=false;assert.equal(G.dispatch.hasContact(unit),false,'old visual description cannot identify unmatched costume without continuity');assert.equal(m.position.x,0,'no magic coordinate update');
-for(let i=0;i<6;i++)tick(5);
-assert.equal(m.state,'resolved');assert.equal(m.outcome,'searched-scene');assert.equal(G.dispatch.missionFor(unit),undefined);assert.equal(G.wanted,0);assert.equal(confirmed.length,1);
+// Simulated patrol physically reaches each recorded scene point. The queue
+// alone cannot claim a searched scene when the unit has not walked anywhere.
+for(let i=0;i<6;i++){if(m.search?.point)unit.g.position=p(m.search.point.x,m.search.point.z,m.search.point.y);tick(5)}
+assert.equal(m.state,'resolved');assert.equal(m.outcome,'searched-scene');assert.ok(m.search.visited>0);assert.ok(events.some(e=>e.type==='police-search-step'));assert.equal(G.dispatch.missionFor(unit),undefined);assert.equal(G.wanted,0);assert.equal(confirmed.length,1);
 const snapshot=G.dispatch.capturePlayerReport(p(20,0),42);G.wardrobe.description={shirt:'green',pants:'green',shoes:'green'};const delayed=G.dispatch.reportPlayer('Vehicle witnessed scene',p(20,0),42,snapshot);assert.equal(delayed.description.look.shirt,'black','driver report strictly snapshots incident appearance');assert.equal(JSON.parse(JSON.stringify(G.s)).card.dispatch.missions.at(-1).description.look.shirt,'black');
 assert.ok(m.evidence.length<=E.MAX_EVIDENCE);console.log('PASS game-only 3D occlusion, observed clothing match, last-known scene search, finite witness interview, social corroboration and delayed snapshot');

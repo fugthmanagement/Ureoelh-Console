@@ -1,9 +1,9 @@
 /* Streamed environment fixtures: actionable objects, shared AI affordances,
  * bounded live planar mirrors using the real animated scene, and restroom needs. */
 import * as T from './vendor/three.module.js';
-import {G,walk,say,panel,save} from './city3d.js?v=306';
-import {createWorldAffordances} from './city-world-affordances.js?v=306';
-import {RESTROOM_ACTIONS,updateNeeds,chooseNeed,createToiletState,finishNeed} from './city-fixture-core.js?v=306';
+import {G,walk,say,panel,save} from './city3d.js?v=307';
+import {createWorldAffordances} from './city-world-affordances.js?v=307';
+import {RESTROOM_ACTIONS,updateNeeds,chooseNeed,createToiletState,finishNeed} from './city-fixture-core.js?v=307';
 
 const propAffordances=createWorldAffordances();
 const fixtures=new Map(),mirrors=new Map(),sessions=new Map(),jobs=new Map(),geo=new T.BoxGeometry(1,1,1),mats=new Map();

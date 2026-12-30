@@ -33,7 +33,7 @@ try{
   tick(3);check(G.jobs.story.live===0&&KS()?.step==='release','Opening did not start on a new game');
   for(const [dx,name] of [[-.5,'Old phone'],[0,'keys'],[.5,'Wallet']]){const p=G.chapterOne.belongingsPoint(dx);travel({x:p.x,z:p.z+1});action(new RegExp(name,'i'),{settle:false});tick(2)}talk();
   action(/Call Tay/,{settle:false});talk();check(KS().step==='wait','Tay call did not advance');
-  tick(150,.08);travel({x:-77,z:110});action(/Get in/,{settle:false});talk();
+  for(let i=0;i<1000&&G.traffic.parking.state(G.chapterOne.ride)?.phase!=='parked';i++)tick(1,.08);const pickup=G.chapterOne.ride?.g.position;travel({x:pickup.x+2,z:pickup.z});action(/Get in/,{settle:false});talk();
   for(let i=0;i<900&&KS().step==='ride';i++){talk();if(!$('panel').hidden)panel(/sorry/i);tick(3,.1)}
   check(KS().step==='arrive','Ride did not arrive: '+KS().step);talk();travel(G.places.home.door);action(/Go inside/);for(let i=0;i<50&&(G.cityLandmarks?.busy||!G.chapterOne.homeInside());i++)tick(4,.1);tick(3);check(S().chapter>1&&G.chapterOne.homeInside(),'Home entry did not advance the chapter');
   tick(2);talk();panel(/groceries/i);talk();check(KS().step==='explore','Reunion did not reach exploring');

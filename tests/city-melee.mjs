@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {actionFor,gameMelee,canGroundContact} from '../public/city-melee-core.js?v=307';
+assert.equal(actionFor({weapon:'Fists'}),'Punch');
+assert.equal(actionFor({weapon:'Fists',grounded:true}),'Stomp');
+assert.equal(actionFor({weapon:'Knife'}),'Stab');
+assert.equal(actionFor({weapon:'Pistol',close:true}),'Melee');
+assert.equal(actionFor({weapon:'Pistol',close:true,aim:true}),'Shoot');
+assert.equal(actionFor({weapon:'Pistol',grounded:true,passenger:true}),'Shoot');
+assert.equal(actionFor({weapon:'Bat'}),'Swing');
+assert.equal(canGroundContact({down:true}),true);
+for(const prop of ['dead','carried','vehicle'])assert.equal(canGroundContact({down:true,[prop]:true}),false);
+assert.ok(gameMelee.Stomp.damage>0&&gameMelee.Stomp.pose==='stomp');
+console.log('PASS fictional contextual action selection, aim priority, shared grounded contact safeguards');

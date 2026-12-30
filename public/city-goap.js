@@ -1,7 +1,7 @@
 // The city runs itself: GOAP police who ask what happened, homeless, hood life, gang drive-bys, heavier traffic.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,panel,say} from './city3d.js?v=306';
-import {spawnCar,ensureDriver} from './city-cars.js?v=306';
+import {G,person,walk,move,panel,say} from './city3d.js?v=307';
+import {spawnCar,ensureDriver} from './city-cars.js?v=307';
 import {agent} from './goap.js?v=1';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],S=()=>G.s,HALF=166;
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,closed=()=>document.getElementById('panel').hidden;
@@ -61,7 +61,12 @@ const valid=(n,e)=>n?.g?.parent===G.scene&&n.encounterId===e.id&&n.activityOverr
 function face(a,b){a.g.rotation.y=Math.atan2(b.g.position.x-a.g.position.x,b.g.position.z-a.g.position.z)}
 function approachPeer(a,b,dt,speed){const p=a.g.position,q=b.g.position,d=distance(p,q);if(d<2.6){walk(a.g,false,T0);face(a,b);return}const step=Math.min((d-2.35)*.5,speed*(G.injury?.moveScale(a)??1)*dt);if(step<=0)return;if(G.traffic?.canCross&&!G.traffic.canCross(p,q,{actor:a})){walk(a.g,false,T0);return}const x=p.x,z=p.z;move(p,(q.x-x)/d*step,(q.z-z)/d*step);face(a,b);walk(a.g,distance(p,{x,z})>.01,T0)}
 function turn(e,state){e.stage=state;e.stageTime=0;event(e,state)}
-function peerTick(e,dt){if(!valid(e.a,e)||!valid(e.b,e)){finish(e,e.hits?'injury-or-interruption':'interrupted');return}e.elapsed+=dt;e.stageTime+=dt;const [a,b]=[e.a,e.b],d=distance(a.g.position,b.g.position);
+function peerTick(e,dt){if(e.stage==='grounded'){
+ const {groundActor:actor,groundTarget:target}=e;e.hitClock-=dt;
+ if(e.hitClock>0)return;
+ if(actor?.g?.parent===G.scene&&!actor.down&&target?.g?.parent===G.scene&&target.down&&!target.emergencyCarried&&!target.dead)G.contextMelee?.perform(actor,target,'Stomp');
+ finish(e,'separated-after-fight');return
+ }if(!valid(e.a,e)||!valid(e.b,e)){finish(e,e.hits?'injury-or-interruption':'interrupted');return}e.elapsed+=dt;e.stageTime+=dt;const [a,b]=[e.a,e.b],d=distance(a.g.position,b.g.position);
  if(e.elapsed>30||!G.los(a.g.position,b.g.position)){finish(e,'separated');return}
  if(e.stage==='approach'){if(d>2.7){approachPeer(a,b,dt,2.3);approachPeer(b,a,dt,2.1);return}turn(e,e.kind==='conflict'?'argument':'talking');e.speaker=a;e.line=e.lines[0];return}
  if(d>4){turn(e,'approach');return}
@@ -73,9 +78,10 @@ function peerTick(e,dt){if(!valid(e.a,e)||!valid(e.b,e)){finish(e,e.hits?'injury
  }
  if(e.stage==='fight'){if(d>2.1){approachPeer(a,b,dt,2.8);approachPeer(b,a,dt,2.8)}e.hitClock-=dt;if(e.hitClock>0){const n=e.turn%2?a:b;n.g.arms[0].rotation.x=-1.2;n.g.arms[1].rotation.x=-1.2;return}
   if(distance(a.g.position,b.g.position)>2.8)return;const actor=e.turn%2?b:a,target=actor===a?b:a;e.turn++;e.hits++;e.hitClock=.85;actor.g.arms[1].rotation.x=-1.8;
-  G.worldDamage?.(target,16+(e.hits%2)*4,'npc');G.cityAudio?.sfx('punch');event(e,'hit',{actorId:actor.rid,victimId:target.rid,hits:e.hits});
+  G.worldDamage?.(target,16+(e.hits%2)*4,'npc',{actorId:actor.rid,from:actor.g.position,action:'punch'});G.poseH7?.(actor.g,'melee-punch',1,.35);G.cityAudio?.sfx('punch');event(e,'hit',{actorId:actor.rid,victimId:target.rid,hits:e.hits});
   if(e.hits===1)G.report('fight',actor,actor.g.position,{encounterId:e.id,victimId:target.rid});
-  if(e.hits>=7||target.down){finish(e,'separated-after-fight');return}
+  if(target.down&&!target.dead&&!target.emergencyCarried){e.groundActor=actor;e.groundTarget=target;e.hitClock=.52;turn(e,'grounded');return}
+  if(e.hits>=7){finish(e,'separated-after-fight');return}
  }
 }
 function choosePair(kind){const p=me(),all=(G.people||[]).filter(eligible),local=all.filter(n=>distance(n.g.position,p)<70);const ahead=G.populationDirector?.focus?.filter(a=>a.kind==='ahead')||[],nearby=all.filter(n=>ahead.some(a=>distance(n.g.position,a)<Math.min(50,a.radius)));const pool=local.length>=2?local:nearby;let pairs=[];for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){const a=pool[i],b=pool[j],d=distance(a.g.position,b.g.position);if(d<1||d>10||!G.los(a.g.position,b.g.position))continue;if(kind==='conflict'&&a.record?.traits?.caution>.8&&b.record?.traits?.caution>.8)continue;pairs.push([a,b,d])}pairs.sort((a,b)=>a[2]-b[2]);return pairs.length?pick(pairs.slice(0,Math.min(10,pairs.length))):null}

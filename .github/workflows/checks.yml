@@ -52,6 +52,11 @@ jobs:
       - run: node tests/city-station.cjs
       - run: node tests/city-entrances.mjs
       - run: node tests/city-security.mjs
+      - run: node tests/city-cinematic-core.mjs
+      - run: node tests/city-h7-hair.mjs
+      - run: node tests/city-patrol.cjs
+      - run: node tests/city-pet-defense.mjs
+      - run: node tests/city-melee.mjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
       - run: node tests/cardinal-persistence.cjs

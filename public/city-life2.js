@@ -1,18 +1,19 @@
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=306';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=307';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=3';
+import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=307';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* ---- animals ---- */
 const KIND={shepherd:{name:'German Shepherd',model:'animals/guardian-dog-lite',h:1.3,price:150,dog:1,c:'#8a5a2a'},pug:{name:'Pug',model:'post/characters-pug',h:.8,price:90,dog:1,c:'#d9b98a'},snake:{name:'Snake',model:'enemies/snake',h:.5,price:60,c:'#3f7a3a'},frog:{name:'Frog',model:'enemies/frog',h:.45,price:25,c:'#4caf50'}};
 function animal(k,parent=G.scene){const a=KIND[k],g=new T.Group();bx(g,a.c,0,a.h*.45,0,a.h*.35,a.h*.35,a.h*.9);bx(g,a.c,0,a.h*.75,a.h*.5,a.h*.3,a.h*.3,a.h*.3);parent.add(g);
- MK.character(g,a.model,{height:a.h});g.userData.kind=k;return g}
+ MK.character(g,a.model,{height:a.h});g.userData.kind=k;if(a.dog)g.userData.petDefense=idleDefense();return g}
 const tickAnim=(g,dt)=>g.userData.skin?.update(dt);
 let strays=null,mine=null;
 const crew=createCrew({leader:()=>G.hero.position,facing:()=>G.hero.rotation.y,enemies:()=>[],move,los:(a,b)=>G.los(a,b),pose:()=>{}});
-function setDog(k){if(mine){G.scene.remove(mine);crew.clear();mine=null}if(!k)return;mine=animal(k);const h=G.hero.position;mine.position.set(h.x+1.5,0,h.z+1.5);crew.add({name:k,g:mine})}
+function setDog(k){if(mine){G.cityFixtures?.cancelObject(mine);G.scene.remove(mine);crew.clear();mine=null}if(!KIND[k]?.dog)return;mine=animal(k);const h=G.hero.position;mine.position.set(h.x+1.5,0,h.z+1.5);crew.add({name:k,g:mine})}
 /* pet shop */
 // The pet shop now takes an existing registered storefront instead of occupying the east road.
 const shop=G.specialStorefronts?.pet?.door||{x:308,z:57.6};
@@ -85,19 +86,83 @@ function swim(dt,t){const g=G.hero,h=g.position,wet=!G.heroDown&&!G.car&&!G.ride
  for(let i=0;i<fish.length;i++){const f=fish[i],q=f.g,px=f.x+Math.sin(t*.16+i)*12,pz=f.z+Math.cos(t*.13+i)*5;q.position.set(px,Math.max(G.landHeight(px,pz)+.6,W-2.5+Math.sin(t*.2+i)*.3),pz);q.rotation.y=Math.atan2(Math.cos(t*.16+i),-Math.sin(t*.13+i))}
 }
 G.waterMotion={poseSwimmer,get diving(){return diving},get breath(){return breath},get depth(){return depth},ripple};
-let dogInit=false,biteT=0,petT=0;
+let petSave=null,eventsBound=false,barkTexture=null;
+const planar=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
+const actorById=id=>id==='player'?{g:G.hero,rid:'player',down:G.heroDown,dead:G.s.hp<=0,vehicle:G.car||G.ride,swimming:G.swim}:(G.people||[]).find(n=>n.rid===id&&n.g?.parent===G.scene);
+const physicallyHere=(a,allowDown=false)=>!!a?.g&&a.g.parent===G.scene&&(a.rid==='player'||a.g.visible!==false)&&!a.vehicle&&!a.dead&&!a.emergencyCarried&&(allowDown||!a.down)&&!a.swimming&&!a.g.userData.swimming&&Math.abs(a.g.position.y)<.85;
+function credible(dog,owner,target){
+ if(!dog?.parent||!dog.visible||!physicallyHere(owner,true)||!physicallyHere(target)||owner.rid===target.rid)return false;
+ const p=dog.position,o=owner.g.position,q=target.g.position;
+ return planar(p,o)<=8&&planar(p,q)<=8&&planar(o,q)<=8&&Math.abs(p.y-q.y)<.85&&G.los(p,o)&&G.los(p,q)&&G.los(o,q);
+}
+function barkMarker(g){
+ if(g.userData.barkMarker)return g.userData.barkMarker;
+ if(!barkTexture){const c=document.createElement('canvas');c.width=192;c.height=64;const cx=c.getContext('2d');cx.fillStyle='#101826dd';cx.beginPath();cx.roundRect(5,5,182,54,12);cx.fill();cx.font='800 30px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff3d0';cx.fillText('WOOF!',96,32);barkTexture=new T.CanvasTexture(c);barkTexture.colorSpace=T.SRGBColorSpace}
+ const m=new T.Sprite(new T.SpriteMaterial({map:barkTexture,transparent:true,depthWrite:false}));m.position.set(0,(KIND[g.userData.kind]?.h||1)+.4,0);m.scale.set(.92,.31,1);m.visible=false;m.name='Pet defensive bark';g.add(m);g.userData.barkMarker=m;return m;
+}
+function petPairs(){return [...(strays||[]).filter(s=>s.g?.parent).map(s=>({g:s.g,ownerId:s.ownerId})),...(mine?[{g:mine,ownerId:'player'}]:[])]}
+function witnessedHit(e){
+ if(!G.playing||petSave!==G.s)return;
+ for(const {g,ownerId} of petPairs()){
+  if(e?.targetId!==ownerId)continue;
+  const owner=actorById(ownerId),target=actorById(e.actorId);
+  if(!owner||!target||!e.position||planar(owner.g.position,e.position)>2)continue;
+  if(observeDefense(g.userData.petDefense,e,{ownerId,observed:credible(g,owner,target)})){
+   G.cityFixtures?.cancelObject(g);barkMarker(g).visible=true;g.userData.petBark=.72;
+   G.events?.emit('pet-defense',{state:'guard',ownerId,attackerId:e.actorId});
+  }
+ }
+}
+function refreshPets(){
+ if(!eventsBound&&G.events?.on){eventsBound=true;G.events.on('combat-hit',witnessedHit)}
+ if(petSave!==G.s){for(const s of strays||[]){G.cityFixtures?.cancelObject(s.g);s.g?.removeFromParent()}strays=null;petSave=G.s;homeShown=null;setDog(S().dog)}
+ if(!strays&&G.people?.length){
+  const old=Array.isArray(S().npcPetOwners)?S().npcPetOwners:[],ids=new Set(),valid=old.filter(s=>Number.isInteger(s?.ownerId)&&KIND[s.kind]?.dog&&!ids.has(s.ownerId)&&ids.add(s.ownerId)).slice(0,5);
+  if(!valid.length)for(const n of G.people){if(valid.length>=5)break;if(!Number.isInteger(n.rid)||ids.has(n.rid)||n.record?.role!=='civilian'||n.down||n.dead||!n.g?.parent)continue;ids.add(n.rid);valid.push({ownerId:n.rid,kind:valid.length%2?'pug':'shepherd'})}
+  if(valid.length){S().npcPetOwners=valid;strays=valid.map(s=>({...s,g:null,owner:null}))}
+ }
+ for(const s of strays||[]){
+  const owner=actorById(s.ownerId);if(!physicallyHere(owner,true)){if(s.g){s.g.visible=false;stopDefense(s.g.userData.petDefense);s.g.userData.barkMarker&&(s.g.userData.barkMarker.visible=false)}continue}
+  if(!s.g){s.g=animal(s.kind);s.owner=null}
+  if(s.owner!==owner){s.owner=owner;s.g.position.copy(owner.g.position);s.g.position.x+=1;s.g.visible=true;stopDefense(s.g.userData.petDefense);s.g.userData.petDefense.cooldown=0}
+ }
+}
+function defensiveStep(g,ownerId,dt,t){
+ const state=g.userData.petDefense,owner=actorById(ownerId),target=actorById(state.target),p=g.position,prior=state.target;
+ const observed=state.target!==null&&credible(g,owner,target),q=target?.g.position;
+ const action=advanceDefense(state,dt,{present:!!owner&&!!target,nearOwner:observed,clear:observed,contact:observed&&planar(p,q)<=1.35});
+ const marker=g.userData.barkMarker;if(g.userData.petBark>0){g.userData.petBark=Math.max(0,g.userData.petBark-dt);if(marker)marker.visible=action!=='idle'&&g.userData.petBark>0}
+ if(action==='idle'){g.rotation.x=0;g.userData.anim=null;if(marker)marker.visible=false;if(prior!==null)G.events?.emit('pet-defense',{state:'return',ownerId,attackerId:prior});return false}
+ G.cityFixtures?.cancelObject(g);const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1;g.rotation.y=Math.atan2(dx,dz);
+ if(action==='approach'){g.userData.anim=null;g.rotation.x=0;if(!G.traffic?.canCross||G.traffic.canCross(p,q,{actor:g}))move(p,dx/d*Math.min(d,4.2*dt),dz/d*Math.min(d,4.2*dt),.35)}
+ else{g.userData.anim=action==='contact'?'Attack':'Idle';g.rotation.x=-.12*Math.abs(Math.sin(t*13));if(action==='contact'){
+   // Bounded, non-lethal arcade feedback. It cannot use the actor's own
+   // melee/weapon controls or continue after loss of physical contact.
+   g.userData.petBark=.55;barkMarker(g).visible=true;
+   const hp=target.rid==='player'?G.s.hp:target.hp??100,damage=Math.min(5,Math.max(0,(hp-1)/(target.rid==='player'?2:1)));let result=false;
+   if(damage>0&&credible(g,owner,target)&&planar(p,q)<=1.35)result=target.rid==='player'?G.injury?.damagePlayer?.(damage,{source:'pet-defense',actorId:ownerId,region:'core',from:p}):G.worldDamage?.(target,damage,'pet-defense',{actorId:ownerId,region:'core',from:p});
+   if(result){G.cityAudio?.sfx?.('hit');G.events?.emit('pet-defense',{state:'contact',ownerId,attackerId:target.rid})}
+  }}
+ return true;
+}
+function petTick(dt,t){
+ refreshPets();const h=G.hero.position;
+ for(const s of strays||[]){if(!s.g||!physicallyHere(s.owner,true)||s.owner.rid!==s.ownerId)continue;
+  const p=s.g.position,q=s.owner.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);s.g.visible=planar(p,h)<80;if(!s.g.visible){stopDefense(s.g.userData.petDefense);if(s.g.userData.barkMarker)s.g.userData.barkMarker.visible=false;continue}
+  const defending=defensiveStep(s.g,s.ownerId,dt,t);
+  if(!defending&&!G.cityFixtures?.dogStep(s.g,dt,s.owner.g)){
+   if(d>12){p.set(q.x+1,0,q.z)}else if(d>1.6){move(p,dx/d*Math.min(d,3.4*dt),dz/d*Math.min(d,3.4*dt),.35);s.g.rotation.y=Math.atan2(dx,dz)}
+  }tickAnim(s.g,dt);
+  if(!defending&&!G.car&&p.distanceTo(h)<2.2)G.action={label:'Pet dog',run:()=>{say(`You pet ${s.owner.name}'s dog. Tail going crazy.`,2.5);s.g.userData.anim='Idle'}}
+ }
+ if(mine){mine.visible=h.x<500&&!G.car&&!G.ride&&!G.swim&&Math.abs(h.y)<.85;const defending=defensiveStep(mine,'player',dt,t);if(mine.visible&&!defending&&!G.cityFixtures?.dogStep(mine,dt,G.hero))crew.update(dt,t);tickAnim(mine,dt);if(!defending&&mine.visible&&mine.position.distanceTo(h)<2)G.action??={label:'Pet your dog',run:()=>say('Good dog.',2)}}
+}
 G.hooks.push((dt,t)=>{if(!G.playing)return;view();const h=G.hero.position;
- if(!dogInit){dogInit=true;setDog(S().dog)}
- if(!strays&&G.people?.length){strays=[];for(const n of G.people){if(strays.length>=5)break;if(n.angry||n.down)continue;const d=animal(strays.length%2?'pug':'shepherd');d.position.set(n.g.position.x+1,0,n.g.position.z);strays.push({g:d,owner:n,ownerId:n.rid})}}
- for(const s of strays||[]){if(!s.owner?.g?.parent){const owner=(G.people||[]).find(n=>n.rid===s.ownerId&&n.g?.parent);if(!owner){s.g.visible=false;continue}s.owner=owner;s.g.position.copy(owner.g.position);s.g.position.x+=1}if(s.owner.g.parent!==G.scene||!s.owner.g.visible||Math.abs(s.owner.g.position.y)>.7){s.g.visible=false;continue}const p=s.g.position,q=s.owner.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);s.g.visible=p.distanceTo(h)<80;if(!s.g.visible)continue;if(G.cityFixtures?.dogStep(s.g,dt,s.owner.g)){tickAnim(s.g,dt);continue}if(d>12){p.set(q.x+1,0,q.z)}else if(d>1.6){move(p,dx/d*Math.min(d,3.4*dt),dz/d*Math.min(d,3.4*dt));s.g.rotation.y=Math.atan2(dx,dz)}tickAnim(s.g,dt)
-  if(!G.car&&p.distanceTo(h)<2.2)G.action={label:'Pet dog',run:()=>{say(`You pet ${s.owner.name}'s dog. Tail going crazy.`,2.5);petT=1.5;s.g.userData.anim='Idle'}}}
- if(mine){mine.visible=h.x<500&&!G.car;const p=mine.position,foe=(G.people||[]).find(n=>n.angry&&!n.down&&n.g.position.distanceTo(h)<16);mine.userData.anim=null;
-  if(foe&&mine.visible){G.cityFixtures?.cancelObject(mine);const q=foe.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1;mine.rotation.y=Math.atan2(dx,dz);if(d>1.4)move(p,dx/d*8*dt,dz/d*8*dt);else{mine.userData.anim='Attack';if((biteT-=dt)<=0){biteT=.9;G.hurt(foe,22);say('Your dog is on them!',1)}}}
-  else if(!G.cityFixtures?.dogStep(mine,dt,G.hero))crew.update(dt,t);tickAnim(mine,dt);if(!foe&&!G.car&&p.distanceTo(h)<2)G.action??={label:'Pet your dog',run:()=>say('Good dog.',2)}}
+ petTick(dt,t);
  homePets();rooms.find(r=>r.id==='home')?.pets?.forEach(g=>tickAnim(g,dt));
  // Pet shop counter is now inside its live local storefront (city-buildings.js).
  pos+=dt*16;cars_.forEach((g,i)=>{const p=track(pos-i*10);g.position.set(p.x,8.8,p.z);g.rotation.y=p.h});
  if(riding){G.action={label:'Get off',run:()=>{const c=cars_[1].position,st=STATIONS.reduce((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)<Math.hypot(b.x-c.x,b.z-c.z)?a:b);riding=false;G.hero.visible=true;h.set(st.x,0,st.z)}};G.hero.visible=false}
  else if(!G.car)for(const s of STATIONS)if(Math.hypot(s.x-h.x,s.z-h.z)<4)G.action={label:'Ride train',run:()=>{riding=true}};
  swim(dt,t)});
-G.pets={setDog,petShop,get dog(){return mine}};
+G.pets={setDog,petShop,refresh:refreshPets,tick:petTick,get linked(){return (strays||[]).filter(s=>s.g?.parent).map(s=>({g:s.g,ownerId:s.ownerId,owner:s.owner}))},get dog(){return mine}};

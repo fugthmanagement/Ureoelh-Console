@@ -1,6 +1,7 @@
 // H7 (Humanoid Seven): one authored, articulated block rig for every City resident.
 // All geometry is procedural primitive geometry; no imported character files or fallback avatars.
 import * as T from './vendor/three.module.js';
+import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=307';
 const unit=new T.BoxGeometry(1,1,1),mats=new Map();
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
 const pick=a=>a[Math.random()*a.length|0];
@@ -56,34 +57,12 @@ function leg(root,profile,side,detail){
  return {g,knee,ankle,toe};
 }
 function dreadRoots(head,profile,detail){
- const hair=groups(head,'H7 hair'),cap=cube(hair,'dread crown',profile.hairColor,0,.192,-.025,.39,.11,.39);
- const locks=[],count=profile.hero?14:8;
- for(let i=0;i<count;i++){
-  const a=2*Math.PI*(i/(count+1)+.06),sx=Math.sin(a),sz=-Math.cos(a),base=groups(hair,'dread '+(i+1),sx*.174,.17,sz*.17);
-  // Each lock has a separate hinge and tip; no static "helmet" or imported hair mesh.
-  const len=(sz>.12?.13:.24)+.039*(i%4),first=cube(base,'lock root',profile.hairColor,0,-len*.27,0,.051,len*.59,.061);
-  const tip=groups(base,'lock tip hinge',0,-len*.56,0);
-  cube(tip,'lock tip',profile.hairColor,0,-len*.35,0,.046,len*.72,.056);
-  locks.push({base,tip,a,len});
- }
- const tie=cube(hair,'hair tie','#32261f',0,.055,-.29,.13,.085,.12);tie.visible=false;
- return {group:hair,cap,locks,tie};
+ const hair=groups(head,'H7 hair'),geometry=hairGeometry(profile.hairStyle,profile.hero),mesh=new T.Mesh(geometry,hairMaterial(profile.hairColor));mesh.name='H7 sculpted locs';hair.add(mesh);
+ return{group:hair,mesh,locks:geometry.userData.locks};
 }
 export function styleH7(g,style){
  if(!g?.h7)return false;const r=g.h7,h=r.hair;style=safeHair(style);r.profile.hairStyle=style;g.userData.h7HairStyle=style;
- h.tie.visible=style==='Tied-back dreads'||style==='Half-up dreads';
- for(const [i,l] of h.locks.entries()){
-  const side=Math.sin(l.a),back=-Math.cos(l.a);
-  l.base.position.set(side*.174,.17,back*.17);
-  let x=0,z=-side*.10;
-  if(style==='Tied-back dreads'||style==='Half-up dreads'&&i%2===0){
-   l.base.position.set(side*.08,.13,-.245);x=.74;z=-side*.18;
-  }else if(style==='Middle-part dreads'){
-   l.base.position.x+=side*.025;l.base.position.z-=.022;z=-side*.32;
-  }else x=.13;
-  l.base.rotation.set(x,0,z);l.tip.rotation.set(.10,0,0);l.restX=x;l.restZ=z;
- }
- return true;
+ h.mesh.geometry=hairGeometry(style,r.profile.hero);h.mesh.material=hairMaterial(r.profile.hairColor);h.mesh.updateMorphTargets();h.locks=h.mesh.geometry.userData.locks;return true;
 }
 export function makeH7(shirt,opts={}){
  const profile={shirt,hero:!!opts.hero,skin:opts.skin||pick(['#8d5a3b','#c68a5e','#e0ac7e','#6b4128']),pants:opts.pants||pick(['#1d2233','#2c3e57','#3a3228','#22252b']),hairColor:opts.hairColor||pick(['#14100e','#2a1a10','#4a2c17','#0c0a09']),shoe:opts.shoe||pick(['#f4f1ea','#15130f','#8a5a32','#b03a32']),hairStyle:safeHair(opts.hairStyle||(opts.hero?styles[0]:pick(styles)))};
@@ -139,6 +118,8 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
   if(fixture){const seat=explicit==='fixture-sit'||explicit==='fixture-rest',wash=explicit==='fixture-wash',drink=explicit==='fixture-drink';l.g.rotation.x=seat?-1.1:0;l.knee.rotation.x=seat?1.38:.12;l.ankle.rotation.x=seat?-.22:0;a.g.rotation.x=seat?-.40:wash?-.72:drink&&right?-1.05:right?-.62:0;a.elbow.rotation.x=seat?-.28:wash?-1.05:drink&&right?-1.35:right?-.58:0;a.wrist.rotation.x=wash?.16*Math.sin(t*9):0;if(explicit==='fixture-sit'&&Number.isFinite(g.userData.fixtureSeatY))g.position.y=g.userData.fixtureSeatY}
   else if(restroom){const sitting=explicit==='restroom-seated';l.g.rotation.x=sitting?-.66:0;l.knee.rotation.x=sitting?1.3:.08;l.ankle.rotation.x=sitting?-.35:0;a.g.rotation.x=sitting?-.34:(right?-.20:0);a.elbow.rotation.x=-.40;a.wrist.rotation.x=0}
   else if(seated){l.knee.rotation.x=1.42;l.ankle.rotation.x=-.2;l.toe.rotation.x=0;a.elbow.rotation.x=-.46}
+  else if(explicit==='stomp'){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),lift=Math.sin(Math.PI*k);l.g.rotation.x=right?-.78*lift:.04;l.knee.rotation.x=right?1.05*lift:.10;l.ankle.rotation.x=right?-.25*lift:0;a.g.rotation.x=-.18*lift;a.elbow.rotation.x=-.25*lift}
+  else if(['melee-punch','melee-prop','knife-swing'].includes(explicit)){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),arc=Math.sin(Math.PI*k);a.g.rotation.x=right?-.38-1.25*arc:-.18;a.elbow.rotation.x=right?-.55*(1-arc):-.18;a.wrist.rotation.x=right?.14*arc:0}
   else if(door){a.elbow.rotation.x=i===doorSide?(forearm?-.54-force*.45:-.13-force*.21):0;a.wrist.rotation.x=i===doorSide?(forearm?.14:-.12-force*.20):0;}
   else if(hero&&grip){a.elbow.rotation.x=0;a.wrist.rotation.x=0}
   else if(hero&&strike>0){a.elbow.rotation.x=right?-.12:0}
@@ -167,12 +148,9 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
   if(free&&held&&inspect){const a=r.arms[1];a.g.rotation.x-=inspect*.20;a.elbow.rotation.x-=inspect*.28}
  }
  if(!near)return;
- for(const [i,l] of r.hair.locks.entries()){
-  const loosen=r.profile.hairStyle==='Tied-back dreads'?.31:r.profile.hairStyle==='Half-up dreads'&&i%2===0?.4:1,phase=t*6+i*.9;
-  l.base.rotation.x=l.restX+(Math.min(.48,r.velocity*.035)+Math.sin(phase)*Math.min(.19,.02+r.velocity*.012))*loosen;
-  l.base.rotation.z=l.restZ+(clamp(r.turn*.036,-.26,.26)+Math.cos(phase)*.04)*loosen;
-  l.tip.rotation.x=.10+Math.sin(phase-.5)*(.04+r.velocity*.012)*loosen;l.tip.rotation.z=clamp(r.turn*.045,-.23,.23)*loosen;
- }
+ // A tiny outward-only morph preserves scalp roots and the visible face.
+ const loosen=r.profile.hairStyle==='Tied-back dreads'?.28:r.profile.hairStyle==='Half-up dreads'?.52:1;
+ if(r.hair.mesh.morphTargetInfluences)r.hair.mesh.morphTargetInfluences[0]=clamp((.2+.22*Math.sin(t*6)+Math.min(.62,r.velocity*.07)+Math.min(.18,Math.abs(r.turn)*.025))*loosen,0,1);
 }
 // Two-joint reach to the side/crown of the head with a gentle hand rub.
 const downAxis=new T.Vector3(0,-1,0),q1=new T.Quaternion(),q2=new T.Quaternion(),q0=new T.Quaternion();

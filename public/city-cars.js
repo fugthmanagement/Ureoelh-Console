@@ -1,7 +1,8 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=306';
-import './city-traffic.js?v=306';
+import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=307';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=307';
+import './city-traffic.js?v=307';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -85,7 +86,7 @@ G.hospital=why=>{if(G.ride)leaveRide();leave(true);clearSearch();const bill=Math
 const drive=document.getElementById('drive'),stick=document.getElementById('stick'),run=document.getElementById('run'),act=document.getElementById('act');
 const exitBtn=document.createElement('button');exitBtn.id='exitBtn';exitBtn.textContent='Get out';exitBtn.hidden=true;document.getElementById('acts').prepend(exitBtn);
 for(const b of drive.children){const k=b.dataset.k;b.onpointerdown=()=>G.keys[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>G.keys[k]=0}
-let gas=0,brake=0;const neutralInput=()=>{gas=brake=0;for(const k of ['w','s','a','d',' '])if(G.keys)G.keys[k]=0};window.addEventListener('blur',neutralInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)neutralInput()});const hold=(el,set)=>{el.addEventListener('pointerdown',()=>set(1));for(const e of ['pointerup','pointerleave','pointercancel','lostpointercapture'])el.addEventListener(e,()=>set(0))};hold(act,v=>gas=v);hold(run,v=>brake=v);
+let gas=0,brake=0;const neutralInput=()=>{gas=brake=0;for(const k of ['w','s','a','d',' '])if(G.keys)G.keys[k]=0};G.resetVehicleInput=neutralInput;window.addEventListener('blur',neutralInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)neutralInput()});const hold=(el,set)=>{el.addEventListener('pointerdown',()=>set(1));for(const e of ['pointerup','pointerleave','pointercancel','lostpointercapture'])el.addEventListener(e,()=>set(0))};hold(act,v=>gas=v);hold(run,v=>brake=v);
 let oldRun='';
 function ui(on){drive.hidden=!on;stick.hidden=on;exitBtn.hidden=!on;if(on){oldRun=run.textContent;run.textContent='Brake';act.textContent='Gas'}else run.textContent=oldRun||'Run';gas=brake=0;G.keys.a=G.keys.d=0}
 let spawnSeq=cars.length;
@@ -97,7 +98,7 @@ function sideAccess(c,from=null,offset=2.2){const yaw=c.g.rotation.y,p=c.g.posit
 function roadside(c,g,offset=2.5){const access=sideAccess(c,null,offset);releaseSeat(g);const a=c.g.rotation.y,x=c.g.position.x,z=c.g.position.z;G.scene.add(g);g.position.set(x,0,z);if(access)g.position.copy(access.q);else for(const d of [offset,-offset,offset+1,-offset-1]){const nx=x+Math.cos(a)*d,nz=z-Math.sin(a)*d;if(!G.blocked(nx,nz)){g.position.set(nx,0,nz);break}}g.rotation.set(0,a,0);g.legs?.forEach(l=>l.rotation.set(0,0,0));g.arms?.forEach(l=>l.rotation.set(0,0,0));g.visible=true}
 G.abandonDriver=(c,{preservePosition=false}={})=>{if(!c?.driver||c.partnerDriver)return false;bindDriver(c,'civilian',true);const d=c.driver,record=c.driverRecord;if(preservePosition&&d.parent===G.scene){releaseSeat(d);d.visible=true;d.rotation.x=d.rotation.z=0;d.legs?.forEach(l=>l.rotation.set(0,0,0));d.arms?.forEach(l=>l.rotation.set(0,0,0))}else roadside(c,d);flee.push({g:d,t:7,record,yaw:c.g.rotation.y-Math.PI/2});c.driver=null;c.driverRecord=null;c.parked=true;c.v=c.roll=0;c.trafficPath=null;c.trafficRetained=true;G.everyone?.register?.();return true};
 const occupied=c=>!!c?.driver&&c.driver.parent===c.g;
-function claimCar(c){c.mine=true;c.trafficRetained=true;c.playerParked=false;c.v=c.roll=0;G.resetMovement?.();G.car=c;G.ride=null;G.hero.visible=true;driverSeat(c,G.hero);G.side?.vehicleChanged?.(c);ui(true);rememberParking(c);return true}
+function claimCar(c){G.traffic.parking.release(c);if(c.npcParkingId)forgetNpcParking(c);c.mine=true;c.trafficRetained=true;c.playerParked=false;c.v=c.roll=0;G.resetMovement?.();G.car=c;G.ride=null;G.hero.visible=true;driverSeat(c,G.hero);G.side?.vehicleChanged?.(c);ui(true);rememberParking(c);return true}
 export function enter(c,{requireAccess=false}={}){if(!c||c.dead||c.sinking||c.sunk)return say('This vehicle is unusable.',2);
  if(occupied(c))return beginCarjack(c);
  if(requireAccess&&!sideAccess(c,G.hero.position))return say('Approach a clear vehicle door.',2),false;
@@ -155,7 +156,7 @@ function beginCarjack(c){if(jacking||G.doorBusy||G.car||G.ride||G.heroDown||G.ci
  const reachable=sideAccess(c,G.hero.position);if(!reachable||reachable.side!==-1)return say('Approach the clear driver-side door.',2),false;
  const police=cops.includes(c),d=c.driver;bindDriver(c,police?'police':'civilian',true);const door=doorVisual(c),doorX=door?.left||-.22,approach=localPoint(c,doorX-(c.kind?.bike?.95:.72),0,.58),outside=localPoint(c,doorX-(c.kind?.bike?1.15:1.16),0,-.64);
  if(G.blocked(approach.x,approach.z,.47,approach.y)||G.blocked(outside.x,outside.z,.47,outside.y)){if(door)closeDoor({door});say('There is no room beside this vehicle.',2);return false}
- if(c.booking&&G.rideApp?.booking?.c===c)G.rideApp.cancelBooking?.();G.rideApp?.stop(c);
+ if(c.curbParking)G.traffic.parking.release(c);if(c.booking&&G.rideApp?.booking?.c===c)G.rideApp.cancelBooking?.();G.rideApp?.stop(c);
  const seq=++jackSequence,variation=police?.85:((Number(c.driverRecord?.id)||seq)%3===0?.7:.32);
  const a=jacking={state:G.s,c,d,record:c.driverRecord,police,phase:'approach',t:0,elapsed:0,door,doorX,approach,outside,variation,heroScale:G.hero.scale.clone(),driverScale:seatStates.get(d)?.scale.clone()||d.scale.clone(),parked:c.parked,policeHold:c.policeHold||0,contactHold:c.contactHold||0,extracted:false,reported:false};
  c.carjack=true;c.parked=true;c.v=c.roll=0;c.policeHold=Math.max(c.policeHold||0,8);c.contactHold=Math.max(c.contactHold||0,8);c.trafficRetained=true;G.doorBusy=true;G.resetMovement?.();actionCard.hidden=false;actionLabel.textContent='Vehicle interaction…';G.action=null;return true
@@ -224,9 +225,17 @@ function restoreParking(){const ids=new Set(),records=parkingList().slice(-parki
  if(!r||typeof r.id!=='string'||!/^park-\d+$/.test(r.id)||ids.has(r.id)||!Number.isInteger(r.kind)||r.kind<0||r.kind>=KINDS.length||!Number.isFinite(r.x+r.z)||G.isWater?.(r.x,r.z)||G.blocked(r.x,r.z,.85)||cars.some(c=>c.parkingId===r.id&&c.g?.parent))continue;
  ids.add(r.id);const color=/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#566779',c=spawnCar(r.kind,color,r.x,r.z);c.g.position.y=G.landHeight?.(r.x,r.z)||0;c.g.rotation.y=Number.isFinite(r.yaw)?r.yaw:0;c.hp=Math.max(1,Math.min(200,Number(r.hp)||100));c.taxi=!!r.taxi;c.hot=!!r.hot;if(Number.isFinite(r.speedCap))G.traffic.setCap(c,r.speedCap);c.mine=true;c.playerParked=true;c.parked=true;c.trafficRetained=true;c.parkingId=r.id;c.parkingSpawn=true
  }}
-function parkingTick(dt){if(parkingSave!==G.s){parkingSave=G.s;streetFocus=null;for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c.parkingSpawn||c.parkingId){c.g.removeFromParent();cars.splice(i,1)}}restoreParking();parkingTimer=0}
+const npcParkingLimit=16;let npcParkTick=0;function npcParkingList(){return Array.isArray(G.s.npcParking)?G.s.npcParking:(G.s.npcParking=[])}
+function forgetNpcParking(c){G.traffic.parking.release(c);if(c.npcParkingId){G.s.npcParking=npcParkingList().filter(r=>r.id!==c.npcParkingId);delete c.npcParkingId}c.trafficRetained=false}
+function rememberNpcParking(c,record,slot){const list=npcParkingList();if(list.length>=npcParkingLimit)return false;const body=c.g.children.find(o=>o.isMesh&&o.material?.color&&!o.userData.cityVehicleAddon),color=body?'#'+body.material.color.getHexString():'#566779',id='npc-park-'+(G.s.npcParkingSeq=(Number(G.s.npcParkingSeq)||0)+1),p=c.g.position;const entry={id,owner:record.id,kind:parkingKind(c),x:p.x,z:p.z,yaw:slot.yaw,color,spaceId:slot.id,hp:c.hp??100,at:G.s.clock||0};list.push(entry);c.npcParkingId=id;c.trafficRetained=true;return true}
+function restoreNpcParking(){for(const r of npcParkingList().slice(-npcParkingLimit)){if(!r||typeof r.id!=='string'||!Number.isInteger(r.kind)||r.kind<0||r.kind>=KINDS.length||!Number.isFinite(r.x+r.z+r.yaw)||G.blocked(r.x,r.z,.8)||G.isWater?.(r.x,r.z)||cars.some(c=>c.npcParkingId===r.id))continue;const c=spawnCar(r.kind,/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#566779',r.x,r.z);c.g.rotation.y=r.yaw;c.g.position.y=G.landHeight?.(r.x,r.z)||0;c.hp=Math.max(1,Math.min(100,r.hp||100));c.registeredOwnerId=r.owner;c.npcParkingId=r.id;c.trafficRetained=true;c.parked=true;G.traffic.parking.restore(c,r.spaceId)}}
+function finishNpcParking(c){const record=c.driverRecord,driver=c.driver,slot=c.curbParking?.slot;if(!record||!driver||!slot||!G.residentAI?.adoptDriver||npcParkingList().length>=npcParkingLimit){G.traffic.parking.release(c);c.parked=false;return false}const side=sideAccess(c,null,2.2);if(!side){G.traffic.parking.release(c);c.parked=false;return false}releaseSeat(driver);G.scene.add(driver);driver.position.copy(side.q);driver.rotation.set(0,c.g.rotation.y,0);for(const leg of driver.legs||[])leg.rotation.set(0,0,0);for(const arm of driver.arms||[])arm.rotation.set(0,0,0);const actor=G.residentAI.adoptDriver(driver,record);if(!actor){driverSeat(c,driver);G.traffic.parking.release(c);c.parked=false;return false}c.driver=null;c.driverRecord=null;c.trafficPath=null;c.flowAnchor=null;c.parked=true;c.registeredOwnerId=record.id;rememberNpcParking(c,record,slot);G.population.remember(record.id,'parked-vehicle');G.events?.emit?.('npc-parking-arrival',{actorId:record.id,vehicleId:c.trafficId,spaceId:slot.id,position:{x:driver.position.x,z:driver.position.z}});save();return true}
+function requestNpcParking(c,point){if(!c?.driver||!c.driverRecord||c.partnerDriver||c===G.car||c===G.ride||c.ks||c.taxi||c.cab||c.booking||c.mine||c.driverDisabled||c.kind?.bike||npcParkingList().length>=npcParkingLimit)return false;const space=G.traffic.parking.request(c,point);if(space){c.npcParkingApproach=true;c.trafficRetained=true;return true}return false}
+function parkingNpcTick(dt){if((npcParkTick-=dt)>0)return;npcParkTick=5;const p=focus(),active=cars.filter(c=>c.npcParkingApproach).length;if(insideStore())return;if(npcParkingList().length>=npcParkingLimit){const old=cars.find(c=>c.npcParkingId&&!c.mine&&c!==G.car&&c!==G.ride&&planar(c.g.position,p)>240&&(G.s.clock||0)-(npcParkingList().find(r=>r.id===c.npcParkingId)?.at??Infinity)>180);if(old){forgetNpcParking(old);old.g.removeFromParent();cars.splice(cars.indexOf(old),1)}}if(active>=2||npcParkingList().length>=npcParkingLimit)return;const eligible=cars.filter(c=>!c.ambient&&!c.ks&&!c.taxi&&!c.mine&&!c.parked&&!c.driverDisabled&&!c.npcParkingApproach&&!c.cab&&c!==G.car&&c!==G.ride&&c.driverRecord&&planar(c.g.position,p)<80&&c.flowAge>10);for(const c of eligible.slice(0,4)){const task=G.residentAI?.getTask?.(c.driverRecord.id),dest=task?.target||c.driverRecord.address;if(dest&&Number.isFinite(dest.x+dest.z)&&planar(dest,c.g.position)<165&&requestNpcParking(c,dest))break}}
+G.npcVehicleParking={request:requestNpcParking,finish:finishNpcParking,get records(){return npcParkingList()}};
+function parkingTick(dt){if(parkingSave!==G.s){parkingSave=G.s;streetFocus=null;for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c.parkingSpawn||c.parkingId||c.npcParkingId){G.traffic.parking.release(c);c.g.removeFromParent();cars.splice(i,1)}}restoreParking();restoreNpcParking();parkingTimer=0}
  if((parkingTimer-=dt)>0)return;parkingTimer=.6;
- for(const c of cars){if(c.parkingId&&(c.dead||c.sunk||c.sinking||c.reg!=null||!c.mine)){forgetParking(c);continue}
+ for(const c of cars){if(c.npcParkingId&&(c.dead||c.sunk||c.sinking||c.mine)){forgetNpcParking(c);continue}if(c.parkingId&&(c.dead||c.sunk||c.sinking||c.reg!=null||!c.mine)){forgetParking(c);continue}
   if((c.playerParked||c.reg!=null&&c.parked)&&c.mine&&c.g?.parent&&!c.dead&&!c.sinking&&!c.sunk){c.g.visible=true;c.trafficRetained=true}if(c.mine&&parkingKind(c)>=0&&c.reg==null&&(c.playerParked||c===G.car||c.parkingId))rememberParking(c)}
 }
 G.vehicleParking={remember:rememberParking,restore:restoreParking,tick:parkingTick,get records(){return parkingList()},get retained(){return cars.filter(c=>c.playerParked&&c.mine).length}};
@@ -238,7 +247,7 @@ function availableEdges(){const n=G.traffic.net();if(edgeSource!==n){edgeSource=
 function roadSpawn(c,p,local){const all=availableEdges(),near=local?all.filter(([a,b])=>Math.hypot((a.x+b.x)/2-p.x,(a.z+b.z)/2-p.z)<110):all;if(!near.length)return false;
  for(let i=0;i<Math.min(120,near.length*4);i++){let [a,b]=pick(near);if(Math.random()<.5)[a,b]=[b,a];const d=planar(a,b),k=.27+Math.random()*.46,l=lanePoints(a,b),x=a.x+(b.x-a.x)*k-l.dz*2.3,z=a.z+(b.z-a.z)*k+l.dx*2.3,gap=planar(p,{x,z});
   if(local&&(gap<18||gap>94)||!local&&gap<120||!G.traffic.dry(x,z)||G.blocked(x,z,1.2)||!G.traffic.free({x,z},l.end)||[...cars,...cops].some(v=>v!==c&&activeVehicle(v)&&planar(v.g.position,{x,z})<8))continue;
-  if(c.driverRecord&&c.driver)G.population?.release?.(c.driver);c.driverRecord=null;c.registeredOwnerId=null;c.driverBindAfter=0;
+  G.traffic.parking.release(c);if(c.driverRecord&&c.driver)G.population?.release?.(c.driver);c.driverRecord=null;c.registeredOwnerId=null;c.driverBindAfter=0;
   if(!c.driver)seatedDriver(c);c.g.visible=true;c.g.position.set(x,G.landHeight?.(x,z)||0,z);c.g.rotation.set(0,Math.atan2(l.dx,l.dz),0);c.flowPrev=a;c.flowAnchor=b;c.trafficPath=[l.end];c.v=0;c.roll=0;c.hp=100;c.dead=0;c.sinking=0;c.sunk=false;c.parked=false;c.trafficRetained=false;c.wait=0;c.blockedT=0;c.policeHold=0;c.localBypass=null;c.trafficWait=0;c.trafficWaitReason=null;c.flowTimer=0;c.flowAge=0;c.speed=c.speed0;c.driverDisabled=false;c.damageActorId=c.damageSource=null;return true;
  }return false}
 let flowRefresh=0,spawnCounter=0;
@@ -288,11 +297,63 @@ function pedestrianContacts(vehicles,dt){const at=focus();if(!at||at.x>=500)retu
 }
 G.vehiclePhysics={sideAccess,ejectBike,beginSink,waterPhysics,bodyOverlap,pedestrianContacts};
 
+// Bounded foot patrols use existing cruiser drivers. Stop at clear curb
+// locations outside intersections, keep the vehicle stationary, and walk back.
+const patrolDistance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+function exitOfficer(k,access=sideAccess(k,null,2.3)){
+ const d=k.driver;if(!access||!d||d.parent!==k.g||G.isWater?.(access.q.x,access.q.z))return false;
+ releaseSeat(d);G.scene.add(d);d.position.copy(access.q);d.position.y=G.landHeight?.(d.position.x,d.position.z)||0;d.rotation.set(0,k.g.rotation.y,0);d.legs?.forEach(l=>l.rotation.set(0,0,0));d.arms?.forEach(a=>a.rotation.set(0,0,0));d.visible=true;
+ k.out=true;k.parked=true;k.v=k.roll=0;k.footAgent={g:d,rid:k.driverRecord?.id,name:k.driverRecord?.name||'Patrol officer',home:k.home,department:k.department,cool:0,down:0,hp:70};return true
+}
+function returnOfficer(k,dt,t,speed=3.4){
+ const d=k.driver,access=sideAccess(k,null,2.3);if(!access||!d?.parent||!k.footAgent)return false;
+ if(patrolDistance(d.position,access.q)>.8){const moving=G.police?.moveToward(k.footAgent,access.q.x,access.q.z,speed,dt);walk(d,!!moving,t);return false}
+ G.scene.remove(d);driverSeat(k,d);k.out=false;k.footAgent=null;k.parked=false;k.routeGoal=null;k.path=null;k.v=k.roll=0;return true
+}
+function stopPatrol(k){if(k.patrol?.shared)G.traffic.parking?.release?.(k);k.patrol=null;k.patrolCooldown=32;k.routeGoal=null;k.path=null;}
+function patrolStep(k,i,dt,t,viewer,mission){
+ if(!G.playing||k.dead||k.sinking||k.sunk||k.playerTaken||k.carjack)return false;
+ k.patrolCooldown??=3+i*2;k.patrolCooldown=Math.max(0,k.patrolCooldown-dt);
+ if(mission){if(k.patrol)stopPatrol(k);return false}
+ const traffic=G.traffic,p=k.g.position;
+ if(!k.patrol&&!k.out&&canSchedule(cops.filter(c=>c.patrol).length,k.patrolCooldown,patrolDistance(p,viewer))){
+  // Keep the same side of the lane. Require body clearance, free pedestrian
+  // access and two short sidewalk waypoints rather than parking in an intersection.
+  const plan=curbPlan(p,k.g.rotation.y,traffic.nearest(p),q=>traffic.poseClear(k,q.stop,q.yaw)&&traffic.free(p,q.roadEntry,1)&&traffic.free(q.roadEntry,q.stop,1)&&[q.side,...q.path].every(a=>!G.blocked(a.x,a.z,.55)&&!G.isWater?.(a.x,a.z))&&[...(G.cars||[]),...cops].every(c=>c===k||!c.g?.parent||!c.g.visible||c.dead||patrolDistance(c.g.position,q.stop)>5));
+  if(plan){
+   const slot=traffic.parking?.request?.(k,plan.stop,{radius:14});let shared=false;
+   if(slot){const ux=Math.sin(slot.yaw),uz=Math.cos(slot.yaw),side={x:slot.x-uz*2.3,z:slot.z+ux*2.3,y:0},path=[{x:side.x-ux*6,z:side.z-uz*6},{x:side.x+ux*6,z:side.z+uz*6},side];
+    if(path.every(q=>!G.blocked(q.x,q.z,.55)&&!G.isWater?.(q.x,q.z))){Object.assign(plan,{stop:{x:slot.x,z:slot.z},side,path,yaw:slot.yaw});shared=true}else traffic.parking.release(k)}
+   k.patrol={...plan,shared,phase:'parking',index:0,elapsed:0,steps:[plan.roadEntry,plan.stop]};k.path=null;k.routeGoal=null;}else k.patrolCooldown=7+i;
+ }
+ const a=k.patrol;if(!a)return false;a.elapsed+=dt;k.light.visible=false;k.responding=false;
+ if(a.phase==='parking'){
+  if(a.elapsed>(a.shared?25:14)||!a.steps.length){stopPatrol(k);k.parked=false;return false}
+  const status=a.shared?traffic.parking.step(k,dt):traffic.stepVehicle(k,a.steps[0],dt,4,{points:a.steps});if(status==='unavailable'){stopPatrol(k);k.parked=false;return false}if(status==='arrived'||status==='parked'){if(a.shared)a.steps.length=0;else a.steps.shift();if(!a.steps.length){
+   const access=sideAccess(k,null,2.3);if(!exitOfficer(k,access)){stopPatrol(k);k.parked=false;return false}
+   a.phase='walking';a.elapsed=0;a.index=0;G.events?.emit?.('foot-patrol',{unitId:k.trafficId,actorId:k.driverRecord?.id,state:'dismounted',position:{x:p.x,z:p.z}})}}
+  return true
+ }
+ if(a.phase==='walking'){
+  if(!k.out||!k.footAgent){stopPatrol(k);return false}
+  if(k.footAgent.down){a.phase='returning';a.elapsed=0;return true}
+  if(a.elapsed>22||a.index>=a.path.length){a.phase='returning';a.elapsed=0;return true}
+  const d=k.driver,q=a.path[a.index];if(patrolDistance(d.position,q)<.8){a.index++;return true}
+  const moving=G.police?.moveToward(k.footAgent,q.x,q.z,2.1,dt);walk(d,!!moving,t);G.police?.offerFootContact?.(k.footAgent);return true
+ }
+ if(a.phase==='returning'){
+  if(k.footAgent?.down){k.footAgent.down=Math.max(0,k.footAgent.down-dt);return true}
+  if(returnOfficer(k,dt,t)){G.events?.emit?.('foot-patrol',{unitId:k.trafficId,actorId:k.driverRecord?.id,state:'reboarded',position:{x:p.x,z:p.z}});stopPatrol(k)}
+  return true
+ }
+ return false
+}
+G.footPatrol={step:patrolStep,exitOfficer,returnOfficer,get active(){return cops.filter(k=>k.patrol)},get cap(){return PATROL_LIMIT}};
 G.hooks.push((dt,t)=>{parkingTick(dt);stepCarjack(dt,t);G.policeAction=null;const h=G.ride?G.ride.g.position:G.hero.position,me=G.car?G.car.g.position:h;
  // Every NPC drives along the shared graph; density is persisted. Cold districts use coarse updates.
  if((flowRefresh-=dt)<=0){flowRefresh=.75;refreshDensity()}
- const traffic=G.traffic,vehicles=[...cars,...cops,...(G.emergencyServices?.vehicles||[])];let civilianRouteBudget=5,policeRouteBudget=2;for(const [g,state] of seatStates)if(g.parent!==state.vehicle.g)releaseSeat(g);for(const v of vehicles){if(v.g.visible)syncSeats(v);v.policeHold=Math.max(0,(v.policeHold||0)-dt);v.ejectCooldown=Math.max(0,(v.ejectCooldown||0)-dt);waterPhysics(v,dt,t);if(v.impactV>.2&&!v.dead&&!v.sinking&&!v.sunk){const p=v.g.position,force=v.impactV*dt;move(p,Math.sin(v.impactYaw)*force,Math.cos(v.impactYaw)*force,v.kind?.bike?.75:1.1);v.impactV*=Math.exp(-dt*8);waterPhysics(v,0,t)}}traffic.update(dt,vehicles);for(const k of cops)bindDriver(k,'police');
- for(const c of cars){bindDriver(c);if(!c.g.parent||c.dead||c.sunk||c.sinking||c.carjack||c===G.car||c===G.ride||G.rideApp?.trip?.c===c||c.parked||c.driverDisabled||!c.driver||!c.g.visible)continue;const p=c.g.position,near=planar(p,me)<155;
+ const traffic=G.traffic,vehicles=[...cars,...cops,...(G.emergencyServices?.vehicles||[])];let civilianRouteBudget=5,policeRouteBudget=2;for(const [g,state] of seatStates)if(g.parent!==state.vehicle.g)releaseSeat(g);for(const v of vehicles){if(v.g.visible)syncSeats(v);v.policeHold=Math.max(0,(v.policeHold||0)-dt);v.ejectCooldown=Math.max(0,(v.ejectCooldown||0)-dt);waterPhysics(v,dt,t);if(v.impactV>.2&&!v.dead&&!v.sinking&&!v.sunk){const p=v.g.position,force=v.impactV*dt;move(p,Math.sin(v.impactYaw)*force,Math.cos(v.impactYaw)*force,v.kind?.bike?.75:1.1);v.impactV*=Math.exp(-dt*8);waterPhysics(v,0,t)}}traffic.update(dt,vehicles);parkingNpcTick(dt);for(const k of cops)bindDriver(k,'police');
+ for(const c of cars){if(c.ks)continue;bindDriver(c);if(c.npcParkingApproach){const r=traffic.parking.step(c,dt);if(r==='parked'){c.npcParkingApproach=false;finishNpcParking(c)}else if(r==='unavailable'){c.npcParkingApproach=false;c.trafficRetained=false;c.parked=false;c.trafficPath=null;c.flowAnchor=null}continue}if(!c.g.parent||c.dead||c.sunk||c.sinking||c.carjack||c===G.car||c===G.ride||G.rideApp?.trip?.c===c||c.parked||c.driverDisabled||!c.driver||!c.g.visible)continue;const p=c.g.position,near=planar(p,me)<155;
   c.flowAge=(c.flowAge||0)+dt;let step=dt;if(!near){c.flowTimer=(c.flowTimer||0)+dt;if(c.flowTimer<.19)continue;step=Math.min(.25,c.flowTimer);c.flowTimer=0}else c.flowTimer=0;
   if(!c.trafficPath?.length){if(civilianRouteBudget<=0){c.roll=0;continue}civilianRouteBudget--;if(!continueFlow(c)){c.roll=0;c.flowAnchor=null;c.flowFail=(c.flowFail||0)+step;if(c.ambient&&!retained(c)&&!near&&c.flowFail>4)roadSpawn(c,focus(),false);continue}c.flowFail=0}
   const target=c.trafficPath[0],before={x:p.x,z:p.z};const result=traffic.stepVehicle(c,target,step,traffic.driveSpeed(c,c.speed||12),{points:c.trafficPath});
@@ -307,7 +368,7 @@ G.hooks.push((dt,t)=>{parkingTick(dt);stepCarjack(dt,t);G.policeAction=null;cons
   if(f.t<=0&&(planar(p,me)>70||planar(p,me)>24&&!G.los(p,me))){const record=G.population?.forMesh(f.g)||f.record;if(record&&Number.isInteger(record.id))G.population.memory(record.id).location={x:p.x,z:p.z};G.scene.remove(f.g);G.population?.release?.(f.g);f.done=true}}
  flee=flee.filter(f=>!f.done);
  const c=G.car;
- if(c&&G.rideApp?.trip?.c!==c){c.roll=0;const modal=!document.getElementById('panel').hidden||G.phoneOpen||G.wheelOpen||G.paused||G.minigameActive;if(modal)neutralInput();const k=G.keys,throttle=modal?(c.v>0?-1:c.v<0?1:0):c.policeHold>0?(c.v>0?-1:0):(gas||k.w||k[' '])?1:(brake||k.s)?-1:0,steer=modal?0:(k.a?1:0)-(k.d?1:0);c.v+=throttle*(throttle<0&&c.v>0?17:c.kind.bike?11:8)*dt;c.v*=1-dt*(throttle?.22:.55);c.v=Math.max(-Math.min(8,G.traffic.capOf(c)),Math.min(G.traffic.capOf(c),c.v));if(modal&&Math.abs(c.v)<2)c.v=0;if(c.policeHold>0)c.v=Math.max(0,c.v);c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,dt*(c.kind.bike?7:3.5));c.g.rotation.order='YXZ';const priorYaw=c.g.rotation.y;c.g.rotation.y+=c.st*dt*(c.kind.bike?2.3:1.65)*Math.max(-1,Math.min(1,c.v/7))*(1-Math.min(.45,Math.abs(c.v)/70));
+ if(c&&G.rideApp?.trip?.c!==c){c.roll=0;const modal=!document.getElementById('panel').hidden||G.phoneOpen||G.wheelOpen||G.paused||G.minigameActive||G.cinematicInputLocked?.();if(modal)neutralInput();const k=G.keys,throttle=modal?(c.v>0?-1:c.v<0?1:0):c.policeHold>0?(c.v>0?-1:0):(gas||k.w||k[' '])?1:(brake||k.s)?-1:0,steer=modal?0:(k.a?1:0)-(k.d?1:0);c.v+=throttle*(throttle<0&&c.v>0?17:c.kind.bike?11:8)*dt;c.v*=1-dt*(throttle?.22:.55);c.v=Math.max(-Math.min(8,G.traffic.capOf(c)),Math.min(G.traffic.capOf(c),c.v));if(modal&&Math.abs(c.v)<2)c.v=0;if(c.policeHold>0)c.v=Math.max(0,c.v);c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,dt*(c.kind.bike?7:3.5));c.g.rotation.order='YXZ';const priorYaw=c.g.rotation.y;c.g.rotation.y+=c.st*dt*(c.kind.bike?2.3:1.65)*Math.max(-1,Math.min(1,c.v/7))*(1-Math.min(.45,Math.abs(c.v)/70));
   if(G.traffic.poseClear(c,c.g.position,priorYaw)&&!G.traffic.poseClear(c,c.g.position,c.g.rotation.y)||vehicles.some(o=>o!==c&&activeVehicle(o)&&planar(c.g.position,o.g.position)<5.2&&G.traffic.overlapAt(c,c.g.position,o,o.g.position,c.g.rotation.y)>G.traffic.overlapAt(c,c.g.position,o,o.g.position,priorYaw)+.015))c.g.rotation.y=priorYaw;
   /* weight: the body leans out of turns and dips when braking; the car keeps sliding the way it was going */
   c.lean=(c.lean||0)+((c.kind.bike?.012:-.0042)*c.st*c.v-(c.lean||0))*Math.min(1,dt*4);c.pitch=(c.pitch||0)+((c.v>1?-throttle*(throttle<0?-.04:.022):0)-(c.pitch||0))*Math.min(1,dt*5);c.g.rotation.z=c.lean;c.g.rotation.x=c.pitch;
@@ -325,10 +386,11 @@ G.hooks.push((dt,t)=>{parkingTick(dt);stepCarjack(dt,t);G.policeAction=null;cons
    if(k.sinking||k.sunk){if(k.out&&k.driver?.parent===G.scene){const d=k.driver.position,q=G.shorePoint?.(d.x,d.z)||k.home;if(q&&G.isWater?.(d.x,d.z)){G.police?.moveToward(k.footAgent,q.x,q.z,3,dt);walk(k.driver,true,t)}else walk(k.driver,false,t)}return}
    if(!k.init){k.home={...route[0]};const j=G.police?.jurisdictionAt(k.home);k.department=j?.department;k.precinct=j?.precinct;p.set(route[0].x,0,route[0].z);k.init=true;k.g.visible=true;k.routeIndex=1}
    if(k.carjack)return;
-   const mission=G.dispatch?.missionFor?.(k);if(k.playerTaken||G.car===k){const officer=k.driver;
+   const mission=G.dispatch?.missionFor?.(k);if(k.playerTaken||G.car===k){if(k.patrol)stopPatrol(k);const officer=k.driver;
     if(officer?.parent===G.scene&&k.footAgent){if(mission)G.police?.footResponse?.(k.footAgent,G.dispatch.targetFor(k)||mission.position,dt,t,mission);
      else if(G.car!==k&&G.ride!==k&&!G.ragdoll?.bodies?.has?.(officer)&&!k.footAgent.down){if(officer.position.distanceTo(p)>2.8){G.police?.moveToward(k.footAgent,p.x,p.z,4,dt);walk(officer,true,t)}else{driverSeat(k,officer);k.out=false;k.footAgent=null;k.playerTaken=false;k.mine=k.hot=k.parked=false;k.routeGoal=null;k.path=null}}}
     k.light.visible=false;return}
+   if(patrolStep(k,i,dt,t,me,mission))return;
    k.responding=!!mission;k.contactHold=Math.max(0,(k.contactHold||0)-dt);if(k.contactHold>0&&!k.responding&&!k.out){k.roll=0;k.light.visible=false;return}
    const visible=k.responding&&G.dispatch?.hasContact?.(k,mission);
    if(visible)seen=true;
@@ -338,11 +400,10 @@ G.hooks.push((dt,t)=>{parkingTick(dt);stepCarjack(dt,t);G.policeAction=null;cons
    if(!k.responding){k.stall=0;k.halt=0;k.routeRetry=0}
    // Park and walk when close, when the road ends short of the scene, or when the car cannot get any nearer.
    const wantsFoot=onFootTarget&&(gap<15||gap<60&&!k.path?.length&&k.routeGoal!=null||(k.halt||0)>10);
-   if(wantsFoot&&!k.out){const d=k.driver;releaseSeat(d);k.g.remove(d);G.scene.add(d);d.position.copy(p);d.position.x+=1.8;d.position.y=0;d.legs.forEach(l=>l.rotation.x=0);d.arms.forEach(a=>a.rotation.x=0);k.out=true;k.footAgent={g:d,rid:k.driverRecord?.id,name:k.driverRecord?.name||'Patrol officer',home:k.home,department:k.department,cool:0,down:0,hp:70};k.roll=0;}
-   if(k.out){const d=k.driver;if(k.footAgent.down>0){k.footAgent.down=Math.max(0,k.footAgent.down-dt);if(k.footAgent.down>0)return;k.footAgent.hp=70;d.rotation.x=d.rotation.z=0;d.position.y=0}
+   if(wantsFoot&&!k.out)exitOfficer(k);
+   if(k.out){const d=k.driver;if(k.footAgent?.down>0){k.footAgent.down=Math.max(0,k.footAgent.down-dt);if(k.footAgent.down>0)return;k.footAgent.hp=70;d.rotation.x=d.rotation.z=0;d.position.y=0}
     if(k.responding&&onFootTarget){G.police?.footResponse(k.footAgent,goal,dt,t,mission);k.light.visible=true;return}
-    if(d.position.distanceTo(p)>2.8){G.police?.moveToward(k.footAgent,p.x,p.z,5,dt);walk(d,true,t);k.light.visible=k.responding;return}
-    G.scene.remove(d);driverSeat(k,d);k.out=false;k.footAgent=null;k.routeGoal=null;
+    if(!returnOfficer(k,dt,t,5)){k.light.visible=k.responding;return}
    }
    const goalKey=k.responding?Math.round(goal.x/8)+','+Math.round(goal.z/8):goal.x+','+goal.z;
    if(k.responding&&!k.path?.length&&(k.routeRetry=(k.routeRetry||0)+dt)>2){k.routeGoal=null;k.routeRetry=0}

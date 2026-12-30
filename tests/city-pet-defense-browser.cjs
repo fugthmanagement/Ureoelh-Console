@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),{serve}=require('./vector-browser.cjs');
+(async()=>{const server=await serve(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});
+try{const page=await browser.newPage({viewport:{width:760,height:420},isMobile:true,hasTouch:true,serviceWorkers:'block'}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());
+ await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded',timeout:120000});await page.waitForSelector('#loading',{state:'detached',timeout:120000});await page.evaluate(()=>document.querySelector('#gs [data-a=new]').click());await page.waitForFunction(()=>window.__city?.playing&&window.__city.pets?.refresh&&window.__city.events&&window.__city.injury);
+ const result=await page.evaluate(()=>{const G=window.__city;G.endCine();G.s.settings.pauseOnFocus=false;G.hero.position.set(22,0,22);G.pets.refresh();const linked=G.pets.linked,pet=linked[0];if(!pet)throw Error('No actual linked pet');
+ const owner=pet.owner,ids=new Set(linked.map(s=>s.ownerId)),attacker=G.people.find(n=>Number.isInteger(n.rid)&&!ids.has(n.rid)&&n.g.parent===G.scene&&!n.dead&&!n.down&&!n.vehicle);if(!attacker)throw Error('No physical unrelated actor');
+ G.s.pets=['shepherd'];G.s.dog='shepherd';G.pets.setDog('shepherd');const playerDog=G.pets.dog;playerDog.position.set(22.6,0,22);owner.g.position.set(24,0,22);pet.g.position.set(23.7,0,22);attacker.g.position.set(24.7,0,22);
+ const events=[];G.events.on('pet-defense',e=>events.push(e));attacker.angry=true;G.pets.tick(.1,1);const noRandom=playerDog.userData.petDefense.target===null&&pet.g.userData.petDefense.target===null;
+ G.worldDamage(owner,5,'npc',{actorId:attacker.rid,from:attacker.g.position,region:'core'});const state=pet.g.userData.petDefense,guard=state.target===attacker.rid&&pet.g.userData.barkMarker?.visible,unrelated=playerDog.userData.petDefense.target===null;
+ const before=attacker.hp??100;G.pets.tick(.6,2);G.pets.tick(1.3,3);G.pets.tick(.1,3.1);const after=attacker.hp??100,bounded=events.filter(e=>e.state==='contact'&&e.ownerId===owner.rid).length;
+ // Actual NPC damage to the player triggers only the player's own companion.
+ attacker.g.position.set(23.1,0,22);playerDog.position.set(22.2,0,22);G.injury.damagePlayer(4,{source:'npc',actorId:attacker.rid,from:attacker.g.position,region:'core'});const playerGuard=playerDog.userData.petDefense.target===attacker.rid;
+ attacker.g.position.set(44,0,22);G.pets.tick(.2,4);const separated=playerDog.userData.petDefense.target===null;
+ const savedOwner=G.s.npcPetOwners.some(s=>s.ownerId===owner.rid),unique=new Set(linked.map(s=>s.ownerId)).size===linked.length;
+ G.playing=false;return {linked:linked.length,ownerId:owner.rid,attackerId:attacker.rid,noRandom,guard,unrelated,before,after,bounded,playerGuard,separated,savedOwner,unique,events}
+ });
+ console.log(JSON.stringify(result,null,2));assert.ok(result.linked>0&&result.unique&&result.savedOwner&&result.noRandom&&result.guard&&result.unrelated);assert.ok(result.after<result.before&&result.bounded===2);assert.ok(result.playerGuard&&result.separated);assert.deepEqual(errors,[]);console.log('PASS actual City native owner hit, linked pet guard/contact, player pet only actual conflict, separation');
+}finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exit(1)});

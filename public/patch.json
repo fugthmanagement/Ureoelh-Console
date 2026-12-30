@@ -1,8 +1,14 @@
 {
-  "patch": "33.6",
-  "updated": "2026-12-30T21:20:24.814931Z",
+  "patch": "33.7",
+  "updated": "2026-12-30T21:34:14.672882Z",
   "branch": "main",
   "notes": [
+    "Maverick City 33.7: unified cinematic input lock and unobstructed smooth camera, letterbox and subtitle-only presentation, skip and restored control.",
+    "Reusable logical curb parking spaces, physical approach and NPC driver exits into persistent resident life; Tay mission uses actual available curb spots.",
+    "Bounded patrol cruiser stops and officer foot routes, collision checks, actual evidence-based searching and return to original cruiser.",
+    "Contextual fictional melee labels and shared contact actions (punch, stomp, handheld prop or knife, actual aimed shot), non-graphic pose transitions and unchanged armor/health balance.",
+    "Owner-linked pet reactions to actual witnessed game events, bounded bark/defense and return behavior.",
+    "Fuller original loc hair geometry with scalp clearance, shared one-mesh art and existing style identities; updated social app surfaces and compact phone settings with persistent event dedupe, gallery and actual observed photos.",
     "Maverick City 33.6: original Central Police precinct with public desk, interviews, physical holding cells and persistent player booking/release.",
     "Traffic: selectable normal, express and chaotic arcade driving, vehicle-specific caps, district signposted symbolic speed limits, ride premiums, contact damage, observed crash reporting and easier blocked-vehicle recovery.",
     "Full map and shared vehicle destination picker with route preview, street geometry, scaled visual markers and legend; manual and mission routing stays distinct.",
@@ -333,9 +339,15 @@
       ]
     },
     "citybreakout": {
-      "version": 13,
-      "updated": "2026-12-30T21:20:24.814931Z",
+      "version": 14,
+      "updated": "2026-12-30T21:34:14.672882Z",
       "notes": [
+        "Maverick City 33.7: unified cinematic input lock and unobstructed smooth camera, letterbox and subtitle-only presentation, skip and restored control.",
+        "Reusable logical curb parking spaces, physical approach and NPC driver exits into persistent resident life; Tay mission uses actual available curb spots.",
+        "Bounded patrol cruiser stops and officer foot routes, collision checks, actual evidence-based searching and return to original cruiser.",
+        "Contextual fictional melee labels and shared contact actions (punch, stomp, handheld prop or knife, actual aimed shot), non-graphic pose transitions and unchanged armor/health balance.",
+        "Owner-linked pet reactions to actual witnessed game events, bounded bark/defense and return behavior.",
+        "Fuller original loc hair geometry with scalp clearance, shared one-mesh art and existing style identities; updated social app surfaces and compact phone settings with persistent event dedupe, gallery and actual observed photos.",
         "Maverick City 33.6: original Central Police precinct with public desk, interviews, physical holding cells and persistent player booking/release.",
         "Traffic: selectable normal, express and chaotic arcade driving, vehicle-specific caps, district signposted symbolic speed limits, ride premiums, contact damage, observed crash reporting and easier blocked-vehicle recovery.",
         "Full map and shared vehicle destination picker with route preview, street geometry, scaled visual markers and legend; manual and mission routing stays distinct.",

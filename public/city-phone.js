@@ -1,8 +1,8 @@
 // Two ride-share apps use the same saved map pins. Cabby is a conventional taxi;
 // No Step is a fictional premium service that accepts risky in-game bookings.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,say,panel,save} from './city3d.js?v=306';
-import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=306';
+import {G,PLACES,say,panel,save} from './city3d.js?v=307';
+import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=307';
 let trip=null,track=null,booking=null,rideSeen=null,rideSave=null;
 const current=()=>G.ride||G.car,here=()=>(current()?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const services={cabby:{name:'Cabby',icon:'🚕',color:'#f0b32a',base:5,rate:25,cruise:15},nostep:{name:'No Step',icon:'◆',color:'#8a5cf7',base:18,rate:14,cruise:35}};

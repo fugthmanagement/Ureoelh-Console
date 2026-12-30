@@ -16,12 +16,12 @@ await page.waitForTimeout(1500);await snap('2-clerk');await talk();
 await press('Call Tay');await talk();assert.equal(await st(),'wait');
 // Save, reload, Continue: the mission resumes at the same beat with its cast rebuilt.
 await page.evaluate(()=>window.__city.writeSaveSlot(1));await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('#loading',{state:'detached',timeout:90000});await page.getByRole('button',{name:/continue/i}).first().click();await page.waitForFunction(()=>window.__city?.chapterOne?.ride,null,{timeout:60000});assert.equal(await st(),'wait');
-await page.waitForTimeout(6000);await goto(-77,110);await press('Get in');await talk();await page.waitForTimeout(1500);await snap('3-ride');
+await page.waitForFunction(()=>{const G=window.__city;return G.traffic.parking.state(G.chapterOne.ride)?.phase==='parked'},null,{timeout:120000});const pickup=await page.evaluate(()=>window.__city.chapterOne.ride.g.position.toArray());await goto(pickup[0]+2,pickup[2]);await press('Get in');await talk();await page.waitForTimeout(1500);await snap('3-ride');
 await choose(/sorry/i);await talk();
 for(let i=0;i<200&&await st()==='ride';i++){await talk();await page.waitForTimeout(500)}
 assert.equal(await st(),'arrive');await talk();
 const door=await page.evaluate(()=>({x:-88+0,z:0}));
-await page.evaluate(async()=>{const m=await import('/city3d.js?v=306');const d=m.PLACES.home.door;window.__city.hero.position.set(d.x,0,d.z+2)});
+await page.evaluate(async()=>{const m=await import('/city3d.js?v=307');const d=m.PLACES.home.door;window.__city.hero.position.set(d.x,0,d.z+2)});
 await press('Go inside');await page.waitForFunction(()=>window.__city.chapterOne.scene,null,{timeout:30000});await page.waitForTimeout(2000);await snap('4-reunion');await talk();
 await choose(/groceries/i);await talk();assert.equal(await st(),'explore');
 for(const [x,z] of [[-4,-3],[-.5,-3.8],[2.4,.8]]){const p=await page.evaluate(([x,z])=>window.__city.chapterOne.homePoint(x,z),[x,z]);await goto(p.x,p.z);await press('bed|closet|Sit');await page.waitForTimeout(600);if(x>0)await snap('5-table');await talk()}

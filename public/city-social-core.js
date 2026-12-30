@@ -15,7 +15,7 @@ export function socialState(save){let s=save.citySocial;if(!s||s.v!==1||!Array.i
 export function trim(save){const s=socialState(save);s.photos=s.photos.filter(validPhoto).slice(0,LIMITS.photos);while(s.photos.reduce((n,p)=>n+p.img.length,0)>LIMITS.mediaBytes)s.photos.pop();
  const ids=new Set(s.photos.map(p=>p.id));s.posts=s.posts.filter(p=>p&&actorId(p.author)&&typeof p.id==='string').slice(0,LIMITS.posts);
  // Photos can age out; retain the event/post caption rather than a broken image.
- for(const p of s.posts){if(p.photo&&!ids.has(p.photo)){p.photo=null;p.mediaExpired=true}p.comments=Array.isArray(p.comments)?p.comments.filter(c=>actorId(c?.author)&&typeof c.text==='string').slice(0,LIMITS.comments):[]}
+ for(const p of s.posts){if(p.author==='player'&&p.key?.startsWith('player-photo:')){const photo=s.photos.find(x=>'player-photo:'+x.id===p.key);if(photo)photo.shared=true}if(p.photo&&!ids.has(p.photo)){p.photo=null;p.mediaExpired=true}p.comments=Array.isArray(p.comments)?p.comments.filter(c=>actorId(c?.author)&&typeof c.text==='string').slice(0,LIMITS.comments):[]}
  s.seen=s.seen.filter(x=>typeof x==='string').slice(-LIMITS.seen);s.follows=[...new Set(s.follows.filter(x=>actorId(x)&&x!=='player'))].slice(-LIMITS.follows);s.likes=[...new Set(s.likes.filter(x=>s.posts.some(p=>p.id===x)))];s.audience=[...new Set(s.audience.filter(x=>actorId(x)&&x!=='player'))].slice(-LIMITS.follows);return s
 }
 export function addPhoto(save,{img,place,at,owner='player',subjectId=null,attitude=null,source='Camera'}={}){
@@ -28,8 +28,8 @@ export function addPost(save,{key,author,kind,place,at,caption,photo=null,commen
  s.seen.push(k);s.posts.unshift(post);trim(save);return post
 }
 export function sharePhoto(save,id,caption,comments=[]){
- const s=socialState(save),p=s.photos.find(p=>p.id===id&&p.owner==='player');if(!p||p.attitude&&p.attitude!=='pose'||p.subjectId!==null&&p.attitude!=='pose')return null;
- return addPost(save,{key:'player-photo:'+id,author:'player',kind:'photo',place:p.place,at:save.clock,caption:text(caption,220)||'Out in '+(p.place||'Maverick City')+'.',photo:id,comments})
+ const s=socialState(save),p=s.photos.find(p=>p.id===id&&p.owner==='player');if(!p||p.shared||p.attitude&&p.attitude!=='pose'||p.subjectId!==null&&p.attitude!=='pose')return null;
+ const post=addPost(save,{key:'player-photo:'+id,author:'player',kind:'photo',place:p.place,at:save.clock,caption:text(caption,220)||'Out in '+(p.place||'Maverick City')+'.',photo:id,comments});if(post)p.shared=true;return post
 }
 export function reactLike(save,id){const s=socialState(save);if(!s.posts.some(p=>p.id===id))return false;const i=s.likes.indexOf(id);if(i>=0){s.likes.splice(i,1);return false}s.likes.push(id);return true}
 export function follow(save,id){const s=socialState(save);if(!actorId(id)||id==='player')return false;const i=s.follows.indexOf(id);if(i>=0){s.follows.splice(i,1);return false}s.follows.push(id);trim(save);return true}
@@ -57,7 +57,12 @@ const comments={
  rain:['Bring that umbrella next time!','Hope it clears up soon.','Stay dry.','Rain changes the whole mood.','Get somewhere warm.'],
  default:['Love this.','Hope your day goes well.','That’s the city for you.','Take care out there.','Looking good!','Enjoy the moment.','Good to see an update.','Keep it moving.','Stay up.','Nice one.','See you around.']
 };
-function variant(list,key,last=[]){const start=hash(key)%list.length;for(let i=0;i<list.length;i++){const v=list[(start+i)%list.length];if(!last.includes(v))return v}return list[start]}
-export function generateCaption(kind,{key,place,prior=[]}={}){const list=templates[kind]||templates.walk,expanded=list.map(v=>v.replaceAll('{p}',text(place,60)||'Maverick City'));return variant(expanded,key+':caption',prior)}
-export function generateComments(kind,author,ids,key,prior=[]){const pool=comments[kind]||comments.default,used=prior.slice(-8),out=[];for(const id of [...new Set(ids.filter(actorId))]){if(id===author||out.length>=3)continue;const value=variant(pool,key+':'+id,used);used.push(value);out.push({author:id,text:value})}return out}
+function variant(list,key,last=[],strict=false){const start=hash(key)%list.length;for(let i=0;i<list.length;i++){const v=list[(start+i)%list.length];if(!last.includes(v))return v}return strict?null:list[start]}
+export function generateCaption(kind,{key,place,prior=[],strict=false}={}){const list=templates[kind]||templates.walk,expanded=list.map(v=>v.replaceAll('{p}',text(place,60)||'Maverick City'));return variant(expanded,key+':caption',prior,strict)}
+export function generateComments(kind,author,ids,key,prior=[]){const pool=comments[kind]||comments.default,used=prior.slice(-12),out=[];for(const id of [...new Set(ids.filter(actorId))]){if(id===author||out.length>=3)continue;const value=variant(pool,key+':'+id,used,true);if(!value)continue;used.push(value);out.push({author:id,text:value})}return out}
 export const eventKind=k=>['conflict','traffic','police','pursuit','emergency'].includes(k);
+
+// Shared finite read projections; skin changes never copy the source state.
+export function authorPhotos(save,id){if(!actorId(id))return [];return socialState(save).photos.filter(p=>p.owner===id)}
+export function recentAuthors(save,limit=10){return [...new Set(socialState(save).posts.map(p=>p.author).filter(actorId))].slice(0,Math.max(0,Math.min(20,Number(limit)||0)))}
+export function distinctRecentCaption(save,kind,place,key){const history=socialState(save).posts.filter(p=>p.kind===kind&&p.place===place).map(p=>p.caption);return generateCaption(kind,{key,place,prior:history,strict:true})}

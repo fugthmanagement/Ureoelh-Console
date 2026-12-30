@@ -1,8 +1,8 @@
 // Actual city events -> a bounded identity-indexed memory ledger. No time-based
 // event generation: offscreen plans, denied transactions, and rumours are not facts.
-import {G} from './city3d.js?v=306';
-import {DISTRICT_CENTERS} from './city-population.js?v=306';
-import {addFact,factsFor,factStore,dayAt,normalizedActor,validActor,describeFact,factTitle} from './city-resident-facts-core.js?v=306';
+import {G} from './city3d.js?v=307';
+import {DISTRICT_CENTERS} from './city-population.js?v=307';
+import {addFact,factsFor,factStore,dayAt,normalizedActor,validActor,describeFact,factTitle} from './city-resident-facts-core.js?v=307';
 const now=()=>Number(G.s.clock)||0,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 const identity=id=>{id=normalizedActor(id);return id==='player'||id!==null&&G.population?.records?.[id]?id:null};
 const role=(id,r)=>{id=identity(id);return id===null?[]:[{id,role:r}]};
