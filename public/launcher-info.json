@@ -1,0 +1,218 @@
+{
+  "qicube": {
+    "summary": "Awaken in a storm and explore a realm of cultivation, crafting, companions and survival.",
+    "highlights": [
+      "Cultivation adventure",
+      "Exploration and crafting",
+      "Local journey saves"
+    ]
+  },
+  "murim": {
+    "summary": "Start a cultivation journey, explore towns and wilderness, form sects, train martial arts and develop a living territory.",
+    "highlights": [
+      "Martial realms",
+      "Factions and companions",
+      "Multiple save slots"
+    ]
+  },
+  "circuit": {
+    "summary": "Take on neon roads, manage speed through traffic and tune your driving style.",
+    "highlights": [
+      "Traffic driving",
+      "Customizable cars",
+      "Arcade challenges"
+    ]
+  },
+  "snake": {
+    "summary": "Guide your serpent through a luminous grid, grow your score and survive increasingly tight turns.",
+    "highlights": [
+      "Classic arcade",
+      "Fast rounds",
+      "High scores"
+    ]
+  },
+  "soccer": {
+    "summary": "Build your team and compete across league and cup modes with full eleven-a-side soccer action.",
+    "highlights": [
+      "Team play",
+      "League and cup modes",
+      "Career records"
+    ]
+  },
+  "fps": {
+    "summary": "Enter 3D bot arenas with different objectives, custom loadouts and offline career progression.",
+    "highlights": [
+      "Offline bot battles",
+      "Multiple arena modes",
+      "Career and loadouts"
+    ]
+  },
+  "rpg": {
+    "summary": "Explore a dungeon, uncover relics, develop your character and find a path out.",
+    "highlights": [
+      "Dungeon exploration",
+      "Role-playing progression",
+      "Relic collection"
+    ]
+  },
+  "rush": {
+    "summary": "Keep a kitchen moving by preparing dishes and serving customers before they lose patience.",
+    "highlights": [
+      "Time management",
+      "Cooking and orders",
+      "Score challenges"
+    ]
+  },
+  "hoops": {
+    "summary": "Play five-on-five basketball and work toward wins across leagues and cups.",
+    "highlights": [
+      "Team basketball",
+      "League and cup",
+      "Sports records"
+    ]
+  },
+  "football": {
+    "summary": "Control a football squad, advance through downs and manage team play.",
+    "highlights": [
+      "American football",
+      "Down-based plays",
+      "Team competition"
+    ]
+  },
+  "tennis": {
+    "summary": "Play singles matches and work through games and sets.",
+    "highlights": [
+      "Singles tennis",
+      "Games and sets",
+      "Score progression"
+    ]
+  },
+  "blocks": {
+    "summary": "Aim the paddle and keep the ball moving until the wall of blocks is cleared.",
+    "highlights": [
+      "Arcade reflexes",
+      "Brick-breaking",
+      "Quick sessions"
+    ]
+  },
+  "match": {
+    "summary": "Swap nearby crystals, build matching lines and chase combinations.",
+    "highlights": [
+      "Match-three puzzle",
+      "Quick rounds",
+      "Score challenge"
+    ]
+  },
+  "citybreakout": {
+    "summary": "A mobile-first open-city adventure following Mael through neighborhoods, familiar faces, local businesses, story missions and a persistent city simulation.",
+    "highlights": [
+      "Open city and districts",
+      "Character-driven missions",
+      "Vehicles and local saves"
+    ]
+  },
+  "farm": {
+    "summary": "Grow and harvest produce, serve visitors and bring farm helpers into your operation.",
+    "highlights": [
+      "Farming management",
+      "Customer sales",
+      "Helpers"
+    ]
+  },
+  "marbles": {
+    "summary": "Sort marbles by color, plan each transfer and bring order to the puzzle.",
+    "highlights": [
+      "Color sorting",
+      "Casual puzzles",
+      "Relaxed play"
+    ]
+  },
+  "bus": {
+    "summary": "Match waiting passengers to the correct buses to clear the queue.",
+    "highlights": [
+      "Passenger matching",
+      "Casual strategy",
+      "Quick sessions"
+    ]
+  },
+  "parking": {
+    "summary": "Move vehicles through a cramped parking lot and find the way out.",
+    "highlights": [
+      "Sliding puzzles",
+      "Vehicle planning",
+      "Casual challenge"
+    ]
+  },
+  "color": {
+    "summary": "Bring flowers to life by painting their numbered petals.",
+    "highlights": [
+      "Numbered painting",
+      "Creative casual play",
+      "Relaxed activity"
+    ]
+  },
+  "words": {
+    "summary": "Work out a hidden phrase using letter choices and clues.",
+    "highlights": [
+      "Word puzzles",
+      "Letter choices",
+      "Casual rounds"
+    ]
+  },
+  "screws": {
+    "summary": "Remove the colored bolts in a sensible sequence to complete the puzzle.",
+    "highlights": [
+      "Logic puzzles",
+      "Color matching",
+      "Casual challenge"
+    ]
+  },
+  "pixels": {
+    "summary": "Match colored tiles to uncover a pixel illustration.",
+    "highlights": [
+      "Pixel art",
+      "Color matching",
+      "Relaxed puzzle"
+    ]
+  },
+  "territory": {
+    "summary": "Expand a pocket kingdom by capturing neighboring territories and planning your next move.",
+    "highlights": [
+      "Territory strategy",
+      "Army management",
+      "Casual battles"
+    ]
+  },
+  "cards": {
+    "summary": "Play color or number matches against a computer rival.",
+    "highlights": [
+      "Card matching",
+      "Computer opponent",
+      "Quick rounds"
+    ]
+  },
+  "crew": {
+    "summary": "Complete repair tasks before time runs out to keep the ship operational.",
+    "highlights": [
+      "Timed repairs",
+      "Task management",
+      "Casual action"
+    ]
+  },
+  "grandprix": {
+    "summary": "Race five computer drivers over three laps on a curving mountain course.",
+    "highlights": [
+      "Mountain circuit",
+      "Computer rivals",
+      "Three-lap racing"
+    ]
+  },
+  "necromancer": {
+    "summary": "Explore a seeded realm, raise fallen opponents and develop a party with distinct skills.",
+    "highlights": [
+      "Seeded realm",
+      "Party orders",
+      "Role-playing progression"
+    ]
+  }
+}

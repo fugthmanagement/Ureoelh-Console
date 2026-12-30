@@ -21,7 +21,7 @@ const translate=e=>{
 };
 window.addEventListener('keydown',translate,true);window.addEventListener('keyup',translate,true);
 /* console home: let the player pick a device */
-document.addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('nav');if(!nav)return;
+document.addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('nav');if(!nav||document.getElementById('inputMode'))return;
  const label=document.createElement('label');label.style.cssText='display:inline-flex;gap:6px;align-items:center;padding:6px;font-size:12px';
  label.innerHTML='I play on <select id="inputMode"><option value="auto">Auto detect</option><option value="touch">Phone / touch</option><option value="pc">Computer</option></select>';
  nav.append(label);const sel=label.querySelector('select');sel.value=read();sel.onchange=()=>window.UreoelhInput.set(sel.value);
