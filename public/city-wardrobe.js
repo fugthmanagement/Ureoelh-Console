@@ -1,8 +1,8 @@
 // Owned clothes and portable outfit presets. These are combinations of clothing
 // already purchased in Threads, not items awarded by saving a preset.
-import {G,panel,say,save} from './city3d.js?v=310';
-export const SLOTS=Object.freeze(['shirt','pants','shoes','hat','glasses','belt','necklace']);
-const labels={shirt:'Top',pants:'Pants',shoes:'Shoes',hat:'Headwear',glasses:'Eyewear',belt:'Belt',necklace:'Necklace'};
+import {G,panel,say,save} from './city3d.js?v=311';
+export const SLOTS=Object.freeze(['shirt','pants','shoes','hat','glasses','mask','belt','necklace']);
+const labels={shirt:'Top',pants:'Pants',shoes:'Shoes',hat:'Headwear',glasses:'Eyewear',mask:'Face covering',belt:'Belt',necklace:'Necklace'};
 const defaultFit='Release fit',safeColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 export function normalizeLook(look={}){const next={};for(const k of SLOTS)if(safeColor(look?.[k]))next[k]=look[k];return next}
 export function outfit(s){return {fit:typeof s.fit==='string'?s.fit:defaultFit,look:normalizeLook(s.look)}}
@@ -24,17 +24,17 @@ export function vehiclePresets(s,c){if(!c||c.dead||c.sunk)return null;if(Number.
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),me=()=>G.hero.position;
 export function accessibleCars(){if(G.car||G.ride)return [G.car||G.ride].filter(c=>!c.kind?.bike&&!c.dead&&!c.sunk);return (G.cars||[]).filter(c=>c.g?.parent&&c.g.visible!==false&&!c.kind?.bike&&!c.dead&&!c.sunk&&(c.reg!=null||c.mine||!c.driver||c.parked)&&Math.abs(c.v||c.roll||0)<1&&Math.abs(c.g.position.y-me().y)<1.8&&distance(c.g.position,me())<5).sort((a,b)=>distance(a.g.position,me())-distance(b.g.position,me())).slice(0,5)}
 const carName=c=>c.kind?.name+(c.reg!=null?' #'+(c.reg+1):c===G.ride?' · ride':' · nearby');
-const descriptionColor=(k,s,profile)=>normalizeLook(s.look)[k]||({shirt:s.fit==='Streetwear'?'#22b8a6':s.fit==='Designer'?'#d9b23a':'#d96b2b',pants:profile.pants,shoes:profile.shoe})[k];
+const descriptionColor=(k,s,profile)=>normalizeLook(s.look)[k]||({shirt:profile.online&&profile.shirt?profile.shirt:s.fit==='Streetwear'?'#22b8a6':s.fit==='Designer'?'#d9b23a':'#d96b2b',pants:profile.pants,shoes:profile.shoe})[k];
 const colorNames=[['black',12,12,12],['white',239,239,239],['gray',130,133,137],['brown',91,57,39],['tan',182,154,109],['red',178,29,43],['orange',217,107,43],['yellow',221,185,49],['green',54,117,70],['teal',35,162,145],['blue',37,91,158],['purple',124,75,173],['pink',231,118,163]];
 export function colorName(value){if(!safeColor(value))return '';const rgb=[1,3,5].map(i=>parseInt(value.slice(i,i+2),16));let best='',d=Infinity;for(const [name,...c] of colorNames){const q=c.reduce((v,x,i)=>v+(x-rgb[i])**2,0);if(q<d){d=q;best=name}}return best}
 export function describeLook(s,profile={}){return Object.fromEntries(SLOTS.map(k=>[k,colorName(descriptionColor(k,s,profile))]).filter(([,c])=>c))}
-export function installWardrobe({apply}){
+export function installWardrobe({apply,inspect}){
  const current=()=>G.s;
  function notify(){apply?.();save();G.events?.emit?.('player-outfit',{look:normalizeLook(current().look)});}
  const wear=item=>{const s=current();if(!SLOTS.includes(item?.type)||!safeColor(item.c)||!(s.wardrobe||[]).some(i=>i.type===item.type&&i.c===item.c))return false;(s.look??={})[item.type]=item.c;notify();return true};
  const restore=o=>{if(!equipPreset(current(),o)){say('That outfit includes clothing you no longer own.');return false}notify();return true};
  function slotMenu(k){const s=current(),own=(s.wardrobe||[]).filter(i=>i.type===k);panel(labels[k],own.length?'Choose from your purchased clothing.':'No purchased items for this slot. Browse Threads.',[...own.map(o=>[(s.look?.[k]===o.c?'✓ ':'')+o.name,()=>{wear(o);slotMenu(k)}]),['Default / remove',()=>{delete (s.look??={})[k];notify();slotMenu(k)}],['Back to closet',closet]])}
- function closet(){const s=current();panel('Wardrobe · entire outfit',outfitLabel(s),[...SLOTS.map(k=>[labels[k]+': '+(ownedName(s,k,s.look?.[k])||'Default / none'),()=>slotMenu(k)]),['Reset to release fit',()=>{s.look={};s.fit=defaultFit;notify();closet()}],['Outfit storage',openStorage]])}
+ function closet(){const s=current();panel('Wardrobe · entire outfit',outfitLabel(s),[...SLOTS.map(k=>[labels[k]+': '+(ownedName(s,k,s.look?.[k])||'Default / none'),()=>slotMenu(k)]),...(inspect?[['Inspect current outfit',inspect]]:[]),['Reset to release fit',()=>{s.look={};s.fit=defaultFit;notify();closet()}],['Outfit storage',openStorage]])}
  function storageContext(kind,c){const s=current();if(kind==='bag'){const list=bagPresets(s);return list&&{list,max:bagLimit(s),title:s.bag==='duffel'?'Duffel wardrobe':'Backpack wardrobe',note:'Carried with your purchased bag.'}}
  if(kind==='car'&&accessibleCars().includes(c)){const list=vehiclePresets(s,c);return list&&{list,max:6,title:carName(c)+' wardrobe',note:c.reg!=null?'Saved with this registered vehicle.':'Kept in this vehicle while it remains in the city. Register it to save across loads.'}}
  return null;}
@@ -44,6 +44,7 @@ export function installWardrobe({apply}){
  function openStorage(){const s=current(),vehicles=accessibleCars();panel('Outfit storage','Save combinations of clothing in an owned backpack or nearby vehicle. Registered car wardrobes persist in saves.',[
  ...(bagPresets(s)?[[s.bag==='duffel'?'Duffel wardrobe':'Backpack wardrobe',()=>storage('bag')]]:[['No bag owned · shop at Threads',()=>say('Purchase a backpack or duffel bag at Threads.')]]),
  ...vehicles.map(c=>[carName(c),()=>storage('car',c)]),['Back to closet',closet]])}
- G.wardrobe={closet,openStorage,storage,wear,restore,get current(){return outfit(current())},get description(){return describeLook(current(),G.hero.h7?.profile||{})},get label(){return outfitLabel(current())},get packCount(){return bagPresets(current())?.length??0}};
+ function maskChoice(){const s=current(),owned=(s.wardrobe||[]).find(o=>o.type==='mask'&&safeColor(o.c));if(!owned)return null;return [s.look?.mask?'Remove face covering':'Wear owned face covering',()=>{const q=current();if(q.look?.mask){delete q.look.mask;notify()}else wear(owned)}]}
+ G.wardrobe={closet,openStorage,storage,wear,restore,maskChoice,refresh:()=>apply?.(),get current(){return outfit(current())},get description(){return describeLook(current(),{...(G.hero.h7?.profile||{}),online:!!G.onlineMode})},get label(){return outfitLabel(current())},get packCount(){return bagPresets(current())?.length??0}};
  return G.wardrobe;
 }

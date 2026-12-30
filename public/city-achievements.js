@@ -1,11 +1,11 @@
 // Local game facts, actual outcomes and original inspectable city mementos.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,panel,save} from './city3d.js?v=310';
+import {G,PLACES,panel,save} from './city3d.js?v=311';
 const A=window.UreoelhAchievements,ID='citybreakout',game=()=>G.s;
 const entries=x=>Array.isArray(x)?x:Object.keys(x||{}),count=x=>entries(x).length,inside=id=>!!G.cityLandmarks?.insideLandmark?.(id);
 const rentState=()=>{const s=game(),history=(s.storyArcHistory||[]).find(x=>x.n===1),live=s.storyArc?.n===1?s.storyArc:null;return {history,live}};
-function facts(){if(!A||!G.started)return;const s=game(),{history,live}=rentState(),paid=Math.max(0,history?.rent||0,live?.rent||0),sources=history?.rentSources,clean=paid>=150&&sources&&sources.wages>=150&&!(sources.questionable||sources.cheat||sources.unknown),payments=live?.rentPayments||[],garage=Array.isArray(s.garage)?s.garage:[];
- A.observe(ID,{mission:s.mission,apology:s.ks?.reply==='sorry'?1:0,groceries:s.ks?.help==='groceries'?1:0,deliveries:count(live?.delivered),storyEarned:Math.max(history?.earned||0,live?.earned||0),partialRent:paid>0&&paid<150||payments.some(p=>p.amount>0&&p.amount<150)?1:0,rent:paid,wageRent:clean?1:0,jobs:s.jobs,journal:count(s.log?.history),campaign:count(s.campaign?.done),contacts:count(s.contacts),phone:s.phone?1:0,bag:['backpack','duffel'].includes(s.bag)?1:0,garage:garage.length,outfits:count(s.bagOutfits)+garage.reduce((n,c)=>n+count(c.outfits),0),home:G.homeApartment?.contains?.()?1:0,pins:count(G.nav?.saved),roof:G.habitatFloors?.active?.roof?1:0,modUse:s.modUse?.first?1:0});
+function facts(){if(!A||!G.started)return;const s=game(),{history,live}=rentState(),paid=Math.max(0,history?.rent||0,live?.rent||0),due=Number(history?.rentDue||G.authoredStory?.rentStatus?.()?.due||live?.rentDue)||(history?150:2500),sources=history?.rentSources,clean=paid>=due&&sources&&sources.wages>=due&&!(sources.questionable||sources.cheat||sources.unknown),payments=live?.rentPayments||[],garage=Array.isArray(s.garage)?s.garage:[];
+ A.observe(ID,{mission:s.mission,apology:s.ks?.reply==='sorry'?1:0,groceries:s.ks?.help==='groceries'?1:0,deliveries:count(live?.delivered),storyEarned:Math.max(history?.earned||0,live?.earned||0),partialRent:paid>0&&paid<due||payments.some(p=>p.amount>0&&p.amount<due)?1:0,rentPaid:paid>=due?1:0,wageRent:clean?1:0,jobs:s.jobs,journal:count(s.log?.history),campaign:count(s.campaign?.done),contacts:count(s.contacts),phone:s.phone?1:0,bag:['backpack','duffel'].includes(s.bag)?1:0,garage:garage.length,outfits:count(s.bagOutfits)+garage.reduce((n,c)=>n+count(c.outfits),0),home:G.homeApartment?.contains?.()?1:0,pins:count(G.nav?.saved),roof:G.habitatFloors?.active?.roof?1:0,modUse:s.modUse?.first?1:0});
  const venue=G.cityLandmarks?.inside;if(venue)A.distinct(ID,'venues',String(venue));
  for(const id of s.cityDiscoveries||[])if(DEFS.some(q=>q.id===id))A.distinct(ID,'discoveries',id)
 }

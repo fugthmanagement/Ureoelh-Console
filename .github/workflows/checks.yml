@@ -71,6 +71,16 @@ jobs:
       - run: node tests/achievements.cjs
       - run: node tests/city-online-core.mjs
       - run: node tests/city-online-transport.mjs
+      - run: node tests/city-341-home-core.mjs
+      - run: node tests/city-341-rent-bank.mjs
+      - run: node tests/city-airfield-terrain.mjs
+      - run: node tests/city-airport-routes.mjs
+      - run: node tests/city-bail.cjs
+      - run: node tests/city-ferry.cjs
+      - run: node tests/city-h7-face.mjs
+      - run: node tests/city-wallet-phone-core.mjs
+      - run: node tests/city-affiliations.mjs
+      - run: node tests/city-vendor-inventory-core.mjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
       - run: node tests/cardinal-persistence.cjs

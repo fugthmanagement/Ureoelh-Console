@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{serve}=require('./vector-browser.cjs');
 (async()=>{const server=await serve(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio','--no-sandbox']});try{
 const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__city?.dispatch&&window.__city?.inbox&&window.__city?.police);
-const x=await page.evaluate(async()=>{const G=window.__city,{spawnCar,boardRide,leave,enter}=await import('/city-cars.js?v=310');G.playing=true;G.s.card={};G.s.messages=[];G.s.cash=1000;G.hero.position.set(22,0,22);const tick=(n=1)=>{for(let i=0;i<n;i++)G.hooks.forEach(f=>f(.1,i*.1))};tick(3);
+const x=await page.evaluate(async()=>{const G=window.__city,{spawnCar,boardRide,leave,enter}=await import('/city-cars.js?v=311');G.playing=true;G.s.card={};G.s.messages=[];G.s.cash=1000;G.hero.position.set(22,0,22);const tick=(n=1)=>{for(let i=0;i<n;i++)G.hooks.forEach(f=>f(.1,i*.1))};tick(3);
  const s=G.traffic.signals.get('22,22'),s2=G.traffic.signals.get('66,22'),s3=G.traffic.signals.get('110,22');if(!s||!s2||!s3)throw Error('signal not loaded');s.phase='ns';s2.phase='ns';s3.phase='yellow';s3.next='ns';
  const player=spawnCar(0,'#444444',12,24);player.reg=0;player.registeredOwnerId='player';player.mine=true;enter(player);player.g.position.set(12,0,24);
  // Approaching and braking before the painted stop line are not violations.
@@ -38,7 +38,7 @@ const x=await page.evaluate(async()=>{const G=window.__city,{spawnCar,boardRide,
  const eastAgent=G.police.roster.find(o=>'officer-'+o.rid===mission.unitId)||G.trafficPolice.find((_,i)=>'cruiser-'+i===mission.unitId);const start=eastAgent.g.position.clone();G.hero.position.set(177,0,22);tick(8);
  const pursued=eastAgent.g.position.distanceTo(start)>.5;
  const east2=G.police.roster.find(o=>'officer-'+o.rid===mission.unitId)||G.trafficPolice.find((_,i)=>'cruiser-'+i===mission.unitId);east2.g.position.copy(G.hero.position);G.handsUp=true;tick(8);
- const arrest=G.s.arrests?.at(-1),surrendered=G.wanted===0&&mission.state==='resolved'&&arrest?.type==='surrender'&&arrest.department==='east'&&G.arrestScene?.type==='surrender';G.endCine?.();G.station?.tick(9);
+ const arrest=G.s.arrests?.at(-1),surrendered=G.wanted===0&&mission.state==='resolved'&&arrest?.type==='surrender'&&arrest.department==='east'&&G.arrestScene?.type==='surrender';G.endCine?.();for(let step=0;step<3;step++)G.station?.tick(10);
  G.busted('Roadside test',{type:'vehicle',charge:'Reported stolen vehicle',department:'central',precinct:'Downtown'});const road=G.arrestScene?.type==='vehicle'&&G.s.arrests.at(-1).type==='vehicle';G.endCine?.();
  return {legalStop,oneNotice,noDuplicate,npcId,npcOwner,npcFine:!!npcFine,noPassengerCitation,permissive,paid,noCourt,ownerFine,noNewPlayer,realStop,realCross,realCrossDetail,savedMessages,local,handed,pursued,surrendered,road,arrest,missions:G.dispatch.missions.map(m=>({id:m.id,department:m.department,state:m.state,history:m.history.map(h=>h.state)})),departments:G.police.departments.map(d=>d.id)};
 });

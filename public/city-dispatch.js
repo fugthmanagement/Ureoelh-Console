@@ -1,8 +1,8 @@
 // Cardinal law queue: observation -> report -> finite available patrol -> travel -> arrival -> outcome.
 // Persistent plain records; the live meshes are resolved by stable roster/vehicle IDs, never saved.
-import {G,say,save} from './city3d.js?v=310';
-import {cops} from './city-cars.js?v=310';
-import './city-police-evidence.js?v=310';
+import {G,say,save} from './city3d.js?v=311';
+import {cops} from './city-cars.js?v=311';
+import './city-police-evidence.js?v=311';
 const E=globalThis.CityPoliceEvidence;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const active=n=>!!n?.g?.parent&&n.g.visible!==false&&!n.down&&!(n.out&&n.footAgent?.down>0);
@@ -260,9 +260,10 @@ function onTraffic(e){if(!e)return null;const vehicle=e.vehicle||(G.cars||[]).fi
  const m=incident({kind:'traffic',charge:e.kind==='stop-sign'?'Stop-sign violation':String(e.kind||'Traffic infraction'),actorId:recognized?actorId:null,position,amount:e.amount||30,vehicleId:e.vehicleId,vehicle,stolen:!!vehicle?.hot&&vehicle.reg==null,eventId:e.eventId});if(m&&m.state==='incident'){evidenceFor(m,{source:officer?'officer-eye':nearby||driver||struck?'witness':'traffic-event',witnessId,unitId:officer?.id,observer:observer||nearby?.g.position||other?.g?.position,position,known:recognized,confidence:officer?.id ? .98 : .7,willingness:1,eventId:e.eventId});report(m,recognized,officer?'officer-eye':'traffic-report')}return m;}
 function onNpc(e){const actorId=e.actorId??e.attacker?.rid??null,p=E.point(e.position);if(!p)return null;const n=actorId!=null?npcActor(actorId):null,near=policeNear(p),op=near?unitPoint(near.u):null,actual=!!n&&dist(n.g.position,p)<8;
  const directlySeen=!!(actual&&near&&visible(op,n.g.position,24)),victimId=e.victimId??(e.victim==='player'?'player':null),victim=victimId==='player'?{g:G.hero}:witnessActor(victimId),victimSeen=!!(actual&&victim?.g?.parent&&visible(victim.g.position,p,16));
+ const observer=e.observedOnly&&actual&&!directlySeen&&!victimSeen?(G.people||[]).find(w=>w!==n&&aliveWitness(w)&&visible(w.g.position,p,18)&&visible(w.g.position,n.g.position,18)):null;if(e.observedOnly&&!directlySeen&&!victimSeen&&!observer)return null;
  const m=incident({kind:'npc',charge:String(e.kind||'assault'),actorId,position:p,stars:1,encounterId:e.encounterId,victimId});if(!m)return null;
- const known=directlySeen||victimSeen;
- evidenceFor(m,{source:directlySeen?'officer-eye':'resident-event',witnessId:directlySeen?(near.u.rid??near.u.driverRecord?.id??null):victimId,unitId:directlySeen?near.id:null,observer:directlySeen?op:victimSeen?victim.g.position:null,position:p,known,confidence:directlySeen?.98:victimSeen?.80:.40,willingness:directlySeen?1:.7,eventId:e.encounterId??e.eventId??null});
+ const known=directlySeen||victimSeen||!!observer;
+ evidenceFor(m,{source:directlySeen?'officer-eye':'resident-event',witnessId:directlySeen?(near.u.rid??near.u.driverRecord?.id??null):observer?.rid??victimId,unitId:directlySeen?near.id:null,observer:directlySeen?op:victimSeen?victim.g.position:observer?.g.position??null,position:p,known,confidence:directlySeen?.98:victimSeen?.80:.40,willingness:directlySeen?1:.7,eventId:e.encounterId??e.eventId??null});
  if(m.state==='incident'){report(m,known,directlySeen?'officer-eye':'resident-report');if(directlySeen&&!missionFor(near.u)){m.unitId=near.id;m.assignedAt=now;m.unitDepartment=unitDepartment(near.u);transition(m,'assigned','observed-incident')}}else if(known&&!m.identified){m.identified=true;m.description=reportDescription(m);radioMessage(m,'description');}
  return m
 }

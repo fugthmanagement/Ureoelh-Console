@@ -1,10 +1,10 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=310';
-import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=310';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=310';
-import {cars,spawnCar,leave} from './city-cars.js?v=310';
-import {POP,DISTRICT_CENTERS} from './city-population.js?v=310';
+import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=311';
+import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=311';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=311';
+import {cars,spawnCar,leave} from './city-cars.js?v=311';
+import {POP,DISTRICT_CENTERS} from './city-population.js?v=311';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};

@@ -1,6 +1,6 @@
 // Saved pins and an active stop queue are separate. Walking, auto-drive, Cabby and No Step
 // all use the same navigation state. Reaching a pin never erases its saved destination.
-import {G,PLACES,say,save} from './city3d.js?v=310';
+import {G,PLACES,say,save} from './city3d.js?v=311';
 const me=()=>(G.ride?G.ride.g:G.car?G.car.g:G.hero).position;
 const near=(a,b,r=9)=>Math.hypot(a.x-b.x,a.z-b.z)<r;
 const valid=w=>w&&Number.isFinite(w.x)&&Number.isFinite(w.z);
@@ -12,8 +12,8 @@ function allowed(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return false;i
 function pin(x,z,name='Waypoint'){if(!allowed(x,z))return null;const all=saved();let w=all.find(q=>near(q,{x,z}));if(!w){w={x,z,name:nameFor(x,z,name)};all.push(w);if(all.length>40)all.shift()}else if(name&&name!=='Waypoint')w.name=nameFor(x,z,name);return w}
 // A distinct tracked mission destination is never mixed into the user's saved
 // pin queue. An explicit manual route overrides automatic mission guidance.
-function missionTarget(){const pin=G.s.missionPin;if(valid(pin)&&pin.id&&(!Number.isFinite(pin.expiresAt)||pin.expiresAt>=(G.s.clock||0)))return {...pin,mission:true};const tracked=G.side?.missionTarget?.();if(valid(tracked))return{...tracked,mission:true,id:String(tracked.missionId||tracked.id||'side')};const side=G.side?.blips?.()[0];if(valid(side))return{x:side.x,z:side.z,name:side.t||'Side mission',mission:true,id:'side:'+String(side.t||'objective')};const o=G.objective||{},p=o.at&&PLACES[o.at];if(p&&valid(p.door))return{x:p.door.x,z:p.door.z,name:o.text||p.name,mission:true,id:'main:'+o.at};return valid(o)?{x:o.x,z:o.z,name:o.text||'Mission location',mission:true,id:'main:'+String(o.text||'objective')}:null}
-function target(){const w=ways()[0];return valid(w)?{x:w.x,z:w.z,name:w.name||'Waypoint',way:true}:G.s.settings?.autoMissionNav!==false?missionTarget():null}
+function missionTarget(){const pin=G.s.missionPin;if(valid(pin)&&pin.id&&(!Number.isFinite(pin.expiresAt)||pin.expiresAt>=(G.s.clock||0)))return {...pin,mission:true};const tracked=G.side?.missionTarget?.();if(valid(tracked))return{...tracked,mission:true,id:String(tracked.missionId||tracked.id||'side')};const side=G.side?.blips?.()[0];if(valid(side))return{x:side.x,z:side.z,name:side.t||'Side mission',mission:true,id:'side:'+String(side.t||'objective')};const story=G.jobs?.story,available=story?.availableMarker?.();if(available&&!G.campaign?.state()?.active&&(story.live??-1)<0&&(story.selected??-1)<0)return {...available,mission:true,available:true};if(G.onlineMode||story&&(story.live??-1)<0&&(story.selected??-1)<0&&!G.campaign?.state()?.active&&!G.journal?.active)return null;const o=G.objective||{},p=o.at&&PLACES[o.at];if(p&&valid(p.door))return{x:p.door.x,z:p.door.z,name:o.text||p.name,mission:true,id:'main:'+o.at};return valid(o)?{x:o.x,z:o.z,name:o.text||'Mission location',mission:true,id:'main:'+String(o.text||'objective')}:null}
+function target(){const w=ways()[0];if(valid(w))return{x:w.x,z:w.z,name:w.name||'Waypoint',way:true};if(G.s.settings?.autoMissionNav===false)return null;const m=missionTarget();return m?.available?null:m}
 function setMission(to,{id=to?.id,expiresAt=to?.expiresAt}={}){if(!valid(to)||!id||!allowed(to.x,to.z))return false;G.s.missionPin={x:to.x,z:to.z,name:nameFor(to.x,to.z,to.name||'Mission destination'),id:String(id).slice(0,100),...(Number.isFinite(expiresAt)?{expiresAt}:{})};last=null;refresh();save();return true}
 function clearMission(id){if(!G.s.missionPin||id&&G.s.missionPin.id!==id)return false;delete G.s.missionPin;last=null;refresh();save();return true}
 function route(a,b){return [[a.x,a.z],...(G.traffic?.route(a,b,{finishOffRoad:!G.car&&!G.ride})||[]).map(p=>[p.x,p.z])]}

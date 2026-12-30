@@ -1,12 +1,14 @@
 // H7 (Humanoid Seven): one authored, articulated block rig for every City resident.
 // All geometry is procedural primitive geometry; no imported character files or fallback avatars.
 import * as T from './vendor/three.module.js';
-import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=310';
-const unit=new T.BoxGeometry(1,1,1),mats=new Map();
+import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=311';
+import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=311';
+export {H7_FACE_VARIANTS};
+const unit=new T.BoxGeometry(1,1,1),mats=new Map(),portraitMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.83});
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
 const pick=a=>a[Math.random()*a.length|0];
 const groups=(p,name,x=0,y=0,z=0)=>{const g=new T.Group();g.name=name;g.position.set(x,y,z);p.add(g);return g};
-const cube=(p,name,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mat(c));m.name=name;m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
+const cube=(p,name,c,x,y,z,sx,sy,sz)=>{const geo=name==='H7 torso'?torsoGeometry:name==='H7 hips'?hipGeometry:/upper arm| forearm| thigh| calf|H7 neck/.test(name)?limbGeometry:unit;const m=new T.Mesh(geo,mat(c));m.name=name;m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const styles=Object.freeze(['Loose dreads','Tied-back dreads','Middle-part dreads','Half-up dreads']);
 export const H7_HAIR_STYLES=styles;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -64,23 +66,21 @@ export function styleH7(g,style){
  if(!g?.h7)return false;const r=g.h7,h=r.hair;style=safeHair(style);r.profile.hairStyle=style;g.userData.h7HairStyle=style;
  h.mesh.geometry=hairGeometry(style,r.profile.hero);h.mesh.material=hairMaterial(r.profile.hairColor);h.mesh.updateMorphTargets();h.locks=h.mesh.geometry.userData.locks;return true;
 }
+export function setH7Face(g,index){if(!g?.h7)return false;const r=g.h7,i=faceIndex(index),shape=faceGeometry(i);r.profile.face=i;r.faceBody.geometry=shape.head;r.faceBody.material=mat(r.profile.skin);r.faceDetails.geometry=shape.details;r.faceDetails.material=mat(r.profile.skin);r.facial.geometry=faceAccents(i,r.profile.skin,r.profile.hairColor);g.userData.h7Face=i;return true}
 export function makeH7(shirt,opts={}){
- const profile={shirt,hero:!!opts.hero,skin:opts.skin||pick(['#8d5a3b','#c68a5e','#e0ac7e','#6b4128']),pants:opts.pants||pick(['#1d2233','#2c3e57','#3a3228','#22252b']),hairColor:opts.hairColor||pick(['#14100e','#2a1a10','#4a2c17','#0c0a09']),shoe:opts.shoe||pick(['#f4f1ea','#15130f','#8a5a32','#b03a32']),hairStyle:safeHair(opts.hairStyle||(opts.hero?styles[0]:pick(styles)))};
+ const profile={shirt,face:faceIndex(opts.face??(opts.hero?0:[shirt,opts.skin,opts.pants,opts.hairColor,opts.shoe].join('').split('').reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,0)%H7_FACE_VARIANTS)),hero:!!opts.hero,skin:opts.skin||pick(['#8d5a3b','#c68a5e','#e0ac7e','#6b4128']),pants:opts.pants||pick(['#1d2233','#2c3e57','#3a3228','#22252b']),hairColor:opts.hairColor||pick(['#14100e','#2a1a10','#4a2c17','#0c0a09']),shoe:opts.shoe||pick(['#f4f1ea','#15130f','#8a5a32','#b03a32']),hairStyle:safeHair(opts.hairStyle||(opts.hero?styles[0]:pick(styles)))};
  if(opts.sex||opts.gender)profile.gender=opts.gender||opts.sex;
  const g=new T.Group();g.rotation.order='YXZ';g.name='Humanoid 7';g.userData.cityCharacterStyle='H7';g.userData.h7Rig=true;g.userData.citySkinActive=false;g.userData.citySkinModel='H7';
  cube(g,'H7 torso',shirt,0,1.30,0,.64,.72,.37);
  cube(g,'H7 hips',profile.pants,0,.91,0,.53,.21,.35);
  cube(g,'H7 neck',profile.skin,0,1.72,0,.16,.17,.17);
  const head=groups(g,'H7 head',0,1.98,0);
- cube(head,'head block',profile.skin,0,0,0,.38,.42,.38);
- for(const x of [-.085,.085]){cube(head,'eye white','#f4f1ea',x,.044,.193,.081,.05,.026);cube(head,'eye pupil','#17100c',x,.044,.213,.038,.04,.02);cube(head,'brow',profile.hairColor,x,.11,.194,.103,.022,.029)}
- cube(head,'nose',profile.skin,0,-.03,.212,.065,.087,.062);
- cube(head,'mouth','#744438',0,-.102,.196,.13,.025,.023);
- for(const d of [-1,1])cube(head,'ear',profile.skin,d*.19,.001,0,.047,.105,.07);
- const details=[],legs=[leg(g,profile,-1,details),leg(g,profile,1,details)],arms=[arm(g,profile,-1,details),arm(g,profile,1,details)];
+ const portrait=faceGeometry(profile.face),faceBody=new T.Mesh(portrait.head,mat(profile.skin)),faceDetails=new T.Mesh(portrait.details,mat(profile.skin)),facial=new T.Mesh(faceAccents(profile.face,profile.skin,profile.hairColor),portraitMaterial);
+ faceBody.name='head block';faceDetails.name='H7 nose and ears';facial.name='H7 eyes brows and lips';head.add(faceBody,faceDetails,facial);
+ const details=[facial],legs=[leg(g,profile,-1,details),leg(g,profile,1,details)],arms=[arm(g,profile,-1,details),arm(g,profile,1,details)];
  g.legs=legs.map(a=>a.g);g.arms=arms.map(a=>a.g);
- g.h7={profile,head,legs,arms,detail:details,hair:dreadRoots(head,profile,details),lastYaw:0,lastX:0,lastZ:0,velocity:0,turn:0,pose:'idle',poseUntil:0,phase:0,moving:false};
- styleH7(g,profile.hairStyle);return g;
+ g.h7={profile,head,faceBody,faceDetails,facial,legs,arms,detail:details,hair:dreadRoots(head,profile,details),lastYaw:0,lastX:0,lastZ:0,velocity:0,turn:0,pose:'idle',poseUntil:0,phase:0,moving:false};
+ styleH7(g,profile.hairStyle);g.userData.h7Face=profile.face;return g;
 }
 export function walkH7(g,moving,t,rate=9,motion=null){
  if(!g?.h7)return;
@@ -172,8 +172,8 @@ export function makeH7ViewArms(source){
  const profile=source?.h7?.profile||{shirt:'#263d55',skin:'#8d5a3b'},root=new T.Group(),detail=[],arms=[arm(root,profile,-1,detail),arm(root,profile,1,detail)];
  const sleeveMat=new T.MeshStandardMaterial({color:profile.shirt,roughness:.8}),skinMat=new T.MeshStandardMaterial({color:profile.skin,roughness:.9});
  root.name='Articulated H7 first-person upper body';root.userData.h7ViewArms=true;
- for(const a of arms)a.g.traverse(o=>{if(!o.isMesh)return;o.material=/upper arm/.test(o.name)?sleeveMat:skinMat;o.castShadow=false;o.receiveShadow=false});
- return{root,arms,sleeveMat,skinMat,sync(s){const shirt=s?.children[0]?.material?.color,skin=s?.h7?.arms?.[1]?.palm?.material?.color;if(shirt)sleeveMat.color.copy(shirt);if(skin)skinMat.color.copy(skin)}};
+ const cuffs=arms.map(a=>{const list=[];a.g.traverse(o=>{if(!o.isMesh)return;o.material=/upper arm/.test(o.name)?sleeveMat:skinMat;o.castShadow=false;o.receiveShadow=false;if(/forearm|elbow joint/.test(o.name))list.push(o)});return list});
+ return{root,arms,sleeveMat,skinMat,sync(s){const shirt=s?.children[0]?.material?.color,skin=s?.h7?.arms?.[1]?.palm?.material?.color;if(shirt)sleeveMat.color.copy(shirt);if(skin)skinMat.color.copy(skin);for(const [i,list] of cuffs.entries())for(const o of list){const source=s?.h7?.arms?.[i]?.g?.getObjectByName(o.name);o.material=source?.material===s?.children[0]?.material?sleeveMat:skinMat}}};
 }
 const axisDown=new T.Vector3(0,-1,0),eyeZ=new T.Vector3(0,0,-1);
 export function reachH7View(rig,index,{shoulder,wrist,pole=null,handAxis=null,curl=.65,spread=0}={}){

@@ -1,22 +1,22 @@
 // Maverick City residential schedule adapter. Street travel stays in resident AI;
 // indoor traversal uses the very same seeded floor paths/doors as the player.
-import {G,walk,say,panel,save} from './city3d.js?v=310';
-import {POP} from './city-population.js?v=310';
-import {assignHomes,residenceTarget,makeMeetup,validMeetup,availableForMeetup,friendCandidates,meetupDestination,hash,buyLighter,giftLighter,lighterCount,canAskLight,requestLight,hasLightRequest} from './city-home-life-core.js?v=310';
+import {G,walk,say,panel,save} from './city3d.js?v=311';
+import {POP} from './city-population.js?v=311';
+import {assignHomes,residenceTarget,makeMeetup,validMeetup,availableForMeetup,friendCandidates,meetupDestination,hash,buyLighter,giftLighter,lighterCount,canAskLight,requestLight,hasLightRequest} from './city-home-life-core.js?v=311';
 const visits=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),hour=c=>(16+c/40)%24,day=c=>Math.floor((c+640)/960),clock=()=>G.s.clock||0;
 const mem=n=>G.population.memory(typeof n==='number'?n:n.rid),remember=(n,key,delta=0)=>{const m=mem(n);if(!Array.isArray(m.events))m.events=[];return G.population.remember(n.rid,key,delta)},point=p=>({x:Math.round(p.x*100)/100,z:Math.round(p.z*100)/100,y:Math.round((p.y||0)*100)/100});
 const actor=n=>n&&Number.isInteger(n.rid)&&n.record?.role==='civilian'&&!n.cop&&!n.officer&&!n.crew&&!n.generic&&!n.wrapped;
 const safe=n=>actor(n)&&n.g?.parent&&!n.down&&!n.angry&&!n.calling&&!n.squat&&!n.vehicle&&!mem(n).courtAppointment&&!(n.hazard?.until>clock())&&!(mem(n).hazard?.until>clock());
 const outside=p=>!G.blocked(p.x,p.z,.39,0)&&!G.isWater?.(p.x,p.z);
-let homes=null,builtFor=null,lastSave=null,diagnostic=0,requestTimer=0;const layoutMemo=new Map();
+let homes=null,builtFor=null,builtSave=null,lastSave=null,diagnostic=0,requestTimer=0;const layoutMemo=new Map();
 const building=id=>G.buildings?.find(b=>b.id===id);
 function directory(){
- if(homes&&builtFor===G.habitatFloors)return homes;
+ if(homes&&builtFor===G.habitatFloors&&builtSave===G.s)return homes;
  if(!G.habitatFloors?.unitsFor)return null;
- builtFor=G.habitatFloors;
+ builtFor=G.habitatFloors;builtSave=G.s;
  const named=new Set(Object.values(G.places||{}).flatMap(p=>p.shellParts||[]));
  const lots=G.buildings.filter(b=>!b.parts?.some(o=>named.has(o))&&b.kind==='apartment'&&!b.specialId&&outside(b.door));
- homes=assignHomes(POP,lots,b=>G.habitatFloors.unitsFor(b.id));return homes
+ homes=assignHomes(POP,lots,b=>G.habitatFloors.unitsFor(b.id),G.homeRentals?.reservedIds?.()||[]);return homes
 }
 function homeTarget(n){
  const r=n.record||POP[n.rid],home=directory()?.get(r?.household);

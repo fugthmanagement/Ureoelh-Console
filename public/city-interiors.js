@@ -1,12 +1,13 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=310';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=310';
-import {cars} from './city-cars.js?v=310';
-import {attachBathroom,attachMirror} from './city-fixtures.js?v=310';
-import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=310';
-import {isPhone} from './city-device-core.js?v=310';
-import {installStoreRooms} from './city-store-rooms.js?v=310';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=311';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=311';
+import {cars} from './city-cars.js?v=311';
+import {attachBathroom,attachMirror} from './city-fixtures.js?v=311';
+import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=311';
+import {installFittingPreview} from './city-fitting-preview.js?v=311';
+import {isPhone} from './city-device-core.js?v=311';
+import {installStoreRooms} from './city-store-rooms.js?v=311';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];
@@ -17,25 +18,31 @@ const THREADS=[shirt('Black hoodie','#17181d',25),shirt('White tee','#e8e8e8',15
 const WARDROBE_EXTRAS=[
  {name:'Indigo jeans',type:'pants',c:'#294b80',price:28},{name:'Olive cargo pants',type:'pants',c:'#5c683f',price:32},{name:'Black trousers',type:'pants',c:'#18191e',price:30},{name:'Khaki pants',type:'pants',c:'#bda47b',price:26},
  {name:'White sneakers',type:'shoes',c:'#f4f1ea',price:25},{name:'Black boots',type:'shoes',c:'#1a1917',price:40},{name:'Red high-tops',type:'shoes',c:'#b22f36',price:36},{name:'Brown dress shoes',type:'shoes',c:'#68462f',price:33},
- {name:'Black belt',type:'belt',c:'#201b18',price:12},{name:'Brown belt',type:'belt',c:'#765537',price:12},{name:'Silver chain',type:'necklace',c:'#c8ccd0',price:32},{name:'Gold chain',type:'necklace',c:'#d5a837',price:65}
+ {name:'Black belt',type:'belt',c:'#201b18',price:12},{name:'Brown belt',type:'belt',c:'#765537',price:12},{name:'Silver chain',type:'necklace',c:'#c8ccd0',price:32},{name:'Gold chain',type:'necklace',c:'#d5a837',price:65},{name:'Charcoal face covering',type:'mask',c:'#2e343e',price:14},{name:'Blue cloth face covering',type:'mask',c:'#345578',price:16}
 ];
 const GOODS=[um('Blue umbrella','#1fa6e0',12),um('Black umbrella','#14141a',15),um('Pink umbrella','#ff5fb0',15),um('Gold umbrella','#e2b23a',35),food('Chips','#e8a22c',3,10),food('Soda','#c8253a',2,8),food('Sandwich','#c9a06a',7,30),food('Energy drink','#35d07f',5,18),bag('Backpack','backpack','#7a2d2d',45),shades('Cheap shades','#222222',6)];
 /* the look */
-const worn=new T.Group(),headwear=new T.Group(),wornBag=new T.Group();worn.name='Worn outfit';headwear.name='Headwear and eyewear';wornBag.name='Worn backpack or duffel';G.hero.add(worn,wornBag);G.hero.h7.head.add(headwear);let shown='',previewLook=null;
+const worn=new T.Group(),headwear=new T.Group(),wornBag=new T.Group();worn.name='Worn outfit';headwear.name='Headwear and eyewear';wornBag.name='Worn backpack or duffel';G.hero.add(worn,wornBag);G.hero.h7.head.add(headwear);let shown='',previewLook=null,previewItem=null;const fitting=installFittingPreview(G);
 const defaultMaterials=new Map();G.hero.traverse(m=>{if(m.isMesh&&(/H7 hips| thigh| knee cap| calf| ankle block| shoe heel| toe shoe| toe [1-5]$/.test(m.name)))defaultMaterials.set(m,m.material)});
 function clothingMaterial(c){return mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.76})}
 function clearWear(group){group.traverse(o=>{if(o.isMesh&&o.geometry!==unit)o.geometry.dispose()});group.clear()}
-function dress(look){const s=S(),l=normalizeLook(look||previewLook||s.look||{}),key=JSON.stringify([l,s.bag,s.bagColor,s.fit]);wornBag.visible=!(G.car||G.ride)||!!(G.car||G.ride)?.kind?.bike;if(key===shown)return;shown=key;clearWear(worn);clearWear(headwear);clearWear(wornBag);
- const torso=[G.hero.children[0],G.hero.arms[0].children[0],G.hero.arms[1].children[0]];const defaultShirt=s.fit==='Streetwear'?'#22b8a6':s.fit==='Designer'?'#d9b23a':'#d96b2b',c=l.shirt||defaultShirt;for(const m of torso){if(!m?.material)continue;m.material=clothingMaterial(c)}
- for(const [m,original] of defaultMaterials){const isShoe=/ shoe heel| toe shoe| toe [1-5]$/.test(m.name),col=isShoe?l.shoes:l.pants;m.material=col?clothingMaterial(col):original}
+function dress(look){const s=S(),l=normalizeLook(look||previewLook||s.look||{}),top=previewItem?.type==='shirt'&&previewItem.c===l.shirt?previewItem:(s.wardrobe||[]).find(o=>o.type==='shirt'&&o.c===l.shirt),style=(top?.name||'').toLowerCase(),online=G.onlineMode?G.hero.h7.profile:null,key=JSON.stringify([l,s.bag,s.bagColor,s.fit,style,online?.shirt,online?.pants,online?.shoe]);wornBag.visible=!(G.car||G.ride)||!!(G.car||G.ride)?.kind?.bike;const expected=l.shirt||online?.shirt||({Streetwear:'#22b8a6',Designer:'#d9b23a'}[s.fit]||'#d96b2b');if(key===shown&&G.hero.children[0]?.material===clothingMaterial(expected))return;shown=key;clearWear(worn);clearWear(headwear);clearWear(wornBag);
+ const torso=[G.hero.children[0],G.hero.arms[0].children[0],G.hero.arms[1].children[0]];const defaultShirt=online?.shirt||(s.fit==='Streetwear'?'#22b8a6':s.fit==='Designer'?'#d9b23a':'#d96b2b'),c=l.shirt||defaultShirt;for(const m of torso){if(!m?.material)continue;m.material=clothingMaterial(c)}
+ const long=/hoodie|jacket/.test(style);for(const a of G.hero.h7.arms){for(const name of ['forearm','elbow joint']){const m=a.g.getObjectByName((a===G.hero.h7.arms[0]?'left':'right')+' '+name);if(m)m.material=long?clothingMaterial(c):a.palm.material}}
+ if(style.includes('hoodie')){const hood=new T.Mesh(new T.SphereGeometry(1,9,6),clothingMaterial(c));hood.position.set(0,1.66,-.155);hood.scale.set(.22,.18,.13);worn.add(hood);bx(worn,c,0,1.16,.176,.30,.12,.035);for(const sign of [-1,1])bx(worn,'#87909a',sign*.055,1.48,.181,.019,.20,.018)}
+ else if(style.includes('jacket')){bx(worn,'#222831',0,1.31,.175,.035,.55,.023);for(const sign of [-1,1]){const lapel=bx(worn,c,sign*.09,1.55,.176,.10,.19,.045);lapel.rotation.z=sign*.30}bx(worn,'#b0a9a2',0,1.48,.197,.038,.035,.026)}
+ else if(style.includes('jersey')){for(const sign of [-1,1])bx(worn,'#e9e5dc',sign*.21,1.50,.171,.038,.24,.025);bx(worn,'#e9e5dc',0,1.30,.175,.095,.07,.018)}
+ else if(style.includes('tee')){bx(worn,c,0,1.61,.142,.23,.055,.10)}
+ for(const [m,original] of defaultMaterials){const isShoe=/ shoe heel| toe shoe| toe [1-5]$/.test(m.name),col=isShoe?(l.shoes||online?.shoe):(l.pants||online?.pants);m.material=col?clothingMaterial(col):original}
  if(l.hat){const top=new T.Mesh(new T.SphereGeometry(.5,10,8,0,Math.PI*2,0,Math.PI*.54),clothingMaterial(l.hat));top.position.set(0,.175,0);top.scale.set(.46,.27,.45);headwear.add(top);bx(headwear,l.hat,0,.19,.18,.40,.05,.35)}
  if(l.glasses){for(const x of [-.1,.1])bx(headwear,l.glasses,x,.04,.219,.15,.08,.04);bx(headwear,l.glasses,0,.045,.219,.08,.02,.03)}
+ if(l.mask){const cloth=new T.Mesh(new T.SphereGeometry(1,10,6),clothingMaterial(l.mask));cloth.name='Cosmetic face covering';cloth.position.set(0,-.076,.156);cloth.scale.set(.138,.095,.068);headwear.add(cloth);for(const dx of [-.13,.13])bx(headwear,l.mask,dx,-.047,.123,.025,.032,.10)}
  if(l.belt){bx(worn,l.belt,0,.93,0,.55,.085,.375);bx(worn,'#b8b5ae',0,.93,.203,.1,.07,.04)}
  if(l.necklace){for(const sign of [-1,1]){const m=bx(worn,l.necklace,sign*.075,1.55,.195,.034,.31,.027);m.rotation.z=sign*.48}bx(worn,l.necklace,0,1.40,.212,.06,.085,.03)}
  if(s.bag==='backpack'){const col=/^#[0-9a-f]{6}$/i.test(s.bagColor||'')?s.bagColor:'#243b5a';bx(wornBag,col,0,1.35,-.30,.50,.66,.30);bx(wornBag,'#13243b',0,1.22,-.47,.42,.31,.10);for(const dx of [-.24,.24]){bx(wornBag,'#1c2b37',dx,1.45,.197,.055,.51,.04);bx(wornBag,'#303d48',dx,1.67,-.03,.068,.05,.46)}}
  if(s.bag==='duffel'){const col=/^#[0-9a-f]{6}$/i.test(s.bagColor||'')?s.bagColor:'#3b4a2a';bx(wornBag,col,.39,.95,-.13,.34,.41,.72);const strap=bx(wornBag,'#26343b',.13,1.37,.21,.055,.66,.038);strap.rotation.z=.54}
 }
-installWardrobe({apply:()=>{previewLook=null;shown='';dress()}});
+installWardrobe({apply:()=>{previewLook=null;previewItem=null;shown='';dress()},inspect:()=>{panel('Your outfit','Front, side and rear views of your actual equipped clothing.',[['Back to wardrobe',()=>G.wardrobe.closet()]]);fitting.attach(document.getElementById('panel'),'Current owned outfit')}});
 /* rooms */
 const R={};
 function room(id,i,w,d,floor,walls){const m={id,kind:id==='store'?'grocery':id,x:600+i*60,z:0,w,d,solids:[],spots:[],g:new T.Group()};m.g.position.set(m.x,0,0);G.scene.add(m.g);rooms.push(m);R[id]=m;
@@ -46,18 +53,18 @@ const spot=(m,x,z,label,run)=>m.spots.push({x:m.x+x,z,label,run});
 const home=room('home',0,8,7,'#6b4a30','#8a7b68');
 bx(home.g,'#7a2630',0,.1,.5,6,.04,4);
 solid(home,'#3a2a1c',-6,-4.6,3.2,4,.5);const homeBed=bx(home.g,'#d9d4c8',-6,.65,-4.6,2.9,.35,3.7);G.cityFixtures.registerObject({id:'home:bed',type:'bed',mesh:homeBed,passive:true,actions:{rest:{label:'Sleep and save',duration:.20,run:a=>{if(a===G.hero)sleep();return true}}}});bx(home.g,'#31589a',-6,.86,-3.8,2.95,.12,2.1);bx(home.g,'#f4f1ea',-6,.95,-6,1.9,.25,.8);
-solid(home,'#41553c',3.4,1.6,4,1.3,.7);const homeSofa=home.g.children.at(-1);G.cityFixtures.registerObject({id:'home:sofa',type:'seat',mesh:homeSofa});bx(home.g,'#4d6647',3.4,1.1,2.1,4,1,.35);
-solid(home,'#2b2b2b',3.4,-5.8,3,1,.8);bx(home.g,'#0c0f16',3.4,1.8,-6,2.8,1.6,.15);bx(home.g,'#38a8ff',3.4,1.8,-5.9,2.5,1.35,.02);
-solid(home,'#8b6238',3.4,-1.6,2,1.2,.6);bx(home.g,'#c23b3b',3,.75,-1.6,.25,.3,.25);bx(home.g,'#b98c4a',3.9,.65,-1.5,.8,.1,.5);
+solid(home,'#41553c',-1.65,3.4,2.5,.95,.7);const homeSofa=home.g.children.at(-1);G.cityFixtures.registerObject({id:'home:sofa',type:'seat',mesh:homeSofa});bx(home.g,'#4d6647',-1.65,1.1,3.77,2.5,1,.30);
+solid(home,'#2b2b2b',2.8,-5.8,2.4,1,.8);bx(home.g,'#0c0f16',2.8,1.8,-6,2.35,1.6,.15);bx(home.g,'#38a8ff',2.8,1.8,-5.9,2.12,1.35,.02);
+solid(home,'#8b6238',2.65,-1.6,1.55,1.1,.6);bx(home.g,'#c23b3b',2.38,.75,-1.6,.25,.3,.25);bx(home.g,'#b98c4a',2.98,.65,-1.5,.60,.1,.45);
 solid(home,'#5a3a22',-.5,-6.3,2.6,1,3.2);bx(home.g,'#c9a15a',-.5,1.6,-5.75,.08,2.6,.05);
-solid(home,'#4a4f58',6.9,-3,1.3,1.3,1.5);bx(home.g,'#c9ced8',6.2,.9,-3,.08,.35,.35);
+solid(home,'#4a4f58',-2.88,5.7,.70,.84,1.5);bx(home.g,'#c9ced8',-2.50,.9,5.7,.08,.35,.35);
 for(const [x,c] of [[-3.5,'#d8b23a'],[1.3,'#b5433f']])bx(home.g,c,x,2.6,-6.8,1.3,1.7,.06);
 // Keep chapter interaction coordinates; enclose the bed area with a real door
 // aperture and add a small kitchen at the opposite end of the original hall.
 solid(home,'#b9ac95',-3.35,-6.05,.24,1.90,3.76);solid(home,'#b9ac95',-3.35,-2.25,.24,1.10,3.76);solid(home,'#b9ac95',-5.72,-1.70,4.7,.20,3.76);bx(home.g,'#b9ac95',-3.35,3.10,-4.15,.24,1.32,1.90);
 for(const z of [-5.12,-3.17])bx(home.g,'#655743',-3.34,1.18,z,.28,2.36,.12);bx(home.g,'#655743',-3.34,2.38,-4.15,.30,.11,2.04);
-solid(home,'#77817a',-6.65,4.5,1.4,2.45,1.05);bx(home.g,'#d0c1a7',-6.65,1.11,4.5,1.48,.12,2.5);bx(home.g,'#97aeb0',-6.65,1.19,4.1,.75,.055,.70);bx(home.g,'#b1babc',-7.0,1.36,4.1,.09,.31,.09);bx(home.g,'#e8e1cb',-6.65,2.24,4.5,1.35,.9,2.45);
-for(const x of [-7.15,-6.35])bx(home.g,'#526968',x,2.22,5.72,.07,.72,.035);bx(home.g,'#cfc1a5',-1.65,2.64,-6.76,1.1,.82,.09);
+solid(home,'#77817a',-2.92,4.90,.72,1.5,1.05);bx(home.g,'#d0c1a7',-2.92,1.11,4.9,.77,.12,1.55);bx(home.g,'#97aeb0',-2.92,1.19,4.7,.54,.055,.61);bx(home.g,'#b1babc',-3.18,1.36,4.7,.09,.31,.09);bx(home.g,'#e8e1cb',-2.92,2.24,4.9,.69,.9,1.55);
+for(const z of [4.35,5.45])bx(home.g,'#526968',-2.52,2.22,z,.035,.72,.07);bx(home.g,'#cfc1a5',-1.65,2.64,-6.76,1.1,.82,.09);
 // Private bathroom built into the apartment footprint. The wall blocks traversal;
  // a real opening from the living space and a marked grooming station remain walkable.
 const bath={x:6.45,z:-5.55};
@@ -76,6 +83,39 @@ home.solids.push({x:home.x+7.36,z:-4.72,w:.395,d:.32});
 bx(home.g,'#32414b',6.47,1.77,-6.83,1.25,1.32,.08);
 const reflection=attachMirror({parent:home.g,id:'home:bathroom-mirror',x:6.47,y:1.77,z:-6.775,width:1.14,height:1.22,keep:true});
 const mirror=reflection.mesh;
+// Three bedrooms, three bathrooms inside the same physical family apartment.
+// The original player's bed and grooming room stay at their established
+// coordinates. Mama and Tasha have separate ordinary rooms; no generated
+// resident is assigned to the authored family's private space.
+home.familyDoors=[];home.familyRooms={bedrooms:3,bathrooms:3,player:{bed:'home:bed',bath:'home:toilet',bedroom:'your-bed',bathroom:'your-bath'}};
+const familyWall=(x,z,w,d)=>solid(home,'#b9ac95',x,z,w,d,3.1);
+function familyDoor(id,label,x,z,width,axis='x',locked=false){
+ const frame=new T.Group(),hinge=new T.Group();frame.position.set(x,0,z);frame.rotation.y=axis==='z'?Math.PI/2:0;home.g.add(frame);hinge.position.set(-width/2+.04,0,0);frame.add(hinge);
+ bx(hinge,'#82755e',width/2-.04,1.14,0,width-.08,2.28,.12);bx(hinge,'#c1ae8c',width-.23,1.04,.09,.10,.11,.07);bx(frame,'#655743',0,2.38,0,width+.13,.11,.22);
+ const d={id,label,x:home.x+x,z,w:width,axis,hinge,locked,open:false,hold:0,angle:0,openDoor(actor=G.hero){const q=actor?.g||actor;if(!q?.position||locked&&q!==G.hero||Math.hypot(q.position.x-this.x,q.position.z-this.z)>2.3)return false;this.open=true;this.hold=4;G.poseH7?.(q,'push-right',.72,.30);return true},blocks(px,pz,r){return !this.open&&(this.axis==='x'?Math.abs(px-this.x)<this.w/2+r&&Math.abs(pz-this.z)<.12+r:Math.abs(pz-this.z)<this.w/2+r&&Math.abs(px-this.x)<.12+r)}};
+ home.familyDoors.push(d);for(const side of [-1,1])spot(home,x+(axis==='z'?side*.72:0),z+(axis==='x'?side*.72:0),label,()=>d.openDoor());
+ G.cityFixtures?.registerObject?.({id:'home:'+id+':door',type:'door',mesh:frame,keep:true,passive:true,actions:{open:{label,duration:.1,run:a=>d.openDoor(a)}}});return d
+}
+familyDoor('your-bed','Open your bedroom',-3.35,-4.15,1.90,'z',true);
+familyWall(6.60,-3.12,2.8,.20);familyWall(5.19,-3.43,.18,.50);familyDoor('your-bath','Open your bathroom',5.19,-4.24,1.55,'z',true);
+function additionalSuite(name,side,c){
+ const edge=side<0?-3.35:4.0,left=side<0?-8:edge,right=side<0?edge:8,center=(left+right)/2,span=right-left,zStart=side<0?-1.65:-2.12,bathZ=2.75;
+ // Separate bedroom entrance and a connected private bathroom. A wide aisle
+ // along the interior wall stays unobstructed from both door openings.
+ const opening=.40,doorWidth=1.70,lower=opening-doorWidth/2,upper=opening+doorWidth/2;
+ familyWall(edge,(zStart+lower)/2,.20,lower-zStart);familyWall(edge,(upper+7)/2,.20,7-upper);
+ if(side>0)familyWall(center,zStart,span,.20);
+ familyDoor(name+'-bed','Open '+name+'’s bedroom',edge,opening,doorWidth,'z');
+ const bedX=side<0?-6.42:6.55,bedZ=.40,bedW=side<0?2.10:2.05;solid(home,'#625746',bedX,bedZ,bedW,2.95,.40);const bed=bx(home.g,'#e2d7c7',bedX,.57,bedZ,bedW-.08,.20,2.84);bed.name=name+' bed';bx(home.g,c,bedX,.72,bedZ+.44,bedW-.12,.12,1.80);bx(home.g,'#eee9d7',bedX,.76,bedZ-1.12,bedW*.63,.19,.52);
+ const bathDoor=side<0?-4.60:5.10,dw=1.55,lo=bathDoor-dw/2,hi=bathDoor+dw/2;
+ familyWall((left+lo)/2,bathZ,lo-left,.20);familyWall((hi+right)/2,bathZ,right-hi,.20);familyDoor(name+'-bath','Open '+name+'’s bathroom',bathDoor,bathZ,dw,'x');
+ bx(home.g,'#c0c5ba',center,.095,(bathZ+7)/2,span-.18,.08,7-bathZ-.18);
+ const tx=side<0?-7.24:7.22,tz=5.38,sy=side<0?-4.73:4.74;attachBathroom({parent:home.g,id:'home:'+name+':toilet',x:tx,z:tz,width:.62,depth:.80,yaw:side<0?Math.PI/2:-Math.PI/2,roomId:'home',floor:0,keep:true});home.solids.push({x:home.x+tx,z:tz,w:.40,d:.32});
+ solid(home,'#b0bfb9',sy,6.40,1.22,.64,.87);const basin=bx(home.g,'#8b9c91',sy,1.0,6.40,.77,.06,.40);G.cityFixtures.registerObject({id:'home:'+name+':sink',type:'sink',mesh:basin});attachMirror({parent:home.g,id:'home:'+name+':mirror',x:sy,y:1.75,z:6.84,width:.94,height:.98,yaw:Math.PI,keep:true});
+ const showerX=side<0?-7.10:7.10;solid(home,'#adb9b1',showerX,3.84,1.25,1.38,.12);bx(home.g,'#7f9293',showerX,1.15,3.10,1.22,2.08,.075);bx(home.g,'#7f9293',showerX+(side<0?-.56:.56),1.15,3.84,.06,2.08,1.31);
+}
+additionalSuite('Mama',-1,'#a18375');additionalSuite('Tasha',1,'#6c8295');
+
 const mirrorCss=document.createElement('style');mirrorCss.textContent=`body.h7-grooming-view #hud,body.h7-grooming-view #say,body.h7-grooming-view #mission,body.h7-grooming-view #acts,body.h7-grooming-view #stick,body.h7-grooming-view #moreBtn,body.h7-grooming-view #menuBtn,body.h7-grooming-view #weaponBtn,body.h7-grooming-view #tray,body.h7-grooming-view #radar{visibility:hidden!important}#panel.h7-grooming{width:min(282px,37vw);left:auto;right:max(12px,env(safe-area-inset-right));transform:none;bottom:14px;max-height:90vh;z-index:15}#panel.h7-grooming button{padding:8px 6px;font-size:12px}#panel.h7-grooming h3{font-size:15px}#panel.h7-grooming p{font-size:11px}@media(orientation:portrait){#panel.h7-grooming{width:94vw;left:3vw;right:auto;max-height:44vh;grid-template-columns:1fr 1fr}#panel.h7-grooming h3,#panel.h7-grooming p{grid-column:1/-1}}`;document.head.append(mirrorCss);
 function hairMenu(){
  const current=G.s.hairStyle||G.H7HairStyles[0];G.hero.rotation.y=Math.PI;
@@ -113,10 +153,10 @@ store('clothes',1,'Threads',THREADS,'#5b3a63');store('store',2,'Corner Store',GO
 let cart=null,hand=[],cartMesh=new T.Group();bx(cartMesh,'#b9c0ca',0,.8,0,.9,.6,1.2);for(const x of [-.35,.35])for(const z of [-.45,.45])bx(cartMesh,'#222222',x,.2,z,.14,.3,.14);cartMesh.visible=false;G.scene.add(cartMesh);
 const basket=()=>cart||hand;
 function look(m,it){const s=S(),try_=SLOTS.includes(it.type);
- const restoreLook=()=>{previewLook=null;shown='';dress()};const keep=()=>{restoreLook();if(!cart&&hand.length>=2)return say('Your hands are full. Get a cart.');basket().push(it);say(`${it.name} is in your ${cart?'cart':'hands'}.`)};
- panel(it.name+' — $'+it.price,try_?'Try it on first if you want.':'Keep it or put it back.',[...(try_?[['👕 Try it on',()=>{previewLook={...(s.look||{}),[it.type]:it.c};dress(previewLook);panel('How does it look?',it.name,[['Keep it',keep],['Put back',restoreLook]])}]]:[]),['Keep',keep],['Put back',restoreLook]])}
+ const restoreLook=()=>{previewLook=null;previewItem=null;shown='';dress()};const keep=()=>{restoreLook();if(!cart&&hand.length>=2)return say('Your hands are full. Get a cart.');basket().push(it);say(`${it.name} is in your ${cart?'cart':'hands'}.`)};
+ panel(it.name+' — $'+it.price,try_?'Try it on first if you want.':'Keep it or put it back.',[...(try_?[['👕 Try it on',()=>{previewItem=it;previewLook={...(s.look||{}),[it.type]:it.c};dress(previewLook);panel('Fitting room',it.name+' · Not purchased',[['Keep it',keep],['Put back',restoreLook]]);fitting.attach(document.getElementById('panel'),'Trying on · Unpaid')}]]:[]),['Keep',keep],['Put back',restoreLook]])}
 function give(it){const s=S();if(it.type==='bag'){if(CAP[it.id]>cap()||it.id===s.bag){s.bag=it.id;s.bagColor=it.c}}else if(it.type==='umbrella'){s.umbrella=true;s.umColor=it.c}else if(it.type==='food'){if(inv().length<cap())inv().push(it);else trunk().push(it)}else if(SLOTS.includes(it.type)){const own=s.wardrobe??=[];if(!own.some(o=>o.type===it.type&&o.c===it.c))own.push(it);(s.look??={})[it.type]=it.c}}
-function pay(){const b=basket();if(!b.length)return say('Nothing to pay for yet.');const total=b.reduce((a,i)=>a+i.price,0);panel('Checkout',b.map(i=>i.name).join(', '),[[`Pay $${total}`,()=>{if(S().cash<total)return say('You do not have $'+total+'.');S().cash-=total;b.forEach(give);cart=null;hand=[];shown='';dress();say('Paid. Enjoy.')}],['Put everything back',()=>{cart=null;hand=[];shown='';dress()}]])}
+function pay(){const b=basket();if(!b.length)return say('Nothing to pay for yet.');const total=b.reduce((a,i)=>a+i.price,0);panel('Checkout',b.map(i=>i.name).join(', '),[[`Pay $${total}`,()=>{const owner=S(),commit=()=>{if(S()!==owner||basket().length!==b.length)return false;b.forEach(give);cart=null;hand=[];shown='';dress();say('Paid. Enjoy.');save();return true};if(G.gamePayments)return G.gamePayments.choose(total,'Store checkout · '+b.map(i=>i.name).join(', '),commit);if(S().cash<total)return say('You do not have $'+total+'.');S().cash-=total;commit()}],['Put everything back',()=>{cart=null;hand=[];shown='';dress()}]])}
 /* bags, trunk, stash */
 const nearCar=()=>cars.find(c=>c.g.visible&&c.g.position.distanceTo(G.hero.position)<5);
 function looseItems(){const list=inv(),carry=[];for(let i=list.length-1;i>=0;i--)if(!isPhone(list[i]))carry.unshift(...list.splice(i,1));return carry}
@@ -146,7 +186,7 @@ for(const id of ['home','clothes','store'])registerLandmark(id,R[id],{place:PLAC
 function enter(id,done){return enterLandmark(id,done)}
 function exit(){const id=back||['home','clothes','store'].find(k=>insideLandmark(k));if(!id)return;const go=()=>exitLandmark(id,()=>{back=null});const b=basket();if(!b.length){cart=null;return go()}
  panel('You have not paid',b.map(i=>i.name).join(', '),[['🏃 Run out with it',()=>{go();loot=b.slice();cart=loot.length>2?loot:null;hand=cart?[]:loot;G.crime?.(loot.length>2?2:1,'Shoplifting!');say('Get it to your car! Unload it there.',5)}]])}
-G.hooks.push((dt,t)=>{G.personalRoomAction=null;G.personalDoorAction=null;const h=G.hero.position;bagBtn.hidden=!G.playing;if(!G.playing)return;if(previewLook&&document.getElementById('panel').hidden)previewLook=null;dress();if(G.s.hairStyle&&G.hero.userData.h7HairStyle!==G.s.hairStyle)G.setH7Hair(G.s.hairStyle);
+G.hooks.push((dt,t)=>{G.personalRoomAction=null;G.personalDoorAction=null;const h=G.hero.position;bagBtn.hidden=!G.playing;if(!G.playing)return;if(previewLook&&(document.getElementById('panel').hidden||!document.querySelector('#panel .city-outfit-preview'))){previewLook=null;previewItem=null;shown=''};dress();if(G.s.hairStyle&&G.hero.userData.h7HairStyle!==G.s.hairStyle)G.setH7Hair(G.s.hairStyle);
  const id=['home','clothes','store'].find(k=>insideLandmark(k));
  if(id&&!G.cityLandmarks.busy&&!G.car){const m=R[id];back=id;if(id==='home'&&S().chapter===1&&G.homeApartment?.contains())G.completeHome?.();const near=m.spots.filter(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(near)G.personalRoomAction=G.action={label:near.label,run:near.run};else if(h.z>m.z+m.d-1.75)G.personalRoomAction=G.action={label:'Exit',run:exit,__doorWrapped:true}}
  else if(!G.cityLandmarks.busy){for(const key of ['home','clothes','store']){const d=PLACES[key].door;if(!G.car&&Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.personalDoorAction=G.action={label:key==='home'?'Go inside':'Shop',run:()=>enter(key),__doorWrapped:true}}

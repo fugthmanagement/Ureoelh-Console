@@ -1,6 +1,6 @@
 // Doors, shops, games, the smartphone and the mission director.
-import {G,PLACES,panel,say,save} from './city3d.js?v=310';
-import './city-dialogue.js?v=310';
+import {G,PLACES,panel,say,save} from './city3d.js?v=311';
+import './city-dialogue.js?v=311';
 const die=()=>1+(Math.random()*6|0),S=()=>G.s,pay=(n,fn)=>{if(S().cash<n)return say('You need $'+n+'.');S().cash-=n;fn()};
 function bet(game){const s=S();pay(5,()=>{const a=game==='dice'?die()+die():2+(Math.random()*13|0),b=game==='dice'?die()+die():2+(Math.random()*13|0);
  if(a>b){s.cash+=11;s.rep++}else if(a===b)s.cash+=5;
@@ -18,7 +18,7 @@ const DOORS={
  home:()=>panel('Your Apartment',S().chapter>1?'Home. Rest and cool off.':'You made it. Going inside ends chapter one.',[[S().chapter>1?'Sleep (heat -1)':'Go inside',()=>home()]])};
 function job(){const s=S();if(s.dayShift?.left>0)return say('Shift in progress: '+Math.ceil(s.dayShift.left)+'s remain. Stay near the job board.',3);s.dayShift={left:6};save();say('Working your shift… Stay near the job board. 6 seconds.',6)}
 G.dayJob={get active(){return S().dayShift||null}};
-const dress=()=>{G.hero.children[0].material=G.hero.children[0].material.clone();G.hero.children[0].material.color.set({Streetwear:'#22b8a6',Designer:'#d9b23a'}[S().fit]||'#d96b2b')};
+const dress=()=>{if(G.wardrobe?.refresh)return G.wardrobe.refresh();G.hero.children[0].material=G.hero.children[0].material.clone();G.hero.children[0].material.color.set(S().look?.shirt||{Streetwear:'#22b8a6',Designer:'#d9b23a'}[S().fit]||'#d96b2b')};
 function nextChapter(){const s=S(),options=[['licks',s.licks,'Somebody heard about your lick. Meet the crew at Dice Alley.','dice'],['jobs',s.jobs,'The court boss wants you full time. Report to the court.','court'],['contacts',s.contacts.length,'Your new contact has a plan. Meet at Threads.','clothes']].sort((a,b)=>b[1]-a[1]);
  return options[0][1]?options[0]:['start',0,'Get on your feet: buy a smartphone.','phone']}
 G.completeHome=()=>home();G.doors=DOORS;

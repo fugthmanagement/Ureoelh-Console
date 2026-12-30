@@ -48,9 +48,9 @@ function wornFloor(g,z,d){const canvas=document.createElement('canvas');canvas.w
 export function prepareHomeProject(e,b,p,G,say){
  const m=e.room,old=e.old,x=b.x,z=b.z,front=z+PROJECT.front,unit=m.g,root=new T.Group(),wall='#b8b1a1',base='#817a6e';root.name='Project apartment · lobby, mail room and home';root.position.set(x,0,z);
  m.legacy={...old};m.g=root;m.x=x;m.z=z;m.w=PROJECT.groundWidth/2;m.d=PROJECT.depth/2;m.y=0;m.ceilingHeight=3.10;m.front=front;m.doorWidth=2.5;m.entry={x,z:front+1.0};m.open=false;m.scaleX=1;m.scaleZ=PROJECT.unitD/old.d;
- unit.position.set(0,0,PROJECT.unitCenter);unit.scale.set(1,1,m.scaleZ);root.add(unit);unit.name='Family apartment · original home furniture';
+ unit.position.set(0,0,PROJECT.unitCenter);unit.scale.set(1,1,m.scaleZ);root.add(unit);unit.visible=true;unit.name='Family apartment · original home furniture';
  m.unitTransform={x,z:z+PROJECT.unitCenter,sx:1,sz:m.scaleZ};const convert=q=>{q.x=x+(q.x-old.x);q.z=z+PROJECT.unitCenter+(q.z-old.z)*m.scaleZ;return q};
- m.solids=m.solids.map(q=>{convert(q);q.d*=m.scaleZ;return q});m.spots.forEach(convert);
+ m.solids=m.solids.map(q=>{convert(q);q.d*=m.scaleZ;return q});m.spots.forEach(convert);for(const d of m.familyDoors||[]){convert(d);if(d.axis==='z')d.w*=m.scaleZ}
  // Replace the virtual room's original front boundary with the actual unit
  // doorway; keep all furnishings, wardrobe, bed and reflection meshes.
  for(const child of [...unit.children])if(child.isMesh&&Math.abs(child.position.z-old.d)<.30)unit.remove(child);
@@ -86,7 +86,8 @@ export function prepareHomeProject(e,b,p,G,say){
  const lobbyLight=new T.PointLight('#f3e3c0',24,13,1.7);lobbyLight.position.set(0,2.88,8.25);root.add(lobbyLight);box(root,'#dfd8c5',0,2.98,8.25,2,.07,.30,true);m.elevatorAnchor={x:x+5.7,z:z+9.20};
  e.parts=b.parts;e.height=b.h;e.parent=b.parts[0]?.parent||G.scene;e.upper=createProjectFacade(x,z,true);e.ready=true;e.place=p;e.building=b;
  m.homeTick=(dt,t)=>{const d=m.homeUnit,h=G.hero.position,near=Math.hypot(h.x-x,h.z-d.wallZ)<1.35;if(d.open){if(near)d.hold=Math.max(.4,d.hold);else d.hold-=dt;if(d.hold<=0)d.open=false}d.angle+=((d.open?1.45:0)-d.angle)*Math.min(1,dt*10);d.hinge.rotation.y=d.angle;
+ for(const d of m.familyDoors||[]){const close=Math.hypot(h.x-d.x,h.z-d.z)<1.25;if(!d.open&&close&&(G.keys?.w||G.keys?.s||G.keys?.a||G.keys?.d||Math.hypot(G.joy?.x||0,G.joy?.y||0)>.22))d.openDoor(G.hero);if(d.open){if(close)d.hold=Math.max(.45,d.hold);else d.hold-=dt;if(d.hold<=0)d.open=false}d.angle+=((d.open?1.35:0)-d.angle)*Math.min(1,dt*10);d.hinge.rotation.y=d.angle}
  const flick=(Math.floor(t*9)%23===4||Math.floor(t*9)%23===5);light.intensity=flick?4:13;tube.visible=!flick};
- G.homeApartment={buildingId:b.id,contains(actor=G.hero){const q=actor.position||actor;return !!m.g.parent&&Math.abs(q.x-x)<7.94&&q.z>z-PROJECT.depth/2+.10&&q.z<z+unitWall-.12&&(q.y||0)<1.45},point(a,b0){return{x:x+a,z:z+PROJECT.unitCenter+b0*m.scaleZ}},entry:()=>({...m.homeUnit.entry}),lobby:()=>({x,z:front-1.55}),openUnit:()=>m.homeUnit.openDoor(),parking:parkingBays(x,z),room:m};
+ G.homeApartment={buildingId:b.id,contains(actor=G.hero){const q=actor.position||actor;return !!m.g.parent&&Math.abs(q.x-x)<7.94&&q.z>z-PROJECT.depth/2+.10&&q.z<z+unitWall-.12&&(q.y||0)<1.45},point(a,b0){return{x:x+a,z:z+PROJECT.unitCenter+b0*m.scaleZ}},entry:()=>({...m.homeUnit.entry}),lobby:()=>({x,z:front-1.55}),openUnit:()=>m.homeUnit.openDoor(),parking:parkingBays(x,z),rooms:m.familyRooms,privateDoors:m.familyDoors,room:m};
  return m
 }

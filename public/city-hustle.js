@@ -1,10 +1,10 @@
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=310';
-import './city-social.js?v=310';
-import './city-marketplace.js?v=310';
-import './city-game-buffs.js?v=310';
-import './city-pickup-mission.js?v=310';
-import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=310';
+import {G,person,say,save,panel} from './city3d.js?v=311';
+import './city-social.js?v=311';
+import './city-marketplace.js?v=311';
+import './city-game-buffs.js?v=311';
+import './city-pickup-mission.js?v=311';
+import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=311';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
@@ -27,7 +27,7 @@ function sell(n){const h=H(),p=profile(n),each=h.size*10;if(!h.bags)return say('
  panel(n.name,p.cheap?`"I only got $${price}."`:`"Yeah, I will take one for $${price}."`,[['Deal',()=>{if(!h.bags||(Number.isFinite(h.lastSales[saleKey])&&now-h.lastSales[saleKey]<60))return;h.lastSales[saleKey]=S().clock||0;h.bags--;h.soldBags=(h.soldBags||0)+1;S().cash+=price;G.campaign?.recordCash(price,'questionable','story-sale',S().cash-price);G.storyEvents?.sale(saleKey);const customers=S().customers||=[];let q=customers.find(x=>Number.isInteger(n.rid)&&x.rid===n.rid||x.rid==null&&x.name===n.name);if(!q){q={rid:Number.isInteger(n.rid)?n.rid:null,name:n.name,purchases:0,total:0,loyalty:0};customers.push(q)}if(Number.isInteger(n.rid))q.rid=n.rid;q.purchases++;q.total+=price;recordContact(S(),{id:Number.isInteger(n.rid)?n.rid:null,name:n.name,role:'customer',count:1,total:price,clock:S().clock,kind:'transaction'});q.loyalty=Math.min(100,q.loyalty+12);const book=S().contactProfiles||={};book[n.name]={type:'customer',risk:'low',repeatBuyer:q.purchases>1,trust:q.loyalty};rememberContact(S(),{id:n.rid,name:n.name,...contactPlace(),channel:'number'});say(q.purchases>1?n.name+' is a repeat customer · '+q.purchases+' purchases.':'Customer saved: '+n.name);save()}],['No deal',()=>{}]])}
 /* the phone */
 let phone;const phoneAllowed=()=>G.devices?.canUsePhone?.()??!!S().phone;
-function phoneAccess(){if(phoneAllowed())return true;if(S().phone&&G.devices?.battery?.()<=0)say('Battery empty; use your power bank or electronics counter.',4);else G.oldPhone?.();return false}
+function phoneAccess(){if(phoneAllowed())return true;if(S().phone&&G.devices?.service?.handset?.().on===false)powerScreen();else if(S().phone&&G.devices?.battery?.()<=0)say('Battery empty; use your power bank or electronics counter.',4);else G.oldPhone?.();return false}
 const phoneCSS=document.createElement('style');
 phoneCSS.textContent=`
 #citySmartphone .cityPhoneFrame{width:min(440px,94vw);height:min(640px,96dvh);border:8px solid #050507;border-radius:28px;color:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000c}
@@ -124,6 +124,7 @@ function launchPhoneApp(name,fn){
  const body=frame(key);body.append(el('div','padding:20px;text-align:center;background:#ffffff16;border-radius:14px','Connecting via '+net.label+' · '+net.speed+' Mbps…'));
  networkTimer=setTimeout(()=>{if(G.s!==owner||!body.isConnected||!phoneAllowed())return;if(G.devices?.service?.network?.().online)fn();else launchPhoneApp(name,fn)},net.delay);
 }
+function powerScreen(){const service=G.devices?.service;if(!service)return;close();panel('Smartphone powered off','Phone apps are unavailable while power is off. Turning it back on preserves your fictional contacts, messages and app data.',[['Power on',()=>{if(!service.power(true))return say('Battery empty; recharge the phone first.');open()}]])}
 function settingsApp(){
  if(!phoneAccess())return;const service=G.devices?.service;if(!service)return;const b=frame('Settings'),r=service.state(),net=service.network(),active=service.active();
  const info=el('section','padding:12px;border-radius:14px;background:#142c36;display:grid;gap:7px');
@@ -132,6 +133,7 @@ function settingsApp(){
  b.append(el('b','','Choose a phone plan'));const plans=el('div','');plans.className='servicePlans';
  for(const [id,p] of Object.entries(service.plans))row(plans,p.name+' · $'+p.price+'/month · '+p.speed+' Mbps'+(r.plan===id?' · selected':''),()=>planDetails(id));b.append(plans);
  const controls=el('div','');controls.className='serviceControls';
+ const h=service.handset?.();if(h){row(controls,'Power off smartphone',()=>{service.power(false);powerScreen()});row(controls,'Airplane mode: '+(h.airplane?'ON':'OFF'),()=>{service.airplane(!h.airplane);settingsApp()});row(controls,'Game line: MC-LINE-'+String(h.lineRevision).padStart(4,'0'),()=>{const body=frame('Settings');body.append(el('strong','','Fictional game line service'),el('small','','Refresh the game line label or clear a scripted service notice. Contacts and app data remain unchanged. This does not alter police/dispatch behavior or any real communications.'));row(body,'Reset fictional line label',()=>{service.resetStoryLine();settingsApp()});row(body,'Back',settingsApp)})}
  row(controls,'Wi-Fi: '+(r.wifi?'ON':'OFF')+(service.wifiAvailable()?' · network available here':' · no hotspot here'),()=>{service.toggle('wifi');settingsApp()});
  row(controls,'Mobile data: '+(r.data?'ON':'OFF'),()=>{service.toggle('data');settingsApp()});
  row(controls,'Bank auto-pay: '+(r.autopay?'ON':'OFF'),()=>{if(!r.plan){say('Select a plan first.');return}service.toggle('autopay');settingsApp()});b.append(controls);
@@ -335,6 +337,6 @@ G.hooks.push((dt)=>{if(!G.playing)return;const s=S(),h=H(),me=G.hero.position;if
  if(s.phone&&!h.who&&!G.wanted&&!G.phoneOpen&&!G.wheelOpen&&!G.journal?.active&&!(G.jobs?.story?.live>=0)&&!G.contracts?.active&&document.getElementById('panel').hidden&&(connectT-=dt)<=0&&me.x<500){connectT=200+Math.random()*200;offer()}
  if(h.who&&!h.pendingPickup&&(h.left-=dt)<=0){say(`${h.who}: "Time is up."`,4);cutOff()}
  for(let i=(G.people?.length||0)-1;i>=0;i--){const n=G.people[i];if(n.temp&&(n.temp-=dt)<=0){G.scene.remove(n.g);G.people.splice(i,1)}}});
-let phoneBatteryRefresh=0;G.hooks.push(dt=>{if(!phone?.isConnected||(phoneBatteryRefresh-=dt)>0)return;phoneBatteryRefresh=.3;if(!phoneAllowed()){close();say(S().phone?'Battery empty; use your power bank or electronics counter.':'Smartphone not available.',4);return}const node=phone.querySelector('#cityPhoneBattery'),text=`${G.devices?.service?.network?.().label||'Offline'} ▮ ${Math.round(G.devices?.battery?.()??100)}%${G.devices?.isCharging?.()?' ⚡':''}`;if(node&&node.textContent!==text)node.textContent=text;batteryRefresh?.()});
+let phoneBatteryRefresh=0;G.hooks.push(dt=>{if(!phone?.isConnected||(phoneBatteryRefresh-=dt)>0)return;phoneBatteryRefresh=.3;if(!phoneAllowed()){close();say(S().phone&&G.devices?.service?.handset?.().on===false?'Phone powered off.':S().phone?'Battery empty; use your power bank or electronics counter.':'Smartphone not available.',4);return}const node=phone.querySelector('#cityPhoneBattery'),text=`${G.devices?.service?.network?.().label||'Offline'} ▮ ${Math.round(G.devices?.battery?.()??100)}%${G.devices?.isCharging?.()?' ⚡':''}`;if(node&&node.textContent!==text)node.textContent=text;batteryRefresh?.()});
 G.phoneApps??=[];G.phoneApps.push(['◇','Pulse','#23a097',()=>social('home','pulse')],['▣','Frame','#7565c4',()=>social('home','frame')]);
-G.hustle={open,openAppFrame:title=>phoneAccess()?frame(title):null,offer,profile,sell,citations,web,stash:stashApp,close,social,gallery,camera,openBuzzProfile:buzzProfile};
+G.hustle={open,powerScreen,openAppFrame:title=>phoneAccess()?frame(title):null,offer,profile,sell,citations,web,stash:stashApp,close,social,gallery,camera,openBuzzProfile:buzzProfile};

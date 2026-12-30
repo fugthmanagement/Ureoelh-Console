@@ -10,8 +10,8 @@ const center=b=>({x:mid(b[0],b[2]),z:mid(b[1],b[3])});
 const floorCount=b=>clamp(Math.floor(Number(b.h??b.size?.[2]??0)/HEIGHT),1,32);
 const tower=b=>!!b&&floorCount(b)>1;
 const palette=[['#d5d0c3','#6b7b82','#a28a73','#657968'],['#b8c0c5','#526477','#8a8275','#6e6163'],['#e0d4bf','#7b6f60','#a7845f','#54777b'],['#c6d0cf','#657f89','#8b9a92','#a08270'],['#d6d9d0','#7b756a','#9a8877','#758a9c']];
-function plan(b,floor=0,options={}){const w=Number(b.w??b.size?.[0]??12),d=Number(b.d??b.size?.[1]??12),hw=w/2,hd=d/2,f=Math.max(0,Math.floor(floor)),seed=hash(`${b.id}:city-floor-v2:${f}`),r=rng(seed),residential=b.kind==='apartment'||b.kind==='house'||b.type==='apartment'||b.type==='hotel';
- const halls=[],units=[],walls=[],doors=[],fixtures=[],roomAreas=[],furnishing=palette[Math.floor(r()*palette.length)],unitKind=residential?'apartment':b.businessType==='hotel'?'suite':'office';
+function plan(b,floor=0,options={}){const w=Number(b.w??b.size?.[0]??12),d=Number(b.d??b.size?.[1]??12),hw=w/2,hd=d/2,f=Math.max(0,Math.floor(floor)),seed=hash(`${b.id}:city-floor-v2:${f}`),r=rng(seed),residential=b.kind==='apartment'||b.kind==='house'||b.type==='apartment'||b.type==='hotel'||b.businessType==='hotel';
+ const halls=[],units=[],walls=[],doors=[],fixtures=[],roomAreas=[],furnishing=palette[Math.floor(r()*palette.length)],unitKind=b.businessType==='hotel'||b.type==='hotel'?'suite':residential?'apartment':'office';
  const wall=(x0,z0,x1,z1,kind='partition')=>{if(Math.hypot(x1-x0,z1-z0)<.035)return;walls.push({a:{x:round(x0),z:round(z0)},b:{x:round(x1),z:round(z1)},kind})};
  const doorWall=(axis,at,lo,hi,door,kind='partition')=>{const half=door.width/2,coord=axis==='x'?door.x:door.z;if(axis==='x'){wall(lo,at,coord-half,at,kind);wall(coord+half,at,hi,at,kind)}else{wall(at,lo,at,coord-half,kind);wall(at,coord+half,at,hi,kind)}};
  const hallDepth=Math.min(d*.39,Math.max(2.05,2.3+r()*.60)),front=hd-hallDepth;
@@ -51,7 +51,7 @@ function plan(b,floor=0,options={}){const w=Number(b.w??b.size?.[0]??12),d=Numbe
    const liveD=hv-split;const furnitureD=Math.min(1.45,Math.max(.45,liveD-1.75),liveD*.36),liveCenter=hv-furnitureD/2-.25;fx(residential?'sofa':'desk',-hu+.48,liveCenter,.64,furnitureD);
    fx(residential?'kitchen':'storage',hu-.44,liveCenter,.60,furnitureD);
   }else{rf('studio',residential?'studio':'office',-hu,-hv,hu,hv);unit.bedrooms=residential?1:0;unit.baths=0;
-   if(U>=2.65&&V>=2.6){fx(residential?'sofa':'desk',-hu+.39,-hv+.65,.58,Math.min(1.4,V*.39));if(U>=3.6)fx(residential?'kitchen':'storage',hu-.39,-hv+.65,.58,Math.min(1.3,V*.43))}
+   if(U>=2.65&&V>=2.6){fx(unitKind==='suite'?'bed':residential?'sofa':'desk',-hu+.48,-hv+.85,unitKind==='suite'?.88:.58,Math.min(unitKind==='suite'?1.65:1.4,V*.45));if(U>=3.6)fx(residential?'kitchen':'storage',hu-.39,-hv+.65,.58,Math.min(1.3,V*.43))}
   }
   unit.label=residential?(unit.baths?`${unit.bedrooms} bed / ${unit.baths} bath`:'Studio'):unitKind==='suite'?'Guest suite':'Office suite';
  };

@@ -1,0 +1,14 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('public/city-station-core.js','utf8').replace(/\bexport /g,'')+'\nglobalThis.S={quoteGameBail,startBooking,advanceBooking,settleBailPayment,eligibleCollateral,pledgeGameCollateral,eligibleSupport,requestGameSupport,repayGameBailDebt,collectGameCollateral};';
+const ctx={};vm.runInNewContext(source,ctx);const S=ctx.S;
+const create=(cash=100)=>({cash,bank:500,arrests:[],contacts:['Tay'],items:[{id:'laptop',name:'Game Laptop',type:'electronics',price:200},{id:'phone',name:'Phone',type:'electronics',price:200}]});
+const book=(s,r={type:'surrender',charge:'Public order'},o={stars:1})=>{s.arrests.push(r);return S.startBooking(s,r,{offense:o})};
+let s=create(),c=book(s);assert.equal(c.bail.amount,50);assert.equal(s.cash,100);assert.equal(book(create(99999)).bail.amount,50);
+assert.ok(S.quoteGameBail({charge:'Reported stolen vehicle'},{stars:2}).amount>50);
+assert.ok(S.quoteGameBail({charge:'Assault'},{stars:3,violent:true}).amount>200);
+const receipt={id:'test',source:'cash',amount:c.bail.amount};
+assert.equal(S.settleBailPayment(s,c.id,{...receipt,amount:1}),false);s.cash-=receipt.amount;assert.equal(S.settleBailPayment(s,c.id,receipt),true);assert.equal(S.settleBailPayment(s,c.id,receipt),false);assert.equal(s.cash,50);assert.equal(S.advanceBooking(s,8),true);
+s=create(0);c=book(s);assert.equal(S.advanceBooking(s,8),false);assert.equal(c.bail.waitRemaining,18);s=JSON.parse(JSON.stringify(s));assert.equal(S.advanceBooking(s,10),false);assert.equal(S.advanceBooking(s,8),true);assert.equal(s.stationCustody.bail.status,'time-served');assert.equal(s.cash,0);
+s=create();c=book(s);assert.equal(S.eligibleCollateral(s,c.bail.amount).length,1);assert.equal(S.pledgeGameCollateral(s,c.id,0,'laptop'),true);assert.equal(S.pledgeGameCollateral(s,c.id,0,'phone'),false);assert.equal(s.items.length,1);assert.equal(S.advanceBooking(s,8),true);const d=s.gameBailDebts[0];const bank={id:'bank-receipt',source:'bank:Harbor Trust',amount:d.amount};assert.equal(S.repayGameBailDebt(s,d.id,bank,1),true);assert.equal(d.returnPending,true);assert.equal(S.repayGameBailDebt(s,d.id,bank,2),false);assert.equal(S.collectGameCollateral(s,d.id,2),true);assert.equal(S.collectGameCollateral(s,d.id,3),false);assert.equal(s.items.length,2);
+s=create();c=book(s);assert.equal(S.requestGameSupport(s,c.id,'fake'),false);assert.equal(S.requestGameSupport(s,c.id,'Tay'),true);assert.equal(S.requestGameSupport(s,c.id,'Tay'),false);assert.equal(S.advanceBooking(s,8),true);c=book(s);assert.equal(S.requestGameSupport(s,c.id,'Tay'),false);
+console.log('PASS fictional bail quote, explicit receipt once, save/resume and time-served, actual escrow/return, contact support debt');

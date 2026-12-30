@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {AIRFIELDS,ISLAND,MAP_BOUNDS,COUNTIES,countyAt,inWorld,waterDepthAt,heightAt,featureBlocked,airfieldAt,biomeAt,nearTiles,mergeRoads,COUNTY_ROADS} from '../public/city-county-terrain-core.js';
+assert.equal(COUNTIES.length,3);assert.equal(AIRFIELDS.length,2);assert.ok(MAP_BOUNDS.maxZ>=ISLAND.maxZ);
+for(const f of AIRFIELDS){assert.equal(inWorld(f.x,f.z),true);assert.equal(airfieldAt(f.x,f.z).id,f.id);assert.equal(biomeAt(f.x,f.z),'airport');assert.equal(Math.abs(heightAt(f.x,f.z))<.01,true);assert.equal(waterDepthAt(f.x,f.z),0);assert.equal(featureBlocked(f.x,f.z,.5),false);
+ const r=f.runway;const points=r.axis==='ns'?Array.from({length:7},(_,i)=>({x:r.x,z:r.minZ+(r.maxZ-r.minZ)*i/6})):Array.from({length:7},(_,i)=>({x:r.minX+(r.maxX-r.minX)*i/6,z:r.z}));for(const p of points)for(const side of [-1,0,1]){const x=p.x+(r.axis==='ns'?side*r.width*.45:0),z=p.z+(r.axis==='ew'?side*r.width*.45:0);assert.ok(Math.abs(heightAt(x,z))<.04,'runway not flat '+f.id+' '+x+','+z);assert.equal(waterDepthAt(x,z),0);assert.equal(featureBlocked(x,z,1),false)}}
+assert.equal(countyAt(ISLAND.x,ISLAND.z).id,'verdant');assert.ok(waterDepthAt(ISLAND.x,305)>2);assert.ok(waterDepthAt(ISLAND.x,500)>2);assert.equal(inWorld(-1180,521),false);assert.ok(nearTiles({x:ISLAND.x,z:ISLAND.z},185,20).some(s=>s.id.startsWith('verdant-island:')));
+const roads=mergeRoads({xs:Array.from({length:25},(_,i)=>-638+i*44),zs:Array.from({length:17},(_,i)=>-550+i*44)});const graph=new Map(roads.nodes.map(p=>[p.x+','+p.z,[]]));for(const [a,b] of roads.edges){graph.get(a.x+','+a.z).push(b.x+','+b.z);graph.get(b.x+','+b.z).push(a.x+','+a.z)}
+const reachable=from=>{const q=[from],s=new Set(q);while(q.length)for(const n of graph.get(q.shift())||[])if(!s.has(n)){s.add(n);q.push(n)}return s}
+assert.equal(reachable('-638,66').has('-955,-20'),true);assert.equal(reachable('-638,66').has('-1180,421'),false);assert.equal(reachable('-1180,421').has('-1245,415'),true);
+console.log('PASS two dry flat fictional airfield pads, county road spur, independent island road network, real offshore water gap and streamed island terrain');

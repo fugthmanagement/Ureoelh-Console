@@ -1,10 +1,10 @@
 // Original authored Central Police station. Public desk, interview and staff
 // rooms, booking desk and four physical holding cells. No copied game assets/layout.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save,walk,move} from './city3d.js?v=310';
-import {pointIn} from './city-landmarks.js?v=310';
-import {recordPrecinctChoice,tayPending} from './city-precinct-dialogue.js?v=310';
-import {startBooking,advanceBooking,STATION_CELLS} from './city-station-core.js?v=310';
+import {G,say,panel,save,walk,move} from './city3d.js?v=311';
+import {pointIn} from './city-landmarks.js?v=311';
+import {recordPrecinctChoice,tayPending} from './city-precinct-dialogue.js?v=311';
+import {startBooking,advanceBooking,STATION_CELLS,settleBailPayment,eligibleCollateral,pledgeGameCollateral,eligibleSupport,requestGameSupport,repayGameBailDebt,collectGameCollateral} from './city-station-core.js?v=311';
 export function authorStation(room,{mesh,fixture,placard}){
  const {g,x,z}=room,doors=[],cells=[];
  const wall=(lx,lz,w,d,h=3.4,color='#98a8b0')=>{mesh(g,color,lx,h/2,lz,w,h,d);room.solids.push({x:x+lx,z:z+lz,w:w/2,d:d/2})};
@@ -56,6 +56,38 @@ export function authorStation(room,{mesh,fixture,placard}){
  mesh(g,'#273846',9.6,1.32,1.15,.6,.40,.15);mesh(g,'#94b1b3',9.6,1.34,1.24,.52,.28,.03);for(const dx of [-.55,-.25])mesh(g,'#d7d8d2',9.2+dx,1.10,1.1,.19,.025,.24);
  sign('RECORDS OFFICE',9.1,2.42,Math.PI);sign('INTERVIEW ROOM',-9.2,2.42,Math.PI);
  sign('BOOKING / HOLDING',0,-2.8);
+ // Explicit game-money bail, no real legal meaning. Payment service performs
+ // the debit and callback exactly once; old saves without the shared service
+ // have a bounded local cash/bank fallback with the same receipt contract.
+ const funds=()=>G.wallet?.totals?.()||{cash:Number(G.s.cash)||0,bank:Number(G.s.bank)||0};
+ const capacity=()=>G.devices?.capacity?.()||4;
+ function payGame(amount,description,commit,key){
+  if(G.gamePayments?.choose)return G.gamePayments.choose(amount,description,receipt=>{if(!commit(receipt))return false;save();return true});
+  const f=funds(),actions=[];for(const source of ['cash','bank-total']){const balance=source==='cash'?f.cash:f.bank;if(balance<amount)continue;
+   actions.push(['Pay $'+amount+' · '+(source==='cash'?'cash':'game bank'),()=>{
+    const prop=source==='cash'?'cash':'bank',before=Number(G.s[prop])||0;if(before<amount)return say('Not enough game funds.');
+    const balances=source==='bank-total'&&G.s.economy?.accounts?{...G.s.economy.accounts}:null;G.s[prop]=before-amount;const r={id:'fallback-'+key,source,amount};if(!commit(r)){if(balances)Object.assign(G.s.economy.accounts,balances);else G.s[prop]=before;return say('Payment was not applied. Funds unchanged.')}save()
+   }])}
+  panel(description,'Choose an explicit fictional payment source. No real funds are involved. Cash $'+f.cash+' · Game bank $'+f.bank,[...actions,['Cancel',()=>{}]])
+ }
+ function bailPanel(){
+  const c=G.s.stationCustody;if(!c||c.state!=='held')return panel('Central Police · Release','You have no active fictional holding record.',[['Review bail records',debtPanel]]);
+  if(!c.bail)return say('Processing · '+Math.ceil(c.remaining)+'s remaining.');
+  const b=c.bail;
+  if(b.status!=='pending')return say('Release approved · '+Math.ceil(c.remaining)+'s of processing left.');
+  const f=funds(),choices=[];
+  if(f.cash>=b.amount||f.bank>=b.amount)choices.push(['Pay game bail · $'+b.amount,()=>payGame(b.amount,'Game bail · '+b.charge,r=>{const ok=settleBailPayment(G.s,c.id,r);if(ok)say('Game bail paid. Release follows processing.');return ok},'bail-'+c.id)]);
+  for(const {item,index} of eligibleCollateral(G.s,b.amount).slice(0,4))choices.push(['Pledge '+item.name+' · game collateral',()=>panel('Pledge fictional property','This owned game item will be held in property storage. The game bail obligation of $'+b.amount+' stays recorded until repayment. No automatic sale.',[['Confirm property pledge',()=>{if(!pledgeGameCollateral(G.s,c.id,index,item.id))return say('Property is no longer available.');save();say('Property held. Release follows processing.')}],['Back',bailPanel]])]);
+  for(const name of eligibleSupport(G.s))choices.push(['Ask '+name+' for game support',()=>panel('Fictional contact support',name+' can cover this game bail. A game debt of $'+b.amount+' is recorded; no real lending or communication occurs.',[['Confirm contact support',()=>{if(!requestGameSupport(G.s,c.id,name))return say('Contact support unavailable.');G.inbox?.receive?.({id:'game-bail-support-'+c.id,from:name,subject:'Game support',text:'I covered your game bail. You can settle the game balance at the booking desk later.'});save();say('Game support recorded. Release follows processing.')}],['Back',bailPanel]])]);
+  choices.push(['Wait for game release · '+Math.ceil((c.remaining||0)+(b.waitRemaining||0))+'s',()=>say('You can wait here. No game payment is required for time-served release.')]);
+  panel('Central Police · Game bail','Fictional offense: '+b.charge+' · game severity '+b.severity+'/3. Game bail $'+b.amount+'. Cash $'+f.cash+' · Bank $'+f.bank+'. You can wait for game release instead.',choices)
+ }
+ function debtPanel(){
+  const list=(G.s.gameBailDebts||[]).filter(d=>d.status==='open'||d.returnPending),choices=[];
+  for(const d of list){if(d.status==='open')choices.push(['Repay '+d.label+' · $'+d.amount,()=>payGame(d.amount,'Game bail repayment',r=>{const ok=repayGameBailDebt(G.s,d.id,r,capacity());if(ok)say(d.returnPending?'Game debt settled. Make room to collect your property.':'Game debt settled.');return ok},d.id)]);
+   else if(d.returnPending)choices.push(['Collect '+d.item?.name,()=>{if(!collectGameCollateral(G.s,d.id,capacity()))return say('Make room in your inventory.');save();say('Property returned.')}])}
+  panel('Central Police · Game bail records',list.length?'Recorded fictional game obligations and held property.':'No outstanding game bail obligations.',choices)
+ }
  // The rear wings contain four distinct enclosed cells on a public corridor.
  for(const [i,id] of STATION_CELLS.entries()){
   const lx=[-10,-4,4,10][i],lz=-8.4,left=lx-3,right=lx+3;
@@ -66,11 +98,11 @@ export function authorStation(room,{mesh,fixture,placard}){
   fixture(room,'furniture/chair-17',lx+2.0,-10.5,1.1,1.15,1.1,'#6b7f89');
   sign('HOLDING '+id,lx,-4.78);
   const cell={id,x:lx,z:-8.1};cells.push(cell);
-  spot(lx,-7.25,'Holding cell '+id,()=>{const c=G.s.stationCustody;if(c?.state==='held'&&c.cell===id)return say('Processing · '+Math.ceil(c.remaining)+'s remaining.');say('Holding cell '+id+' · Booking desk controls access.')})
+  spot(lx,-7.25,'Holding cell '+id,()=>{const c=G.s.stationCustody;if(c?.state==='held'&&c.cell===id)return bailPanel();say('Holding cell '+id+' · Booking desk controls access.')})
  }
  // Low desk along the rear corridor, out of its walking route.
  fixture(room,'furniture/work-table-06',10.3,-3.8,4.1,1.12,.8,'#516578');
- spot(10.3,-4.6,'Booking records',()=>panel('Central Police · Booking','Your fictional booking record.',[['Review arrest history',()=>G.records?.()],['Current custody status',()=>say(G.s.stationCustody?.state==='held'?'Booking is in progress.':'No current custody hold.')]]));
+ spot(10.3,-4.6,'Booking records',()=>panel('Central Police · Booking','Your fictional booking record.',[['Review arrest history',()=>G.records?.()],['Current custody / game bail',bailPanel],['Bail, support and property records',debtPanel]]));
  function receptionDialogue(){
   const ask=G.question||panel,actor=room.clerk?.g;
   const choose=choice=>{const record=recordPrecinctChoice(G.s,{context:'station-reception',choice,actorId:room.clerk?.rid});if(!record)return;if(record.actorId!=null)G.population?.remember?.(record.actorId,'precinct-'+choice,record.change);G.events?.emit?.('precinct-conversation',record);save();say(record.line);if(G.s.tayPrecinctFollowup?.id===record.id)say(record.line+' You send Tay a quick update.')};
@@ -136,11 +168,11 @@ export function authorStation(room,{mesh,fixture,placard}){
  }
  let activeWorld=null,saveClock=0;
  function positionBooking(c){const q=cells.find(q=>q.id===c.cell);if(!q)return false;G.cityLandmarks.load('station');const p=point(q);G.hero.position.set(p.x,0,p.z);G.hero.rotation.y=0;G.resetMovement?.();return true}
- function begin(record,fee){const c=startBooking(G.s,record,fee);if(!c)return false;G.ragdoll?.reset?.(G.hero);G.injury?.clear?.(G.hero);G.heroDown=0;activeWorld=G.s;positionBooking(c);return true}
+ function begin(record,options){const c=startBooking(G.s,record,options);if(!c)return false;G.ragdoll?.reset?.(G.hero);G.injury?.clear?.(G.hero);G.heroDown=0;activeWorld=G.s;positionBooking(c);return true}
  function tick(dt){
   if(!G.playing)return;const callback=tayPending(G.s);if(callback&&!G.cine&&!G.cityLandmarks?.insideLandmark?.('station')&&G.inbox?.receive){if(G.inbox.receive(callback)||G.inbox.messages.some(m=>m.id===callback.id)){delete G.s.tayPrecinctFollowup;save()}}const c=G.s.stationCustody;
   if(activeWorld!==G.s){for(const [n,v] of visitors)clearVisit(n,v,{interrupted:true});activeWorld=G.s;if(c?.state==='held')positionBooking(c)}
-  if(c?.state==='held'&&!G.cine){saveClock+=dt;const old=c.remaining;if(advanceBooking(G.s,dt)){say('Processing finished. Cell unlocked; return to the public lobby.');G.events?.emit('player-booking-released',{bookingId:c.id,station:'Maverick Central Police'});save();saveClock=0}else if(saveClock>=2&&old!==c.remaining){save();saveClock=0}}
+  if(c?.state==='held'&&!G.cine){saveClock+=dt;const old=c.remaining,oldWait=c.bail?.waitRemaining;if(advanceBooking(G.s,dt)){say((c.bail?.status==='time-served'?'Game time-served release.':'Processing finished.')+' Cell unlocked; return to the public lobby.');G.events?.emit('player-booking-released',{bookingId:c.id,station:'Maverick Central Police'});save();saveClock=0}else if(saveClock>=2&&(old!==c.remaining||oldWait!==c.bail?.waitRemaining)){save();saveClock=0}}
   visitorTick(dt);if(!room.g.parent)return;const p=G.hero.position;
   for(const d of doors){const q=point(d),cell=cells.find(k=>'cell-'+k.id===d.id),released=cell&&c?.cell===cell.id&&c.state==='released';
    if(!d.locked&&(room.g.visible&&Math.hypot(p.x-q.x,p.z-q.z)<1.8||[...visitors.keys()].some(n=>gap(n.g.position,q)<1.8)))d.hold=3;
@@ -151,6 +183,6 @@ export function authorStation(room,{mesh,fixture,placard}){
    else{d.doorGroup.position.z=d.z+d.open*d.length;d.collision.z=q.z+d.open*d.length*(room.scaleZ||1)/2;d.collision.d=d.open>.97?-2:d.length*(room.scaleZ||1)*(1-d.open)/2}
   }
  }
- G.station={room,cells,doors,begin,tick,get inCustody(){return G.s.stationCustody?.state==='held'},cellPoint:id=>{const q=cells.find(q=>q.id===id);return q?point(q):null},clerkSpot:()=>point({x:-8.1,z:4.25}),get visitors(){return [...visitors].map(([n,v])=>({id:n.rid,actor:n,role:v.role.id,phase:v.phase}))},visitCap};
+ G.station={room,cells,doors,begin,tick,bailPanel,debtPanel,get inCustody(){return G.s.stationCustody?.state==='held'},cellPoint:id=>{const q=cells.find(q=>q.id===id);return q?point(q):null},clerkSpot:()=>point({x:-8.1,z:4.25}),get visitors(){return [...visitors].map(([n,v])=>({id:n.rid,actor:n,role:v.role.id,phase:v.phase}))},visitCap};
  G.hooks.push(tick);
 }

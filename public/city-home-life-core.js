@@ -17,8 +17,8 @@ export function residenceTarget(value){
 // A household shares one apartment. Allocate in stable household order; reserve
 // actual numbered units before moving to another building. Prefer upper floors
 // of non-mission residences, with no placeholders or invented lot IDs.
-export function assignHomes(records,buildings,unitsFor){
- const homes=new Map(),families=new Map(),claimed=new Set();
+export function assignHomes(records,buildings,unitsFor,reserved=[]){
+ const homes=new Map(),families=new Map(),claimed=new Set(reserved);
  for(const r of records)if(r.role==='civilian'&&r.job!=='judge'&&!families.has(r.household)&&finite(r.address?.x)&&finite(r.address?.z))families.set(r.household,r);
  const candidates=buildings.filter(b=>id(b.id)&&b.kind==='apartment'&&!b.specialId&&finite(b.door?.x)&&finite(b.door?.z)).sort((a,b)=>a.id.localeCompare(b.id));
  const cache=new Map();

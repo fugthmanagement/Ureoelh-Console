@@ -9,7 +9,7 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded'});await page.waitForSelector('#loading',{state:'detached',timeout:45000});
  await page.locator('#gs [data-a=new]').tap();await page.evaluate(()=>{window.__city.endCine?.()});await page.waitForFunction(()=>window.__city?.playing&&window.__city?.people?.length>50);
  const result=await page.evaluate(async()=>{
-  const {move}=await import('/city3d.js?v=310');
+  const {move}=await import('/city3d.js?v=311');
   const G=window.__city,S=()=>G.s,$=id=>document.getElementById(id),log=(x)=>console.log('MISSION TEST: '+x),check=(b,msg)=>{if(!b)throw Error(msg)},re=(s)=>typeof s==='string'?new RegExp(s.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&'),'i'):s;
   let t=0;const tick=(n=1,dt=.08)=>{for(let i=0;i<n;i++){if(!G.playing||G.cine||G.minigameActive)break;t+=dt;S().clock+=dt*(S().settings?.mods?.fastClock?8:1);G.action=null;for(const f of G.hooks)f(dt,t)}};
   function skipArc(){for(let i=0;i<10&&G.authoredStory?.scene;i++){const b=[...$('cityStoryScene').querySelectorAll('button')].find(x=>x.textContent==='Skip scene');check(b,'Authored story skip missing');b.click();tick(3)}}
@@ -29,7 +29,7 @@ try{
   function startMain(n){journal();panel(new RegExp(G.jobs.story.list[n].name));const p=G.objective;travel(p);action(new RegExp('Start '+G.jobs.story.list[n].name),{settle:false});tick(4);dismiss();check(G.jobs.story.live===n,'Story did not start '+n);log('started '+G.jobs.story.list[n].name)}
   function clearHeat(){if(G.storyHeatClear())return;travel({x:-286,z:110});for(let i=0;i<6&&!G.storyHeatClear();i++)tick(90,.35);check(G.storyHeatClear(),'Police search did not end through simulated time')}
   const C=()=>S().storyArc,main=[];function finishMain(n){clearHeat();if(n>1){check(C()?.stage==='handover','First objective did not advance: '+C()?.stage);travel(G.objective);action(/^Meet /);skipArc();panel(n===2?/Settle the mission inventory/:/Resolve it quietly/);tick(3)}
-   check(C().stage==='return','Final return did not unlock');if(n===1){enterHome();travel(G.chapterOne.homePoint(2.4,.8))}else travel(G.objective);action(/Talk to family/);skipArc();if(n===1)panel(/Pay the \$150 rent/);skipArc();tick(7);check(S().mission===n+1,'Story completion mismatch '+n);check(!$('missionComplete').hidden,'Completion not shown');main.push(G.jobs.story.list[n].name);dismiss();if(n===1)exitHome();log('completed '+main.at(-1)+' · cash '+S().cash)}
+   check(C().stage==='return','Final return did not unlock');if(n===1){enterHome();travel(G.chapterOne.homePoint(2.4,.8))}else travel(G.objective);action(/Talk to family/);skipArc();if(n===1){panel(/Pay the \$2500 rent/);if(G.gamePayments)panel(/Pay from Cash/)};skipArc();tick(7);check(S().mission===n+1,'Story completion mismatch '+n);check(!$('missionComplete').hidden,'Completion not shown');main.push(G.jobs.story.list[n].name);dismiss();if(n===1)exitHome();log('completed '+main.at(-1)+' · cash '+S().cash)}
   const roomPoint=(r,x,z)=>G.cityLandmarks?.pointIn?.(r,x,z)||{x:r.x+x,z:r.z+z};
   const enterHall=id=>{travel(G.jobs.story.list[C().n].to());action(/^Enter/);for(let i=0;i<50&&(!G.jobs.inStoryRoom(id)||G.cityLandmarks?.busy);i++)tick(4,.1);check(G.jobs.inStoryRoom(id),'Actual '+id+' entrance not reached')};
   const exitHall=id=>{const r=G.jobs.storyRooms[id];travel(roomPoint(r,0,7.4));action(/^Exit/);for(let i=0;i<50&&(G.jobs.inStoryRoom(id)||G.cityLandmarks?.busy);i++)tick(4,.1);check(!G.jobs.inStoryRoom(id),'Actual '+id+' exit did not finish')};
@@ -46,8 +46,8 @@ try{
   tick(3);talk();tick(9);check(S().mission===1&&KS().step==='done','Opening did not complete');main.push(G.jobs.story.list[0].name);dismiss();log('completed '+main[0]+' · cash '+S().cash);exitHome();
   // Chapter two: physically collect and deliver each supply crate, then pay the rent.
   startMain(1);panel(/court supply shift/);let shifts=0;const moneyBefore=S().cash;
-  for(let i=0;i<3;i++){const q=C().tasks[i];travel(q.from);action(/Pick up crate/);check(S().cash===moneyBefore+i*50,'Pickup falsely paid');travel(q.to);action(/Deliver crate/);check(S().cash===moneyBefore+(i+1)*50,'Delivery did not pay once');shifts++}
-  check(C().earned===150,'Work was not earned');finishMain(1);
+  let earned=0;for(const q of C().tasks){travel(q.from);action(/Pick up crate/);check(S().cash===moneyBefore+earned,'Pickup falsely paid');travel(q.to);action(/Deliver crate/);earned+=q.pay;check(S().cash===moneyBefore+earned,'Delivery did not pay once');shifts++}
+  check(C().earned===2500,'Work was not earned');finishMain(1);
   // Chapter three: actually complete three new transactions through the native game app.
   startMain(2);panel(/Big Ru.s fictional inventory/);check(S().hustle.bags>=4,'Mission inventory not supplied');let sales=[];
   for(let i=0;i<3;i++){const candidates=G.people.filter(n=>n.g?.visible&&!n.cop&&!n.down&&!n.angry&&!n.vehicle&&!n.activityOverride&&n.g.position.x<500&&!sales.includes(n.rid)&&G.hustle.profile(n).type==='buyer');const n=candidates.find(n=>!G.blocked(n.g.position.x,n.g.position.z,.4));check(!!n,'Buyer unavailable');travel({x:n.g.position.x,z:n.g.position.z});check(!$('sellBtn').hidden,'Sell button missing');$('sellBtn').click();panel(/^Deal$/);check(C().saleKeys.length===i+1,'Sale did not register once');sales.push(n.rid)}

@@ -52,10 +52,11 @@ export function retailCatalog(shop){const q=retailShop(shop);if(q.type==='electr
 export function retailPrice(id,shop=null){const base=PHONE_MODELS[id]?.price??DEVICES[id]?.price??(id==='recharge'?3:null);if(!Number.isFinite(base))return null;return Math.max(1,Math.round(base*retailShop(shop).factor))}
 export function storeHas(id,shop=null){const type=retailShop(shop).type;return id==='recharge'?type==='electronics':modelSafe(id)||id==='smartphone'?type==='electronics':retailCatalog(shop).includes(id)}
 export function phonePrice(s,id,shop=null){const next=PHONE_MODELS[id],prior=phoneModel(s);if(!next||!storeHas(id,shop))return null;if(prior?.id===id)return 0;const price=retailPrice(id,shop);return prior?Math.max(1,price-Math.floor(prior.price*.32)):price}
-export function buyPhoneModel(s,id,shop=null){
+function claimPrepaid(s,receipt,price){const r=receipt&&s.economy?.receipts?.find(x=>x.id===receipt.id);if(!r||r.status!=='paid'||r.amount!==price||r.claimed)return false;r.claimed=true;return true}
+export function buyPhoneModel(s,id,shop=null,paidReceipt=null){
  if(!modelSafe(id)||!storeHas(id,shop))return {ok:false,reason:'unknown'};normalizeDevices(s);const prior=phoneModel(s),d=PHONE_MODELS[id];if(prior?.id===id)return {ok:false,reason:'owned'};
- const price=phonePrice(s,id,shop);if(!Number.isFinite(s.cash)||s.cash<price)return {ok:false,reason:'cash'};
- const percent=prior?phoneBattery(s):100;s.cash-=price;s.phone=true;normalizeDevices(s);
+ const price=phonePrice(s,id,shop);if(paidReceipt?!claimPrepaid(s,paidReceipt,price):!Number.isFinite(s.cash)||s.cash<price)return {ok:false,reason:'cash'};
+ const percent=prior?phoneBattery(s):100;if(!paidReceipt)s.cash-=price;s.phone=true;normalizeDevices(s);
  const p=carried(s,'smartphone');p.model=id;p.charge=percent;p.price=retailPrice(id,shop);p.purchase={store:retailShop(shop).id,price,verified:true};
  // Only the physical model changes. Existing contacts, photos, messages, apps,
  // music preferences, wallet, and battery state remain on the same save.
@@ -63,12 +64,16 @@ export function buyPhoneModel(s,id,shop=null){
 }
 export function phoneBattery(s){const p=carried(s,'smartphone');return p?clampCharge(p.charge):0}
 export function headset(s){if(!['earbuds','headphones'].includes(s.equippedHeadphones))return null;return (s.items||[]).some(i=>i?.type==='electronics'&&i.id===s.equippedHeadphones)?s.equippedHeadphones:null}
-export function canUsePhone(s){return !!carried(s,'smartphone')&&phoneBattery(s)>0.01}
+export function handsetState(s){const r=s.handsetState??={on:true,airplane:false,lineRevision:0,storyFlag:'normal'};r.on=r.on!==false;r.airplane=!!r.airplane;r.lineRevision=Math.max(0,Math.min(9999,Math.floor(Number(r.lineRevision)||0)));r.storyFlag=r.storyFlag==='service-notice'?'service-notice':'normal';return r}
+export function setHandsetPower(s,on){const r=handsetState(s);if(on&&phoneBattery(s)<=.01)return false;r.on=!!on;return true}
+export function setAirplane(s,on){const r=handsetState(s);if(!r.on)return false;r.airplane=!!on;return true}
+export function resetStoryLine(s){const r=handsetState(s);if(!r.on||r.lineRevision>=9999)return false;r.lineRevision++;r.storyFlag='normal';return true}
+export function canUsePhone(s){return !!carried(s,'smartphone')&&handsetState(s).on&&phoneBattery(s)>0.01}
 export function canPlayMusic(s){return canUsePhone(s)&&!!headset(s)}
-export function buyDevice(s,id,shop=null){if(!storeHas(id,shop))return {ok:false,reason:'unknown'};if(id==='smartphone')return phoneModel(s)?{ok:false,reason:'owned'}:buyPhoneModel(s,DEFAULT_PHONE,shop);const list=normalizeDevices(s),d=DEVICES[id];if(!d||id==='old-phone')return {ok:false,reason:'unknown'};if(ownsDevice(s,id))return {ok:false,reason:'owned'};
+export function buyDevice(s,id,shop=null,paidReceipt=null){if(!storeHas(id,shop))return {ok:false,reason:'unknown'};if(id==='smartphone')return phoneModel(s)?{ok:false,reason:'owned'}:buyPhoneModel(s,DEFAULT_PHONE,shop,paidReceipt);const list=normalizeDevices(s),d=DEVICES[id];if(!d||id==='old-phone')return {ok:false,reason:'unknown'};if(ownsDevice(s,id))return {ok:false,reason:'owned'};
  if(d.bag==='backpack'&&!['backpack','duffel'].includes(s.bag)||d.bag==='duffel'&&s.bag!=='duffel')return {ok:false,reason:'bag'};
  if(id!=='smartphone'&&list.length>=inventoryCapacity(s))return {ok:false,reason:'full'};
- const price=retailPrice(id,shop);if(!Number.isFinite(s.cash)||s.cash<price)return {ok:false,reason:'cash'};s.cash-=price;
+ const price=retailPrice(id,shop);if(paidReceipt?!claimPrepaid(s,paidReceipt,price):!Number.isFinite(s.cash)||s.cash<price)return {ok:false,reason:'cash'};if(!paidReceipt)s.cash-=price;
  const item=newItem(id);item.price=price;item.purchase={store:retailShop(shop).id,price,verified:true};list.push(item);
  if(['earbuds','headphones'].includes(id)&&!s.equippedHeadphones)s.equippedHeadphones=id;
  normalizeDevices(s);return {ok:true,price,item:carried(s,id)}
@@ -88,8 +93,8 @@ export function recordUsage(s,seconds,{app=null,music=false}={}){
  if(!canUsePhone(s))return;const dt=Math.max(0,Math.min(10,Number(seconds)||0)),key=appCategory(app),data=batteryUsage(s);
  for(const category of new Set([key,music?'Music':null].filter(Boolean)))data[category]=Math.min(2592000,(data[category]||0)+dt)
 }
-export function drainBattery(s,seconds,usage={}){const p=carried(s,'smartphone');if(!p)return 0;const dt=Math.max(0,Math.min(10,Number(seconds)||0));p.charge=clampCharge(p.charge-batteryRate(usage)*dt);return p.charge}
-export function estimatedRuntime(s,usage={}){return Math.floor(phoneBattery(s)/batteryRate(usage)/60)}
+export function drainBattery(s,seconds,usage={}){const p=carried(s,'smartphone');if(!p)return 0;if(!handsetState(s).on)return p.charge;const dt=Math.max(0,Math.min(10,Number(seconds)||0));p.charge=clampCharge(p.charge-batteryRate(usage)*dt*(handsetState(s).airplane?.66:1));return p.charge}
+export function estimatedRuntime(s,usage={}){return Math.floor(phoneBattery(s)/(batteryRate(usage)*(handsetState(s).airplane?.66:1))/60)}
 
 
 // Scarce vehicle equipment is deterministic by physical car identity. A registered
@@ -161,7 +166,7 @@ export function payService(s,month,{method='cash',automatic=false}={}){
  s[key]-=p.price;r.paidMonth=month;r.paidPlan=r.plan;r.attemptMonth=month;return {ok:true,price:p.price,plan:r.paidPlan,month}
 }
 export function networkState(s,month,wifiAvailable=false){
- const r=serviceState(s),p=activePlan(s,month);return r.wifi&&wifiAvailable?{online:true,label:'Wi-Fi',speed:100,delay:50}:r.data&&p?{online:true,label:p.name+' data',speed:p.speed,delay:p.delay}:{online:false,label:'Offline',speed:0,delay:0}
+ const r=serviceState(s),p=activePlan(s,month),h=handsetState(s);if(!h.on)return {online:false,label:'Powered off',speed:0,delay:0};if(s.phone&&phoneBattery(s)<=.01)return {online:false,label:'Battery empty',speed:0,delay:0};if(h.airplane)return {online:false,label:'Airplane mode',speed:0,delay:0};return r.wifi&&wifiAvailable?{online:true,label:'Wi-Fi',speed:100,delay:50}:r.data&&p?{online:true,label:p.name+' data',speed:p.speed,delay:p.delay}:{online:false,label:'Offline',speed:0,delay:0}
 }
 
 export function addUnverifiedDevice(s,modelId){if(!modelSafe(modelId)||!Array.isArray(s.items)||s.items.length>=inventoryCapacity(s))return null;

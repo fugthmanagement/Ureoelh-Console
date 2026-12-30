@@ -1,7 +1,7 @@
 // Fixed General Hospital plan, authored in metres. No procedural rooms or remote simulation.
 import * as T from './vendor/three.module.js';
-import {G,say,panel} from './city3d.js?v=310';
-import {pointIn} from './city-landmarks.js?v=310';
+import {G,say,panel} from './city3d.js?v=311';
+import {pointIn} from './city-landmarks.js?v=311';
 
 export function authorHospital(room,{mesh,fixture,placard}){
  const {g,x,z}=room,doors=[],beds=[],wardRows=[];

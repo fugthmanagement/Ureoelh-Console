@@ -1,12 +1,12 @@
 // Persistent procedural building interiors. A building's seed and generated layout are saved per save slot.
 import * as T from './vendor/three.module.js';
-import {chooseEntrance,transform,at,styleFor} from './city-entrances.js?v=310';
-import {PHONE_MODELS} from './city-device-core.js?v=310';
+import {chooseEntrance,transform,at,styleFor} from './city-entrances.js?v=311';
+import {PHONE_MODELS} from './city-device-core.js?v=311';
 import './cardinal-habitat.js?v=2';
-import './city-habitat-floors.js?v=310';
-import {G,buildings,rooms,say,panel,save,person,walk,move} from './city3d.js?v=310';
-import {fitCityProp} from './city-models.js?v=310';
-import {installStoreRooms} from './city-store-rooms.js?v=310';
+import './city-habitat-floors.js?v=311';
+import {G,buildings,rooms,say,panel,save,person,walk,move} from './city3d.js?v=311';
+import {fitCityProp} from './city-models.js?v=311';
+import {installStoreRooms} from './city-store-rooms.js?v=311';
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),S=()=>G.s;
 function mat(c,glow=false){const k=c+glow;if(!mats.has(k))mats.set(k,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.78}));return mats.get(k)}
 function box(g,c,x,y,z,sx,sy,sz,glow=false){const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
@@ -23,6 +23,10 @@ function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t
 const TYPES=['liquor','grocery','cafe','clinic','repair','pharmacy','bookstore','clothing','office','restaurant','gym','hardware','beach','market','hotel','gallery','bank','electronics','guns','pawn','salon'];
 function interiorType(b){if(b.specialId==='pet')return 'pet';if(b.kind==='apartment'||b.kind==='house')return 'apartment';if(TYPES.includes(b.businessType))return b.businessType;const n=(b.name||'').toLowerCase();for(const [pattern,k] of [[/pawn/,'pawn'],[/salon|hairstyle|barber/,'salon'],[/bank|credit union/,'bank'],[/pharmacy/,'pharmacy'],[/clinic|health|hospital/,'clinic'],[/cafe|coffee|bakery/,'cafe'],[/restaurant|deli|diner/,'restaurant'],[/auto parts|garage|repair/,'repair'],[/hardware/,'hardware'],[/book/,'bookstore'],[/tailor|clothing|boutique/,'clothing'],[/gallery|florist/,'gallery'],[/gym|fitness/,'gym'],[/hotel|motel/,'hotel'],[/market|grocer|corner store/,'grocery'],[/office/,'office']])if(pattern.test(n))return k;return b.kind==='office'?'office':'market'}
 const blueprintType=b=>b.kind==='apartment'?'apartment':b.kind==='house'?'house':b.kind==='courthouse'?'courthouse':interiorType(b);
+// Existing hotel businesses obtain genuine upper guest floors; no change to lot IDs or footprint.
+const hotels=buildings.filter(b=>ordinary(b)&&b.businessType==='hotel');
+if(!hotels.length){const b=buildings.find(b=>ordinary(b)&&b.kind==='store'&&b.business?.ownership==='independent'&&b.businessType==='market'&&b.w>=10&&b.d>=10);if(b){b.businessType='hotel';b.name='Harbor Guesthouse';Object.assign(b.business,{businessType:'hotel',category:'Hotel',name:b.name});hotels.push(b)}}
+for(const b of hotels){if(b.h<9.8){const old=b.h;b.h=9.8;for(const mesh of b.parts){if(mesh.isMesh&&Math.abs(mesh.scale.y-old)<.15){mesh.scale.y=b.h;mesh.position.y=b.h/2}else if(mesh.position?.y>old&&mesh.position.y<old+1.5)mesh.position.y+=b.h-old}}}
 for(const b of buildings){b.door??={x:b.x,z:b.z+b.d/2+1.15};const movable=ordinary(b)&&b.kind!=='apartment';const e=chooseEntrance(b,G.roadNetwork,(x,z,r)=>G.blocked(x,z,r,0),(x,z)=>G.isWater?.(x,z),movable);if(movable){b.legacyDoor={...b.door};Object.assign(b.door,e.door)}else{e.x=b.x;e.z=b.z+b.d/2;e.heading=0;e.normal={x:0,z:1};e.side='south';}b.entry={...e,id:b.id+':front'};const swap=!!e.normal.x;b.habitat=registry.register({id:b.id,type:blueprintType(b),width:swap?b.d:b.w,depth:swap?b.w:b.d,height:b.h,district:b.district,biome:b.biome,name:b.name,address:b.address});if(!b.business&&!named(b)&&!b.specialId&&/^(Residence|Apartments|Local business)$/i.test(b.name||'')){b.name=b.habitat.name;const address=G.addressBook?.find(p=>p.id===b.id);if(address)address.name=b.name}}
 // Landmark blueprints are available for future mission-safe conversion; their existing authored room routes remain intact.
 for(const [id,p] of Object.entries(G.places||{})){const match=buildings.find(b=>b.parts?.some(o=>p.shellParts?.includes(o)));p.habitat=match?.habitat||registry.register({id:'place:'+id,type:{home:'apartment',clothes:'clothing',store:'grocery',phone:'electronics',guns:'guns',diner:'restaurant',hospital:'clinic',court:'courthouse',courthouse:'courthouse',prison:'prison',chop:'repair'}[id]||'market',width:p.footprint?.width||22,depth:p.footprint?.depth||16,height:p.footprint?.height||5.5,district:'Maverick City',name:p.name,address:p.name})}
@@ -32,7 +36,7 @@ function sale(b,price){G.events?.emit('business-sale',{businessId:b.id,ownerId:b
 function payService(b,price,fn){if(S().cash<price)return say('You need $'+price+'.');S().cash-=price;fn();sale(b,price);save()}
 function businessInfo(b){const r=b.business;return r?r.ownershipLabel+' · Owner/operator: '+r.ownerName+' · '+r.address:'Independent local business'}
 function buyLocal(b,item){const [name,price,hp,color]=item,s=S(),items=s.items??=[],limit=({none:4,backpack:14,duffel:30})[s.bag||'none']||4;if(s.cash<price)return say('You need $'+price+'.');if(!color&&items.length>=limit)return say('Your bag is full.');s.cash-=price;if(color){(s.wardrobe||=[]).push({name,price,type:'shirt',c:color});(s.look||={}).shirt=color}else items.push({name,price,type:hp?'food':'item',hp,c:'#e0b06e'});sale(b,price);say(name+' purchased.');save()}
-function localShop(b,kind){const title=b.name||labels[kind],catalog=catalogs[kind]||catalogs.market,choices=catalog.map(item=>[item[0]+' · $'+item[1],()=>buyLocal(b,item)]);
+function localShop(b,kind){const title=b.name||labels[kind],catalog=catalogs[kind]||catalogs.market,choices=catalog.map(item=>[item[0]+' · $'+item[1],()=>buyLocal(b,item)]);if(kind==='hotel')choices.unshift(['Reserve a guest room',()=>G.homeRentals?.open('hotel',b.id)]);
  if(G.devices?.catalog?.(b.business)?.length&&['grocery','market','hardware'].includes(kind))choices.push(['Electronics and accessories',()=>electronics(b)]);
  if(b.business?.brandId==='fuel')choices.push(['Lighter · $3',()=>G.lighter?.buy(b.id)]);
  if(b.business?.brandId==='corner'&&!S().umbrella)choices.push(['Umbrella · $12',()=>payService(b,12,()=>{S().umbrella=true;say('Umbrella ready.')})]);
@@ -119,11 +123,11 @@ function collision(x,z,r){if(r>.8)return null;for(const m of made.values()){cons
  if(G.cityStoreRooms?.doorBlocks?.(m,x,z,r))return true;const rear=G.cityStoreRooms?.rearDoor?.(m),rearLocal=rear?transform(rear.x-m.x,rear.z-m.z,-(m.heading||0)):null,rearGap=rear?.open&&Math.abs(q.x-rearLocal.x)<rear.w/2-r;
  return Math.abs(q.x)>hw-r||q.z<-hd+r&&!rearGap;
  }return null}
-function motion(actor,b,m,speed=1.5){const id=actor.userData?.isPlayer?'player':actor.userData?.residentId??actor.id,anim=H.doorMotion({actorId:id,doorId:b.id,speed,count:motionCount++});m.open=true;doors.set(b.id,{m,actor,anim,t:0,hold:2.3});G.events?.emit?.('habitat-door',{buildingId:b.id,actorId:id,variant:anim.variant,duration:anim.duration});G.cityAudio?.sfx('door','',actor.position);return anim}
-function enter(b){if(G.car||G.ride)return say('Exit the vehicle before going inside.');if(transition)return;const m=stream(b),h=G.hero.position;if(inRoom(h,m))return;const a=motion(G.hero,b,m,G.keys?.shift?5:Math.hypot(G.joy?.x||0,G.joy?.y||0)*3+1.5);transition={b,m,phase:'approach',t:0,speed:Math.max(2.4,2.9/a.duration)};G.doorBusy=true;G.joy.x=G.joy.y=0;G.action=null}
+function motion(actor,b,m,speed=1.5){if(actor===G.hero&&!inRoom(actor.position,m)&&G.homeRentals?.publicOpen(m.kind,b.id)===false)return false;const id=actor.userData?.isPlayer?'player':actor.userData?.residentId??actor.id,anim=H.doorMotion({actorId:id,doorId:b.id,speed,count:motionCount++});m.open=true;doors.set(b.id,{m,actor,anim,t:0,hold:2.3});G.events?.emit?.('habitat-door',{buildingId:b.id,actorId:id,variant:anim.variant,duration:anim.duration});G.cityAudio?.sfx('door','',actor.position);return anim}
+function enter(b){if(G.homeRentals?.publicOpen(interiorType(b),b.id)===false)return G.homeRentals.closed(interiorType(b));if(G.car||G.ride)return say('Exit the vehicle before going inside.');if(transition)return;const m=stream(b),h=G.hero.position;if(inRoom(h,m))return;const a=motion(G.hero,b,m,G.keys?.shift?5:Math.hypot(G.joy?.x||0,G.joy?.y||0)*3+1.5);transition={b,m,phase:'approach',t:0,speed:Math.max(2.4,2.9/a.duration)};G.doorBusy=true;G.joy.x=G.joy.y=0;G.action=null}
 function leave(){const p=G.hero.position,m=active||[...made.values()].find(m=>inRoom(p,m));if(!m)return;const b=buildings.find(b=>b.id===m.id);if(!b)return;motion(G.hero,b,m,1.5);transition={b,m,phase:'exit',t:0,speed:4};G.doorBusy=true;G.action=null}
 function rearAccess(m,exit=false){if(G.car||G.ride||transition||!m?.g.parent)return false;const b=buildings.find(b=>b.id===m.id),rear=G.cityStoreRooms?.rearDoor?.(m),h=G.hero.position;if(!b||!rear||Math.hypot(h.x-rear.x,h.z-rear.z)>4.2||exit&&!inRoom(h,m)||!exit&&inRoom(h,m))return false;
- if(!G.cityStoreRooms.openDoor(m,rear.door,G.hero))return false;transition={b,m,rear:true,phase:exit?'exit':'approach',t:0,speed:3.5};G.doorBusy=true;G.resetMovement?.();G.action=null;return true}
+ if(!exit&&G.homeRentals?.publicOpen(m.kind,b.id)===false)return G.homeRentals.closed(m.kind);if(!G.cityStoreRooms.openDoor(m,rear.door,G.hero))return false;transition={b,m,rear:true,phase:exit?'exit':'approach',t:0,speed:3.5};G.doorBusy=true;G.resetMovement?.();G.action=null;return true}
 function stepTransition(dt){if(!transition)return;const {b,m,phase,speed,rear}=transition,p=G.hero.position,back=rear?G.cityStoreRooms?.rearDoor?.(m):null,loc=transform(p.x-b.x,p.z-b.z,-(m.heading||0)),backLocal=back?transform(back.x-b.x,back.z-b.z,-(m.heading||0)):null,front=backLocal?.z??m.localD,cx=backLocal?.x??0,direction=rear?-1:1;transition.t+=dt;if(transition.t>4.8||Math.hypot(p.x-b.x,p.z-b.z)>Math.max(b.w,b.d)+5){transition=null;G.doorBusy=false;return}let tx=cx,tz=phase==='exit'?front+direction*1.05:phase==='approach'?front+direction*.95:front-direction*1.60;
  if(phase==='exit'&&(loc.z-front)*direction<-.7&&Math.abs(loc.x-cx)>.45){tz=loc.z;tx=cx}const target=at(b,tx,tz,m.heading),dx=target.x-p.x,dz=target.z-p.z,dist=Math.hypot(dx,dz);if(dist>.16){const k=Math.min(dist,speed*dt)/dist;move(p,dx*k,dz*k,.42);G.hero.rotation.y=Math.atan2(dx,dz);walk(G.hero,true,transition.t);return}
  if(phase==='approach'){transition.phase='cross';return}transition=null;G.doorBusy=false;G.action=null;save()}

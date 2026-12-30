@@ -2,10 +2,10 @@
 // Release -> belongings -> call Tay -> ride home with a reply -> family reunion -> apartment -> done.
 // Progress is plain data in G.s.ks, so Continue resumes at the last finished beat.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=310';
-import {recordPrecinctChoice,tayCountyLines} from './city-precinct-dialogue.js?v=310';
-import {makePropertyItem,PROPERTY_POINT} from './city-county-property.js?v=310';
-import {spawnCar,cars} from './city-cars.js?v=310';
+import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=311';
+import {recordPrecinctChoice,tayCountyLines} from './city-precinct-dialogue.js?v=311';
+import {makePropertyItem,PROPERTY_POINT} from './city-county-property.js?v=311';
+import {spawnCar,cars} from './city-cars.js?v=311';
 const COUNTY={x:-88,z:97},CLERK={x:-92.5,z:95},TABLE={x:-90.5,z:96.5},CURB={x:-80,z:110},PICKUP_SIDE={x:CURB.x,z:CURB.z-5};
 const ITEMS=[['phone','Old phone','#3b4a55',-.5],['keys','Apartment keys','#d9b23a',0],['wallet','Wallet · $12','#6b4128',.5]];
 const holder=new T.Group();holder.name='chapter-one';G.scene.add(holder);
@@ -73,7 +73,7 @@ function choose(){if(!homeInside()||K().help||G.cinematicQuestion?.active)return
  ['Help with the groceries',()=>{if(K().help)return;K().help='groceries';S().rep+=1;step('explore');play([['Mama','Look at you, remembering where the rice go.'],['Tasha','Don’t get used to the applause.']],null)}],
  ['Talk to Tasha first',()=>{if(K().help)return;K().help='tasha';step('explore');play([['Mael','What I miss, Tash?'],['Tasha','I work nights now. Somebody had to.'],['Mael','Not by yourself no more.'],['Tasha','We’ll see.']],null)}]],{speaker:()=>cast.Mama,tag:'Chapter 1 • The Keys Still Fit'})}
 const LOOK=[['bed','Your old bed',-4,-4,[['Mael','Same blanket. She washed it.']]],['closet','Your closet',-.5,-4.8,[['Mael','Nothing fits. Kept every bit of it anyway.']]],
- ['table','Sit with Mama',2.4,-.4,[['Mama','I’ve got the notice by the phone. The last $150 is what we need. Please bring what you earn, but don’t put yourself in trouble.'],['Mael','I hear you.'],['Mama','Tay knows people paying for honest work. Start there.']]]];
+ ['table','Sit with Mama',2.4,-.4,[['Mama','I’ve got the notice by the phone. We need $2,500 to cover it. Please bring what you earn, but don’t put yourself in trouble.'],['Mael','I hear you.'],['Mama','Tay knows people paying for honest work. Start there.']]]];
 function finish(){if(!homeInside())return;const s=S(),k=K();s.contacts||=[];for(const n of ['Mama','Tasha','Tay'])if(!s.contacts.includes(n))s.contacts.push(n);step('done');
  play([['Tasha',k.help==='tasha'?'Hey. Text me when you got something real.':'Mama’s smiling. Don’t mess that up.'],['Tay','When you’re ready, check the mission journal. Dre needs help with crates, and Manny has deliveries. Real work, real pay.']],()=>{for(const id of ['Mama','Tasha','Tay','Clerk']){cast[id]?.parent?.remove(cast[id]);delete cast[id]}say('Safehouse unlocked. Contacts: Mama, Tasha, Tay.',5)})}
 /* ---- director ---- */
