@@ -65,6 +65,12 @@ jobs:
       - run: node tests/city-venue-core.mjs
       - run: node tests/city-electronics-expansion.mjs
       - run: node tests/city-campaign-core.mjs
+      - run: node tests/city-county-terrain.mjs
+      - run: node tests/city-wildlife-core.mjs
+      - run: node tests/city-sfx-core.mjs
+      - run: node tests/achievements.cjs
+      - run: node tests/city-online-core.mjs
+      - run: node tests/city-online-transport.mjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
       - run: node tests/cardinal-persistence.cjs

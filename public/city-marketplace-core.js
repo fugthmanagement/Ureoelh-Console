@@ -1,5 +1,5 @@
 // Local fictional resale only: finite NPC budget, real inventory escrow, no network.
-import {phoneModel,canUsePhone,inventoryCapacity,PHONE_MODELS} from './city-device-core.js?v=309';
+import {phoneModel,canUsePhone,inventoryCapacity,PHONE_MODELS} from './city-device-core.js?v=310';
 const GOODS=Object.freeze({'Paperback':8,'Notebook':4,'Tool kit':25,'Flashlight':10,'Local art print':12,'Secondhand watch':19,'Used tool kit':15,'Vintage camera':28,'Hair care kit':12});
 export const BETA_OS=['Orbit OS','Mosaic OS'];
 export const residentBrand=(id,memory)=>{const phone=memory?.retailDevices?.items?.find(i=>Object.hasOwn(PHONE_MODELS,i.id));return phone?PHONE_MODELS[phone.id].brand:['NOVEX','VIREO','AURA'][((Math.imul(id+1,2654435761)>>>0)%3)]};

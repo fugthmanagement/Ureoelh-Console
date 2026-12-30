@@ -1,5 +1,5 @@
 // No ghosts: every person you can see can be punched, shot and talked to.
-import {G,move,walk,say,panel} from './city3d.js?v=309';
+import {G,move,walk,say,panel} from './city3d.js?v=310';
 const known=new Map();
 const people=()=>G.people||[];
 /* officers and guards keep their own health; this lets the same punch reach them */
@@ -15,7 +15,7 @@ function register(){const pop=G.population;if(!pop)return;pop.sweep();
  for(const c of G.police?.cruisers||[])if(c.out&&c.footAgent)add(adapter(c.footAgent,true));
  for(const o of G.police?.squad||[])add(adapter(o,true));for(const p of G.police?.patrols||[])for(const o of p.men)add(adapter(o,true));for(const o of G.jobs?.guards||[])add(adapter(o,false));
  const drivers=new Set([...(G.cars||[]),...(G.police?.cruisers||[])].map(c=>c.driver));
- G.scene.traverse(o=>{if(o.legs&&o.arms&&o!==G.hero&&!have.has(o)&&!drivers.has(o)&&o.parent===G.scene)add({g:o,name:'Local',squat:true,generic:true,hp:80,speed:3,tx:o.position.x,tz:o.position.z})});
+ G.scene.traverse(o=>{if(o.legs&&o.arms&&!o.userData.cityOnlinePeer&&o!==G.hero&&!have.has(o)&&!drivers.has(o)&&o.parent===G.scene)add({g:o,name:'Local',squat:true,generic:true,hp:80,speed:3,tx:o.position.x,tz:o.position.z})});
  for(const [g,n] of known)if(!pop.inScene(g)){const i=people().indexOf(n);if(i>=0)people().splice(i,1);known.delete(g);pop.release(g)}}
 // All residents, guards and officer wrappers now use the authoritative
 // G.hurt -> G.injury path. This registry does not apply a second damage or

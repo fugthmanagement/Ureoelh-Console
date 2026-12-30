@@ -1,7 +1,7 @@
 // The city runs itself: GOAP police who ask what happened, homeless, hood life, gang drive-bys, heavier traffic.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,panel,say} from './city3d.js?v=309';
-import {spawnCar,ensureDriver} from './city-cars.js?v=309';
+import {G,person,walk,move,panel,say} from './city3d.js?v=310';
+import {spawnCar,ensureDriver} from './city-cars.js?v=310';
 import {agent} from './goap.js?v=1';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],S=()=>G.s,HALF=166;
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,closed=()=>document.getElementById('panel').hidden;
@@ -30,7 +30,7 @@ const gang=[],rivals={car:null,t:0};let nextDrive=45;
 function corner(){for(let i=0;i<5;i++){const g=person('#8a1f2d');g.position.set(HALF+86+i*1.5,0,-44+(i%2));if(G.population?.claim(g,{role:'civilian',key:'corner-'+i}))gang.push({g,down:0,cool:1,home:g.position.clone()});else G.scene.remove(g)}}
 const tracer=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:'#ffd36a'}));tracer.frustumCulled=false;G.scene.add(tracer);let flash=0;
 const shoot=(a,b)=>{tracer.geometry.setFromPoints([new T.Vector3(a.x,1.5,a.z),new T.Vector3(b.x,1.3,b.z)]);tracer.visible=true;flash=.08};
-function driveBy(){const c=spawnCar(1,'#4a1a6a',HALF+14,-60);c.parked=true;ensureDriver(c);c.g.rotation.y=Math.PI/2;rivals.car=c;rivals.t=0;const p=me();if(p.x>HALF&&p.z<0)say('🚗 Tires screeching… DRIVE-BY!',3)}
+function driveBy(){const c=spawnCar(1,'#4a1a6a',HALF+14,-60);c.parked=true;ensureDriver(c);c.g.rotation.y=Math.PI/2;rivals.car=c;rivals.t=0}
 function gangs(dt){const p=me(),inHood=p.x>HALF-20&&p.z<10;if((nextDrive-=dt)<0&&!rivals.car&&inHood){nextDrive=rnd(70,150);driveBy()}
  const c=rivals.car;if(c&&(G.car===c||G.ride===c)){rivals.car=null;nextDrive=rnd(70,150);return}if(c){rivals.t+=dt;c.g.position.x+=17*dt;const q=c.g.position;if((c.cool=(c.cool||0)-dt)<=0){c.cool=.25;const t=pick(gang.filter(m=>!m.down));if(t&&t.g.position.distanceTo(q)<40){shoot(q,t.g.position);if(Math.random()<.12){t.down=30;t.g.rotation.x=-1.5;t.g.position.y=.3}}
      if(!G.car&&G.hero.position.distanceTo(q)<22&&Math.random()<.2){shoot(q,G.hero.position);S().hp=(S().hp??100)-7;say('You are caught in the crossfire!',1);if(S().hp<=0)G.hospital?.('Hit in a drive-by.')}}
@@ -79,7 +79,7 @@ function peerTick(e,dt){if(e.stage==='grounded'){
  }
  if(e.stage==='fight'){if(d>2.1){approachPeer(a,b,dt,2.8);approachPeer(b,a,dt,2.8)}e.hitClock-=dt;if(e.hitClock>0){const n=e.turn%2?a:b;n.g.arms[0].rotation.x=-1.2;n.g.arms[1].rotation.x=-1.2;return}
   if(distance(a.g.position,b.g.position)>2.8)return;const actor=e.turn%2?b:a,target=actor===a?b:a;e.turn++;e.hits++;e.hitClock=.85;actor.g.arms[1].rotation.x=-1.8;
-  G.worldDamage?.(target,16+(e.hits%2)*4,'npc',{actorId:actor.rid,from:actor.g.position,action:'punch'});G.poseH7?.(actor.g,'melee-punch',1,.35);G.cityAudio?.sfx('punch');event(e,'hit',{actorId:actor.rid,victimId:target.rid,hits:e.hits});
+  G.worldDamage?.(target,16+(e.hits%2)*4,'npc',{actorId:actor.rid,from:actor.g.position,action:'punch'});G.poseH7?.(actor.g,'melee-punch',1,.35);G.cityAudio?.sfx('punch','',actor.g.position);event(e,'hit',{actorId:actor.rid,victimId:target.rid,hits:e.hits});
   if(e.hits===1)G.report('fight',actor,actor.g.position,{encounterId:e.id,victimId:target.rid});
   if(target.down&&!target.dead&&!target.emergencyCarried){e.groundActor=actor;e.groundTarget=target;e.hitClock=.52;turn(e,'grounded');return}
   if(e.hits>=7){finish(e,'separated-after-fight');return}

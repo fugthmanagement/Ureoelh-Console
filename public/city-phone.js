@@ -1,8 +1,8 @@
 // Two ride-share apps use the same saved map pins. Cabby is a conventional taxi;
 // No Step is a fictional premium service that accepts risky in-game bookings.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,say,panel,save} from './city3d.js?v=309';
-import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=309';
+import {G,PLACES,say,panel,save} from './city3d.js?v=310';
+import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=310';
 let trip=null,track=null,booking=null,rideSeen=null,rideSave=null;
 const current=()=>G.ride||G.car,here=()=>(current()?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const services={cabby:{name:'Cabby',icon:'🚕',color:'#f0b32a',base:5,rate:25,cruise:15},nostep:{name:'No Step',icon:'◆',color:'#8a5cf7',base:18,rate:14,cruise:35}};
@@ -19,9 +19,9 @@ function clearServiceTag(c){if(!c?.serviceTag)return;c.g.remove(c.serviceTag);c.
 function serviceTag(c,service){clearServiceTag(c);const opt=services[service],cv=document.createElement('canvas');cv.width=256;cv.height=96;const g=cv.getContext('2d');g.fillStyle='#15212e';g.fillRect(2,2,252,92);g.strokeStyle=opt.color;g.lineWidth=6;g.strokeRect(3,3,250,90);g.font='bold 39px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(opt.name,128,48);const tex=new T.CanvasTexture(cv),s=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false}));s.position.set(0,3.2,0);s.scale.set(3.3,1.24,1);s.userData.serviceLabel=true;c.g.add(s);c.serviceTag=s}
 function releaseService(c){if(!c)return;clearServiceTag(c);delete c.booking;delete c.rideService;delete c.rideStyle;delete c.driveMode;delete c.rideFeeAt;c.cab=false;c.parked=!c.driver||c.driverDisabled;c.trafficPath=null}
 function cancelBooking(line){if(!booking)return;const c=booking.c;stop(c);releaseService(c);booking=null;if(line)say(line,4)}
-function arrive(c,to){if(!to.mission)G.nav?.reach?.(to);const next=to.mission?null:manualWaypoint();if(normalPoint(next)&&dist(next,to)>2){say('Stop reached. Continuing to the next saved stop.',3);if(destination(c,next))return}
+function arrive(c,to){if(G.ride===c||G.car===c)G.events?.emit('ride-arrived',{actorId:'player',service:c.rideService||'local',x:to.x,z:to.z});if(!to.mission)G.nav?.reach?.(to);const next=to.mission?null:manualWaypoint();if(normalPoint(next)&&dist(next,to)>2){say('Stop reached. Continuing to the next saved stop.',3);if(destination(c,next))return}
  say('You have arrived.',3);if(G.ride===c&&!c.partnerDriver)G.leaveRide?.()}
-function destination(c,to){if(!c||!normalPoint(to)||to.x>=500||G.bounds&&(to.x<G.bounds.minX-6||to.x>G.bounds.maxX+6||to.z<G.bounds.minZ-6||to.z>G.bounds.maxZ+6))return false;const old=trip;
+function destination(c,to){if(!c||!normalPoint(to)||to.x>=500||G.isOutside&&!G.isOutside(to.x,to.z))return false;const old=trip;
  if(drive(c,to,()=>arrive(c,to),{doorstep:c.rideService==='nostep',kind:'destination'})){trip.follow=true;trip.goal={...to};trip.followType=to.mission?'mission':'manual';if(!to.mission)G.nav?.activate?.(to);trip.manualVersion=G.nav?.manualVersion||0;save();return true}
  // Failure never deletes saved pins or replaces a working route.
  if(old?.c===c&&old.follow&&old.goal&&!old.goal.mission)G.nav?.activate?.(old.goal,{replaceCurrent:true});return false;

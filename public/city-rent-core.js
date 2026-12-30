@@ -1,5 +1,5 @@
 // The story's rent is a separate obligation, never the player's wallet balance.
-import {creditGameCash,spendGameCash} from './city-campaign-money.js?v=309';
+import {creditGameCash,spendGameCash} from './city-campaign-money.js?v=310';
 export const RENT_DUE=150;
 const cashInt=n=>Math.max(0,Math.floor(Number(n)||0));
 const paidInt=n=>Math.min(RENT_DUE,cashInt(n));

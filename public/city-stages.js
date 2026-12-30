@@ -2,9 +2,9 @@
 // live H7 dialogue/props, consequential choices and recovery of older staged saves.
 // Native commerce, vehicle, law and heist systems remain authoritative.
 import * as T from './vendor/three.module.js';
-import {RENT_DUE,normalizeRent,rentStatus,creditDelivery,payRent,canFinishRent} from './city-rent-core.js?v=309';
-import {rentSources,rentTone} from './city-campaign-money.js?v=309';
-import {G,PLACES,person,walk,say,save,panel,question} from './city3d.js?v=309';
+import {RENT_DUE,normalizeRent,rentStatus,creditDelivery,payRent,canFinishRent} from './city-rent-core.js?v=310';
+import {rentSources,rentTone} from './city-campaign-money.js?v=310';
+import {G,PLACES,person,walk,say,save,panel,question} from './city3d.js?v=310';
 const S=()=>G.s,arc=()=>S().storyArc,main=()=>G.jobs?.story,active=()=>main()?.live;
 const near=(p,r=3.4)=>!!p&&!G.car&&!G.ride&&Math.hypot(G.hero.position.x-p.x,G.hero.position.z-p.z)<r;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),copy=p=>({x:p.x,z:p.z});

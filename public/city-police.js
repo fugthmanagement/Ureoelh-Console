@@ -1,8 +1,8 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=309';
-import {cops} from './city-cars.js?v=309';
-import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=309';
+import {G,person,walk,move,say,panel} from './city3d.js?v=310';
+import {cops} from './city-cars.js?v=310';
+import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=310';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
 const departments=Object.freeze([{id:'west',name:'West County Sheriff',precincts:['Maple Heights','Foundry Quarter','Westwood','Cypress Park','Sunset Acres','Westhaven','Pinewood Reserve','Seabreeze Beach']},{id:'central',name:'Maverick City Police',precincts:['Yards','Westgate','Downtown','Strip','Northgate Commons','Grand Market']},{id:'east',name:'East County Police',precincts:['Projects','Suburbs','Northeast Lakeside','North Ridge','Marina Beach']}]);
@@ -48,7 +48,7 @@ function response(o,p,dt,t,m){
  if(pursuit&&visible(o,me(),8)&&!G.car&&!G.ride){const a=dist(o.g.position,me());if(a<5){o.g.rotation.y=Math.atan2(me().x-o.g.position.x,me().z-o.g.position.z);G.policeAction={label:'Speak to officer',run:()=>officerPanel(o,m)}}if(a<2.8)G.held=true}
 
  if(!pursuit||!G.lethal?.()||!visible(o,me(),5))return;
- if((o.cool-=dt)<=0){o.cool=2;if(G.injury?.damagePlayer)G.injury.damagePlayer(5,{source:'npc',actorId:o.rid,region:'core'});else{G.s.hp=Math.max(0,(G.s.hp??100)-5);if(G.s.hp<=0)G.hospital?.('You were injured.')}G.cityAudio?.sfx('gun','Pistol')}
+ if((o.cool-=dt)<=0){o.cool=2;if(G.injury?.damagePlayer)G.injury.damagePlayer(5,{source:'npc',actorId:o.rid,region:'core'});else{G.s.hp=Math.max(0,(G.s.hp??100)-5);if(G.s.hp<=0)G.hospital?.('You were injured.')}G.cityAudio?.sfx('gun','Pistol',o.g.position)}
 }
 G.hooks.push((dt,t)=>{if(!officers.length)init();const p=me();
  const hour=(16+(G.s.clock||0)/40)%24;

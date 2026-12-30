@@ -1,25 +1,14 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=309';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=310';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
-/* ---------- audio: everything is synthesised here, so it works offline and uses no licensed songs ---------- */
-let ac=null,master,sfxBus,noise;
-function start(){if(ac){ac.resume?.().catch(()=>{});return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}master=ac.createGain();master.connect(ac.destination);sfxBus=ac.createGain();sfxBus.connect(master);
- noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-addEventListener('pointerdown',start,true);addEventListener('keydown',start,true);
-function tone(bus,f,t,dur,vol,type='sine',to){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.02)}
-function hiss(bus,t,dur,vol,freq,type='highpass'){const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=noise;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(bus);s.start(t,Math.random()*.5,dur+.02)}
-export function sfx(kind){if(!ac||ac.state!=='running')return;const t=ac.currentTime;
- if(kind==='step')hiss(sfxBus,t,.06,.18,700,'lowpass');else if(kind==='splash')hiss(sfxBus,t,.35,.3,1200,'bandpass');else if(kind==='punch'){tone(sfxBus,130,t,.12,.6,'sine',50);hiss(sfxBus,t,.05,.25,500,'lowpass')}
- else if(kind==='shot'){hiss(sfxBus,t,.22,.8,900,'lowpass');tone(sfxBus,180,t,.15,.5,'square',40)}else if(kind==='cash'){tone(sfxBus,1200,t,.08,.2,'square');tone(sfxBus,1700,t+.08,.12,.2,'square')}else if(kind==='engine')tone(sfxBus,55+Math.abs(G.car?.v||0)*3,t,.13,.1,'sawtooth')}
-// Radio lives exclusively in the purchased smartphone Music app. Legacy
-// audio context is retained only for footsteps, engine and game sound effects.
-let stride=0,lastAmmo=null,swing=0,engine=0,last=new T.Vector3();
-setInterval(()=>{if(!ac||ac.state!=='running')return;const s=G.s?.settings||{};master.gain.value=(s.master??100)/100;sfxBus.gain.value=(s.sfx??85)/100;},100);
-const attack=G.attack;G.attack=(...a)=>{const gun=G.combatLabel==='Shoot',before=G.s.ammo;attack?.(...a);if(performance.now()-swing>350){swing=performance.now();if(!gun)sfx('punch')}};
+/* All sound effects now share city-audio's local mix. Combat owns its
+   actual shot/punch events; avoid a second generated duplicate here. */
+export function sfx(kind){return G.cityAudio?.sfx(kind)}
+let stride=0,last=new T.Vector3();
 
 /* ---------- top-right weapon button (opens the wheel) and camera button under it ---------- */
 const ICONS={Fists:'👊',Bat:'🏏',Pistol:'🔫',Revolver:'🔫',Uzi:'💥',SMG:'⚡',Shotgun:'🛡️',Carbine:'🎯',Umbrella:'☂️'};
@@ -82,7 +71,6 @@ function missions(){const s=S();if(s.chapter<2||G.manual)return;s.atHome=current
 
 G.hooks.push((dt,t)=>{if(!G.playing)return;const p=h(),speed=Math.min(30,p.distanceTo(last)/Math.max(dt,.001));last.copy(p);
  wbtn.hidden=!!G.car;wbtn.textContent=ICONS[S().weapon||'Fists']||'👊';
- if(G.car){if((engine-=dt)<0){engine=.11;sfx('engine')}}else if(speed>1&&(stride-=dt)<0){stride=speed>10?.25:.45;sfx(G.swim?'splash':'step')}
- const ammo=S().ammo;if(lastAmmo!==null&&ammo<lastAmmo&&lastAmmo-ammo<3)sfx('shot');lastAmmo=ammo;
+ if(!G.car&&!G.ride&&speed>1&&(stride-=dt)<0){stride=speed>10?.25:.45;sfx(G.swim?'splash':'step')}
  if(!G.car)animate(t,speed);if((dressTick-=dt)<0){dressTick=1;dressUp()}police(dt,t);doors();missions()});
 G.upgrade={plan,sfx,impact,meals};

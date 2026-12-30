@@ -1,0 +1,109 @@
+// Deterministic non-rendered county geography. Existing city coordinates and
+// building IDs are untouched. New playable land is an L-shaped adjacent world,
+// not the blank north-west rectangle or x>500 legacy room space.
+export const LEGACY_BOUNDS=Object.freeze({minX:-650,maxX:418,minZ:-742,maxZ:166});
+export const WATER_LEVEL=-.72,COAST_END=252,TILE_SIZE=88;
+export const COUNTIES=Object.freeze([
+ Object.freeze({id:'maverick',name:'Maverick County',biome:'city',...LEGACY_BOUNDS}),
+ Object.freeze({id:'verdant',name:'Verdant County',biome:'grassland',minX:-1558,maxX:-650,minZ:-742,maxZ:166}),
+ Object.freeze({id:'ashen',name:'Ashen County',biome:'desert',minX:-650,maxX:418,minZ:-1650,maxZ:-742})
+]);
+export const MAP_BOUNDS=Object.freeze({minX:-1558,maxX:418,minZ:-1650,maxZ:252});
+const V=COUNTIES[1],A=COUNTIES[2],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
+const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),valid=(x,z)=>Number.isFinite(x)&&Number.isFinite(z),inRect=(x,z,c)=>x>=c.minX&&x<=c.maxX&&z>=c.minZ&&z<=c.maxZ;
+export function countyAt(x,z){if(!valid(x,z))return null;if(x<V.maxX&&x>=V.minX&&z>=V.minZ&&z<=COAST_END)return V;if(z<A.maxZ&&z>=A.minZ&&x>=A.minX&&x<=A.maxX)return A;if(x>=LEGACY_BOUNDS.minX-8&&x<=LEGACY_BOUNDS.maxX+8&&z>=LEGACY_BOUNDS.minZ-8&&z<=COAST_END)return COUNTIES[0];return null}
+export const inExpansion=(x,z)=>{const c=countyAt(x,z);return c===V||c===A};
+export const inWorld=(x,z)=>!!countyAt(x,z);
+const hash=(x,z,s=0)=>((Math.imul((x|0)+1327,73856093)^Math.imul((z|0)+917,19349663)^Math.imul(s+11,83492791))>>>0)/4294967296;
+function noise(x,z,scale=100){const u=x/scale,v=z/scale,i=Math.floor(u),j=Math.floor(v),a=smooth(u-i),b=smooth(v-j);return mix(mix(hash(i,j),hash(i+1,j),a),mix(hash(i,j+1),hash(i+1,j+1),a),b)}
+const bump=(x,z,cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2)*2);
+export const LAKE=Object.freeze({x:-1130,z:-333,rx:174,rz:133,name:'Lake Aster'});
+export const WETLAND=Object.freeze({x:-1390,z:95,rx:130,rz:73,name:'Reedmere Wetlands'});
+export const COUNTY_POINTS=Object.freeze([
+ {id:'birch-crossing',name:'Birch Crossing',county:'verdant',x:-850,z:-110,type:'rural-town'},
+ {id:'lake-aster',name:'Lake Aster Overlook',county:'verdant',x:-1060,z:-110,type:'lake-overlook'},
+ {id:'mossvale',name:'Mossvale',county:'verdant',x:-1270,z:-110,type:'rural-town'},
+ {id:'reedmere',name:'Reedmere Landing',county:'verdant',x:-1450,z:66,type:'wetland'},
+ {id:'ironmesa',name:'Ironmesa',county:'ashen',x:-374,z:-1060,type:'desert-town'},
+ {id:'sunvault',name:'Sunvault Outpost',county:'ashen',x:154,z:-1060,type:'desert-outpost'},
+ {id:'redridge',name:'Redridge Pass',county:'ashen',x:-374,z:-1420,type:'mountain-pass'}
+].map(Object.freeze));
+const ell=(x,z,e)=>Math.hypot((x-e.x)/e.rx,(z-e.z)/e.rz);
+function naturalHeight(x,z,c=countyAt(x,z)){
+ if(c===V){const edge=smooth((V.maxX-x)/95),shore=z>166?Math.max(-8,-(z-166)*.092):null;
+  if(shore!==null)return shore;
+  let h=(1.4+(noise(x,z,110)-.4)*6+bump(x,z,-1415,-520,205,190,25)+bump(x,z,-935,-585,140,155,19)+bump(x,z,-1280,-80,140,150,12))*edge;
+  const l=ell(x,z,LAKE);if(l<1.18){const lake=-12+11.3*Math.min(1,l**2),bank=smooth((l-.78)/.40);h=mix(lake,h,bank)}
+  const w=ell(x,z,WETLAND);if(w<1.35){const marsh=-1.35+(noise(x,z,29)-.45)*2.3;h=mix(marsh,h,smooth((w-.65)/.70))}
+  if(z>120)h=mix(h,0,smooth((z-120)/46));return h
+ }
+ if(c===A){const edge=smooth((A.maxZ-z)/95);
+  return edge*Math.max(0,2+(noise(x,z,100)-.32)*8+Math.sin(x*.026+z*.009)*1.3+bump(x,z,-545,-1340,170,190,48)+bump(x,z,-120,-1450,140,130,36)+bump(x,z,270,-1320,142,200,57)+bump(x,z,305,-920,105,120,14))
+ }
+ return 0
+}
+// Small original roadside facilities, data only until their tiles stream.
+export const COUNTY_FACILITIES=Object.freeze(COUNTY_POINTS.flatMap((p,i)=>{
+ const town=p.type.includes('town'),count=town?4:p.type==='desert-outpost'?2:1;
+ return Array.from({length:count},(_,j)=>{const sx=j%2?-1:1,sz=j<2?1:-1,x=p.x+sx*16,z=p.z+sz*17,w=town?11:8,d=town?10:8,kind=town?['market','residence','workshop','community'][j]:p.type==='desert-outpost'?'outpost':'shelter';return Object.freeze({id:p.id+':'+j,name:p.name+' '+kind,x,z,w,d,h:kind==='shelter'?2.8:kind==='residence'?4.8:4.2,kind,solid:kind!=='shelter',color:i<4?'#b5ad8e':'#c0a37a',padY:Math.max(0,naturalHeight(p.x,p.z))})})
+}));
+// Sparse connected roads. Old grid endpoints are exact, so existing routes
+// remain unchanged. Junctions are split at every road crossing.
+const lines=[
+ [[-638,-110],[-704,-110],[-850,-110],[-1060,-110],[-1270,-110],[-1450,-110]],
+ [[-638,-550],[-704,-550],[-850,-550],[-1060,-550],[-1270,-550],[-1450,-550]],
+ [[-638,66],[-704,66],[-850,66],[-1060,66],[-1270,66],[-1450,66]],
+ [[-850,-550],[-850,-110],[-850,66]], [[-1450,-550],[-1450,-110],[-1450,66]], [[-1060,-110],[-1060,66]], [[-1270,-110],[-1270,66]],
+ [[-374,-550],[-374,-660],[-374,-742],[-374,-825],[-374,-1060],[-374,-1240],[-374,-1420],[-374,-1580]],
+ [[-550,-825],[-374,-825],[-110,-825],[154,-825],[330,-825]],
+ [[-550,-1060],[-374,-1060],[-110,-1060],[154,-1060],[330,-1060]],
+ [[-374,-1420],[-110,-1420],[154,-1420],[330,-1420]],
+ [[-374,-1580],[-110,-1580],[154,-1580],[330,-1580]],
+ [[-550,-825],[-550,-1060]], [[-110,-825],[-110,-1060],[-110,-1420],[-110,-1580]], [[154,-825],[154,-1060],[154,-1420],[154,-1580]], [[330,-825],[330,-1060],[330,-1420],[330,-1580]]
+];
+const key=p=>p.x+','+p.z,nodeMap=new Map(),edgeList=[];
+function node(a){const p={x:a[0],z:a[1]};if(!nodeMap.has(key(p)))nodeMap.set(key(p),Object.freeze(p));return nodeMap.get(key(p))}
+for(const line of lines)for(let i=1;i<line.length;i++){const a=node(line[i-1]),b=node(line[i]);edgeList.push(Object.freeze([a,b]))}
+export const COUNTY_ROADS=Object.freeze({nodes:Object.freeze([...nodeMap.values()]),edges:Object.freeze(edgeList)});
+const roadBuckets=new Map(),BUCKET=88;
+for(const [a,b] of COUNTY_ROADS.edges){const h1=Math.max(0,naturalHeight(a.x,a.z)),h2=Math.max(0,naturalHeight(b.x,b.z)),e={a,b,h1,h2};for(let x=Math.floor((Math.min(a.x,b.x)-26)/BUCKET);x<=Math.floor((Math.max(a.x,b.x)+26)/BUCKET);x++)for(let z=Math.floor((Math.min(a.z,b.z)-26)/BUCKET);z<=Math.floor((Math.max(a.z,b.z)+26)/BUCKET);z++){const k=x+','+z;if(!roadBuckets.has(k))roadBuckets.set(k,[]);roadBuckets.get(k).push(e)}}
+export function nearestCountyRoad(x,z){let best=null;for(const e of roadBuckets.get(Math.floor(x/BUCKET)+','+Math.floor(z/BUCKET))||[]){const dx=e.b.x-e.a.x,dz=e.b.z-e.a.z,t=clamp(((x-e.a.x)*dx+(z-e.a.z)*dz)/(dx*dx+dz*dz),0,1),qx=e.a.x+dx*t,qz=e.a.z+dz*t,d=Math.hypot(x-qx,z-qz);if(!best||d<best.distance)best={distance:d,x:qx,z:qz,height:mix(e.h1,e.h2,t),edge:e}}return best}
+function rawHeight(x,z){const c=countyAt(x,z);if(c!==A&&c!==V)return z>166?Math.max(-8,-(z-166)*.092):0;let h=naturalHeight(x,z,c);for(const f of COUNTY_FACILITIES){const d=Math.max(Math.abs(x-f.x)-f.w/2,Math.abs(z-f.z)-f.d/2,0);if(d<12)h=mix(f.padY,h,smooth(d/12))}const road=nearestCountyRoad(x,z);if(road&&road.distance<26&&z<=166)h=mix(road.height,h,smooth((road.distance-6)/20));if(z<=166)h*=smooth((c===V?V.maxX-x:A.maxZ-z)/30);return h}
+export function tileAt(x,z){const c=countyAt(x,z);if(c!==V&&c!==A)return null;const maxZ=c===V?COAST_END:c.maxZ,ix=Math.min(Math.floor((c.maxX-c.minX-.001)/TILE_SIZE),Math.floor((x-c.minX)/TILE_SIZE)),iz=Math.min(Math.floor((maxZ-c.minZ-.001)/TILE_SIZE),Math.floor((z-c.minZ)/TILE_SIZE));if(ix<0||iz<0)return null;const minX=c.minX+ix*TILE_SIZE,minZ=c.minZ+iz*TILE_SIZE;return{id:c.id+':'+ix+','+iz,county:c.id,ix,iz,minX,minZ,maxX:Math.min(c.maxX,minX+TILE_SIZE),maxZ:Math.min(maxZ,minZ+TILE_SIZE)}}
+const heightCache=new Map();
+export function heightTile(tile){let old=heightCache.get(tile.id);if(old)return old;const nx=Math.ceil((tile.maxX-tile.minX)/4),nz=Math.ceil((tile.maxZ-tile.minZ)/4),dx=(tile.maxX-tile.minX)/nx,dz=(tile.maxZ-tile.minZ)/nz,h=new Float32Array((nx+1)*(nz+1));
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++)h[j*(nx+1)+i]=rawHeight(tile.minX+i*dx,tile.minZ+j*dz);
+ old={...tile,nx,nz,dx,dz,h};heightCache.set(tile.id,old);return old
+}
+// This triangular interpolation is exactly the mesh topology used by renderer.
+export function heightAt(x,z){const tile=tileAt(x,z);if(!tile)return 0;const q=heightTile(tile),u=clamp((x-q.minX)/q.dx,0,q.nx),v=clamp((z-q.minZ)/q.dz,0,q.nz),i=Math.min(q.nx-1,Math.floor(u)),j=Math.min(q.nz-1,Math.floor(v)),a=u-i,b=v-j,k=j*(q.nx+1)+i,h=q.h,h00=h[k],h10=h[k+1],h01=h[k+q.nx+1],h11=h[k+q.nx+2];return a+b<=1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}
+export function waterDepthAt(x,z){return inExpansion(x,z)?Math.max(0,WATER_LEVEL-heightAt(x,z)):0}
+export function biomeAt(x,z){const c=countyAt(x,z);if(!c)return null;if(c===COUNTIES[0])return z>166?'coast':'city';if(c===V&&z>145)return 'coast';if(c===V&&ell(x,z,LAKE)<1.07&&waterDepthAt(x,z)>.12)return 'lake';if(c===V&&ell(x,z,WETLAND)<1.3)return 'wetland';if(COUNTY_POINTS.some(p=>Math.hypot(x-p.x,z-p.z)<55&&p.type.includes('town')))return 'county-town';if(c===A)return naturalHeight(x,z,c)>26?'mountain':'desert';return naturalHeight(x,z,c)>12?'mountain':noise(x,z,160)>.50?'forest':'grassland'}
+export const BIOME_COLORS=Object.freeze({forest:'#355e3e',grassland:'#70814c',wetland:'#637c58',lake:'#537e8b',desert:'#c4a16d',mountain:'#867c70',coast:'#b7ae78','county-town':'#8c8a73',city:'#536b68'});
+// Coarse cartographic overview avoids allocating heightfield tiles at boot.
+export function overviewColorAt(x,z){const c=countyAt(x,z);if(c!==V&&c!==A)return null;const h=rawHeight(x,z);if(h<WATER_LEVEL-.12)return '#487d92';if(c===V&&z>145)return BIOME_COLORS.coast;if(c===V&&ell(x,z,WETLAND)<1.3)return BIOME_COLORS.wetland;if(COUNTY_POINTS.some(p=>Math.hypot(x-p.x,z-p.z)<55&&p.type.includes('town')))return BIOME_COLORS['county-town'];if(c===A)return BIOME_COLORS[h>26?'mountain':'desert'];return BIOME_COLORS[h>12?'mountain':noise(x,z,160)>.50?'forest':'grassland']}
+const featureCache=new Map();
+export function features(tile){let old=featureCache.get(tile.id);if(old)return old;const out=[],w=tile.maxX-tile.minX,d=tile.maxZ-tile.minZ;
+ for(let i=0;i<36;i++){const x=tile.minX+2+hash(tile.ix,tile.iz,i+19)*Math.max(0,w-4),z=tile.minZ+2+hash(tile.iz,tile.ix,i+87)*Math.max(0,d-4),biome=biomeAt(x,z),h=heightAt(x,z),r=hash(tile.ix+40,tile.iz-20,i+7),road=nearestCountyRoad(x,z);
+  if(h<WATER_LEVEL+.18||road?.distance<11||COUNTY_POINTS.some(p=>gap({x,z},p)<37))continue;
+  let type;if(biome==='forest')type=r<.55?'tree':r<.82?'grass':'rock';else if(biome==='grassland'||biome==='county-town')type=r<.78?'grass':r<.91?'tree':'rock';else if(biome==='wetland'||biome==='coast')type=r<.84?'reeds':'tree';else type=r<.38?'cactus':r<.65?'rock':r<.79?'scrub':null;
+  if(type)out.push({id:tile.id+'-'+i,type,x,z,y:h,scale:.65+hash(tile.iz,tile.ix,i+199)*1.15,block:type==='tree'?.36:type==='rock'?.64:type==='cactus'?.27:0})
+ }
+ old=out;featureCache.set(tile.id,old);return old
+}
+export function featureBlocked(x,z,r=.5){const tile=tileAt(x,z);if(!tile)return false;if(COUNTY_FACILITIES.some(f=>f.solid&&Math.abs(x-f.x)<f.w/2+r&&Math.abs(z-f.z)<f.d/2+r))return true;const h=heightAt(x,z);if(waterDepthAt(x,z)<=.12){const sx=Math.abs(heightAt(x+1.2,z)-heightAt(x-1.2,z))/2.4,sz=Math.abs(heightAt(x,z+1.2)-heightAt(x,z-1.2))/2.4;if(Math.hypot(sx,sz)>.94)return true}
+ const seen=new Set();for(const dx of [-1,0,1])for(const dz of [-1,0,1]){const t=tileAt(x+dx*(r+1),z+dz*(r+1));if(t&&!seen.has(t.id)){seen.add(t.id);if(features(t).some(f=>f.block&&Math.hypot(f.x-x,f.z-z)<f.block*f.scale+r))return true}}
+ return false
+}
+export function nearTiles(p,r=185,limit=20){const out=[];for(const c of [V,A]){const maxZ=c===V?COAST_END:c.maxZ,x0=Math.max(0,Math.floor((p.x-r-c.minX)/TILE_SIZE)),x1=Math.min(Math.ceil((c.maxX-c.minX)/TILE_SIZE)-1,Math.floor((p.x+r-c.minX)/TILE_SIZE)),z0=Math.max(0,Math.floor((p.z-r-c.minZ)/TILE_SIZE)),z1=Math.min(Math.ceil((maxZ-c.minZ)/TILE_SIZE)-1,Math.floor((p.z+r-c.minZ)/TILE_SIZE));for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const x=c.minX+i*TILE_SIZE,z=c.minZ+j*TILE_SIZE,tile=tileAt(x+.1,z+.1);if(!tile)continue;const d=Math.hypot(Math.max(tile.minX-p.x,0,p.x-tile.maxX),Math.max(tile.minZ-p.z,0,p.z-tile.maxZ));if(d<=r)out.push({...tile,d})}}
+ out.sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id));return out.slice(0,limit)
+}
+const shoreCache=new Map();
+export function shoreAt(x,z){if(!inExpansion(x,z))return null;if(waterDepthAt(x,z)<=.12&&!featureBlocked(x,z,.5))return{x,z};const key=Math.floor(x/12)+','+Math.floor(z/12),cached=shoreCache.get(key);if(cached)return cached;
+ let found=null;for(let r=4;r<=240&&!found;r+=4)for(let i=0;i<24;i++){const a=i*Math.PI/12,q={x:x+Math.cos(a)*r,z:z+Math.sin(a)*r};if(inWorld(q.x,q.z)&&inExpansion(q.x,q.z)&&waterDepthAt(q.x,q.z)<=.06&&!featureBlocked(q.x,q.z,.55)){found=q;break}}
+ if(found){shoreCache.set(key,found);if(shoreCache.size>48)shoreCache.delete(shoreCache.keys().next().value)}return found
+}
+export function mergeRoads(old){const nodes=new Map(),edges=[],seen=new Set();const n=p=>{const k=key(p);if(!nodes.has(k))nodes.set(k,{x:p.x,z:p.z});return nodes.get(k)};const add=(a,b)=>{a=n(a);b=n(b);const k=[key(a),key(b)].sort().join('|');if(!seen.has(k)){seen.add(k);edges.push([a,b])}};
+ if(old?.nodes?.length&&old?.edges?.length){for(const p of old.nodes)n(p);for(const [a,b] of old.edges)add(a,b)}else for(let i=0;i<old.xs.length;i++)for(let j=0;j<old.zs.length;j++){const a={x:old.xs[i],z:old.zs[j]};n(a);if(i+1<old.xs.length)add(a,{x:old.xs[i+1],z:a.z});if(j+1<old.zs.length)add(a,{x:a.x,z:old.zs[j+1]})}
+ for(const [a,b] of COUNTY_ROADS.edges)add(a,b);return {...old,nodes:[...nodes.values()],edges,mapBounds:{...MAP_BOUNDS}}
+}

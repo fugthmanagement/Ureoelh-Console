@@ -1,8 +1,13 @@
 {
-  "patch": "33.9",
-  "updated": "2026-12-30T22:07:00.409135Z",
+  "patch": "34.0",
+  "updated": "2026-12-30T22:16:28.527570Z",
   "branch": "main",
   "notes": [
+    "Maverick City 34.0: expanded fictional counties Verdant and Ashen, connected roads, traversable heightfields, inland lake, wetland/coast, hills/forest and large desert; bounded streamed tiles with adaptive detail and old coordinate/save compatibility. Rural facilities are exteriors, not yet full populated towns.",
+    "Locally streamed wildlife from bundled assets at natural sizes, improved original dog gait/animation, brief fictional tap-to-release encounter and actual-choice karma history.",
+    "Original airport aircraft cosmetic and local licensed effect pass; 12 verified CC0 recordings with source/license and SHA256 manifest, independent local sound mix and existing phone-radio gate unchanged.",
+    "Device-local console achievement ledger, 27 games with 290 populated achievements (City 30 plus three reserved), real score/progression triggers and original City mementos.",
+    "Maverick City Online free-roam alpha: explicit Online menu, fictional avatar creator, separate local save, existing Firebase anonymous unlisted room presence, remote H7 interpolation and peer cleanup. Shared NPCs, PvP, inventory/economy and countryside online presence are not authoritative/shared in this alpha.",
     "Maverick City 33.9: third-person avatar visibility recovery respects first-person and intentional transit/camera states; sustained frame pressure reduces optional exterior, prop, vehicle-art and detail budgets without changing game logic.",
     "County release belongings counter and upgraded original Central Police public desk; actual resident visitors, saved advice responses and Tay callback.",
     "A larger physically walkable S.A.E. electronics showroom, price variations, actual receipts, resident purchases, contact origin tags and ordinary-item-only fictional marketplace.",
@@ -350,9 +355,14 @@
       ]
     },
     "citybreakout": {
-      "version": 16,
-      "updated": "2026-12-30T22:07:00.409135Z",
+      "version": 17,
+      "updated": "2026-12-30T22:16:28.527570Z",
       "notes": [
+        "Maverick City 34.0: expanded fictional counties Verdant and Ashen, connected roads, traversable heightfields, inland lake, wetland/coast, hills/forest and large desert; bounded streamed tiles with adaptive detail and old coordinate/save compatibility. Rural facilities are exteriors, not yet full populated towns.",
+        "Locally streamed wildlife from bundled assets at natural sizes, improved original dog gait/animation, brief fictional tap-to-release encounter and actual-choice karma history.",
+        "Original airport aircraft cosmetic and local licensed effect pass; 12 verified CC0 recordings with source/license and SHA256 manifest, independent local sound mix and existing phone-radio gate unchanged.",
+        "Device-local console achievement ledger, 27 games with 290 populated achievements (City 30 plus three reserved), real score/progression triggers and original City mementos.",
+        "Maverick City Online free-roam alpha: explicit Online menu, fictional avatar creator, separate local save, existing Firebase anonymous unlisted room presence, remote H7 interpolation and peer cleanup. Shared NPCs, PvP, inventory/economy and countryside online presence are not authoritative/shared in this alpha.",
         "Maverick City 33.9: third-person avatar visibility recovery respects first-person and intentional transit/camera states; sustained frame pressure reduces optional exterior, prop, vehicle-art and detail budgets without changing game logic.",
         "County release belongings counter and upgraded original Central Police public desk; actual resident visitors, saved advice responses and Tay callback.",
         "A larger physically walkable S.A.E. electronics showroom, price variations, actual receipts, resident purchases, contact origin tags and ordinary-item-only fictional marketplace.",

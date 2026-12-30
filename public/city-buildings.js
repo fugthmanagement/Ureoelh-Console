@@ -1,12 +1,12 @@
 // Persistent procedural building interiors. A building's seed and generated layout are saved per save slot.
 import * as T from './vendor/three.module.js';
-import {chooseEntrance,transform,at,styleFor} from './city-entrances.js?v=309';
-import {PHONE_MODELS} from './city-device-core.js?v=309';
+import {chooseEntrance,transform,at,styleFor} from './city-entrances.js?v=310';
+import {PHONE_MODELS} from './city-device-core.js?v=310';
 import './cardinal-habitat.js?v=2';
-import './city-habitat-floors.js?v=309';
-import {G,buildings,rooms,say,panel,save,person,walk,move} from './city3d.js?v=309';
-import {fitCityProp} from './city-models.js?v=309';
-import {installStoreRooms} from './city-store-rooms.js?v=309';
+import './city-habitat-floors.js?v=310';
+import {G,buildings,rooms,say,panel,save,person,walk,move} from './city3d.js?v=310';
+import {fitCityProp} from './city-models.js?v=310';
+import {installStoreRooms} from './city-store-rooms.js?v=310';
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),S=()=>G.s;
 function mat(c,glow=false){const k=c+glow;if(!mats.has(k))mats.set(k,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.78}));return mats.get(k)}
 function box(g,c,x,y,z,sx,sy,sz,glow=false){const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
@@ -119,7 +119,7 @@ function collision(x,z,r){if(r>.8)return null;for(const m of made.values()){cons
  if(G.cityStoreRooms?.doorBlocks?.(m,x,z,r))return true;const rear=G.cityStoreRooms?.rearDoor?.(m),rearLocal=rear?transform(rear.x-m.x,rear.z-m.z,-(m.heading||0)):null,rearGap=rear?.open&&Math.abs(q.x-rearLocal.x)<rear.w/2-r;
  return Math.abs(q.x)>hw-r||q.z<-hd+r&&!rearGap;
  }return null}
-function motion(actor,b,m,speed=1.5){const id=actor.userData?.isPlayer?'player':actor.userData?.residentId??actor.id,anim=H.doorMotion({actorId:id,doorId:b.id,speed,count:motionCount++});m.open=true;doors.set(b.id,{m,actor,anim,t:0,hold:2.3});G.events?.emit?.('habitat-door',{buildingId:b.id,actorId:id,variant:anim.variant,duration:anim.duration});G.cityAudio?.sfx('door');return anim}
+function motion(actor,b,m,speed=1.5){const id=actor.userData?.isPlayer?'player':actor.userData?.residentId??actor.id,anim=H.doorMotion({actorId:id,doorId:b.id,speed,count:motionCount++});m.open=true;doors.set(b.id,{m,actor,anim,t:0,hold:2.3});G.events?.emit?.('habitat-door',{buildingId:b.id,actorId:id,variant:anim.variant,duration:anim.duration});G.cityAudio?.sfx('door','',actor.position);return anim}
 function enter(b){if(G.car||G.ride)return say('Exit the vehicle before going inside.');if(transition)return;const m=stream(b),h=G.hero.position;if(inRoom(h,m))return;const a=motion(G.hero,b,m,G.keys?.shift?5:Math.hypot(G.joy?.x||0,G.joy?.y||0)*3+1.5);transition={b,m,phase:'approach',t:0,speed:Math.max(2.4,2.9/a.duration)};G.doorBusy=true;G.joy.x=G.joy.y=0;G.action=null}
 function leave(){const p=G.hero.position,m=active||[...made.values()].find(m=>inRoom(p,m));if(!m)return;const b=buildings.find(b=>b.id===m.id);if(!b)return;motion(G.hero,b,m,1.5);transition={b,m,phase:'exit',t:0,speed:4};G.doorBusy=true;G.action=null}
 function rearAccess(m,exit=false){if(G.car||G.ride||transition||!m?.g.parent)return false;const b=buildings.find(b=>b.id===m.id),rear=G.cityStoreRooms?.rearDoor?.(m),h=G.hero.position;if(!b||!rear||Math.hypot(h.x-rear.x,h.z-rear.z)>4.2||exit&&!inRoom(h,m)||!exit&&inRoom(h,m))return false;

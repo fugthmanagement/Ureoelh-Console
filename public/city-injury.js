@@ -1,8 +1,8 @@
 // Unified, non-graphic fictional game hit/recovery state; all actual damage is
 // settled once through one balance rule. No real-world injury simulation.
 import * as T from './vendor/three.module.js';
-import {G,move,say} from './city3d.js?v=309';
-import {resolveGameImpact,normalizeRegion,cap} from './city-injury-core.js?v=309';
+import {G,move,say} from './city3d.js?v=310';
+import {resolveGameImpact,normalizeRegion,cap} from './city-injury-core.js?v=310';
 const active=new Map(),drivers=new Map(),glints=[];let saveRef=G.s,heroSerial=0,screenFlash=0;
 const flashHUD=document.createElement('div');flashHUD.id='cityHitFeedback';flashHUD.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;border:5px solid #f5bd73;opacity:0;box-shadow:inset 0 0 17px #edb06088';document.body.append(flashHUD);
 let impactTexture=null;function tex(){if(!impactTexture){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(32,32,15,0,Math.PI*2);x.stroke();for(let i=0;i<6;i++){const a=i*Math.PI/3;x.beginPath();x.moveTo(32+Math.cos(a)*20,32+Math.sin(a)*20);x.lineTo(32+Math.cos(a)*28,32+Math.sin(a)*28);x.stroke()}impactTexture=new T.CanvasTexture(c)}return impactTexture}

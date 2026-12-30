@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {ANIMALS,WILDLIFE_CAP,wildlifeKinds,animalChoice,karmaLabel,newStruggle,struggleTap,struggleStep} from '../public/city-wildlife-core.js';
+for(const d of Object.values(ANIMALS)){assert.ok(fs.existsSync(new URL('../public/assets/models/'+d.model+'.glb',import.meta.url)));assert.ok(d.size<=2&&d.size>=.04)}
+assert.equal(WILDLIFE_CAP,12);assert.ok(wildlifeKinds('forest').includes('wasp'));assert.ok(wildlifeKinds('desert').includes('snake'));assert.ok(!wildlifeKinds('desert').includes('frog'));assert.ok(wildlifeKinds('lake-water',true).includes('tetra'));assert.equal(wildlifeKinds('lake-water',false).length,0);assert.ok(!wildlifeKinds('grassland').includes('cow'));assert.ok(wildlifeKinds('farm').includes('horse'));
+const save={};assert.ok(animalChoice(save,'respect','rat1',1));assert.equal(animalChoice(save,'respect','rat1',2),false);assert.ok(animalChoice(save,'disturb','rat1',3));assert.equal(save.animalKarma.score,-1);assert.equal(karmaLabel(-1),'Neutral');for(let i=0;i<60;i++)animalChoice(save,'care','pet'+i,4);assert.equal(save.animalKarma.history.length,40);
+let s=newStruggle();assert.equal(struggleTap(s),false);assert.equal(struggleTap(s),false);assert.equal(struggleTap(s),true);assert.equal(struggleStep(s,.1),'ended');s=newStruggle();assert.equal(struggleStep(s,1.8),'strain');assert.equal(struggleStep(s,.2),'active');assert.equal(struggleStep(s,2),'released');s=newStruggle();assert.equal(struggleStep(s,.1,false),'separated');
+console.log('PASS bundled species/biomes/natural scale, bounded karma, short tap-release state');

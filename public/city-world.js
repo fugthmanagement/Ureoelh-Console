@@ -1,15 +1,16 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=309';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=309';
-import {cars,spawnCar,leave} from './city-cars.js?v=309';
-import {POP,DISTRICT_CENTERS} from './city-population.js?v=309';
+import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=310';
+import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=310';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=310';
+import {cars,spawnCar,leave} from './city-cars.js?v=310';
+import {POP,DISTRICT_CENTERS} from './city-population.js?v=310';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const W=new T.Group();G.scene.add(W);
 const xs=Array.from({length:25},(_,i)=>-638+i*44),zs=Array.from({length:17},(_,i)=>-550+i*44);
-G.roadNetwork={xs,zs,bounds:{...G.bounds},spacing:44};
+G.roadNetwork=mergeRoads({xs,zs,bounds:{...G.bounds},spacing:44});
 const area=(x,z)=>G.chunkAt?.(x,z)||W;
 const block=(c,x,z,sx,sz,h,kind)=>{const g=area(x,z),m=bx(g,c,x,h/2,z,sx,h,sz);if(sx>=10&&sz>=10&&h>=4){const id='east-building-'+buildings.length,door={x,z:z+sz/2+1.15};buildings.push({parts:[m],id,x,z,w:sx,d:sz,h,color:c,door,kind:kind||(h>12?'apartment':sx>=18?'store':'house')});solids.push({x,z,w:sx/2,d:sz/2})}else solids.push({x,z,w:sx/2,d:sz/2});return m};
 /* East Side: same continuous road grid as old town, no overlapping ground surfaces. */
@@ -75,7 +76,7 @@ const boroughs=[
  {name:'Marina Beach',x:352,z:154,biome:'coast',note:'Beachside promenade and seaside cafes'}];
 G.neighborhoods.push(...boroughs);
 const districtFor=(x,z)=>boroughs.reduce((a,b)=>Math.hypot(x-a.x,z-a.z)<=Math.hypot(x-b.x,z-b.z)?a:b);
-G.worldDistrictAt=(x,z)=>z<-166||x<-342||z>=150?districtFor(x,z):null;
+G.worldDistrictAt=(x,z)=>{const c=G.countyTerrain?.countyAt(x,z);if(c&&c.id!=='maverick'){const p=COUNTY_POINTS.filter(q=>q.county===c.id).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return {...c,name:p&&Math.hypot(p.x-x,p.z-z)<80?p.name:c.name,county:c.name,biome:G.countyTerrain.biomeAt(x,z)}}return z<-166||x<-342||z>=150?districtFor(x,z):null};
 const businesses=[['Market','grocery'],['Coffee House','cafe'],['Medical Clinic','clinic'],['Auto Service','repair'],['Pharmacy','pharmacy'],['Bookshop','bookstore'],['Clothing Co.','clothing'],['Office Suites','office'],['Kitchen','restaurant'],['Fitness Club','gym'],['Hardware','hardware'],['Beach Cafe','beach'],['Fresh Market','market'],['Hotel','hotel'],['Gallery','gallery'],['Pawn & Trade','pawn'],['Hair Studio','salon']];
 const hash=(a,b,k=0)=>((Math.imul(a+31,73856093)^Math.imul(b+53,19349663)^Math.imul(k+11,83492791))>>>0)/4294967296;
 const parkColors={woods:'#3e5d41',park:'#627e49',residential:'#68765b',urban:'#747d82',commercial:'#82817b',industrial:'#6c6e68',coast:'#bda580'};
@@ -121,7 +122,7 @@ for(const beach of beaches){
  const sign=bx(g,'#214a56',beach.x-9,1.6,164.8,2.8,1.4,.18),cv=document.createElement('canvas');cv.width=256;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#214a56';ctx.fillRect(0,0,256,128);ctx.strokeStyle='#e4ece2';ctx.strokeRect(5,5,246,118);ctx.fillStyle='#e4ece2';ctx.textAlign='center';ctx.font='bold 21px system-ui';ctx.fillText(beach.name.toUpperCase(),128,49,242);ctx.font='16px system-ui';ctx.fillText('PUBLIC BEACH',128,79);const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;const text=new T.Mesh(new T.PlaneGeometry(2.7,1.35),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));text.position.set(beach.x-9,1.6,164.695);text.rotation.y=Math.PI;g.add(text);const tx=beach.x+29,tz=182,ty=G.landHeight(tx,tz),tower=area(tx,tz);for(const dx of [-1.4,1.4])for(const dz of [-1.15,1.15])bx(tower,'#e4d2a3',tx+dx,ty+1.35,tz+dz,.15,2.7,.15);bx(tower,'#a76d46',tx,ty+2.6,tz,3.2,.2,2.7);bx(tower,'#f5e8c5',tx,ty+3.48,tz-1.2,3.2,1.55,.15);bx(tower,'#f5e8c5',tx-1.55,ty+3.4,tz,.15,1.4,2.35);bx(tower,'#c84d3a',tx,ty+4.27,tz,3.9,.2,3.2);for(let y=0;y<7;y++)bx(tower,'#a76d46',tx+1.65,ty+.3+y*.35,tz+1.45+y*.12,.7,.08,.16);
 }
 G.beaches=beaches;G.landmarks=[...beaches.map(b=>({...b,kind:'beach'})),{name:'Cypress Sports Park',kind:'park',x:-176,z:-382},{name:'Pinewood Trailhead',kind:'park',x:-484,z:-470},{name:'Northgate Plaza',kind:'plaza',x:0,z:-382},{name:'Grand Market',kind:'plaza',x:0,z:-206}];
-G.worldArea={land:(G.bounds.maxX-G.bounds.minX)*(G.bounds.maxZ-G.bounds.minZ),prior:760*332,additionalBlocks};
+G.worldArea={land:COUNTIES.reduce((n,c)=>n+(c.maxX-c.minX)*(c.maxZ-c.minZ),0),legacyLand:(G.bounds.maxX-G.bounds.minX)*(G.bounds.maxZ-G.bounds.minZ),prior:760*332,additionalBlocks,counties:COUNTIES.length};
 G.hooks.push(()=>{if(!G.playing||G.car||G.ride)return;const h=G.hero.position;for(const b of beaches)if(Math.hypot(h.x-b.x,h.z-(b.z-1))<4){G.action??={label:'Beach services',run:()=>panel(b.name,'Lifeguard station · swim beyond the sandy slope or relax on the promenade.',[['Rest on the beach · $5',()=>{if(G.s.cash<5)return say('You need $5.');G.s.cash-=5;G.s.hp=Math.min(100,(G.s.hp??100)+30);G.s.clock+=40;save();say('Rested and refreshed.')}],['Swim safety',()=>say('Use Dive to explore below the surface. Return toward the sand to stand up.')] ])}}});
 
 // Quiet park and reserve areas still need walkable essentials. Add compact visitor-facing

@@ -1,6 +1,6 @@
 // Saved pins and an active stop queue are separate. Walking, auto-drive, Cabby and No Step
 // all use the same navigation state. Reaching a pin never erases its saved destination.
-import {G,PLACES,say,save} from './city3d.js?v=309';
+import {G,PLACES,say,save} from './city3d.js?v=310';
 const me=()=>(G.ride?G.ride.g:G.car?G.car.g:G.hero).position;
 const near=(a,b,r=9)=>Math.hypot(a.x-b.x,a.z-b.z)<r;
 const valid=w=>w&&Number.isFinite(w.x)&&Number.isFinite(w.z);
@@ -8,7 +8,7 @@ const nameFor=(x,z,name='Waypoint')=>name==='Waypoint'?`Pin · ${Math.round(x)},
 function ways(){if(!Array.isArray(G.s.ways))G.s.ways=valid(G.s.way)?[{...G.s.way,name:nameFor(G.s.way.x,G.s.way.z,G.s.way.name)}]:[];return G.s.ways}
 function saved(){if(!Array.isArray(G.s.savedWaypoints))G.s.savedWaypoints=ways().filter(valid).map(w=>({...w,name:nameFor(w.x,w.z,w.name)}));return G.s.savedWaypoints}
 let manualVersion=0;function sync(){const w=ways();G.s.way=w[0]?{...w[0]}:null;manualVersion++;last=null;refresh();save()}
-function allowed(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return false;const b=G.bounds;if(b&&(x<b.minX-6||x>b.maxX+6||z<b.minZ-6||z>b.maxZ+6)){say('Select a point within the city.',1.5);return false}return true}
+function allowed(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return false;if(G.isOutside&&!G.isOutside(x,z)){say('Select a point within a playable county.',1.5);return false}return true}
 function pin(x,z,name='Waypoint'){if(!allowed(x,z))return null;const all=saved();let w=all.find(q=>near(q,{x,z}));if(!w){w={x,z,name:nameFor(x,z,name)};all.push(w);if(all.length>40)all.shift()}else if(name&&name!=='Waypoint')w.name=nameFor(x,z,name);return w}
 // A distinct tracked mission destination is never mixed into the user's saved
 // pin queue. An explicit manual route overrides automatic mission guidance.

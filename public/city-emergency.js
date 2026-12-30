@@ -1,9 +1,9 @@
 // Cardinal's bounded fictional municipal services: incidents, actual street travel,
 // on-scene crews, non-graphic patient transport, fire suppression and water refill.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,walk,move,say,save} from './city3d.js?v=309';
-import {leave} from './city-cars.js?v=309';
-import {fitCityProp} from './city-models.js?v=309';
+import {G,PLACES,walk,move,say,save} from './city3d.js?v=310';
+import {leave} from './city-cars.js?v=310';
+import {fitCityProp} from './city-models.js?v=310';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),copy=p=>({x:p.x,y:p.y||0,z:p.z}),valid=p=>p&&Number.isFinite(p.x+p.z),closed=m=>['completed','expired','cancelled'].includes(m.state);
 const hospital=()=>PLACES.hospital.door||PLACES.hospital,player=()=>G.hero.position,geo=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.24,10),fireGeo=new T.ConeGeometry(.5,1,6),mats=new Map();
 const material=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76}));return mats.get(c)};
@@ -22,7 +22,7 @@ function record(m,state,reason=''){
  save();
 }
 function makeCase(service,p,label,{actorId=null,severity='minor',temperature=0}={}){
- if(!valid(p)||Math.abs(p.x)>850||Math.abs(p.z)>850)return null;
+ if(!valid(p)||G.isOutside&&!G.isOutside(p.x,p.z)||!G.isOutside&&(Math.abs(p.x)>850||Math.abs(p.z)>850))return null;
  const s=store(),same=s.calls.find(m=>!closed(m)&&m.service===service&&(actorId!=null?m.actorId===actorId:dist(p,m.position)<4));if(same){if(service==='Fire')same.temperature=Math.min(230,Math.max(same.temperature||0,temperature));return same}
  if(s.calls.filter(m=>!closed(m)).length>=12)return null;
  const m={id:++s.seq,service,label,position:copy(p),actorId,severity,temperature,createdAt:now,updatedAt:now,history:[],state:'new',unit:null};s.calls.push(m);

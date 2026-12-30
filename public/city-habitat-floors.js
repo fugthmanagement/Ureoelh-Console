@@ -2,11 +2,11 @@
 // apartment/office plan, never a roofless city cutaway. Doors, geometry and routes
 // share collision-sized local-metre coordinates; the elevator keeps the lot ID.
 import * as T from './vendor/three.module.js';
-import {at} from './city-entrances.js?v=309';
-import {G,person,walk,move,panel,say,save} from './city3d.js?v=309';
+import {at} from './city-entrances.js?v=310';
+import {G,person,walk,move,panel,say,save} from './city3d.js?v=310';
 import './cardinal-habitat.js?v=2';
-import './city-floor-plan.js?v=309';
-import {fitCityProp} from './city-models.js?v=309';
+import './city-floor-plan.js?v=310';
+import {fitCityProp} from './city-models.js?v=310';
 const H=globalThis.CardinalHabitat,P=globalThis.CityFloorPlan,registered=new Map(),geo=new T.BoxGeometry(1,1,1),mats=new Map(),floorHeight=P.HEIGHT,unitCache=new Map();
 let active=null,ride=null,doorCount=0;
 const mat=(c,glow=false)=>{const key=c+glow;if(!mats.has(key))mats.set(key,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.82}));return mats.get(key)};
@@ -121,7 +121,7 @@ function rooftop(e){const b=e.b,y=levelY(e,e.roofFloor),g=new T.Group(),solids=[
 
 function takeElevator(id,floor){const e=registered.get(id);if(!e||ride||!e.floors.includes(floor))return false;const h=G.hero.position,prior=active?.floor||0,origin=active?.elevator||e.point;if(active?.roof||active&&active.buildingId!==id||Math.abs(h.y-prior*floorHeight)>1.2||close(h,origin)>2.5)return false;if(prior===floor){say('Already on this floor.');return false}G.resetMovement?.();G.doorBusy=true;const to=floor*floorHeight,from=h.y;ride={e,floor,from,to,t:0,phase:'approach',origin,duration:Math.max(.75,Math.abs(to-from)*.19),cabin:null};G.events?.emit?.('habitat-elevator',{buildingId:id,from:prior,to:floor});say(floor?'Elevator · floor '+(floor+1):'Elevator · ground floor',2);return true}
 function setFloor(id,floor,position){const e=registered.get(id);if(!e||!Number.isInteger(floor)||floor<0||floor>e.roofFloor)return false;disposeFloor();const h=G.hero.position;if(floor===0){h.set(e.point.x,0,e.point.z);return true}active=floor===e.roofFloor?rooftop(e):buildFloor(e,floor);let safe=position&&!collision(position.x,position.z,.46,active.y);if(position&&!safe){const u=active.units.find(u=>position.unit!=null&&u.number===position.unit);if(u&&!collision(u.destination.x,u.destination.z,.46,active.y)){position=u.destination;safe=true}}h.set(safe?position.x:active.elevator.x,active.y,safe?position.z:active.elevator.z);return true}
-function open(d,actor,speed=2){if(!d||!actor)return false;const anim=H.doorMotion({actorId:actor.userData?.residentId??actor.id,doorId:d.id,speed,count:doorCount++});anim.angle=Math.abs(anim.angle)*((d.normal.x>0||d.normal.z>0)?1:-1);d.motion={anim,actor,t:0};d.open=true;d.hold=2.3;G.events?.emit?.('habitat-door',{buildingId:active?.buildingId||d.u?.id?.split(':floor:')[0],unit:d.u?.number,actorId:actor.id,variant:anim.variant});G.cityAudio?.sfx('door');return true}
+function open(d,actor,speed=2){if(!d||!actor)return false;const anim=H.doorMotion({actorId:actor.userData?.residentId??actor.id,doorId:d.id,speed,count:doorCount++});anim.angle=Math.abs(anim.angle)*((d.normal.x>0||d.normal.z>0)?1:-1);d.motion={anim,actor,t:0};d.open=true;d.hold=2.3;G.events?.emit?.('habitat-door',{buildingId:active?.buildingId||d.u?.id?.split(':floor:')[0],unit:d.u?.number,actorId:actor.id,variant:anim.variant});G.cityAudio?.sfx('door','',actor.position);return true}
 function doorBlocks(d,x,z,r){return !d.open&&(d.axis==='x'?Math.abs(d.x-x)<d.w/2+r&&Math.abs(d.z-z)<.11+r:Math.abs(d.z-z)<d.w/2+r&&Math.abs(d.x-x)<.11+r)}
 export function collision(x,z,r,y=0){if(y<1.45){for(const e of registered.values())if(e.ground?.doors.some(d=>doorBlocks(d,x,z,r)))return true;return null}if(ride?.phase==='lift')return false;if(!active||Math.abs(y-active.y)>1.5)return true;const {b}=active.e;if(Math.abs(x-b.x)>b.w/2-r||Math.abs(z-b.z)>b.d/2-r)return true;if(active.solids.some(s=>blockedBy(s,x,z,r)))return true;return active.doors.some(d=>doorBlocks(d,x,z,r))}
 function routeFor(id,floor,start,end){const b=getBuilding(id);if(!b)return[];const e=registered.get(id),y=floor*floorHeight;let bounds,obstacles;if(floor===0&&e?.ground){bounds=[e.m.x-e.m.w,e.m.z-e.m.d,e.m.x+e.m.w,e.m.z+e.m.d];obstacles=e.m.solids}else if(active?.buildingId===id&&active.floor===floor){bounds=active.bounds;obstacles=active.solids}else{const p=rawPlan(b,floor,e);bounds=[b.x-b.w/2,b.z-b.d/2,b.x+b.w/2,b.z+b.d/2];obstacles=P.obstacleList(p).map(o=>({...o,x:o.x+b.x,z:o.z+b.z}))}return P.route(bounds,obstacles,start,end,.38,.30).map(q=>({...q,y}))}

@@ -1,12 +1,12 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=309';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=309';
-import {cars} from './city-cars.js?v=309';
-import {attachBathroom,attachMirror} from './city-fixtures.js?v=309';
-import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=309';
-import {isPhone} from './city-device-core.js?v=309';
-import {installStoreRooms} from './city-store-rooms.js?v=309';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=310';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=310';
+import {cars} from './city-cars.js?v=310';
+import {attachBathroom,attachMirror} from './city-fixtures.js?v=310';
+import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=310';
+import {isPhone} from './city-device-core.js?v=310';
+import {installStoreRooms} from './city-store-rooms.js?v=310';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];

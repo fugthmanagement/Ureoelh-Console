@@ -1,7 +1,7 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=309';
+import {G} from './city3d.js?v=310';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);
@@ -229,7 +229,7 @@ function stepVehicle(c,to,dt,speed=12,{emergency=false,points=[]}={}){const p=c.
  if(detour)speed=Math.min(speed,3.8);
  speed=Math.min(speed,Math.abs(c.roll||0)+Math.max(.45,9*dt));const n=Math.min(d,speed*dt),raw={x:p.x+Math.sin(yaw)*n,z:p.z+Math.cos(yaw)*n},q=gateStep(c,p,raw,vehicles,{emergency,points,dt});
  if(!free(p,q,c.kind?.bike?.72:.88))return wait(c,'blocked',dt,'blocked');
- const actualStep=sweepVehicle(c,p,q,vehicles,{yaw,impact:Math.abs(c.roll||0)}),actual=dist(p,actualStep);p.x=actualStep.x;p.z=actualStep.z;c.roll=actual/Math.max(dt,.001);if(actualStep.blocked)return wait(c,actualStep.contact?'vehicle':'geometry',dt,actualStep.contact?'obstacle':'blocked');if(q.blocked)return wait(c,q.reason||'signal',dt);
+ const actualStep=sweepVehicle(c,p,q,vehicles,{yaw,impact:Math.abs(c.roll||0)}),actual=dist(p,actualStep);p.x=actualStep.x;p.z=actualStep.z;const ground=G.landHeight?.(p.x,p.z);if(Number.isFinite(ground)&&!G.isWater?.(p.x,p.z))p.y=ground;c.roll=actual/Math.max(dt,.001);if(actualStep.blocked)return wait(c,actualStep.contact?'vehicle':'geometry',dt,actualStep.contact?'obstacle':'blocked');if(q.blocked)return wait(c,q.reason||'signal',dt);
  c.trafficWait=0;c.trafficWaitReason=null;return 'moving'
 }
 // Cameras watch the actual stop line, not proximity to a red light. Entering on green/yellow

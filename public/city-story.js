@@ -1,6 +1,6 @@
 // Doors, shops, games, the smartphone and the mission director.
-import {G,PLACES,panel,say,save} from './city3d.js?v=309';
-import './city-dialogue.js?v=309';
+import {G,PLACES,panel,say,save} from './city3d.js?v=310';
+import './city-dialogue.js?v=310';
 const die=()=>1+(Math.random()*6|0),S=()=>G.s,pay=(n,fn)=>{if(S().cash<n)return say('You need $'+n+'.');S().cash-=n;fn()};
 function bet(game){const s=S();pay(5,()=>{const a=game==='dice'?die()+die():2+(Math.random()*13|0),b=game==='dice'?die()+die():2+(Math.random()*13|0);
  if(a>b){s.cash+=11;s.rep++}else if(a===b)s.cash+=5;
@@ -27,7 +27,7 @@ const phoneBtn=document.createElement('button');phoneBtn.textContent='📱';phon
 phoneBtn.onclick=()=>{const s=S();if(!G.playing)return;if(!s.phone)return panel('Old phone','Emergency calls only. Buy a smartphone at S.A.E. Electronics.',[]);
  panel('Phone',`Contacts: ${s.contacts.join(', ')||'none yet'}\nMessages: ${s.next?.text||'Nothing new.'}`,[['🏦 Bank app',()=>G.bank?.()],...Object.entries(PLACES).filter(([k])=>k!=='prison').map(([k,p])=>['Map to '+p.name,()=>{G.objective={text:'Go to '+p.name,at:k};G.manual=true}])])};
 let chapter=0,wasPlaying=false;
-G.hooks.push(dt=>{const s=S();if(!wasPlaying||chapter!==s.chapter){chapter=s.chapter;wasPlaying=s;dress();G.manual=false}
- if(!G.manual)G.objective=s.chapter>1&&s.next?{...s.next}:{text:'Get to your apartment',at:'home'};
+G.hooks.push(dt=>{const s=S();if(!wasPlaying||chapter!==s.chapter){chapter=s.chapter;wasPlaying=s;if(!G.onlineMode){dress();G.manual=false}else G.manual=true}
+ if(!G.onlineMode&&!G.manual)G.objective=s.chapter>1&&s.next?{...s.next}:{text:'Get to your apartment',at:'home'};
  if(s.dayShift&&s.dayShift.left>0&&!G.car&&!G.ride&&Math.hypot(G.hero.position.x-PLACES.court.door.x,G.hero.position.z-PLACES.court.door.z)<8){s.dayShift.left-=dt;if(s.dayShift.left<=0){s.dayShift=null;s.cash+=18;G.campaign?.recordCash(18,'wages','shift',s.cash-18);s.jobs=(s.jobs||0)+1;s.rep=(s.rep||0)+1;say('Shift done: +$18. Check the board for another shift.');save()}}
  const h=G.hero.position;G.jobBoardAction=!G.car&&!G.ride&&Math.hypot(PLACES.court.door.x-h.x,PLACES.court.door.z-h.z)<4.5?{label:'Job board · Community Court',run:DOORS.court}:null;for(const [k,p] of Object.entries(PLACES))if(Math.hypot(p.door.x-h.x,p.door.z-h.z)<4.5){G.action={label:k==='home'?'Enter':'Open',run:DOORS[k]};break}});

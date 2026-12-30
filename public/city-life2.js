@@ -1,24 +1,26 @@
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=309';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=310';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=3';
-import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=309';
+import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=310';
+import {mountAnimalArt} from './city-animal-art.js?v=310';
+import {installWildlife} from './city-wildlife.js?v=310';
+import {installAnimalStruggle} from './city-animal-struggle.js?v=310';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* ---- animals ---- */
-const KIND={shepherd:{name:'German Shepherd',model:'animals/guardian-dog-lite',h:1.3,price:150,dog:1,c:'#8a5a2a'},pug:{name:'Pug',model:'post/characters-pug',h:.8,price:90,dog:1,c:'#d9b98a'},snake:{name:'Snake',model:'enemies/snake',h:.5,price:60,c:'#3f7a3a'},frog:{name:'Frog',model:'enemies/frog',h:.45,price:25,c:'#4caf50'}};
-function animal(k,parent=G.scene){const a=KIND[k],g=new T.Group();bx(g,a.c,0,a.h*.45,0,a.h*.35,a.h*.35,a.h*.9);bx(g,a.c,0,a.h*.75,a.h*.5,a.h*.3,a.h*.3,a.h*.3);parent.add(g);
- MK.character(g,a.model,{height:a.h});g.userData.kind=k;if(a.dog)g.userData.petDefense=idleDefense();return g}
+const KIND={shepherd:{name:'German Shepherd',model:'animals/guardian-dog-lite',h:.85,price:150,dog:1,c:'#8a5a2a'},pug:{name:'Pug',model:'post/characters-pug',h:.43,price:90,dog:1,c:'#d9b98a'},snake:{name:'Snake',model:'enemies/snake',h:.85,price:60,c:'#3f7a3a'},frog:{name:'Frog',model:'enemies/frog',h:.13,price:25,c:'#4caf50'}};
+function animal(k,parent=G.scene){const a=KIND[k],g=new T.Group();parent.add(g);g.name=a.name;mountAnimalArt(g,{model:a.model,size:a.h,axis:a.dog?'height':'length',color:a.c});g.userData.kind=k;if(a.dog)g.userData.petDefense=idleDefense();return g}
 const tickAnim=(g,dt)=>g.userData.skin?.update(dt);
 let strays=null,mine=null;
 const crew=createCrew({leader:()=>G.hero.position,facing:()=>G.hero.rotation.y,enemies:()=>[],move,los:(a,b)=>G.los(a,b),pose:()=>{}});
-function setDog(k){if(mine){G.cityFixtures?.cancelObject(mine);G.scene.remove(mine);crew.clear();mine=null}if(!KIND[k]?.dog)return;mine=animal(k);const h=G.hero.position;mine.position.set(h.x+1.5,0,h.z+1.5);crew.add({name:k,g:mine})}
+function setDog(k){if(mine){G.cityFixtures?.cancelObject(mine);mine.userData.skin?.dispose?.();G.scene.remove(mine);crew.clear();mine=null}if(!KIND[k]?.dog)return;mine=animal(k);const h=G.hero.position;mine.position.set(h.x+1.5,0,h.z+1.5);crew.add({name:k,g:mine})}
 /* pet shop */
 // The pet shop now takes an existing registered storefront instead of occupying the east road.
 const shop=G.specialStorefronts?.pet?.door||{x:308,z:57.6};
 function petShop(){const s=S(),own=s.pets||=[];panel('Pet Shop','Dogs walk with you and fight for you. Snakes and frogs live in your apartment.',Object.entries(KIND).map(([k,a])=>[own.includes(k)?(a.dog?(s.dog===k?`Leave ${a.name} home`:`Walk your ${a.name}`):`${a.name} is at home`):`${a.name} — $${a.price}`,()=>{if(!own.includes(k)){if(s.cash<a.price)return say('You need $'+a.price+'.');s.cash-=a.price;own.push(k);say(a.name+' is yours.')}if(a.dog){s.dog=s.dog===k?null:k;setDog(s.dog)}save()}]))}
-let homeShown='';function homePets(){const home=rooms.find(r=>r.id==='home'),list=(S().pets||[]).filter(k=>k!==S().dog);if(!home||list.join()===homeShown)return;homeShown=list.join();home.pets?.forEach(p=>home.g.remove(p));home.pets=list.map((k,i)=>{const g=animal(k,home.g);g.position.set(-2+i*1.6,0,4);g.rotation.y=Math.PI;return g})}
+let homeShown='';function homePets(){const home=rooms.find(r=>r.id==='home'),list=(S().pets||[]).filter(k=>k!==S().dog);if(!home||list.join()===homeShown)return;homeShown=list.join();home.pets?.forEach(p=>{p.userData.skin?.dispose?.();home.g.remove(p)});home.pets=list.map((k,i)=>{const g=animal(k,home.g);g.position.set(-2+i*1.6,0,4);g.rotation.y=Math.PI;return g})}
 /* ---- elevated train: perimeter right-of-way, never a column in an active traffic lane. ---- */
 const left=G.bounds.minX-2,right=G.bounds.maxX+8,north=G.bounds.minZ-2,south=G.bounds.maxZ+2,R=11;
 const X=(right-left)/2,Z=(south-north)/2,CX=(left+right)/2,CZ=(north+south)/2,arc=Math.PI*R/2,vert=2*(Z-R),horiz=2*(X-R),TOTAL=2*(vert+horiz)+4*arc;
@@ -46,8 +48,7 @@ let pos=0,riding=false;
 /* ---- buoyancy, wading, freestyle strokes and diving ---- */
 const W=G.waterSurface,swimBounds=G.swimBounds;
 // Fish are visual inhabitants under the real sloped sea surface, not obstacles.
-const fish=[];for(let i=0;i<12;i++){const g=new T.Group(),x=G.bounds.minX+55+i*(G.bounds.maxX-G.bounds.minX-110)/11,z=G.bounds.maxZ+46+(i%3)*9;g.position.set(x,W-2.7,z);G.scene.add(g);MK.vehicle(g,['sea/fish','sea/shark','sea/dolphin','sea/manta-ray'][i%4],{length:i%4?2.5:1.2});fish.push({g,x,z})}
-for(const beach of G.beaches||[])for(let i=0;i<3;i++){const g=new T.Group(),x=beach.x+(i-1)*7,z=G.bounds.maxZ+52+i*3;g.position.set(x,W-1.8,z);G.scene.add(g);MK.vehicle(g,'sea/fish',{length:.95});fish.push({g,x,z})}
+
 const tint=document.createElement('div');tint.style.cssText='position:fixed;inset:0;background:linear-gradient(#116e8b45,#0b42616b);pointer-events:none;z-index:2';tint.hidden=true;document.body.append(tint);
 const diveBtn=document.createElement('button');diveBtn.id='diveBtn';diveBtn.style.cssText='position:fixed;right:12px;bottom:160px;width:66px;height:66px;border-radius:50%;border:2px solid #7de;background:#05324acc;color:#fff;font:800 13px system-ui;z-index:6';diveBtn.hidden=true;document.body.append(diveBtn);
 const air=document.createElement('div');air.id='swimAir';air.style.cssText='position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#12354bc9;color:#e1f6ff;font:bold 13px system-ui;border:1px solid #73c7e4;border-radius:10px;padding:6px 12px;pointer-events:none;z-index:4';air.hidden=true;document.body.append(air);
@@ -75,15 +76,14 @@ function poseSwimmer(g,moving,t,dt,submerged=0){const p=g.position,u=g.userData,
  return go?'moving':'still'}
 function swim(dt,t){const g=G.hero,h=g.position,wet=!G.heroDown&&!G.car&&!G.ride&&!riding&&G.isWater(h.x,h.z),ground=G.landHeight(h.x,h.z),available=G.waterDepth(h.x,h.z);
  diveBtn.hidden=!wet||available<1.8;
- if(!wet){const resurfaced=wasWet;if(wasWet){wasWet=false;diving=false;depth=0;breath=20;resetSwim(g);tint.hidden=true;air.hidden=true}G.swim=null;if(!G.heroDown&&!G.car&&!G.ride&&G.isOutside(h.x,h.z)&&(resurfaced||h.z>=G.bounds.maxZ))h.y=ground;
+ if(!wet){const resurfaced=wasWet;if(wasWet){wasWet=false;diving=false;depth=0;breath=20;resetSwim(g);tint.hidden=true;air.hidden=true}G.swim=null;if(!G.heroDown&&!G.car&&!G.ride&&G.isOutside(h.x,h.z)&&(resurfaced||h.z>=G.bounds.maxZ||G.countyTerrain?.countyAt(h.x,h.z)?.id!=='maverick'&&!!G.countyTerrain?.countyAt(h.x,h.z)))h.y=ground;
  }else{wasWet=true;const moving=Math.hypot(G.joy.x,G.joy.y)>.1||G.keys.w||G.keys.s||G.keys.a||G.keys.d;
   const maxDepth=Math.max(0,Math.min(4.6,available-1.05));if(maxDepth<.6)diving=false;depth+=((diving?maxDepth:0)-depth)*Math.min(1,dt*2.2);G.swim=poseSwimmer(g,!!moving,t,dt,depth);
   const under=depth>.8;tint.hidden=!under;air.hidden=!under;breath=under?Math.max(0,breath-dt):Math.min(20,breath+dt*6);diveBtn.textContent=diving?'Surface ▲':'Dive ▼';
   if(under){air.textContent=breath>0?`Air ${Math.ceil(breath)}s`:'Out of air! Surface!';if(breath<=0){S().hp=Math.max(0,(S().hp??100)-dt*12);if(S().hp<=0){diving=false;depth=0;G.hospital?.('You nearly drowned.')}}}}
  // Independent civilians and officers use the same swimming pose, never floating upright on water.
- const others=new Set([...(G.people||[]),...(G.police?.roster||[])]);for(const n of others){const g=n.g;if(!g?.arms||!g?.legs||g.parent!==G.scene||!g.visible||n.vehicle||n.down)continue;const p=g.position;if(G.isWater(p.x,p.z)){let m=motion.get(g);const moving=m?Math.hypot(p.x-m.x,p.z-m.z)>dt*.4:true;poseSwimmer(g,moving,t+(n.rid||0)*.3,dt);m=motion.get(g)||{};m.x=p.x;m.z=p.z;motion.set(g,m)}else{const old=g.userData.swimming;resetSwim(g);if(G.isOutside(p.x,p.z)&&(old||p.z>=G.bounds.maxZ))p.y=G.landHeight(p.x,p.z)}}
+ const others=new Set([...(G.people||[]),...(G.police?.roster||[])]);for(const n of others){const g=n.g;if(!g?.arms||!g?.legs||g.parent!==G.scene||!g.visible||n.vehicle||n.down)continue;const p=g.position;if(G.isWater(p.x,p.z)){let m=motion.get(g);const moving=m?Math.hypot(p.x-m.x,p.z-m.z)>dt*.4:true;poseSwimmer(g,moving,t+(n.rid||0)*.3,dt);m=motion.get(g)||{};m.x=p.x;m.z=p.z;motion.set(g,m)}else{const old=g.userData.swimming;resetSwim(g);if(G.isOutside(p.x,p.z)&&(old||p.z>=G.bounds.maxZ||G.countyTerrain?.countyAt(p.x,p.z)?.id!=='maverick'&&!!G.countyTerrain?.countyAt(p.x,p.z)))p.y=G.landHeight(p.x,p.z)}}
  for(const r of ringPool){if(!r.m.visible)continue;r.left-=dt;r.m.material.opacity=Math.max(0,r.left/.8)*.34;r.m.scale.setScalar((.2+(1-r.left/.8)*1.4)*r.scale);if(r.left<=0)r.m.visible=false}
- for(let i=0;i<fish.length;i++){const f=fish[i],q=f.g,px=f.x+Math.sin(t*.16+i)*12,pz=f.z+Math.cos(t*.13+i)*5;q.position.set(px,Math.max(G.landHeight(px,pz)+.6,W-2.5+Math.sin(t*.2+i)*.3),pz);q.rotation.y=Math.atan2(Math.cos(t*.16+i),-Math.sin(t*.13+i))}
 }
 G.waterMotion={poseSwimmer,get diving(){return diving},get breath(){return breath},get depth(){return depth},ripple};
 let petSave=null,eventsBound=false,barkTexture=null;
@@ -115,7 +115,7 @@ function witnessedHit(e){
 }
 function refreshPets(){
  if(!eventsBound&&G.events?.on){eventsBound=true;G.events.on('combat-hit',witnessedHit)}
- if(petSave!==G.s){for(const s of strays||[]){G.cityFixtures?.cancelObject(s.g);s.g?.removeFromParent()}strays=null;petSave=G.s;homeShown=null;setDog(S().dog)}
+ if(petSave!==G.s){for(const s of strays||[]){G.cityFixtures?.cancelObject(s.g);s.g?.userData.skin?.dispose?.();s.g?.removeFromParent()}strays=null;petSave=G.s;homeShown=null;setDog(S().dog)}
  if(!strays&&G.people?.length){
   const old=Array.isArray(S().npcPetOwners)?S().npcPetOwners:[],ids=new Set(),valid=old.filter(s=>Number.isInteger(s?.ownerId)&&KIND[s.kind]?.dog&&!ids.has(s.ownerId)&&ids.add(s.ownerId)).slice(0,5);
   if(!valid.length)for(const n of G.people){if(valid.length>=5)break;if(!Number.isInteger(n.rid)||ids.has(n.rid)||n.record?.role!=='civilian'||n.down||n.dead||!n.g?.parent)continue;ids.add(n.rid);valid.push({ownerId:n.rid,kind:valid.length%2?'pug':'shepherd'})}
@@ -128,6 +128,7 @@ function refreshPets(){
  }
 }
 function defensiveStep(g,ownerId,dt,t){
+ if(G.animalStruggle?.isDog(g)){g.userData.anim='Attack';g.rotation.x=-.11*Math.abs(Math.sin(t*12));return true}
  const state=g.userData.petDefense,owner=actorById(ownerId),target=actorById(state.target),p=g.position,prior=state.target;
  const observed=state.target!==null&&credible(g,owner,target),q=target?.g.position;
  const action=advanceDefense(state,dt,{present:!!owner&&!!target,nearOwner:observed,clear:observed,contact:observed&&planar(p,q)<=1.35});
@@ -141,7 +142,7 @@ function defensiveStep(g,ownerId,dt,t){
    g.userData.petBark=.55;barkMarker(g).visible=true;
    const hp=target.rid==='player'?G.s.hp:target.hp??100,damage=Math.min(5,Math.max(0,(hp-1)/(target.rid==='player'?2:1)));let result=false;
    if(damage>0&&credible(g,owner,target)&&planar(p,q)<=1.35)result=target.rid==='player'?G.injury?.damagePlayer?.(damage,{source:'pet-defense',actorId:ownerId,region:'core',from:p}):G.worldDamage?.(target,damage,'pet-defense',{actorId:ownerId,region:'core',from:p});
-   if(result){G.cityAudio?.sfx?.('hit');G.events?.emit('pet-defense',{state:'contact',ownerId,attackerId:target.rid})}
+   if(result){G.cityAudio?.sfx?.('hit');G.events?.emit('pet-defense',{state:'contact',ownerId,attackerId:target.rid});if(target.rid==='player')G.animalStruggle?.begin(g,ownerId,()=>stopDefense(state))}
   }}
  return true;
 }
@@ -153,9 +154,9 @@ function petTick(dt,t){
   if(!defending&&!G.cityFixtures?.dogStep(s.g,dt,s.owner.g)){
    if(d>12){p.set(q.x+1,0,q.z)}else if(d>1.6){move(p,dx/d*Math.min(d,3.4*dt),dz/d*Math.min(d,3.4*dt),.35);s.g.rotation.y=Math.atan2(dx,dz)}
   }tickAnim(s.g,dt);
-  if(!defending&&!G.car&&p.distanceTo(h)<2.2)G.action={label:'Pet dog',run:()=>{say(`You pet ${s.owner.name}'s dog. Tail going crazy.`,2.5);s.g.userData.anim='Idle'}}
+  if(!defending&&!G.car&&p.distanceTo(h)<2.2)G.action={label:'Pet dog',run:()=>{if(!s.g.visible||planar(s.g.position,G.hero.position)>2.3)return;s.g.userData.anim='Idle';G.karma?.animalChoice('care','pet-owner:'+s.ownerId);say(`You pet ${s.owner.name}'s dog. Tail going crazy.`,2.5)}}
  }
- if(mine){mine.visible=h.x<500&&!G.car&&!G.ride&&!G.swim&&Math.abs(h.y)<.85;const defending=defensiveStep(mine,'player',dt,t);if(mine.visible&&!defending&&!G.cityFixtures?.dogStep(mine,dt,G.hero))crew.update(dt,t);tickAnim(mine,dt);if(!defending&&mine.visible&&mine.position.distanceTo(h)<2)G.action??={label:'Pet your dog',run:()=>say('Good dog.',2)}}
+ if(mine){mine.visible=h.x<500&&!G.car&&!G.ride&&!G.swim&&Math.abs(h.y)<.85;const defending=defensiveStep(mine,'player',dt,t);if(mine.visible&&!defending&&!G.cityFixtures?.dogStep(mine,dt,G.hero))crew.update(dt,t);tickAnim(mine,dt);if(!defending&&mine.visible&&mine.position.distanceTo(h)<2)G.action??={label:'Pet your dog',run:()=>{if(!mine?.visible||planar(mine.position,G.hero.position)>2.3)return;G.karma?.animalChoice('care','player-pet:'+S().dog);say('Good dog.',2)}}}
 }
 G.hooks.push((dt,t)=>{if(!G.playing)return;view();const h=G.hero.position;
  petTick(dt,t);
@@ -167,3 +168,5 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;view();const h=G.hero.position;
  swim(dt,t)});
 G.metroRideActive=()=>riding;
 G.pets={setDog,petShop,refresh:refreshPets,tick:petTick,get linked(){return (strays||[]).filter(s=>s.g?.parent).map(s=>({g:s.g,ownerId:s.ownerId,owner:s.owner}))},get dog(){return mine}};
+
+G.animalStruggle=installAnimalStruggle(G);G.wildlife=installWildlife(G,say,panel,save);

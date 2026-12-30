@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {venueKind,publicVenue,near,venueHours,venueScore,venueCapacity} from './city-venue-core.js?v=309';
+import {venueKind,publicVenue,near,venueHours,venueScore,venueCapacity} from './city-venue-core.js?v=310';
 const localPoint=new T.Vector3();
 export function installVenueLife(G,move,walk){
  const sessions=new Map(),cooldown=new Map(),MAX=4;let saved=null,scan=0,active=null;
