@@ -2,11 +2,11 @@
 // apartment/office plan, never a roofless city cutaway. Doors, geometry and routes
 // share collision-sized local-metre coordinates; the elevator keeps the lot ID.
 import * as T from './vendor/three.module.js';
-import {at} from './city-entrances.js?v=307';
-import {G,person,walk,move,panel,say,save} from './city3d.js?v=307';
+import {at} from './city-entrances.js?v=308';
+import {G,person,walk,move,panel,say,save} from './city3d.js?v=308';
 import './cardinal-habitat.js?v=2';
-import './city-floor-plan.js?v=307';
-import {fitCityProp} from './city-models.js?v=307';
+import './city-floor-plan.js?v=308';
+import {fitCityProp} from './city-models.js?v=308';
 const H=globalThis.CardinalHabitat,P=globalThis.CityFloorPlan,registered=new Map(),geo=new T.BoxGeometry(1,1,1),mats=new Map(),floorHeight=P.HEIGHT,unitCache=new Map();
 let active=null,ride=null,doorCount=0;
 const mat=(c,glow=false)=>{const key=c+glow;if(!mats.has(key))mats.set(key,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.82}));return mats.get(key)};
@@ -42,6 +42,7 @@ export function registerApartment(b,m){if(!b||!m||!b.habitat)return null;m.spots
  // The procedural lobby and lift align vertically across every floor. Authored
  // ground floors keep their existing features, so search their free frontage.
  if(m.proceduralGround)point=world(b,p.elevator,0);
+ else if(m.elevatorAnchor)point={...m.elevatorAnchor,y:0};
  else {for(const rx of [-.63,.63,.40,-.40,.78,-.78,.23,-.23,0]){const q={...at(m,rx*(m.localW||m.w),(m.localD||m.d)-.83,m.heading||0),y:0};if(!m.solids.some(o=>blockedBy(o,q.x,q.z,.53))){point=q;break}}if(!point){for(const z of [.65,.45,.2])for(const rx of [-.68,.68,-.35,.35,0]){const q={x:m.x+rx*m.w,z:m.z+z*m.d,y:0};if(!point&&!m.solids.some(o=>blockedBy(o,q.x,q.z,.53)))point=q}}}
  if(!point){for(let z=m.z+m.d-.75;z>m.z-m.d+.75&&!point;z-=.5){for(let x=m.x-m.w+.65;x<m.x+m.w-.65&&!point;x+=.45){if(Math.abs(x-m.x)<1.18)continue;if(!m.solids.some(o=>blockedBy(o,x,z,.56)))point={x,z,y:0}}}}
  if(!point){point={...at(m,0,(m.localD||m.d)-.75,m.heading||0),y:0}; // do not strand any tower; existing clear doorway is fallback

@@ -1,10 +1,10 @@
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=307';
-import './city-social.js?v=307';
-import './city-marketplace.js?v=307';
-import './city-game-buffs.js?v=307';
-import './city-pickup-mission.js?v=307';
-import {ledger,recordContact,bookView} from './city-hustle-book.js?v=307';
+import {G,person,say,save,panel} from './city3d.js?v=308';
+import './city-social.js?v=308';
+import './city-marketplace.js?v=308';
+import './city-game-buffs.js?v=308';
+import './city-pickup-mission.js?v=308';
+import {ledger,recordContact,bookView} from './city-hustle-book.js?v=308';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();

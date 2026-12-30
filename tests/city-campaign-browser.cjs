@@ -8,23 +8,28 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',e=>{if(e.text().startsWith('MISSION TEST:'))console.log(e.text())});await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());
  await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded'});await page.waitForSelector('#loading',{state:'detached',timeout:45000});
  await page.locator('#gs [data-a=new]').tap();await page.evaluate(()=>{window.__city.endCine?.()});await page.waitForFunction(()=>window.__city?.playing&&window.__city?.people?.length>50);
- const result=await page.evaluate(()=>{
+ const result=await page.evaluate(async()=>{
+  const {move}=await import('/city3d.js?v=308');
   const G=window.__city,S=()=>G.s,$=id=>document.getElementById(id),log=(x)=>console.log('MISSION TEST: '+x),check=(b,msg)=>{if(!b)throw Error(msg)},re=(s)=>typeof s==='string'?new RegExp(s.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&'),'i'):s;
   let t=0;const tick=(n=1,dt=.08)=>{for(let i=0;i<n;i++){if(!G.playing||G.cine||G.minigameActive)break;t+=dt;S().clock+=dt*(S().settings?.mods?.fastClock?8:1);G.action=null;for(const f of G.hooks)f(dt,t)}};
   function skipArc(){for(let i=0;i<10&&G.authoredStory?.scene;i++){const b=[...$('cityStoryScene').querySelectorAll('button')].find(x=>x.textContent==='Skip scene');check(b,'Authored story skip missing');b.click();tick(3)}}
-  function dismiss(){skipArc();if(!$('missionComplete').hidden)$('missionComplete').click();for(let i=0;i<20&&!$('talkBox').hidden;i++)$('talkBox').click();if(G.cine){const reel=[...document.body.children].find(e=>e.style.zIndex==='18'&&!e.hidden);check(!!reel,'cinematic reel missing');reel.click()}tick(2)}
+  function dismiss(){skipArc();if(!$('missionComplete').hidden)$('missionComplete').click();for(let i=0;i<20&&!$('talkBox').hidden;i++)$('talkBox').click();if(G.cine){const reel=$('cityLiveCinematic');check(!!reel,'cinematic reel missing');reel.click()}tick(2)}
   function clickIn(sel,label){const pattern=re(label),btn=[...document.querySelectorAll(sel+' button')].find(b=>!b.hidden&&pattern.test(b.textContent.trim()));check(!!btn,'Missing button '+label+' in '+sel+' · '+document.querySelector(sel)?.textContent.slice(0,220));btn.click();tick(1)}
   function panel(label){check(!$('panel').hidden,'Expected panel for '+label+' · '+G.action?.label);clickIn('#panel',label)}
   function dismissPanel(){if(!$('panel').hidden)panel(/^Close$/)}
-  function travel(p){check(Number.isFinite(p?.x+p?.z),'Invalid travel target');G.hero.position.set(p.x,0,p.z);G.resetMovement?.();tick(2)}
+  function travel(p){check(Number.isFinite(p?.x+p?.z),'Invalid travel target');G.hero.position.set(p.x,p.y||0,p.z);G.resetMovement?.();tick(2)}
   function place(k){travel(G.places[k].door)}
+  function walkTo(p){for(let i=0;i<160;i++){const h=G.hero.position,dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz);if(d<.14)return;move(h,dx/d*Math.min(.20,d),dz/d*Math.min(.20,d),.4);tick(1,.06)}throw Error('Physical home route blocked at '+G.hero.position.toArray()+' to '+JSON.stringify(p))}
+  function enterHome(){travel(G.places.home.door);action(/Go inside|Enter/);for(let i=0;i<60&&G.cityLandmarks.busy;i++)tick(3,.1);check(G.cityLandmarks.insideLandmark('home'),'Exterior home door did not enter');if(G.homeApartment&&!G.homeApartment.contains()){const entry=G.homeApartment.entry();check(!G.chapterOne.homeInside(),'Lobby incorrectly counted as apartment');walkTo(entry);action(/Open apartment door/);walkTo(G.homeApartment.room.homeUnit.inside)}tick(3);check(G.chapterOne.homeInside(),'Actual family unit not entered')}
+  function exitHome(){if(G.homeApartment?.contains()){travel(G.homeApartment.room.homeUnit.inside);action(/Open apartment door/);walkTo(G.homeApartment.entry());walkTo(G.homeApartment.lobby())}else{const room=G.shop.rooms.home;travel(G.chapterOne.homePoint(0,room.d/(room.scaleZ||1)-1))}action(/^Exit/);for(let i=0;i<60&&G.cityLandmarks.busy;i++)tick(3,.1);check(!G.cityLandmarks.insideLandmark('home'),'Home exit did not finish')}
+
   function action(label,{settle=true}={}){tick(2);check(!!G.action&&re(label).test(G.action.label),'Expected Action '+label+' got '+(G.action?.label||'none')+' at '+G.hero.position.x+','+G.hero.position.z);check(!$('act').hidden,'Action is hidden: '+G.action.label);$('act').click();if(settle)tick(9,.08)}
   function phone(){tick(1);if($('citySmartphone'))return;$('moreBtn').click();const b=[...$('tray').querySelectorAll('button')].find(x=>x.textContent.trim()==='📱');check(!!b&&!b.hidden,'Phone button missing');b.click();tick(1)}
   function journal(){phone();if($('citySmartphone'))clickIn('#citySmartphone',/^🎬Missions$/);else panel(/Mission journal/i);check($('panel').textContent.includes('Mission journal'),'Journal did not open')}
   function startMain(n){journal();panel(new RegExp(G.jobs.story.list[n].name));const p=G.objective;travel(p);action(new RegExp('Start '+G.jobs.story.list[n].name),{settle:false});tick(4);dismiss();check(G.jobs.story.live===n,'Story did not start '+n);log('started '+G.jobs.story.list[n].name)}
   function clearHeat(){if(G.storyHeatClear())return;travel({x:-286,z:110});for(let i=0;i<6&&!G.storyHeatClear();i++)tick(90,.35);check(G.storyHeatClear(),'Police search did not end through simulated time')}
   const C=()=>S().storyArc,main=[];function finishMain(n){clearHeat();if(n>1){check(C()?.stage==='handover','First objective did not advance: '+C()?.stage);travel(G.objective);action(/^Meet /);skipArc();panel(n===2?/Settle the mission inventory/:/Resolve it quietly/);tick(3)}
-   check(C().stage==='return','Final return did not unlock');travel(G.objective);action(/Talk to family/);skipArc();if(n===1)panel(/Pay the \$150 rent/);skipArc();tick(7);check(S().mission===n+1,'Story completion mismatch '+n);check(!$('missionComplete').hidden,'Completion not shown');main.push(G.jobs.story.list[n].name);dismiss();log('completed '+main.at(-1)+' · cash '+S().cash)}
+   check(C().stage==='return','Final return did not unlock');if(n===1){enterHome();travel(G.chapterOne.homePoint(2.4,.8))}else travel(G.objective);action(/Talk to family/);skipArc();if(n===1)panel(/Pay the \$150 rent/);skipArc();tick(7);check(S().mission===n+1,'Story completion mismatch '+n);check(!$('missionComplete').hidden,'Completion not shown');main.push(G.jobs.story.list[n].name);dismiss();if(n===1)exitHome();log('completed '+main.at(-1)+' · cash '+S().cash)}
   const roomPoint=(r,x,z)=>G.cityLandmarks?.pointIn?.(r,x,z)||{x:r.x+x,z:r.z+z};
   const enterHall=id=>{travel(G.jobs.story.list[C().n].to());action(/^Enter/);for(let i=0;i<50&&(!G.jobs.inStoryRoom(id)||G.cityLandmarks?.busy);i++)tick(4,.1);check(G.jobs.inStoryRoom(id),'Actual '+id+' entrance not reached')};
   const exitHall=id=>{const r=G.jobs.storyRooms[id];travel(roomPoint(r,0,7.4));action(/^Exit/);for(let i=0;i<50&&(G.jobs.inStoryRoom(id)||G.cityLandmarks?.busy);i++)tick(4,.1);check(!G.jobs.inStoryRoom(id),'Actual '+id+' exit did not finish')};
@@ -35,10 +40,10 @@ try{
   action(/Call Tay/,{settle:false});talk();check(KS().step==='wait','Tay call did not advance');
   for(let i=0;i<1000&&G.traffic.parking.state(G.chapterOne.ride)?.phase!=='parked';i++)tick(1,.08);const pickup=G.chapterOne.ride?.g.position;travel({x:pickup.x+2,z:pickup.z});action(/Get in/,{settle:false});talk();
   for(let i=0;i<900&&KS().step==='ride';i++){talk();if(!$('panel').hidden)panel(/sorry/i);tick(3,.1)}
-  check(KS().step==='arrive','Ride did not arrive: '+KS().step);talk();travel(G.places.home.door);action(/Go inside/);for(let i=0;i<50&&(G.cityLandmarks?.busy||!G.chapterOne.homeInside());i++)tick(4,.1);tick(3);check(S().chapter>1&&G.chapterOne.homeInside(),'Home entry did not advance the chapter');
+  check(KS().step==='arrive','Ride did not arrive: '+KS().step);talk();enterHome();check(S().chapter>1&&G.chapterOne.homeInside(),'Actual apartment entry did not advance the chapter');
   tick(2);talk();panel(/groceries/i);talk();check(KS().step==='explore','Reunion did not reach exploring');
   const room=G.shop.rooms.home;for(const [x,z] of [[-4,-3],[-.5,-3.8],[2.4,.8]]){travel(G.chapterOne.homePoint(x,z));action(/bed|closet|Sit/i,{settle:false});talk()}
-  tick(3);talk();tick(9);check(S().mission===1&&KS().step==='done','Opening did not complete');main.push(G.jobs.story.list[0].name);dismiss();log('completed '+main[0]+' · cash '+S().cash);travel(G.chapterOne.homePoint(0,room.d/(room.scaleZ||1)-1));action(/^Exit/);for(let i=0;i<50&&G.cityLandmarks?.busy;i++)tick(4,.1);
+  tick(3);talk();tick(9);check(S().mission===1&&KS().step==='done','Opening did not complete');main.push(G.jobs.story.list[0].name);dismiss();log('completed '+main[0]+' · cash '+S().cash);exitHome();
   // Chapter two: physically collect and deliver each supply crate, then pay the rent.
   startMain(1);panel(/court supply shift/);let shifts=0;const moneyBefore=S().cash;
   for(let i=0;i<3;i++){const q=C().tasks[i];travel(q.from);action(/Pick up crate/);check(S().cash===moneyBefore+i*50,'Pickup falsely paid');travel(q.to);action(/Deliver crate/);check(S().cash===moneyBefore+(i+1)*50,'Delivery did not pay once');shifts++}

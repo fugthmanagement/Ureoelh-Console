@@ -1,8 +1,8 @@
 // Jewelry and bank heists, clubs, your crew, five story missions.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=307';
+import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=308';
 import {createCrew} from './crew.js?v=3';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=307';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=308';
 const unit=new T.BoxGeometry(1,1,1),mats={},S=()=>G.s,HALF=166;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* storefronts on the East Side */
@@ -182,14 +182,14 @@ function callCrew(){
 /* five story missions */
 const M=[
  {name:'Welcome Home',intro:['Four years gone. The block kept moving.','Your people stayed in the projects.','Go see your door.'],to:()=>PLACES.home.door,done:()=>S().chapter>1,pay:50},
- {name:'Run That Money',intro:['Rent does not wait.','Put $150 cash in your pocket. How you get it is on you.'],done:()=>S().cash>=150,pay:80},
+ {name:'Run That Money',intro:['Mama is $150 short on rent.','Earn real wages and bring them to her apartment.'],done:()=>S().storyArc?.n===1&&S().storyArc.stage==='done'&&S().storyArc.rent>=150,pay:80},
  {name:'The Front',intro:['Big Ru watched you come up.','Sell what you are holding: move three bags.'],start:()=>{const h=S().hustle||={g:0,bags:0,size:3,debt:0,who:null,left:0,cut:[]};h.bags+=4;S().phone=true;S().m3=h.bags;S().frontSalesBaseline=h.soldBags||0},done:()=>(S().hustle?.soldBags||0)-(S().frontSalesBaseline??0)>=3,pay:150},
  {name:'Ice Box',intro:['Diamonds under glass, one tired guard.','In and out of Ice Box Jewelers.'],to:()=>DOORS[0],done:()=>S().did?.jewels&&!inside,pay:300},
  {name:'First City',intro:['One vault. One code. No second try.','Rob First City Bank, then lose every star.'],to:()=>DOORS[1],done:()=>S().did?.bank&&!inside&&heatClear(),pay:1500}];
 const near=(p,r)=>!!p&&Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r;
 const heatClear=()=>!G.wanted&&!(G.dispatch?.missions||[]).some(m=>m.actorId==='player'&&m.kind==='crime'&&!['resolved','expired','cancelled'].includes(m.state));
 let live=-1,selected=-1,storySave=null;
-const GOAL=['Goal: walk to your door at home.','Goal: get $150 cash in your pocket.','Goal: sell three bags.','Goal: rob Ice Box Jewelers and get out.','Goal: rob First City Bank, then lose the police.'];
+const GOAL=['Goal: walk to your door at home.','Goal: earn money and pay Mama’s $150 rent.','Goal: sell three bags.','Goal: rob Ice Box Jewelers and get out.','Goal: rob First City Bank, then lose the police.'];
 const TALK=[
  [['Tay','Cuz! Four years. Look at you.'],['Mael','What I miss?'],['Tay','Mama kept your room. She won’t say it, but she been waiting.'],['Tay','Go see her before you see anybody else. I’ll holler after.']],
  [['Tay','Mama ain’t gon’ tell you, but rent is due Friday.'],['Mael','How much I need?'],['Tay','Hundred fifty in your pocket. Carry crates at the court, run a favor, whatever.'],['Mael','Say less.']],
@@ -198,7 +198,7 @@ const TALK=[
  [['Tay','After Ice Box they looking for new faces. So this is the last one.'],['Tay','First City. The code is on the manager’s desk. Cut the alarm, lock the door.'],['Mael','And after?'],['Tay','Lose every star before you come home. Don’t bring that to Mama’s door.']]];
 const DIALOG=['Mama: You came home. Do not make me lose you twice.','Landlord: Friday. Not Saturday.','Big Ru: Move it quiet and you eat with us.','Tay: One guard. He got kids. Think about that.','Tay: After this, the whole city knows your face.'];
 function destination(n){return M[n]?.to?.()||PLACES.home.door}
-function phaseGoal(n){const k=n===0?'home':n===1?'court':n===2?'dice':null,p=k?PLACES[k].door:destination(n),progress=n===1?' · $'+Math.floor(S().cash||0)+'/$150':n===2?' · '+Math.min(3,(S().hustle?.soldBags||0)-(S().frontSalesBaseline||0))+'/3 sold':'';return {text:GOAL[n].replace('Goal: ','')+progress+' · '+M[n].name,x:p.x,z:p.z,at:k||undefined}}
+function phaseGoal(n){const k=n===0?'home':n===1?'court':n===2?'dice':null,p=k?PLACES[k].door:destination(n),progress=n===1?' · Paid $'+Math.min(150,Math.max(0,S().storyArc?.rent||0))+'/$150':n===2?' · '+Math.min(3,(S().hustle?.soldBags||0)-(S().frontSalesBaseline||0))+'/3 sold':'';return {text:GOAL[n].replace('Goal: ','')+progress+' · '+M[n].name,x:p.x,z:p.z,at:k||undefined}}
 function markObjective(o,clear=false){G.manual=true;G.objective=o;G.nav?.refresh?.();}
 function checkpoint(owner,label){if(S().checkpointOwner&&G.saveSlots?.getCheckpoint())return false;S().checkpointOwner=owner;G.captureCheckpoint?.(label);return true;}
 function releaseCheckpoint(owner){if(S().checkpointOwner===owner||!S().checkpointOwner){G.clearCheckpoint?.();S().checkpointOwner=null}}
@@ -212,7 +212,7 @@ function missions(){const n=S().mission||0;panel('🎬 Missions & crew',n>=5?'Al
 const btn=document.createElement('button');btn.textContent='🎬';btn.style.cssText='position:fixed;right:176px;top:10px;width:44px;height:40px;border-radius:10px;border:1px solid #fc6;background:#0b1424cc;font-size:18px;z-index:6';btn.onclick=()=>(G.missionMenu||missions)();btn.hidden=true;document.body.append(btn);
 G.hooks.push((dt,t)=>{btn.hidden=true;if(!G.playing)return;const h=G.hero.position;
  if(storySave!==S()){storySave=S();restoreInterior();live=S().storyLive??-1;selected=S().storySelected??-1;if(live>=0){G.manual=true;G.storyRemark?.();if(live===2&&!S().storyArc&&S().frontSalesBaseline==null){S().frontSalesBaseline=S().hustle?.soldBags||0;const h=S().hustle||={g:0,bags:0,size:3,debt:0,who:null,left:0,cut:[]};h.bags=Math.max(h.bags,3)}}else if(selected>=0){const p=destination(selected);markObjective({text:'Meet your contact · '+M[selected].name,x:p.x,z:p.z})}loadCrew()}else if((crewHydrateClock-=dt)<=0){crewHydrateClock=2;restoreCrew()}crew.update(dt,t);cityCardinal.tick(dt);G.storyAction=selected>=0&&near(destination(selected),7)&&!G.car&&!G.ride?{label:'Start '+M[selected].name,run:()=>beginStory(selected)}:null;
- if(live>=0&&M[live].done()){const m=M[live];S().cash+=m.pay;S().mission=Math.max(S().mission||0,live+1);S().rep+=2;live=-1;S().storyLive=-1;releaseCheckpoint('story');G.manual=false;G.nav?.refresh?.();if(G.missionDone)G.missionDone(m.name,m.pay,2,S().mission===1?'Your block knows you are back.':'Your choices are recorded. The next chapter is available.');save()}
+ if(live>=0&&M[live].done()){const m=M[live];S().cash+=m.pay;S().mission=Math.max(S().mission||0,live+1);S().rep+=2;live=-1;S().storyLive=-1;releaseCheckpoint('story');G.manual=false;G.nav?.refresh?.();if(G.missionDone)G.missionDone(m.name,m.pay,2,S().mission===1?'Your block knows you are back.':S().mission===2?'Mama’s $150 rent was paid. The next chapter is available when you choose.':'Your choices are recorded. The next chapter is available.');save()}
  const beat=Math.floor(t*3);if(inside==='club'||inside==='lounge'){tiles.forEach((m,i)=>m.material=hues[(i+beat)%4]);dancers.forEach((g,i)=>{const s=Math.sin(t*5+i*2);g.arms[0].rotation.x=-2+s;g.arms[1].rotation.x=-2-s;g.rotation.y=s});if(dance>0){dance-=dt;G.hero.rotation.y=t*5;G.hero.arms[0].rotation.x=G.hero.arms[1].rotation.x=-2.5+Math.sin(t*9)}}
  registerHalls();if(inside&&!inHall(inside)&&!G.doorBusy){if(registered)leaveRoom(false,true);else{clearLiveInterior();syncInterior()}}
  if(!inside){for(const d of DOORS)if(!G.car&&!G.ride&&!G.doorBusy&&near(d,4))G.action={label:'Enter',run:()=>enter(d)};if(!registered&&h.x>=850&&Object.values(H).some(r=>Math.abs(h.x-r.x)<(r.w||8)))h.set(PLACES.home.door.x,0,PLACES.home.door.z);return}

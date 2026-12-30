@@ -15,7 +15,7 @@ try{
  await page.waitForFunction(()=>window.__city.hero.h7&&window.__city.people?.length>20,null,{timeout:60000});
  const rig=await page.evaluate(()=>{const G=window.__city,g=G.hero;return {stable:g.userData.citySkinModel,people:G.people.every(n=>!n.g?.legs||n.g.userData.h7Rig===true),knees:g.h7.legs.every(l=>l.knee.name.includes('knee')),ankles:g.h7.legs.every(l=>l.ankle.name.includes('ankle')),toes:g.h7.legs.every(l=>l.toe.name.includes('toe')),fingers:g.h7.arms.map(a=>a.fingers.length),locks:g.h7.hair.locks.length,rigChildren:g.children.filter(o=>o.isSkinnedMesh).length}});
  assert.equal(rig.stable,'H7');assert.ok(rig.people&&rig.knees&&rig.ankles&&rig.toes);assert.deepEqual(rig.fingers,[4,4]);assert.equal(rig.locks,32);assert.equal(rig.rigChildren,0);
- const motion=await page.evaluate(async()=>{const {G,walk}=await import('/city3d.js?v=307'),g=G.hero;G.hero.position.set(22,0,22);G.playing=false;walk(g,true,.19);const a=g.h7.legs.map(l=>l.knee.rotation.x);walk(g,true,.53);const b=g.h7.legs.map(l=>l.knee.rotation.x);G.playing=true;return {a,b}});
+ const motion=await page.evaluate(async()=>{const {G,walk}=await import('/city3d.js?v=308'),g=G.hero;G.hero.position.set(22,0,22);G.playing=false;walk(g,true,.19);const a=g.h7.legs.map(l=>l.knee.rotation.x);walk(g,true,.53);const b=g.h7.legs.map(l=>l.knee.rotation.x);G.playing=true;return {a,b}});
  assert.notDeepEqual(motion.a,motion.b);assert.ok(motion.a.some(a=>a>0)||motion.b.some(a=>a>0));
  // Ensure the selected game model remains H7 when changing gameplay state.
  await page.evaluate(()=>{const G=window.__city;G.s.weapon='Pistol';G.s.owned=['Fists','Pistol'];G.s.ammoByWeapon.Pistol=8;G.setCameraLook(0,.18)});

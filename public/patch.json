@@ -1,8 +1,12 @@
 {
-  "patch": "33.7",
-  "updated": "2026-12-30T21:34:14.672882Z",
+  "patch": "33.8",
+  "updated": "2026-12-30T21:57:08.580096Z",
   "branch": "main",
   "notes": [
+    "Maverick City 33.8: Mama's rent mission uses actual earned wages, recorded payments, remaining balance and one-time completion; existing saved/manual waypoints preserved.",
+    "Rebuilt the home project as an original worn apartment block inspired by publicly visible South Florida architecture, with lobby, mailroom, round wall opening and open lit hallway; preserved existing fictional character and mission identities.",
+    "Neighborhood streetscape refresh inspired by 6th Avenue in North Miami: scaled streets, curbs, crossings and residential character; existing roads remain connected to mission and traffic systems.",
+    "Removed permanent decorative street bonfires and obsolete warming tasks while retaining actual dynamic emergency incidents.",
     "Maverick City 33.7: unified cinematic input lock and unobstructed smooth camera, letterbox and subtitle-only presentation, skip and restored control.",
     "Reusable logical curb parking spaces, physical approach and NPC driver exits into persistent resident life; Tay mission uses actual available curb spots.",
     "Bounded patrol cruiser stops and officer foot routes, collision checks, actual evidence-based searching and return to original cruiser.",
@@ -339,9 +343,13 @@
       ]
     },
     "citybreakout": {
-      "version": 14,
-      "updated": "2026-12-30T21:34:14.672882Z",
+      "version": 15,
+      "updated": "2026-12-30T21:57:08.580096Z",
       "notes": [
+        "Maverick City 33.8: Mama's rent mission uses actual earned wages, recorded payments, remaining balance and one-time completion; existing saved/manual waypoints preserved.",
+        "Rebuilt the home project as an original worn apartment block inspired by publicly visible South Florida architecture, with lobby, mailroom, round wall opening and open lit hallway; preserved existing fictional character and mission identities.",
+        "Neighborhood streetscape refresh inspired by 6th Avenue in North Miami: scaled streets, curbs, crossings and residential character; existing roads remain connected to mission and traffic systems.",
+        "Removed permanent decorative street bonfires and obsolete warming tasks while retaining actual dynamic emergency incidents.",
         "Maverick City 33.7: unified cinematic input lock and unobstructed smooth camera, letterbox and subtitle-only presentation, skip and restored control.",
         "Reusable logical curb parking spaces, physical approach and NPC driver exits into persistent resident life; Tay mission uses actual available curb spots.",
         "Bounded patrol cruiser stops and officer foot routes, collision checks, actual evidence-based searching and return to original cruiser.",

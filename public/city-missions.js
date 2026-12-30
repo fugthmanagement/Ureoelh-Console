@@ -1,6 +1,6 @@
 // Trigger the repository's offline-manifest refresh after mission updates.
 // Mission journal: main story, side, contact, random and activity missions, completion screen, consequences.
-import {G,PLACES,panel,say,save} from './city3d.js?v=307';
+import {G,PLACES,panel,say,save} from './city3d.js?v=308';
 const S=()=>G.s,log=()=>{const l=S().log||={done:[],trust:{},live:null};l.done||=[];l.trust||={};return l};
 const player=()=>(G.car?.g||G.ride?.g||G.hero).position;const near=(p,r=8)=>Math.hypot(p.x-player().x,p.z-player().z)<r;
 const go=(x,z,text,on)=>({at:{x,z},text,on});
@@ -50,7 +50,7 @@ G.recordFavor=h=>{const l=log();(l.randomDone||=[]).push({name:h.title,pay:h.pay
 const sec=t=>['— '+t+' —',()=>G.missionMenu()];
 const activity=(k,name)=>{for(const h of G.side?.list().filter(h=>h.type==='activity')||[])G.side.drop(h);point(at(k),name,0,'activity',k);say('Activity marked. Use the real entrance or counter, then play.',4)};
 G.missionMenu=()=>{const s=S(),l=log(),st=G.jobs?.story,n=s.mission||0,o=[];
- o.push(sec(`MAIN STORY ${n}/5`));if(st&&n<5)o.push(st.live===n?[`Active: ${st.list[n].name} (tap to mark)`,()=>st.mark(n)]:[`▶ ${n+1}. ${st.list[n].name}`,()=>st.mark(n)]);
+ o.push(sec(`MAIN STORY ${n}/5`));if(st?.live===1){const r=G.authoredStory?.rentStatus?.();if(r)o.push(sec('MAMA’S RENT · $'+r.paid+'/$'+r.due+' paid · $'+r.remaining+' due · $'+r.earned+' earned'));}if(st&&n<5)o.push(st.live===n?[`Active: ${st.list[n].name} (tap to mark)`,()=>st.mark(n)]:[`▶ ${n+1}. ${st.list[n].name}`,()=>st.mark(n)]);
  for(const cat of ['side','contact']){o.push(sec(cat.toUpperCase()+' MISSIONS'));for(const [id,j] of Object.entries(JOBS))if(j.cat===cat&&!l.done.includes(j.name))o.push([l.live?.id===id?`Active: ${j.name} · ${l.live.step+1}/${j.steps.length}`:`${j.name} · ${j.who} · $${j.pay}`,()=>l.live?.id===id?markJob(id):begin(id)])}
  o.push(sec('RANDOM & ACTIVITIES'),['📡 Request a city favor',()=>random()],['⚙️ Mission setup · '+(s.randomFavors?'ON':'OFF'),()=>panel('Mission setup','Control optional incoming random favors. They never start while you are already working a contract.',[['Turn random favors '+(s.randomFavors?'OFF':'ON'),()=>{s.randomFavors=!s.randomFavors;save();G.missionMenu()}],['Set incoming frequency: rare',()=>{s.randomFrequency='rare';save();say('Incoming favors set to rare.') }],['Set incoming frequency: normal',()=>{s.randomFrequency='normal';save();say('Incoming favors set to normal.') }]])],['Dice Alley',()=>activity('dice','Dice Alley')],['Five-card draw',()=>activity('cards','Card Room')],['Day job',()=>activity('court','Community Court')]);
  if(G.saveSlots?.getCheckpoint())o.push(['Restart from mission checkpoint',()=>panel('Restart mission?','Your progress since the checkpoint will be replaced.',[['Restart',()=>G.restoreCheckpoint?.()]])]);

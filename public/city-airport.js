@@ -1,8 +1,8 @@
 // Authored fictional airport. Scheduled visitors and visual aircraft are game
 // entities; no real flight, passenger, screening, or security service.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings,rooms,person,walk,move,say,save,panel} from './city3d.js?v=307';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,roomById} from './city-landmarks.js?v=307';
+import {G,PLACES,buildings,rooms,person,walk,move,say,save,panel} from './city3d.js?v=308';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,roomById} from './city-landmarks.js?v=308';
 const NAME='Maverick Gateway Airport',place=PLACES.airport={x:220,z:-590,name:NAME,c:'#a7becb',door:{x:220,z:-566}},cities=['Port Solace','Vesper City','Meridian Falls','Copper Ridge','Asterhaven','Marrow Bay','Silvergrove','Lumen Coast'],geo=new T.BoxGeometry(1,1,1),mats=new Map();
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76}));return mats.get(c)};
 function box(parent,c,x,y,z,w,h,d){const o=new T.Mesh(geo,mat(c));o.position.set(x,y,z);o.scale.set(w,h,d);parent.add(o);return o}

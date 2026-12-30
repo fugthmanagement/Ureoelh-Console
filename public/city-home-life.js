@@ -1,8 +1,8 @@
 // Maverick City residential schedule adapter. Street travel stays in resident AI;
 // indoor traversal uses the very same seeded floor paths/doors as the player.
-import {G,walk,say,panel,save} from './city3d.js?v=307';
-import {POP} from './city-population.js?v=307';
-import {assignHomes,residenceTarget,makeMeetup,validMeetup,availableForMeetup,friendCandidates,meetupDestination,hash,buyLighter,giftLighter,lighterCount,canAskLight,requestLight,hasLightRequest} from './city-home-life-core.js?v=307';
+import {G,walk,say,panel,save} from './city3d.js?v=308';
+import {POP} from './city-population.js?v=308';
+import {assignHomes,residenceTarget,makeMeetup,validMeetup,availableForMeetup,friendCandidates,meetupDestination,hash,buyLighter,giftLighter,lighterCount,canAskLight,requestLight,hasLightRequest} from './city-home-life-core.js?v=308';
 const visits=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),hour=c=>(16+c/40)%24,day=c=>Math.floor((c+640)/960),clock=()=>G.s.clock||0;
 const mem=n=>G.population.memory(typeof n==='number'?n:n.rid),remember=(n,key,delta=0)=>{const m=mem(n);if(!Array.isArray(m.events))m.events=[];return G.population.remember(n.rid,key,delta)},point=p=>({x:Math.round(p.x*100)/100,z:Math.round(p.z*100)/100,y:Math.round((p.y||0)*100)/100});
 const actor=n=>n&&Number.isInteger(n.rid)&&n.record?.role==='civilian'&&!n.cop&&!n.officer&&!n.crew&&!n.generic&&!n.wrapped;

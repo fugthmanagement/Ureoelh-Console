@@ -1,9 +1,9 @@
 import * as T from './vendor/three.module.js';
-import {chooseShot,transitionShot,segmentClear} from './city-cinematic-core.js?v=307';
-import {createCalendar,advanceClock} from './city-calendar.js?v=307';
-import {createCitySlots} from './city-save.js?v=307';
+import {chooseShot,transitionShot,segmentClear} from './city-cinematic-core.js?v=308';
+import {createCalendar,advanceClock} from './city-calendar.js?v=308';
+import {createCitySlots} from './city-save.js?v=308';
 import {startScreen} from './game-start.js?v=5';
-import {makeH7,walkH7,tickH7,styleH7,poseH7,H7_HAIR_STYLES} from './city-h7.js?v=307';
+import {makeH7,walkH7,tickH7,styleH7,poseH7,H7_HAIR_STYLES} from './city-h7.js?v=308';
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const KEY='ureoelh-citybreakout3d',renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.prepend(renderer.domElement);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.5,900);scene.background=new T.Color('#07101f');scene.fog=new T.Fog('#07101f',75,260);
@@ -94,7 +94,7 @@ export const rooms=[];export{solids};
 const CELL=22,cellKey=(x,z)=>Math.floor(x/CELL)+','+Math.floor(z/CELL);
 let solidCount=-1,footCount=-1,roofCount=-1,wallIndex=new Map(),footIndex=new Map();
 function addToIndex(index,o){if(!Number.isFinite(o.x+o.z+o.w+o.d))return;for(let i=Math.floor((o.x-o.w)/CELL);i<=Math.floor((o.x+o.w)/CELL);i++)for(let j=Math.floor((o.z-o.d)/CELL);j<=Math.floor((o.z+o.d)/CELL);j++){const k=i+','+j;if(!index.has(k))index.set(k,[]);index.get(k).push(o)}}
-function indexGeometry(){if(solidCount!==solids.length){solidCount=solids.length;wallIndex=new Map();for(const o of solids)addToIndex(wallIndex,o)}if(footCount!==buildings.length||roofCount!==roofs.length){footCount=buildings.length;roofCount=roofs.length;footIndex=new Map();for(const b of buildings)addToIndex(footIndex,{x:b.x,z:b.z,w:b.w/2,d:b.d/2});for(const b of roofs)addToIndex(footIndex,{x:b.x,z:b.z,w:11,d:8})}}
+function indexGeometry(){if(solidCount!==solids.length){solidCount=solids.length;wallIndex=new Map();for(const o of solids)addToIndex(wallIndex,o)}if(footCount!==buildings.length||roofCount!==roofs.length){footCount=buildings.length;roofCount=roofs.length;footIndex=new Map();for(const b of buildings)addToIndex(footIndex,{x:b.x,z:b.z,w:(b.groundW||b.w)/2,d:b.d/2});for(const b of roofs)addToIndex(footIndex,{x:b.x,z:b.z,w:11,d:8})}}
 function obstructs(index,x,z,r){for(let i=Math.floor((x-r)/CELL);i<=Math.floor((x+r)/CELL);i++)for(let j=Math.floor((z-r)/CELL);j<=Math.floor((z+r)/CELL);j++)for(const o of index.get(i+','+j)||[]){if(Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r)return true}return false}
 export function blocked(x,z,r=.5,y=0){if(x>500)return !rooms.some(m=>Math.abs(x-m.x)<m.w-r&&Math.abs(z-m.z)<m.d-r&&!m.solids.some(o=>Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r));if(!isOutside(x,z))return true;const floor=G.habitatFloors?.collision(x,z,r,y);if(floor!==null&&floor!==undefined)return floor;const landmark=G.cityLandmarks?.collision(x,z,r,y);if(landmark!==null&&landmark!==undefined)return landmark;const habitat=G.habitat?.collision(x,z,r);if(habitat!==null&&habitat!==undefined)return habitat;indexGeometry();return obstructs(footIndex,x,z,r)||obstructs(wallIndex,x,z,r)}
 // Sweep in small steps; a saved position inside a wall is recovered to nearest valid space.
@@ -118,7 +118,7 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','touc
 for(const type of ['keydown','keyup'])addEventListener(type,e=>{if(!G.cinematicInputLocked())return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();if(type==='keydown'&&!e.repeat){if(e.key==='Escape')skipCinematic();else if(e.key==='Enter'||e.key===' ')skipCinematic(true)}},true);
 
 const citySlots=createCitySlots(localStorage,KEY);G.saveSlots=citySlots;G.buildings=buildings;G.roofs=roofs;G.chunkAt=chunk;G.bounds={minX:-WEST,maxX:EAST,minZ:-NORTH,maxZ:HALF};G.isOutside=G.isOutdoor=isOutside;G.isWater=isWater;G.waterDepth=waterDepth;G.landHeight=landHeight;G.shorePoint=shorePoint;G.waterSurface=WATER_Y;G.swimBounds={...G.bounds,maxZ:BEACH_END};G.places=PLACES;G.hero.userData.isPlayer=true;G.makeH7=makeH7;G.styleH7=styleH7;G.H7HairStyles=H7_HAIR_STYLES;G.setH7Hair=style=>{if(!H7_HAIR_STYLES.includes(style))return false;G.s.hairStyle=style;styleH7(hero,style);return true};G.poseH7=(actor,pose,strength=1,duration=.24)=>poseH7(actor,pose,t,strength,duration);
-export function save(){if(G.switchingWorld)return false;if(!G.started&&!G.playing){try{localStorage.setItem(KEY+':settings',JSON.stringify(G.s.settings||{}))}catch{}return}const at=(G.car||G.ride)?.g.position||G.cityFixtures?.safeSavePosition?.()||hero.position;G.s.x=at.x;G.s.z=at.z;G.habitatFloors?.capture(G.s,at);if(at.x<500&&!G.cityLandmarks?.inside&&!G.habitat?.inside&&!G.habitatFloors?.active)G.s.lastOutside={x:at.x,z:at.z};G.s.objective={...G.objective};if(G.captureLawState)G.s.law=G.captureLawState();G.captureCardinalCrew?.();G.s.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(G.s));if(G.s.settings)localStorage.setItem(KEY+':settings',JSON.stringify(G.s.settings))}catch{}}
+export function save(){if(G.switchingWorld)return false;if(!G.started&&!G.playing){try{localStorage.setItem(KEY+':settings',JSON.stringify(G.s.settings||{}))}catch{}return}const at=(G.car||G.ride)?.g.position||G.cityFixtures?.safeSavePosition?.()||hero.position;G.s.x=at.x;G.s.z=at.z;G.s.homeProjectVersion=1;G.habitatFloors?.capture(G.s,at);if(at.x<500&&!G.cityLandmarks?.inside&&!G.habitat?.inside&&!G.habitatFloors?.active)G.s.lastOutside={x:at.x,z:at.z};G.s.objective={...G.objective};if(G.captureLawState)G.s.law=G.captureLawState();G.captureCardinalCrew?.();G.s.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(G.s));if(G.s.settings)localStorage.setItem(KEY+':settings',JSON.stringify(G.s.settings))}catch{}}
 G.captureCheckpoint=label=>{save();return citySlots.checkpoint(G.s,label)};
 G.clearCheckpoint=()=>citySlots.clearCheckpoint();
 function reloadWorld(){G.switchingWorld=true;try{sessionStorage.setItem(KEY+':resume','1')}catch{}location.reload()}
@@ -169,7 +169,7 @@ function interiorContext(at){
  const m=rooms.find(q=>q.physical&&q.g?.parent&&q.g.visible&&Math.abs(at.x-q.x)<q.w-.05&&Math.abs(at.z-q.z)<q.d-.05&&(at.y??0)<1.45);
  if(!m)return null;const e=G.habitatFloors?.registered?.get(m.id)||[...(G.habitatFloors?.registered?.values?.()||[])].find(e=>e.m===m);
  const rear=G.cityStoreRooms?.rearDoor?.(m),front={x:m.entry?.x??m.x,z:m.entry?.z??m.z+m.d,open:!!m.open},exit=rear&&Math.hypot(at.x-rear.x,at.z-rear.z)<Math.hypot(at.x-front.x,at.z-front.z)?rear:front;
- return{x:m.x,z:m.z,w:m.w,d:m.d,y:m.y||0,ceilingHeight:m.ceilingHeight||3.1,open:!!exit.open,exit:{x:exit.x,z:exit.z},solids:m.solids||[],doors:[...(e?.ground?.doors||[]),...(G.cityStoreRooms?.doorsFor?.(m)||[])],floor:e?.ground};
+ return{x:m.x,z:m.z,w:m.w,d:m.d,y:m.y||0,ceilingHeight:m.ceilingHeight||3.1,open:!!exit.open,exit:{x:exit.x,z:exit.z},solids:m.solids||[],doors:[...(e?.ground?.doors||[]),...(G.cityStoreRooms?.doorsFor?.(m)||[]),...(m.homeUnit?[{x:m.x,z:m.homeUnit.wallZ,w:2.4,axis:'x',open:m.homeUnit.open}]:[])],floor:e?.ground};
 }
 const indoorBlocked=(r,x,z,pad=.16)=>Math.abs(x-r.x)>r.w-pad||Math.abs(z-r.z)>r.d-pad||r.solids?.some(o=>Math.abs(x-o.x)<o.w+pad&&Math.abs(z-o.z)<o.d+pad)||r.doors?.some(d=>G.habitatFloors?.doorBlocks?.(d,x,z,pad));
 // One camera owner during a scene; gameplay follow/aim/first-person never runs

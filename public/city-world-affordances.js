@@ -2,8 +2,8 @@
  * Geometry is owned by the prop/room system; affordances never request a GLB.
  * Spatial bins prevent citywide scans in gameplay, and active uses alone tick. */
 import * as T from './vendor/three.module.js';
-import {G,walk,say,panel,save} from './city3d.js?v=307';
-import {propType,createOccupancy,DEFAULT_ACTIONS} from './city-affordance-core.js?v=307';
+import {G,walk,say,panel,save} from './city3d.js?v=308';
+import {propType,createOccupancy,DEFAULT_ACTIONS} from './city-affordance-core.js?v=308';
 const labels={hydrant:'Fire hydrant',seat:'Seat',bed:'Bed',sink:'Sink',light:'Light',bin:'Trash bin',vending:'Vending machine',fridge:'Refrigerator',door:'Door','stop-sign':'Stop sign','traffic-light':'Traffic signal'};
 const actorOf=a=>a?.g||a,planar=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),cellKey=(x,z)=>Math.floor(x/24)+','+Math.floor(z/24);
 function attached(o,visible=false){for(let n=o;n;n=n.parent){if(visible&&!n.visible)return false;if(n===G.scene)return true}return false}

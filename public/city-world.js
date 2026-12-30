@@ -1,8 +1,9 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=307';
-import {cars,spawnCar,leave} from './city-cars.js?v=307';
-import {POP,DISTRICT_CENTERS} from './city-population.js?v=307';
+import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=308';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=308';
+import {cars,spawnCar,leave} from './city-cars.js?v=308';
+import {POP,DISTRICT_CENTERS} from './city-population.js?v=308';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -19,7 +20,7 @@ for(let xi=4;xi<=9;xi++)for(let zi=-3;zi<=3;zi++){
  const x=xi*44,z=zi*44,g=area(x,z),main=x===264&&z===0,home=x===220&&z===-88,gasBlock=x===308&&z===44,park=(xi+zi+16)%6===0&&!main&&!home&&!gasBlock;
  bx(g,park?'#365c42':'#687178',x,.025,z,32,.05,32);
  if(main){const m=block('#cabba8',x,z,28,21,16,'courthouse');PLACES.courthouse.shellParts=[m];PLACES.courthouse.door={x,z:z+12};continue}
- if(home){const m=block('#855644',x,z,25,21,18,'apartment');const p=PLACES.home;G.retiredHomeFacade={x:p.x,z:p.z,shellParts:p.shellParts};p.signMesh?.removeFromParent();PLACES.home.x=x;PLACES.home.z=z;PLACES.home.door={x,z:z+12};PLACES.home.name='YOUR PROJECTS';PLACES.home.shellParts=[m];continue}
+ if(home){const m=block('#bca584',x,z,PROJECT.width,PROJECT.depth,PROJECT.height,'apartment'),b=buildings.at(-1),facade=createProjectFacade(x,z);m.removeFromParent();g.add(facade);b.parts=[facade];b.project=true;b.groundW=PROJECT.groundWidth;b.door={x,z:z+12};solids.pop();solids.push({x,z,w:PROJECT.groundWidth/2,d:PROJECT.depth/2},...parkingColliders(x,z));const p=PLACES.home;G.retiredHomeFacade={x:p.x,z:p.z,shellParts:p.shellParts};p.signMesh?.removeFromParent();p.x=x;p.z=z;p.door=b.door;p.name='CEDAR COURT · YOUR PROJECTS';p.shellParts=[facade];continue}
  if(gasBlock){block('#b59048',x,z-5,22,15,6,'store');bx(g,'#b3a08d',x,4.3,z+8,19,.45,7);for(const dx of [-6,6]){block('#c23b3b',x+dx,z+8,1.3,1.3,2);bx(g,'#78828a',x+dx,2.2,z+5,.4,4.2,.4)}continue}
  if(park){for(const xx of [-9,9])for(const zz of [-7,7]){const tree=bx(g,'#365942',x+xx,2,z+zz,1,4,1);tree.userData.cityProp='city/tree';tree.userData.propSize=[3,5,3];}bx(g,'#5c6169',x,.09,z,16,.06,3);continue}
  const apt=zi<0||xi<6;
@@ -265,3 +266,75 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;const h=G.hero.position;talkT-=dt;
    if(n.armed&&d<2.2&&c>0&&c<.05&&G.los(n.g.position,h)){if(G.injury)G.injury.damagePlayer(8,{source:'npc',actorId:n.rid,region:'core',from:n.g.position,message:'Lost that fight.'});else{G.s.hp=(G.s.hp??100)-8;if(G.s.hp<=0)G.hospital?.('Lost that fight.')}}}
   else{if(n.g.rotation.x===.18)n.g.rotation.x=0;if(talkT<=0&&d<3&&!G.car){talkT=14;say(`${n.name}: ${pick(TALK)}`,2.5);}}}
  if(!G.car&&!G.ride&&Math.abs(h.y)<1.45&&Math.hypot(gas.x-h.x,gas.z-h.z)<5)G.action={label:'Gas station',run:()=>panel('Fuel & Go','Snacks, pocket supplies and car care.',[['Lighter — $3',()=>G.lighter?.buy()],['Snack and drink — $6',()=>{if(G.s.cash<6)return say('Short on cash.');G.s.cash-=6;G.s.hp=Math.min(100,(G.s.hp??100)+35);say('+35 health')}],['Repair nearest car — $40',()=>{const c=cars.find(c=>!c.dead&&c.g.position.distanceTo(h)<20);if(!c)return say('Park your car closer.');if(G.s.cash<40)return say('You need $40.');G.s.cash-=40;c.hp=Math.max(c.hp,100);say('Car fixed.')}]])}});
+
+// Fictional Eastside residential corridor, loosely inspired by public North Miami
+// streetscape planning (not a survey or copy of an occupied residential address).
+// Existing road graph, lot ids, home door and story parking coordinates are unchanged.
+function installEastsideStreets(){
+ const mainX=242,segments=[],batches=new Map(),streetBits=[],owned=new Set(),polePoints=[];
+ const addSeg=(axis,x,z,main=false)=>{segments.push({axis,x,z,main});owned.add(axis+':'+x+','+z)};
+ for(const z of [-132,-88,-44]){addSeg('ns',mainX,z,true);addSeg('ns',198,z)}
+ for(const z of [-110,-66])for(const x of [220,264])addSeg('ew',x,z);
+ const key=(axis,x,z)=>axis+':'+x+','+z;
+ const paint={asphalt:'#555a5c',curb:'#b9b5a7',walk:'#d3ccc0',joint:'#aba79e',grass:'#788955',yellow:'#d8b758',white:'#e9e6d9',gutter:'#a0a1a0',verge:'#64764d',wood:'#756852',metal:'#555d5b',leaf:'#4c7841',leafDark:'#345a36',wire:'#4e514d',sign:'#497d63'};
+ const matsLocal=Object.fromEntries(Object.entries(paint).map(([k,c])=>[k,new T.MeshStandardMaterial({color:c,roughness:.88,metalness:k==='metal'?.18:0})]));
+ // Small custom stamped asphalt texture avoids importing a large image or distant
+ // road GLB. Color variations are deterministic and no unique private facade is mapped.
+ const cv=document.createElement('canvas');cv.width=cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#888783';ctx.fillRect(0,0,128,128);let seed=2137;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);for(let i=0;i<1000;i++){const v=95+Math.floor(rand()*79);ctx.fillStyle='rgba('+v+','+v+','+(v-3)+',.24)';ctx.fillRect(rand()*128,rand()*128,1+rand()*2,1+rand()*2)}const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(1,3);matsLocal.asphalt.map=tex;
+ const add=(kind,x,y,z,w,h,d,yaw=0)=>{const chunk=area(x,z),id=chunk.uuid+':'+kind;let row=batches.get(id);if(!row){row={chunk,kind,parts:[]};batches.set(id,row)}row.parts.push({x,y,z,w,h,d,yaw});return {x,z}};
+ const local=(s,side,along)=>s.axis==='ns'?{x:s.x+side,z:s.z+along}:{x:s.x+along,z:s.z+side};
+ const stripe=(s,kind,side,along,width,length,y=.052,h=.016)=>{const q=local(s,side,along);return add(kind,q.x,y,q.z,s.axis==='ns'?width:length,h,s.axis==='ns'?length:width)};
+ for(const segment of segments){const s=segment;stripe(s,'asphalt',0,0,11.95,29.5,.029,.024); // below existing striped crossing geometry
+  if(s.main){stripe(s,'yellow',-.19,0,.12,28.7);stripe(s,'yellow',.19,0,.12,28.7)}
+  else for(const a of [-11,-3,5,12])stripe(s,'yellow',0,a,.11,3.0);
+  for(const sign of [-1,1]){
+   // Two live travel lanes use the existing ±2.3-centre routes. Outside bands
+   // are genuine curb parking/turn access, not extra through lanes that would
+   // overlap the persisted parking registry.
+   stripe(s,'gutter',sign*5.93,0,.19,29.5,.049,.022);
+   stripe(s,'curb',sign*6.14,0,.29,30.5,.116,.17);
+   stripe(s,'walk',sign*7.32,0,2.08,30.8,.112,.12);
+   stripe(s,'grass',sign*9.22,0,1.65,30.1,.083,.06);
+   for(const a of [-12,-8,-4,0,4,8,12])stripe(s,'joint',sign*7.32,a,2.06,.035,.18,.008);
+   // Stop bar before the retained signal-controlled crosswalk, not over it.
+   stripe(s,'white',sign*2.15,sign*14.15,3.5,.24,.054,.018);
+   if(s.main)for(const a of [-11,-3,5,12])stripe(s,'white',sign*3.42,a,.10,2.8);
+  }
+ }
+ // Paint the actual reusable curb-space registry, with matching center and
+ // heading; no parking slot is moved or added to a conflicting travel lane.
+ const slots=G.traffic?.parking?.nearby({x:220,z:-88},105)||[],renderedSlots=[];
+ for(const slot of slots){const dx=slot.edge[0].x-slot.edge[1].x,dz=slot.edge[0].z-slot.edge[1].z,axis=Math.abs(dx)>Math.abs(dz)?'ew':'ns',x=(slot.edge[0].x+slot.edge[1].x)/2,z=(slot.edge[0].z+slot.edge[1].z)/2;if(!owned.has(key(axis,x,z))||!G.traffic.poseClear({kind:{}},slot,slot.yaw)||!G.traffic.free(slot.approach,slot.align,.8))continue;const fx=Math.sin(slot.yaw),fz=Math.cos(slot.yaw),right={x:Math.cos(slot.yaw),z:-Math.sin(slot.yaw)};const along=(d)=>({x:slot.x+fx*d,z:slot.z+fz*d});
+  for(const d of [-3.0,3.0]){const q=along(d);add('white',q.x,.054,q.z,2.02,.016,.095,slot.yaw)}
+  const q={x:slot.x+right.x*.94,z:slot.z+right.z*.94};add('white',q.x,.054,q.z,.095,.016,5.9,slot.yaw);renderedSlots.push(slot.id)
+ }
+ // Palms with low-poly arching fronds, green verge and spaced utility poles
+ // are generic regional cues. Positions are validated against existing walls.
+ const trunkGeo=new T.CylinderGeometry(.13,.24,5.7,7),frondGeo=new T.BufferGeometry(),vertices=new Float32Array([0,0,0,.34,.08,.8,.16,-.04,1.66,0,-.55,2.6,-.16,-.04,1.66,-.34,.08,.8]);frondGeo.setAttribute('position',new T.BufferAttribute(vertices,3));frondGeo.setIndex([0,1,2,0,2,4,0,4,5,2,3,4]);frondGeo.computeVertexNormals();const palmMat=new T.MeshStandardMaterial({color:'#4c7841',side:T.DoubleSide,roughness:.93}),trunkMat=matsLocal.wood;
+ function palm(x,z,n){if(G.blocked(x,z,.39)||G.isWater?.(x,z)||Math.hypot(x-PLACES.home.door.x,z-PLACES.home.door.z)<7)return;const g=new T.Group();g.name='Eastside streetscape palm';g.position.set(x,.12,z);const trunk=new T.Mesh(trunkGeo,trunkMat);trunk.position.y=2.85;trunk.rotation.z=(n%2?.065:-.055);g.add(trunk);for(let i=0;i<7;i++){const leaf=new T.Mesh(frondGeo,palmMat);leaf.rotation.y=i*Math.PI*2/7+n*.37;leaf.position.y=5.65;leaf.scale.set(1.15,1,.88+(i%3)*.11);g.add(leaf)}area(x,z).add(g);solids.push({x,z,w:.2,d:.2});streetBits.push(g)}
+ for(const [i,z] of [-143,-130,-116,-99,-86,-72,-55,-42,-29].entries())palm(mainX-(i%3===0?8.95:8.82),z,i);
+ for(const [i,z] of [-132,-88,-44].entries()){
+  const x=mainX+7.94;if(!G.blocked(x,z,.21)){add('wood',x,3.6,z,.22,7.2,.22);add('wood',x,6.85,z,2.0,.13,.14);for(const side of [-.8,.8])add('metal',x+side,7.02,z,.16,.2,.13);solids.push({x,z,w:.14,d:.14});polePoints.push({x,z,y:7.03})}
+  palm(198-8.75,z+8,i+9);
+ }
+ // Overhead lines are decorative generic streetscape elements, not utility or
+ // security-service mapping. Build low-poly sagging segments only in this corridor.
+ const wireGeo=new T.CylinderGeometry(.025,.025,1,4);
+ for(let i=1;i<polePoints.length;i++)for(const dx of [-.78,.78]){const a=polePoints[i-1],b=polePoints[i];for(let j=0;j<6;j++){const t=j/6,k=(j+1)/6,p=new T.Vector3(a.x+dx,a.y-.75*Math.sin(Math.PI*t),a.z+(b.z-a.z)*t),q=new T.Vector3(b.x+dx,b.y-.75*Math.sin(Math.PI*k),a.z+(b.z-a.z)*k),v=q.clone().sub(p),m=new T.Mesh(wireGeo,matsLocal.wire);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize());m.scale.y=v.length();area(m.position.x,m.position.z).add(m);streetBits.push(m)}}
+ // Street names are fictional and stable, directional signs align to actual
+ // intersection crossings. No replica address or real home number is included.
+ const signGeo=new T.PlaneGeometry(2.8,.52),signMats=new Map();
+ function signMat(text){if(signMats.has(text))return signMats.get(text);const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#3f765b';g.fillRect(0,0,256,64);g.strokeStyle='#e5e5d2';g.lineWidth=4;g.strokeRect(3,3,250,58);g.fillStyle='#fff9dd';g.font='bold 28px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,32,238);const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;const m=new T.MeshBasicMaterial({map:t,side:T.DoubleSide});signMats.set(text,m);return m}
+ for(const [i,z] of [-110,-66].entries()){const x=mainX-8.55,pz=z+8.7;if(G.blocked(x,pz,.22))continue;add('metal',x,1.63,pz,.11,3.25,.11);for(const [label,y,yaw] of [['SIXTH AVE',3.22,0],['E '+(14+i)+' ST',2.79,Math.PI/2]]){const m=new T.Mesh(signGeo,signMat(label));m.position.set(x,y,pz);m.rotation.y=yaw;area(x,pz).add(m);streetBits.push(m)}}
+ // Shared instance batches per existing LOD chunk, so the corridor adds no global
+ // render pass and can unload completely while the player is inside a building.
+ for(const {chunk,kind,parts} of batches.values()){const m=new T.InstancedMesh(unit,matsLocal[kind],parts.length),o=new T.Object3D();m.name='Eastside streetscape '+kind;m.userData.cityNeighborhoodStreet=true;parts.forEach((p,i)=>{o.position.set(p.x,p.y,p.z);o.rotation.set(0,p.yaw,0);o.scale.set(p.w,p.h,p.d);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();chunk.add(m);streetBits.push(m)}
+ // Existing nearby residential lots keep exact collision/habitat heights, IDs,
+ // doors and ownership; their warm stucco colors make the low-rise frontages
+ // read as a coherent neighborhood rather than the downtown glass palette.
+ const facadeColors=[['#d9c2a4','#a49786','#bcb39b','#8badae'],['#c1c7aa','#899a83','#d9d6be','#7e9ba2'],['#e2d3b7','#ad947d','#c9b59a','#748e99'],['#cabbb0','#97827a','#ded2bf','#88a1a7'],['#bfd0cd','#849997','#d6ddd0','#87a6b1']];let fronts=0;
+ for(const b of buildings){if(b.x<175||b.x>289||b.z<-154||b.z>-22||b.specialId||b.parts?.some(o=>PLACES.home.shellParts.includes(o))||!['apartment','house'].includes(b.kind))continue;b.streetPalette=facadeColors[(fronts++)%facadeColors.length];b.streetStyle='coastal-stucco'}
+ G.roadNetwork.streetProfiles??=[];G.roadNetwork.streetProfiles.push({id:'eastside-sixth-avenue',axis:'ns',center:mainX,min:-154,max:-22,travelLanes:2,outerUse:'curb-parking-and-turn-access',halfWidth:6,preservedGraph:true});
+ G.neighborhoodStreet={name:'Eastside Sixth Avenue',segments,paintedSlots:renderedSlots,ownsRoad:(x,z,axis)=>owned.has(key(axis,x,z)),stats:()=>({segments:segments.length,parkingBays:renderedSlots.length,residentialFrontages:fronts,palms:streetBits.filter(o=>o.name==='Eastside streetscape palm').length,utilityPoles:polePoints.length,batches:batches.size,home:{x:PLACES.home.x,z:PLACES.home.z,door:{...PLACES.home.door}}})};
+}
+installEastsideStreets();

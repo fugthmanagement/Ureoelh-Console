@@ -2,8 +2,8 @@
 // Release -> belongings -> call Tay -> ride home with a reply -> family reunion -> apartment -> done.
 // Progress is plain data in G.s.ks, so Continue resumes at the last finished beat.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=307';
-import {spawnCar,cars} from './city-cars.js?v=307';
+import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=308';
+import {spawnCar,cars} from './city-cars.js?v=308';
 const COUNTY={x:-88,z:97},CLERK={x:-92.5,z:95},TABLE={x:-90.5,z:96.5},CURB={x:-80,z:110},PICKUP_SIDE={x:CURB.x,z:CURB.z-5};
 const ITEMS=[['phone','Old phone','#3b4a55',-.5],['keys','Apartment keys','#d9b23a',0],['wallet','Wallet · $12','#6b4128',.5]];
 const holder=new T.Group();holder.name='chapter-one';G.scene.add(holder);
@@ -55,21 +55,24 @@ function reply(){panel('Tay: “So what you gonna say to them?”','',[
 function arrive(){const home=PLACES.home.door,spot=G.vehiclePhysics?.sideAccess(ride,null,2.2);if(!spot)return;G.ride=null;ride.roll=0;ride.parked=true;G.vehicleSeats?.release(G.hero);G.scene.add(G.hero);G.hero.position.copy(spot.q);G.hero.legs.forEach(l=>l.rotation.x=0);
  const tay=cast.Tay;G.vehicleSeats?.release(tay);ride.driver=null;holder.add(tay);const other=G.vehiclePhysics?.sideAccess(ride,null,2.8)?.q||spot.q.clone();tay.position.copy(other);tay.legs.forEach(l=>l.rotation.x=0);tay.arms.forEach(a=>a.rotation.x=0);face(tay,G.hero.position);travel=null;delete K().rideResume;step('arrive');
  play([['Tay','Home. Your key still work, I checked.'],['Tay','Go on up. I’ll bring your bag.']],null)}
-const homeInside=()=>G.cityLandmarks?.insideLandmark?G.cityLandmarks.insideLandmark('home'):G.hero.position.x>500;
-function homePoint(x,z){const m=G.shop?.rooms?.home;if(!m)return {x:PLACES.home.door.x,z:PLACES.home.door.z};return G.cityLandmarks?.pointIn?.(m,x,z)||{x:m.x+x,z:(m.z||0)+z}}
-function homeActor(name,shirt,x,z){const p=homePoint(x,z),g=actor(name,shirt,p.x,p.z);holder.add(g);g.position.set(p.x,0,p.z);face(g,G.hero.position);return g}
+const homeInside=()=>G.homeApartment?.contains?G.homeApartment.contains(G.hero):G.cityLandmarks?.insideLandmark?G.cityLandmarks.insideLandmark('home'):G.hero.position.x>500;
+const homeBuildingInside=()=>!!G.cityLandmarks?.insideLandmark?.('home');
+function homeApproach(text){const d=PLACES.home.door,p=homeBuildingInside()?G.homeApartment?.entry?.()||d:d;return {text:homeBuildingInside()?'Find Mama’s apartment door through the lobby · '+text:text,x:p.x,z:p.z}}
+function homeApproachAction(h){if(homeBuildingInside()){const p=G.homeApartment?.entry?.();return p&&dist(h,p)<2.1?{label:'Open apartment door',run:()=>G.homeApartment.openUnit()}:null}const d=PLACES.home.door;return dist(h,d)<4.5?{label:'Go inside',run:()=>G.shop.enter('home')}:null}
+function homePoint(x,z){const unit=G.homeApartment?.point?.(x,z);if(unit)return unit;const m=G.shop?.rooms?.home;if(!m)return {x:PLACES.home.door.x,z:PLACES.home.door.z};return G.cityLandmarks?.pointIn?.(m,x,z)||{x:m.x+x,z:(m.z||0)+z}}
+function homeActor(name,shirt,x,z){const p=homePoint(x,z),g=actor(name,shirt,p.x,p.z);holder.add(g);g.position.set(p.x,p.y||0,p.z);face(g,G.hero.position);return g}
 function homeCast(){return [homeActor('Mama','#7a3fa0',-1.5,-.2),homeActor('Tasha','#c4323f',1.7,.6),homeActor('Tay','#3c6e4a',1.6,4.4)]}
-function reunion(){const sorry=K().reply==='sorry';const p=homePoint(0,3.4);G.hero.position.set(p.x,0,p.z);G.hero.rotation.y=Math.PI;homeCast();
+function reunion(){const sorry=K().reply==='sorry';homeCast();face(G.hero,cast.Mama.position);
  play([['Mama','Mael.'],['Mama','You got thin. Come here.'],['Mael','Hey, Mama.'],['Tasha','So you just walk in? Four years, two letters.'],
   ...(sorry?[['Mael','I’m sorry, Tash. I should’ve wrote.'],['Tasha','…Yeah. You should have.']]:[['Mael','I’m here now. I’m gonna handle things.'],['Tasha','Handle things. That’s what you said last time.']]),
-  ['Mama','Both of you, not tonight. Rent is due Friday and I am short.'],['Mael','How short?'],['Mama','Short enough. Help me put these groceries up, then we talk.']],()=>{step('choice');choose()})}
-function choose(){panel('Mama is waiting',' The grocery bags are on the table and Tasha still won’t look at you.',[
+  ['Mama','Both of you, not tonight. Rent is due Friday and I am short.'],['Mael','How short?'],['Mama','A hundred and fifty still owing. I can’t cover it all by Friday. Help me put these groceries up, then we talk.']],()=>{step('choice');choose()})}
+function choose(){if(!homeInside())return;panel('Mama is waiting',' The grocery bags are on the table and Tasha still won’t look at you.',[
  ['Help with the groceries',()=>{K().help='groceries';S().rep+=1;step('explore');play([['Mama','Look at you, remembering where the rice go.'],['Tasha','Don’t get used to the applause.']],null)}],
  ['Talk to Tasha first',()=>{K().help='tasha';step('explore');play([['Mael','What I miss, Tash?'],['Tasha','I work nights now. Somebody had to.'],['Mael','Not by yourself no more.'],['Tasha','We’ll see.']],null)}]])}
 const LOOK=[['bed','Your old bed',-4,-4,[['Mael','Same blanket. She washed it.']]],['closet','Your closet',-.5,-4.8,[['Mael','Nothing fits. Kept every bit of it anyway.']]],
- ['table','Sit with Mama',2.4,-.4,[['Mama','Friday, the landlord wants it all. Don’t you bring me nothing that gets you sent back.'],['Mael','I hear you.'],['Mama','Tay knows people paying for honest work. Start there.']]]];
-function finish(){const s=S(),k=K();s.contacts||=[];for(const n of ['Mama','Tasha','Tay'])if(!s.contacts.includes(n))s.contacts.push(n);step('done');
- play([['Tasha',k.help==='tasha'?'Hey. Text me when you got something real.':'Mama’s smiling. Don’t mess that up.'],['Tay','Court’s got crate work in the morning. Friday money, cuz.']],()=>{for(const id of ['Mama','Tasha','Tay','Clerk']){cast[id]?.parent?.remove(cast[id]);delete cast[id]}say('Safehouse unlocked. Contacts: Mama, Tasha, Tay.',5)})}
+ ['table','Sit with Mama',2.4,-.4,[['Mama','I’ve got the notice by the phone. The last $150 is what we need. Please bring what you earn, but don’t put yourself in trouble.'],['Mael','I hear you.'],['Mama','Tay knows people paying for honest work. Start there.']]]];
+function finish(){if(!homeInside())return;const s=S(),k=K();s.contacts||=[];for(const n of ['Mama','Tasha','Tay'])if(!s.contacts.includes(n))s.contacts.push(n);step('done');
+ play([['Tasha',k.help==='tasha'?'Hey. Text me when you got something real.':'Mama’s smiling. Don’t mess that up.'],['Tay','When you’re ready, check the mission journal. Dre needs help with crates, and Manny has deliveries. Real work, real pay.']],()=>{for(const id of ['Mama','Tasha','Tay','Clerk']){cast[id]?.parent?.remove(cast[id]);delete cast[id]}say('Safehouse unlocked. Contacts: Mama, Tasha, Tay.',5)})}
 /* ---- director ---- */
 G.hooks.push((dt,t)=>{
  if(!G.playing||!G.jobs?.story)return;
@@ -88,10 +91,10 @@ G.hooks.push((dt,t)=>{
   if(travel.paused>0){travel.paused-=dt;ride.roll=0}else if(!scene||!scene.camera){travel.t+=dt;let park=G.traffic.parking.state(ride);if(!park){const slot=G.traffic.parking.request(ride,PLACES.home.door);park=slot&&G.traffic.parking.state(ride);if(park)travel.path=park.path}const r=park?G.traffic.parking.step(ride,dt):'unavailable';if(r==='unavailable'){const p=travel.path[0];if(p&&drive(p,10,dt))travel.path.shift()}
    const line=ROAD[travel.said];if(line&&travel.t>line[0]&&!scene){travel.said++;if(travel.said===2)travel.paused=4;play(line[1],travel.said===1?reply:null,{camera:false})}
    if(G.traffic.parking.state(ride)?.phase==='parked'&&!scene&&document.getElementById('panel').hidden){if(!k.reply)reply();else arrive()}}if(travel)checkpointRide()}
- else if(k.step==='arrive'){const d=PLACES.home.door;goal={text:'Go inside your apartment',x:d.x,z:d.z};if(homeInside()&&!G.cityLandmarks?.busy){step('reunion')}else if(dist(h,d)<4.5)action={label:'Go inside',run:()=>G.shop.enter('home')}}
+ else if(k.step==='arrive'){const d=PLACES.home.door;goal=homeApproach('Go inside your apartment');if(homeInside()&&!G.cityLandmarks?.busy){step('reunion')}else action=homeApproachAction(h)}
  else if(k.step==='reunion'){if(homeInside()&&!scene&&!G.cityLandmarks?.busy)reunion();else if(!homeInside())step('arrive')}
- else if(k.step==='choice'){if(!homeInside()){const d=PLACES.home.door;goal={text:'Head back inside',x:d.x,z:d.z};if(dist(h,d)<4.5)action={label:'Go inside',run:()=>G.shop.enter('home')}}else if(!scene&&document.getElementById('panel').hidden){homeCast();choose()}}
- else if(k.step==='explore'){if(!homeInside()){const d=PLACES.home.door;goal={text:'Head back inside',x:d.x,z:d.z};if(dist(h,d)<4.5)action={label:'Go inside',run:()=>G.shop.enter('home')}}else{homeActor('Mama','#7a3fa0',2.4,-.4);const next=LOOK.find(l=>!k.seen.includes(l[0]));if(next){const point=homePoint(next[2],next[3]);goal={text:`Look around your apartment · ${k.seen.length}/3`,x:point.x,z:point.z};for(const [id,label,x,z,lines] of LOOK){const p=homePoint(x,z);if(!k.seen.includes(id)&&dist(h,p)<2.6){action={label,run:()=>{if(k.seen.includes(id))return;k.seen.push(id);save();play(lines,k.seen.length===LOOK.length?finish:null,{camera:id==='table'})}};break}}}else if(!scene)finish()}}
+ else if(k.step==='choice'){if(!homeInside()){const d=PLACES.home.door;goal=homeApproach('Head back inside');action=homeApproachAction(h)}else if(!scene&&document.getElementById('panel').hidden){homeCast();choose()}}
+ else if(k.step==='explore'){if(!homeInside()){const d=PLACES.home.door;goal=homeApproach('Head back inside');action=homeApproachAction(h)}else{homeActor('Mama','#7a3fa0',2.4,-.4);const next=LOOK.find(l=>!k.seen.includes(l[0]));if(next){const point=homePoint(next[2],next[3]);goal={text:`Look around your apartment · ${k.seen.length}/3`,x:point.x,z:point.z};for(const [id,label,x,z,lines] of LOOK){const p=homePoint(x,z);if(!k.seen.includes(id)&&dist(h,p)<2.6){action={label,run:()=>{if(!homeInside()||k.seen.includes(id))return;k.seen.push(id);save();play(lines,k.seen.length===LOOK.length?finish:null,{camera:id==='table'})}};break}}}else if(!scene)finish()}}
  if(goal&&(G.objective?.text!==goal.text+' · The Keys Still Fit'))G.markMissionObjective?.({...goal,text:goal.text+' · The Keys Still Fit'});
  G.storyAction=action&&!scene?action:null;if(G.storyAction&&!G.car)G.action=G.storyAction;
  tickScene(dt);

@@ -1,7 +1,7 @@
 // The city runs itself: GOAP police who ask what happened, homeless, hood life, gang drive-bys, heavier traffic.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,panel,say} from './city3d.js?v=307';
-import {spawnCar,ensureDriver} from './city-cars.js?v=307';
+import {G,person,walk,move,panel,say} from './city3d.js?v=308';
+import {spawnCar,ensureDriver} from './city-cars.js?v=308';
 import {agent} from './goap.js?v=1';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],S=()=>G.s,HALF=166;
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,closed=()=>document.getElementById('panel').hidden;
@@ -16,11 +16,12 @@ function makeHomeless(x,z){const g=person(pick(['#5a5347','#48503e','#564048']))
  const a=agent(g,{facts:{rested:true,fed:true,warm:true},goals:[{priority:3,want:{rested:true},when:s=>!s.facts.rested},{priority:2,want:{fed:true},when:s=>!s.facts.fed},{priority:1,want:{warm:true},when:s=>!s.facts.warm}],
   actions:[{name:'beg',pre:{},eff:{fed:true},run:(s,dt)=>{const p=me(),d=g.position.distanceTo(p);if(d<14&&!G.car){if(goTo(g,p.x,p.z,1.3,dt,2.2)){if(closed()&&!(s.asked>T0)){s.asked=T0+60;panel('Homeless man','"Spare a couple dollars, young blood?"',[['Give $2',()=>{if(S().cash>=2){S().cash-=2;S().rep++;say('"Bless you. Watch the corner, them boys rolling tonight."',4)}}],['"Not today."',()=>{}]])}return true}return false}return goTo(g,home.x+12,home.z,1,dt)}},
    {name:'sleep',pre:{},eff:{rested:true},run:(s,dt)=>{if(!goTo(g,home.x,home.z,1.2,dt,.8))return false;g.rotation.x=-1.5;g.position.y=.25;s.nap=(s.nap||0)+dt;if(s.nap<18)return false;s.nap=0;g.rotation.x=0;g.position.y=0;return true}},
-   {name:'barrel',pre:{},eff:{warm:true},run:(s,dt)=>{if(!goTo(g,HALF+55,-70,1.2,dt,1.8))return false;g.arms[0].rotation.x=g.arms[1].rotation.x=-1.3;s.hot=(s.hot||0)+dt;if(s.hot<12)return false;s.hot=0;return true}}]});
+   {name:'rest-in-shelter',pre:{},eff:{warm:true},run:(s,dt)=>{if(!goTo(g,home.x,home.z,1.2,dt,1.8))return false;walk(g,false,T0);s.rest=(s.rest||0)+dt;if(s.rest<12)return false;s.rest=0;return true}}]});
  a.need=rnd(10,30);a.tick=dt=>{if((a.need-=dt)<0){a.need=rnd(25,50);a.facts[pick(['rested','fed','warm'])]=false}a.update(dt)};bums.push(a)}
 /* ---------- the hood stays the hood ---------- */
 const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.9}),box=(c,x,y,z,sx,sy,sz,ry=0)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),mat(c));m.position.set(x,y,z);m.scale.set(1,1,1);m.rotation.y=ry;G.scene.add(m);return m};
-const fires=[];function hood(){for(const [x,z] of [[HALF+55,-71],[HALF+96,-55],[HALF+40,-20]]){box('#4a3a30',x,.55,z,.9,1.1,.9);const f=new T.Mesh(new T.ConeGeometry(.4,.9,6),new T.MeshBasicMaterial({color:'#ff8a1f'}));f.position.set(x,1.5,z);G.scene.add(f);fires.push(f)}
+// Street dressing does not create permanent open flames or barrels on roadways.
+function hood(){
  for(let i=0;i<70;i++)box(pick(['#8a8a80','#b5a27a','#3c6e4a','#77443a']),rnd(HALF+14,HALF+140),.18,rnd(-110,-12),rnd(.2,.7),rnd(.05,.3),rnd(.2,.7),rnd(0,3));
  for(const [x,z,c] of [[HALF+28,-48,'#6b3a2a'],[HALF+120,-70,'#3a4658']]){box(c,x,.75,z,2,.6,4,.4);box('#14161c',x,1.25,z,1.7,.5,1.8,.4)}
  for(const [x,c] of [[HALF+34,'#ff2d8a'],[HALF+74,'#3dff9a'],[HALF+114,'#ffd23c']])for(let i=0;i<9;i++)box(c,x-6+i*1.4,rnd(1,2.6),-88.9,rnd(.5,1.3),rnd(.2,.8),.05,0)}
@@ -93,7 +94,7 @@ let built=false;
 G.hooks.push((dt,t)=>{if(!G.playing)return;T0+=dt;
  if(lastSave!==G.s){for(const e of [...encounters.values()])finish(e,'save-changed');lastSave=G.s;reports.clear();socialT=4;fightT=30;T0=0;for(const n of G.people||[])n.nextSocialAt=0}
  if(!built){built=true;hood();corner();[[HALF+30,-60],[HALF+100,-20],[-30,-58],[58,30]].forEach(([x,z])=>makeHomeless(x,z))}
- if(flash>0&&(flash-=dt)<=0)tracer.visible=false;for(const f of fires)f.scale.y=1+Math.sin(t*17+f.position.x)*.35;
+ if(flash>0&&(flash-=dt)<=0)tracer.visible=false;
  for(const e of [...encounters.values()])peerTick(e,dt);
  if((socialT-=dt)<=0){socialT=rnd(3.4,6.2);const q=choosePair('conversation');if(q)start('conversation',q[0],q[1]);else socialT=3}
  if((fightT-=dt)<=0){fightT=rnd(36,75);if(![...encounters.values()].some(e=>e.kind==='conflict')){const q=choosePair('conflict');if(q)start('conflict',q[0],q[1]);else fightT=8}}

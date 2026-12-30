@@ -57,6 +57,8 @@ jobs:
       - run: node tests/city-patrol.cjs
       - run: node tests/city-pet-defense.mjs
       - run: node tests/city-melee.mjs
+      - run: node tests/city-rent-core.mjs
+      - run: node tests/city-no-street-fire.cjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
       - run: node tests/cardinal-persistence.cjs

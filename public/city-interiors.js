@@ -1,12 +1,12 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=307';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=307';
-import {cars} from './city-cars.js?v=307';
-import {attachBathroom,attachMirror} from './city-fixtures.js?v=307';
-import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=307';
-import {isPhone} from './city-device-core.js?v=307';
-import {installStoreRooms} from './city-store-rooms.js?v=307';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=308';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=308';
+import {cars} from './city-cars.js?v=308';
+import {attachBathroom,attachMirror} from './city-fixtures.js?v=308';
+import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=308';
+import {isPhone} from './city-device-core.js?v=308';
+import {installStoreRooms} from './city-store-rooms.js?v=308';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];
@@ -142,13 +142,13 @@ function ditchTick(dt,t){const d=S().ditched,h=G.hero.position;dropped.visible=!
  say(`Catch the bag thief · ${Math.ceil(thief.time)}s · ${Math.round(dist)}m`,.3);if(dist<2.2&&!G.car)recover();else if(thief.time<=0){thief.n.activityOverride=null;thief.n.squat=false;thief=null;S().ditched=null;say('Too late. They are spending your stuff.',5)}}
 /* doors */
 let back=null;
-for(const id of ['home','clothes','store'])registerLandmark(id,R[id],{place:PLACES[id],afterEnter:()=>{back=id;if(id==='home'&&G.s.chapter===1)G.completeHome?.();else say(id==='home'?'Home sweet home.':'Browse around. Grab a cart if you are buying a lot.')},afterExit:()=>{back=null}});
+for(const id of ['home','clothes','store'])registerLandmark(id,R[id],{place:PLACES[id],afterEnter:()=>{back=id;if(id==='home'&&G.s.chapter===1&&G.homeApartment?.contains())G.completeHome?.();else say(id==='home'?'Lobby · your apartment is beyond the hall.':'Browse around. Grab a cart if you are buying a lot.')},afterExit:()=>{back=null}});
 function enter(id,done){return enterLandmark(id,done)}
 function exit(){const id=back||['home','clothes','store'].find(k=>insideLandmark(k));if(!id)return;const go=()=>exitLandmark(id,()=>{back=null});const b=basket();if(!b.length){cart=null;return go()}
  panel('You have not paid',b.map(i=>i.name).join(', '),[['🏃 Run out with it',()=>{go();loot=b.slice();cart=loot.length>2?loot:null;hand=cart?[]:loot;G.crime?.(loot.length>2?2:1,'Shoplifting!');say('Get it to your car! Unload it there.',5)}]])}
 G.hooks.push((dt,t)=>{G.personalRoomAction=null;G.personalDoorAction=null;const h=G.hero.position;bagBtn.hidden=!G.playing;if(!G.playing)return;if(previewLook&&document.getElementById('panel').hidden)previewLook=null;dress();if(G.s.hairStyle&&G.hero.userData.h7HairStyle!==G.s.hairStyle)G.setH7Hair(G.s.hairStyle);
  const id=['home','clothes','store'].find(k=>insideLandmark(k));
- if(id&&!G.cityLandmarks.busy&&!G.car){const m=R[id];back=id;const near=m.spots.filter(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(near)G.personalRoomAction=G.action={label:near.label,run:near.run};else if(h.z>m.z+m.d-1.75)G.personalRoomAction=G.action={label:'Exit',run:exit,__doorWrapped:true}}
+ if(id&&!G.cityLandmarks.busy&&!G.car){const m=R[id];back=id;if(id==='home'&&S().chapter===1&&G.homeApartment?.contains())G.completeHome?.();const near=m.spots.filter(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(near)G.personalRoomAction=G.action={label:near.label,run:near.run};else if(h.z>m.z+m.d-1.75)G.personalRoomAction=G.action={label:'Exit',run:exit,__doorWrapped:true}}
  else if(!G.cityLandmarks.busy){for(const key of ['home','clothes','store']){const d=PLACES[key].door;if(!G.car&&Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.personalDoorAction=G.action={label:key==='home'?'Go inside':'Shop',run:()=>enter(key),__doorWrapped:true}}
   if(!id&&!G.car){back=null}
   if(loot.length){const c=nearCar();if(c&&!G.car)G.action={label:'Unload into car',run:()=>{for(const i of loot){if(i.type==='food')trunk().push(i);else give(i)}loot=[];cart=null;hand=[];shown='';dress();say('Unloaded. Now get out of here.')}};if(!(cart||hand.length))loot=[]}}
