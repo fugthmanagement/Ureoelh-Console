@@ -1,5 +1,5 @@
 // Ragdoll: whoever goes down is thrown, spins, bounces off the ground and walls, knocks others over, flails, then gets up.
-import {G,move} from './city3d.js?v=303';
+import {G,move} from './city3d.js?v=304';
 const bodies=new Map(),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const joint=(j,vx,vz,side,arm)=>({j,x:j.rotation.x,z:j.rotation.z,vx,vz,side,arm});
 const FORCE={Fists:4,Bat:8,Pistol:6,Revolver:8,Uzi:5,SMG:5.5,Shotgun:13,Carbine:9};
@@ -26,7 +26,7 @@ function step(g,b,dt,left){if(g===G.hero&&b.baseY>0&&G.habitatFloors?.active?.y!
 function stop(g){const b=bodies.get(g);bodies.delete(g);for(const l of b.limbs)l.j.rotation.set(0,0,0);g.rotation.x=g.rotation.z=0;g.position.y=g===G.hero&&G.habitatFloors?.active?.y!==b.baseY?0:b.baseY||0}
 let heroDown=0,hp=100;
 G.hooks.push(dt=>{if(!G.playing)return;const seen=new Map();
- for(const n of [...(G.people||[]),...(G.police?.squad||[])]){const g=n.g;if(!g?.arms||!(n.down>0))continue;seen.set(g,n.down);if(!bodies.has(g))start(g)}
+ for(const n of [...(G.people||[]),...(G.police?.squad||[])]){const g=n.g;if(!g?.arms||!(n.down>0)||n.emergencyCarried)continue;seen.set(g,n.down);if(!bodies.has(g))start(g)}
  const now=G.s.hp??100,hit=hp-now;hp=now;if(!G.car&&!G.ride&&!G.swim&&heroDown<=0&&hit>=25){heroDown=1.8;start(G.hero)}
  if(heroDown>0){heroDown-=dt;if(heroDown>0&&!G.car&&!G.ride){seen.set(G.hero,heroDown);G.resetMovement?.()}}G.heroDown=Math.max(0,heroDown);
  for(const [g,b] of bodies){if(!seen.has(g))stop(g);else{const n=Math.max(1,Math.ceil(dt/.025));for(let i=0;i<n;i++)step(g,b,dt/n,seen.get(g))}}});

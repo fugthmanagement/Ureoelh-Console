@@ -10,7 +10,8 @@ function harness(host){
   vm.runInNewContext(source,{self,caches,fetch,URL,Request:class {constructor(url){this.url=url}},Response:{error:()=>({ok:false})},Promise});
   const settle=name=>{let result;handlers[name]({waitUntil:p=>{result=p}});return result};
   const request=url=>{let result;handlers.fetch({request:{method:'GET',url},respondWith:p=>{result=p}});return result};
-  return {calls,settle,request};
+  const message=()=>{const messages=[];let job;handlers.message({data:{type:'CACHE_CITY_ART'},ports:[{postMessage:p=>messages.push(p)}],waitUntil:p=>{job=p}});return {messages,job}};
+  return {calls,settle,request,message};
 }
 (async()=>{
   const native=harness('ureoelh.local');
@@ -29,8 +30,15 @@ function harness(host){
   assert.ok(browser.calls.open>0&&browser.calls.put>0,'web application retains real PWA precache behavior');
   assert.ok(browser.calls.fetch.includes('./save-manager.html'),'offline save manager is included in web precache');
   assert.ok(browser.calls.fetch.includes('./launcher-info.json'),'offline launcher details are included in web precache');
+  assert.ok(!browser.calls.fetch.some(x=>x.includes('/assets/models/city-kit/')||x.endsWith('creature-comforts.mp3')),'first install must not eagerly fetch heavy City art or soundtrack');
+  const artURL='https://ureoelh-console.vercel.app/assets/models/city-kit/skyscraper-1.glb';
+  await browser.request(artURL);
+  assert.ok(browser.calls.fetch.includes(artURL),'City art loads and caches on demand');
+  const explicit=browser.message();await explicit.job;
+  assert.ok(explicit.messages.some(m=>m.type==='done'&&m.failed===0&&m.total>30),'explicit offline art preparation still downloads all assets');
+  assert.ok(browser.calls.fetch.some(x=>x.includes('creature-comforts.mp3')),'opt-in download includes optional media');
   await browser.settle('activate');
   assert.equal(browser.calls.claim,1);
   assert.ok(await browser.request('https://ureoelh-console.vercel.app/index.html'));
-  console.log('PASS native no-duplicate-cache; bundled Three fallback; web offline cache and save manager.');
+  console.log('PASS native no-duplicate-cache; web core cache; City art lazy fetch and explicit offline preparation.');
 })().catch(e=>{console.error(e);process.exit(1)});

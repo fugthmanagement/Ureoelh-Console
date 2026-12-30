@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import {propType,createOccupancy,DEFAULT_ACTIONS} from '../public/city-affordance-core.js';
+const tags={'city/hydrant':'hydrant','post/fire-hydrant':'hydrant','city/bench':'seat','furniture/chair-17':'seat','furniture/couch-08':'seat','furniture/bed-02':'bed','furniture/kitchen-d-01':'sink','post/street-light':'light','city/dumpster':'bin','city/trash':'bin','furniture/fridge-01':'fridge','city/vending-machine':'vending','interior/frame-door-5':'door','city/stop':'stop-sign','post/traffic-light-2':'traffic-light'};
+for(const [tag,type] of Object.entries(tags)){assert.equal(propType(tag),type);assert.ok(Object.keys(DEFAULT_ACTIONS[type]).length)}
+for(const tag of ['city/tree','city/car','post/street-straight','furniture/kitchen-table-09','city-kit/skyscraper-1','military/tank'])assert.equal(propType(tag),null);
+const s=createOccupancy(),a={},b={},payload={item:'bottle'};assert.ok(s.reserve(a,'spray',2,payload));assert.ok(!s.reserve(b,'service',1));assert.equal(s.tick(1),null);assert.equal(s.tick(1).payload,payload);assert.equal(s.uses,1);assert.equal(s.user,null);assert.ok(!s.reserve(b,'service',1));s.tick(1);assert.ok(s.reserve(b,'sniff',1));assert.ok(s.cancel(b));assert.equal(s.user,null);assert.equal(s.uses,1);
+console.log('PASS tagged object classification, inert geometry, shared occupancy/cooldown/payload/cancel for '+new Set(Object.values(tags)).size+' supported types');

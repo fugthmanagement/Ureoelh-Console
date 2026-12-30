@@ -27,6 +27,14 @@ jobs:
       - run: node tests/cardinal-habitat.cjs
       - run: node tests/city-floor-plan.cjs
       - run: node tests/city-residential-life.mjs
+      - run: node tests/city-fixtures.mjs
+      - run: node tests/city-affordances.mjs
+      - run: node tests/city-wardrobe.cjs
+      - run: node tests/city-local-population.mjs
+      - run: node tests/city-emergency.cjs
+      - run: node tests/city-device-core.cjs
+      - run: node tests/city-audio-gate.cjs
+      - run: node tests/city-social.mjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
       - run: node tests/cardinal-persistence.cjs

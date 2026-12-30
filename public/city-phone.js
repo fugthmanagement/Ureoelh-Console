@@ -1,8 +1,8 @@
 // Two ride-share apps use the same saved map pins. Cabby is a conventional taxi;
 // No Step is a fictional premium service that accepts risky in-game bookings.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,say,panel,save} from './city3d.js?v=303';
-import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=303';
+import {G,PLACES,say,panel,save} from './city3d.js?v=304';
+import {cars,spawnCar,boardRide,ensureDriver} from './city-cars.js?v=304';
 let trip=null,track=null,booking=null,rideSeen=null,rideSave=null;
 const current=()=>G.ride||G.car,here=()=>(current()?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const services={cabby:{name:'Cabby',icon:'🚕',color:'#f0b32a',base:5,rate:25,cruise:15},nostep:{name:'No Step',icon:'◆',color:'#8a5cf7',base:18,rate:14,cruise:35}};
@@ -42,7 +42,7 @@ function pickSpot(then,back){closePicker();const net=G.traffic?.net?.();if(!net?
 }
 addEventListener('keydown',e=>{if(e.key==='Escape'&&picker)closePicker()});
 function allDestinations(){const active=G.nav?.list||[],saved=G.nav?.saved||[],legacy=G.s.way?[G.s.way]:[];return [...active,...saved,...legacy].filter((w,i,a)=>normalPoint(w)&&a.findIndex(q=>normalPoint(q)&&dist(q,w)<2)===i)}
-function destinations(title,go,extra=[],back){const pins=allDestinations(),choices=[...extra,...pins.map((w,i)=>[`📍 ${w.name||'Saved waypoint '+(i+1)} · ${Math.round(dist(w,here()))}m`,()=>go(w)]),['🗺 Pick on the map',()=>pickSpot(go,back)],...Object.entries(PLACES).filter(([,p])=>normalPoint(p.door)).map(([id,p])=>[p.name||id,()=>go(curb(id,p))])];if(back)choices.push(['‹ Back',back]);panel(title,pins.length?'Saved waypoints and your current route appear here. Pick a stop or a city address.':'Choose a city address or save a new map pin.',choices)}
+function destinations(title,go,extra=[],back){const active=waypoint(),pins=allDestinations(),mission=G.nav?.missionTarget,choices=[...extra,[normalPoint(active)?'📍 Current waypoint · '+(active.name||'Map waypoint'):'📍 Waypoint · choose on map',()=>normalPoint(active)?go(active):pickSpot(go,back)],...(normalPoint(mission)?[['★ Mission location (optional)',()=>go(mission)]]:[]),...pins.filter(w=>!normalPoint(active)||dist(w,active)>2).map((w,i)=>[`📍 ${w.name||'Saved waypoint '+(i+1)} · ${Math.round(dist(w,here()))}m`,()=>go(w)]),['🗺 Pick on the map',()=>pickSpot(go,back)],...Object.entries(PLACES).filter(([,p])=>normalPoint(p.door)).map(([id,p])=>[p.name||id,()=>go(curb(id,p))])];if(back)choices.push(['‹ Back',back]);panel(title,pins.length?'Saved waypoints and your current route appear here. Pick a stop or a city address.':'Choose a city address or save a new map pin.',choices)}
 function fareFor(service,to,from=here()){const s=services[service]||services.cabby;return (to==='cruise'?s.cruise:s.base+Math.round(dist(to,from)/s.rate))+(service==='nostep'&&wanted()?12:0)}
 function candidate(service,exclude=null){const p=here(),avail=cars.filter(c=>c!==exclude&&!c.dead&&!c.sinking&&!c.sunk&&!c.driverDisabled&&c.g?.parent&&c.g.visible!==false&&!c.kind?.bike&&!c.booking&&!c.partnerDriver&&!c.rideService&&(service==='cabby'?c.taxi:!c.taxi)&&c.driver);avail.sort((a,b)=>dist(a.g.position,p)-dist(b.g.position,p));let c=avail[0];if(!exclude&&c&&dist(c.g.position,p)<150)return c;
  // A limited local dispatch fallback keeps either app usable even if distant city traffic
@@ -69,12 +69,12 @@ function servicePanel(service){const opt=services[service],c=current(),b=booking
  if(c&&G.ride===c&&c.rideService===service)return ridePanel();
  const choices=[];if(b)choices.push([`${services[b.service].name} · ${b.wait?'waiting at the curb':'driver approaching'}`,()=>say('Driver '+Math.round(dist(b.c.g.position,here()))+'m away.',3)],['Cancel booking',()=>cancelBooking('Ride booking cancelled.')]);
  else if(c)choices.push(['Current ride controls',ridePanel]);
- else{if(service==='cabby'&&wanted())choices.push(['Police search active · unavailable',()=>say('Cabby cannot accept bookings during a search.')]);else choices.push(['Book a destination',()=>destinations(opt.name+' · Choose destination',to=>quote(service,to),[[`🌀 Cruise around · $${fareFor(service,'cruise')}`,()=>quote(service,'cruise')]],()=>servicePanel(service))]);}
+ else{if(service==='cabby'&&wanted())choices.push(['Police search active · unavailable',()=>say('Cabby cannot accept bookings during a search.')]);else choices.push([normalPoint(waypoint())?'📍 Book current waypoint':'📍 Book a waypoint',()=>normalPoint(waypoint())?quote(service,waypoint()):pickSpot(to=>quote(service,to),()=>servicePanel(service))],['Book a destination',()=>destinations(opt.name+' · Choose destination',to=>quote(service,to),[[`🌀 Cruise around · $${fareFor(service,'cruise')}`,()=>quote(service,'cruise')]],()=>servicePanel(service))]);}
  choices.push(['‹ Back to smartphone',()=>G.hustle?.open?.()]);panel(`${opt.icon} ${opt.name}`,service==='cabby'?'Regular city taxi. Refuses pickups during an active police search and will leave if violence occurs.':'Premium in-game transport. Accepts all city pickups, offers faster driving and charges a hazard surcharge if violence occurs.',choices)}
 function quote(service,to){const opt=services[service],fee=fareFor(service,to);panel(opt.name+' · Confirm ride',`${to==='cruise'?'Cruise around the city':to.name||'Map waypoint'} · $${fee} due when you board.`,[[`Confirm · $${fee}`,()=>callRide(service,to)],['‹ Choose another destination',()=>destinations(opt.name+' · Choose destination',p=>quote(service,p),[[`🌀 Cruise around · $${fareFor(service,'cruise')}`,()=>quote(service,'cruise')]],()=>servicePanel(service))]])}
 function style(c,name,speed,fee=0){if(c!==G.ride||c.rideService!=='nostep')return;if(G.s.cash<fee)return say('Not enough cash.');if(c.rideStyle!==name)G.s.cash-=fee;c.rideStyle=name;save();say('No Step · '+name+' driving selected.',3)}
 function ridePanel(){if(!G.playing)return;const c=current(),active=trip?.c===c,choices=[];
- if(c){choices.push(['📍 Follow saved waypoint',()=>destinations('Where to?',to=>destination(c,to),[],ridePanel)],['🌀 Just drive around',()=>cruise(c)]);if(c.rideService==='nostep'){choices.push(['Drive normal speed',()=>style(c,'normal',12)],['Drive faster · $5',()=>style(c,'fast',17,5)],['Drive wild · $10',()=>style(c,'wild',22,10)])}
+ if(c){const wp=waypoint();choices.push([normalPoint(wp)?'📍 Go to current waypoint · '+(wp.name||'Map waypoint'):'📍 Waypoint · choose on map',()=>normalPoint(wp)?destination(c,wp):pickSpot(to=>destination(c,to),ridePanel)],['📍 Follow saved waypoint',()=>destinations('Where to?',to=>destination(c,to),[],ridePanel)],['🌀 Just drive around',()=>cruise(c)]);if(c.rideService==='nostep'){choices.push(['Drive normal speed',()=>style(c,'normal',12)],['Drive faster · $5',()=>style(c,'fast',17,5)],['Drive wild · $10',()=>style(c,'wild',22,10)])}
  if(active&&G.car)choices.push(['✋ Stop auto-drive',()=>{stop(c);say('You have the wheel.')}]);if(G.side?.partnerOptions)choices.push(...G.side.partnerOptions(c));if(G.ride)choices.push(['🚪 End ride',()=>G.leaveRide?.()]);
  }else choices.push(['Cabby',()=>servicePanel('cabby')],['No Step',()=>servicePanel('nostep')]);
  choices.push(['🚗 My vehicles',mine],['🗺 Set waypoint',()=>pickSpot(to=>{if(c)destination(c,to);else{G.nav?.activate?.(to);say('Waypoint set.')}},ridePanel)]);panel(c?.rideService?`${services[c.rideService]?.name||'Ride'} · Driver controls`:'Route controls',null,choices)}
@@ -86,10 +86,20 @@ G.hooks.push(dt=>{sync();if(rideSave!==G.s){if(rideSave){cancelBooking();stop();
  if(trip?.follow){const w=waypoint(),g=trip.goal,c=trip.c;if(w&&(!g||dist(w,g)>.1)){destination(c,w);say('Changing course.',2)}else if(!w&&g)cruise(c,'Waypoint cleared. Cruising.')}
  if(trip){const c=trip.c,to=trip.pts[0];if(c.dead||c.driverDisabled||!c.g.visible){if(booking?.c===c)cancelBooking('Driver unavailable.');else{stop(c);if(G.ride===c)G.leaveRide?.()}}
  else if(!to){const done=trip.done;stop(c);done?.()}
- else{const speed=c.partnerDriver?18:c.rideService==='nostep'?({normal:12,fast:18,wild:23}[c.rideStyle]||12):12;const wild=c.rideService==='nostep'&&c.rideStyle==='wild',before={x:c.g.position.x,z:c.g.position.z};const result=G.traffic.stepVehicle(c,to,dt,Math.min(c.kind?.max||22,speed),{emergency:wild});if(wild&&result==='moving')G.traffic.manualCrossing?.(c,before,c.g.position);c.v=0;
+ else{const speed=c.partnerDriver?18:c.rideService==='nostep'?({normal:12,fast:18,wild:23}[c.rideStyle]||12):12;const wild=c.rideService==='nostep'&&c.rideStyle==='wild',before={x:c.g.position.x,z:c.g.position.z};const result=G.traffic.stepVehicle(c,to,dt,Math.min(c.kind?.max||22,speed),{emergency:wild,points:trip.pts});if(wild&&result==='moving')G.traffic.manualCrossing?.(c,before,c.g.position);c.v=0;
  if(result==='arrived'){trip.pts.shift();trip.stuck=0}
- else if(result==='blocked'||result==='obstacle'){trip.stuck+=dt;if(trip.stuck>(result==='blocked'?3:6)){const old=trip,avoid=result==='obstacle'?(G.traffic.parkedObstaclesNear?.(c.g.position,35,c)||[]):[],reroute=G.traffic.laneRoute(c.g.position,old.target||to,{avoid});if(reroute.length&&(old.retries||0)<2){trip.pts=reroute;trip.stuck=0;trip.retries=(old.retries||0)+1;say('Taking another street.',2)}else{const occupied=current()===c;if(booking?.c===c)cancelBooking('The road is blocked. No fare charged.');else{stop(c);say('Route blocked. Choose another destination.',3);if(occupied&&G.ride===c&&!c.partnerDriver)ridePanel()}}}}
- else if(result==='moving')trip.stuck=0}}
+ else if(result==='blocked'||result==='obstacle'||result==='waiting'&&['vehicle','intersection'].includes(c.trafficWaitReason)){
+  // Traffic changes continuously: a normal red/stop/pedestrian wait does not
+  // invalidate the fare. A stalled lane gets a bounded graph re-route, then
+  // retries rather than permanently cancelling an already-boarded rider.
+  trip.stuck+=dt;trip.totalStuck=(trip.totalStuck||0)+dt;const cooldown=result==='blocked'?3:result==='obstacle'?4:10;
+  if(trip.stuck>cooldown){const old=trip,avoid=G.traffic.parkedObstaclesNear?.(c.g.position,40,c)||[],reroute=G.traffic.laneRoute(c.g.position,old.target||to,{avoid});trip.stuck=0;
+   if(reroute.length&&(old.retries||0)<6){trip.pts=reroute;c.localBypass=null;trip.retries=(old.retries||0)+1;say('Taking another street.',2)}
+   else if(booking?.c===c&&old.totalStuck>65){cancelBooking('The road is blocked. No fare charged.')}
+   else if(old.retries!==0){old.retries=0;if(!old.warned&&current()===c){old.warned=true;say('Traffic blocked ahead. Driver is waiting for a safe opening.',3)}}
+  }}
+ else if(result==='waiting')trip.stuck=0
+ else if(result==='moving'){trip.stuck=0;trip.totalStuck=0;trip.retries=0;trip.warned=false}}}
  for(const c of garage)if(!c.dead){const r=G.s.garage[c.reg];if(r){r.x=c.g.position.x;r.z=c.g.position.z}}
  const w=waypoint();if(w)G.blips.push({x:w.x,z:w.z,c:'#c04bff'});if(booking)G.blips.push({x:booking.c.g.position.x,z:booking.c.g.position.z,c:services[booking.service]?.color||'#fbdf54'});if(track)G.blips.push({x:track.g.position.x,z:track.g.position.z,c:'#3dff6a'})});
 G.rideApp={drive,callCab,callRide,cruise,destination,stop,passengerFire,servicePanel,ridePanel,cancelBooking,get trip(){return trip},get booking(){return booking}};

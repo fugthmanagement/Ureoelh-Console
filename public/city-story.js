@@ -1,6 +1,6 @@
 // Doors, shops, games, the smartphone and the mission director.
-import {G,PLACES,panel,say,save} from './city3d.js?v=303';
-import {exchange} from './city-dialogue.js?v=303';
+import {G,PLACES,panel,say,save} from './city3d.js?v=304';
+import {exchange} from './city-dialogue.js?v=304';
 const die=()=>1+(Math.random()*6|0),S=()=>G.s,pay=(n,fn)=>{if(S().cash<n)return say('You need $'+n+'.');S().cash-=n;fn()};
 function bet(game){const s=S();pay(5,()=>{const a=game==='dice'?die()+die():2+(Math.random()*13|0),b=game==='dice'?die()+die():2+(Math.random()*13|0);
  if(a>b){s.cash+=11;s.rep++}else if(a===b)s.cash+=5;
@@ -8,7 +8,7 @@ function bet(game){const s=S();pay(5,()=>{const a=game==='dice'?die()+die():2+(M
 const again=(game,text)=>setTimeout(()=>panel(game==='dice'?'Dice Alley':'Card Room',text||'$5 a round, high number wins. Fictional cash.',[[game==='dice'?'Roll the dice ($5)':'Draw a card ($5)',()=>bet(game)]]),0);
 const DOORS={
  prison:()=>panel('County Lockup','You are not going back in there.',[]),
- phone:()=>{const clerk={id:'sae-clerk',name:'S.A.E. technician',job:'electronics technician',persona:'geek'};const choices=[['Ask why it is called S.A.E.',()=>say(exchange('sae.explain',{id:'player',name:'Mael',persona:'resident'},clerk),7)]];if(!S().phone)choices.push(['Buy smartphone — $45',()=>pay(45,()=>{S().phone=true;say('New phone. Tap 📱 to open it.')})]);choices.push(['Buy earbuds — $18',()=>pay(18,()=>{S().electronics??=[];S().electronics.push('Earbuds');say('Earbuds added to your electronics inventory.')})],['Buy power bank — $22',()=>pay(22,()=>{S().electronics??=[];S().electronics.push('Power bank');say('Power bank added to your electronics inventory.')})]);return panel('S.A.E. — Smart Ass Electronic','Phones, chargers and electronics. Smart devices, smarter attitude.',choices)},
+ phone:()=>{const clerk={id:'sae-clerk',name:'S.A.E. technician',job:'electronics technician',persona:'geek'};const choices=[['Ask why it is called S.A.E.',()=>say(exchange('sae.explain',{id:'player',name:'Mael',persona:'resident'},clerk),7)]];choices.push(...(G.devices?.shopChoices?.({reopen:()=>DOORS.phone()})||[]));return panel('S.A.E. — Smart Ass Electronic','Phones, chargers and electronics. Smart devices, smarter attitude.',choices)},
  clothes:()=>panel('Threads','Now wearing: '+S().fit,[['Streetwear — $25',()=>pay(25,()=>{S().fit='Streetwear';S().rep+=1;dress()})],['Designer fit — $80',()=>pay(80,()=>{S().fit='Designer';S().rep+=3;dress()})]]),
  store:()=>panel('Corner Store','Rain comes through here.',S().umbrella?[]:[['Buy umbrella — $12',()=>pay(12,()=>{S().umbrella=true;say('Umbrella ready.')})]]),
  dice:()=>G.dice?G.dice():again('dice'),cards:()=>G.poker?G.poker():again('cards'),

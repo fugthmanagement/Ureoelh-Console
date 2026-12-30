@@ -1,6 +1,6 @@
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=303';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=304';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=3';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
@@ -88,16 +88,16 @@ G.waterMotion={poseSwimmer,get diving(){return diving},get breath(){return breat
 let dogInit=false,biteT=0,petT=0;
 G.hooks.push((dt,t)=>{if(!G.playing)return;view();const h=G.hero.position;
  if(!dogInit){dogInit=true;setDog(S().dog)}
- if(!strays&&G.people?.length){strays=[];for(const n of G.people){if(strays.length>=5)break;if(n.angry||n.down)continue;const d=animal(strays.length%2?'pug':'shepherd');d.position.set(n.g.position.x+1,0,n.g.position.z);strays.push({g:d,owner:n})}}
- for(const s of strays||[]){const p=s.g.position,q=s.owner.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);s.g.visible=p.distanceTo(h)<80;if(!s.g.visible)continue;if(d>12){p.set(q.x+1,0,q.z)}else if(d>1.6){move(p,dx/d*Math.min(d,3.4*dt),dz/d*Math.min(d,3.4*dt));s.g.rotation.y=Math.atan2(dx,dz)}tickAnim(s.g,dt)
+ if(!strays&&G.people?.length){strays=[];for(const n of G.people){if(strays.length>=5)break;if(n.angry||n.down)continue;const d=animal(strays.length%2?'pug':'shepherd');d.position.set(n.g.position.x+1,0,n.g.position.z);strays.push({g:d,owner:n,ownerId:n.rid})}}
+ for(const s of strays||[]){if(!s.owner?.g?.parent){const owner=(G.people||[]).find(n=>n.rid===s.ownerId&&n.g?.parent);if(!owner){s.g.visible=false;continue}s.owner=owner;s.g.position.copy(owner.g.position);s.g.position.x+=1}if(s.owner.g.parent!==G.scene||!s.owner.g.visible||Math.abs(s.owner.g.position.y)>.7){s.g.visible=false;continue}const p=s.g.position,q=s.owner.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);s.g.visible=p.distanceTo(h)<80;if(!s.g.visible)continue;if(G.cityFixtures?.dogStep(s.g,dt,s.owner.g)){tickAnim(s.g,dt);continue}if(d>12){p.set(q.x+1,0,q.z)}else if(d>1.6){move(p,dx/d*Math.min(d,3.4*dt),dz/d*Math.min(d,3.4*dt));s.g.rotation.y=Math.atan2(dx,dz)}tickAnim(s.g,dt)
   if(!G.car&&p.distanceTo(h)<2.2)G.action={label:'Pet dog',run:()=>{say(`You pet ${s.owner.name}'s dog. Tail going crazy.`,2.5);petT=1.5;s.g.userData.anim='Idle'}}}
  if(mine){mine.visible=h.x<500&&!G.car;const p=mine.position,foe=(G.people||[]).find(n=>n.angry&&!n.down&&n.g.position.distanceTo(h)<16);mine.userData.anim=null;
-  if(foe&&mine.visible){const q=foe.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1;mine.rotation.y=Math.atan2(dx,dz);if(d>1.4)move(p,dx/d*8*dt,dz/d*8*dt);else{mine.userData.anim='Attack';if((biteT-=dt)<=0){biteT=.9;G.hurt(foe,22);say('Your dog is on them!',1)}}}
-  else crew.update(dt,t);tickAnim(mine,dt);if(!foe&&!G.car&&p.distanceTo(h)<2)G.action??={label:'Pet your dog',run:()=>say('Good dog.',2)}}
+  if(foe&&mine.visible){G.cityFixtures?.cancelObject(mine);const q=foe.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1;mine.rotation.y=Math.atan2(dx,dz);if(d>1.4)move(p,dx/d*8*dt,dz/d*8*dt);else{mine.userData.anim='Attack';if((biteT-=dt)<=0){biteT=.9;G.hurt(foe,22);say('Your dog is on them!',1)}}}
+  else if(!G.cityFixtures?.dogStep(mine,dt,G.hero))crew.update(dt,t);tickAnim(mine,dt);if(!foe&&!G.car&&p.distanceTo(h)<2)G.action??={label:'Pet your dog',run:()=>say('Good dog.',2)}}
  homePets();rooms.find(r=>r.id==='home')?.pets?.forEach(g=>tickAnim(g,dt));
  // Pet shop counter is now inside its live local storefront (city-buildings.js).
  pos+=dt*16;cars_.forEach((g,i)=>{const p=track(pos-i*10);g.position.set(p.x,8.8,p.z);g.rotation.y=p.h});
  if(riding){G.action={label:'Get off',run:()=>{const c=cars_[1].position,st=STATIONS.reduce((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)<Math.hypot(b.x-c.x,b.z-c.z)?a:b);riding=false;G.hero.visible=true;h.set(st.x,0,st.z)}};G.hero.visible=false}
  else if(!G.car)for(const s of STATIONS)if(Math.hypot(s.x-h.x,s.z-h.z)<4)G.action={label:'Ride train',run:()=>{riding=true}};
  swim(dt,t)});
-G.pets={setDog,petShop};
+G.pets={setDog,petShop,get dog(){return mine}};

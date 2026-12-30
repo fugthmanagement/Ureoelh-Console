@@ -1,7 +1,7 @@
 // Manhattan-style skyline, ATMs set into buildings, the military tank and random street encounters.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save} from './city3d.js?v=303';
-import {spawnCar} from './city-cars.js?v=303';
+import {G,say,panel,save} from './city3d.js?v=304';
+import {spawnCar} from './city-cars.js?v=304';
 const unit=new T.BoxGeometry(1,1,1),rnd=(a,b)=>a+Math.random()*(b-a);
 /* Real district meshes are the only skyline. The old procedural tower extensions
    and circular scatter were laid out for the pre-expansion map; they now overlap

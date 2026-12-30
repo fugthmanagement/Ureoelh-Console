@@ -1,7 +1,7 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=303';
+import {G} from './city3d.js?v=304';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);
@@ -32,35 +32,63 @@ function route(a,b,{finishOffRoad=false,avoid=[]}={}){const from=nearest(a,true)
 // Keep opposing traffic on separate lanes. At bends the offset lines are joined
 // inside the intersection, while the destination remains near its curb.
 function laneRoute(a,b,{avoid=[]}={}){const points=[{x:a.x,z:a.z},...route(a,b,{avoid})];if(points.length<2)return [];const out=[];for(let i=1;i<points.length;i++){const p=points[i-1],q=points[i],d=dist(p,q);if(d<.5)continue;const dx=q.x-p.x,dz=q.z-p.z,ox=-dz/d*2.3,oz=dx/d*2.3;if(d<8||Math.abs(dx)>.5&&Math.abs(dz)>.5){out.push(q);continue}const start={x:p.x+dx/d*Math.min(3,d/3)+ox,z:p.z+dz/d*Math.min(3,d/3)+oz},end={x:q.x-dx/d*Math.min(3,d/3)+ox,z:q.z-dz/d*Math.min(3,d/3)+oz};const last=out.at(-1)||a;if(free(last,start)&&free(start,end)){out.push(start,end)}else if(free(last,q))out.push(q)}return out.filter((p,i)=>i===0||dist(out[i-1],p)>.35)}
-const signals=new Map(),geo=new T.BoxGeometry(1,1,1),signalLoader=new GLTFLoader();let asset=null,loading=false,clock=0,walkMesh=null;const signalBuckets=new Map(),bucketKey=(x,z)=>Math.floor(x/44)+','+Math.floor(z/44);
+const signals=new Map(),stopSigns=new Map(),geo=new T.BoxGeometry(1,1,1),signalLoader=new GLTFLoader();let asset=null,loading=false,clock=0,walkMesh=null;const signalBuckets=new Map(),bucketKey=(x,z)=>Math.floor(x/44)+','+Math.floor(z/44);
 function nearSignals(p,r=25){const out=[];for(let x=Math.floor((p.x-r)/44);x<=Math.floor((p.x+r)/44);x++)for(let z=Math.floor((p.z-r)/44);z<=Math.floor((p.z+r)/44);z++)for(const s of signalBuckets.get(x+','+z)||[])if(Math.abs(s.x-p.x)<=r&&Math.abs(s.z-p.z)<=r)out.push(s);return out}
 function primitive(parent,mat,x,y,z,sx,sy,sz){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m}
 const digits=new Map();function timerMaterial(sec,green){const k=sec+':'+green;if(digits.has(k))return digits.get(k);const cv=document.createElement('canvas');cv.width=64;cv.height=48;const ctx=cv.getContext('2d');ctx.fillStyle='#101923';ctx.fillRect(0,0,64,48);ctx.fillStyle=green?'#66f290':'#ffcf53';ctx.font='bold 34px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(sec).padStart(2,'0'),32,24);const tex=new T.CanvasTexture(cv),mat=new T.SpriteMaterial({map:tex,depthTest:true});digits.set(k,mat);return mat}
 const gray=new T.MeshStandardMaterial({color:'#353840',roughness:.8}),black=new T.MeshStandardMaterial({color:'#1a1f25'}),white=new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.75});
-function addAsset(s){if(!asset)return;for(const corner of s.corners){if(corner.real)continue;const model=asset.clone(true);corner.group.add(model);corner.pole.visible=false;corner.real=true}}
+function addAsset(s){if(!asset||s.kind==='stop')return;for(const corner of s.corners){if(corner.real)continue;const model=asset.clone(true);corner.group.add(model);corner.pole.visible=false;corner.real=true}}
 function requestAsset(){if(loading)return;loading=true;signalLoader.load('./assets/models/post/traffic-light-2.glb',g=>{asset=g.scene;asset.updateMatrixWorld(true);const b=new T.Box3().setFromObject(asset),d=b.getSize(new T.Vector3()),center=b.getCenter(new T.Vector3()),scale=3.9/Math.max(.01,d.y);asset.scale.multiplyScalar(scale);asset.position.set(-center.x*scale,-b.min.y*scale,-center.z*scale);for(const s of signals.values())addAsset(s)},undefined,()=>{})}
-function addSignal(p){const s={x:p.x,z:p.z,phase:'ns',left:9+(Math.abs(p.x*3+p.z*7)%13),elapsed:0,queues:{ns:0,ew:0},corners:[]};signals.set(key(p),s);return s}
-function unmountSignal(s){for(const c of s.corners){G.scene.remove(c.group);for(const lamp of c.lamps)lamp.material.dispose()}s.corners.length=0;s.painted=null}
-function mountSignal(s){if(s.corners.length)return;const p=s;
+// Durable graph-local control objects; no hard-coded world positions. A quiet
+// three-way street can have a genuine stop sign while busy crossroads use lights.
+const controlKind=(p,n)=>((n.links.get(key(p))?.length||0)===3&&(Math.abs(p.x)>150||Math.abs(p.z)>150)&&Math.abs(Math.round(p.x*11+p.z*7))%3===0)?'stop':'signal';
+function addSignal(p,kind='signal',custom=false){const s={id:'traffic:'+key(p),kind,x:p.x,z:p.z,phase:kind==='stop'?'stop':'ns',left:9+(Math.abs(p.x*3+p.z*7)%13),elapsed:0,queues:{ns:0,ew:0},corners:[],custom,requests:new Map()};signals.set(key(p),s);if(kind==='stop')stopSigns.set(s.id,s);return s}
+function registerControl(p){if(!Number.isFinite(p?.x+p?.z)||!['stop','signal'].includes(p.kind))return null;const prev=signals.get(key(p));if(prev){unmountSignal(prev);stopSigns.delete(prev.id);reservations.delete(prev)}const s=addSignal(p,p.kind,true);signalGraph=null;rebuild();return s}
+let stopTex=null;
+function stopMaterial(){if(stopTex)return stopTex;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#be252b';g.beginPath();for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4,x=64+Math.cos(a)*59,y=64+Math.sin(a)*59;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fill();g.lineWidth=5;g.strokeStyle='#fff';g.stroke();g.font='bold 36px system-ui';g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText('STOP',64,62);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return stopTex=new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide})}
+const stopFace=new T.PlaneGeometry(1.08,1.08);
+function mountStop(s){for(const [dx,dz,dir] of [[-5.9,-7,'ns'],[5.9,7,'ns'],[-7,5.9,'ew'],[7,-5.9,'ew']]){const links=net().links.get(key(s))||[];if(links.length&&!links.some(p=>dir==='ns'?Math.sign(p.z-s.z)===Math.sign(dz):Math.sign(p.x-s.x)===Math.sign(dx)))continue;const g=new T.Group();g.position.set(s.x+dx,0,s.z+dz);g.rotation.y=dir==='ns'?(dz<0?Math.PI:0):(dx<0?-Math.PI/2:Math.PI/2);G.scene.add(g);primitive(g,gray,0,1.24,0,.09,2.48,.09);const face=new T.Mesh(stopFace,stopMaterial());face.position.set(0,2.55,0);g.add(face);g.userData.trafficControl=s.id;g.userData.trafficControlKind=s.kind;s.corners.push({group:g,lamps:[],dir,stop:true})}}
+
+function registerFixture(s,c,index){if(c.registryId||!G.cityFixtures?.registerObject)return;const id=s.id+':fixture:'+index;c.group.userData.trafficControl=s.id;c.group.userData.trafficControlKind=s.kind;c.registryId=id;G.cityFixtures.registerObject({id,type:s.kind==='stop'?'stop-sign':'traffic-light',mesh:c.group,passive:true,metadata:{controlId:s.id,axis:c.dir,request:'yield'},actions:{observe:{label:s.kind==='stop'?'Stop and yield':'Obey traffic signal',duration:.1,run:()=>true}}})}
+function unmountSignal(s){for(const c of s.corners){if(c.registryId)G.cityFixtures?.unregisterObject?.(c.registryId);G.scene.remove(c.group);for(const lamp of c.lamps)lamp.material.dispose()}s.corners.length=0;s.painted=null}
+function mountSignal(s){if(s.corners.length)return;if(s.kind==='stop')return mountStop(s);const p=s;
  // A separate visible head for each approach. Actual existing post mesh loads once and is cloned.
  for(const [dx,dz,dir] of [[7,-7,'ns'],[-7,7,'ns'],[-7,-7,'ew'],[7,7,'ew']]){const group=new T.Group();group.position.set(p.x+dx,0,p.z+dz);group.rotation.y=dir==='ns'?(dz<0?Math.PI:0):(dx<0?-Math.PI/2:Math.PI/2);G.scene.add(group);
- const pole=primitive(group,gray,0,1.7,0,.13,3.4,.13);primitive(group,black,0,3.48,.3,.54,1.26,.4);const lamps=['#e72d32','#e9bb34','#46e06f'].map((color,i)=>primitive(group,new T.MeshBasicMaterial({color}),0,3.92-.44*i,.52,.34,.32,.06));const timer=new T.Sprite(timerMaterial(Math.ceil(s.left),dir===s.phase));timer.position.set(0,2.52,.54);timer.scale.set(.55,.42,1);group.add(timer);s.corners.push({group,pole,lamps,dir,timer});}
+ const pole=primitive(group,gray,0,1.7,0,.13,3.4,.13);primitive(group,black,0,3.48,.3,.54,1.26,.4);const lamps=['#e72d32','#e9bb34','#46e06f'].map((color,i)=>primitive(group,new T.MeshBasicMaterial({color}),0,3.92-.44*i,.52,.34,.32,.06));const timer=new T.Sprite(timerMaterial(Math.ceil(s.left),dir===s.phase));timer.position.set(0,2.52,.54);timer.scale.set(.55,.42,1);group.add(timer);group.userData.trafficControl=s.id;group.userData.trafficControlKind=s.kind;s.corners.push({group,pole,lamps,dir,timer});}
  s.painted=null;addAsset(s)}
-let signalGraph=null;function rebuild(){const n=net(),intersections=n.nodes.filter(p=>dry(p.x,p.z)&&(n.links.get(key(p))?.length||0)>=3),keep=new Set(intersections.map(key));let changed=keep.size!==signals.size||[...keep].some(k=>!signals.has(k));for(const [k,s] of signals)if(!keep.has(k)){unmountSignal(s);signals.delete(k)}for(const p of intersections)if(!signals.has(key(p)))addSignal(p);
+let signalGraph=null;function rebuild(){const n=net(),intersections=n.nodes.filter(p=>dry(p.x,p.z)&&(n.links.get(key(p))?.length||0)>=3),keep=new Set(intersections.map(key));let changed=[...signals].some(([k,s])=>!s.custom&&!keep.has(k))||[...keep].some(k=>!signals.has(k))||!walkMesh;for(const [k,s] of signals)if(!keep.has(k)&&!s.custom){unmountSignal(s);stopSigns.delete(s.id);signals.delete(k)}for(const p of intersections)if(!signals.has(key(p)))addSignal(p,controlKind(p,n));
  if(changed||signalGraph!==n){signalGraph=n;signalBuckets.clear();for(const s of signals.values()){const k=bucketKey(s.x,s.z);(signalBuckets.get(k)||signalBuckets.set(k,[]).get(k)).push(s)}}
  if(changed){if(walkMesh)G.scene.remove(walkMesh);walkMesh=new T.InstancedMesh(geo,white,intersections.length*36);const o=new T.Object3D();let i=0;for(const p of intersections)for(const side of [-1,1])for(let j=-4;j<=4;j++){o.position.set(p.x+side*6.3,.04,p.z+j*1.25);o.scale.set(1.25,.03,.64);o.updateMatrix();walkMesh.setMatrixAt(i++,o.matrix);o.position.set(p.x+j*1.25,.04,p.z+side*6.3);o.scale.set(.64,.03,1.25);o.updateMatrix();walkMesh.setMatrixAt(i++,o.matrix)}walkMesh.instanceMatrix.needsUpdate=true;G.scene.add(walkMesh)}
  const h=(G.car?.g||G.ride?.g||G.hero).position;for(const s of nearSignals(h,125))if(dist(s,h)<125)mountSignal(s);requestAsset()}
 function signalAt(p){let best=null,d=Infinity;for(const s of nearSignals(p,10)){const gap=dist(s,p);if(gap<d){best=s;d=gap}}return d<9?best:null}
 function approach(p,yaw){const x=Math.sin(yaw),z=Math.cos(yaw),axis=Math.abs(x)>Math.abs(z)?'ew':'ns';let hit=null,d=Infinity;for(const s of nearSignals(p,26)){const dx=s.x-p.x,dz=s.z-p.z,f=dx*x+dz*z,side=Math.abs(dx*z-dz*x);if(f>=0&&f<25&&side<5&&f<d){hit=s;d=f}}return hit?{s:hit,axis,d}:null}
-function isGreen(s,axis){return s.phase===axis}
+function isGreen(s,axis){return s.kind!=='stop'&&s.phase===axis}
 function nextPhase(s){if(s.phase==='ns'||s.phase==='ew'){s.next=s.phase==='ns'?'ew':'ns';s.phase='yellow';s.left=2}else if(s.phase==='yellow'){s.phase='allred';s.left=1}else{const a=s.next||'ns',q=s.queues[a]||0,other=s.queues[a==='ew'?'ns':'ew']||0;s.phase=a;s.left=clamp(8+q*4-other*1.5,6,27);s.elapsed=0}}
 const stopHalf=9;const reservations=new Map();
 const liveVehicle=c=>!!c?.g?.parent&&c.g.visible!==false&&!c.dead&&!c.sinking&&!c.sunk;
 const inside=(s,p,r=stopHalf)=>Math.abs(p.x-s.x)<r&&Math.abs(p.z-s.z)<r;
-function releaseReservations(){for(const [s,c] of reservations){if(!liveVehicle(c)||!inside(s,c.g.position,stopHalf+.4))reservations.delete(s)}}
-function update(dt,vehicles){clock+=dt;releaseReservations();for(const s of signals.values()){s.queues.ns=s.queues.ew=0}for(const c of vehicles){if(!liveVehicle(c))continue;const a=approach(c.g.position,c.g.rotation.y);if(a&&a.d<22)a.s.queues[a.axis]++}
- const h=(G.car?.g||G.ride?.g||G.hero).position;for(const s of signals.values()){s.left-=dt;s.elapsed+=dt;if((s.phase==='ns'||s.phase==='ew')&&s.elapsed>=6){const q=s.queues[s.phase],other=s.queues[s.phase==='ns'?'ew':'ns'];if(!q&&other)s.left=Math.min(s.left,2)}if(s.left<=0)nextPhase(s);const d=dist(s,h),visible=d<125;if(visible&&!s.corners.length)mountSignal(s);else if(d>190&&s.corners.length)unmountSignal(s);for(const c of s.corners){c.group.visible=visible;if(visible){const sec=Math.max(0,Math.ceil(s.left)),tag=sec+':'+s.phase;if(c.timerTag!==tag){c.timerTag=tag;c.timer.material=timerMaterial(sec,c.dir===s.phase)}}}if(!visible||s.painted===s.phase)continue;s.painted=s.phase;for(const c of s.corners){const on=s.phase===c.dir?2:s.phase==='yellow'&&s.next!==c.dir?1:0;for(let i=0;i<c.lamps.length;i++){const palette=['#e72d32','#e9bb34','#46e06f'];c.lamps[i].material.color.set(palette[i]).multiplyScalar(on===i?1:.13)}}}}
-function canCross(from,to){const dx=to.x-from.x,dz=to.z-from.z,axis=Math.abs(dx)>Math.abs(dz)?'ew':'ns';if(Math.hypot(dx,dz)<.01)return true;for(const s of nearSignals(from,12)){const a=axis==='ew'?from.x-s.x:from.z-s.z,b=axis==='ew'?to.x-s.x:to.z-s.z,side=axis==='ew'?Math.abs(from.z-s.z):Math.abs(from.x-s.x);if(side>10||side<4||Math.abs(a)<5.8)continue;if(Math.abs(a)<9&&a*(b-a)<0){if(!isGreen(s,axis))return false;for(const c of G.cars||[])if(liveVehicle(c)&&dist(c.g.position,s)<8&&Math.abs(c.roll||c.v||0)>1)return false}}return true}
+function releaseReservations(){for(const [s,c] of reservations){if(!liveVehicle(c)||!inside(s,c.g.position,stopHalf+.4)||c.driverDisabled||c.parked&&G.rideApp?.trip?.c!==c&&G.car!==c&&G.ride!==c&&!c.responding)reservations.delete(s)}}
+function stopped(c){return Math.max(Math.abs(c.v||0),Math.abs(c.roll||0))<.22}
+function controlObservation(c,a,dt){const old=c.controlStop;if(!a||inside(a.s,c.g.position)||Math.abs(c.g.position[a.axis==='ew'?'x':'z']-a.s[a.axis==='ew'?'x':'z'])>stopHalf+1.4){if(old){old.s.requests.delete(c);if(old.arrived!==null&&inside(old.s,c.g.position))c.lastControlStop={...old,passedAt:clock}}c.controlStop=null;return}const {s,axis}=a,d=Math.abs(c.g.position[axis==='ew'?'x':'z']-s[axis==='ew'?'x':'z']);if(d<stopHalf-.05)return;let r=old;if(!r||r.s!==s||r.axis!==axis){if(r)r.s.requests.delete(c);r=c.controlStop={s,axis,held:0,arrived:null,lastObserved:-1};if(s.kind==='stop'||!isGreen(s,axis))G.events?.emit?.('traffic-control-request',{controlId:s.id,kind:s.kind,vehicleId:c.trafficId,axis,phase:s.phase})}if(r.lastObserved===clock)return;r.lastObserved=clock;if(stopped(c)){r.held+=dt;if(r.held>=.65&&r.arrived===null){r.arrived=clock;s.requests.set(c,r)}}else if(r.arrived===null)r.held=0;
+ // Once stopped, it may creep to the line without losing its completed stop.
+ if(r.arrived!==null&&clock-r.arrived>90){r.arrived=clock;s.requests.set(c,r)}
+}
+function rightTurn(s,axis,p,points){if(!Array.isArray(points))return false;const inbound=axis==='ns'?Math.sign(s.z-p.z):Math.sign(s.x-p.x),rightSign=axis==='ns'?-inbound:inbound;if(!rightSign)return false;
+ for(const q of points.slice(0,8)){const side=axis==='ns'?q.x-s.x:q.z-s.z,along=axis==='ns'?q.z-s.z:q.x-s.x;if(Math.abs(side)>=7&&Math.abs(along)<8)return Math.sign(side)===rightSign;if(Math.abs(along)>10&&Math.sign(along)===inbound)return false}return false
+}
+function controlPermit(c,s,axis,p,points,vehicles,emergency){if(emergency)return true;if(isGreen(s,axis))return true;const r=c.controlStop?.s===s?c.controlStop:c.lastControlStop?.s===s&&clock-c.lastControlStop.passedAt<8?c.lastControlStop:null;const held=r?.s===s&&r.axis===axis&&r.arrived!==null;if(!held)return false;
+ if(s.kind==='stop'){for(const [v,q] of s.requests){if(v!==c&&liveVehicle(v)&&q.s===s&&q.arrived!==null&&(q.arrived<r.arrived||q.arrived===r.arrived&&String(v.trafficId)<String(c.trafficId))&&!inside(s,v.g.position)&&dist(v.g.position,s)<12)return false}return true}
+ // Right on red is an optional in-game rule: stop completely and yield to
+ // approaching live traffic and real pedestrians. Never turn during yellow.
+ if(G.s.settings?.rightOnRed===false||!['ns','ew'].includes(s.phase)||!rightTurn(s,axis,p,points))return false;
+ if(vehicles.some(v=>v!==c&&liveVehicle(v)&&!parkedObstacle(v)&&dist(v.g.position,s)<18&&Math.max(Math.abs(v.roll||0),Math.abs(v.v||0))>.8))return false;
+ if((G.people||[]).some(n=>!n.vehicle&&n.g?.parent===G.scene&&n.g.visible!==false&&Math.abs(n.g.position.y||0)<1.8&&dist(n.g.position,s)<9))return false;
+ if(!G.car&&!G.ride&&dist(G.hero.position,s)<9&&Math.abs(G.hero.position.y||0)<1.8)return false;
+ return true
+}
+function update(dt,vehicles){clock+=dt;releaseReservations();for(const s of signals.values()){s.queues.ns=s.queues.ew=0}for(const c of vehicles){if(!liveVehicle(c)){if(c.controlStop)c.controlStop.s.requests.delete(c);c.controlStop=null;continue}const a=approach(c.g.position,c.g.rotation.y);if(a&&a.d<22)a.s.queues[a.axis]++;if(c.controlStop&&a&&c.controlStop.s===a.s&&a.axis!==c.controlStop.axis&&Math.abs(c.g.position[c.controlStop.axis==='ew'?'x':'z']-a.s[c.controlStop.axis==='ew'?'x':'z'])>stopHalf-.05)controlObservation(c,{s:a.s,axis:c.controlStop.axis},dt);else controlObservation(c,a,dt)}
+ const h=(G.car?.g||G.ride?.g||G.hero).position;for(const s of signals.values()){if(s.kind!=='stop'){s.left-=dt;s.elapsed+=dt;if((s.phase==='ns'||s.phase==='ew')&&s.elapsed>=6){const q=s.queues[s.phase],other=s.queues[s.phase==='ns'?'ew':'ns'];if(!q&&other)s.left=Math.min(s.left,2)}if(s.left<=0)nextPhase(s)}const d=dist(s,h),visible=d<125;if(visible&&!s.corners.length)mountSignal(s);else if(d>190&&s.corners.length)unmountSignal(s);for(const [index,c] of s.corners.entries()){c.group.visible=visible;if(visible)registerFixture(s,c,index);if(visible&&!c.stop){const sec=Math.max(0,Math.ceil(s.left)),tag=sec+':'+s.phase;if(c.timerTag!==tag){c.timerTag=tag;c.timer.material=timerMaterial(sec,c.dir===s.phase)}}}if(!visible||s.kind==='stop'||s.painted===s.phase)continue;s.painted=s.phase;for(const c of s.corners){const on=s.phase===c.dir?2:s.phase==='yellow'&&s.next!==c.dir?1:0;for(let i=0;i<c.lamps.length;i++){const palette=['#e72d32','#e9bb34','#46e06f'];c.lamps[i].material.color.set(palette[i]).multiplyScalar(on===i?1:.13)}}}}
+function canCross(from,to){const dx=to.x-from.x,dz=to.z-from.z,axis=Math.abs(dx)>Math.abs(dz)?'ew':'ns';if(Math.hypot(dx,dz)<.01)return true;for(const s of nearSignals(from,12)){const a=axis==='ew'?from.x-s.x:from.z-s.z,b=axis==='ew'?to.x-s.x:to.z-s.z,side=axis==='ew'?Math.abs(from.z-s.z):Math.abs(from.x-s.x);if(side>10||side<4||Math.abs(a)<5.8)continue;if(Math.abs(a)<9&&a*(b-a)<0){if(s.kind!=='stop'&&!isGreen(s,axis))return false;for(const c of G.cars||[])if(liveVehicle(c)&&dist(c.g.position,s)<8&&Math.abs(c.roll||c.v||0)>1)return false}}return true}
 function shouldStop(p,yaw,{emergency=false}={}){const a=approach(p,yaw);if(!a||inside(a.s,p)||a.d>stopHalf+4)return false;return !emergency&&!isGreen(a.s,a.axis)}
 // Swept intersection entry: a diagonal turning waypoint must obey the signal on
 // the street it enters FROM, not the instantaneous facing angle. Cars already
@@ -68,36 +96,80 @@ function shouldStop(p,yaw,{emergency=false}={}){const a=approach(p,yaw);if(!a||i
 function entry(p,q,s,r=stopHalf){if(inside(s,p,r)||!inside(s,q,r))return null;const dx=q.x-p.x,dz=q.z-p.z;let enter=0,axis=null;
  for(const [v,d,c,a] of [[p.x,dx,s.x,'ew'],[p.z,dz,s.z,'ns']]){if(Math.abs(v-c)<r)continue;if(Math.abs(d)<1e-9)return null;const edge=c+(v<c?-r:r),t=(edge-v)/d;if(t<0||t>1)return null;if(t>=enter){enter=t;axis=a}}
  return axis?{axis,t:Math.max(0,Math.min(1,enter))}:null}
-function gateStep(c,p,q,vehicles,{emergency=false}={}){for(const s of nearSignals(p,stopHalf+dist(p,q)+1)){const e=entry(p,q,s);if(!e)continue;const holder=reservations.get(s);const occupied=vehicles.some(v=>v!==c&&liveVehicle(v)&&inside(s,v.g.position,6.6)&&(!v.parked||Math.abs(v.roll||v.v||0)>0.1));if((!emergency&&!isGreen(s,e.axis))||(holder&&holder!==c)||occupied){const t=Math.max(0,e.t-.03);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,blocked:true,signal:s,axis:e.axis}}
- reservations.set(s,c);return {...q,blocked:false,signal:s,axis:e.axis}}return {...q,blocked:false}}
+function gateStep(c,p,q,vehicles,{emergency=false,points=[],dt=0}={}){for(const s of nearSignals(p,stopHalf+dist(p,q)+1)){const e=entry(p,q,s);if(!e)continue;const holder=reservations.get(s);controlObservation(c,{s,axis:e.axis},dt);
+ // A vehicle already inside never needs a second reservation. Stopped/static
+ // obstructions are dealt with by physical clearance, not a phantom occupancy.
+ const occupied=vehicles.some(v=>v!==c&&liveVehicle(v)&&inside(s,v.g.position,6.6)&&(!parkedObstacle(v)||Math.abs(v.roll||v.v||0)>.4));
+ const permitted=controlPermit(c,s,e.axis,p,points,vehicles,emergency);
+ if(!permitted||(holder&&holder!==c)||occupied){const t=Math.max(0,e.t-.03);return{x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,blocked:true,signal:s,axis:e.axis,reason:!permitted?(s.kind==='stop'?'stop-sign':'signal'):'intersection'}}
+ reservations.set(s,c);s.requests.delete(c);G.events?.emit?.('traffic-control-release',{controlId:s.id,kind:s.kind,vehicleId:c.trafficId,axis:e.axis,override:emergency});if(c.controlStop?.s===s){c.lastControlStop={...c.controlStop,passedAt:clock};c.controlStop=null}return {...q,blocked:false,signal:s,axis:e.axis}}
+ return {...q,blocked:false}}
 
-const parkedObstacle=c=>c.parked||c.driverDisabled||(!c.driver&&G.car!==c&&G.ride!==c&&!c.responding);
+
+const parkedObstacle=c=>c.driverDisabled||c.parked&&G.rideApp?.trip?.c!==c&&G.car!==c&&G.ride!==c&&!c.responding||(!c.driver&&G.car!==c&&G.ride!==c&&!c.responding);
 function aheadBlock(c,p,yaw,vehicles,range=8){const fx=Math.sin(yaw),fz=Math.cos(yaw);let hit=null;for(const o of vehicles){if(o===c||!liveVehicle(o))continue;const dx=o.g.position.x-p.x,dz=o.g.position.z-p.z,f=dx*fx+dz*fz;if(f>0&&f<Math.max(3.5,range)&&Math.abs(dx*fz-dz*fx)<2.4&&(!hit||f<hit.f))hit={vehicle:o,f,kind:parkedObstacle(o)?'obstacle':'waiting'}}
  if(hit)return hit;if(!free(p,{x:p.x+fx*range,z:p.z+fz*range},.8))return {kind:'blocked'};return null}
 function clearAhead(c,p,yaw,vehicles,range=8){return !aheadBlock(c,p,yaw,vehicles,range)}
-function parkedObstaclesNear(p,range=35,except=null){return (G.cars||[]).filter(c=>c!==except&&liveVehicle(c)&&parkedObstacle(c)&&dist(c.g.position,p)<range).map(c=>({x:c.g.position.x,z:c.g.position.z,radius:4.4}))}
+function parkedObstaclesNear(p,range=35,except=null){return [...(G.cars||[]),...(G.trafficPolice||[]),...(G.emergencyServices?.vehicles||[])].filter(c=>c!==except&&liveVehicle(c)&&parkedObstacle(c)&&dist(c.g.position,p)<range).map(c=>({x:c.g.position.x,z:c.g.position.z,radius:4.4}))}
 function pedestrianRisk(p,yaw,range=7){const fx=Math.sin(yaw),fz=Math.cos(yaw);let hit=null;const consider=q=>{const dx=q.x-p.x,dz=q.z-p.z,f=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);if(f>=0&&f<range&&side<2.35&&(!hit||f<hit.f))hit={f,side,position:q}};
  // Only real street bodies, never invisible/off-duty people or a seated driver's local coordinates.
- for(const n of G.people||[])if(!n.vehicle&&n.g?.parent===G.scene&&n.g.visible!==false&&n.g.position.x<500)consider(n.g.position);
- if(!G.car&&!G.ride&&G.hero.position.x<500)consider(G.hero.position);return hit;}
+ for(const n of G.people||[])if(!n.vehicle&&n.g?.parent===G.scene&&n.g.visible!==false&&n.g.position.x<500&&Math.abs((n.g.position.y||0)-(p.y||0))<1.6)consider(n.g.position);
+ if(!G.car&&!G.ride&&G.hero.position.x<500&&Math.abs((G.hero.position.y||0)-(p.y||0))<1.6)consider(G.hero.position);return hit;}
 function pedestrianAhead(p,yaw,range=7){return !!pedestrianRisk(p,yaw,range)}
-function stepVehicle(c,to,dt,speed=12,{emergency=false}={}){const p=c.g.position,d=dist(p,to);if(c.sunk||c.sinking||!dry(p.x,p.z)){c.roll=0;return 'blocked'}if(c.policeHold>0&&!emergency){c.roll=0;return 'waiting'}if(d<.35)return 'arrived';const yaw=Math.atan2(to.x-p.x,to.z-p.z),vehicles=[...(G.cars||[]),...(G.trafficPolice||[])],near=Math.min(Math.max(5,3+speed*.42),d+1);c.g.rotation.y=yaw;
- // Look beyond a nearby route waypoint; the bumper still extends past it. A late pedestrian
- // entering inside the bonnet while the car is already fast can still suffer a genuine impact.
- const risk=pedestrianRisk(p,yaw,Math.max(4,Math.min(12,3+speed*.46)));if(risk){const late=risk.f<1.65&&Math.abs(c.roll||0)>7;if(!late){c.roll=0;return 'waiting'}speed=Math.max(0,Math.abs(c.roll)-18*dt);if(speed<5){c.roll=0;return 'waiting'}}
- const block=aheadBlock(c,p,yaw,vehicles,Math.min(near,d));if(block){if(block.kind!=='waiting'){c.roll=0;return block.kind}const gap=c.kind?.bike?2.6:4.15;speed=Math.min(speed,Math.max(0,(block.f-gap)*2));if(speed<.4){c.roll=0;return 'waiting'}}
- // Smooth acceleration on an open lane, and brake for the stop line before entering the box.
- const a=approach(p,yaw);if(a&&!inside(a.s,p)&&!emergency&&!isGreen(a.s,a.axis))speed=Math.min(speed,Math.max(.8,Math.sqrt(Math.max(0,a.d-stopHalf)*14)));
- speed=Math.min(speed,Math.abs(c.roll||0)+Math.max(.45,9*dt));const n=Math.min(d,speed*dt);const raw={x:p.x+Math.sin(yaw)*n,z:p.z+Math.cos(yaw)*n},q=gateStep(c,p,raw,vehicles,{emergency});if(!free(p,q)){c.roll=0;return 'blocked'}const actual=dist(p,q);p.x=q.x;p.z=q.z;c.roll=actual/Math.max(dt,.001);if(q.blocked){c.roll=0;return 'waiting'}return 'moving'}
+// Find a short, drivable dogleg around a genuinely stationary obstruction.
+// Never teleport, push or steer through bodies. No opposing-lane pass unless
+// the complete sampled path is clear; moving traffic and walkers keep priority.
+function segmentClear(c,a,b,vehicles){if(!free(a,b,c.kind?.bike?.72:1.05))return false;
+ const length=dist(a,b),yaw=Math.atan2(b.x-a.x,b.z-a.z);if(pedestrianRisk(a,yaw,length+1.1))return false;
+ for(const v of vehicles){if(v===c||!liveVehicle(v))continue;const p=v.g.position,r=c.kind?.bike||v.kind?.bike?1.95:2.85;
+  if(dist(projection(p,a,b),p)<r&&!(dist(a,p)<r&&dist(b,p)>dist(a,p)+.5&&dist({x:a.x+(b.x-a.x)*.18,z:a.z+(b.z-a.z)*.18},p)>dist(a,p)))return false;
+  // Do not treat a moving oncoming car as stationary during the bypass.
+  const speed=Math.abs(v.roll||v.v||0);if(speed>2){const q={x:p.x+Math.sin(v.g.rotation.y)*Math.min(8,speed*.9),z:p.z+Math.cos(v.g.rotation.y)*Math.min(8,speed*.9)};if(dist(projection(q,a,b),q)<r+1)return false}
+ }return true
+}
+function bypass(c,p,to,block,vehicles){if(!block?.vehicle||Math.abs(block.vehicle.roll||block.vehicle.v||0)>1.05)return null;
+ const d=dist(p,to),fx=(to.x-p.x)/d,fz=(to.z-p.z)/d,f=block.f;if(d<f+3.1||d<5||f<.15)return null;
+ const first=Math.min(1.15,Math.max(.05,f-2.8)),past=Math.min(d-.25,f+3.4);
+ for(const side of [1,-1]){const shift=side*3.7,ox=-fz*shift,oz=fx*shift,pts=[{x:p.x+fx*first+ox,z:p.z+fz*first+oz,y:p.y},{x:p.x+fx*past+ox,z:p.z+fz*past+oz,y:p.y},{x:p.x+fx*Math.min(d,past+2.9),z:p.z+fz*Math.min(d,past+2.9),y:p.y}];
+  if(pts.some(q=>!nearest(q)||dist(q,nearest(q).q)>5.3))continue;const nodes=[p,...pts];if(nodes.slice(1).every((q,i)=>segmentClear(c,nodes[i],q,vehicles)))return pts
+ }return null
+}
+function wait(c,reason,dt,result='waiting'){c.roll=0;c.trafficWaitReason=reason;c.trafficWait=(c.trafficWait||0)+dt;return result}
+function stepVehicle(c,to,dt,speed=12,{emergency=false,points=[]}={}){const p=c.g.position,vehicles=[...(G.cars||[]),...(G.trafficPolice||[]),...(G.emergencyServices?.vehicles||[])];
+ if(c.sunk||c.sinking||!dry(p.x,p.z))return wait(c,'blocked',dt,'blocked');if(c.policeHold>0&&!emergency)return wait(c,'police',dt);
+ const id=key(to);if(c.localBypass?.id!==id)c.localBypass=null;let detour=c.localBypass,goal=detour?.pts[0]||to,d=dist(p,goal);
+ if(d<.35){if(detour){detour.pts.shift();if(!detour.pts.length)c.localBypass=null;return 'moving'}c.trafficWaitReason=null;c.trafficWait=0;return 'arrived'}
+ let yaw=Math.atan2(goal.x-p.x,goal.z-p.z);const near=Math.min(Math.max(5,3+speed*.42),d+1);c.g.rotation.y=yaw;
+ // A turn uses its street of entry; once inside the intersection, clear it even
+ // if the light changes. Wait for an actual crossing pedestrian, not a mere
+ // camera-proximity trigger or a resident upstairs.
+ const risk=pedestrianRisk(p,yaw,Math.max(4,Math.min(12,3+speed*.46)));if(risk){const late=!detour&&risk.f<1.65&&Math.abs(c.roll||0)>7;if(!late)return wait(c,'pedestrian',dt);speed=Math.max(0,Math.abs(c.roll)-18*dt);if(speed<5)return wait(c,'pedestrian',dt)}
+ const block=aheadBlock(c,p,yaw,vehicles,Math.min(near,d));if(block){const gap=c.kind?.bike?2.6:4.15;
+  const mayBypass=!detour&&(block.kind==='obstacle'||block.kind==='waiting'&&(c.trafficWait||0)>2.3&&!!signalAt(p));
+  if(mayBypass){const pts=bypass(c,p,to,block,vehicles);if(pts){c.localBypass={id,pts};return wait(c,'detour',dt,'moving')}}
+  if(block.kind!=='waiting'){if(detour)c.localBypass=null;return wait(c,block.kind,dt,block.kind)}
+  speed=Math.min(speed,Math.max(0,(block.f-gap)*2));if(speed<.4)return wait(c,'vehicle',dt)
+ }
+ const a=approach(p,yaw);if(a&&!inside(a.s,p)&&!emergency&&!isGreen(a.s,a.axis)&&!controlPermit(c,a.s,a.axis,p,points,vehicles,false))speed=Math.min(speed,Math.max(.65,Math.sqrt(Math.max(0,a.d-stopHalf)*14)));
+ if(detour)speed=Math.min(speed,3.8);
+ speed=Math.min(speed,Math.abs(c.roll||0)+Math.max(.45,9*dt));const n=Math.min(d,speed*dt),raw={x:p.x+Math.sin(yaw)*n,z:p.z+Math.cos(yaw)*n},q=gateStep(c,p,raw,vehicles,{emergency,points,dt});
+ if(!free(p,q,c.kind?.bike?.72:.88))return wait(c,'blocked',dt,'blocked');
+ const actual=dist(p,q);p.x=q.x;p.z=q.z;c.roll=actual/Math.max(dt,.001);if(q.blocked)return wait(c,q.reason||'signal',dt);
+ c.trafficWait=0;c.trafficWaitReason=null;return 'moving'
+}
 // Cameras watch the actual stop line, not proximity to a red light. Entering on green/yellow
 // and leaving during red, reversing away, or stopping before the crosswalk does not issue a notice.
 function manualCrossing(c,p,q){if(!c||c.dead||dist(p,q)<.015)return null;
+ const pending=c.manualRed;if(pending){if(!inside(pending.s,q,8)){c.manualRed=null;if(rightTurn(pending.s,pending.axis,pending.from,[q])||((pending.axis==='ns'?q.z-pending.s.z:q.x-pending.s.x)*pending.inbound)<-6)return null;return incident('red-light',c,null,{source:'camera',signal:{x:pending.s.x,z:pending.s.z,axis:pending.axis},phase:pending.phase})||null}return null}
  for(const sig of nearSignals(p,7+dist(p,q))){const crossed=entry(p,q,sig,6.0);if(!crossed)continue;
+  if(sig.kind==='stop'){const r=c.controlStop?.s===sig?c.controlStop:c.lastControlStop?.s===sig&&clock-c.lastControlStop.passedAt<8?c.lastControlStop:null;if(r?.s===sig&&r.arrived!==null)return null;return incident('stop-sign',c,null,{source:'traffic-control',signal:{x:sig.x,z:sig.z,axis:crossed.axis},phase:'stop'})||null}
   const yellow=sig.phase==='yellow'&&sig.next!==crossed.axis;if(isGreen(sig,crossed.axis)||yellow)return null;
+  const inbound=crossed.axis==='ns'?Math.sign(sig.z-p.z):Math.sign(sig.x-p.x),exit=crossed.axis==='ns'?{x:sig.x-inbound*9,z:sig.z}:{x:sig.x,z:sig.z+inbound*9};
+  if(controlPermit(c,sig,crossed.axis,p,[exit],[...(G.cars||[]),...(G.trafficPolice||[])],false)){c.manualRed={s:sig,axis:crossed.axis,inbound,from:{x:p.x,z:p.z},phase:sig.phase};return null}
   const event=incident('red-light',c,null,{source:'camera',signal:{x:sig.x,z:sig.z,axis:crossed.axis},phase:sig.phase});return event||null;
  }return null
 }
 const recent=new Map();let seq=0;
 function incident(kind,c,other=null,details={}){if(recent.size>240)for(const [k,t] of recent)if(clock-t>60)recent.delete(k);const id=c.driverRecord?.id??c.trafficId??'unknown',victim=other?.driverRecord?.id??other?.trafficId??other?.rid??'none',k=kind+':'+(c.trafficId??id)+':'+victim+(details.signal?':'+details.signal.x+','+details.signal.z:'');if(clock-(recent.get(k)??-999)<10)return false;recent.set(k,clock);const p=c.g.position,playerResponsible=G.car===c;const data={kind,eventId:Date.now().toString(36)+'-'+(++seq),registeredOwnerId:c.reg!=null?'player':c.registeredOwnerId??(c.driverRecord?.id??null),driverId:playerResponsible?'player':id,playerResponsible,playerDriver:playerResponsible,x:p.x,z:p.z,position:{x:p.x,z:p.z},otherId:victim,vehicleId:c.trafficId,amount:kind==='red-light'?80:kind==='collision'?150:100,...details};G.events?.emit('trafficIncident',data);G.events?.emit('traffic-incident',{...data,vehicle:c,other});return data}
-G.traffic={signals,net,route,laneRoute,nearest,free,dry,edgeClear,rebuild,update,approach,signalAt,isGreen,canCross,shouldStop,clearAhead,parkedObstaclesNear,pedestrianAhead,pedestrianRisk,stepVehicle,gateStep,reservations,incident,manualCrossing,get time(){return clock}};
+G.traffic={signals,controls:signals,stopSigns,registerControl,net,route,laneRoute,nearest,free,dry,edgeClear,rebuild,update,approach,signalAt,isGreen,canCross,shouldStop,clearAhead,parkedObstaclesNear,pedestrianAhead,pedestrianRisk,stepVehicle,gateStep,rightTurn,controlPermit,reservations,incident,manualCrossing,get time(){return clock}};
 let refresh=0;G.hooks.push(dt=>{if((refresh-=dt)<=0){refresh=3;rebuild()}}); 

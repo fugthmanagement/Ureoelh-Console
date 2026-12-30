@@ -1,5 +1,5 @@
 // GTA-style full screen map: pauses the game, drag to pan, pinch or +/- to zoom, tap to set or remove waypoints.
-import {G,PLACES,say,save} from './city3d.js?v=303';
+import {G,PLACES,say,save} from './city3d.js?v=304';
 const HALF=166,ICON={prison:'🚓',phone:'📱',clothes:'👕',store:'🏪',dice:'🎲',cards:'🃏',court:'⚖️',home:'🏠',guns:'🔫',hospital:'🏥',chop:'🔧',diner:'🍔'};
 const css=document.createElement('style');css.textContent=`#bigmap{position:fixed;inset:0;z-index:60;background:#0b1a26;touch-action:none;font:700 13px system-ui;color:#fff}#bigmap[hidden]{display:none}#bigmap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #bigmap .side{position:absolute;right:0;top:0;bottom:0;width:min(230px,38vw);background:#000b;overflow:auto;padding:8px;touch-action:pan-y}#bigmap .side button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #fff2;border-radius:0;padding:10px 6px;color:#fff;font:700 12px system-ui}
@@ -38,7 +38,7 @@ function draw(){if(root.hidden||!root.isConnected)return;G.nav?.refresh?.();W=cv
  (G.nav?.list||[]).forEach((w,i)=>{text('📍',sx(w.x),sz(w.z)-8,22);text(String(i+1),sx(w.x),sz(w.z)+8,11)});
  const p=me(),a=G.hero.rotation.y;g.save();g.translate(sx(p.x),sz(p.z));g.rotate(-a+Math.PI);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.fill();g.stroke();g.restore()}
 function list(){side.replaceChildren();const head=t=>{const h=document.createElement('h4');h.textContent=t;side.append(h)},add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;side.append(b)},look=(x,z)=>{cx=x;cz=z;zoom=Math.max(zoom,2.2);draw()};
- const t=G.objective;head('MISSION');add('★ '+(t?.text||'Free roam'),()=>{const p=t?.at?PLACES[t.at]?.door:t;if(p?.x!==undefined)look(p.x,p.z)});
+ const t=G.objective;head('MISSION · OPTIONAL');add('★ '+(t?.text||'Free roam'),()=>{const p=G.nav?.missionTarget;if(p){look(p.x,p.z);G.nav.activate(p,{replaceCurrent:true});list();draw()}});
  if((G.nav?.list||[]).length){head('ACTIVE ROUTE');G.nav.list.forEach((w,i)=>{add(`📍 ${i+1} · ${w.name||'Waypoint'} · ${Math.round(Math.hypot(w.x-me().x,w.z-me().z))}m`,()=>{look(w.x,w.z);G.nav.activate(w);list();draw()});add(`× Remove stop ${i+1}`,()=>{G.nav.remove(i);list();draw()})})}
  if((G.nav?.saved||[]).length){head('SAVED PINS');G.nav.saved.forEach((w,i)=>{add(`◇ ${w.name||'Saved pin'}`,()=>{look(w.x,w.z);G.nav.activate(w);list();draw()});add('× Forget saved pin',()=>{G.nav.forget(i);list();draw()})})}
 

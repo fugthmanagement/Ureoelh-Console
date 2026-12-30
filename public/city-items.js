@@ -1,6 +1,6 @@
 // One three-page wheel: equipment, backpack and the fictional city economy.
-import {G,say,save} from './city3d.js?v=303';
-import {BANKS,COMPANIES,wallet,totals,openAccount,transfer,trade,marketEvent} from './city-economy.js?v=303';
+import {G,say,save} from './city3d.js?v=304';
+import {BANKS,COMPANIES,wallet,totals,openAccount,transfer,trade,marketEvent} from './city-economy.js?v=304';
 const btn=document.createElement('button');btn.id='itemsWheelBtn';btn.textContent='Backpack / Wallet';document.getElementById('acts').append(btn);
 const wheel=document.createElement('div');wheel.id='cityUnifiedWheel';wheel.hidden=true;wheel.style.cssText='position:fixed;inset:0;z-index:54;background:#050915c9;display:grid;place-items:center';document.body.append(wheel);
 const style=document.createElement('style');style.textContent=`
@@ -49,14 +49,14 @@ function weapons(body){
 }
 function use(body,label,fn){button(body,label,()=>{close();fn()})}
 function backpack(body){const s=G.s,grid=el('div','wheel-grid');body.append(el('div','','Personal items and services'),grid);
- use(grid,s.phone?'📱 Smartphone':'📟 Old phone',()=>s.phone?G.hustle?.open?.():G.oldPhone?.());
+ G.devices?.normalize?.();use(grid,s.phone?'📱 Smartphone':'📟 Old phone',()=>G.devices?.openPhone?.());
  if(s.umbrella||s.owned?.includes('Umbrella'))use(grid,s.weapon==='Umbrella'?'☂️ Put umbrella away':'☂️ Equip umbrella',()=>{if(G.car||G.ride)return say('Leave the vehicle first.');G.s.weapon=s.weapon==='Umbrella'?'Fists':'Umbrella';save()});
  use(grid,'🧾 Citations',()=>G.hustle?.citations?.());use(grid,'📋 Contracts',()=>G.contracts?.open?.());if(s.phone)use(grid,'📦 Stash',()=>G.hustle?.stash?.());
  use(grid,G.handsUp?'Lower hands':'Raise hands',()=>{G.handsUp=!G.handsUp});use(grid,'Wave',()=>G.wave=2);
- const items=el('div','wheel-card'),pockets=s.items||[];items.append(el('b','','Pocket contents · '+pockets.length));const counts=new Map();for(const it of pockets){const a=counts.get(it.name)||{item:it,n:0};a.n++;counts.set(it.name,a)}for(const [name,{item,n}] of counts){items.append(el('div','',name+' × '+n));if(item.type==='food')button(items,'Eat '+name,()=>{const i=s.items.indexOf(item);if(i>=0){s.items.splice(i,1);s.hp=Math.min(100,(s.hp??100)+(Number(item.hp)||10));save();render();say('Ate '+name)}})}if(!counts.size)items.append(el('small','','No loose items. Shop for food and supplies.'));body.append(items);
- const stuff=el('div','wheel-card');stuff.append(el('b','','Your belongings'),el('span','',s.fit||'Release fit'),el('span','','Electronics: '+(s.electronics?.length?s.electronics.join(', '):'None')));body.append(stuff)
+ const items=el('div','wheel-card'),pockets=s.items||[];items.append(el('b','','Physical inventory · '+pockets.length+'/'+(G.devices?.capacity?.()||4)+' slots'),el('span','','Wallet · Cash $'+Math.max(0,Math.floor(s.cash||0))));const counts=new Map();for(const it of pockets){const a=counts.get(it.name)||{item:it,n:0};a.n++;counts.set(it.name,a)}for(const [name,{item,n}] of counts){items.append(el('div','',name+' × '+n+(item.type==='electronics'?' · '+(G.devices?.deviceInfo?.(item)||'Owned'):'')));if(item.id==='power-bank')button(items,'Recharge smartphone (up to 25%)',()=>{G.devices?.charge?.();render()});if(item.id==='headphones'||item.id==='earbuds'){const equipped=G.devices?.headset?.()===item.id;button(items,equipped?'Remove '+name:'Equip '+name,()=>{G.devices?.equip?.(equipped?null:item.id);render()})}if(item.type==='food')button(items,'Eat '+name,()=>{const i=s.items.indexOf(item);if(i>=0){s.items.splice(i,1);s.hp=Math.min(100,(s.hp??100)+(Number(item.hp)||10));save();render();say('Ate '+name)}})}if(!counts.size)items.append(el('small','','No loose items. Shop for food and supplies.'));body.append(items);
+ const stuff=el('div','wheel-card');stuff.append(el('b','','Your belongings'),el('span','',G.wardrobe?.label||s.fit||'Release fit'),el('span','',s.bag==='backpack'?'Backpack owned · '+(G.wardrobe?.packCount||0)+'/3 outfits':s.bag==='duffel'?'Duffel owned · '+(G.wardrobe?.packCount||0)+'/6 outfits':'No backpack purchased'));use(stuff,'👕 Wardrobe · Full outfit',()=>G.wardrobe?.closet());use(stuff,'🚗 / 🎒 Saved outfits',()=>G.wardrobe?.openStorage());body.append(stuff)
 }
-function cash(body){const s=G.s,e=wallet(s),t=totals(s);const top=el('div','wheel-card');top.append(el('b','','Cash on hand: $'+t.cash),el('span','','Total bank: $'+t.bank+' · Portfolio: $'+t.portfolio),el('small','','Fictional city money only. No real accounts or investments.'));body.append(top);
+function cash(body){const s=G.s,e=wallet(s),t=totals(s);const top=el('div','wheel-card');top.append(el('b','','Cash on hand: $'+t.cash),el('span','','Total bank funds available: $'+t.bank+' · Investments (not cash): $'+t.portfolio),el('small','','Fictional city money only. No real accounts or investments.'));body.append(top);
  for(const k of BANKS){const card=el('div','wheel-card'),opened=Object.hasOwn(e.accounts,k);body.append(card);card.append(el('b','',k+(e.active===k?' · Active':'')));
  if(!opened){button(card,'Open account',()=>saveRefresh(openAccount(s,k)));continue}card.append(el('div','','Balance $'+e.accounts[k]));if(k!==e.active)button(card,'Make active',()=>saveRefresh(openAccount(s,k)));
  const grid=el('div','wheel-grid');card.append(grid);

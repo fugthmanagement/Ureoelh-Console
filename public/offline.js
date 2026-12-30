@@ -5,6 +5,11 @@ style.textContent='#ureoelh-offline-pill{position:fixed;z-index:99999;left:12px;
 document.head.append(style);
 const pill=document.createElement('div');pill.id='ureoelh-offline-pill';pill.innerHTML='<span id="ureoelh-offline-label">Preparing offline play…</span>';document.body.append(pill);
 const label=pill.querySelector('span');
+// Never start the City's heavy model/music download just by opening a game.
+const onLauncher=location.pathname.endsWith('/')||location.pathname.endsWith('/index.html');
+const download=document.createElement('button');download.textContent='Save City assets';download.hidden=!onLauncher||location.hostname==='ureoelh.local';pill.append(download);
+let busy=false;
+download.onclick=async()=>{if(busy||!navigator.onLine)return;busy=true;download.disabled=true;try{const reg=await navigator.serviceWorker.ready,worker=reg.active;if(!worker)throw Error('No active cache');const channel=new MessageChannel();channel.port1.onmessage=e=>{const m=e.data||{};if(m.type==='progress'){download.textContent='City assets '+m.done+'/'+m.total}else if(m.type==='done'||m.type==='failed'||m.type==='busy'){channel.port1.close();busy=false;download.disabled=false;download.textContent=m.type==='done'&&!m.failed?'City assets saved':m.type==='busy'?'Download running':'Retry City assets';if(m.type==='done'&&m.failed)label.textContent=m.failed+' assets could not be saved'}};worker.postMessage({type:'CACHE_CITY_ART'},[channel.port2]);}catch{busy=false;download.disabled=false;download.textContent='Retry City assets'}};
 function status(){const offline=!navigator.onLine;pill.dataset.state=offline?'offline':'online';label.textContent=offline?'Offline mode · cached games':'Offline play enabled';}
 status();addEventListener('online',status);addEventListener('offline',status);
 if(location.protocol==='https:'||location.hostname==='localhost'){

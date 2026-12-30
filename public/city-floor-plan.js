@@ -8,7 +8,7 @@ const rng=s=>{let a=hash(s);return()=>{a+=0x6d2b79f5;let t=a;t=Math.imul(t^t>>>1
 const rect=(x0,z0,x1,z1)=>[x0,z0,x1,z1].map(round),mid=(a,b)=>(a+b)/2;
 const center=b=>({x:mid(b[0],b[2]),z:mid(b[1],b[3])});
 const floorCount=b=>clamp(Math.floor(Number(b.h??b.size?.[2]??0)/HEIGHT),1,32);
-const tower=b=>!!b&&(b.kind==='apartment'||b.type==='apartment'?floorCount(b)>1:floorCount(b)>=3);
+const tower=b=>!!b&&floorCount(b)>1;
 const palette=[['#d5d0c3','#6b7b82','#a28a73','#657968'],['#b8c0c5','#526477','#8a8275','#6e6163'],['#e0d4bf','#7b6f60','#a7845f','#54777b'],['#c6d0cf','#657f89','#8b9a92','#a08270'],['#d6d9d0','#7b756a','#9a8877','#758a9c']];
 function plan(b,floor=0,options={}){const w=Number(b.w??b.size?.[0]??12),d=Number(b.d??b.size?.[1]??12),hw=w/2,hd=d/2,f=Math.max(0,Math.floor(floor)),seed=hash(`${b.id}:city-floor-v2:${f}`),r=rng(seed),residential=b.kind==='apartment'||b.kind==='house'||b.type==='apartment'||b.type==='hotel';
  const halls=[],units=[],walls=[],doors=[],fixtures=[],roomAreas=[],furnishing=palette[Math.floor(r()*palette.length)],unitKind=residential?'apartment':b.businessType==='hotel'?'suite':'office';

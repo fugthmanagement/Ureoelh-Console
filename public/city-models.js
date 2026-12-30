@@ -1,6 +1,6 @@
 // Offline-first GLB registry and shared neon-New-York material system for Maverick City.
 import * as T from './vendor/three.module.js';
-import {G} from './city3d.js?v=303';
+import {G} from './city3d.js?v=304';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {clone as cloneSkinned} from './vendor/SkeletonUtils.js';
 const loader=new GLTFLoader(),cache=new Map();
@@ -32,17 +32,53 @@ function architectureTexture(role){if(architectureMaps.has(role))return architec
 function projectedUV(geo){if(geo.attributes.uv)return geo;const out=geo.clone(),p=out.attributes.position,n=out.attributes.normal;out.computeBoundingBox();const b=out.boundingBox,d=b.getSize(new T.Vector3()),uv=new Float32Array(p.count*2);
  for(let i=0;i<p.count;i++){const x=(p.getX(i)-b.min.x)/Math.max(.001,d.x),y=(p.getY(i)-b.min.y)/Math.max(.001,d.y),z=(p.getZ(i)-b.min.z)/Math.max(.001,d.z),nx=Math.abs(n?.getX(i)||0),ny=Math.abs(n?.getY(i)||0),nz=Math.abs(n?.getZ(i)||0);let u,v;if(ny>=nx&&ny>=nz){u=x;v=z}else if(nx>=nz){u=z;v=y}else{u=x;v=y}uv[i*2]=u*3;uv[i*2+1]=v*3}out.setAttribute('uv',new T.BufferAttribute(uv,2));return out}
 function textureArchitecture(root,id){if(id.startsWith('trees/')){root.traverse(o=>{if(!o.isMesh||!o.material||!o.geometry.attributes.position)return;const geo=o.geometry.clone(),p=geo.attributes.position,c=new Float32Array(p.count*3);geo.computeBoundingBox();const b=geo.boundingBox,h=Math.max(.001,b.max.y-b.min.y),trunk=new T.Color('#876445'),leaf=new T.Color('#507649');for(let i=0;i<p.count;i++){const y=(p.getY(i)-b.min.y)/h,t=Math.min(1,Math.max(0,(y-.24)/.14)),col=trunk.clone().lerp(leaf,t).multiplyScalar(.87+Math.sin(p.getX(i)*21+p.getZ(i)*37)*.08+y*.11);c.set([col.r,col.g,col.b],i*3)}geo.setAttribute('color',new T.BufferAttribute(c,3));o.geometry=geo;const decorate=m=>{const v=m.clone();v.color.set('#ffffff');v.vertexColors=true;v.needsUpdate=true;return v};o.material=Array.isArray(o.material)?o.material.map(decorate):decorate(o.material)});return root}if(!/^(city-kit|houses)\//.test(id))return root;const house=id.startsWith('houses/');root.traverse(o=>{if(!o.isMesh||!o.material)return;const patch=m=>{if(m.map)return m;const name=(m.name||'').toLowerCase(),role=/window|glass/.test(name)?'glass':/roof/.test(name)?'roof':/door/.test(name)?'wood':house?'siding':/trim|border/.test(name)?'concrete':'facade';const v=m.clone();v.map=architectureTexture(role);v.roughness=role==='glass'?.34:.82;v.userData={...v.userData,cityTextureRole:role};v.needsUpdate=true;return v};o.geometry=projectedUV(o.geometry);o.material=Array.isArray(o.material)?o.material.map(patch):patch(o.material)});return root}
-const propCache=new Map();
-export async function fitCityProp(id,parent,{position=[0,0,0],size=[1,1,1],yaw=0,hide=[]}={}) {
- if(!parent||size.some(v=>!Number.isFinite(v)||v<=0))return null;
- for(const m of hide)if(m?.userData)m.userData.cityMeshAwaiting=true;
+// Descriptors are inexpensive; the asset is fetched/cloned only when its cell is
+// considered near and visible. Geometry/materials are shared by source. Detached
+// interiors register descriptors but do not issue requests until the door is used.
+const propCache=new Map(),lastSourceUse=new Map(),cellBuckets=new Map(),localProps=new Set(),loadedProps=new Set(),pendingProps=new Set();
+let propSequence=0,scanClock=0,stats={registered:0,attached:0,pending:0,requests:0,evicted:0};
+const at=new T.Vector3(),delta=new T.Vector3(),forward=new T.Vector3();
+function topCell(o){for(let n=o;n&&n!==G.scene;n=n.parent)if(Number.isFinite(n.cx+n.cz))return n;return null}
+function live(o){let n=o;while(n&&n!==G.scene){if(!n.visible)return false;n=n.parent}return n===G.scene}
+function bucket(q){const cell=topCell(q.parent);if(cell){if(!cellBuckets.has(cell))cellBuckets.set(cell,new Set());cellBuckets.get(cell).add(q);q.cell=cell}else localProps.add(q)}
+function restoreFallback(q){for(let i=0;i<q.hide.length;i++){const m=q.hide[i];if(!m?.userData)continue;delete m.userData.cityMeshReplaced;m.userData.cityMeshAwaiting=true;if(m.parent&&!m.userData.liveRoomHidden)m.visible=q.prior[i]}}
+function detach(q){if(q.holder){q.holder.removeFromParent();q.holder=null;loadedProps.delete(q);stats.evicted++;restoreFallback(q)}}
+function removeRecord(q){q.dead=true;G.cityFixtures?.unregisterProp?.(q);detach(q);if(q.cell){const a=cellBuckets.get(q.cell);a?.delete(q);if(!a?.size)cellBuckets.delete(q.cell)}else localProps.delete(q);stats.registered--}
+export function releaseCityProps(root){const victims=[];for(const q of localProps){for(let p=q.parent;p;p=p.parent)if(p===root){victims.push(q);break}}for(const q of victims)removeRecord(q)}
+G.releaseCityProps=releaseCityProps;
+const nearEnough=(q,cam,far=false)=>{if(q.dead||!live(q.parent))return Infinity;q.parent.localToWorld(at.fromArray(q.position));delta.subVectors(at,cam.position);const d=Math.hypot(delta.x,delta.z);if(Math.abs(delta.y)>20||d>(far?38:28))return Infinity;const horizontal=Math.hypot(forward.x,forward.z)||1,cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*horizontal);if(!far&&d>13&&cos<.20)return Infinity;return d};
+function wantedProps(){const cam=G.camera;if(!cam)return[];cam.getWorldDirection(forward);const list=[];for(const [cell,records] of cellBuckets){if(!cell.visible||Math.hypot(cell.cx-cam.position.x,cell.cz-cam.position.z)>94)continue;for(const q of records){const d=nearEnough(q,cam);if(Number.isFinite(d))list.push([q,d])}}for(const q of localProps){const d=nearEnough(q,cam);if(Number.isFinite(d))list.push([q,d])}return list.sort((a,b)=>a[1]-b[1]||a[0].serial-b[0].serial)}
+async function loadProp(q){pendingProps.add(q);try{const {id,parent,position,size,yaw,hide}=q;
  const path='./assets/models/'+id+'.glb';
- if(!propCache.has(id))propCache.set(id,loader.loadAsync(new URL(path,import.meta.url).href).then(g=>{const root=textureArchitecture(g.scene,id);root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root,true);return{root,d:b.getSize(new T.Vector3()),c:b.getCenter(new T.Vector3()),minY:b.min.y}}).catch(e=>{propCache.delete(id);return null}));
- const source=await propCache.get(id);if(!source)return null;
+ if(!propCache.has(id)){stats.requests++;propCache.set(id,loader.loadAsync(new URL(path,import.meta.url).href).then(g=>{const root=textureArchitecture(g.scene,id);root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root,true);return{root,d:b.getSize(new T.Vector3()),c:b.getCenter(new T.Vector3()),minY:b.min.y}}).catch(e=>{propCache.delete(id);return null}));}
+ lastSourceUse.set(id,performance.now());const source=await propCache.get(id);if(!source){q.failedUntil=performance.now()+10000;return null}
+ if(q.dead||!live(parent)||!Number.isFinite(nearEnough(q,G.camera,true)))return null;
  const model=source.root.clone(true),fit=new T.Group(),holder=new T.Group(),{d,c,minY}=source;
- if(!Number.isFinite(d.x+d.y+d.z)||d.x<.001||d.y<.00001||d.z<.001)return null;
+ if(!Number.isFinite(d.x+d.y+d.z)||d.x<.001||d.y<.00001||d.z<.001){q.failedUntil=Infinity;return null}
  model.position.sub(new T.Vector3(c.x,minY,c.z));fit.add(model);
  fit.scale.set(size[0]/d.x,size[1]/Math.max(.001,d.y),size[2]/d.z);holder.add(fit);holder.position.set(...position);holder.rotation.y=yaw;
- holder.userData.cityMesh=id;holder.userData.cityLodFallback=hide;holder.userData.fitFootprint={width:size[0],height:size[1],depth:size[2]};parent.add(holder);for(const m of hide){m.visible=false;m.userData.cityMeshReplaced=true;delete m.userData.cityMeshAwaiting;}return holder;
+ holder.userData.cityMesh=id;holder.userData.cityLodManaged=true;holder.userData.cityLodFallback=hide;holder.userData.fitFootprint={width:size[0],height:size[1],depth:size[2]};parent.add(holder);for(const m of hide){if(!m?.userData)continue;m.visible=false;m.userData.cityMeshReplaced=true;delete m.userData.cityMeshAwaiting}
+ q.holder=holder;loadedProps.add(q);G.cityFixtures?.bindPropVisual?.(q,holder);return holder;
+ }finally{pendingProps.delete(q)}
 }
+export function fitCityProp(id,parent,{position=[0,0,0],size=[1,1,1],yaw=0,hide=[]}={}) {
+ if(!parent||size.some(v=>!Number.isFinite(v)||v<=0))return null;
+ // Mark fallback geometry so the generic static instancer does not consume it.
+ for(const m of hide)if(m?.userData)m.userData.cityMeshAwaiting=true;
+ const q={serial:++propSequence,id,parent,position:[...position],size:[...size],yaw,hide:[...hide],prior:hide.map(m=>m.visible),holder:null,dead:false,failedUntil:0};
+ bucket(q);stats.registered++;G.cityFixtures?.registerProp?.(q);return q;
+}
+function streamProps(dt){if(!G.playing)return;const now=performance.now();if(now<scanClock)return;scanClock=now+280;
+ const list=wantedProps(),budget=G.renderBudget?.ratio<=.75?45:80,desired=new Set(list.slice(0,budget).map(a=>a[0]));
+ for(const q of loadedProps){const d=nearEnough(q,G.camera,true);if(!Number.isFinite(d)||(!desired.has(q)&&(loadedProps.size>=budget||now-(q.lastSeen||0)>2600)))detach(q)}
+ for(const q of desired)q.lastSeen=now;
+ for(const q of desired){if(pendingProps.size>=2||loadedProps.size+pendingProps.size>=budget)break;if(!q.holder&&!pendingProps.has(q)&&q.failedUntil<=now)loadProp(q)}
+ // Bound source templates too. Never dispose geometry/material while a loaded
+ // clone or pending fetch references it. Shared architecture atlases stay alive.
+ if(propCache.size>24){const used=new Set([...loadedProps,...pendingProps].map(q=>q.id)),eligible=[...propCache.keys()].filter(id=>!used.has(id)).sort((a,b)=>(lastSourceUse.get(a)||0)-(lastSourceUse.get(b)||0));for(const id of eligible){if(propCache.size<=24)break;const entry=propCache.get(id);propCache.delete(id);lastSourceUse.delete(id);entry.then(source=>{if(!source)return;const geometries=new Set(),materials=new Set();source.root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m)});for(const g of geometries)g.dispose();const shared=new Set(architectureMaps.values()),textures=new Set();for(const m of materials){for(const key of Object.keys(m)){const v=m[key];if(v?.isTexture&&!shared.has(v))textures.add(v)}m.dispose()}for(const t of textures)t.dispose()})}}
+ stats.attached=loadedProps.size;stats.pending=pendingProps.size;
+}
+G.hooks.push(streamProps);
+G.cityPropStreaming={tick:streamProps,descriptors(){return [...localProps,...[...cellBuckets.values()].flatMap(a=>[...a])]},get stats(){return{...stats,sourceAssets:propCache.size,attached:loadedProps.size,pending:pendingProps.size,cellCount:cellBuckets.size}}};
+
 G.fitCityProp=fitCityProp;

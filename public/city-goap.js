@@ -1,7 +1,7 @@
 // The city runs itself: GOAP police who ask what happened, homeless, hood life, gang drive-bys, heavier traffic.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,panel,say} from './city3d.js?v=303';
-import {spawnCar,ensureDriver} from './city-cars.js?v=303';
+import {G,person,walk,move,panel,say} from './city3d.js?v=304';
+import {spawnCar,ensureDriver} from './city-cars.js?v=304';
 import {agent} from './goap.js?v=1';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],S=()=>G.s,HALF=166;
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,closed=()=>document.getElementById('panel').hidden;
@@ -78,7 +78,7 @@ function peerTick(e,dt){if(!valid(e.a,e)||!valid(e.b,e)){finish(e,e.hits?'injury
   if(e.hits>=7||target.down){finish(e,'separated-after-fight');return}
  }
 }
-function choosePair(kind){const p=me(),all=(G.people||[]).filter(eligible),local=all.filter(n=>distance(n.g.position,p)<70);const pool=local.length>=2?local:all;let pairs=[];for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){const a=pool[i],b=pool[j],d=distance(a.g.position,b.g.position);if(d<1||d>10||!G.los(a.g.position,b.g.position))continue;if(kind==='conflict'&&a.record?.traits?.caution>.8&&b.record?.traits?.caution>.8)continue;pairs.push([a,b,d])}pairs.sort((a,b)=>a[2]-b[2]);return pairs.length?pick(pairs.slice(0,Math.min(10,pairs.length))):null}
+function choosePair(kind){const p=me(),all=(G.people||[]).filter(eligible),local=all.filter(n=>distance(n.g.position,p)<70);const ahead=G.populationDirector?.focus?.filter(a=>a.kind==='ahead')||[],nearby=all.filter(n=>ahead.some(a=>distance(n.g.position,a)<Math.min(50,a.radius)));const pool=local.length>=2?local:nearby;let pairs=[];for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){const a=pool[i],b=pool[j],d=distance(a.g.position,b.g.position);if(d<1||d>10||!G.los(a.g.position,b.g.position))continue;if(kind==='conflict'&&a.record?.traits?.caution>.8&&b.record?.traits?.caution>.8)continue;pairs.push([a,b,d])}pairs.sort((a,b)=>a[2]-b[2]);return pairs.length?pick(pairs.slice(0,Math.min(10,pairs.length))):null}
 function showPeer(){let hit=null,bd=19;const p=me();for(const e of encounters.values()){if(!e.line||!e.speaker?.g?.visible)continue;const d=distance(p,e.speaker.g.position);if(d<bd){bd=d;hit=e}}
  label.hidden=!hit||!!G.cine||!G.playing;if(!hit||label.hidden)return;const q=hit.speaker.g.position.clone();q.y+=2.7;q.project(G.camera);if(q.z>1||Math.abs(q.x)>1.25||Math.abs(q.y)>1.25){label.hidden=true;return}label.textContent=hit.speaker.name.split(' ')[0]+': '+hit.line;label.style.left=(q.x*.5+.5)*innerWidth+'px';label.style.top=(.5-q.y*.5)*innerHeight+'px'}
 G.npcInteractions={get active(){return [...encounters.values()]},start,resolve(id,actorId){const e=encounters.get(id)||[...encounters.values()].find(e=>e.kind==='conflict'&&(e.a.rid===actorId||e.b.rid===actorId));if(e){finish(e,'police-separated');return true}return false}};
@@ -89,7 +89,7 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;T0+=dt;
  if(!built){built=true;hood();corner();[[HALF+30,-60],[HALF+100,-20],[-30,-58],[58,30]].forEach(([x,z])=>makeHomeless(x,z))}
  if(flash>0&&(flash-=dt)<=0)tracer.visible=false;for(const f of fires)f.scale.y=1+Math.sin(t*17+f.position.x)*.35;
  for(const e of [...encounters.values()])peerTick(e,dt);
- if((socialT-=dt)<=0){socialT=rnd(4.5,8.5);const q=choosePair('conversation');if(q)start('conversation',q[0],q[1]);else socialT=3}
+ if((socialT-=dt)<=0){socialT=rnd(3.4,6.2);const q=choosePair('conversation');if(q)start('conversation',q[0],q[1]);else socialT=3}
  if((fightT-=dt)<=0){fightT=rnd(36,75);if(![...encounters.values()].some(e=>e.kind==='conflict')){const q=choosePair('conflict');if(q)start('conflict',q[0],q[1]);else fightT=8}}
  showPeer();for(const [key,at] of reports)if(T0-at>60)reports.delete(key);
  for(const b of bums)b.tick(dt);gangs(dt)

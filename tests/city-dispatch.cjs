@@ -33,3 +33,14 @@ cops[0].g.visible=true;tick(.1);assert.equal(a.unitId,'cruiser-0');
 tick(151);assert.equal(a.state,'expired');assert.equal(b.state,'expired');
 assert.equal(G.dispatch.missionFor(cops[0]),undefined);assert.equal(G.dispatch.missionFor(cops[2]),undefined);
 console.log('PASS concurrent reports, unavailable-patrol requeue and expiration cleanup');
+// Scanner must not expose unreported calls or a suspect's unseen current appearance.
+const noWitness=G.dispatch.radioHistory.length;G.people.length=0;G.crime(1,'Unseen test incident.',false,{x:1000,z:1000});tick(13);
+assert.equal(G.dispatch.radioHistory.length,noWitness,'unreported incident stays off the radio');
+G.wardrobe={description:{shirt:'red',pants:'blue',shoes:'white'}};
+const reported=G.dispatch.reportPlayer('Scanner witnessed incident.',pos(0,0),'test-witness');
+assert.equal(reported.description.look.shirt,'red');assert.ok(G.dispatch.radioHistory.at(-1).line.includes('red top'));
+G.wardrobe.description={shirt:'black',pants:'blue',shoes:'white'};G.los=()=>false;tick(.1);tick(.1);tick(2.1);
+assert.equal(reported.description.look.shirt,'red','dispatch cannot know clothing changed without a sighting');
+G.los=()=>true;const unit=G.dispatch.missionFor(cops[1])?cops[1]:cops.find(p=>G.dispatch.missionFor(p)===reported);unit.g.position=pos(0,4);tick(2.1);assert.equal(reported.description.look.shirt,'black');assert.ok(G.dispatch.radioHistory.some(x=>x.state==='description'&&x.line.includes('black top')));
+assert.ok(JSON.parse(JSON.stringify(G.s)).card.dispatch.radio.length);
+console.log('PASS evidence-only scanner messages, observed description updates and serialized dispatch transcript');

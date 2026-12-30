@@ -1,6 +1,6 @@
 // Feel: hands-up wheel page, ragdoll hits, stagger, aim assist, things you hold are visible.
 import * as T from './vendor/three.module.js';
-import {G,say} from './city3d.js?v=303';
+import {G,say} from './city3d.js?v=304';
 const GUN=()=>['Pistol','Uzi'].includes(G.s?.weapon);
 /* ---------- umbrella in your hand ---------- */
 const brolly=new T.Group(),rod=new T.Mesh(new T.CylinderGeometry(.03,.03,1.3,6),new T.MeshStandardMaterial({color:'#222'}));rod.position.y=-.4;const top=new T.Mesh(new T.ConeGeometry(.55,.3,8),new T.MeshStandardMaterial({color:'#2b4a8a'}));top.position.y=-1.05;top.rotation.x=Math.PI;brolly.add(rod,top);brolly.position.set(0,-.7,.1);brolly.visible=false;G.hero.arms[1].add(brolly);
@@ -15,7 +15,7 @@ G.assist=w=>{if(!w?.gun)return;const h=G.hero,p=h.position,f=h.rotation.y;let be
 // Articulated falls are simulated only by city-ragdoll.js.
 let hp=null,stagger=0;
 G.hooks.push((dt,t)=>{if(!G.playing)return;const w=wheel();next.hidden=true;const h=G.hero,held=G.car?'':G.s.weapon;
- brolly.visible=held==='Umbrella';if(brolly.visible)h.arms[1].rotation.x=-1.2;
+ brolly.visible=false; // Rain director owns the world umbrella and the open/closed pose.
  /* you react to getting hurt */
  const now=G.s.hp??100;if(hp!==null&&now<hp-1&&!G.car)stagger=hp-now>=15?.8:.35;hp=now;
  if(stagger>0&&!G.swim&&!G.heroDown){stagger-=dt;const k=Math.max(0,stagger);h.rotation.x=-k*.55;h.rotation.z=Math.sin(t*22)*k*.25;h.arms[0].rotation.x=-k*2;if(stagger<=0)h.rotation.x=h.rotation.z=0}

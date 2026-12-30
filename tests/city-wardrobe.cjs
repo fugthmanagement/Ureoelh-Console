@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../public/city-wardrobe.js'),'utf8').replace(/^import .*$/gm,'').replace(/\bexport /g,'')+'\nglobalThis.test={normalizeLook,outfit,addPreset,equipPreset,bagPresets,bagLimit,vehiclePresets,describeLook}';
+const sandbox={};vm.runInNewContext(source,sandbox);const U=sandbox.test;
+const s={bag:'backpack',wardrobe:[{type:'pants',c:'#294b80'},{type:'shoes',c:'#f4f1ea'},{type:'hat',c:'#111111'}],look:{pants:'#294b80',shoes:'#f4f1ea',unrecognized:'#000000'},fit:'Release fit'};
+const bag=U.bagPresets(s);assert.equal(U.bagLimit(s),3);assert.ok(U.addPreset(s,bag,3).ok);assert.equal(U.addPreset(s,bag,3).reason,'same');
+assert.equal(U.normalizeLook(s.look).unrecognized,undefined);s.look={hat:'#111111'};assert.ok(U.equipPreset(s,bag[0]));assert.equal(s.look.pants,'#294b80');assert.equal(s.look.hat,undefined);
+assert.equal(U.equipPreset(s,{look:{shirt:'#d96b2b'}}),false,'saved outfits cannot award unowned clothing');
+assert.equal(U.describeLook(s,{shirt:'#d96b2b'}).pants,'blue');assert.equal(U.describeLook(s,{shirt:'#d96b2b'}).shoes,'white');
+s.bag='none';assert.equal(U.bagPresets(s),null);assert.equal(U.bagLimit(s),0);
+s.garage=[{kind:0,color:'#999999'}];const car={reg:0};const saved=U.vehiclePresets(s,car);assert.ok(U.addPreset(s,saved,6).ok);assert.equal(JSON.parse(JSON.stringify(s)).garage[0].outfits[0].look.pants,'#294b80');assert.equal(U.vehiclePresets(s,{reg:0})[0].look.shoes,'#f4f1ea');
+const street={trafficId:'ambient-car-4'};U.addPreset(s,U.vehiclePresets(s,street),6);assert.equal(U.vehiclePresets(s,street).length,1);assert.equal(U.vehiclePresets(s,{trafficId:'ambient-car-4'}).length,0,'recycled vehicle IDs do not inherit another vehicle inventory');
+street.reg=0;assert.equal(U.vehiclePresets(s,street).length,1,'garage registration migrates and deduplicates');
+console.log('PASS wardrobe ownership, duplicate prevention, backpack gating, complete outfit restore, durable garage storage and live vehicle identity');

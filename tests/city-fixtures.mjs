@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {RESTROOM_ACTIONS,updateNeeds,chooseNeed,createToiletState,finishNeed} from '../public/city-fixture-core.js';
+const state={},a={id:1},b={id:2},toilet=createToiletState();let n=updateNeeds(state,0);
+assert.equal(chooseNeed(n),null);n=updateNeeds(state,260);assert.equal(chooseNeed(n),'number1');
+assert.ok(toilet.reserve(a,'number1'));assert.ok(!toilet.reserve(b,'number2'));assert.equal(toilet.tick(2),null);
+let r=toilet.tick(.5);assert.equal(r.actor,a);assert.equal(r.action,'number1');assert.ok(finishNeed(n,r.action));assert.equal(n.bladder,.04);assert.ok(!toilet.reserve(b,'number2'));toilet.tick(.65);n.bowel=.95;assert.equal(chooseNeed(n),'number2');
+assert.ok(toilet.reserve(b,'number2'));assert.equal(toilet.tick(RESTROOM_ACTIONS.number2.duration-.1),null);assert.equal(toilet.tick(.1).actor,b);assert.ok(finishNeed(n,'number2'));assert.equal(n.bowel,.04);assert.equal(toilet.status.uses,2);
+toilet.tick(1);assert.ok(toilet.reserve(a,'number1'));assert.ok(toilet.cancel(a));assert.equal(toilet.status.user,null);assert.equal(toilet.status.uses,2);
+const saved=JSON.parse(JSON.stringify(state));assert.equal(saved.bathroomNeeds.bowel,.04);
+console.log('PASS shared object occupancy, two timed actions, cooldown/cancel, persistent needs');
+const {makeH7,tickH7,poseH7,walkH7}=await import('../public/city-h7.js');
+const hero=makeH7('#ca701d',{hero:true});poseH7(hero,'groom-hair',0,1,2);
+walkH7(hero,false,.8);tickH7(hero,.8,.1,{hero:true});hero.updateMatrixWorld(true);
+const wrist=hero.h7.arms[1].wrist.getWorldPosition(hero.position.clone()),head=hero.h7.head.getWorldPosition(hero.position.clone());assert.ok(wrist.distanceTo(head)<.35);assert.ok(hero.h7.groomingActive);
+walkH7(hero,false,2.1);tickH7(hero,2.1,.1,{hero:true});assert.ok(!hero.h7.groomingActive);assert.equal(hero.h7.arms[1].g.rotation.z,0);
+console.log('PASS articulated hand reaches head and returns to gait');

@@ -1,7 +1,7 @@
 // Camera button (third / first person / cinematic), first-person hands, gun recoil and exploding cars.
 import * as T from './vendor/three.module.js';
-import {G,say} from './city3d.js?v=303';
-import {cars,cops} from './city-cars.js?v=303';
+import {G,say} from './city3d.js?v=304';
+import {cars,cops} from './city-cars.js?v=304';
 const unit=new T.BoxGeometry(1,1,1),lit=c=>new T.MeshStandardMaterial({color:c,roughness:.7});
 const box=(p,m,x,y,z,sx,sy,sz)=>{const b=new T.Mesh(unit,m);b.position.set(x,y,z);b.scale.set(sx,sy,sz);p.add(b);return b};
 let recoil=0,lastAmmo=null,cineT=0,mode=0;const spot=new T.Vector3(),steel=lit('#1c1f25');
@@ -18,7 +18,7 @@ function explode(c,source=c.damageSource||'npc',actorId=c.damageActorId??null){i
  const me=(G.car?.g||G.ride?.g||G.hero).position;if(G.car===c||me.distanceTo(at)<7){G.s.hp=(G.s.hp??100)-(G.car===c?80:45);if(G.s.hp<=0)G.hospital?.('Caught in the blast.')}
  for(const n of G.people||[])if(!n.down&&n.g.parent===G.scene&&n.g.visible!==false&&n.g.position.distanceTo(at)<8){if(source==='player')G.hurt(n,120);else G.worldDamage?.(n,120,source)}
  for(const o of cars)if(o!==c&&!o.dead&&o.g.parent&&o.g.position.distanceTo(at)<6){const state=G.s;setTimeout(()=>{if(G.s===state&&o.g.parent&&!o.dead){o.damageSource=source;o.damageActorId=actorId;o.hp=0}},350)}
- if(source==='player')G.crime?.(2,'Explosion.');else G.events?.emit('npc-incident',{kind:'vehicle-explosion',actorId,position:{x:at.x,z:at.z}})}
+ G.events?.emit?.('world-explosion',{position:{x:at.x,y:at.y,z:at.z},source,actorId,vehicleId:c.trafficId});if(source==='player')G.crime?.(2,'Explosion.');else G.events?.emit('npc-incident',{kind:'vehicle-explosion',actorId,position:{x:at.x,z:at.z}})}
 G.explode=(c,source='player')=>explode(c,source,source==='player'?'player':c.damageActorId);
 function shoot(){recoil=1;const h=G.hero.position,a=G.hero.rotation.y,fx=Math.sin(a),fz=Math.cos(a);let best=null,bd=32;
  for(const c of cars){if(c.dead||!c.g.parent||c===G.car||!c.g.visible)continue;const dx=c.g.position.x-h.x,dz=c.g.position.z-h.z,f=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);if(f>0&&f<bd&&side<1.8){bd=f;best=c}}

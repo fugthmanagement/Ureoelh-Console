@@ -70,12 +70,12 @@ export function createRegistry(getSave){
  function sweep(){for(const [id,mesh] of active)if(!inScene(mesh))release(mesh)}
  function claim(mesh,{role='civilian',preferredId,name,job,key,strictPreferred=false}={}){
   if(!mesh||!inScene(mesh))return null;const bound=byMesh.get(mesh);key??=mesh.userData?.populationKey;if(bound!==undefined){if(POP[bound].role!==role)return null;if(key)keys()[key]=bound;return POP[bound]}
-  sweep();const requested=Number.isInteger(preferredId)?preferredId:key===undefined?undefined:keys()[key];let r=POP[requested];
-  if(!r||r.role!==role||active.has(r.id)){
+  sweep();const bindings=keys(),saved=state(),available=p=>p&&p.role===role&&!active.has(p.id)&&!saved[p.id]?.deceased&&(bindings['resident-'+p.id]!==p.id||key==='resident-'+p.id);const requested=Number.isInteger(preferredId)?preferredId:key===undefined?undefined:bindings[key];let r=POP[requested];
+  if(!available(r)){
    if(strictPreferred)return null;
-   r=POP.find(p=>p.role===role&&!active.has(p.id)&&(p.job!=='judge'||job==='judge')&&name&&(p.name===name||p.first.toLowerCase()===String(name).toLowerCase()))
-     ||POP.find(p=>p.role===role&&!active.has(p.id)&&p.job===job)
-     ||POP.find(p=>p.role===role&&!active.has(p.id)&&(p.job!=='judge'||job==='judge'));
+   r=POP.find(p=>available(p)&&(p.job!=='judge'||job==='judge')&&name&&(p.name===name||p.first.toLowerCase()===String(name).toLowerCase()))
+     ||POP.find(p=>available(p)&&p.job===job)
+     ||POP.find(p=>available(p)&&(p.job!=='judge'||job==='judge'));
   }
   if(!r)return null;
   active.set(r.id,mesh);byMesh.set(mesh,r.id);mesh.userData??={};mesh.userData.residentId=r.id;if(key){mesh.userData.populationKey=key;keys()[key]=r.id;}return r;

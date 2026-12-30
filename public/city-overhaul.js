@@ -1,8 +1,8 @@
 // Maverick City immersion pass: animated doors, staffed named interiors, interaction repair, and mod effects.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=303';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=303';
-import {fitCityProp} from './city-models.js?v=303';
+import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=304';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=304';
+import {fitCityProp} from './city-models.js?v=304';
 const S=()=>G.s,box=new T.BoxGeometry(1,1,1),mats=new Map();
 const material=(c,emissive=false)=>{const k=c+emissive;if(!mats.has(k))mats.set(k,emissive?new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.7,roughness:.45}):new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(k)};
 const mesh=(g,c,x,y,z,sx,sy,sz,glow=false)=>{const m=new T.Mesh(box,material(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
@@ -80,7 +80,7 @@ function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthous
   for(const dx of [-6,6])fixture(room,'city/box',dx,-4,4,1.8,2,'#545950');
   fixture(room,'furniture/work-table-06',0,-4.7,5,1.2,1.4)
  }else{fixture(room,'furniture/work-table-06',0,-4.7,5,1.2,1.4);for(const dx of [-6,6])fixture(room,'furniture/chair-17',dx,1,1.3,1.25,1.3)}
- if(id==='phone')talk('Talk to S.A.E. technician',()=>panel('S.A.E. Electronics','Welcome in. Phones, chargers and accessories.',[['Buy smartphone — $45',()=>{if(S().cash<45)return say('You need $45.');S().cash-=45;S().phone=true;save();say('Smartphone purchased. Open your phone to use the apps.')}],['Buy earbuds — $18',()=>{if(S().cash<18)return say('You need $18.');S().cash-=18;(S().electronics||=[]).push('Earbuds');save();say('Earbuds added.')}],['Buy power bank — $22',()=>{if(S().cash<22)return say('You need $22.');S().cash-=22;(S().electronics||=[]).push('Power bank');save();say('Power bank added.')}]]));
+ if(id==='phone'){const shop=()=>panel('S.A.E. Electronics','Phones, headphones, computers and chargers. Purchased devices stay in your inventory.',G.devices?.shopChoices?.({reopen:shop})||[]);talk('Talk to S.A.E. technician',shop)}
  else if(id==='guns')talk('Talk to ammo clerk',()=>{if(G.weaponShop)G.weaponShop();else say('Ammo & Supply is not ready yet. Try again.')})
  else if(id==='hospital')talk('Talk to reception',()=>panel('General Hospital','Medical services are available.',[['Treatment — $25',()=>{if(S().cash<25)return say('You need $25.');S().cash-=25;S().hp=100;save();say('You are patched up.')}],['Leave',()=>{}]]));
  else if(id==='courthouse')talk('Talk to court clerk',()=>panel('Community Court','The clerk can help with city paperwork.',[['Review citations',()=>G.hustle?.citations?.()||say('No citation desk is available.')],['Ask about day work',()=>say('Clerk: Check the job board and come back tomorrow.')]]));
