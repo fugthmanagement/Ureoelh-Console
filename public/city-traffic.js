@@ -1,7 +1,7 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=25';
+import {G} from './city3d.js?v=26';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);
@@ -98,6 +98,6 @@ function manualCrossing(c,p,q){if(!c||c.dead||dist(p,q)<.015)return null;
  }return null
 }
 const recent=new Map();let seq=0;
-function incident(kind,c,other=null,details={}){if(recent.size>240)for(const [k,t] of recent)if(clock-t>60)recent.delete(k);const id=c.driverRecord?.id??c.trafficId??'unknown',victim=other?.driverRecord?.id??other?.trafficId??other?.rid??'none',k=kind+':'+(c.trafficId??id)+':'+victim+(details.signal?':'+details.signal.x+','+details.signal.z:'');if(clock-(recent.get(k)??-999)<10)return false;recent.set(k,clock);const p=c.g.position,playerResponsible=G.car===c;const data={kind,eventId:Date.now().toString(36)+'-'+(++seq),registeredOwnerId:c.reg!=null?'player':c.registeredOwnerId??(c.driverRecord?.id??null),driverId:playerResponsible?'player':id,playerResponsible,playerDriver:playerResponsible,x:p.x,z:p.z,position:{x:p.x,z:p.z},otherId:victim,vehicleId:c.trafficId,amount:kind==='red-light'?80:kind==='collision'?150:100,...details};G.events?.emit('trafficIncident',data);G.events?.emit('traffic-incident',{...data,vehicle:c});return data}
+function incident(kind,c,other=null,details={}){if(recent.size>240)for(const [k,t] of recent)if(clock-t>60)recent.delete(k);const id=c.driverRecord?.id??c.trafficId??'unknown',victim=other?.driverRecord?.id??other?.trafficId??other?.rid??'none',k=kind+':'+(c.trafficId??id)+':'+victim+(details.signal?':'+details.signal.x+','+details.signal.z:'');if(clock-(recent.get(k)??-999)<10)return false;recent.set(k,clock);const p=c.g.position,playerResponsible=G.car===c;const data={kind,eventId:Date.now().toString(36)+'-'+(++seq),registeredOwnerId:c.reg!=null?'player':c.registeredOwnerId??(c.driverRecord?.id??null),driverId:playerResponsible?'player':id,playerResponsible,playerDriver:playerResponsible,x:p.x,z:p.z,position:{x:p.x,z:p.z},otherId:victim,vehicleId:c.trafficId,amount:kind==='red-light'?80:kind==='collision'?150:100,...details};G.events?.emit('trafficIncident',data);G.events?.emit('traffic-incident',{...data,vehicle:c,other});return data}
 G.traffic={signals,net,route,laneRoute,nearest,free,dry,edgeClear,rebuild,update,approach,signalAt,isGreen,canCross,shouldStop,clearAhead,parkedObstaclesNear,pedestrianAhead,pedestrianRisk,stepVehicle,gateStep,reservations,incident,manualCrossing,get time(){return clock}};
 let refresh=0;G.hooks.push(dt=>{if((refresh-=dt)<=0){refresh=3;rebuild()}}); 

@@ -1,5 +1,5 @@
 // One three-page wheel: equipment, backpack and the fictional city economy.
-import {G,say,save} from './city3d.js?v=25';
+import {G,say,save} from './city3d.js?v=26';
 import {BANKS,COMPANIES,wallet,totals,openAccount,transfer,trade,marketEvent} from './city-economy.js?v=1';
 const btn=document.createElement('button');btn.id='itemsWheelBtn';btn.textContent='Backpack / Wallet';document.getElementById('acts').append(btn);
 const wheel=document.createElement('div');wheel.id='cityUnifiedWheel';wheel.hidden=true;wheel.style.cssText='position:fixed;inset:0;z-index:54;background:#050915c9;display:grid;place-items:center';document.body.append(wheel);

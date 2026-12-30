@@ -7,6 +7,8 @@ export const CITY_WEAPON_ART={
  Uzi:['guns/submachine-gun-2.glb',1.00],SMG:['guns/submachine-gun.glb',1.15],
  Shotgun:['guns/shotgun.glb',1.52],Carbine:['guns/assault-rifle.glb',1.48]
 };
+// Where the hand closes on each prop: distance from the rear (fraction of length) and height (fraction from the bottom).
+export const CITY_GRIP={Pistol:[.2,.34],Revolver:[.17,.34],Uzi:[.42,.3],SMG:[.4,.38],Shotgun:[.36,.42],Carbine:[.38,.42]};
 function load(name){
  const [file]=CITY_WEAPON_ART[name],path='./assets/models/'+file;
  if(!cache.has(path))cache.set(path,loader.loadAsync(new URL(path,import.meta.url).href).then(x=>x.scene).catch(e=>{cache.delete(path);throw e}));
@@ -19,7 +21,9 @@ export async function replaceCityWeaponArt(host,name,{firstPerson=false,keep=[]}
   const box=new T.Box3().setFromObject(prop),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
   if(!Number.isFinite(size.z)||size.z<.001)throw Error('Empty game asset');
   const scale=entry[1]/size.z;scene.scale.multiplyScalar(scale);scene.position.set(-center.x*scale,-box.max.y*scale, -center.z*scale);
-  if(firstPerson)prop.position.set(0,.085,-.38);else{prop.rotation.x=-Math.PI/2;prop.position.set(0,-entry[1]*.24,0)}
+  const [back,up]=CITY_GRIP[name];scene.position.y+=size.y*scale*(1-up);scene.position.z-=size.z*scale*(.5-back);
+  // Anchor the visible fictional prop at the rig's hand in either camera mode.
+  if(!firstPerson)prop.rotation.set(-Math.PI/2,0,Math.PI);
   const fallback=host.children.filter(o=>!keep.includes(o));for(const o of fallback)o.visible=false;
   prop.name='console-art:'+name;host.add(prop);host.userData.cityAsset=entry[0];return true;
  }catch(e){host.userData.cityAssetError=String(e);return false}

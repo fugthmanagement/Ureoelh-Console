@@ -1,7 +1,7 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=25';
-import './city-traffic.js?v=6';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=26';
+import './city-traffic.js?v=7';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -34,8 +34,8 @@ G.restoreLawState=law=>{
  caught=0;G.held=false;G.handsUp=false;
 };
 function clearSearch(){G.wanted=0;G.zone=null;G.deadlyForceUntil=0;heatT=0;caught=0;}
-const rc=document.createElement('canvas');rc.width=rc.height=80;rc.style.cssText='position:fixed;right:12px;top:150px;width:54px;height:54px;pointer-events:none';document.body.append(rc);const rg=rc.getContext('2d');
-function ring(stars,c){rg.clearRect(0,0,80,80);const unknown=!!G.zone&&!G.dispatch?.identified,units=G.dispatch?.assigned?.size||0,arrived=G.dispatch?.arrived||0;rc.hidden=!stars&&!unknown&&!units;if(rc.hidden)return;const col=unknown?'#ffd23c':G.isViolent?.()?'#ff2a3c':'#ff8a2a';rg.lineWidth=8;rg.strokeStyle='#000a';rg.beginPath();rg.arc(40,40,33,0,7);rg.stroke();rg.strokeStyle=col;rg.beginPath();rg.arc(40,40,33,-1.57,-1.57+Math.max(c,units?arrived/units:stars/3)*6.283);rg.stroke();rg.fillStyle='#07121c';rg.beginPath();rg.arc(40,40,27,0,7);rg.fill();rg.textAlign='center';rg.fillStyle=col;rg.font='bold 23px system-ui';rg.fillText(unknown?'?':stars?'★'.repeat(Math.min(stars,3)):'!',40,38);rg.font='bold 11px system-ui';rg.fillStyle='#fff';rg.fillText(units?arrived+'/'+units+' units':unknown?'Report':'Search',40,53)}
+const rc=document.createElement('canvas');rc.width=rc.height=80;rc.style.cssText='width:46px;height:46px';const policeHud=document.createElement('div'),policeText=document.createElement('span');policeHud.id='policeHud';policeHud.append(rc,policeText);document.body.append(policeHud);const rg=rc.getContext('2d');
+function ring(stars,c){rg.clearRect(0,0,80,80);const unknown=!!G.zone&&!G.dispatch?.identified,units=G.dispatch?.assigned?.size||0,arrived=G.dispatch?.arrived||0;rc.hidden=!G.playing||!!G.cine||!stars&&!unknown&&!units;policeHud.hidden=rc.hidden;if(rc.hidden)return;policeText.textContent=G.dispatch?.status||'';const col=unknown?'#ffd23c':G.isViolent?.()?'#ff2a3c':'#ff8a2a';rg.lineWidth=8;rg.strokeStyle='#000a';rg.beginPath();rg.arc(40,40,33,0,7);rg.stroke();rg.strokeStyle=col;rg.beginPath();rg.arc(40,40,33,-1.57,-1.57+Math.max(c,units?arrived/units:stars/3)*6.283);rg.stroke();rg.fillStyle='#07121c';rg.beginPath();rg.arc(40,40,27,0,7);rg.fill();rg.textAlign='center';rg.fillStyle=col;rg.font='bold 23px system-ui';rg.fillText(unknown?'?':stars?'★'.repeat(Math.min(stars,3)):'!',40,38);rg.font='bold 11px system-ui';rg.fillStyle='#fff';rg.fillText(units?arrived+'/'+units+' units':unknown?'Report':'Search',40,53)}
 // line of sight: walls block bullets and eyes
 G.los=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(Math.hypot(dx,dz)/1.2);for(let i=1;i<n;i++)if(G.blocked(a.x+dx*i/n,a.z+dz*i/n,.1))return false;return true};
 G.crime=(stars,why,violent=false,at=(G.car?.g||G.ride?.g||G.hero).position)=>{G.wanted=Math.min(3,Math.max(G.wanted||0,Math.ceil(stars)));G.s.heat++;heatT=0;if(violent)G.deadlyForceUntil=Date.now()+12000;G.zone={x:at.x,z:at.z,r:34+G.wanted*11};if(why)say(why+' Police are looking for you.')};
@@ -133,7 +133,8 @@ function detachRider(c,g,n=null){if(!g)return;roadside(c,g,2.1);if(n){n.vehicle=
 function ejectBike(c,impact=12,yaw=c.g.rotation.y){if(!c?.kind?.bike||impact<8||c.ejectCooldown>0||c.sinking||c.sunk)return false;c.ejectCooldown=3;
  const hero=G.car===c||G.ride===c,driver=c.driver,partner=c.partnerDriver,driverYaw=c.g.rotation.y;
  if(G.car===c)leave(true);else if(G.ride===c)leaveRide();
- if(driver){const n=partner||(G.people||[]).find(q=>q.g===driver);detachRider(c,driver,n);c.driver=null;c.partnerDriver=null;c.driverRecord=null;G.everyone?.register?.();const resident=n||(G.people||[]).find(q=>q.g===driver);if(resident){resident.down=2.6;resident.hp=Math.max(1,(resident.hp??80)-Math.min(55,impact*2));resident.vehicle=null}G.ragdoll?.launch?.(driver,{speed:Math.min(19,impact*.85),yaw,seconds:2.6});}
+ const record=c.driverRecord||G.population?.forMesh(driver)||null;
+ if(driver){const n=partner||(G.people||[]).find(q=>q.g===driver);detachRider(c,driver,n);c.driver=null;c.partnerDriver=null;c.driverRecord=null;G.everyone?.register?.();const resident=n||(G.people||[]).find(q=>q.g===driver);if(resident){resident.down=2.6;resident.hp=Math.max(1,(resident.hp??80)-Math.min(55,impact*2));resident.vehicle=null}G.ragdoll?.launch?.(driver,{speed:Math.min(19,impact*.85),yaw,seconds:2.6});if(!partner)G.reactions?.ejected(c,driver,record);}
  // Other mission passengers are not left suspended on the fallen motorcycle.
  for(const g of [...c.g.children])if(g.legs&&g.arms&&g!==G.hero){const n=(G.people||[]).find(q=>q.g===g);detachRider(c,g,n);G.ragdoll?.launch?.(g,{speed:Math.min(18,impact*.7),yaw,seconds:2.5});}
  if(hero){G.s.hp=Math.max(1,(G.s.hp??100)-Math.min(52,impact*2));G.ragdoll?.launch?.(G.hero,{speed:Math.min(20,impact),yaw,seconds:2.6});say('Thrown from the motorcycle!',3);save()}
@@ -188,7 +189,7 @@ G.hooks.push((dt,t)=>{G.policeAction=null;const h=G.ride?G.ride.g.position:G.her
   for(const n of G.people||[])if(G.car===c&&!n.down&&!n.vehicle&&n.g?.parent===G.scene&&n.g.visible!==false&&Math.abs(c.v)>6&&n.g.position.distanceTo(p)<2){G.hurt(n,100,true);G.traffic.incident('pedestrian-collision',c,n,{speed:Math.abs(c.v)});c.v*=.7}
   if(G.car===c)G.action={label:'Gas',run(){}};
   const d=PLACES.chop.door,inShop=G.car===c&&Math.hypot(p.x-d.x,p.z-d.z)<9&&Math.abs(c.v)<3;if(inShop&&!chopAsked)sell(c);chopAsked=inShop}
- else if(!c&&!G.ride){let best=null,bd=3.6;for(const v of cars){if(v.dead||v.sinking||v.sunk||!v.g.visible)continue;const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best){G.action=best.driver&&!best.driverDisabled?{label:best.taxi?'Taxi':'Ride',run:()=>requestRide(best)}:{label:'Drive',run:()=>enter(best)};if(lastRideOffer!==best){lastRideOffer=best;say(best.taxi?'🚕 Taxi nearby · tap TAXI to request a ride.':'🚗 Driver nearby · tap RIDE to ask for a lift.',2.2)}}else lastRideOffer=null}
+ else if(!c&&!G.ride){let best=null,bd=3.6;for(const v of cars){if(v.dead||v.sinking||v.sunk||!v.g.visible)continue;const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best){const name=best.taxi?'Taxi':best.kind?.name||'vehicle';G.action=best.driver&&!best.driverDisabled?{label:best.taxi?'Taxi':'Ride',detail:best.taxi?'':name,run:()=>requestRide(best)}:{label:'Drive',detail:name,run:()=>enter(best)};if(lastRideOffer!==best){lastRideOffer=best;say(best.taxi?'🚕 Taxi nearby · tap TAXI to request a ride.':'🚗 Driver nearby · tap RIDE to ask for a lift.',2.2)}}else lastRideOffer=null}
  // Persistent cruisers: dispatch assigns existing route units, never creates units at the player.
  const stars=Math.ceil(G.wanted||0);let seen=false;
  cops.forEach((k,i)=>{
@@ -201,23 +202,28 @@ G.hooks.push((dt,t)=>{G.policeAction=null;const h=G.ride?G.ride.g.position:G.her
    if(visible){seen=true;G.zone={x:me.x,z:me.z,r:34+stars*11}}
    const goal=k.responding?(G.dispatch.targetFor(k)||mission.position):route[k.routeIndex],roadGoal=G.isWater?.(goal.x,goal.z)?(G.shorePoint?.(goal.x,goal.z)||goal):goal;
    // A cruiser stops and its EXISTING driver dismounts for an on-foot pursuit, no duplicate officer.
-   const wantsFoot=known&&!G.car&&!G.ride&&Math.hypot(p.x-roadGoal.x,p.z-roadGoal.z)<15;
+   const gap=Math.hypot(p.x-goal.x,p.z-goal.z),onFootTarget=k.responding&&!(mission.kind==='traffic')&&!(mission.actorId==='player'&&(G.car||G.ride));
+   if(!k.responding){k.stall=0;k.halt=0;k.routeRetry=0}
+   // Park and walk when close, when the road ends short of the scene, or when the car cannot get any nearer.
+   const wantsFoot=onFootTarget&&(gap<15||gap<60&&!k.path?.length&&k.routeGoal!=null||(k.halt||0)>10);
    if(wantsFoot&&!k.out){const d=k.driver;k.g.remove(d);G.scene.add(d);d.position.copy(p);d.position.x+=1.8;d.position.y=0;d.legs.forEach(l=>l.rotation.x=0);d.arms.forEach(a=>a.rotation.x=0);k.out=true;k.footAgent={g:d,rid:k.driverRecord?.id,name:k.driverRecord?.name||'Patrol officer',home:k.home,department:k.department,cool:0,down:0,hp:70};k.roll=0;}
    if(k.out){const d=k.driver;if(k.footAgent.down>0){k.footAgent.down=Math.max(0,k.footAgent.down-dt);if(k.footAgent.down>0)return;k.footAgent.hp=70;d.rotation.x=d.rotation.z=0;d.position.y=0}
-    if(known&&!G.car&&!G.ride){G.police?.footResponse(k.footAgent,goal,dt,t,mission);k.light.visible=true;return}
+    if(k.responding&&onFootTarget){G.police?.footResponse(k.footAgent,goal,dt,t,mission);k.light.visible=true;return}
     if(d.position.distanceTo(p)>2.8){G.police?.moveToward(k.footAgent,p.x,p.z,5,dt);walk(d,true,t);k.light.visible=k.responding;return}
     G.scene.remove(d);k.g.add(d);d.position.set(-.4,-.7,0);d.rotation.set(0,0,0);d.legs.forEach(l=>l.rotation.x=-1.4);d.arms.forEach(a=>a.rotation.x=-1.1);k.out=false;k.footAgent=null;k.routeGoal=null;
    }
    const goalKey=k.responding?Math.round(goal.x/8)+','+Math.round(goal.z/8):goal.x+','+goal.z;
-   if(k.routeGoal!==goalKey&&(k.responding||policeRouteBudget>0)){policeRouteBudget--;k.routeGoal=goalKey;const avoid=(k.stall||0)>4?G.traffic.parkedObstaclesNear(p,35,k):[];k.path=G.traffic.laneRoute(p,roadGoal,{avoid})}
+   if(k.responding&&!k.path?.length&&(k.routeRetry=(k.routeRetry||0)+dt)>2){k.routeGoal=null;k.routeRetry=0}
+   if(k.routeGoal!==goalKey&&policeRouteBudget>0){policeRouteBudget--;k.routeGoal=goalKey;const avoid=(k.stall||0)>4?G.traffic.parkedObstaclesNear(p,35,k):[];k.path=G.traffic.laneRoute(p,roadGoal,{avoid})}
    if(k.path?.length){const result=G.traffic.stepVehicle(k,k.path[0],dt,k.responding?12:7,{emergency:k.responding});if(result==='arrived'){k.path.shift();k.stall=0}else if(result==='blocked'||result==='obstacle'){k.stall=(k.stall||0)+dt;if(k.stall>6){k.routeGoal=null;k.stall=5}}else{k.stall=0}}
-   else if(!k.responding)k.routeIndex=(k.routeIndex+1)%route.length;
+   if(k.responding){const q=k.haltAt??=p.clone();if(p.distanceTo(q)>1.5){q.copy(p);k.halt=0}else k.halt=(k.halt||0)+dt}else k.haltAt=null;
+   if(!k.path?.length&&!k.responding)k.routeIndex=(k.routeIndex+1)%route.length;
    k.light.visible=k.responding;
 
  });
  pedestrianContacts(vehicles,dt);
  if(stars){heatT+=dt; if(G.held&&G.dispatch?.identified&&(!G.car||Math.abs(G.car.v)<2))caught=Math.min(1,caught+dt*.3);else caught=Math.max(0,caught-dt*.5);G.held=false;seen=seen||(G.police?.squad||[]).some(o=>!o.down&&o.g.visible&&o.g.position.distanceTo(me)<30&&G.los(o.g.position,me));
- const z=G.zone;if(z){if(seen)heatT=0;if(heatT>22){G.wanted=0;G.zone=null;say('Search ended.')}}}
+ const z=G.zone;if(z){if(seen||G.dispatch?.enroute)heatT=0;if(heatT>22){G.wanted=0;G.zone=null;say('Search ended.')}}}
  else{caught=0;if(!G.dispatch?.assigned?.size)G.zone=null}
  ring(stars,caught);
  G.blips=cops.filter(k=>k.g.visible&&!k.sinking&&!k.sunk).map(k=>({x:k.g.position.x,z:k.g.position.z,c:'#2f6fff'}))});
