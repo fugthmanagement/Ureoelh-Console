@@ -1,6 +1,6 @@
 // Local game-only buff controller. Simulation time pauses with gameplay.
-import {G,say,save} from './city3d.js?v=305';
-import {PERKS,perkEffects,buyPerk,activatePerk,stepPerks,cancelPerk} from './city-game-buff-core.js?v=305';
+import {G,say,save} from './city3d.js?v=306';
+import {PERKS,perkEffects,buyPerk,activatePerk,stepPerks,cancelPerk} from './city-game-buff-core.js?v=306';
 const s=()=>G.s,capacity=()=>G.devices?.capacity?.()||({none:4,backpack:14,duffel:30})[s().bag||'none'];
 let lastSave=null,lastLabel='';
 const badge=document.createElement('div');badge.id='cityPerkBadge';badge.hidden=true;badge.style.cssText='position:fixed;left:50%;top:48px;transform:translateX(-50%);z-index:4;padding:5px 12px;border-radius:12px;background:#1b2639e8;border:1px solid #bbde93;color:#eaffcf;font:700 11px system-ui;pointer-events:none';document.body.append(badge);

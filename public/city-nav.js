@@ -1,6 +1,6 @@
 // Saved pins and an active stop queue are separate. Walking, auto-drive, Cabby and No Step
 // all use the same navigation state. Reaching a pin never erases its saved destination.
-import {G,PLACES,say,save} from './city3d.js?v=305';
+import {G,PLACES,say,save} from './city3d.js?v=306';
 const me=()=>(G.ride?G.ride.g:G.car?G.car.g:G.hero).position;
 const near=(a,b,r=9)=>Math.hypot(a.x-b.x,a.z-b.z)<r;
 const valid=w=>w&&Number.isFinite(w.x)&&Number.isFinite(w.z);
@@ -40,4 +40,4 @@ G.nav={refresh,setMission,clearMission,get manualVersion(){return manualVersion}
 const walkPath=(step,f)=>{for(let i=1;i<path.length;i++){const [x,z]=path[i-1],[u,v]=path[i],d=Math.hypot(u-x,v-z);for(let s=0;s<d;s+=step)f(x+(u-x)*s/d,z+(v-z)*s/d)}};
 G.drawRoute=pt=>{if(!goal)return;walkPath(5,(x,z)=>pt(x,z,'#c04bff',1.6));ways().forEach((w,i)=>pt(w.x,w.z,i?'#c04bff':'#ff3b3b',i?3.5:4.5));if(!goal.way)pt(goal.x,goal.z,'#ffd23b',4.5)};
 G.drawMapRoute=(g,X)=>{if(!goal)return;g.strokeStyle=goal.mission?'#ffd23b':'#c04bff';g.lineWidth=4;g.beginPath();path.forEach(([x,z],i)=>i?g.lineTo(X(x),X(z)):g.moveTo(X(x),X(z)));g.stroke();ways().forEach((w,i)=>{g.fillStyle=i?'#c04bff':'#ff3b3b';g.beginPath();g.arc(X(w.x),X(w.z),6,0,7);g.fill()});if(goal.mission){g.fillStyle='#ffd23b';g.beginPath();g.arc(X(goal.x),X(goal.z),7,0,7);g.fill()}};
-G.hooks.push(()=>{if(!G.playing)return;const p=me(),w=ways();saved();if(!G.rideApp?.trip?.follow&&w[0]&&Math.hypot(w[0].x-p.x,w[0].z-p.z)<5)reach(w[0]);refresh()});
+G.hooks.push(()=>{if(!G.playing)return;const p=me(),w=ways();saved();if(!G.phoneOpen&&!G.rideApp?.trip?.follow&&w[0]&&Math.hypot(w[0].x-p.x,w[0].z-p.z)<5)reach(w[0]);refresh()});

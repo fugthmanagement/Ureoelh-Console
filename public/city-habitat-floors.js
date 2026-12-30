@@ -2,10 +2,11 @@
 // apartment/office plan, never a roofless city cutaway. Doors, geometry and routes
 // share collision-sized local-metre coordinates; the elevator keeps the lot ID.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,panel,say,save} from './city3d.js?v=305';
+import {at} from './city-entrances.js?v=306';
+import {G,person,walk,move,panel,say,save} from './city3d.js?v=306';
 import './cardinal-habitat.js?v=2';
-import './city-floor-plan.js?v=305';
-import {fitCityProp} from './city-models.js?v=305';
+import './city-floor-plan.js?v=306';
+import {fitCityProp} from './city-models.js?v=306';
 const H=globalThis.CardinalHabitat,P=globalThis.CityFloorPlan,registered=new Map(),geo=new T.BoxGeometry(1,1,1),mats=new Map(),floorHeight=P.HEIGHT,unitCache=new Map();
 let active=null,ride=null,doorCount=0;
 const mat=(c,glow=false)=>{const key=c+glow;if(!mats.has(key))mats.set(key,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.82}));return mats.get(key)};
@@ -35,19 +36,19 @@ function elevatorPanel(g,b,e,floor,ground=false){const p=local(b,e.point),group=
  for(const k of [-1,1])box(group,'#64757c',k*.46,1.14,z,.89,2.28,.12);box(group,'#253740',0,1.15,z-.075,.035,2.26,.025);for(const k of [-1,1])box(group,'#233841',k*.96,1.2,z-.02,.11,2.4,.19);box(group,'#233841',0,2.34,z-.02,2.02,.14,.18);box(group,'#34464f',1.15,1.25,z-.05,.21,.35,.14);box(group,'#9ee5ca',1.15,1.29,z-.13,.09,.09,.018,true);text(group,`LIFT  ${String(floor+1).padStart(2,'0')}`,0,2.57,z-.12,1.55,Math.PI);return group}
 function cabin(e){const g=new T.Group();g.name='Enclosed moving elevator';g.position.set(e.point.x,0,e.point.z);G.scene.add(g);const w=1.95,d=1.9,h=2.72;
  box(g,'#414e55',0,-.06,0,w,.13,d);box(g,'#d3d4cc',0,h+.09,0,w,.18,d);for(const k of [-1,1]){box(g,'#a1a7a6',k*w/2,h/2,0,.13,h,d);box(g,'#293e48',k*w/2-k*.075,1.02,0,.05,.085,d-.2)}box(g,'#7c8d91',0,h/2,d/2,w,h,.13);for(const k of [-1,1])box(g,'#677981',k*w/4,h/2,-d/2,w/2-.018,h,.13);box(g,'#ecf7ea',0,h-.04,0,1.20,.06,.65,true);box(g,'#a0ecd2',.80,1.4,.83,.10,.16,.04,true);return g}
-const authoredGroundUnits=(b,m)=>{const p={x:m.x,z:m.z};const bounds=[-m.w,-m.d,m.w,m.d];return [{id:`${b.id}:floor:0:unit:authored`,number:101,floor:0,bounds,entry:{x:m.x,z:m.z+m.d-.95,y:0},destination:{x:m.x,z:m.z+m.d-1.55,y:0},label:'Ground floor',kind:'apartment'}]};
+const authoredGroundUnits=(b,m)=>{const p={x:m.x,z:m.z};const bounds=[-m.w,-m.d,m.w,m.d];return [{id:`${b.id}:floor:0:unit:authored`,number:101,floor:0,bounds,entry:{...at(m,0,(m.localD||m.d)-.95,m.heading||0),y:0},destination:{...at(m,0,(m.localD||m.d)-1.55,m.heading||0),y:0},label:'Ground floor',kind:'apartment'}]};
 export function registerApartment(b,m){if(!b||!m||!b.habitat)return null;m.spots??=[];if(registered.get(b.id)?.m===m)return registered.get(b.id);
  const sx=m.g.scale.x||1,sz=m.g.scale.z||1,floors=Array.from({length:P.floorCount(b)},(_,i)=>i),p=rawPlan(b,0);let point;
  // The procedural lobby and lift align vertically across every floor. Authored
  // ground floors keep their existing features, so search their free frontage.
  if(m.proceduralGround)point=world(b,p.elevator,0);
- else {for(const rx of [-.63,.63,.40,-.40,.78,-.78,.23,-.23,0]){const q={x:m.x+rx*m.w,z:m.z+m.d-.83,y:0};if(!m.solids.some(o=>blockedBy(o,q.x,q.z,.53))){point=q;break}}if(!point){for(const z of [.65,.45,.2])for(const rx of [-.68,.68,-.35,.35,0]){const q={x:m.x+rx*m.w,z:m.z+z*m.d,y:0};if(!point&&!m.solids.some(o=>blockedBy(o,q.x,q.z,.53)))point=q}}}
+ else {for(const rx of [-.63,.63,.40,-.40,.78,-.78,.23,-.23,0]){const q={...at(m,rx*(m.localW||m.w),(m.localD||m.d)-.83,m.heading||0),y:0};if(!m.solids.some(o=>blockedBy(o,q.x,q.z,.53))){point=q;break}}if(!point){for(const z of [.65,.45,.2])for(const rx of [-.68,.68,-.35,.35,0]){const q={x:m.x+rx*m.w,z:m.z+z*m.d,y:0};if(!point&&!m.solids.some(o=>blockedBy(o,q.x,q.z,.53)))point=q}}}
  if(!point){for(let z=m.z+m.d-.75;z>m.z-m.d+.75&&!point;z-=.5){for(let x=m.x-m.w+.65;x<m.x+m.w-.65&&!point;x+=.45){if(Math.abs(x-m.x)<1.18)continue;if(!m.solids.some(o=>blockedBy(o,x,z,.56)))point={x,z,y:0}}}}
- if(!point){point={x:m.x,z:m.z+m.d-.75,y:0}; // do not strand any tower; existing clear doorway is fallback
+ if(!point){point={...at(m,0,(m.localD||m.d)-.75,m.heading||0),y:0}; // do not strand any tower; existing clear doorway is fallback
   if(m.solids.some(o=>blockedBy(o,point.x,point.z,.45)))return null;
  }
  const e={b,m,floors,point,roofFloor:floors.length,units:unitsFor(b.id),ground:null};registered.set(b.id,e);
- const host=new T.Group();host.name='Ground-floor tower fixtures';host.scale.set(1/sx,1,1/sz);host.position.set((b.x-m.x)/sx,0,(b.z-m.z)/sz);m.g.add(host);
+ const host=new T.Group();host.name='Ground-floor tower fixtures';const heading=m.heading||0,swap=Math.abs(Math.sin(heading))>.5;host.rotation.y=-heading;host.scale.set(1/(swap?sz:sx),1,1/(swap?sx:sz));host.position.set((b.x-m.x)/sx,0,(b.z-m.z)/sz);m.g.add(host);
  if(m.proceduralGround){const f=buildFloor(e,0,host);e.ground=f;m.solids.push(...f.solids);m.spots.push(...f.spots);m.units=f.units;e.units=[...f.units,...e.units.filter(u=>u.floor>0)];}
  else{e.ground={floor:0,y:0,e,buildingId:b.id,g:host,solids:m.solids,doors:[],spots:[],units:authoredGroundUnits(b,m),elevator:point,plan:{...p,units:authoredGroundUnits(b,m),authored:true}};e.units=[...e.ground.units,...e.units.filter(u=>u.floor>0)];if(P.tower(b))e.display=elevatorPanel(host,b,e,0,true);m.spots.push({...point,label:P.tower(b)?'Use elevator':'Use stairs',run:()=>selectFloor(b.id)});}
  return e

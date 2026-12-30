@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save,rooms} from './city3d.js?v=305';
-import {DEVICES,PHONE_MODELS,PORTS,DEFAULT_PHONE,normalizeDevices,inventoryCapacity,carried,ownsDevice,canUsePhone,canPlayMusic,phoneBattery,phoneModel,phonePrice,buyPhoneModel,headset,buyDevice,equipHeadset,powerBankTransfer,chargeDevices,drainBattery,vehicleCharger,inspectVehicle,installCarCharger,automaticVehiclePower,automaticVehicleCharge,recordUsage,batteryUsage,estimatedRuntime,PHONE_PLANS,serviceState,fallbackMonth,activePlan,setPlan,payService,networkState} from './city-device-core.js?v=305';
+import {G,say,panel,save,rooms} from './city3d.js?v=306';
+import {DEVICES,PHONE_MODELS,PORTS,DEFAULT_PHONE,normalizeDevices,inventoryCapacity,carried,ownsDevice,canUsePhone,canPlayMusic,phoneBattery,phoneModel,phonePrice,buyPhoneModel,headset,buyDevice,equipHeadset,powerBankTransfer,chargeDevices,drainBattery,vehicleCharger,inspectVehicle,installCarCharger,automaticVehiclePower,automaticVehicleCharge,recordUsage,batteryUsage,estimatedRuntime,PHONE_PLANS,serviceState,fallbackMonth,activePlan,setPlan,payService,networkState} from './city-device-core.js?v=306';
 const s=()=>G.s,percent=v=>Math.floor(Math.max(0,v||0));
 const notify={owned:'Already owned. Check your inventory or storage.',bag:'You need a larger bag for this item.',full:'Inventory full. Purchase a backpack or make some room.',cash:'Not enough cash.',missing:'Carry your smartphone and a power bank.',empty:'Your power bank is empty. Recharge it at an electronics shop.',same:'The same charger is already installed.',mismatch:'This connector does not fit your phone.',search:'Inspect the vehicle console first.',none:'No charger is fitted in this vehicle.',registered:'Install a charger only in your registered car.',vehicle:'Sit in an intact car to inspect or use its charger.'};
 function buy(id){const result=buyDevice(s(),id);if(!result.ok){say(notify[result.reason]||'Cannot buy this device.');return result}save();say(DEVICES[id].name+' added to your actual inventory.');return result}
@@ -62,8 +62,8 @@ const month=()=>G.calendar?.monthKey?.()||fallbackMonth(s());
 const wifiAvailable=()=>{if(G.car||G.ride)return false;const r=G.interiorContext?.(G.hero.position);if(!r)return false;return rooms.some(m=>m.x===r.x&&m.z===r.z&&/home|phone|electronics|hotel|library|cafe|diner|restaurant/i.test((m.id||'')+' '+(m.kind||'')))};
 const network=()=>networkState(s(),month(),wifiAvailable());
 function payment(method,automatic=false){G.wallet?.totals?.();const r=payService(s(),month(),{method,automatic});if(r.ok){save();say('Phone service · '+PHONE_PLANS[r.plan].name+' paid $'+r.price+' for '+r.month+'.');}else if(r.reason==='funds'){if(automatic)save();say('Phone service not paid: insufficient '+(method==='bank'?'bank funds':'cash')+'.');}return r}
-let serviceTick=0;
-G.hooks.push(dt=>{if(!G.playing||document.hidden||G.paused||(serviceTick-=dt)>0)return;serviceTick=1;const r=serviceState(s()),m=month();if(r.plan&&r.autopay&&r.paidMonth!==m&&r.attemptMonth!==m)payment('bank',true)});
+let serviceTick=0,lastServiceClock=NaN,lastServiceWorld=null;
+G.hooks.push(dt=>{if(!G.playing||document.hidden||G.paused)return;const world=s(),clock=Number(world.clock)||0,jump=lastServiceWorld!==world||!Number.isFinite(lastServiceClock)||Math.abs(clock-lastServiceClock)>2;lastServiceWorld=world;lastServiceClock=clock;if(!jump&&(serviceTick-=dt)>0)return;serviceTick=1;const r=serviceState(world),m=month();if(r.plan&&r.autopay&&r.paidMonth!==m&&r.attemptMonth!==m)payment('bank',true)});
 const service={plans:PHONE_PLANS,state:()=>serviceState(s()),month,active:()=>activePlan(s(),month()),network,wifiAvailable,
  choose:(id,autopay)=>{const r=setPlan(s(),id,autopay);if(r)save();return r},pay:payment,
  toggle:key=>{if(!['wifi','data','autopay'].includes(key))return;const r=serviceState(s());if(key==='autopay'&&!r.plan)return;r[key]=!r[key];save();return r[key]}};

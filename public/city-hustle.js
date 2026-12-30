@@ -1,10 +1,10 @@
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=305';
-import './city-social.js?v=305';
-import './city-marketplace.js?v=305';
-import './city-game-buffs.js?v=305';
-import './city-pickup-mission.js?v=305';
-import {ledger,recordContact,bookView} from './city-hustle-book.js?v=305';
+import {G,person,say,save,panel} from './city3d.js?v=306';
+import './city-social.js?v=306';
+import './city-marketplace.js?v=306';
+import './city-game-buffs.js?v=306';
+import './city-pickup-mission.js?v=306';
+import {ledger,recordContact,bookView} from './city-hustle-book.js?v=306';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
@@ -31,7 +31,10 @@ function phoneAccess(){if(phoneAllowed())return true;if(S().phone&&G.devices?.ba
 const phoneCSS=document.createElement('style');
 phoneCSS.textContent=`
 #citySmartphone .cityPhoneFrame{width:min(440px,94vw);height:min(640px,96dvh);border:8px solid #050507;border-radius:28px;color:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000c}
-#citySmartphone .cityPhoneBody{overscroll-behavior:contain;touch-action:pan-y;min-height:0}
+#citySmartphone .cityPhoneBody{overscroll-behavior:contain;touch-action:pan-y;min-height:0;scrollbar-width:thin}
+#citySmartphone .cityPhoneBody>*{flex-shrink:0}
+#citySmartphone .phoneTopbar,#citySmartphone .phoneNav{flex-shrink:0}
+#citySmartphone .cityPhoneBody>button{min-height:40px;touch-action:manipulation}
 #citySmartphone .cityPhoneGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
 #citySmartphone .cityPhoneGrid>button{background:none;border:0;color:#fff;font:600 11px system-ui;display:grid;justify-items:center;gap:4px;padding:0;min-width:0;word-break:break-word}
 #citySmartphone .cityPhoneGrid>button span:first-child{width:54px;height:54px;border-radius:14px;background:var(--app-color);display:grid;place-items:center;font-size:27px}

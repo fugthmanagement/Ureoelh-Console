@@ -1,11 +1,12 @@
 // Maverick City immersion pass: animated doors, staffed named interiors, interaction repair, and mod effects.
 import * as T from './vendor/three.module.js';
-import {PHONE_MODELS} from './city-device-core.js?v=305';
-import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=305';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=305';
-import {fitCityProp} from './city-models.js?v=305';
-import {authorHospital} from './city-hospital.js?v=305';
-import {installStoreRooms} from './city-store-rooms.js?v=305';
+import {PHONE_MODELS} from './city-device-core.js?v=306';
+import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=306';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=306';
+import {fitCityProp} from './city-models.js?v=306';
+import {authorHospital} from './city-hospital.js?v=306';
+import {installStoreRooms} from './city-store-rooms.js?v=306';
+import {authorStation} from './city-station.js?v=306';
 const S=()=>G.s,box=new T.BoxGeometry(1,1,1),mats=new Map();
 const material=(c,emissive=false)=>{const k=c+emissive;if(!mats.has(k))mats.set(k,emissive?new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.7,roughness:.45}):new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(k)};
 const mesh=(g,c,x,y,z,sx,sy,sz,glow=false)=>{const m=new T.Mesh(box,material(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
@@ -32,7 +33,7 @@ function placard(room,text,x,z){
  const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#162338';ctx.fillRect(0,0,256,64);ctx.font='bold 30px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,128,32);
  const m=new T.Mesh(new T.PlaneGeometry(4,.95),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:T.DoubleSide}));m.position.set(x,3.1,z);room.g.add(m);
 }
-function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthouse'?24:id==='cards'?13:id==='hospital'?11:9,d=id==='courthouse'?15:id==='cards'?12:8,g=new T.Group();g.position.set(x,0,0);G.scene.add(g);const room={id:'named-'+id,kind:id==='cards'?'casino':id,x,z:0,w,d,solids:[],spots:[],g};rooms.push(room);namedRooms.set(id,room);
+function makeRoom(id,index){const p=PLACES[id],x=id==='station'?2980:2400+index*48,w=id==='station'?14:id==='courthouse'?24:id==='cards'?13:id==='hospital'?11:9,d=id==='station'?12:id==='courthouse'?15:id==='cards'?12:8,g=new T.Group();g.position.set(x,0,0);G.scene.add(g);const room={id:'named-'+id,kind:id==='cards'?'casino':id,x,z:0,w,d,solids:[],spots:[],g};rooms.push(room);namedRooms.set(id,room);
  const floor=mesh(g,styles[id]?.wall||'#29394d',0,0,0,w*2,.12,d*2);floor.material=floor.material.clone();floor.material.map=floorTexture;
  const light=new T.PointLight('#f3e9d0',38,23,1.35);g.add(new T.AmbientLight('#fff5e0',.52));light.position.set(0,3.7,-1);g.add(light);
  for(const dz of [-d*.52,d*.52])mesh(g,'#dde4de',0,3.83,dz,w*.62,.16,.35,true);
@@ -71,6 +72,8 @@ function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthous
   placard(room,'AMMO & SUPPLY',0,-7.6);placard(room,'PRACTICE RANGE  →',6.0,-7.6);
   mesh(g,'#172225',6.2,1.45,-d+.25,1.8,2.8,.18);mesh(g,'#d4ab6c',6.9,1.3,-d+.38,.1,.13,.09);
   room.spots.push({x:x+6.2,z:-5.5,label:'Open practice range',run:()=>panel('Practice range','$5 per session. 20 practice rounds. Drag the camera to aim and use Shoot. Auto aim is disabled in this room.',[['Enter range — $5',()=>G.range?.open()]] )});
+ }else if(id==='station'){
+  authorStation(room,{mesh,fixture,placard});
  }else if(id==='hospital'){
   authorHospital(room,{mesh,fixture,placard});
  }else if(id==='diner'){
@@ -97,7 +100,7 @@ function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthous
  // Its existing rear closets become a separate staff space, not a mission route.
  if(id==='phone'||id==='guns'){const stock=G.cityStoreRooms.plan({id:room.id,kind:id==='phone'?'electronics':'guns',seed:'showroom-v1',w,d,width:22,depth:16,named:true});if(stock)installStoreRooms(room,stock,{authored:true,stockProps:false})}
  return room}
-const namedIds=['phone','guns','hospital','diner','dice','cards','prison','chop','courthouse'];namedIds.forEach((id,i)=>registerLandmark(id,makeRoom(id,i),{place:PLACES[id],afterEnter:()=>say(PLACES[id]?.name+' · inside',2)}));
+const namedIds=['phone','guns','hospital','diner','dice','cards','prison','chop','courthouse','station'];namedIds.forEach((id,i)=>registerLandmark(id,makeRoom(id,i),{place:PLACES[id],afterEnter:()=>say(PLACES[id]?.name+' · inside',2)}));
 // Separate room, not an overlay. The player looks through the scene camera at
 // animated target geometry. Targets use visual bullseye disks with hit-test faces.
 function makeRange(){
@@ -122,10 +125,10 @@ makeRange();
 // an anonymous duplicate or leave a resident permanently stranded inside an unloaded room.
 let duty=null;
 function releaseDuty(){if(!duty)return;const {n,prior,r}=duty;duty=null;r.clerk=null;if(n.activityOverride==='named-clerk'){n.activityOverride=prior.activity;n.squat=prior.squat;n.g.visible=prior.visible;if(n.down)n.pendingVenueExit={x:prior.p.x,z:prior.p.z};else{n.g.position.copy(prior.p);n.g.rotation.y=prior.yaw;n.replanPending=true}}}
-function staff(r,id){if(duty?.r===r)return;releaseDuty();if(!r||!['phone','guns','hospital','diner','chop','prison'].includes(id))return;const jobs={phone:'electronics',guns:'clerk',hospital:'nurse',diner:'cook',chop:'mechanic',prison:'clerk'},p=PLACES[id]?.door;
+function staff(r,id){if(duty?.r===r)return;releaseDuty();if(!r||!['phone','guns','hospital','diner','chop','prison','station'].includes(id))return;const jobs={phone:'electronics',guns:'clerk',hospital:'nurse',diner:'cook',chop:'mechanic',prison:'clerk',station:'clerk'},p=PLACES[id]?.door;
  const eligible=(G.people||[]).filter(n=>n.g?.parent===G.scene&&!n.down&&!n.angry&&!n.squat&&!n.crew&&!n.vehicle&&!n.cop&&!n.activityOverride&&n.g.position.x<500);
  eligible.sort((a,b)=>((a.job===jobs[id]?0:1000)+Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z))-((b.job===jobs[id]?0:1000)+Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z)));
- const n=eligible[0];if(!n)return;const prior={p:n.g.position.clone(),yaw:n.g.rotation.y,activity:n.activityOverride,squat:n.squat,visible:n.g.visible};duty={r,n,prior};n.activityOverride='named-clerk';n.squat=true;n.g.visible=true;let spot=id==='hospital'?G.hospitalWard.reception():pointIn(r,0,-5.7);if(r.stockPlan&&G.blocked(spot.x,spot.z,.36,0)){for(const [x,z] of [[2.6,-5.25],[-2.6,-5.25],[3.4,-4.9],[-3.4,-4.9],[0,-3.2]]){const q=pointIn(r,x,z);if(!G.blocked(q.x,q.z,.36,0)){spot=q;break}}}n.g.position.set(spot.x,0,spot.z);n.g.rotation.y=0;r.clerk=n;
+ const n=eligible[0];if(!n)return;const prior={p:n.g.position.clone(),yaw:n.g.rotation.y,activity:n.activityOverride,squat:n.squat,visible:n.g.visible};duty={r,n,prior};n.activityOverride='named-clerk';n.squat=true;n.g.visible=true;let spot=id==='station'?G.station.clerkSpot():id==='hospital'?G.hospitalWard.reception():pointIn(r,0,-5.7);if(r.stockPlan&&G.blocked(spot.x,spot.z,.36,0)){for(const [x,z] of [[2.6,-5.25],[-2.6,-5.25],[3.4,-4.9],[-3.4,-4.9],[0,-3.2]]){const q=pointIn(r,x,z);if(!G.blocked(q.x,q.z,.36,0)){spot=q;break}}}n.g.position.set(spot.x,0,spot.z);n.g.rotation.y=0;r.clerk=n;
 }
 function enterPlace(id){return enterLandmark(id)}
 function exitRoom(id){return exitLandmark(id,()=>say('Back outside.',2))}

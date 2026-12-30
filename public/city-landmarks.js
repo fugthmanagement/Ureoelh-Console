@@ -1,7 +1,7 @@
 // Authored City landmarks keep their authored layouts, but inhabit their real building lot.
 // One controller handles animated, collision-checked crossings by players and residents.
 import * as T from './vendor/three.module.js';
-import {G,rooms,PLACES,move,walk,say,save} from './city3d.js?v=305';
+import {G,rooms,PLACES,move,walk,say,save} from './city3d.js?v=306';
 import './cardinal-habitat.js?v=2';
 const H=globalThis.CardinalHabitat,registry=new Map(),doorJobs=new Map(),visits=new Map(),geo=new T.BoxGeometry(1,1,1),materials=new Map();
 let crossing=null,heroInside=null,sequence=0,scan=0;

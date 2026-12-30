@@ -1,8 +1,8 @@
 // Cardinal law queue: observation -> report -> finite available patrol -> travel -> arrival -> outcome.
 // Persistent plain records; the live meshes are resolved by stable roster/vehicle IDs, never saved.
-import {G,say,save} from './city3d.js?v=305';
-import {cops} from './city-cars.js?v=305';
-import './city-police-evidence.js?v=305';
+import {G,say,save} from './city3d.js?v=306';
+import {cops} from './city-cars.js?v=306';
+import './city-police-evidence.js?v=306';
 const E=globalThis.CityPoliceEvidence;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const active=n=>!!n?.g?.parent&&n.g.visible!==false&&!n.down&&!(n.out&&n.footAgent?.down>0);
@@ -249,7 +249,13 @@ function onTraffic(e){if(!e)return null;const vehicle=e.vehicle||(G.cars||[]).fi
   return G.court?.issue(owner,'Red-light camera',e.amount||80,{source:'camera',eventId:key,department:j.name,precinct:j.precinct,vehicleId:e.vehicleId,position:{x:position.x,z:position.z}});
  }
  const actorId=vehicle?(G.car===vehicle&&!passenger?'player':vehicle.driverRecord?.id??(e.driverId==='player'?null:e.driverId)):e.playerDriver===true&&e.playerResponsible!==false?'player':e.driverId==='player'?null:e.driverId;
- const known=valid(actorId);const m=incident({kind:'traffic',charge:e.kind==='stop-sign'?'Stop-sign violation':String(e.kind||'Traffic infraction'),actorId:known?actorId:null,position,amount:e.amount||30,vehicleId:e.vehicleId,vehicle,stolen:!!vehicle?.hot&&vehicle.reg==null,eventId:e.eventId});if(m){evidenceFor(m,{source:'traffic-event',position,known,confidence:.85,willingness:1,eventId:e.eventId});report(m,known,'traffic-report')}return m;}
+ const known=valid(actorId);const officer=policeNear(position),observer=officer?unitPoint(officer.u):null,other=e.other,nearby=(G.people||[]).find(n=>aliveWitness(n)&&visible(n.g.position,position,15)),driver=other?.driverRecord&&other?.g?.visible!==false&&other?.g?.parent?other.driverRecord:null;
+ // A collision is actually observed by a patrol, real nearby witness or the other
+ // occupied vehicle. No police call or identity is conjured merely from telemetry.
+ const struck=other?.g?.parent===G.scene&&other.g.visible!==false&&dist(other.g.position,position)<4?other:null;if(!officer&&!nearby&&!driver&&!struck)return null;
+ const witnessId=officer?(officer.u.driverRecord?.id??officer.u.rid):nearby?.rid??driver?.id??struck?.rid??null;
+ const recognized=known&&(!!officer||!!driver||!!struck);
+ const m=incident({kind:'traffic',charge:e.kind==='stop-sign'?'Stop-sign violation':String(e.kind||'Traffic infraction'),actorId:recognized?actorId:null,position,amount:e.amount||30,vehicleId:e.vehicleId,vehicle,stolen:!!vehicle?.hot&&vehicle.reg==null,eventId:e.eventId});if(m&&m.state==='incident'){evidenceFor(m,{source:officer?'officer-eye':nearby||driver||struck?'witness':'traffic-event',witnessId,unitId:officer?.id,observer:observer||nearby?.g.position||other?.g?.position,position,known:recognized,confidence:officer?.id ? .98 : .7,willingness:1,eventId:e.eventId});report(m,recognized,officer?'officer-eye':'traffic-report')}return m;}
 function onNpc(e){const actorId=e.actorId??e.attacker?.rid??null,p=E.point(e.position);if(!p)return null;const n=actorId!=null?npcActor(actorId):null,near=policeNear(p),op=near?unitPoint(near.u):null,actual=!!n&&dist(n.g.position,p)<8;
  const directlySeen=!!(actual&&near&&visible(op,n.g.position,24)),victimId=e.victimId??(e.victim==='player'?'player':null),victim=victimId==='player'?{g:G.hero}:witnessActor(victimId),victimSeen=!!(actual&&victim?.g?.parent&&visible(victim.g.position,p,16));
  const m=incident({kind:'npc',charge:String(e.kind||'assault'),actorId,position:p,stars:1,encounterId:e.encounterId,victimId});if(!m)return null;

@@ -1,8 +1,8 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=305';
-import {cops} from './city-cars.js?v=305';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=305';
+import {G,person,walk,move,say,panel} from './city3d.js?v=306';
+import {cops} from './city-cars.js?v=306';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=306';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
 const departments=Object.freeze([{id:'west',name:'West County Sheriff',precincts:['Maple Heights','Foundry Quarter','Westwood','Cypress Park','Sunset Acres','Westhaven','Pinewood Reserve','Seabreeze Beach']},{id:'central',name:'Maverick City Police',precincts:['Yards','Westgate','Downtown','Strip','Northgate Commons','Grand Market']},{id:'east',name:'East County Police',precincts:['Projects','Suburbs','Northeast Lakeside','North Ridge','Marina Beach']}]);

@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('public/city-station-core.js','utf8').replace(/\bexport /g,'')+'\nglobalThis.station={startBooking,advanceBooking,STATION_CELLS};';
+const ctx={};vm.runInNewContext(source,ctx);const S=ctx.station,state={clock:42,cash:120,arrests:[]};
+const a={charge:'Game custody test'};state.arrests.push(a);const c=S.startBooking(state,a,20);
+assert.equal(c.cell,'A');assert.equal(a.bookingId,c.id);assert.equal(a.status,'booked');assert.equal(state.cash,120);
+assert.equal(S.startBooking(state,{charge:'Duplicate'},20),null);
+assert.equal(S.advanceBooking(state,3),false);assert.equal(c.remaining,5);
+const restored=JSON.parse(JSON.stringify(state));assert.equal(S.advanceBooking(restored,4),false);assert.equal(restored.stationCustody.remaining,1);assert.equal(S.advanceBooking(restored,1),true);assert.equal(restored.stationCustody.state,'released');assert.equal(restored.arrests[0].status,'released');assert.equal(S.advanceBooking(restored,1),false);
+const b={charge:'New booking'};restored.arrests.push(b);assert.equal(S.startBooking(restored,b,30).cell,'B');assert.notEqual(b.bookingId,a.bookingId);assert.equal(restored.arrests.length,2);
+console.log('PASS persistent station booking, no duplicate booking/fee, bounded active-game countdown and release across reload, separate cell rotation');

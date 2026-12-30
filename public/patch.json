@@ -1,8 +1,13 @@
 {
-  "patch": "33.5",
-  "updated": "2026-12-30T21:10:10.725229Z",
+  "patch": "33.6",
+  "updated": "2026-12-30T21:20:24.814931Z",
   "branch": "main",
   "notes": [
+    "Maverick City 33.6: original Central Police precinct with public desk, interviews, physical holding cells and persistent player booking/release.",
+    "Traffic: selectable normal, express and chaotic arcade driving, vehicle-specific caps, district signposted symbolic speed limits, ride premiums, contact damage, observed crash reporting and easier blocked-vehicle recovery.",
+    "Full map and shared vehicle destination picker with route preview, street geometry, scaled visual markers and legend; manual and mission routing stays distinct.",
+    "Cardinal approaches for eligible procedural buildings and themed shop markers, preserving legacy residential and authored layouts; security camera props vary by fictional districts.",
+    "Phone UI scroll and button layout, lighter background rendering while using the handset, monthly billing checks when game time leaps.",
     "Maverick City 33.5: original smartphone interfaces, shared app data and compatible in-car charging.",
     "Maverick City: NPC conversations built from compact saved resident encounters, witnessed events and real social posts; S.A.E. dialogue stays with sales staff.",
     "Maverick City: categorized fictional side-hustle contact history and timed, inventory-backed game perks.",
@@ -328,9 +333,14 @@
       ]
     },
     "citybreakout": {
-      "version": 12,
-      "updated": "2026-12-30T21:10:10.725229Z",
+      "version": 13,
+      "updated": "2026-12-30T21:20:24.814931Z",
       "notes": [
+        "Maverick City 33.6: original Central Police precinct with public desk, interviews, physical holding cells and persistent player booking/release.",
+        "Traffic: selectable normal, express and chaotic arcade driving, vehicle-specific caps, district signposted symbolic speed limits, ride premiums, contact damage, observed crash reporting and easier blocked-vehicle recovery.",
+        "Full map and shared vehicle destination picker with route preview, street geometry, scaled visual markers and legend; manual and mission routing stays distinct.",
+        "Cardinal approaches for eligible procedural buildings and themed shop markers, preserving legacy residential and authored layouts; security camera props vary by fictional districts.",
+        "Phone UI scroll and button layout, lighter background rendering while using the handset, monthly billing checks when game time leaps.",
         "Maverick City 33.5: original smartphone interfaces, shared app data and compatible in-car charging.",
         "Maverick City: NPC conversations built from compact saved resident encounters, witnessed events and real social posts; S.A.E. dialogue stays with sales staff.",
         "Maverick City: categorized fictional side-hustle contact history and timed, inventory-backed game perks.",

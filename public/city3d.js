@@ -1,8 +1,8 @@
 import * as T from './vendor/three.module.js';
-import {createCalendar,advanceClock} from './city-calendar.js?v=305';
-import {createCitySlots} from './city-save.js?v=305';
+import {createCalendar,advanceClock} from './city-calendar.js?v=306';
+import {createCitySlots} from './city-save.js?v=306';
 import {startScreen} from './game-start.js?v=5';
-import {makeH7,walkH7,tickH7,styleH7,poseH7,H7_HAIR_STYLES} from './city-h7.js?v=305';
+import {makeH7,walkH7,tickH7,styleH7,poseH7,H7_HAIR_STYLES} from './city-h7.js?v=306';
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const KEY='ureoelh-citybreakout3d',renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.prepend(renderer.domElement);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.5,900);scene.background=new T.Color('#07101f');scene.fog=new T.Fog('#07101f',75,260);
@@ -62,7 +62,7 @@ for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){const x=bx*STEP,z=bz*STEP,kin
   else if(kind==='chop'){box(c,'#182435',x,.15,z,24,.1,24);wall(c,'#246b67',x,z-12,24,.6);wall(c,'#6c7a52',x-12,z,.6,24);p.door={x,z}}
   else{shop(p,x,z);if(kind==='home')building(x,z+9,22,6,22)}
   p.shellParts??=c.children.filter(o=>!oldParts.has(o));const s=sign(p.name,p.c,x,kind==='court'?5.6:6.2,kind==='court'?z-9:kind==='chop'?z-11.6:z+4.4,14);c.add(s);p.signMesh=s}
- else if(park){for(let i=0;i<7;i++)palm(c,x+rnd(-13,13),z+rnd(-13,13))}
+ else if(park){if(x!==44||z!==88)for(let i=0;i<7;i++)palm(c,x+rnd(-13,13),z+rnd(-13,13))}
  else{for(const [dx,dz] of [[-7.5,-7.5],[7.5,-7.5],[-7.5,7.5],[7.5,7.5]]){const seed=((Math.imul(bx*2+79,73856093)^Math.imul(bz*2+97,19349663)^Math.imul(Math.round((dx+dz*3)*2)+97,83492791))>>>0)/4294967296;const h=Math.abs(bx)<2&&Math.abs(bz)<2?12+seed*22:5+seed*8;building(x+dx,z+dz,12,12,h)}palm(c,x-15,z+rnd(-8,8));palm(c,x+15,z+rnd(-8,8))}}
 const onApproach=v=>Math.abs(v-(Math.round((v-22)/44)*44+22))>8;
 for(let i=-15;i<=9;i++){const at=i*STEP+22;for(let t=-NORTH+4;t<=HALF-4;t+=8)if(onApproach(t))box(chunk(at,t),'#c3bd94',at,.018,t,.16,.02,3.4)}for(let i=-13;i<=3;i++){const at=i*STEP+22;for(let t=-WEST+4;t<=EAST;t+=8)if(onApproach(t))box(chunk(t,at),'#c3bd94',t,.018,at,3.4,.02,.16)}
@@ -73,8 +73,8 @@ for(let i=0;i<36;i++){const e=i%3,t=rnd(-NORTH+20,HALF-20),x=e===0?EAST+5:e===1?
 // leave the render scene entirely (collision/registry remain in world data).
 const fwd=new T.Vector3(),chunkFrustum=new T.Frustum(),chunkMatrix=new T.Matrix4(),chunkSphere=new T.Sphere(new T.Vector3(),48);
 let cullCounts={visible:0,total:0,parked:0,prewarmed:0},exteriorBudget={mode:'outdoor',draw:155,prewarm:155,near:20,mid:65};
-function cull(){camera.updateMatrixWorld();camera.getWorldDirection(fwd);chunkFrustum.setFromProjectionMatrix(chunkMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const context=interiorContext(G.hero.position),outdoorLimit=G.renderBudget?.ratio<=.75?118:155;
- const exitDistance=context?.exit?Math.hypot(G.hero.position.x-context.exit.x,G.hero.position.z-context.exit.z):Infinity,nearExit=!!context&&!context.roof&&!context.elevator&&exitDistance<=5;
+function cull(){camera.updateMatrixWorld();camera.getWorldDirection(fwd);chunkFrustum.setFromProjectionMatrix(chunkMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const lodFocus=G.cine?.focusHero===false&&G.arrestScene?.actor?.position||G.hero.position,context=interiorContext(lodFocus),outdoorLimit=G.renderBudget?.ratio<=.75?118:155;
+ const exitDistance=context?.exit?Math.hypot(lodFocus.x-context.exit.x,lodFocus.z-context.exit.z):Infinity,nearExit=!!context&&!context.roof&&!context.elevator&&exitDistance<=5;
  const indoors=!!context&&!context.roof,mode=!indoors?'outdoor':nearExit?'exit':'sealed',drawLimit=mode==='outdoor'?outdoorLimit:mode==='exit'&&context.open?90:0,prewarmLimit=mode==='outdoor'?outdoorLimit:mode==='exit'?72:0;
  exteriorBudget={mode,draw:drawLimit,prewarm:prewarmLimit,near:20,mid:65};let visible=0,prewarmed=0,parked=0;
  for(const c of chunks.values()){const d=Math.hypot(c.cx-camera.position.x,c.cz-camera.position.z);chunkSphere.center.set(c.cx,18,c.cz);const view=d<40||chunkFrustum.intersectsSphere(chunkSphere),show=drawLimit>0&&d<drawLimit&&view,keep=show||(prewarmLimit>0&&d<prewarmLimit&&view);c.visible=show;
@@ -152,7 +152,7 @@ function interiorContext(at){
  const upper=G.habitatFloors?.cameraRoom?.();if(upper)return upper;
  const m=rooms.find(q=>q.physical&&q.g?.parent&&q.g.visible&&Math.abs(at.x-q.x)<q.w-.05&&Math.abs(at.z-q.z)<q.d-.05&&(at.y??0)<1.45);
  if(!m)return null;const e=G.habitatFloors?.registered?.get(m.id)||[...(G.habitatFloors?.registered?.values?.()||[])].find(e=>e.m===m);
- const rear=G.cityStoreRooms?.rearDoor?.(m),front={x:m.x,z:m.z+m.d,open:!!m.open},exit=rear&&Math.hypot(at.x-rear.x,at.z-rear.z)<Math.hypot(at.x-front.x,at.z-front.z)?rear:front;
+ const rear=G.cityStoreRooms?.rearDoor?.(m),front={x:m.entry?.x??m.x,z:m.entry?.z??m.z+m.d,open:!!m.open},exit=rear&&Math.hypot(at.x-rear.x,at.z-rear.z)<Math.hypot(at.x-front.x,at.z-front.z)?rear:front;
  return{x:m.x,z:m.z,w:m.w,d:m.d,y:m.y||0,ceilingHeight:m.ceilingHeight||3.1,open:!!exit.open,exit:{x:exit.x,z:exit.z},solids:m.solids||[],doors:[...(e?.ground?.doors||[]),...(G.cityStoreRooms?.doorsFor?.(m)||[])],floor:e?.ground};
 }
 const indoorBlocked=(r,x,z,pad=.16)=>Math.abs(x-r.x)>r.w-pad||Math.abs(z-r.z)>r.d-pad||r.solids?.some(o=>Math.abs(x-o.x)<o.w+pad&&Math.abs(z-o.z)<o.d+pad)||r.doors?.some(d=>G.habitatFloors?.doorBlocks?.(d,x,z,pad));
@@ -229,13 +229,13 @@ function batch(){batched=true;const keep=new Set([...towers,...buildings.flatMap
  for(const g of new Set(statics)){const by=new Map();for(const m of g.children){if(!m.isMesh||m.isInstancedMesh||m.children.length||!m.visible||Array.isArray(m.material)||!m.material.isMeshStandardMaterial||m.material.transparent||m.userData.cityProp||m.userData.cityMeshAwaiting||keep.has(m))continue;const k=m.geometry.uuid+m.material.uuid;(by.get(k)||by.set(k,[]).get(k)).push(m)}
   for(const list of by.values()){if(list.length<3)continue;const inst=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);list.forEach((m,i)=>{m.updateMatrix();inst.setMatrixAt(i,m.matrix);g.remove(m)});inst.computeBoundingSphere();g.add(inst)}}}
 /* people and cars far from the camera are skipped for this frame only, so game logic is untouched */
-const skipped=[],savedSky=new T.Color(),savedFog=new T.Color();function draw(){const now=performance.now(),preference=G.s.settings?.frameRate||'Auto',interval=preference==='30 FPS'?1000/30:preference==='60 FPS'?1000/60:0;
+const skipped=[],savedSky=new T.Color(),savedFog=new T.Color();function draw(){const now=performance.now(),preference=G.s.settings?.frameRate||'Auto',interval=G.phoneOpen?1000/15:preference==='30 FPS'?1000/30:preference==='60 FPS'?1000/60:0;
  if(interval&&now-lastRender<interval-2)return;
  const ms=now-drawAt;drawAt=lastRender=now;
  if(G.playing&&!batched&&(playT+=Math.min(ms,100))>2500)batch();
  // Faster reaction to sustained slow frames, and recovery when performance returns.
  // Preserve Low/Medium/High/Ultra + manual resolution scale as the ceiling.
- if(G.playing&&batched){const floor=Math.min(qualityTarget,.6);slow=ms>45?slow+1:Math.max(0,slow-2);fast=ms<=(preference==='30 FPS'?36:20)?fast+1:0;
+ if(G.playing&&batched&&!G.phoneOpen){const floor=Math.min(qualityTarget,.6);slow=ms>45?slow+1:Math.max(0,slow-2);fast=ms<=(preference==='30 FPS'?36:20)?fast+1:0;
   if(slow>=8&&ratio>floor){ratio=Math.max(floor,ratio-(ms>100?.20:.15));renderer.setPixelRatio(ratio);slow=fast=0}
   else if(fast>=150&&ratio<qualityTarget){ratio=Math.min(qualityTarget,ratio+.1);renderer.setPixelRatio(ratio);slow=fast=0}}
  const cx=camera.position.x,cz=camera.position.z,interior=interiorContext(hero.position),sealed=!!interior&&!interior.roof&&exteriorBudget.draw===0;for(const o of scene.children){if(!o.visible)continue;if(sealed&&[land,asphalt,seabed,sea,shoreMesh,foam].includes(o)){o.visible=false;skipped.push(o);continue}if(!o.isGroup||!(o.position.x||o.position.z)||o.children.length>40)continue;const dx=o.position.x-cx,dz=o.position.z-cz,notOccupant=sealed&&o!==hero&&(Math.abs(o.position.x-interior.x)>interior.w+.5||Math.abs(o.position.z-interior.z)>interior.d+.5||Math.abs(o.position.y-interior.y)>1.65);if(notOccupant||dx*dx+dz*dz>8100){o.visible=false;skipped.push(o)}}

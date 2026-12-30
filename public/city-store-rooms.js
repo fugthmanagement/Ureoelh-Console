@@ -1,17 +1,18 @@
 // Physical, streamed interior areas and their shared fictional object actions.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save} from './city3d.js?v=305';
-import {fitCityProp} from './city-models.js?v=305';
-import './city-store-plan.js?v=305';
+import {transform} from './city-entrances.js?v=306';
+import {G,say,panel,save} from './city3d.js?v=306';
+import {fitCityProp} from './city-models.js?v=306';
+import './city-store-plan.js?v=306';
 const P=globalThis.CityStorePlan,geo=new T.BoxGeometry(1,1,1),mats=new Map(),active=new Map();
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
 function box(g,c,x,y,z,w,h,d){if(w<=.015||d<=.015||h<=.015)return null;const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m}
 function sign(g,text,x,y,z,w=3){const c=document.createElement('canvas');c.width=384;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#263642';ctx.fillRect(0,0,384,96);ctx.fillStyle='#e5dfcc';ctx.font='bold 27px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text.toUpperCase(),192,48,370);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(w,w*.25),new T.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);m.userData.habitatOwnedSign=true;g.add(m);return m}
 function solid(room,x,z,w,d){room.solids.push({x:room.x+x,z:room.z+z,w:w/2,d:d/2})}
 function spot(room,x,z,label,run){room.spots.push({x:room.x+x,z:room.z+z,label,run})}
-function worldDoor(room,d){if(!d)return null;const p=room.g.position,sx=room.g.scale.x||1,sz=room.g.scale.z||1;return{id:d.id,x:p.x+d.x*sx,z:p.z+d.z*sz,w:d.width*Math.abs(sx),width:d.width*Math.abs(sx),axis:'x',open:d.open,rear:!!d.rear,door:d}}
+function worldDoor(room,d){if(!d)return null;const p=room.g.position,sx=room.g.scale.x||1,sz=room.g.scale.z||1;const q=transform(d.x*sx,d.z*sz,room.heading||0);return{id:d.id,x:p.x+q.x,z:p.z+q.z,w:d.width*Math.abs(sx),width:d.width*Math.abs(sx),axis:Math.abs(Math.sin(room.heading||0))>.5?'z':'x',open:d.open,rear:!!d.rear,door:d}}
 export function doorsFor(room){return (room.shopDoors||[]).map(d=>worldDoor(room,d))}
-export function doorBlocks(room,x,z,r){return doorsFor(room).some(d=>!d.open&&Math.abs(x-d.x)<d.w/2+r&&Math.abs(z-d.z)<.12+r)}
+export function doorBlocks(room,x,z,r){return doorsFor(room).some(d=>!d.open&&(d.axis==='z'?Math.abs(z-d.z)<d.w/2+r&&Math.abs(x-d.x)<.12+r:Math.abs(x-d.x)<d.w/2+r&&Math.abs(z-d.z)<.12+r))}
 export function rearDoor(room){return worldDoor(room,(room.shopDoors||[]).find(d=>d.rear))}
 function openDoor(room,d,actor=G.hero){if(!d||!room.g.parent||!actor?.position)return false;d.open=true;d.hold=3.8;active.set(d,{room,actor,t:d.angle||0});G.poseH7?.(actor,'push-right',.75,.38);G.cityAudio?.sfx('door');G.events?.emit?.('habitat-door',{buildingId:room.id,doorId:d.id,actorId:actor.userData?.residentId??actor.id,variant:'shop-room'});return true}
 export function detach(room){for(const d of room?.shopDoors||[])active.delete(d)}

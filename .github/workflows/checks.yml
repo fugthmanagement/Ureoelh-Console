@@ -49,6 +49,9 @@ jobs:
       - run: node tests/city-phone-service.cjs
       - run: node tests/city-marketplace-core.mjs
       - run: node tests/city-save-menu.cjs
+      - run: node tests/city-station.cjs
+      - run: node tests/city-entrances.mjs
+      - run: node tests/city-security.mjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
       - run: node tests/cardinal-persistence.cjs

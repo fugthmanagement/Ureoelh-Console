@@ -1,7 +1,7 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=305';
+import {G} from './city3d.js?v=306';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);
@@ -194,6 +194,22 @@ function bypass(c,p,to,block,vehicles){if(!block?.vehicle||Math.abs(block.vehicl
  }return null
 }
 function wait(c,reason,dt,result='waiting'){c.roll=0;c.trafficWaitReason=reason;c.trafficWait=(c.trafficWait||0)+dt;return result}
+// Fictional driving modes use the game's world units, not real-world road rules.
+const driveModes={normal:{name:'Normal',pace:1,premium:0},express:{name:'Express',pace:1.24,premium:5},chaotic:{name:'Chaotic',pace:1.58,premium:10}};
+function modeOf(c){const name=c?.driveMode||c?.rideStyle||'normal';return driveModes[name==='fast'?'express':name==='wild'?'chaotic':name]||driveModes.normal}
+function districtLimit(p){const d=G.worldDistrictAt?.(p.x,p.z)||G.neighborhoods?.reduce((a,b)=>!a||dist(b,p)<dist(a,p)?b:a,null),type=d?.biome||'',name=d?.name||'Central City';const limit=/park|coast|woods|residential/i.test(type)||/suburb|beach|projects|garden|neighborhood/i.test(name)?12:/industrial|airport/i.test(type+' '+name)?18:15;return {name,limit}}
+function capOf(c){const max=Math.max(4,Number(c?.kind?.max)||22);return Math.max(4,Math.min(max,Number.isFinite(c?.speedCap)?c.speedCap:max))}
+function setCap(c,value){if(!c)return false;c.speedCap=Math.max(4,Math.min(Number(c.kind?.max)||22,Number(value)||4));return c.speedCap}
+function driveSpeed(c,base=12){const m=modeOf(c),limit=districtLimit(c.g.position).limit;return Math.min(capOf(c),m===driveModes.normal?Math.min(base,limit):m===driveModes.express?Math.min(base*m.pace,limit*1.08):base*m.pace*(.92+.08*Math.sin(clock*1.9+(Number(c.kindIndex)||0))))}
+// A vehicle is a solid, oriented arcade envelope. Swept movement checks both
+// bodies rather than reacting only once their centers have overlapped.
+const envelope=c=>({w:c.kind?.bike?.49:1.04,l:c.kind?.bike?1.03:2.14});
+function overlapAt(a,p,b,q,ya=a.g.rotation.y,yb=b.g.rotation.y){const A=envelope(a),B=envelope(b),u={x:Math.cos(ya),z:-Math.sin(ya)},v={x:Math.sin(ya),z:Math.cos(ya)},r={x:Math.cos(yb),z:-Math.sin(yb)},t={x:Math.sin(yb),z:Math.cos(yb)},dot=(x,y)=>x.x*y.x+x.z*y.z,d={x:q.x-p.x,z:q.z-p.z};let depth=Infinity;for(const n of [u,v,r,t]){const h=A.w*Math.abs(dot(n,u))+A.l*Math.abs(dot(n,v))+B.w*Math.abs(dot(n,r))+B.l*Math.abs(dot(n,t))-Math.abs(dot(d,n));if(h<=0)return 0;depth=Math.min(depth,h)}return depth}
+function poseClear(c,p,yaw=c.g.rotation.y){const {w,l}=envelope(c),cs=Math.cos(yaw),sn=Math.sin(yaw);for(const z of [-l,0,l])for(const x of [-w,0,w])if(G.blocked?.(p.x+x*cs+z*sn,p.z-x*sn+z*cs,.12,p.y||0))return false;return true}
+const contacts=new WeakMap();
+function applyContact(c,o,speed){if(!o||speed<.8)return false;const prev=contacts.get(c);if(prev?.other===o&&clock-prev.time<.7)return false;contacts.set(c,{other:o,time:clock});contacts.set(o,{other:c,time:clock});const damage=Math.max(1,Math.min(35,speed*.6));c.hp=Math.max(0,(c.hp??100)-damage);o.hp=Math.max(0,(o.hp??100)-damage);c.damageSource=o.damageSource=G.car===c?'player':'npc';c.damageActorId=o.damageActorId=G.car===c?'player':c.driverRecord?.id;c.v=c.roll=o.v=o.roll=0;incident('collision',c,o,{speed,physicalContact:true});if(speed>=8){G.vehiclePhysics?.ejectBike?.(c,speed,c.g.rotation.y);G.vehiclePhysics?.ejectBike?.(o,speed,c.g.rotation.y)}return true}
+function sweepVehicle(c,p,q,vehicles,{yaw=c.g.rotation.y,impact=0}={}){const n=Math.max(1,Math.ceil(dist(p,q)/.22)),near=vehicles.filter(o=>o!==c&&liveVehicle(o)&&dist(p,o.g.position)<dist(p,q)+6&&Math.abs((p.y||0)-(o.g.position.y||0))<1.6);let last={x:p.x,z:p.z,y:p.y},solid=poseClear(c,last,yaw);
+ for(let i=1;i<=n;i++){const next={x:p.x+(q.x-p.x)*i/n,z:p.z+(q.z-p.z)*i/n,y:p.y};let hit=null;for(const o of near){const old=overlapAt(c,last,o,o.g.position,yaw),nextDepth=overlapAt(c,next,o,o.g.position,yaw);if(nextDepth>0&&nextDepth>=old-.002){hit=o;break}}if(hit){applyContact(c,hit,Math.abs(impact)+Math.abs(hit.roll||hit.v||0)*.3);return {...last,contact:hit,blocked:true}}const clear=poseClear(c,next,yaw);if(!clear&&solid)return {...last,blocked:true};if(!clear&&!solid&&i===n)return {x:p.x,z:p.z,y:p.y,blocked:true};if(clear)solid=true;last=next}return {...last,blocked:false}}
 function stepVehicle(c,to,dt,speed=12,{emergency=false,points=[]}={}){const p=c.g.position,vehicles=[...(G.cars||[]),...(G.trafficPolice||[]),...(G.emergencyServices?.vehicles||[])];
  if(c.sunk||c.sinking||!dry(p.x,p.z))return wait(c,'blocked',dt,'blocked');if(c.policeHold>0&&!emergency)return wait(c,'police',dt);
  const id=key(to);if(c.localBypass?.id!==id)c.localBypass=null;let detour=c.localBypass,goal=detour?.pts[0]||to,d=dist(p,goal);
@@ -213,7 +229,7 @@ function stepVehicle(c,to,dt,speed=12,{emergency=false,points=[]}={}){const p=c.
  if(detour)speed=Math.min(speed,3.8);
  speed=Math.min(speed,Math.abs(c.roll||0)+Math.max(.45,9*dt));const n=Math.min(d,speed*dt),raw={x:p.x+Math.sin(yaw)*n,z:p.z+Math.cos(yaw)*n},q=gateStep(c,p,raw,vehicles,{emergency,points,dt});
  if(!free(p,q,c.kind?.bike?.72:.88))return wait(c,'blocked',dt,'blocked');
- const actual=dist(p,q);p.x=q.x;p.z=q.z;c.roll=actual/Math.max(dt,.001);if(q.blocked)return wait(c,q.reason||'signal',dt);
+ const actualStep=sweepVehicle(c,p,q,vehicles,{yaw,impact:Math.abs(c.roll||0)}),actual=dist(p,actualStep);p.x=actualStep.x;p.z=actualStep.z;c.roll=actual/Math.max(dt,.001);if(actualStep.blocked)return wait(c,actualStep.contact?'vehicle':'geometry',dt,actualStep.contact?'obstacle':'blocked');if(q.blocked)return wait(c,q.reason||'signal',dt);
  c.trafficWait=0;c.trafficWaitReason=null;return 'moving'
 }
 // Cameras watch the actual stop line, not proximity to a red light. Entering on green/yellow
@@ -230,5 +246,5 @@ function manualCrossing(c,p,q){if(!c||c.dead||dist(p,q)<.015)return null;
 }
 const recent=new Map();let seq=0;
 function incident(kind,c,other=null,details={}){if(recent.size>240)for(const [k,t] of recent)if(clock-t>60)recent.delete(k);const id=c.driverRecord?.id??c.trafficId??'unknown',victim=other?.driverRecord?.id??other?.trafficId??other?.rid??'none',k=kind+':'+(c.trafficId??id)+':'+victim+(details.signal?':'+details.signal.x+','+details.signal.z:'');if(clock-(recent.get(k)??-999)<10)return false;recent.set(k,clock);const p=c.g.position,playerResponsible=G.car===c;const data={kind,eventId:Date.now().toString(36)+'-'+(++seq),registeredOwnerId:c.reg!=null?'player':c.registeredOwnerId??(c.driverRecord?.id??null),driverId:playerResponsible?'player':id,playerResponsible,playerDriver:playerResponsible,x:p.x,z:p.z,position:{x:p.x,z:p.z},otherId:victim,vehicleId:c.trafficId,amount:kind==='red-light'?80:kind==='collision'?150:100,...details};G.events?.emit('trafficIncident',data);G.events?.emit('traffic-incident',{...data,vehicle:c,other});return data}
-G.traffic={signals,controls:signals,stopSigns,registerControl,net,route,laneRoute,nearest,free,dry,edgeClear,rebuild,update,approach,signalAt,isGreen,canCross,crossingFor:p=>walkState.has(p),shouldStop,clearAhead,parkedObstaclesNear,pedestrianAhead,pedestrianRisk,stepVehicle,gateStep,rightTurn,controlPermit,reservations,walkwayStats,incident,manualCrossing,get time(){return clock}};
+G.traffic={driveModes,modeOf,districtLimit,capOf,setCap,driveSpeed,overlapAt,poseClear,sweepVehicle,applyContact,signals,controls:signals,stopSigns,registerControl,net,route,laneRoute,nearest,free,dry,edgeClear,rebuild,update,approach,signalAt,isGreen,canCross,crossingFor:p=>walkState.has(p),shouldStop,clearAhead,parkedObstaclesNear,pedestrianAhead,pedestrianRisk,stepVehicle,gateStep,rightTurn,controlPermit,reservations,walkwayStats,incident,manualCrossing,get time(){return clock}};
 let refresh=0;G.hooks.push(dt=>{if((refresh-=dt)<=0){refresh=3;rebuild()}}); 

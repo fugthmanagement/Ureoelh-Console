@@ -1,8 +1,8 @@
 // Jewelry and bank heists, clubs, your crew, five story missions.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=305';
+import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=306';
 import {createCrew} from './crew.js?v=3';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=305';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=306';
 const unit=new T.BoxGeometry(1,1,1),mats={},S=()=>G.s,HALF=166;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* storefronts on the East Side */
@@ -199,7 +199,7 @@ const TALK=[
 const DIALOG=['Mama: You came home. Do not make me lose you twice.','Landlord: Friday. Not Saturday.','Big Ru: Move it quiet and you eat with us.','Tay: One guard. He got kids. Think about that.','Tay: After this, the whole city knows your face.'];
 function destination(n){return M[n]?.to?.()||PLACES.home.door}
 function phaseGoal(n){const k=n===0?'home':n===1?'court':n===2?'dice':null,p=k?PLACES[k].door:destination(n),progress=n===1?' · $'+Math.floor(S().cash||0)+'/$150':n===2?' · '+Math.min(3,(S().hustle?.soldBags||0)-(S().frontSalesBaseline||0))+'/3 sold':'';return {text:GOAL[n].replace('Goal: ','')+progress+' · '+M[n].name,x:p.x,z:p.z,at:k||undefined}}
-function markObjective(o,clear=false){if(clear)G.nav?.clear?.();G.manual=true;G.objective=o;G.nav?.refresh?.();}
+function markObjective(o,clear=false){G.manual=true;G.objective=o;G.nav?.refresh?.();}
 function checkpoint(owner,label){if(S().checkpointOwner&&G.saveSlots?.getCheckpoint())return false;S().checkpointOwner=owner;G.captureCheckpoint?.(label);return true;}
 function releaseCheckpoint(owner){if(S().checkpointOwner===owner||!S().checkpointOwner){G.clearCheckpoint?.();S().checkpointOwner=null}}
 G.missionCheckpoint={capture:checkpoint,clear:releaseCheckpoint};
@@ -212,7 +212,7 @@ function missions(){const n=S().mission||0;panel('🎬 Missions & crew',n>=5?'Al
 const btn=document.createElement('button');btn.textContent='🎬';btn.style.cssText='position:fixed;right:176px;top:10px;width:44px;height:40px;border-radius:10px;border:1px solid #fc6;background:#0b1424cc;font-size:18px;z-index:6';btn.onclick=()=>(G.missionMenu||missions)();btn.hidden=true;document.body.append(btn);
 G.hooks.push((dt,t)=>{btn.hidden=true;if(!G.playing)return;const h=G.hero.position;
  if(storySave!==S()){storySave=S();restoreInterior();live=S().storyLive??-1;selected=S().storySelected??-1;if(live>=0){G.manual=true;G.storyRemark?.();if(live===2&&!S().storyArc&&S().frontSalesBaseline==null){S().frontSalesBaseline=S().hustle?.soldBags||0;const h=S().hustle||={g:0,bags:0,size:3,debt:0,who:null,left:0,cut:[]};h.bags=Math.max(h.bags,3)}}else if(selected>=0){const p=destination(selected);markObjective({text:'Meet your contact · '+M[selected].name,x:p.x,z:p.z})}loadCrew()}else if((crewHydrateClock-=dt)<=0){crewHydrateClock=2;restoreCrew()}crew.update(dt,t);cityCardinal.tick(dt);G.storyAction=selected>=0&&near(destination(selected),7)&&!G.car&&!G.ride?{label:'Start '+M[selected].name,run:()=>beginStory(selected)}:null;
- if(live>=0&&M[live].done()){const m=M[live];S().cash+=m.pay;S().mission=Math.max(S().mission||0,live+1);S().rep+=2;live=-1;S().storyLive=-1;releaseCheckpoint('story');G.manual=false;G.nav?.clear?.();S().way=null;if(G.missionDone)G.missionDone(m.name,m.pay,2,S().mission===1?'Your block knows you are back.':'Your choices are recorded. The next chapter is available.');save()}
+ if(live>=0&&M[live].done()){const m=M[live];S().cash+=m.pay;S().mission=Math.max(S().mission||0,live+1);S().rep+=2;live=-1;S().storyLive=-1;releaseCheckpoint('story');G.manual=false;G.nav?.refresh?.();if(G.missionDone)G.missionDone(m.name,m.pay,2,S().mission===1?'Your block knows you are back.':'Your choices are recorded. The next chapter is available.');save()}
  const beat=Math.floor(t*3);if(inside==='club'||inside==='lounge'){tiles.forEach((m,i)=>m.material=hues[(i+beat)%4]);dancers.forEach((g,i)=>{const s=Math.sin(t*5+i*2);g.arms[0].rotation.x=-2+s;g.arms[1].rotation.x=-2-s;g.rotation.y=s});if(dance>0){dance-=dt;G.hero.rotation.y=t*5;G.hero.arms[0].rotation.x=G.hero.arms[1].rotation.x=-2.5+Math.sin(t*9)}}
  registerHalls();if(inside&&!inHall(inside)&&!G.doorBusy){if(registered)leaveRoom(false,true);else{clearLiveInterior();syncInterior()}}
  if(!inside){for(const d of DOORS)if(!G.car&&!G.ride&&!G.doorBusy&&near(d,4))G.action={label:'Enter',run:()=>enter(d)};if(!registered&&h.x>=850&&Object.values(H).some(r=>Math.abs(h.x-r.x)<(r.w||8)))h.set(PLACES.home.door.x,0,PLACES.home.door.z);return}

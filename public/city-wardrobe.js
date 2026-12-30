@@ -1,6 +1,6 @@
 // Owned clothes and portable outfit presets. These are combinations of clothing
 // already purchased in Threads, not items awarded by saving a preset.
-import {G,panel,say,save} from './city3d.js?v=305';
+import {G,panel,say,save} from './city3d.js?v=306';
 export const SLOTS=Object.freeze(['shirt','pants','shoes','hat','glasses','belt','necklace']);
 const labels={shirt:'Top',pants:'Pants',shoes:'Shoes',hat:'Headwear',glasses:'Eyewear',belt:'Belt',necklace:'Necklace'};
 const defaultFit='Release fit',safeColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);

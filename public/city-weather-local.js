@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {groundWetness,localPuddles,contactPuddle,sunlight} from './city-calendar.js?v=305';
+import {groundWetness,localPuddles,contactPuddle,sunlight} from './city-calendar.js?v=306';
 const MAX_POOL=32,SPLASH_POOL=16;
 export function installLocalWeather(G,sheltered){
  const puddleMat=new T.MeshStandardMaterial({color:'#354f61',roughness:.19,metalness:.24,transparent:true,opacity:.72,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
