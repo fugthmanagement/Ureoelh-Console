@@ -18,3 +18,4 @@ jobs:
       - run: node tests/save.cjs
       - run: node tests/save-quota.cjs
       - run: node tests/smoke.cjs
+      - run: node tests/native-sw-cache.cjs
