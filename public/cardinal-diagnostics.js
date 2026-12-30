@@ -38,12 +38,14 @@
  const brainGame='citybreakout',brainKey=prefix+'brain:'+brainGame,brainCap=32;
  const goals=new Set(['patrol','work','home','shelter','errands','social','recover','report','respond','safety','court','offscreen-routine']);
  const engines=new Set(['GOAP','Q-learning']);
+ const residentTaskPhases=new Set(['deferred','planned','travel','blocked','performing','completed','failed','cancelled']);
+ const residentTaskOutcomes=new Set(['arrived','visited','work-credited','work-already-credited','purchase','insufficient-funds','cooldown','safe','hearing','expired','superseded','interrupted','reconciled']);
  function normalizeBrains(input){
   if(!Array.isArray(input))return [];
   const seen=new Set(),rows=[];
   for(const raw of input.slice(0,400)){
    if(!raw||!Number.isInteger(raw.id)||raw.id<0||raw.id>=400||seen.has(raw.id)||!engines.has(raw.engine))continue;
-   const row={id:raw.id,engine:raw.engine,goal:goals.has(raw.goal)?raw.goal:'unclassified'};
+   const row={id:raw.id,engine:raw.engine,goal:goals.has(raw.goal)?raw.goal:'unclassified'};if(residentTaskPhases.has(raw.taskPhase))row.taskPhase=raw.taskPhase;if(residentTaskOutcomes.has(raw.taskOutcome))row.taskOutcome=raw.taskOutcome;
    const q=normalize(raw.q),metrics={};if(q)for(const k of ['stateCount','qValues',...qScalars])if(Object.hasOwn(q,k))metrics[k]=q[k];
    if(Object.keys(metrics).length)row.q=metrics;
    rows.push(row);seen.add(raw.id);

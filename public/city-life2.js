@@ -1,6 +1,6 @@
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=27';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=28';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=3';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
@@ -95,7 +95,7 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;view();const h=G.hero.position;
   if(foe&&mine.visible){const q=foe.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1;mine.rotation.y=Math.atan2(dx,dz);if(d>1.4)move(p,dx/d*8*dt,dz/d*8*dt);else{mine.userData.anim='Attack';if((biteT-=dt)<=0){biteT=.9;G.hurt(foe,22);say('Your dog is on them!',1)}}}
   else crew.update(dt,t);tickAnim(mine,dt);if(!foe&&!G.car&&p.distanceTo(h)<2)G.action??={label:'Pet your dog',run:()=>say('Good dog.',2)}}
  homePets();rooms.find(r=>r.id==='home')?.pets?.forEach(g=>tickAnim(g,dt));
- if(!G.car&&Math.hypot(shop.x-h.x,shop.z-h.z)<5)G.action={label:'Pet shop',run:petShop};
+ // Pet shop counter is now inside its live local storefront (city-buildings.js).
  pos+=dt*16;cars_.forEach((g,i)=>{const p=track(pos-i*10);g.position.set(p.x,8.8,p.z);g.rotation.y=p.h});
  if(riding){G.action={label:'Get off',run:()=>{const c=cars_[1].position,st=STATIONS.reduce((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)<Math.hypot(b.x-c.x,b.z-c.z)?a:b);riding=false;G.hero.visible=true;h.set(st.x,0,st.z)}};G.hero.visible=false}
  else if(!G.car)for(const s of STATIONS)if(Math.hypot(s.x-h.x,s.z-h.z)<4)G.action={label:'Ride train',run:()=>{riding=true}};

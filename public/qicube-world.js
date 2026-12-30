@@ -1,6 +1,6 @@
 // Island war: sites, camps, villages, mainland landings and GOAP-driven people.
 // People are plain records saved with the game; a 3D body is only built when you are close (kind to phones).
-import './cardinal-habitat.js?v=1';
+import './cardinal-habitat.js?v=2';
 import {plan,goalFor,ACTIONS} from './qicube-goap.js?v=2';
 const LOW=-29,hyp=Math.hypot,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const NAMES=['Vex','Jin','Raka','Tor','Dael','Ko','Han','Muyeol','Seok','Yun','Gwang','Lian','Shen','Bo','Ryu','Hae','Cheon','Dan','Mira','Sora'];
@@ -182,5 +182,5 @@ export function init(Q){
   if(g&&(!n||g.pos.distanceTo(hero.pos)<n.pos.distanceTo(hero.pos))){g.face=Math.atan2(g.pos.x-hero.pos.x,g.pos.z-hero.pos.z);(W.talk||(q=>Q.say(`${q.rec.name}: "..."`,2)))(g);return true}
   if(n&&W.alert){const L=LINES[n.name];if(L){Q.say(`${n.name}: "${L[(Q.state.shame||0)>1&&W.alert>1?4:W.alert>1?3:2][0]}"`,4);return true}}return false};
  Object.assign(W,{live,siteOf,membersOf,newRec,found,die,go,A,morale,hostileRec,maxHp,unbody,wave,ruin,BEACH,LOW});
- for(const f of ['qicube-people.js?v=2','qicube-intel.js?v=1','qicube-screens.js?v=3','qicube-command.js?v=6','qicube-bands.js?v=51','qicube-power.js?v=3','qicube-sects.js?v=2','qicube-map.js?v=3','qicube-arts.js?v=1','qicube-factions.js?v=2'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
+ for(const f of ['qicube-people.js?v=2','qicube-intel.js?v=1','qicube-screens.js?v=3','qicube-command.js?v=7','qicube-bands.js?v=51','qicube-power.js?v=3','qicube-sects.js?v=2','qicube-map.js?v=3','qicube-arts.js?v=1','qicube-factions.js?v=2'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
  if(location.search.includes('debug'))window.W=W}

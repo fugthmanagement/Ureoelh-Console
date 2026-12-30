@@ -65,6 +65,7 @@ export function createMountain(T,h){
  return {
   get cut(){return cut},get hold(){return hold},get house(){return house},get shielded(){return !!cut||done},
   checkpoint(){saved=h.snapshot()},
+  restoreRound(n){if(!Number.isInteger(n)||n<1||n>LAST)return false;round=n;syringes=n>=2?3:0;done=false;half=false;apart=0;return true},
   fail(reason){if(cut)return;hideBlur();const n=round,scene=h.scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,400),at=this.lastPos||this.goal;
    cut={scene,camera,t:0,len:5,after:()=>{done=false;half=false;syringes=n>=2?3:0;apart=0;beasts.clear();h.restart(n,saved||[]);h.msg(`CHECKPOINT · ROUND ${n}`)},tick(){camera.position.set(at.x+6,at.y+7,at.z+8);camera.lookAt(at.x,at.y+1,at.z);say(`MISSION FAILED · ${reason}`,this.t>3.5)}};cut.tick()},get round(){return round},get syringes(){return syringes},get goal(){return V(GOAL_X,mountainHeight(GOAL_X,0),0)},
   /* what each freshly spawned zombie turns into */

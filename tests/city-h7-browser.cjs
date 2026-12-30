@@ -15,12 +15,12 @@ try{
  await page.waitForFunction(()=>window.__city.hero.h7&&window.__city.people?.length>20,null,{timeout:60000});
  const rig=await page.evaluate(()=>{const G=window.__city,g=G.hero;return {stable:g.userData.citySkinModel,people:G.people.every(n=>!n.g?.legs||n.g.userData.h7Rig===true),knees:g.h7.legs.every(l=>l.knee.name.includes('knee')),ankles:g.h7.legs.every(l=>l.ankle.name.includes('ankle')),toes:g.h7.legs.every(l=>l.toe.name.includes('toe')),fingers:g.h7.arms.map(a=>a.fingers.length),locks:g.h7.hair.locks.length,rigChildren:g.children.filter(o=>o.isSkinnedMesh).length}});
  assert.equal(rig.stable,'H7');assert.ok(rig.people&&rig.knees&&rig.ankles&&rig.toes);assert.deepEqual(rig.fingers,[4,4]);assert.equal(rig.locks,14);assert.equal(rig.rigChildren,0);
- const motion=await page.evaluate(async()=>{const {G,walk}=await import('/city3d.js?v=27'),g=G.hero;G.hero.position.set(22,0,22);G.playing=false;walk(g,true,.19);const a=g.h7.legs.map(l=>l.knee.rotation.x);walk(g,true,.53);const b=g.h7.legs.map(l=>l.knee.rotation.x);G.playing=true;return {a,b}});
+ const motion=await page.evaluate(async()=>{const {G,walk}=await import('/city3d.js?v=28'),g=G.hero;G.hero.position.set(22,0,22);G.playing=false;walk(g,true,.19);const a=g.h7.legs.map(l=>l.knee.rotation.x);walk(g,true,.53);const b=g.h7.legs.map(l=>l.knee.rotation.x);G.playing=true;return {a,b}});
  assert.notDeepEqual(motion.a,motion.b);assert.ok(motion.a.some(a=>a>0)||motion.b.some(a=>a>0));
  // Ensure the selected game model remains H7 when changing gameplay state.
  await page.evaluate(()=>{const G=window.__city;G.s.weapon='Pistol';G.s.owned=['Fists','Pistol'];G.s.ammoByWeapon.Pistol=8;G.setCameraLook(0,.18)});
  await page.waitForTimeout(1000);assert.equal(await page.evaluate(()=>window.__city.hero.userData.citySkinActive),false);
- await page.evaluate(()=>{const G=window.__city;G.s.weapon='Fists';G.s.ks.step='done';G.shop.enter('home');const spot=G.h7Mirror.spot;G.hero.position.set(spot.x,0,spot.z);document.getElementById('panel').hidden=true;});
+ await page.evaluate(()=>{const G=window.__city,d=G.places.home.door;G.s.weapon='Fists';G.hero.position.set(d.x,0,d.z+1);G.shop.enter('home')});await page.waitForFunction(()=>window.__city.chapterOne.homeInside()&&!window.__city.cityLandmarks?.busy,null,{timeout:60000});await page.evaluate(()=>{const G=window.__city;G.s.ks.step='done';const spot=G.h7Mirror.spot;G.hero.position.set(spot.x,0,spot.z);document.getElementById('panel').hidden=true;});
  // Completing the synthetic setup above opens the same real mission-result card as gameplay.
  await page.waitForFunction(()=>window.__city.missionResultOpen,null,{timeout:60000});await page.getByText('MISSION COMPLETE',{exact:true}).tap();
  await page.waitForFunction(()=>window.__city.action?.label==='Bathroom mirror'&&!document.getElementById('act').hidden,null,{timeout:60000});

@@ -1,6 +1,6 @@
 // Maverick City: procedural architecture, shared habitat shells, and detailed car meshes.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=27';
+import {G,PLACES,buildings} from './city3d.js?v=28';
 import {cars,cops} from './city-cars.js?v=29';
 import * as MK from './model-kit.js?v=4';
 import {fitCityProp} from './city-models.js?v=6';

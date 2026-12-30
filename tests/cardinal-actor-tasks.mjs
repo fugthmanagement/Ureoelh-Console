@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {setTask,taskFor,advanceTask,terminal,taskTarget} from '../public/cardinal-actor-tasks.js';
+const m={};
+const req={key:'routine:19',scope:'routine',kind:'work',engine:'GOAP',target:{x:4,z:7,businessId:'store-1',unsafe:'ignore'},deferred:true};
+const t=setTask(m,24,req,100);
+assert.equal(t.id,'24:1');assert.equal(t.phase,'deferred');assert.equal(t.target.unsafe,undefined);assert.equal(taskFor(m,25),null);
+assert.equal(setTask(m,24,{...req,target:{x:80,z:99}},101),t,'same task key never redirects destination');
+assert.equal(advanceTask(m,24,t.id,'completed',102),false);assert.equal(advanceTask(m,24,'24:9','travel',103),false);
+assert.equal(advanceTask(m,24,t.id,'travel',103),true);
+const resumed=JSON.parse(JSON.stringify(m));assert.equal(taskFor(resumed,24).id,t.id);assert.deepEqual(taskFor(resumed,24).target,t.target);
+assert.equal(advanceTask(resumed,24,t.id,'completed',104,'work-credited'),true);assert.equal(advanceTask(resumed,24,t.id,'completed',105,'work-credited'),false);assert.equal(terminal(taskFor(resumed,24)),true);
+const next=setTask(resumed,24,{...req,key:'routine:20'},105);
+assert.equal(next.id,'24:2');assert.equal(resumed.lastActorTask.outcome,'work-credited');
+const safety=setTask(resumed,24,{scope:'safety',kind:'safety',key:'safety:200',target:{x:0,z:0}},106);assert.equal(safety.id,'24:3');assert.equal(resumed.lastActorTask.phase,'cancelled');assert.equal(resumed.lastActorTask.outcome,'superseded');
+assert.equal(taskTarget({x:Infinity,z:0}),null);assert.equal(setTask(resumed,24,{...req,key:'invalid',target:{x:100001,z:0}},100),null);
+assert.equal(taskFor({actorTask:{...safety,v:99}},24),null);
+console.log('PASS persistent actor task version, stable target/identity, idempotence, save round trip and bounded terminal history');

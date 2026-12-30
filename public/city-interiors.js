@@ -1,6 +1,7 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=27';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=28';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=1';
 import {cars} from './city-cars.js?v=29';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -52,7 +53,7 @@ const mirrorScene=new T.Scene();mirrorScene.background=new T.Color('#263941');mi
 const mirrorHero=G.makeH7(G.hero.h7.profile.shirt,{...G.hero.h7.profile,hero:true});mirrorScene.add(mirrorHero);mirrorHero.position.set(0,0,0);
 const mirrorCamera=new T.PerspectiveCamera(37,192/256,.1,10);mirrorCamera.position.set(0,1.75,2.85);mirrorCamera.lookAt(0,1.45,0);
 let mirrorT=0,mirroredStyle='';
-function refreshMirror(dt,t){const h=G.hero.position;if(Math.hypot(h.x-home.x-bath.x,h.z-bath.z)>3.4)return;if((mirrorT-=dt)>0)return;mirrorT=.12;
+function refreshMirror(dt,t){const h=G.hero.position;const q=pointIn(home,bath.x,bath.z);if(Math.hypot(h.x-q.x,h.z-q.z)>3.4)return;if((mirrorT-=dt)>0)return;mirrorT=.12;
  const style=G.hero.userData.h7HairStyle;if(mirroredStyle!==style){mirroredStyle=style;G.styleH7?.(mirrorHero,style)}
  mirrorHero.children[0].material=G.hero.children[0].material;for(let i=0;i<2;i++)mirrorHero.arms[i].children[0].material=G.hero.arms[i].children[0].material;
  mirrorHero.rotation.y=Math.sin(t*.45)*.42;mirrorHero.h7.head.rotation.y=Math.sin(t*.8)*.07;
@@ -64,8 +65,8 @@ function hairMenu(){
  panel('Bathroom · grooming mirror','Live H7 preview. Only your dreadlock arrangement changes; your face and body remain the same.',G.H7HairStyles.map(style=>[(style===current?'✓ ':'')+style,()=>{G.setH7Hair(style);save();hairMenu()}]));
  document.getElementById('panel').classList.add('h7-grooming');
 }
-function groomingView(dt){const p=document.getElementById('panel'),active=!p.hidden&&p.classList.contains('h7-grooming')&&Math.hypot(G.hero.position.x-home.x-bath.x,G.hero.position.z-bath.z)<=3.4;document.body.classList.toggle('h7-grooming-view',active);if(!active)return;
- const target=new T.Vector3(home.x+5.55,2.25,-3.28);G.hero.visible=true;const arms=G.camera.getObjectByName('Maverick first-person arms and weapon');if(arms)arms.visible=false;G.camera.position.copy(target);G.camera.lookAt(home.x+6.67,1.66,-6.45);
+function groomingView(dt){const p=document.getElementById('panel'),q=pointIn(home,bath.x,bath.z),active=!p.hidden&&p.classList.contains('h7-grooming')&&Math.hypot(G.hero.position.x-q.x,G.hero.position.z-q.z)<=3.4;document.body.classList.toggle('h7-grooming-view',active);if(!active)return;
+ const eye=pointIn(home,5.55,-3.28),look=pointIn(home,6.67,-6.45),target=new T.Vector3(eye.x,2.25,eye.z);G.hero.visible=true;const arms=G.camera.getObjectByName('Maverick first-person arms and weapon');if(arms)arms.visible=false;G.camera.position.copy(target);G.camera.lookAt(look.x,1.66,look.z);
 }
 spot(home,bath.x,bath.z,'Bathroom mirror',hairMenu);
 G.h7Mirror={spot:{x:home.x+bath.x,z:bath.z},mesh:mirror,preview:mirrorHero,open:hairMenu,view:groomingView};
@@ -118,15 +119,15 @@ function ditchTick(dt,t){const d=S().ditched,h=G.hero.position;dropped.visible=!
  say(`Catch the bag thief · ${Math.ceil(thief.time)}s · ${Math.round(dist)}m`,.3);if(dist<2.2&&!G.car)recover();else if(thief.time<=0){thief.n.activityOverride=null;thief.n.squat=false;thief=null;S().ditched=null;say('Too late. They are spending your stuff.',5)}}
 /* doors */
 let back=null;
-function enter(id){const m=R[id],h=G.hero.position;back={x:h.x,z:h.z};h.set(m.x,0,m.d-2);if(id==='home'&&G.s.chapter===1)G.completeHome?.();else say(id==='home'?'Home sweet home.':'Browse around. Grab a cart if you are buying a lot.')}
-function exit(){const h=G.hero.position,go=()=>{h.set(back?.x??G.s.x,0,back?.z??G.s.z);back=null};
- const b=basket();if(!b.length){cart=null;return go()}
+for(const id of ['home','clothes','store'])registerLandmark(id,R[id],{place:PLACES[id],afterEnter:()=>{back=id;if(id==='home'&&G.s.chapter===1)G.completeHome?.();else say(id==='home'?'Home sweet home.':'Browse around. Grab a cart if you are buying a lot.')},afterExit:()=>{back=null}});
+function enter(id,done){return enterLandmark(id,done)}
+function exit(){const id=back||['home','clothes','store'].find(k=>insideLandmark(k));if(!id)return;const go=()=>exitLandmark(id,()=>{back=null});const b=basket();if(!b.length){cart=null;return go()}
  panel('You have not paid',b.map(i=>i.name).join(', '),[['🏃 Run out with it',()=>{go();loot=b.slice();cart=loot.length>2?loot:null;hand=cart?[]:loot;G.crime?.(loot.length>2?2:1,'Shoplifting!');say('Get it to your car! Unload it there.',5)}]])}
 G.hooks.push((dt,t)=>{G.personalRoomAction=null;G.personalDoorAction=null;const h=G.hero.position;bagBtn.hidden=!G.playing;if(!G.playing)return;dress();if(G.s.hairStyle&&G.hero.userData.h7HairStyle!==G.s.hairStyle)G.setH7Hair(G.s.hairStyle);
- /* never save a position inside a room */
- if(h.x>850){}else if(h.x>500){const m=rooms.find(r=>R[r.id]===r&&Math.abs(h.x-r.x)<r.w&&Math.abs(h.z-r.z)<r.d);if(!m||G.car)return;G.action=null;const near=m.spots.find(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8);if(near)G.personalRoomAction=G.action={label:near.label,run:near.run};else if(h.z>m.d-1.7&&back)G.personalRoomAction=G.action={label:'Exit',run:exit};else if(!back&&R[m.id]===m){h.set(PLACES.home.door.x,0,PLACES.home.door.z+2)}}
- else{for(const id of ['home','clothes','store']){const d=PLACES[id].door;if(!G.car&&Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.personalDoorAction=G.action={label:id==='home'?'Go inside':'Shop',run:()=>enter(id)}}
-  if(back&&!G.car){back=null}
+ const id=['home','clothes','store'].find(k=>insideLandmark(k));
+ if(id&&!G.cityLandmarks.busy&&!G.car){const m=R[id];back=id;const near=m.spots.filter(s=>Math.hypot(s.x-h.x,s.z-h.z)<1.8).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(near)G.personalRoomAction=G.action={label:near.label,run:near.run};else if(h.z>m.z+m.d-1.75)G.personalRoomAction=G.action={label:'Exit',run:exit,__doorWrapped:true}}
+ else if(!G.cityLandmarks.busy){for(const key of ['home','clothes','store']){const d=PLACES[key].door;if(!G.car&&Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.personalDoorAction=G.action={label:key==='home'?'Go inside':'Shop',run:()=>enter(key),__doorWrapped:true}}
+  if(!id&&!G.car){back=null}
   if(loot.length){const c=nearCar();if(c&&!G.car)G.action={label:'Unload into car',run:()=>{for(const i of loot){if(i.type==='food')trunk().push(i);else give(i)}loot=[];cart=null;hand=[];shown='';dress();say('Unloaded. Now get out of here.')}};if(!(cart||hand.length))loot=[]}}
  if(!cartMesh.userData.detailed&&G.createShoppingCart){cartMesh.clear();cartMesh.add(G.createShoppingCart());cartMesh.userData.detailed=true}cartMesh.visible=!!cart&&!G.car&&!G.ride;if(cartMesh.visible){const a=G.hero.rotation.y;cartMesh.position.set(h.x+Math.sin(a)*1.1,0,h.z+Math.cos(a)*1.1);cartMesh.rotation.y=a}
  ditchTick(dt,t)});
