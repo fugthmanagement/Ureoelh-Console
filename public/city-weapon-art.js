@@ -21,9 +21,9 @@ export async function replaceCityWeaponArt(host,name,{firstPerson=false,keep=[]}
   const box=new T.Box3().setFromObject(prop),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
   if(!Number.isFinite(size.z)||size.z<.001)throw Error('Empty game asset');
   const scale=entry[1]/size.z;scene.scale.multiplyScalar(scale);scene.position.set(-center.x*scale,-box.max.y*scale, -center.z*scale);
-  if(firstPerson)prop.position.set(0,.085,-.38);else{
-   // The grip sits on the host's origin; the barrel runs down the arm with the sights facing up when raised.
-   const [back,up]=CITY_GRIP[name];scene.position.y+=size.y*scale*(1-up);scene.position.z-=size.z*scale*(.5-back);prop.rotation.set(-Math.PI/2,0,Math.PI)}
+  const [back,up]=CITY_GRIP[name];scene.position.y+=size.y*scale*(1-up);scene.position.z-=size.z*scale*(.5-back);
+  // Anchor the visible fictional prop at the rig's hand in either camera mode.
+  if(!firstPerson)prop.rotation.set(-Math.PI/2,0,Math.PI);
   const fallback=host.children.filter(o=>!keep.includes(o));for(const o of fallback)o.visible=false;
   prop.name='console-art:'+name;host.add(prop);host.userData.cityAsset=entry[0];return true;
  }catch(e){host.userData.cityAssetError=String(e);return false}
