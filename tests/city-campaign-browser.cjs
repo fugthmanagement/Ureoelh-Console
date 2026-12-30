@@ -23,8 +23,17 @@ try{
   function startMain(n){journal();panel(new RegExp(G.jobs.story.list[n].name));const p=G.objective;travel(p);action(new RegExp('Start '+G.jobs.story.list[n].name),{settle:false});dismiss();check(G.jobs.story.live===n,'Story did not start '+n);log('started '+G.jobs.story.list[n].name)}
   function clearHeat(){if(G.storyHeatClear())return;travel({x:-286,z:110});for(let i=0;i<6&&!G.storyHeatClear();i++)tick(90,.35);check(G.storyHeatClear(),'Police search did not end through simulated time')}
   const main=[];function finishMain(n){dismiss();clearHeat();check(S().mp?.phase===1,'Main chapter first objective did not advance '+n+' phase '+S().mp?.phase);travel(S().mp.meet);action(/^Meet /);panel(/Keep it quiet/);check(S().mp.phase===2,'Choice did not advance');place('home');const cash=S().cash;action(/^Finish /);check(S().mission===n+1&&S().cash===cash+G.jobs.story.list[n].pay,'Story completion/reward mismatch '+n);check(!$('missionComplete').hidden,'Completion not shown');main.push(G.jobs.story.list[n].name);dismiss();log('completed '+main.at(-1)+' · cash '+S().cash)}
-  // Chapter one: actually enter the apartment, then leave via its exit.
-  startMain(0);place('home');action(/Go inside|Enter/);tick(2);dismiss();check(S().chapter>1,'Home entry did not advance the chapter');const room=G.shop.rooms.home;travel({x:room.x,z:room.d-1});action(/^Exit/);finishMain(0);
+  // Chapter one: the scripted opening, already running on a new game. Every beat uses its real control.
+  const KS=()=>S().ks,talk=()=>{for(let i=0;i<40&&G.chapterOne.scene;i++)G.chapterOne.next();tick(2)};
+  tick(3);check(G.jobs.story.live===0&&KS()?.step==='release','Opening did not start on a new game');
+  for(const [dx,name] of [[-.5,'Old phone'],[0,'keys'],[.5,'Wallet']]){travel({x:-90.5+dx,z:97.6});action(new RegExp(name,'i'),{settle:false});tick(2)}talk();
+  action(/Call Tay/,{settle:false});talk();check(KS().step==='wait','Tay call did not advance');
+  tick(150,.08);travel({x:-77,z:110});action(/Get in/,{settle:false});talk();
+  for(let i=0;i<900&&KS().step==='ride';i++){talk();if(!$('panel').hidden)panel(/sorry/i);tick(3,.1)}
+  check(KS().step==='arrive','Ride did not arrive: '+KS().step);talk();travel(G.places.home.door);action(/Go inside/);check(S().chapter>1,'Home entry did not advance the chapter');
+  tick(2);talk();panel(/groceries/i);talk();check(KS().step==='explore','Reunion did not reach exploring');
+  const room=G.shop.rooms.home;for(const [x,z] of [[-4,-3],[-.5,-3.8],[2.4,.8]]){travel({x:room.x+x,z});action(/bed|closet|Sit/i,{settle:false});talk()}
+  tick(3);talk();tick(9);check(S().mission===1&&KS().step==='done','Opening did not complete');main.push(G.jobs.story.list[0].name);dismiss();log('completed '+main[0]+' · cash '+S().cash);travel({x:room.x,z:room.d-1});action(/^Exit/);
   // Chapter two: actual paid shifts from the local job board, not an injected balance.
   startMain(1);let shifts=0;
   while(S().cash<150&&shifts<9){place('court');action(/Open|Work|Job|Community Court/);panel(/Day job/);const cash=S().cash;tick(18,.4);check(S().cash===cash+18,'Day shift did not pay the agreed $18');shifts++;if(G.cine)dismiss()}

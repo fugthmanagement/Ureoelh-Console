@@ -6,6 +6,8 @@ dependencies {
     implementation 'com.caverock:androidsvg-aar:1.4'
 }
 
+def previewApk = (project.findProperty('previewApk') ?: 'false').toString().toBoolean()
+
 android {
     namespace 'com.ureoelh.starland'
     compileSdk 34
@@ -15,8 +17,9 @@ android {
         minSdk 24
         targetSdk 34
         def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int
-        versionCode 32900 + run
-        versionName "32.9.${run}"
+        versionCode 33000 + run
+        versionName "33.0.${run}"
+        resValue "string", "app_label", "Ureoelh"
         buildConfigField 'String', 'APK_URL', '"https://github.com/fugthmanagement/Ureoelh-Console/releases/download/apk-latest/Ureoelh-latest.apk"'
         // Selectable live content sources. GitHub raw serves the public/ files directly from main.
         buildConfigField 'String', 'GITHUB_RAW_SITE_URL', '"https://raw.githubusercontent.com/fugthmanagement/Ureoelh-Console/main/public/"'
@@ -29,7 +32,7 @@ android {
 
     // Permanent key from the ANDROID_KEYSTORE_B64 secret; without it Gradle uses a throwaway debug key.
     def keyPath = System.getenv('KEYSTORE_FILE')
-    if (keyPath) {
+    if (keyPath && !previewApk) {
         signingConfigs {
             debug {
                 storeFile file(keyPath)
@@ -41,6 +44,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (previewApk) {
+                applicationIdSuffix '.preview'
+                versionNameSuffix '-preview'
+                resValue "string", "app_label", "Ureoelh Preview"
+            }
+        }
         release {
             minifyEnabled false
         }

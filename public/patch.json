@@ -1,8 +1,18 @@
 {
-  "patch": "32.9",
-  "updated": "2026-12-29T09:01:48-05:00",
+  "patch": "33.0",
+  "updated": "2026-12-30T03:16:54.785Z",
   "branch": "main",
   "notes": [
+    "Ureoelh Console 33.0: matching original Steam-inspired mobile Store, Library, Search, Settings and dedicated game detail pages; explicit Play/Get/Favorite; local ownership, recent games and game-specific patch notes.",
+    "Local save manager: compatible progress and preferences can be exported/imported as a bounded JSON backup, with review, conflict protection and legacy copy/paste fallback; no sign-in tokens.",
+    "Native Android launcher: actual Store/Library/Search/Settings and game detail screens, native Files backup picker and selectable hash-verified content-cache folder; local game engines remain embedded and usable offline.",
+    "Offline native sync: bundled same-version content and verified local blobs are reused; native WebView no longer precaches a second copy of the entire APK's game library.",
+    "Android preview installation is separate from the existing package; original signed upgrade remains blocked until the matching signer or a safe migration is verified.",
+    "Maverick City: reviewed Claude’s police dispatch reach and route retry, mutual response, bounded search and unit-arrival HUD; 12 reach scenarios passed in browser tests.",
+    "Maverick City: single tracked objective and separated police indicator; fixed coordinate-distance fallback and named contextual vehicle prompts.",
+    "Maverick City: six third-person prop grip fixes and additional first-person visible hand alignment; hide held prop during swimming/downed states.",
+    "Maverick City: motorcycle riders recover their original bike, drivers react to collisions/blocking and return to their vehicles, and fictional NPC photo reactions depend on visible subject/personality.",
+    "Maverick City: The Keys Still Fit replaces the first chapter with staged County release, belongings, Tay ride, family reunion and apartment exploration. Independent complete physical-device playthrough remains unverified; later story chapters/interiors remain open.",
     "Ureoelh Console 32.9: cross-game update. Full game pages with previous/next navigation, accurate game-specific release notes, direct play links, favorites, and all 27 unique titles in both the web and Android catalogs.",
     "Maverick City: 97 functional franchise storefronts across all 17 neighborhoods, 11 chains, 97 distinct resident owners/operators, and hundreds of independent stores.",
     "Business finder filters by category/district and searches brand, owner or address; clustered map markers and route selection spread destinations throughout the city.",
@@ -272,9 +282,14 @@
       ]
     },
     "citybreakout": {
-      "version": 6,
-      "updated": "2026-12-29T09:01:48-05:00",
+      "version": 7,
+      "updated": "2026-12-30T03:16:54.785Z",
       "notes": [
+        "Maverick City: reviewed Claude’s police dispatch reach and route retry, mutual response, bounded search and unit-arrival HUD; 12 reach scenarios passed in browser tests.",
+        "Maverick City: single tracked objective and separated police indicator; fixed coordinate-distance fallback and named contextual vehicle prompts.",
+        "Maverick City: six third-person prop grip fixes and additional first-person visible hand alignment; hide held prop during swimming/downed states.",
+        "Maverick City: motorcycle riders recover their original bike, drivers react to collisions/blocking and return to their vehicles, and fictional NPC photo reactions depend on visible subject/personality.",
+        "Maverick City: The Keys Still Fit replaces the first chapter with staged County release, belongings, Tay ride, family reunion and apartment exploration. Independent complete physical-device playthrough remains unverified; later story chapters/interiors remain open.",
         "Maverick City: 97 functional franchise storefronts across all 17 neighborhoods, 11 chains, 97 distinct resident owners/operators, and hundreds of independent stores.",
         "Business finder filters by category/district and searches brand, owner or address; clustered map markers and route selection spread destinations throughout the city.",
         "Franchise-specific interiors, local services, stable branch ownership/financial records and local resident shopping/work routines.",

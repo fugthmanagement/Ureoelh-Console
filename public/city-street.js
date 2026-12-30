@@ -1,6 +1,6 @@
 // Police traffic stops, named districts, and life around the projects.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,panel,say,save} from './city3d.js?v=25';
+import {G,PLACES,rooms,person,panel,say,save} from './city3d.js?v=26';
 const S=()=>G.s,HALF=166;
 /* ---------- districts ---------- */
 const D=[

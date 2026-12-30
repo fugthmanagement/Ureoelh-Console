@@ -2,7 +2,7 @@
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=25';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=26';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
@@ -96,7 +96,9 @@ function playerPresentation(dt,speed){
  const next=data.clips.get(name)||data.clips.get('Idle');if(next&&next!==data.cur){data.cur?.fadeOut(.15);next.reset().fadeIn(.15).play();data.cur=next}
  data.mixer.update(dt*(speed>1.3&&speed<=9&&gun?.68:1));visualGun.visible=gun;
  if(gun){if(visualWeapon!==weapon||visualAsset!==art){visualWeapon=weapon;visualAsset=art;visualGun.clear();const prop=art.children.find(q=>q.name==='console-art:'+weapon),asset=prop?.children[0];if(asset){const copy=asset.clone(true);visualGun.add(copy);visualGun.rotation.set(0,Math.PI,0);}}
-  g.updateMatrixWorld(true);const wrist=g.worldToLocal(data.wrist.getWorldPosition(new T.Vector3()));visualGun.position.copy(wrist).add(new T.Vector3(0,-.035,weapon==='Pistol'||weapon==='Revolver'?.17:.24));
+  // The asset is centred on its grip, so it goes exactly where the palm is: just past the wrist, toward the fingers.
+   g.updateMatrixWorld(true);const wrist=g.worldToLocal(data.wrist.getWorldPosition(new T.Vector3())),tips=data.wrist.children.filter(o=>o.isBone);
+   if(tips.length){const tip=new T.Vector3();for(const o of tips)tip.add(g.worldToLocal(o.getWorldPosition(new T.Vector3())));wrist.lerp(tip.divideScalar(tips.length),.6)}visualGun.position.copy(wrist);
  }
 }
 

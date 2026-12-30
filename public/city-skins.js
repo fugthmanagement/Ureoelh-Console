@@ -1,7 +1,7 @@
 // Maverick City 3D set: real building and car models. People are always the cube characters.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=25';
-import {cars,cops} from './city-cars.js?v=27';
+import {G,PLACES,buildings} from './city3d.js?v=26';
+import {cars,cops} from './city-cars.js?v=28';
 import * as MK from './model-kit.js?v=4';
 import {fitCityProp} from './city-models.js?v=6';
 const on=()=>true; // mesh city is the default; fallback shells only cover missing assets

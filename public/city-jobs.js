@@ -1,6 +1,6 @@
 // Jewelry and bank heists, clubs, your crew, five story missions.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=25';
+import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=26';
 import {createCrew} from './crew.js?v=1';
 const unit=new T.BoxGeometry(1,1,1),mats={},S=()=>G.s,HALF=166;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -72,7 +72,7 @@ function releaseCheckpoint(owner){if(S().checkpointOwner===owner||!S().checkpoin
 G.missionCheckpoint={capture:checkpoint,clear:releaseCheckpoint};
 G.storyStageGoal=phaseGoal;G.markMissionObjective=markObjective;G.storyHeatClear=heatClear;
 function markStory(n){if(!M[n]||n!==(S().mission||0))return say('Finish the previous chapter first.',3);if(live===n){G.storyRemark?.();return say('Current story objective marked.',3)}if(live>=0)return say('Finish your current story mission first.',3);selected=n;S().storySelected=n;const m=M[n],p=destination(n);markObjective({text:'Meet your contact · '+m.name,x:p.x,z:p.z,at:n===0?'home':undefined},true);say('Go to the mission marker to start.',3);save()}
-function beginStory(n){if(n!==selected||!M[n]||!near(destination(n),7)||G.car||G.ride)return;checkpoint('story',M[n].name);const m=M[n];selected=-1;S().storySelected=-1;live=n;S().storyLive=n;if(n>=3&&S().did)S().did[n===3?'jewels':'bank']=false;m.start?.();markObjective(phaseGoal(n),true);if(G.talkScene)G.talkScene(TALK[n],()=>say(GOAL[n],6));else say(GOAL[n],6);save()}
+function beginStory(n){if(n!==selected||!M[n]||!near(destination(n),7)||G.car||G.ride)return;checkpoint('story',M[n].name);const m=M[n];selected=-1;S().storySelected=-1;live=n;S().storyLive=n;if(n>=3&&S().did)S().did[n===3?'jewels':'bank']=false;m.start?.();markObjective(phaseGoal(n),true);if(!m.scripted){if(G.talkScene)G.talkScene(TALK[n],()=>say(GOAL[n],6));else say(GOAL[n],6)}save()}
 function playStory(n){markStory(n)}
 function retryStory(){return G.restoreCheckpoint?.()||false}
 function missions(){const n=S().mission||0;panel('🎬 Missions & crew',n>=5?'All five done. The city knows your name.':`Mission ${n+1}/5: ${M[n].name}`,[...(n<5&&live!==n?[['Play mission',()=>playStory(n)]]:[]),['📞 Call / dismiss crew',callCrew]])}

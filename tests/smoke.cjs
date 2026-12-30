@@ -207,7 +207,7 @@ require('./living.cjs');
 
 {
  const html=fs.readFileSync('public/city.html','utf8'),dispatch=fs.readFileSync('public/city-dispatch.js','utf8'),cardinal=fs.readFileSync('public/city-cardinal.js','utf8');
- assert.ok(html.includes('city-cardinal.js')&&html.includes('city-dispatch.js?v=10'),'City Breakout loads CARDINAL before dispatch');
+ assert.ok(html.includes('city-cardinal.js')&&html.includes('city-dispatch.js?v=11'),'City Breakout loads CARDINAL before dispatch');
  require('./city-dispatch.cjs');
  assert.ok(dispatch.includes('arrived')&&dispatch.includes('assigned'),'dispatch tracks actual assigned patrols and arrivals');
  assert.ok(cardinal.includes('officers:50,cruisers:9'),'CARDINAL retains finite police capacity');
@@ -216,12 +216,12 @@ require('./living.cjs');
 
 {
  const html=fs.readFileSync('public/city.html','utf8'),core=fs.readFileSync('public/city3d.js','utf8'),missions=fs.readFileSync('public/city-missions.js','utf8'),stages=fs.readFileSync('public/city-stages.js','utf8'),cinematic=fs.readFileSync('public/city-cinematic.js','utf8');
- assert.ok(html.includes('city-cinematic.js?v=6'),'City Breakout loads the shared cinematic arrival layer');
+ assert.ok(html.includes('city-cinematic.js?v=7'),'City Breakout loads the shared cinematic arrival layer');
  assert.ok(core.includes('focusHero?hero.position')&&core.includes('focusHero:true'),'cutscenes use a close actor-focused camera');
  assert.ok(missions.includes('Threads · Debt collection')&&missions.includes('Take the $60 he offers')&&missions.includes('Demand the full amount'),'Threads mission explains the objective and offers clear choices');
  assert.ok(missions.includes('distance<11')&&missions.includes('distance<8'),'mission arrivals have a prompt radius and automatic trigger radius');
  assert.ok(stages.includes('near(x,z,8)'),'story meet-ups trigger within a forgiving arrival radius');
- assert.ok(cinematic.includes('ARRIVED · ')&&cinematic.includes('APPROACHING · '),'waypoints show approach and arrival feedback');
+ assert.ok(!cinematic.includes('ARRIVED · '),'the objective strip is the only mission banner');
  console.log('PASS City Breakout cinematic mission arrival and Threads choices');
 }
 
@@ -250,7 +250,7 @@ require('./vectorstrike-hud.cjs');
  assert.ok(hustle.includes("['🧾','Citations'")&&hustle.includes("['🌐','Web'")&&hustle.includes('function citations()')&&hustle.includes('function web()'),'phone has citation ledger and preset Web apps');
  assert.ok(items.includes('Inventory')&&items.includes('umbrella'),'utility inventory wheel includes the umbrella');
  assert.ok(html.includes('city-items.js?v=8'),'inventory wheel is loaded by City Breakout');
- assert.ok(html.includes('city-audio.js?v=7')&&html.includes('city-combat.js?v=19')&&html.includes('city-pause.js?v=10'),'radio and revised weapon modules are loaded at current versions');
+ assert.ok(html.includes('city-audio.js?v=7')&&html.includes('city-combat.js?v=20')&&html.includes('city-pause.js?v=10'),'radio and revised weapon modules are loaded at current versions');
  const radio=read('city-audio.js'),pause=read('city-pause.js'),playlist=JSON.parse(fs.readFileSync('public/audio/maverick-city/playlist.json','utf8')),sw=read('sw.js');
  assert.equal(playlist.tracks.length,20,'Maverick City Radio has twenty tracks');
  assert.ok(playlist.tracks.every(t=>t.license==='CC0-1.0'&&t.sourceSha256&&t.file.endsWith('.mp3')),'all radio tracks have CC0 metadata, source hashes and local MP3 targets');

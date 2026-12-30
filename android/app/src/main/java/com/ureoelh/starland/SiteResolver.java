@@ -35,6 +35,12 @@ public final class SiteResolver {
         pinned = store.pin();
     }
 
+    /** Keep the native backup utility on its APK-bundled, known-good code. */
+    public synchronized void pinBundled() {
+        unpin();
+        pinned = store.pinBundled();
+    }
+
     public synchronized void unpin() {
         SiteSnapshot old = pinned;
         pinned = null;

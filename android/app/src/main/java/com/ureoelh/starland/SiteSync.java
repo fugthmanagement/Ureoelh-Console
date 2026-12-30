@@ -23,13 +23,17 @@ public final class SiteSync {
 
     private final SiteStore store;
     private final String baseUrl;
+    private final LocalContentCache localCache;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private volatile boolean running = false;
 
-    public SiteSync(SiteStore store, String baseUrl) {
+    public SiteSync(SiteStore store, String baseUrl) { this(store,baseUrl,null); }
+
+    SiteSync(SiteStore store, String baseUrl, LocalContentCache localCache) {
         this.store = store;
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+        this.localCache = localCache;
     }
 
     public boolean isRunning() { return running; }
@@ -64,9 +68,12 @@ public final class SiteSync {
         int processed = 0, downloaded = 0;
         for (SiteSnapshot.Entry entry : missing) {
             // Reuse an already verified hash, even if staged before a previous failed sync.
-            if (!store.hasObject(entry) && !store.importLegacy(entry)) {
+            if (!store.hasObject(entry) && !store.importLegacy(entry) && (localCache == null || !localCache.reuse(store,entry))) {
                 download(entry);
                 downloaded++;
+            }
+            if (localCache != null) {
+                try { localCache.mirror(store,entry); } catch (IOException ignored) { /* safe internal copy remains */ }
             }
             final int d = ++processed;
             main.post(() -> listener.onProgress(d, missing.size(), entry.path));
