@@ -1,5 +1,5 @@
 // Ragdoll: whoever goes down is thrown, spins, bounces off the ground and walls, knocks others over, flails, then gets up.
-import {G,move} from './city3d.js?v=26';
+import {G,move} from './city3d.js?v=27';
 const bodies=new Map(),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const joint=(j,vx,vz,side,arm)=>({j,x:j.rotation.x,z:j.rotation.z,vx,vz,side,arm});
 const FORCE={Fists:4,Bat:8,Pistol:6,Revolver:8,Uzi:5,SMG:5.5,Shotgun:13,Carbine:9};

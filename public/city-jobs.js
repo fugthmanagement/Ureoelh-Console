@@ -1,7 +1,8 @@
 // Jewelry and bank heists, clubs, your crew, five story missions.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=26';
-import {createCrew} from './crew.js?v=1';
+import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=27';
+import {createCrew} from './crew.js?v=3';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=3';
 const unit=new T.BoxGeometry(1,1,1),mats={},S=()=>G.s,HALF=166;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* storefronts on the East Side */
@@ -40,12 +41,45 @@ function spots(){const m=H[inside],list=[];const at=(x,z,label,run)=>list.push({
  if(inside==='lounge')at(0,-4.8,'Tip the dancers $20',()=>{if(S().cash<20)return say('Short on cash.');S().cash-=20;S().rep+=1;say('The room shows you love. Rep +1')});
  return list}
 /* crew: same orders in any game (crew.js) */
-const crew=createCrew({leader:()=>G.hero.position,facing:()=>G.hero.rotation.y,move,los:(a,b)=>G.los(a,b),pose:(m,mv,t)=>walk(m.g,mv,t),
+let crewGraph=null,crewGraphSource=null;
+function crewMissionRoute(m,p,dest,t){
+ const blocked=(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z);
+ if(G.los(p,dest)&&!blocked(dest.x,dest.z,.5)){delete m.route;return dest}
+ if(p.x>=500||dest.x>=500)return p;
+ if(crewGraphSource!==G.roadNetwork||!crewGraph){crewGraphSource=G.roadNetwork;crewGraph=pedestrianGraph(G.roadNetwork?.xs||[],G.roadNetwork?.zs||[],blocked)}
+ let r=m.route;if(!r||Math.hypot(r.target.x-dest.x,r.target.z-dest.z)>5||(!r.path.length&&t>r.retry)){
+  r=m.route={target:{x:dest.x,z:dest.z},path:sidewalkRoute(p,dest,crewGraph,blocked),retry:t+1.5}
+ }
+ while(r.path.length&&Math.hypot(p.x-r.path[0].x,p.z-r.path[0].z)<1.6)r.path.shift();
+ return r.path[0]||p;
+}
+const crew=createCrew({leader:()=>G.hero.position,facing:()=>G.hero.rotation.y,move,los:(a,b)=>G.los(a,b),pose:(m,mv,t)=>walk(m.g,mv,t),missionRoute:crewMissionRoute,
  enemies:()=>[...(job?job.guards.map(g=>({pos:g.g.position,down:g.down,hit:d=>hitGuard(g,d)})):[]),...(G.people||[]).filter(n=>n.angry).map(n=>({pos:n.g.position,down:n.down,hit:d=>G.hurt(n,d)}))]});
+const activeCrew=()=>crew.members.filter(m=>m.n&&!m.n.down&&(m.n.hp??100)>0);
+const missionGoal=()=>{const o=G.objective;return G.playing&&!G.cine&&G.jobs?.story?.live>=0&&Number.isFinite(o?.x)&&Number.isFinite(o?.z)?o:null};
+const cityCardinal=CardinalCompanions.create({game:'citybreakout',capabilities:['follow','hold','flank','attack','mission'],
+ agents:()=>activeCrew().map((m,i)=>({id:m.n.rid??('crew-'+i),m})),
+ dispatch:({command,actors})=>{
+  if(actors.length!==activeCrew().length)return {ok:false,reason:'City crew orders apply to the full active crew'};
+  if(command==='mission'){const chapter=G.jobs?.story?.live;if(chapter==null||chapter<0)return {ok:false,reason:'Start a story mission first'};
+   return crew.set(command,missionGoal)?{ok:true,token:{chapter,world:S()}}:{ok:false,reason:'Crew cannot support the objective right now'}
+  }
+  return crew.set(command)?{ok:true}:{ok:false,reason:'Crew does not support that command'};
+ },
+ observe:task=>{const q=task.token;if(q?.world!==S())return {status:'cancelled',reason:'Save changed'};
+  if((S().mission||0)>q.chapter){crew.set('follow');return {status:'completed',step:'finish',reason:'Story controller confirmed completion'}}
+  if(G.jobs?.story?.live!==q.chapter){crew.set('follow');return {status:'failed',reason:'Story mission no longer active'}}
+  const goal=missionGoal(),members=activeCrew();
+  if(!members.length)return {status:'failed',reason:'No available crew'};
+  if(!goal||members.every(m=>(m.g.position.x>=500)!==(goal.x>=500)))return {status:'blocked',step:'interact',reason:'Waiting for the player to complete the current story action'};
+  if(members.some(m=>Math.hypot(m.g.position.x-goal.x,m.g.position.z-goal.z)<5))return {status:'blocked',step:'interact',reason:'Crew has reached the objective; player interaction is required'};
+  if(members.every(m=>m.route&&!m.route.path.length))return {status:'blocked',step:'rally',reason:'No clear walking route to this objective yet'};
+  return {status:'active',step:'rally'}
+ }});
 function hitGuard(g,d){if(g.down)return;g.hp-=d;start();if(g.hp<=0){g.down=8;g.g.rotation.x=-1.5;g.g.position.y=.3}}
 const bar=document.createElement('div');bar.style.cssText='position:fixed;left:8px;top:122px;display:grid;gap:4px;z-index:6';document.body.append(bar);
-const crewOn=()=>{bar.replaceChildren();if(!crew.members.length)return;for(const [o,l] of [['follow','Stay with me'],['hold','Hold here'],['flank','Flank'],['attack','Attack']]){const b=document.createElement('button');b.textContent=l;b.style.cssText='font:700 12px system-ui;padding:6px 8px;border-radius:8px;border:1px solid #fff5;color:#fff;background:'+(crew.order===o?'#d8324a':'#000a');b.onclick=()=>{crew.set(o);say('"'+l+'!"',1);crewOn()};bar.append(b)}};
-function callCrew(){const s=S();if(crew.members.length){for(const m of crew.members)release(m.g);crew.clear();crewOn();return say('Crew went home.')}const names=(s.contacts||[]).slice(0,3);if(!names.length)return say('No numbers to call yet.');const h=G.hero.position;names.forEach((name,i)=>{const n=reserve(name,'crew',h.x+i-1,h.z+2);if(n)crew.add({name:n.name,g:n.g})});crew.set('follow');crewOn();say(names.join(', ')+' pulled up.')}
+const crewOn=()=>{bar.replaceChildren();if(!crew.members.length)return;for(const [o,l] of [['follow','Stay with me'],['hold','Hold here'],['flank','Flank'],['attack','Attack'],['mission','Finish mission · assist']]){const b=document.createElement('button');b.textContent=l;b.style.cssText='font:700 12px system-ui;padding:6px 8px;border-radius:8px;border:1px solid #fff5;color:#fff;background:'+(crew.order===o?'#d8324a':'#000a');b.onclick=()=>{const plan=o==='mission'?CardinalCompanions.plans.city('story-'+(G.jobs?.story?.live??-1)):null,r=cityCardinal.issue(o,{plan});say(r.ok?(o==='mission'?'Crew will move toward the actual objective; you handle required interactions.':'"'+l+'!"'):r.reason,3);crewOn()};bar.append(b)}};
+function callCrew(){const s=S();if(crew.members.length){for(const m of crew.members)release(m.g);crew.clear();cityCardinal.reset();crewOn();return say('Crew went home.')}const names=(s.contacts||[]).slice(0,3);if(!names.length)return say('No numbers to call yet.');const h=G.hero.position;names.forEach((name,i)=>{const n=reserve(name,'crew',h.x+i-1,h.z+2);if(n)crew.add({name:n.name,g:n.g,n})});const r=cityCardinal.issue('follow');crewOn();say(r.ok?crew.members.map(m=>m.name).join(', ')+' pulled up.':r.reason)}
 /* five story missions */
 const M=[
  {name:'Welcome Home',intro:['Four years gone. The block kept moving.','Your people stayed in the projects.','Go see your door.'],to:()=>PLACES.home.door,done:()=>S().chapter>1,pay:50},
@@ -78,7 +112,7 @@ function retryStory(){return G.restoreCheckpoint?.()||false}
 function missions(){const n=S().mission||0;panel('🎬 Missions & crew',n>=5?'All five done. The city knows your name.':`Mission ${n+1}/5: ${M[n].name}`,[...(n<5&&live!==n?[['Play mission',()=>playStory(n)]]:[]),['📞 Call / dismiss crew',callCrew]])}
 const btn=document.createElement('button');btn.textContent='🎬';btn.style.cssText='position:fixed;right:176px;top:10px;width:44px;height:40px;border-radius:10px;border:1px solid #fc6;background:#0b1424cc;font-size:18px;z-index:6';btn.onclick=()=>(G.missionMenu||missions)();btn.hidden=true;document.body.append(btn);
 G.hooks.push((dt,t)=>{btn.hidden=true;if(!G.playing)return;const h=G.hero.position;
- if(storySave!==S()){storySave=S();restoreInterior();live=S().storyLive??-1;selected=S().storySelected??-1;if(live>=0){G.manual=true;G.storyRemark?.();if(live===2&&S().frontSalesBaseline==null){S().frontSalesBaseline=S().hustle?.soldBags||0;const h=S().hustle||={g:0,bags:0,size:3,debt:0,who:null,left:0,cut:[]};h.bags=Math.max(h.bags,3)}}else if(selected>=0){const p=destination(selected);markObjective({text:'Meet your contact · '+M[selected].name,x:p.x,z:p.z})}}crew.update(dt,t);G.storyAction=selected>=0&&near(destination(selected),7)&&!G.car&&!G.ride?{label:'Start '+M[selected].name,run:()=>beginStory(selected)}:null;
+ if(storySave!==S()){storySave=S();cityCardinal.reset();for(const m of crew.members)release(m.g);crew.clear();crewOn();restoreInterior();live=S().storyLive??-1;selected=S().storySelected??-1;if(live>=0){G.manual=true;G.storyRemark?.();if(live===2&&S().frontSalesBaseline==null){S().frontSalesBaseline=S().hustle?.soldBags||0;const h=S().hustle||={g:0,bags:0,size:3,debt:0,who:null,left:0,cut:[]};h.bags=Math.max(h.bags,3)}}else if(selected>=0){const p=destination(selected);markObjective({text:'Meet your contact · '+M[selected].name,x:p.x,z:p.z})}}crew.update(dt,t);cityCardinal.tick(dt);G.storyAction=selected>=0&&near(destination(selected),7)&&!G.car&&!G.ride?{label:'Start '+M[selected].name,run:()=>beginStory(selected)}:null;
  if(live>=0&&M[live].done()){const m=M[live];S().cash+=m.pay;S().mission=Math.max(S().mission||0,live+1);S().rep+=2;live=-1;S().storyLive=-1;releaseCheckpoint('story');G.manual=false;G.nav?.clear?.();S().way=null;if(G.missionDone)G.missionDone(m.name,m.pay,2,['Your block knows you are back.','Rent is paid. The landlord nods.','Big Ru counts you in.','Jewelers hire a second guard now.','Police will know your face.'][S().mission-1]);save()}
  const beat=Math.floor(t*3);if(inside==='club'||inside==='lounge'){tiles.forEach((m,i)=>m.material=hues[(i+beat)%4]);dancers.forEach((g,i)=>{const s=Math.sin(t*5+i*2);g.arms[0].rotation.x=-2+s;g.arms[1].rotation.x=-2-s;g.rotation.y=s});if(dance>0){dance-=dt;G.hero.rotation.y=t*5;G.hero.arms[0].rotation.x=G.hero.arms[1].rotation.x=-2.5+Math.sin(t*9)}}
  if(h.x<850){if(inside){clearLiveInterior();syncInterior()}for(const d of DOORS)if(!G.car&&near(d,4))G.action={label:'Enter',run:()=>enter(d)};return}
@@ -90,4 +124,4 @@ G.hooks.push((dt,t)=>{btn.hidden=true;if(!G.playing)return;const h=G.hero.positi
  if(!job)return;
  if(job.hot&&!job.off&&job.alarm>0){job.alarm-=dt;say(`Alarm in ${Math.ceil(job.alarm)}s`,.3);if(job.alarm<=0){job.door=job.locked?15:5;say('Alarm! Police are on the way.',3)}}
  else if(job.door>0){job.door-=dt;say(job.locked?`They are busting the door… ${Math.ceil(job.door)}s`:`Police arriving… ${Math.ceil(job.door)}s`,.3);if(job.door<=0){leaveRoom(true);G.crime?.(1,'Police breached!')}}if(inside)syncInterior()});
-G.jobs={get guards(){return job?.guards||[]},story:{list:M,play:playStory,mark:markStory,retry:retryStory,begin:beginStory,get selected(){return selected},get live(){return live}},enter:id=>enter(DOORS.find(d=>d.id===id)),crew,callCrew,missions};
+G.jobs={get guards(){return job?.guards||[]},story:{list:M,play:playStory,mark:markStory,retry:retryStory,begin:beginStory,get selected(){return selected},get live(){return live}},enter:id=>enter(DOORS.find(d=>d.id===id)),crew,callCrew,missions,cardinalCompanions:cityCardinal};

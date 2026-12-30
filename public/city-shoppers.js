@@ -1,6 +1,6 @@
 // Grocery activities use existing scheduled residents; cart is a separate scene object.
 import * as T from './vendor/three.module.js';
-import {G,rooms,walk,move,PLACES} from './city3d.js?v=26';
+import {G,rooms,walk,move,PLACES} from './city3d.js?v=27';
 const unit=new T.BoxGeometry(1,1,1),mats={},bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.65}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const goods=[['Bread','#e8a22c'],['Milk','#e8e8e8'],['Fruit','#c8253a'],['Rice','#d1bd85'],['Vegetables','#4fae5a'],['Juice','#1fa6e0']];
 export function createCart(){const g=new T.Group(),gray='#9faebd';for(const x of [-.42,.42])for(const y of [.46,.65,.84,1.03])bx(g,gray,x,y,0,.035,.035,1.1);for(const z of [-.55,.55])for(const y of [.46,.65,.84,1.03])bx(g,gray,0,y,z,.85,.035,.035);for(const x of [-.42,.42])for(const z of [-.55,.55]){bx(g,gray,x,.74,z,.055,.65,.055);const wheel=new T.Mesh(new T.CylinderGeometry(.11,.11,.08,12),mats['#35383d']||=new T.MeshStandardMaterial({color:'#35383d'}));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.13,z);g.add(wheel)}bx(g,gray,0,.43,0,.84,.06,1.1);bx(g,'#2689a8',0,1.15,-.74,.9,.07,.07);for(const x of [-.42,.42])bx(g,gray,x,.87,-.65,.05,.65,.05);return g}

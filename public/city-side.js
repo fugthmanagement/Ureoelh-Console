@@ -1,5 +1,5 @@
 // Side hustles, hit-up calls, licks with a partner and cousin talks. The main mission and its waypoint are never touched here.
-import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=26';
+import {G,PLACES,person,walk,move,say,save,panel} from './city3d.js?v=27';
 import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=3';
 const S=()=>G.s,list=()=>S().side||=[],me=()=>(G.car?.g||G.ride?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=(css,text,tag='div')=>{const e=document.createElement(tag);e.style.cssText=css;if(text!=null)e.textContent=text;return e};

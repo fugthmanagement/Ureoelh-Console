@@ -59,7 +59,7 @@ export function init(Q,W){
  Q.EX.tick.push(dt=>{const st=S();if(!st?.recs)return;
   undeadTick(dt);aimTick();
   for(const [id,s] of Object.entries(st.sites))if(s.status==='active'&&s.kind==='camp')fort(id,s);for(const [id,w] of walls){const s=st.sites[id];w.g.visible=s?.status==='active'}
-  if(st.all==='follow')for(const r of recs())if(r.side==='player'&&!r.foe)r.order={x:hero.pos.x,z:hero.pos.z,until:Q.clock+2};
+  if(st.all==='follow'||st.all==='guard')for(const r of recs())if(r.side==='player'&&!r.foe&&!r.away)r.order={x:st.all==='follow'?hero.pos.x:6,z:st.all==='follow'?hero.pos.z:2,until:Q.clock+2};
   if((t-=dt)>0)return;t=1;alarm();
   for(const a of [...folk,...Q.raiders,...EX.actors])if(!a.rec&&!folk.includes(a))a.label=`[Lv.${(a.rank|0)+1}] ${a.undead?'Undead Retainer':a.name}\n${Q.rankName(a.rank|0)}`;
   for(const [id,s] of Object.entries(st.sites))if(s.status==='active'&&s.kind==='camp'&&s.side==='bandit')grow(id,s);

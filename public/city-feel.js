@@ -1,9 +1,9 @@
 // Feel: hands-up wheel page, ragdoll hits, stagger, aim assist, things you hold are visible.
 import * as T from './vendor/three.module.js';
-import {G,say} from './city3d.js?v=26';
+import {G,say} from './city3d.js?v=27';
 const GUN=()=>['Pistol','Uzi'].includes(G.s?.weapon);
 /* ---------- umbrella in your hand ---------- */
-const brolly=new T.Group(),rod=new T.Mesh(new T.CylinderGeometry(.03,.03,1.3,6),new T.MeshStandardMaterial({color:'#222'}));rod.position.y=-.4;const top=new T.Mesh(new T.ConeGeometry(.55,.3,8),new T.MeshStandardMaterial({color:'#2b4a8a'}));top.position.y=-1.05;top.rotation.x=Math.PI;brolly.add(rod,top);brolly.position.set(0,-.7,.1);G.hero.arms[1].add(brolly);
+const brolly=new T.Group(),rod=new T.Mesh(new T.CylinderGeometry(.03,.03,1.3,6),new T.MeshStandardMaterial({color:'#222'}));rod.position.y=-.4;const top=new T.Mesh(new T.ConeGeometry(.55,.3,8),new T.MeshStandardMaterial({color:'#2b4a8a'}));top.position.y=-1.05;top.rotation.x=Math.PI;brolly.add(rod,top);brolly.position.set(0,-.7,.1);brolly.visible=false;G.hero.arms[1].add(brolly);
 /* ---------- weapon wheel page 2: actions ---------- */
 const next=document.createElement('button');next.textContent='NEXT ▶ Actions';next.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:17;min-width:170px;min-height:46px;border-radius:23px;border:2px solid #ffc93c;background:#111;color:#fff;font-weight:800';next.hidden=true;document.body.append(next);
 const page=document.createElement('div');page.hidden=true;page.style.cssText='position:fixed;inset:0;z-index:18;background:#000c;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center';document.body.append(page);

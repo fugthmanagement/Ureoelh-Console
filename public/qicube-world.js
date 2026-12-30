@@ -1,6 +1,7 @@
 // Island war: sites, camps, villages, mainland landings and GOAP-driven people.
 // People are plain records saved with the game; a 3D body is only built when you are close (kind to phones).
-import {plan,goalFor,ACTIONS} from './qicube-goap.js?v=1';
+import './cardinal-habitat.js?v=1';
+import {plan,goalFor,ACTIONS} from './qicube-goap.js?v=2';
 const LOW=-29,hyp=Math.hypot,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const NAMES=['Vex','Jin','Raka','Tor','Dael','Ko','Han','Muyeol','Seok','Yun','Gwang','Lian','Shen','Bo','Ryu','Hae','Cheon','Dan','Mira','Sora'];
 /* what each village survivor says, by danger and by your shame */
@@ -12,7 +13,7 @@ const LINES={
  'Guard Hwan':[['Want to learn not to die again? Spar beside any of us.','Footwork saves qi. Panic wastes it.'],['Your stance is sharp, kid, but your soul is turning crooked.'],['Sword out. Nobody crosses the choke without bleeding.'],['On your left! Keep them off the huts!'],['Save the executioner act. Fight like a martial artist!']]};
 export function init(Q){
  const {T,scene,box,put,unit,ball,V,hero,folk,EX}=Q;
- const W=Q.world={rigs:new Map(),props:new Map(),hooks:[],onSeen:[],social:null,identity:null,onDeath:[],alert:0,ashMorale:60};
+ const H=globalThis.CardinalHabitat,habitats=H.createRegistry({maxPlans:24});const W=Q.world={habitats,rigs:new Map(),props:new Map(),hooks:[],onSeen:[],social:null,identity:null,onDeath:[],alert:0,ashMorale:60};
  let cur=null,S=null;
  const ground=x=>Q.ground(x);
  /* ---------- the lower island ---------- */
@@ -36,7 +37,7 @@ export function init(Q){
    fireProp(g,0,0);tent(g,13,-4,6,3,red);tent(g,2,-13,4.2,2.2,'#5c5246');tent(g,4,13,4.2,2.2,'#4d4842');
    for(const [x,z,w] of [[8,6,1.3],[9.7,6.8,1],[8.6,4.4,1.1]])crates.push(box(g,'#7b5838',x,w/2,z,w,w,w));box(g,'#3b2416',6.4,.9,7.6,1.8,.14,.16);for(let i=0;i<4;i++)box(g,'#cfd8e3',5.9+i*.35,1.3,7.6,.08,1.1,.04);
    for(const z of [-3,3]){box(g,'#4a3222',30,1.1,z,.22,2.2,.22);put(g,ball,'#ff9a3c',30,2.3,z,.18,.24,.18,'#ff6a00')}}
-  else{for(const [x,z] of [[-8,-8],[9,-6],[-6,10],[10,9]]){box(g,'#8a6a48',x,1.2,z,4,2.4,3.6);const r=box(g,'#5a2f2a',x,2.9,z,4.6,.9,4.2);r.rotation.y=.02}fireProp(g,0,0);for(const x of [-13,13])box(g,'#ffd98a',x,2,0,.3,.3,.3)}
+  else{const village=H.village({id:s.id,name:s.name,x:0,z:0,homes:4,radius:12});for(const lot of village.homes){const b=habitats.register(lot),[w,d,h]=b.size,x=lot.x,z=lot.z,house=new T.Group();house.position.set(x,0,z);house.userData.habitatId=b.id;box(house,b.palette[0],0,h/2,0,w,h,d);box(house,b.palette[2],0,h+.4,0,w+.6,.75,d+.6);box(house,b.palette[2],0,1.1,d/2+.05,1.15,2.2,.12);for(const side of [-1,1])box(house,b.palette[3],side*w*.3,1.65,d/2+.06,.8,.8,.11);g.add(house)}fireProp(g,0,0);for(const x of [-13,13])box(g,'#ffd98a',x,2,0,.3,.3,.3)}
   box(ruin,'#231f20',0,.1,0,7,.2,6);for(const [x,z,h] of [[-2.4,-2,1.4],[2.5,-1.8,1],[-2,2.3,1.2],[2.3,2.2,.7]]){const p=box(ruin,'#1b1718',x,h/2,z,.26,h,.26);p.rotation.z=x*.08}box(ruin,'#261d1a',.2,.3,.9,3.4,.22,.24);
   const smoke=new T.MeshBasicMaterial({color:'#373b42',transparent:true,opacity:.35,depthWrite:false});for(let i=0;i<5;i++){const m=new T.Mesh(ball,smoke);ruin.add(m);puffs.push(m)}
   scene.add(g,ruin);return{g,ruin,crates,puffs}}
@@ -151,7 +152,7 @@ export function init(Q){
  function loot(){for(const [id,p] of W.props){const s=S.sites[id];if(!s||s.kind!=='camp'||s.status!=='active')continue;for(const c of p.crates){if(!c.visible)continue;if(hyp(s.x+c.position.x-hero.pos.x,s.z+c.position.z-hero.pos.z)>2.6)continue;
     s.supplies=Math.max(0,s.supplies-1);morale(s,-10);s.alert=1;const got=15+(Math.random()*12|0);Q.state.silver=(Q.state.silver||0)+got;Q.state.herbs=(Q.state.herbs||0)+1;Q.boom(.45,900);Q.say(`You take a supply crate from ${s.name}: +${got} silver, +1 herb.`,4);Q.save();return true}}return false}
  /* ---------- every frame ---------- */
- let was=false,fell=false,auraT=0;
+ let was=false,fell=false,auraT=0,habitatReport=0;
  EX.tick.push(dt=>{if(Q.state!==cur||!S)reset();director(dt);ash(dt);
   const close=Object.values(S.sites).filter(s=>s.status==='active'&&s.side!=='village'&&hyp(s.x-hero.pos.x,s.z-hero.pos.z)<28);
   if(hero.down>0&&!fell)close.forEach(s=>morale(s,12));fell=hero.down>0;
@@ -159,6 +160,7 @@ export function init(Q){
   const eye=(EX.view?.()&&EX.look)||hero.pos;
   for(const s of Object.values(S.sites)){const near=hyp(s.x-eye.x,s.z-eye.z)<130;let p=W.props.get(s.id);if(!p&&near){p=build(s);W.props.set(s.id,p)}if(!p)continue;const on=s.status==='active';p.g.visible=near&&on;p.ruin.visible=near&&!on&&s.status==='ruined';
    p.crates.forEach((c,i)=>c.visible=i<s.supplies);if(p.ruin.visible)p.puffs.forEach((m,i)=>{const t=(Q.clock*.16+i/5)%1;m.position.set(t*1.4,1+t*6,Math.sin(t*5+i)*.5);m.scale.setScalar(.4+t)})}
+  if((habitatReport-=dt)<0){habitatReport=3;globalThis.UreoelhDiagnostics?.publish('qicube','habitat',{...habitats.stats(),active:[...W.props.values()].filter(p=>p.g.visible).length,rooms:0,doors:0,streamed:W.props.size})}
   const soon=clamp(1-S.timer/15,0,1);for(const b of BEACH){const k=b.i===S.wave%3?1+soon:.7;b.flame.scale.set(.4*k,.7*k*(1+Math.sin(Q.clock*9+b.i)*.2),.4*k)}
   if(hero.swing>0&&!was&&(crateT-=0)<=0)loot();was=hero.swing>0;
   const near=S.recs.filter(r=>!r.dead&&!r.gone&&hyp(r.x-eye.x,r.z-eye.z)<75&&Math.abs(ground(r.x)-ground(eye.x))<20).sort((a,b)=>hyp(a.x-eye.x,a.z-eye.z)-hyp(b.x-eye.x,b.z-eye.z)).slice(0,16),keep=new Set(near.map(r=>r.id));
@@ -180,5 +182,5 @@ export function init(Q){
   if(g&&(!n||g.pos.distanceTo(hero.pos)<n.pos.distanceTo(hero.pos))){g.face=Math.atan2(g.pos.x-hero.pos.x,g.pos.z-hero.pos.z);(W.talk||(q=>Q.say(`${q.rec.name}: "..."`,2)))(g);return true}
   if(n&&W.alert){const L=LINES[n.name];if(L){Q.say(`${n.name}: "${L[(Q.state.shame||0)>1&&W.alert>1?4:W.alert>1?3:2][0]}"`,4);return true}}return false};
  Object.assign(W,{live,siteOf,membersOf,newRec,found,die,go,A,morale,hostileRec,maxHp,unbody,wave,ruin,BEACH,LOW});
- for(const f of ['qicube-people.js?v=2','qicube-intel.js?v=1','qicube-screens.js?v=3','qicube-command.js?v=5','qicube-bands.js?v=50','qicube-power.js?v=3','qicube-sects.js?v=2','qicube-map.js?v=3','qicube-arts.js?v=1','qicube-factions.js?v=2'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
+ for(const f of ['qicube-people.js?v=2','qicube-intel.js?v=1','qicube-screens.js?v=3','qicube-command.js?v=6','qicube-bands.js?v=51','qicube-power.js?v=3','qicube-sects.js?v=2','qicube-map.js?v=3','qicube-arts.js?v=1','qicube-factions.js?v=2'])import('./'+f).then(m=>m.init(Q,W)).catch(()=>{});
  if(location.search.includes('debug'))window.W=W}

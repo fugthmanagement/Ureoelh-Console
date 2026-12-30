@@ -1,8 +1,7 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=26';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=27';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
@@ -42,68 +41,13 @@ setTimeout(placeCamera,1500);setTimeout(placeCamera,6000);
 /* ---------- shadows under people and cars (cheap, follows the Shadows switch) ---------- */
 const blobMat=new T.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.35,depthWrite:false}),disc=new T.CircleGeometry(1,16);
 function blob(g,w,d){const m=new T.Mesh(disc,blobMat);m.rotation.x=-Math.PI/2;m.position.y=.06;m.scale.set(w,d,1);m.userData.blob=true;g.add(m);g.userData.blob=m}
-/* ---------- smooth characters instead of blocks ---------- */
-// Preserve the animated joint structure while replacing angular silhouettes with shared
-// rounded meshes. The face, hands and shoes stay aligned to the original character rig.
-const rounded=new T.BoxGeometry(1,1,1,2,2,2);
-{const p=rounded.attributes.position;for(let i=0;i<p.count;i++){const v=new T.Vector3().fromBufferAttribute(p,i),c=v.clone().clampScalar(-.31,.31);v.sub(c).normalize().multiplyScalar(.19).add(c);p.setXYZ(i,v.x,v.y,v.z)}rounded.computeVertexNormals()}
-const capsule=new T.CapsuleGeometry(.5,.5,3,8),ball=new T.SphereGeometry(.5,12,8);
-const resize=(m,g,sz)=>{if(!m?.isMesh)return;m.geometry=g;if(sz)m.scale.set(...sz)};
-function sculpt(g){if(g.userData.citySculpted||!g.legs||!g.arms)return;g.userData.citySculpted=true;
- const body=g.children.filter(o=>o.isMesh&&o.geometry.type==='BoxGeometry'&&!o.userData.blob);
- if(body.length<8)return;const [torso,hips,neck,head]=body;
- resize(torso,rounded,[.64,.75,.37]);resize(hips,rounded,[.53,.22,.34]);resize(neck,capsule,[.17,.12,.17]);resize(head,ball,[.44,.46,.40]);
- // Original eye/mouth details remain meshes and are moved onto the curved face.
- for(const o of body.slice(4)){const f=o.position;if(f.z>.12&&f.y>1.82&&f.y<2.16){if(f.y>2.07){f.z=.19;o.scale.set(.075,.019,.03)}else if(f.y<1.9){f.z=.185;o.scale.set(.092,.026,.023)}else if(f.x!==0){f.z=Math.max(.195,f.z);o.scale.multiplyScalar(.74)}else{f.z=.205;o.scale.set(.055,.08,.075)}resize(o,rounded)}else{resize(o,f.y>=2.16?ball:rounded);if(f.y>=2.16){o.scale.x=Math.max(o.scale.x,.44);o.scale.z=Math.max(o.scale.z,.42)}}}
- for(const arm of g.arms){resize(arm.children[0],capsule,[.195,.44,.185]);resize(arm.children[1],rounded,[.16,.17,.15]);arm.position.x=Math.sign(arm.position.x)*.40}
- for(const leg of g.legs){resize(leg.children[0],capsule,[.255,.51,.245]);resize(leg.children[1],rounded,[.25,.135,.39]);leg.position.x=Math.sign(leg.position.x)*.165}
- if(g===G.hero){const seam=new T.MeshStandardMaterial({color:'#20232b',roughness:.9}),trim=new T.MeshStandardMaterial({color:'#e5e6e9',roughness:.9}),detail=(pa,mat,x,y,z,w,h,d)=>{const o=new T.Mesh(rounded,mat);o.position.set(x,y,z);o.scale.set(w,h,d);pa.add(o);return o};
-  detail(g,seam,0,.97,0,.57,.055,.36);for(const arm of g.arms)detail(arm,trim,0,-.60,0,.18,.025,.18);
-  for(const leg of g.legs){detail(leg,trim,0,-.83,.07,.25,.04,.40);detail(leg,seam,0,-.42,.13,.025,.46,.018)}
-  g.userData.cityCharacterStyle='rounded-streetwear'}
-}
-const everyone=()=>{const all=[];G.scene.traverse(o=>{if(o.legs&&o.arms)all.push(o)});return all};
-let dressTick=0;function dressUp(){for(const g of everyone()){if(!g.legs)continue;sculpt(g);if(!g.userData.blob)blob(g,.55,.45)}blobMat.visible=cfg().shadows!==false}
-sculpt(G.hero);
-
-/* ---------- player presentation: existing animated character rig with procedural
- fallback for physics states. Actual game bones and clothing are preserved. ---------- */
-const heroVisuals=new Map(),visualLoader=new GLTFLoader(),visualGun=new T.Group();visualGun.visible=false;G.hero.add(visualGun);
-let visualKind='',visualWeapon='',visualActive=null,visualAsset=null,visualShot=0;
-function playerSkin(kind){if(heroVisuals.has(kind))return heroVisuals.get(kind);const data={kind,ready:false,failed:false};heroVisuals.set(kind,data);
- visualLoader.loadAsync('./assets/models/men/'+kind+'.glb').then(({scene,animations})=>{const group=new T.Group(),scaleRoot=new T.Group();scaleRoot.add(scene);group.add(scaleRoot);scene.updateMatrixWorld(true);
-  const b=new T.Box3().setFromObject(scene,true),size=b.getSize(new T.Vector3()),center=b.getCenter(new T.Vector3()),scale=2.2/Math.max(size.y,.01);scaleRoot.scale.setScalar(scale);scene.position.sub(new T.Vector3(center.x,b.min.y,center.z));group.visible=false;G.hero.add(group);
-  const bodyMats=[],skinMats=[];scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const materials=Array.isArray(o.material)?o.material:[o.material];const clone=materials.map(m=>{const copy=m.clone(),name=m.name||'';if(/^skin/i.test(name))skinMats.push({m:copy,dark:/darker/i.test(name)});if(/body/i.test(o.name)&&!/skin/i.test(name)&&!/feet|hair|eye/i.test(name))bodyMats.push(copy);return copy});o.material=Array.isArray(o.material)?clone:clone[0]});
-  const mix=new T.AnimationMixer(scene),clips=new Map(animations.map(c=>[c.name.split('|').at(-1),mix.clipAction(c)]));data.group=group;data.mixer=mix;data.clips=clips;data.bodyMats=bodyMats;data.skinMats=skinMats;data.wrist=scene.getObjectByName('Wrist.R')||scene.getObjectByName('WristR')||scene.getObjectByName('Wrist_R');if(!data.wrist)scene.traverse(o=>{if(/^wrist[._ ]?r$/i.test(o.name))data.wrist=o});data.ready=true;
- }).catch(()=>data.failed=true);return data}
-const showProcedural=show=>{for(const o of G.hero.children){if(o.isMesh&&!o.userData.blob)o.visible=show}for(const j of [...G.hero.arms,...G.hero.legs])for(const o of j.children){if(o.isMesh)o.visible=show;else if(o.userData.cityAsset&&!show)o.visible=false}};
-G.useHeroPhysicsModel=()=>{for(const d of heroVisuals.values())if(d.ready)d.group.visible=false;showProcedural(true);visualGun.visible=false;visualActive=null;G.hero.userData.citySkinActive=false};
-function playerPresentation(dt,speed){
- const g=G.hero,s=S(),fit=s.look?.shirt,kind=fit==='#17181d'||fit==='#7a4bd1'?'hoodie-character':'casual-character',data=playerSkin(kind),weapon=s.weapon||'Fists',gun=['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'].includes(weapon),hasItem=weapon!=='Fists';
- // Keep exact physical joints authoritative (not canned animation) while seated, swimming or in a ragdoll.
- const use=data.ready&&!G.car&&!G.ride&&!G.swim&&!G.heroDown&&!G.handsUp&&!G.wave&&!g.userData.fall&&!G.cine&&!G.ragdoll?.bodies.has(g)&&(!hasItem||gun);
- const art=gun?g.arms[1].children.find(o=>o.userData.cityAsset&&o.children.some(q=>q.name==='console-art:'+weapon)):null;
- const live=use&&(!gun||art&&data.wrist&&data.clips.has('Idle_Gun_Pointing'));g.userData.citySkinActive=!!live;
- for(const d of heroVisuals.values())if(d.ready)d.group.visible=d===data&&!!live;
- if(!live){if(visualActive!==null)showProcedural(true);visualActive=null;visualGun.visible=false;return}
- if(visualActive!==data){showProcedural(false);visualActive=data;g.userData.citySkinModel=kind}
- showProcedural(false);const color=g.children[0]?.material?.color,skin=g.arms[1].children[1]?.material?.color;
- if(color)for(const m of data.bodyMats)m.color.copy(color);
- if(skin)for(const {m,dark} of data.skinMats)m.color.copy(skin).multiplyScalar(dark?.82:1);
- let name=speed>9?(gun?'Run_Shoot':'Run'):speed>1.3?(gun?'Run_Shoot':'Walk'):(gun?'Idle_Gun_Pointing':'Idle');
- if(gun&&G.lastWeaponShot!==visualShot){visualShot=G.lastWeaponShot;name='Gun_Shoot';data.shotTimer=.27}
- if(data.shotTimer>0){data.shotTimer-=dt;name='Gun_Shoot'}
- const next=data.clips.get(name)||data.clips.get('Idle');if(next&&next!==data.cur){data.cur?.fadeOut(.15);next.reset().fadeIn(.15).play();data.cur=next}
- data.mixer.update(dt*(speed>1.3&&speed<=9&&gun?.68:1));visualGun.visible=gun;
- if(gun){if(visualWeapon!==weapon||visualAsset!==art){visualWeapon=weapon;visualAsset=art;visualGun.clear();const prop=art.children.find(q=>q.name==='console-art:'+weapon),asset=prop?.children[0];if(asset){const copy=asset.clone(true);visualGun.add(copy);visualGun.rotation.set(0,Math.PI,0);}}
-  // The asset is centred on its grip, so it goes exactly where the palm is: just past the wrist, toward the fingers.
-   g.updateMatrixWorld(true);const wrist=g.worldToLocal(data.wrist.getWorldPosition(new T.Vector3())),tips=data.wrist.children.filter(o=>o.isBone);
-   if(tips.length){const tip=new T.Vector3();for(const o of tips)tip.add(g.worldToLocal(o.getWorldPosition(new T.Vector3())));wrist.lerp(tip.divideScalar(tips.length),.6)}visualGun.position.copy(wrist);
- }
-}
-
+/* ---------- the H7 rig is authoritative for every pose ---------- */
+const everyone=()=>{const all=[];G.scene.traverse(o=>{if(o.h7)all.push(o)});return all};
+let dressTick=0;function dressUp(){for(const g of everyone())if(!g.userData.blob)blob(g,.55,.45);blobMat.visible=cfg().shadows!==false}
+// Compatibility entry point for callers that used to request a different physical model.
+G.useHeroPhysicsModel=()=>{G.hero.userData.citySkinActive=false;G.hero.userData.citySkinModel='H7'};
 /* ---------- movement: sprint lean (water animation is handled by the water physics system) ---------- */
-function animate(t,speed){const g=G.hero;if(G.swim||g.userData.swimming||G.ragdoll?.bodies.has(g)||G.heroDown>0||g.userData.fall)return;if(speed>10&&!G.aiming){g.rotation.x=.18;const s=Math.sin(t*14)*1.15;g.legs[0].rotation.x=s;g.legs[1].rotation.x=-s;g.arms[0].rotation.x=-s;g.arms[1].rotation.x=s}else if(!G.aiming)g.rotation.x=0}
+function animate(t,speed){const g=G.hero;if(G.swim||g.userData.swimming||G.ragdoll?.bodies.has(g)||G.heroDown>0||g.userData.fall)return;if(speed>10&&!G.aiming){g.rotation.x=.18;walk(g,true,t*1.5);for(const j of [...g.legs,...g.arms])j.rotation.x*=1.32}else if(!G.aiming)g.rotation.x=0}
 
 /* ---------- hits: knockback by weapon, stumble, the struck part jerks, falls slide and tumble ---------- */
 const FORCE={Fists:1.6,Bat:3.2,Pistol:2.6,Revolver:4,Uzi:2,SMG:2.2,Shotgun:8,Carbine:5},bodies=[];
@@ -160,5 +104,5 @@ G.hooks.push((dt,t)=>{if(!G.playing)return;const p=h(),speed=Math.min(30,p.dista
  if(G.car){if((engine-=dt)<0){engine=.11;sfx('engine')}}else if(speed>1&&(stride-=dt)<0){stride=speed>10?.25:.45;sfx(G.swim?'splash':'step')}
  const ammo=S().ammo;if(lastAmmo!==null&&ammo<lastAmmo&&lastAmmo-ammo<3)sfx('shot');lastAmmo=ammo;
  const hp=S().hp??100;if(hp<lastHp-3)stagger=.45;lastHp=hp;if(stagger>0&&!G.swim&&!G.heroDown){stagger-=dt;G.hero.rotation.z=Math.sin(stagger*28)*stagger*.5;G.hero.userData.fall=1}else if(G.hero.userData.fall){G.hero.userData.fall=0;G.hero.rotation.z=0}
- if(!G.car)animate(t,speed);if((dressTick-=dt)<0){dressTick=1;dressUp()}physics(dt);police(dt,t);doors();missions();playerPresentation(dt,speed)});
+ if(!G.car)animate(t,speed);if((dressTick-=dt)<0){dressTick=1;dressUp()}physics(dt);police(dt,t);doors();missions()});
 G.upgrade={plan,sfx,impact,meals};

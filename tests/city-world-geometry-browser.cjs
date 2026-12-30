@@ -5,7 +5,7 @@ try{
  const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());
  await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__city?.streetLighting&&window.__city?.railway&&window.__city?.cityOverhaul);
- await page.waitForFunction(()=>window.__city.buildings.every(b=>b.mesh)&&window.__city.retiredHomeFacade.shellParts.every(p=>!p.visible),null,{timeout:90000});
+ await page.waitForFunction(()=>window.__city.buildings.every(b=>b.habitat&&b.parts[0]?.userData.habitatFacade),null,{timeout:90000});
  const out=await page.evaluate(async()=>{
  const G=window.__city,T=await import('/vendor/three.module.js'),box=new T.Box3(),net=G.roadNetwork;
  const road=(x,z,w,d)=>(net.xs.some(xx=>Math.abs(x-xx)<w/2+5.65)&&Math.abs(z)<162)||(net.zs.some(zz=>Math.abs(z-zz)<d/2+5.65)&&x>-336&&x<414);
@@ -14,15 +14,15 @@ try{
  for(const s of G.railway.supports)if(road(s.x,s.z,.7,.7))supports.push(s);
  G.scene.traverse(o=>{
   if(o.isInstancedMesh&&o.count===150&&o.material?.type==='MeshBasicMaterial')legacy.push(o.id);
-  if(o.isMesh&&!o.isInstancedMesh&&o.geometry.type==='BoxGeometry'&&o.visible&&o.position.y>7&&o.scale.y>10&&!o.userData.cityMeshReplaced)orphan.push(o.id);
+  if(o.isMesh&&!o.isInstancedMesh&&o.geometry.type==='BoxGeometry'&&o.visible&&o.position.y>7&&o.scale.y>10&&!o.userData.cityMeshReplaced&&!G.buildings.some(b=>b.parts.includes(o)))orphan.push(o.id);
   if(!o.userData.cityMesh||!/^(city-kit|houses)\//.test(o.userData.cityMesh))return;
   box.setFromObject(o,true);const p=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3());
   if(Math.abs(box.min.y)>.1)floats.push(o.userData.cityMesh);if(road(p.x,p.z,s.x,s.z))models.push([o.userData.cityMesh,p.x,p.z]);
  });
  const openDoors=Object.entries(G.places).filter(([id,p])=>p.door&&G.blocked(p.door.x,p.door.z,.5)).map(([id])=>id);
- const badSpecial=Object.entries(G.specialStorefronts).filter(([id,b])=>!b.mesh||G.blocked(b.door.x,b.door.z,.5)).map(([id])=>id);
+ const badSpecial=Object.entries(G.specialStorefronts).filter(([id,b])=>!b.habitat||G.blocked(b.door.x,b.door.z,.5)).map(([id])=>id);
  const b=G.buildings.find(b=>!b.specialId&&b.kind==='house'&&b.x<-166);
- const badFallbacks=G.buildings.filter(b=>b.parts.some(m=>m.visible)).map(b=>b.id);
+ const badFallbacks=G.buildings.filter(b=>!b.habitat||!b.parts.some(m=>m.visible)).map(b=>b.id);
  return {registry,models,floats,orphan,supports,legacy,openDoors,badSpecial,badFallbacks,modelCount:G.buildings.length,specialCount:Object.keys(G.specialStorefronts).length,railSupports:G.railway.supports.length,oldAnnexRoadOpen:!G.blocked(88,-110,1),solidFacade:G.blocked(b.x,b.z,.4),reachableFacade:!G.blocked(b.door.x,b.door.z,.4)};
  });
  console.log('Geometry',out,errors);

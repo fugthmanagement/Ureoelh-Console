@@ -1,4 +1,6 @@
 # OWNER TO-DO (read before ANY upgrade, human or AI)
+
+**Latest console-level owner checklist (2026-12-30):** [CONSOLE-TODO.md](CONSOLE-TODO.md) and [Cardinal/Genesis architecture](docs/CARDINAL-GENESIS.md). These supplement all game-specific backlogs and supersede the December 29 planning-only instruction for newly authorized implementation.
 Rule from the owner: everything he asks for goes here. Check it only when done. Any unchecked item must be patched in during the next upgrade. Push section by section. See also CITY-BREAKOUT-TODO.md and QICUBE-ROADMAP.md.
 
 ## Starland / QI Cube (2026-12-26)

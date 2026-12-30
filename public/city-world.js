@@ -1,7 +1,7 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=26';
-import {cars,spawnCar,leave} from './city-cars.js?v=28';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=27';
+import {cars,spawnCar,leave} from './city-cars.js?v=29';
 import {POP,DISTRICT_CENTERS} from './city-population.js?v=4';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
@@ -75,7 +75,7 @@ const boroughs=[
 G.neighborhoods.push(...boroughs);
 const districtFor=(x,z)=>boroughs.reduce((a,b)=>Math.hypot(x-a.x,z-a.z)<=Math.hypot(x-b.x,z-b.z)?a:b);
 G.worldDistrictAt=(x,z)=>z<-166||x<-342||z>=150?districtFor(x,z):null;
-const businesses=[['Market','grocery'],['Coffee House','cafe'],['Medical Clinic','clinic'],['Auto Service','repair'],['Pharmacy','pharmacy'],['Bookshop','bookstore'],['Clothing Co.','clothing'],['Office Suites','office'],['Kitchen','restaurant'],['Fitness Club','gym'],['Hardware','hardware'],['Beach Cafe','beach'],['Fresh Market','market'],['Hotel','hotel'],['Gallery','gallery']];
+const businesses=[['Market','grocery'],['Coffee House','cafe'],['Medical Clinic','clinic'],['Auto Service','repair'],['Pharmacy','pharmacy'],['Bookshop','bookstore'],['Clothing Co.','clothing'],['Office Suites','office'],['Kitchen','restaurant'],['Fitness Club','gym'],['Hardware','hardware'],['Beach Cafe','beach'],['Fresh Market','market'],['Hotel','hotel'],['Gallery','gallery'],['Pawn & Trade','pawn'],['Hair Studio','salon']];
 const hash=(a,b,k=0)=>((Math.imul(a+31,73856093)^Math.imul(b+53,19349663)^Math.imul(k+11,83492791))>>>0)/4294967296;
 const parkColors={woods:'#3e5d41',park:'#627e49',residential:'#68765b',urban:'#747d82',commercial:'#82817b',industrial:'#6c6e68',coast:'#bda580'};
 const treeGeo=new T.ConeGeometry(1,1,7),treeTrunk=new T.CylinderGeometry(.21,.29,1,7);
@@ -157,11 +157,12 @@ const BRANDS=[
 ];
 const brands=new Map(BRANDS.map(b=>[b.id,b])),locations=[],byId=new Map(),usedOwners=new Set(),usedLots=new Set(),districtNames=[...G.neighborhoods];
 function chooseOwner(d,x,z){const aliases={'Lakeside':'Northeast Lakeside','Eastside Commons':'Projects','Vista Gardens':'Projects','Harbor View':'Suburbs','Civic District':'Suburbs'},all=POP.filter(r=>r.role==='civilian'&&!['judge','retired','unemployed','student'].includes(r.job)&&!usedOwners.has(r.id)),locale=all.filter(r=>r.district===(aliases[d]||d));const owners=locale.length?locale:all,score=r=>Math.hypot((DISTRICT_CENTERS[r.district]?.[0]||0)-x,(DISTRICT_CENTERS[r.district]?.[1]||0)-z)+(r.job==='retail worker'||r.job==='office worker'||r.job==='service worker'?0:3);owners.sort((a,b)=>score(a)-score(b)||a.id-b.id);const fallback=POP.filter(r=>r.role==='civilian'&&r.job!=='judge').sort((a,b)=>score(a)-score(b)||a.id-b.id).slice(0,12);const owner=owners[0]||fallback[Math.abs(Math.round(x*13+z*29))%Math.max(1,fallback.length)];if(owner)usedOwners.add(owner.id);return owner}
-const hints={grocery:'Groceries',restaurant:'Food',clothing:'Clothing',electronics:'Electronics',bank:'Bank',repair:'Auto service',guns:'Equipment',clinic:'Health',cafe:'Coffee',pharmacy:'Pharmacy',market:'Market',office:'Office',bookstore:'Books',hardware:'Hardware',hotel:'Hotel',gym:'Fitness',gallery:'Gallery',beach:'Beach'};
-function deriveType(b){if(b.businessType)return b.businessType;const n=b.name||'';return /pharmacy/i.test(n)?'pharmacy':/clinic|health/i.test(n)?'clinic':/cafe|coffee|bakery/i.test(n)?'cafe':/deli|diner|restaurant/i.test(n)?'restaurant':/auto|repair/i.test(n)?'repair':/hardware/i.test(n)?'hardware':/book/i.test(n)?'bookstore':/tailor|clothing/i.test(n)?'clothing':/gallery|florist/i.test(n)?'gallery':/bank/i.test(n)?'bank':/grocer|market/i.test(n)?'grocery':'market'}
+const hints={grocery:'Groceries',restaurant:'Food',clothing:'Clothing',electronics:'Electronics',bank:'Bank',repair:'Auto service',guns:'Equipment',clinic:'Health',cafe:'Coffee',pharmacy:'Pharmacy',market:'Market',office:'Office',bookstore:'Books',hardware:'Hardware',hotel:'Hotel',gym:'Fitness',gallery:'Gallery',beach:'Beach',pawn:'Pawn shop',salon:'Hair salon'};
+function deriveType(b){if(b.businessType)return b.businessType;const n=b.name||'';return /pawn/i.test(n)?'pawn':/salon|hair|barber/i.test(n)?'salon':/pharmacy/i.test(n)?'pharmacy':/clinic|health/i.test(n)?'clinic':/cafe|coffee|bakery/i.test(n)?'cafe':/deli|diner|restaurant/i.test(n)?'restaurant':/auto|repair/i.test(n)?'repair':/hardware/i.test(n)?'hardware':/book/i.test(n)?'bookstore':/tailor|clothing/i.test(n)?'clothing':/gallery|florist/i.test(n)?'gallery':/bank/i.test(n)?'bank':/grocer|market/i.test(n)?'grocery':'market'}
 const branchTag=(r)=>r.ownership==='franchise'?'Independent franchise':r.ownership==='company'?'Company-owned branch':r.ownership==='flagship'?'Flagship':'Independent local business';
 function register({id,door,name,address,district,brand,businessType,building,placeId,ownership}){
  const owner=chooseOwner(district,door.x,door.z),brandId=brand?.id||id,kind=businessType||brand?.type||'market';
+ if(ownership==='independent'&&building&&!building.specialId){const personal=(owner?.name||'Local Proprietor').split(' ')[0],suffix={pawn:'Pawn & Trade',salon:'Hair Studio',grocery:'Fresh Market',market:'General Store',restaurant:'Kitchen',cafe:'Coffee House',pharmacy:'Pharmacy',bookstore:'Books',hardware:'Hardware',clothing:'Clothing',repair:'Auto Service',clinic:'Clinic',gallery:'Gallery',gym:'Fitness',hotel:'Inn',office:'Offices',beach:'Beach Cafe'}[kind]||hints[kind]||'Shop';name=`${personal}’s ${suffix} · ${district} ${building.houseNumber||building.id.split('-').at(-1)}`;building.name=name}
  const row={id,name,address,district,x:door.x,z:door.z,kind:'store',businessType:kind,category:hints[kind]||kind,brandId,brand:brand?.name||name,ownership,ownerId:owner?.id,ownerName:owner?.name||'Local proprietor',color:brand?.c||'#b7c3c8',icon:brand?.icon||'·',placeId,sector:brand?.sector||'retail'};
  row.ownershipLabel=branchTag(row);row.legalOwner=ownership==='company'||ownership==='flagship'?row.brand+' Holdings':row.ownerName;if(building){building.businessType=kind;building.business=row;building.branchId=id;building.ownerId=row.ownerId;building.ownerName=row.ownerName;}
  locations.push(row);byId.set(id,row);return row;

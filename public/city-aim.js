@@ -1,6 +1,6 @@
 // Over-the-shoulder aiming with soft lock, and stick-ups ("run that money").
 import * as T from './vendor/three.module.js';
-import {G,move,say,save} from './city3d.js?v=26';
+import {G,move,say,save} from './city3d.js?v=27';
 let aim=false,mark=null,grab=0,tick=0,face=0,robbery=false;
 const GUNS=()=>['Pistol','Uzi','Revolver','Shotgun','Carbine','SMG'].includes(G.s.weapon);
 const dot=document.createElement('div');dot.id='npcTargetRing';dot.style.cssText='position:fixed;width:26px;height:26px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;z-index:4;pointer-events:none;box-shadow:0 0 7px #000';dot.hidden=true;document.body.append(dot);

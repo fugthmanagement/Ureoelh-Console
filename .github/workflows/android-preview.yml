@@ -3,7 +3,7 @@ name: Android side-by-side preview
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/android-preview.yml']
+    paths: ['.github/workflows/android-preview.yml', 'public/patch.json', 'android/**']
   pull_request:
     branches: [main]
     paths: ['android/**', '.github/workflows/android-preview.yml']
