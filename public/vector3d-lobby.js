@@ -47,7 +47,7 @@ ready(()=>{
   </nav>
   <div class="vsxPlay">
    <div class="vsxModes">${br?'':MODES.map(m=>`<button type="button" data-a="mode" data-v="${m}" class="${m===mode?'on':''}">${m==='Capture Territory'?'CAPTURE':m.toUpperCase()}</button>`).join('')}<button type="button" data-a="maps" class="vsxMapPick">MAP · ${$('map').value.toUpperCase()} ▾</button></div>
-   <button type="button" class="vsxGo" data-a="play">PLAY NOW<small>${mode} · ${$('map').value}</small></button>
+   <button type="button" class="vsxGo" data-a="play">PLAY NOW<small>${mode} · ${$('map').value}</small></button>${window.VS.resumeCampInfo?.()?`<button type="button" class="vsxGo" data-a="resume-camp" style="background:#254c3c;color:#d5f5e8;margin-top:4px;padding:8px 14px;font-size:17px">RESUME CAMP ${window.VS.resumeCampInfo().round}<small>Gray Mountain · saved squad orders</small></button>`:''}
   </div>
   <aside class="vsxPanel">
    <div class="vsxTitle"><b>${s.name||'DEFAULT'}</b><span>${OPS[s.skin]||OPS[0]}</span></div>
@@ -121,6 +121,7 @@ ready(()=>{
   const a=t.dataset.a,v=t.dataset.v,s=q();
   if(a==='close'){close();return}
   if(a==='play'){close();$('deploy').click();return}
+  if(a==='resume-camp'){close();window.VS.resumeCamp?.();return}
   if(a==='custom'){e.stopPropagation();const k=t.closest('[data-v="secondary"]')?'secondary':'primary';selectedWeaponSlot=slot=k;cls=s[k];editor();return}
   if(a==='cls'){cls=+v;showArmory();return}
   if(a==='equip'){equipDesign(v);if(career.variants[cls]!==v)return;showArmory();draw();return}

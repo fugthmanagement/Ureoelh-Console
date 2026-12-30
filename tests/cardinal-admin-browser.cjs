@@ -10,7 +10,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{ser
  assert.equal(await p.locator('#adminNav').isVisible(),false,'event/localStorage not authorization');
  await p.evaluate(()=>{window.UreoelhCloud={user:{uid:'mock',email:'founder@example.invalid'},checkAdministrator:async()=>false};window.dispatchEvent(new CustomEvent('ureoelh-auth-state'))});
  await p.waitForFunction(()=>!window.UreoelhAdmin.isVerified());assert.equal(await p.locator('#adminEntry').isVisible(),false);
- await p.evaluate(()=>{window.UreoelhCloud.checkAdministrator=async()=>true;window.UreoelhDiagnostics.publish('qicube','goap',{decisions:42,plans:10,secret:'NOPE'});window.UreoelhDiagnostics.publish('citybreakout','qlearning',{qValues:7,qMean:-0.2});window.UreoelhDiagnostics.publishBrains('citybreakout',[{id:22,engine:'GOAP',goal:'work',q:{qMean:.2,qValues:2},name:'PRIVATE_FIXTURE'}]);window.dispatchEvent(new CustomEvent('ureoelh-auth-state'))});
+ await p.evaluate(()=>{window.UreoelhCloud.checkAdministrator=async()=>true;window.UreoelhDiagnostics.publish('qicube','goap',{decisions:42,plans:10,secret:'NOPE'});window.UreoelhDiagnostics.publish('citybreakout','qlearning',{qValues:7,qMean:-0.2});window.UreoelhDiagnostics.publishBrains('citybreakout',[{id:22,engine:'GOAP',goal:'work',taskPhase:'travel',q:{qMean:.2,qValues:2},name:'PRIVATE_FIXTURE'}]);window.dispatchEvent(new CustomEvent('ureoelh-auth-state'))});
  await p.waitForFunction(()=>window.UreoelhAdmin.isVerified());
  assert.equal(await p.locator('#adminNav').isVisible(),true);
  await p.locator('#adminNav').tap();
@@ -21,7 +21,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{ser
  assert.doesNotMatch(await p.locator('#adminBody').textContent(),/NOPE/);
  assert.match(await p.locator('#adminBody').textContent(),/No trained neural-network runtime/);
  assert.match(await p.locator('#adminBody').textContent(),/entity.ensure/);
- await p.selectOption('#adminSystem','brain');assert.match(await p.locator('#adminBody').textContent(),/Resident #22/);assert.match(await p.locator('#adminBody').textContent(),/Goal: work/);assert.doesNotMatch(await p.locator('#adminBody').textContent(),/PRIVATE_FIXTURE/);
+ await p.selectOption('#adminSystem','brain');assert.match(await p.locator('#adminBody').textContent(),/Resident #22/);assert.match(await p.locator('#adminBody').textContent(),/Goal: work/);assert.match(await p.locator('#adminBody').textContent(),/Saved task: travel/);assert.doesNotMatch(await p.locator('#adminBody').textContent(),/PRIVATE_FIXTURE/);
  await p.selectOption('#adminSystem','habitat');
  assert.match(await p.locator('#adminBody').textContent(),/Blueprint|blueprint/);
  assert.doesNotMatch(await p.locator('#adminBody').textContent(),/Decisions42/);

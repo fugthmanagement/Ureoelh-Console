@@ -1,6 +1,6 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=27';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=28';
 import './city-traffic.js?v=7';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};

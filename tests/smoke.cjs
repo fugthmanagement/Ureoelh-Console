@@ -220,7 +220,7 @@ require('./living.cjs');
  assert.ok(core.includes('focusHero?hero.position')&&core.includes('focusHero:true'),'cutscenes use a close actor-focused camera');
  assert.ok(missions.includes('Threads · Debt collection')&&missions.includes('Take the $60 he offers')&&missions.includes('Demand the full amount'),'Threads mission explains the objective and offers clear choices');
  assert.ok(missions.includes('distance<11')&&missions.includes('distance<8'),'mission arrivals have a prompt radius and automatic trigger radius');
- assert.ok(stages.includes('near(x,z,8)'),'story meet-ups trigger within a forgiving arrival radius');
+ assert.ok(stages.includes('function action(p,label,fn,r=4.1)')&&stages.includes('if(valid(n,stage)&&near(p,r)'),'authored chapter interactions check current stage and actual arrival radius');
  assert.ok(!cinematic.includes('ARRIVED · '),'the objective strip is the only mission banner');
  console.log('PASS City Breakout cinematic mission arrival and Threads choices');
 }

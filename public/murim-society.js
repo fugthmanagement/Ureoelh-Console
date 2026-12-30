@@ -33,8 +33,10 @@ function join(s,n,forced=false){init(s);if(!s.sect||s.followers.length>=cap(s)||
  function mission(s,n,kind='Protection'){init(s);let old=s.missions.find(m=>m.issuer===n.id&&m.kind===kind&&m.status==='Active');if(old)return old;let m={id:++s.missionSeq,issuer:n.id,kind,site:n.homeSite??0,status:'Active',start:s.xp,target:kind==='Protection'?30:15,deadline:s.day*120+s.time+360,reward:kind==='Protection'?30:15,assignee:null};s.missions.push(m);return m}
  function finish(s,m,skip=false){if(m.status!=='Active')return false;if(skip?!(s.realm>=2||s.reputation>=50):!(s.xp-m.start>=m.target||m.progress>=m.target))return false;m.status='Completed';s.silver+=m.reward;s.reputation+=8;const n=s.npcs.find(n=>n.id===m.issuer);if(n){if(globalThis.MurimDialogue)globalThis.MurimDialogue.relation(s,n,12,'Completed a faction protection mission');else n.relationship=clamp(n.relationship+12);add(n,'protection',8)}return true}
  /* One runtime per loaded world. Native mission assignment/XP and reward state
-    remain part of the save; command telemetry is bounded and session-local. */
- const worlds=new WeakMap();
+    remain part of the save alongside serializable Cardinal task records. */
+ const worlds=new WeakMap(),writers=new WeakMap();
+ function bindSave(s,fn){if(typeof fn==='function')writers.set(s,fn)}
+ function missionRef(m){return typeof m.cardinalRef==='string'?m.cardinalRef:'faction-'+m.id+'-assignment-'+(m.cardinalAssignment||1)}
  function cardinal(s){
   if(!globalThis.CardinalCompanions)return null;
   if(worlds.has(s))return worlds.get(s);
@@ -48,27 +50,64 @@ function join(s,n,forced=false){init(s);if(!s.sect||s.followers.length>=cap(s)||
      const n=selected[0];
      if(m.assignee!==null&&m.assignee!==undefined)return {ok:false,reason:'Mission already has an assigned disciple'};
      if(s.missions.some(q=>q.status==='Active'&&q.assignee===n.id))return {ok:false,reason:'This disciple is working on another mission'};
-     m.assignee=n.id;m.assignedXP=n.xp||0;m.progress=0;n.stay=false;n.missionDuty=true;
-     return {ok:true,token:m};
+     m.assignee=n.id;m.assignedXP=n.xp||0;m.progress=0;n.stay=false;n.missionDuty=true;m.cardinalAssignment=(Number.isSafeInteger(m.cardinalAssignment)?m.cardinalAssignment:0)+1;m.cardinalRef=null;m.cardinalRef=missionRef(m);
+     return {ok:true,token:m,ref:m.cardinalRef};
     }
     if(selected.some(n=>s.missions.some(m=>m.status==='Active'&&m.assignee===n.id)))return {ok:false,reason:'Companion is already on a faction mission'};
     for(const n of selected)n.stay=command==='hold';
-    return {ok:true}
+    return {ok:true,ref:'disciple-order-'+selected.map(n=>n.id).join('-')}
    },
-   observe:task=>{const m=task.token;if(!m)return {status:'failed',reason:'Faction mission missing'};
+   persist:record=>{s.cardinalCompanions=record;writers.get(s)?.()},
+   resolve:task=>{
+    if(task.command!=='mission'){const actors=s.npcs.filter(n=>task.actors.includes(String(n.id))&&C.living(n)&&(s.followers.includes(n.id)||n.companion));
+     if(!actors.length)return {status:'failed',reason:'Saved companion no longer belongs to this world/party'};
+     if(actors.some(n=>!!n.stay!==(task.command==='hold')))return {status:'cancelled',reason:'Native companion order was superseded'};
+     return {token:null,status:'active'}
+    }
+    const m=s.missions.find(m=>missionRef(m)===task.ref);
+    if(!m)return {status:'failed',reason:'Saved faction assignment no longer exists'};
+    if(m.status==='Completed')return {status:'completed',step:'finish',reason:'Saved faction completion confirmed'};
+    if(m.status!=='Active'||!task.actors.includes(String(m.assignee)))return {status:'failed',reason:'Saved assignment ended or changed'};
+    return {token:m,status:'active',step:'objective'}
+   },
+   observeCommand:task=>{
+    const members=s.npcs.filter(n=>task.actors.includes(String(n.id))&&C.living(n)&&(s.followers.includes(n.id)||n.companion));
+    if(!members.length)return {status:'failed',reason:'Companion no longer available'};
+    if(members.every(n=>n.injury?.down||n.possessed))return {status:'blocked',reason:'Waiting for companion recovery'};
+    if(members.some(n=>!!n.stay!==(task.command==='hold')))return {status:'cancelled',reason:'Native order changed'};
+    return {status:'active'}
+   },
+   observe:task=>{const m=task.token||s.missions.find(m=>missionRef(m)===task.ref);
+    if(!m||missionRef(m)!==task.ref)return {status:'failed',reason:'Faction mission missing or reassigned'};
     if(m.status==='Completed')return {status:'completed',step:'finish',reason:'Faction controller confirmed mission completion'};
-    if(m.status!=='Active'||!s.npcs.some(n=>n.id===m.assignee&&C.living(n)))return {status:'failed',reason:'Mission expired or assigned disciple unavailable'};
+    if(m.status!=='Active'||!task.actors.includes(String(m.assignee)))return {status:'failed',reason:'Mission expired, ended or assigned disciple unavailable'};
+    const n=s.npcs.find(n=>n.id===m.assignee&&C.living(n)&&s.followers.includes(n.id));
+    if(!n)return {status:'failed',reason:'Assigned disciple is no longer a living faction member'};
+    if(n.injury?.down||n.possessed)return {status:'blocked',step:'objective',reason:'Waiting for assigned disciple to recover'};
     return {status:'active',step:'objective'}
+   },
+   cancelNative:task=>{
+    if(task.command!=='mission'){for(const n of s.npcs)if(task.actors.includes(String(n.id))&&C.living(n))n.stay=false;return {ok:true}}
+    const m=task.token||s.missions.find(m=>missionRef(m)===task.ref);
+    if(!m||m.status!=='Active'||!task.actors.includes(String(m.assignee))||missionRef(m)!==task.ref)return {ok:false,reason:'Assignment no longer active'};
+    const n=s.npcs.find(n=>n.id===m.assignee);if(n)n.missionDuty=false;m.assignee=null;m.assignedXP=null;m.progress=0;
+    return {ok:true,reason:'Disciple recalled; faction mission remains open'}
    }});
-  worlds.set(s,engine);return engine;
+  worlds.set(s,engine);
+  engine.restore(s.cardinalCompanions);
+  // Legacy saves have assignments predating Cardinal. Adopt native rows without redispatch.
+  for(const m of s.missions||[])if(m.status==='Active'&&m.assignee!=null){
+   if(!Number.isSafeInteger(m.cardinalAssignment)||m.cardinalAssignment<1)m.cardinalAssignment=1;const ref=m.cardinalRef=missionRef(m);if(!engine.findNative(ref))engine.adopt({actorIds:[m.assignee],plan:globalThis.CardinalCompanions.plans.murim(m.id),ref,token:m})
+  }
+  return engine;
  }
  function command(s,kind,actorId,missionId){init(s);const runtime=cardinal(s);if(!runtime)return {ok:false,reason:'Cardinal unavailable'};
   if(kind==='mission'&&!s.missions.some(m=>String(m.id)===String(missionId)))return {ok:false,reason:'Choose an existing faction mission'};return runtime.issue(kind,{actorIds:[actorId],plan:kind==='mission'?globalThis.CardinalCompanions.plans.murim(missionId):null,args:{missionId}});
  }
- function tick(s,dt){init(s);s.recruitClock+=dt;for(const m of s.missions){if(m.status!=='Active')continue;if(s.day*120+s.time>m.deadline){m.status='Expired';continue}if(m.assignee!==null){const n=s.npcs.find(n=>n.id===m.assignee);if(!n||!C.living(n)){m.assignee=null;continue}if(!Number.isFinite(m.assignedXP))m.assignedXP=n.xp||0;m.progress=Math.max(0,(n.xp||0)-m.assignedXP);if(m.progress>=m.target)finish(s,m)}}
+ function tick(s,dt){init(s);s.recruitClock+=dt;for(const m of s.missions){if(m.status!=='Active')continue;if(s.day*120+s.time>m.deadline){m.status='Expired';continue}if(m.assignee!=null){const n=s.npcs.find(n=>n.id===m.assignee);if(!n||!C.living(n)||!s.followers.includes(n.id)){m.assignee=null;m.assignedXP=null;m.progress=0;continue}if(n.injury?.down||n.possessed)continue;if(!Number.isFinite(m.assignedXP))m.assignedXP=n.xp||0;m.progress=Math.max(0,(n.xp||0)-m.assignedXP);if(m.progress>=m.target)finish(s,m)}}
   for(const n of s.npcs){n.missionDuty=s.missions.some(m=>m.status==='Active'&&m.assignee===n.id);if(!s.followers.includes(n.id))continue;const b=belief(n),heard=n.heardPower||0,own=playerPower(s);if(n.forcedJoin){if(heard<own*.5&&b<35)n.loyalty=clamp(n.loyalty-dt*.035);else n.loyalty=clamp(n.loyalty+dt*.012);if(n.loyalty<=0){s.followers=s.followers.filter(id=>id!==n.id);n.memberOf=null;n.forcedJoin=false;n.hostile=true;n.relation=-10;C.log(s,n.name+' deserted '+s.sect)}}else{n.loyalty=clamp((n.loyalty||0)+dt*(b>=60?.012:.003));if(b>=35)n.relationship=clamp((n.relationship||0)+dt*.002)}}
   if(s.recruitClock>=50){s.recruitClock=0;if(s.followers.length<20){for(const id of s.followers){const r=s.npcs.find(n=>n.id===id&&C.living(n));if(!r||r.loyalty<40)continue;const target=s.npcs.filter(n=>C.living(n)&&!s.followers.includes(n.id)&&!n.hostile&&!n.forcedJoin&&n.kind==='local'&&C.dist(r,n)<32).sort((a,b)=>((b.relationship||0)+(b.loyalty||0))-((a.relationship||0)+(a.loyalty||0)))[0];if(target&&recruitByMember(s,r,target))break}}}
   cardinal(s)?.tick(dt);if(s.rumorClock===undefined)s.rumorClock=0;s.rumorClock+=dt;if(s.rumorClock>=18){s.rumorClock=0;const witnessed=s.npcs.filter(n=>C.living(n)&&(n.heardPower||0)>0);for(const source of witnessed){const target=s.npcs.find(n=>C.living(n)&&n.id!==source.id&&C.dist(source,n)<35&&(n.heardPower||0)<(source.heardPower||0)-8);if(target)hearRumor(s,target,source)}}}
  function governmentsInfo(){return governments}
- window.MurimSociety={init,cardinal,command,belief,level,add,eligible,brave,cap,levelNeeds,levelUp,mission,finish,tick,createFaction,join,recruitByMember,recruitNearest,train,playerPower,npcPower,witnessPower,fearsPlayer,hearRumor,centers,governments:governmentsInfo()}
+ window.MurimSociety={init,cardinal,command,bindSave,belief,level,add,eligible,brave,cap,levelNeeds,levelUp,mission,finish,tick,createFaction,join,recruitByMember,recruitNearest,train,playerPower,npcPower,witnessPower,fearsPlayer,hearRumor,centers,governments:governmentsInfo()}
 })(MurimCore);

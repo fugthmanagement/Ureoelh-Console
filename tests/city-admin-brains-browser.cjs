@@ -8,7 +8,7 @@ try{const p=await browser.newPage({viewport:{width:844,height:390}}),errors=[];p
  await p.waitForFunction(()=>window.UreoelhDiagnostics.brainSnapshot()?.rows.length>0,null,{timeout:45000});
  const r=await p.evaluate(()=>({report:window.UreoelhDiagnostics.brainSnapshot(),aggregates:window.UreoelhDiagnostics.snapshots(),raw:localStorage.getItem('ureoelh-cardinal-diag-v1:brain:citybreakout')}));
  assert.ok(r.report.rows.length>0&&r.report.rows.length<=32);assert.ok(r.report.observed>=r.report.rows.length);
- for(const row of r.report.rows){assert.ok(Number.isInteger(row.id)&&row.id>=0&&row.id<400);assert.ok(['GOAP','Q-learning'].includes(row.engine));assert.ok(typeof row.goal==='string');assert.deepEqual(Object.keys(row).filter(k=>!['id','engine','goal','q'].includes(k)),[])}
+ for(const row of r.report.rows){assert.ok(Number.isInteger(row.id)&&row.id>=0&&row.id<400);assert.ok(['GOAP','Q-learning'].includes(row.engine));assert.ok(typeof row.goal==='string');assert.deepEqual(Object.keys(row).filter(k=>!['id','engine','goal','q','taskPhase','taskOutcome'].includes(k)),[])}
  assert.doesNotMatch(r.raw,/"name"|"email"|"coords"|"relationship"|"hp"|"x"|"z"/);
  assert.ok(r.aggregates.some(x=>x.game==='citybreakout'&&x.system==='goap'));
  assert.deepEqual(errors,[]);

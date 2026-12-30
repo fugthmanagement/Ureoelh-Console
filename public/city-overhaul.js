@@ -1,6 +1,7 @@
 // Maverick City immersion pass: animated doors, staffed named interiors, interaction repair, and mod effects.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=27';
+import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=28';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=1';
 import {fitCityProp} from './city-models.js?v=6';
 const S=()=>G.s,box=new T.BoxGeometry(1,1,1),mats=new Map();
 const material=(c,emissive=false)=>{const k=c+emissive;if(!mats.has(k))mats.set(k,emissive?new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.7,roughness:.45}):new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(k)};
@@ -89,7 +90,7 @@ function makeRoom(id,index){const p=PLACES[id],x=2400+index*48,w=id==='courthous
  else if(id==='chop')talk('Talk to the mechanic',()=>panel('Chop Shop','Repairs and vehicle services.',[['Repair your car — $40',()=>{if(!G.car)return say('Bring your vehicle inside the service bay.');if(S().cash<40)return say('You need $40.');S().cash-=40;G.car.hp=100;save();say('Vehicle repaired.')}]]));
  else if(id==='prison')talk('Talk to the desk officer',()=>panel('County Lockup','Keep your record clean. The desk is not a place to hang around.',[['Ask about visiting hours',()=>say('Visiting hours are posted at the front desk.')]]));
  room.spots.push({x,z:d-1.1,label:'Exit building',run:()=>exitRoom(id)});return room}
-const namedIds=['phone','guns','hospital','diner','dice','cards','prison','chop','courthouse'];namedIds.forEach(makeRoom);
+const namedIds=['phone','guns','hospital','diner','dice','cards','prison','chop','courthouse'];namedIds.forEach((id,i)=>registerLandmark(id,makeRoom(id,i),{place:PLACES[id],afterEnter:()=>say(PLACES[id]?.name+' · inside',2)}));
 // Separate room, not an overlay. The player looks through the scene camera at
 // animated target geometry. Targets use visual bullseye disks with hit-test faces.
 function makeRange(){
@@ -117,24 +118,21 @@ function releaseDuty(){if(!duty)return;const {n,prior,r}=duty;duty=null;r.clerk=
 function staff(r,id){if(duty?.r===r)return;releaseDuty();if(!r||!['phone','guns','hospital','diner','chop','prison'].includes(id))return;const jobs={phone:'electronics',guns:'clerk',hospital:'nurse',diner:'cook',chop:'mechanic',prison:'clerk'},p=PLACES[id]?.door;
  const eligible=(G.people||[]).filter(n=>n.g?.parent===G.scene&&!n.down&&!n.angry&&!n.squat&&!n.crew&&!n.vehicle&&!n.cop&&!n.activityOverride&&n.g.position.x<500);
  eligible.sort((a,b)=>((a.job===jobs[id]?0:1000)+Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z))-((b.job===jobs[id]?0:1000)+Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z)));
- const n=eligible[0];if(!n)return;const prior={p:n.g.position.clone(),yaw:n.g.rotation.y,activity:n.activityOverride,squat:n.squat,visible:n.g.visible};duty={r,n,prior};n.activityOverride='named-clerk';n.squat=true;n.g.visible=true;n.g.position.set(r.x,0,-5.7);n.g.rotation.y=0;r.clerk=n;
+ const n=eligible[0];if(!n)return;const prior={p:n.g.position.clone(),yaw:n.g.rotation.y,activity:n.activityOverride,squat:n.squat,visible:n.g.visible};duty={r,n,prior};n.activityOverride='named-clerk';n.squat=true;n.g.visible=true;const spot=pointIn(r,0,-5.7);n.g.position.set(spot.x,0,spot.z);n.g.rotation.y=0;r.clerk=n;
 }
-let opening=null,doorTimer=0;
-function animate(door,done){if(opening)return;G.joy.x=G.joy.y=0;G.cityAudio?.sfx('door');opening={door,done,t:0,closing:false};G.doorBusy=true}
-function enterPlace(id){const r=namedRooms.get(id);if(!r)return;const h=G.hero.position;returnStack.push({x:h.x,z:h.z,id});animate(doorMap.get(id),()=>{h.set(r.x,0,r.d-5.2);G.action=null;G.doorBusy=false;say((PLACES[id]?.name||id)+' · inside',2);save()})}
-function exitRoom(id){const prior=returnStack.pop(),back=prior?.id===id?prior:PLACES[id]?.door;if(!back)return;animate(doorMap.get(id),()=>{G.hero.position.set(back.x,0,back.z);G.action=null;G.doorBusy=false;say('Back outside.',2);save()})}
+function enterPlace(id){return enterLandmark(id)}
+function exitRoom(id){return exitLandmark(id,()=>say('Back outside.',2))}
 function modTick(dt){const m=S().settings?.mods||{};if(m.godMode)S().hp=100;if(m.infiniteAmmo||m.noReload){S().ammo=999;S().ammoByWeapon??={};for(const w of S().owned||[])S().ammoByWeapon[w]=999}if(m.noWanted){G.wanted=0;G.zone=null}if(m.vehicleGodMode&&G.car)G.car.hp=100;if(m.infiniteCash)S().cash=999999;if(m.allWeapons){S().owned=[...new Set([...(S().owned||[]),'Fists','Pistol','Uzi','Revolver','Shotgun','Carbine','SMG'])]} }
 G.hooks.push((dt,t)=>{
  G.namedDoorAction=null;G.namedRoomAction=null;modTick(dt);
- if(opening){opening.t+=dt;const p=Math.min(1,opening.t/.58),ease=p*p*(3-2*p);(opening.door.userData.hinge||opening.door).rotation.y=(opening.closing?1.2: -1.2)*ease;if(p>=1){const done=opening.done;opening=null;G.doorBusy=false;done?.();doorTimer=1.1}return}
- if(doorTimer>0){doorTimer-=dt;if(doorTimer<=0)for(const d of doorMap.values())(d.userData.hinge||d).rotation.y=0}
- const h=G.hero.position,inside=namedIds.find(id=>{const r=namedRooms.get(id);return Math.abs(h.x-r.x)<r.w&&Math.abs(h.z)<r.d});
- if(inside){const r=namedRooms.get(inside);staff(r,inside);const near=r.spots.find(q=>Math.hypot(q.x-h.x,q.z-h.z)<2.8);G.namedRoomAction=G.action=near?{label:near.label,run:near.run}:null;return}
+ if(G.cityLandmarks.busy)return;
+ const h=G.hero.position,inside=namedIds.find(id=>insideLandmark(id));
+ if(inside){const r=namedRooms.get(inside);staff(r,inside);const near=r.spots.find(q=>Math.hypot(q.x-h.x,q.z-h.z)<2.35);G.namedRoomAction=G.action=near?{label:near.label,run:near.run}:null;return}
  releaseDuty();if(!G.playing||G.car)return;
- for(const id of namedIds){const p=PLACES[id],d=Math.hypot(h.x-p.door.x,h.z-p.door.z);if(d<5.5){G.namedDoorAction=G.action={label:'Open '+p.name,run:()=>enterPlace(id),__doorWrapped:true};return}}
- if(G.action&&!G.action.__doorWrapped&&/^Enter\b|^Open\b|^Shop\b|^Go inside\b/.test(G.action.label||'')){const action=G.action,candidates=[...Object.entries(PLACES).map(([id,p])=>({id,door:p.door})),...(G.buildings||[]).map(b=>b)],best=candidates.reduce((a,b)=>{const d=Math.hypot(h.x-b.door.x,h.z-b.door.z);return d<a.d?{b,d}:a},{d:6});if(best.b){const d=doorMap.get(best.b.id)||makeDoor(best.b.id,best.b,'#9b6944');action.__doorWrapped=true;const run=action.run;action.run=()=>animate(d,run);if(G.personalDoorAction===action)G.personalDoorAction=action}}
+ for(const id of namedIds){const p=PLACES[id],d=Math.hypot(h.x-p.door.x,h.z-p.door.z);if(d<4.8){G.namedDoorAction=G.action={label:'Open '+p.name,run:()=>enterPlace(id),__doorWrapped:true};return}}
+
 });
 const phoneBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='📱');
 if(phoneBtn)phoneBtn.onclick=()=>{if(!G.playing)return;if(!S().phone)G.oldPhone?.();else if(G.hustle?.open)G.hustle.open();else panel('Phone','Your apps are loading.',(G.phoneApps||[]).map(([i,n,c,fn])=>[n,fn]))};
 const style=document.createElement('style');style.textContent='#panel{z-index:60;pointer-events:auto}#panel button{pointer-events:auto}#mvpause{z-index:70}';document.head.append(style);
-G.cityOverhaul={namedRooms,doorMap};
+G.cityOverhaul={namedRooms,doorMap,enter:enterPlace,exit:exitRoom};

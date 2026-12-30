@@ -28,12 +28,12 @@ assert.equal(x.snapshots().length,28);assert.equal(Object.keys(x.snapshots()[0].
 assert.ok([...store.values()].every(v=>!v.includes('SHOULD NOT STORE')));
 console.log('PASS bounded local diagnostics: whitelist, aliases, aggregate Q, throttle, staleness, 28 slots and revalidation');
 
-const input=Array.from({length:100},(_,id)=>({id,engine:id===99?'Q-learning':'GOAP',goal:id===0?'secret goal':'errands',q:{qValues:2,qMean:-.4,raw:{hidden:1}},name:'NO_NAMES',email:'NO_EMAILS',coords:{x:0,z:1}}));
+const input=Array.from({length:100},(_,id)=>({id,engine:id===99?'Q-learning':'GOAP',goal:id===0?'secret goal':'errands',taskPhase:id===99?'travel':'secret phase',taskOutcome:id===99?'work-credited':'secret outcome',q:{qValues:2,qMean:-.4,raw:{hidden:1}},name:'NO_NAMES',email:'NO_EMAILS',coords:{x:0,z:1}}));
 input.push({id:0,engine:'GOAP',goal:'work'},{id:'account-uid',engine:'GOAP',goal:'work'},{id:401,engine:'GOAP',goal:'work'},{id:233,engine:'neural',goal:'work'});
 assert.equal(x.publishBrains('qicube',input),false);
 assert.equal(x.publishBrains('citybreakout',input),true);
 const br=x.brainSnapshot();assert.equal(br.observed,100);assert.equal(br.rows.length,32);assert.equal(br.rows[0].id,99,'learned decisions represented');
-assert.equal(br.rows.find(v=>v.id===0).goal,'unclassified');assert.equal(br.rows[0].q.qMean,-.4);
+assert.equal(br.rows.find(v=>v.id===0).goal,'unclassified');assert.equal(br.rows[0].q.qMean,-.4);assert.equal(br.rows[0].taskPhase,'travel');assert.equal(br.rows[0].taskOutcome,'work-credited');assert.equal(br.rows.find(v=>v.id===0).taskPhase,undefined);
 const serialized=JSON.stringify(br);assert.doesNotMatch(serialized,/NO_NAMES|NO_EMAILS|coords|secret goal|hidden|account-uid/);
 assert.equal(x.publishBrains('citybreakout',input),false);
 now+=16000;assert.equal(x.brainSnapshot().status,'last observed');

@@ -58,7 +58,7 @@
    const report=bus?.brainSnapshot?.();if(report){
     const mark=node('div',null,'admin-report-head');mark.append(node('b','Maverick City · '+report.rows.length+' of '+report.observed+' observed decisions'),node('span',report.status,report.status==='recent'?'admin-recent':'admin-stale'));brain.append(mark,node('small','Observed '+new Date(report.at).toLocaleString()));
     for(const npc of report.rows){
-     const row=node('article',null,'admin-report'),head=node('div',null,'admin-report-head');head.append(node('b','Resident #'+npc.id),node('span',npc.engine,'admin-recent'));row.append(head,node('small','Goal: '+(npc.goal==='unclassified'?'Other / not classified':npc.goal)));
+     const row=node('article',null,'admin-report'),head=node('div',null,'admin-report-head');head.append(node('b','Resident #'+npc.id),node('span',npc.engine,'admin-recent'));row.append(head,node('small','Goal: '+(npc.goal==='unclassified'?'Other / not classified':npc.goal)));if(npc.taskPhase)row.append(node('small','Saved task: '+npc.taskPhase+(npc.taskOutcome?' · '+npc.taskOutcome.replace(/-/g,' '):'')));
      if(npc.q){let m=node('dl',null,'admin-metrics');for(const [k,v] of Object.entries(npc.q))m.append(node('dt',label(k)),node('dd',v));row.append(m)}
      else row.append(node('small','No Q-table summary observed for this resident.'));
      brain.append(row);

@@ -1,8 +1,15 @@
 {
-  "patch": "33.1",
-  "updated": "2026-12-30T06:54:38.938700Z",
+  "patch": "33.2",
+  "updated": "2026-12-30T07:29:00.646017Z",
   "branch": "main",
   "notes": [
+    "Cardinal 33.2: durable versioned NPC task and actor registry; restore exact IDs, native references, step/phase/outcome without reissuing side effects. Actual game Save/Continue regression for City crew, QI Cube expeditions and Starland assignments; recall/cancellation and reward-once guard.",
+    "Maverick City: autonomous resident tasks persist their target, observed position, phase and settlement receipt. Work and shopping outcomes settle once, court/law records retain identity, and offscreen movement is deferred rather than silently teleported or falsely rewarded. Admin brain inspection shows actual task phases.",
+    "Maverick City: 12 named landmark interiors including County, apartment, clothing, grocery, phone, ammo, diner, hospital, casino and courthouse are now actual world-space rooms. Heist / club halls register with shared doors; normal entrance and exit are physical, not remote room teleports.",
+    "Cardinal Habitat: operational elevators, individual apartment units with door collision/animations, walkable upper-floor geometry and saved building/floor/unit/local position on Continue.",
+    "Maverick City: authored live H7 chapters two–five with actual crate/parcel deliveries, rent and family choices, native game transactions or lawful record recovery, live cutscenes, checkpoints and verified native outcomes. Chapter one belongs inside County and the Tay journey resumes at a saved vehicle/route checkpoint.",
+    "Vector Strike: Gray Mountain camp restart persists the native checkpoint round, exact squad IDs and shared order/task state. Regular offline matches without a saved world explicitly record abandoned tasks on reload. Camp restarts are not exact transient wave snapshots.",
+    "Console master roadmap updated with acceptance tests and known remaining physical-device, broader offscreen simulation and future research boundaries.",
     "Cardinal 33.1: shared deterministic Habitat generator with compact tagged building and village blueprints, property styles, room vectors, multi-unit apartment footprints, commercial presets and door poses.",
     "Maverick City: one procedural articulated H7 for player and human NPCs; jointed knees, ankles, feet, toes, wrists, fingers and 14 moving dreadlocks, four saved styles and a live bathroom grooming mirror. Removed captured HUD intro images and automatic imported humanoid GLBs.",
     "Maverick City: block architecture with neon skyline, mesh vehicles; ordinary registered lots stream interiors only near the door. Real same-world doors, selected left/right palm or forearm gestures, shop checkout and unload; special story landmarks remain on their legacy interior transitions.",
@@ -154,9 +161,10 @@
   ],
   "games": {
     "murim": {
-      "version": 201,
-      "updated": "2026-12-30T06:54:38.938700Z",
+      "version": 202,
+      "updated": "2026-12-30T07:29:00.646017Z",
       "notes": [
+        "Cardinal 33.2: durable versioned NPC task and actor registry; restore exact IDs, native references, step/phase/outcome without reissuing side effects. Actual game Save/Continue regression for City crew, QI Cube expeditions and Starland assignments; recall/cancellation and reward-once guard.",
         "Cardinal 33.1: shared deterministic Habitat generator with compact tagged building and village blueprints, property styles, room vectors, multi-unit apartment footprints, commercial presets and door poses.",
         "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",
         "QI Cube and Starland Wuxia: shared procedural village layouts and stable blueprint metadata; full in-world interiors in these games remain future work.",
@@ -170,9 +178,10 @@
       ]
     },
     "fps": {
-      "version": 83,
-      "updated": "2026-12-30T06:54:38.938700Z",
+      "version": 84,
+      "updated": "2026-12-30T07:29:00.646017Z",
       "notes": [
+        "Vector Strike: Gray Mountain camp restart persists the native checkpoint round, exact squad IDs and shared order/task state. Regular offline matches without a saved world explicitly record abandoned tasks on reload. Camp restarts are not exact transient wave snapshots.",
         "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",
         "Vector Strike: distinct Subway station with platforms and trains, taller Downtown, neighborhood lawns and setbacks, and improved Mid-City.",
         "Camera-aware static chunk/GLB culling, simplified distant bot posing, horizon atlas instead of full skyline objects, and clearer map detail.",
@@ -294,9 +303,14 @@
       ]
     },
     "citybreakout": {
-      "version": 8,
-      "updated": "2026-12-30T06:54:38.938700Z",
+      "version": 9,
+      "updated": "2026-12-30T07:29:00.646017Z",
       "notes": [
+        "Cardinal 33.2: durable versioned NPC task and actor registry; restore exact IDs, native references, step/phase/outcome without reissuing side effects. Actual game Save/Continue regression for City crew, QI Cube expeditions and Starland assignments; recall/cancellation and reward-once guard.",
+        "Maverick City: autonomous resident tasks persist their target, observed position, phase and settlement receipt. Work and shopping outcomes settle once, court/law records retain identity, and offscreen movement is deferred rather than silently teleported or falsely rewarded. Admin brain inspection shows actual task phases.",
+        "Maverick City: 12 named landmark interiors including County, apartment, clothing, grocery, phone, ammo, diner, hospital, casino and courthouse are now actual world-space rooms. Heist / club halls register with shared doors; normal entrance and exit are physical, not remote room teleports.",
+        "Cardinal Habitat: operational elevators, individual apartment units with door collision/animations, walkable upper-floor geometry and saved building/floor/unit/local position on Continue.",
+        "Maverick City: authored live H7 chapters two–five with actual crate/parcel deliveries, rent and family choices, native game transactions or lawful record recovery, live cutscenes, checkpoints and verified native outcomes. Chapter one belongs inside County and the Tay journey resumes at a saved vehicle/route checkpoint.",
         "Maverick City: one procedural articulated H7 for player and human NPCs; jointed knees, ankles, feet, toes, wrists, fingers and 14 moving dreadlocks, four saved styles and a live bathroom grooming mirror. Removed captured HUD intro images and automatic imported humanoid GLBs.",
         "Maverick City: block architecture with neon skyline, mesh vehicles; ordinary registered lots stream interiors only near the door. Real same-world doors, selected left/right palm or forearm gestures, shop checkout and unload; special story landmarks remain on their legacy interior transitions.",
         "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",
@@ -336,9 +350,10 @@
       ]
     },
     "qicube": {
-      "version": 2,
-      "updated": "2026-12-30T06:54:38.938700Z",
+      "version": 3,
+      "updated": "2026-12-30T07:29:00.646017Z",
       "notes": [
+        "Cardinal 33.2: durable versioned NPC task and actor registry; restore exact IDs, native references, step/phase/outcome without reissuing side effects. Actual game Save/Continue regression for City crew, QI Cube expeditions and Starland assignments; recall/cancellation and reward-once guard.",
         "Cardinal 33.1: shared deterministic Habitat generator with compact tagged building and village blueprints, property styles, room vectors, multi-unit apartment footprints, commercial presets and door poses.",
         "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",
         "QI Cube and Starland Wuxia: shared procedural village layouts and stable blueprint metadata; full in-world interiors in these games remain future work.",

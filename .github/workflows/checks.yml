@@ -27,3 +27,6 @@ jobs:
       - run: node tests/cardinal-habitat.cjs
       - run: node tests/cardinal-diagnostics.cjs
       - run: node tests/cardinal-admin-claim.cjs
+      - run: node tests/cardinal-persistence.cjs
+      - run: node tests/cardinal-actor-tasks.mjs
+      - run: node tests/vector-campaign-save.mjs
