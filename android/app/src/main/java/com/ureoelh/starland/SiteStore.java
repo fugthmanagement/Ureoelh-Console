@@ -97,6 +97,11 @@ public final class SiteStore {
     String installedVersion() { return active == null || active == bundled ? null : active.version; }
     private File objectFile(SiteSnapshot.Entry entry) { return new File(objects, entry.sha256); }
 
+    InputStream openObject(SiteSnapshot.Entry entry) throws IOException {
+        if (!hasObject(entry)) throw new FileNotFoundException(entry.path);
+        return new FileInputStream(objectFile(entry));
+    }
+
     boolean hasObject(SiteSnapshot.Entry entry) {
         File f = objectFile(entry);
         return f.isFile() && f.length() == entry.size;
@@ -156,6 +161,11 @@ public final class SiteStore {
         SiteSnapshot s = active;
         if (s != null) pinned.put(s, pinned.getOrDefault(s, 0) + 1);
         return s;
+    }
+
+    synchronized SiteSnapshot pinBundled() {
+        if (bundled != null) pinned.put(bundled, pinned.getOrDefault(bundled, 0) + 1);
+        return bundled;
     }
 
     synchronized void unpin(SiteSnapshot s) {
