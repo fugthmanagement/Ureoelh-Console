@@ -1,5 +1,6 @@
-import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance} from './city-county-towns-core.js?v=313';
-import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=313';
+import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=314';
+import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance} from './city-county-towns-core.js?v=314';
+import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=314';
 // Deterministic non-rendered county geography. Existing city coordinates and
 // building IDs are untouched. The full northern region is continuous terrain,
 // including the former blank northwest; x>500 still hosts legacy rooms.
@@ -14,7 +15,8 @@ export const COUNTIES=Object.freeze([
 export const ISLAND=Object.freeze({id:'verdant-island',county:'verdant',name:'Lantern Key',x:-1180,z:405,rx:110,rz:70,minX:-1370,maxX:-990,minZ:252,maxZ:520,landBounds:Object.freeze({minX:-1290,maxX:-1070,minZ:335,maxZ:475})});
 export const AIRFIELDS=Object.freeze([
  Object.freeze({id:'airport-verdant',county:'verdant',name:'Verdant County Airfield',x:-955,z:-37,elevation:0,terminal:Object.freeze({x:-955,z:-37,w:30,d:25,door:Object.freeze({x:-955,z:-23})}),pad:Object.freeze({minX:-997,maxX:-918,minZ:-102,maxZ:48}),runway:Object.freeze({axis:'ns',x:-980,z:-30,minZ:-90,maxZ:30,width:20,length:120}),access:Object.freeze({x:-955,z:-20})}),
- Object.freeze({id:'airport-island',county:'verdant',name:'Lantern Key Airfield',x:-1180,z:405,elevation:0,terminal:Object.freeze({x:-1180,z:405,w:30,d:25,door:Object.freeze({x:-1180,z:419})}),pad:Object.freeze({minX:-1280,maxX:-1080,minZ:380,maxZ:465}),runway:Object.freeze({axis:'ew',x:-1180,z:450,minX:-1270,maxX:-1090,width:18,length:180}),access:Object.freeze({x:-1180,z:421})})
+ Object.freeze({id:'airport-island',county:'verdant',name:'Lantern Key Airfield',x:-1180,z:405,elevation:0,terminal:Object.freeze({x:-1180,z:405,w:30,d:25,door:Object.freeze({x:-1180,z:419})}),pad:Object.freeze({minX:-1280,maxX:-1080,minZ:380,maxZ:465}),runway:Object.freeze({axis:'ew',x:-1180,z:450,minX:-1270,maxX:-1090,width:18,length:180}),access:Object.freeze({x:-1180,z:421})}),
+ ASHEN_AIRSTRIP
 ]);
 export const MAP_BOUNDS=Object.freeze({minX:-1558,maxX:418,minZ:-1650,maxZ:520});
 const V=COUNTIES[1],A=COUNTIES[2],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
@@ -34,6 +36,7 @@ const bump=(x,z,cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2)*2);
 export const LAKE=Object.freeze({x:-1130,z:-333,rx:174,rz:133,name:'Lake Aster'});
 export const WETLAND=Object.freeze({x:-1390,z:95,rx:130,rz:73,name:'Reedmere Wetlands'});
 export const COUNTY_POINTS=Object.freeze([...TOWNS,
+ {id:ASHEN_AIRSTRIP.id,name:ASHEN_AIRSTRIP.name,county:'ashen',x:ASHEN_AIRSTRIP.access.x,z:ASHEN_AIRSTRIP.access.z,type:'airstrip'},
  {id:'lake-aster',name:'Lake Aster Overlook',county:'verdant',x:-1060,z:-110,type:'lake-overlook'},
  {id:'reedmere',name:'Reedmere Landing',county:'verdant',x:-1450,z:66,type:'wetland'}
 ].map(Object.freeze));
@@ -53,7 +56,7 @@ function naturalHeight(x,z,c=countyAt(x,z)){
  return 0
 }
 // Small original roadside facilities, data only until their tiles stream.
-export const COUNTY_FACILITIES=Object.freeze([...TOWN_LOTS,...COUNTY_POINTS.filter(p=>!p.type.includes('town')).map((p,i)=>Object.freeze({id:p.id+':shelter',name:p.name+' shelter',x:p.x+16,z:p.z+17,w:8,d:8,h:2.8,kind:'shelter',solid:false,color:'#b5ad8e',padY:Math.max(0,naturalHeight(p.x,p.z))}))]);
+export const COUNTY_FACILITIES=Object.freeze([...TOWN_LOTS,...COUNTY_POINTS.filter(p=>!p.type.includes('town')&&p.type!=='airstrip').map((p,i)=>Object.freeze({id:p.id+':shelter',name:p.name+' shelter',x:p.x+16,z:p.z+17,w:8,d:8,h:2.8,kind:'shelter',solid:false,color:'#b5ad8e',padY:Math.max(0,naturalHeight(p.x,p.z))}))]);
 // Flat street and interior pads follow the original physical heightfield; a broad
 // graded apron transitions to native mountains/desert without invisible elevation jumps.
 function gradedHeight(x,z,h){const d=townPadDistance(x,z);return d<64?mix(0,h,smooth(d/64)):h}
@@ -69,6 +72,7 @@ const lines=[
  [[-374,-550],[-374,-660],[-374,-742],[-374,-825],[-374,-1060],[-374,-1240],[-374,-1420],[-374,-1580]],
  [[-550,-825],[-374,-825],[-110,-825],[154,-825],[330,-825]],
  [[-550,-1060],[-374,-1060],[-110,-1060],[154,-1060],[330,-1060]],
+ AIRSTRIP_ROAD,
  [[-374,-1420],[-110,-1420],[154,-1420],[330,-1420]],
  [[-374,-1580],[-110,-1580],[154,-1580],[330,-1580]],
  [[-550,-825],[-550,-1060]], [[-110,-825],[-110,-1060],[-110,-1420],[-110,-1580]], [[154,-825],[154,-1060],[154,-1420],[154,-1580]], [[330,-825],[330,-1060],[330,-1420],[330,-1580]]
@@ -84,7 +88,7 @@ export const COUNTY_ROADS=Object.freeze({nodes:Object.freeze([...nodeMap.values(
 const roadBuckets=new Map(),BUCKET=88;
 for(const [a,b] of COUNTY_ROADS.edges){const h1=airfieldAt(a.x,a.z)?0:Math.max(0,gradedHeight(a.x,a.z,naturalHeight(a.x,a.z))),h2=airfieldAt(b.x,b.z)?0:Math.max(0,gradedHeight(b.x,b.z,naturalHeight(b.x,b.z))),e={a,b,h1,h2};for(let x=Math.floor((Math.min(a.x,b.x)-26)/BUCKET);x<=Math.floor((Math.max(a.x,b.x)+26)/BUCKET);x++)for(let z=Math.floor((Math.min(a.z,b.z)-26)/BUCKET);z<=Math.floor((Math.max(a.z,b.z)+26)/BUCKET);z++){const k=x+','+z;if(!roadBuckets.has(k))roadBuckets.set(k,[]);roadBuckets.get(k).push(e)}}
 export function nearestCountyRoad(x,z){let best=null;for(const e of roadBuckets.get(Math.floor(x/BUCKET)+','+Math.floor(z/BUCKET))||[]){const dx=e.b.x-e.a.x,dz=e.b.z-e.a.z,t=clamp(((x-e.a.x)*dx+(z-e.a.z)*dz)/(dx*dx+dz*dz),0,1),qx=e.a.x+dx*t,qz=e.a.z+dz*t,d=Math.hypot(x-qx,z-qz);if(!best||d<best.distance)best={distance:d,x:qx,z:qz,height:mix(e.h1,e.h2,t),edge:e}}return best}
-function rawHeight(x,z){const c=countyAt(x,z),island=islandRegion(x,z);if(c!==A&&c!==V)return z>166?Math.max(-8,-(z-166)*.092):0;let h=naturalHeight(x,z,c);for(const f of COUNTY_FACILITIES){if(f.authored)continue;const d=Math.max(Math.abs(x-f.x)-f.w/2,Math.abs(z-f.z)-f.d/2,0);if(d<12)h=mix(f.padY,h,smooth(d/12))}for(const f of AIRFIELDS){const d=padDistance(f,x,z);if(d<22)h=mix(f.elevation,h,smooth(d/22))}
+function rawHeight(x,z){const c=countyAt(x,z),island=islandRegion(x,z);if(c!==A&&c!==V)return z>166?Math.max(-8,-(z-166)*.092):0;let h=naturalHeight(x,z,c);for(const f of COUNTY_FACILITIES){if(f.authored)continue;const d=Math.max(Math.abs(x-f.x)-f.w/2,Math.abs(z-f.z)-f.d/2,0);if(d<12)h=mix(f.padY,h,smooth(d/12))}for(const f of AIRFIELDS){const d=padDistance(f,x,z),grade=f.grade||22;if(d<grade)h=mix(f.elevation,h,smooth(d/grade))}
  const road=nearestCountyRoad(x,z);if(road&&road.distance<26&&(z<=166||island))h=mix(road.height,h,smooth((road.distance-6)/20));
  // runway terminal pads remain exactly flat including under their road access.
  h=gradedHeight(x,z,h);

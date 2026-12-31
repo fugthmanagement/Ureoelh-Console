@@ -1,10 +1,10 @@
 // Punching, weapons and ammo, residents who bark and fight back.
 import * as T from './vendor/three.module.js';
-import {replaceCityWeaponArt} from './city-weapon-art.js?v=313';
-import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=313';
-import './city-injury.js?v=313';
-import {actionFor,gameMelee,canGroundContact} from './city-melee-core.js?v=313';
-import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear,vendorStatus,inventoryQuote,consumeInventory} from './city-carry-core.js?v=313';
+import {replaceCityWeaponArt} from './city-weapon-art.js?v=314';
+import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=314';
+import './city-injury.js?v=314';
+import {actionFor,gameMelee,canGroundContact} from './city-melee-core.js?v=314';
+import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear,vendorStatus,inventoryQuote,consumeInventory} from './city-carry-core.js?v=314';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
 const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Knife:{dmg:28,reach:2.25},Pistol:{dmg:60,reach:32,gun:true,rate:.42},Revolver:{dmg:72,reach:38,gun:true,rate:.62},Uzi:{dmg:35,reach:28,gun:true,rate:.14},SMG:{dmg:38,reach:30,gun:true,rate:.12},Shotgun:{dmg:82,reach:19,gun:true,rate:.82},Carbine:{dmg:58,reach:42,gun:true,rate:.22},Umbrella:{dmg:14,reach:2.6}};
 const FIREARMS=['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'];
@@ -230,7 +230,7 @@ function practiceShot(){if(!practice||practice.shots>=20)return false;const p=pr
  const raycast=new T.Raycaster(ray.origin,ray.direction,.15,40);p.target.updateMatrixWorld(true);const contacts=raycast.intersectObjects([p.target],true).filter(hit=>hit.object.userData.practiceFace);
  const end=contacts[0]?.point||ray.at(22,new T.Vector3());tracer.geometry.setFromPoints([ray.origin.clone().addScaledVector(ray.direction,.7),end]);tracer.visible=true;shotT=.11;
  if(contacts.length){p.hits++;p.flash=.18;p.target.visible=false;const items=G.rangeRoom.targets;p.targetIndex=(p.targetIndex+1+(p.hits%2))%items.length;p.target=items[p.targetIndex];p.target.visible=true;G.cityAudio?.sfx('hit')}
- status();if(p.shots>=20)setTimeout(()=>{if(practice===p)finishRange()},300);return true
+ status();if(p.shots>=20)G.deferWorld?.(300,()=>{if(practice===p)finishRange()});return true
 }
 G.range={get active(){return !!practice},get stats(){return practice?{hits:practice.hits,shots:practice.shots,left:practice.left}:null},open:range,shoot:practiceShot,finish:finishRange};
 G.hooks.push((dt,t)=>{if(!practice)return;if(practice.state!==G.s){finishRange(false);return}if(!G.playing)return;practice.left-=dt;

@@ -1,8 +1,13 @@
 {
-  "patch": "34.3",
-  "updated": "2026-12-31T05:07:41.784326Z",
+  "patch": "34.4",
+  "updated": "2026-12-31T05:24:37.008518Z",
   "branch": "main",
   "notes": [
+    "Maverick City 34.4: recoverable frame and hook failures with visible diagnostics, guarded rejoin/audio resume and actual offline pause for map and menus.",
+    "Vehicle feedback with physical tire dust, braking tracks, steering and reversing poses, corrected motorcycle model and handle grips, safer queue following, six engine sound profiles, automatic lights and signals.",
+    "Three streamed recreational yachts and reusable nearby social/music activities, three original optional music cues, player radio requirements unchanged.",
+    "Smartphone dialer, stable fictional NPC contact numbers, simulated local 911 assistance, witness photos and scene-metadata replay; first-person phone photos and landmark GOAP opportunities.",
+    "Four rural sheriff stations and four fire/EMS depots with local clinic transport and booking; Ironmesa and Sunvault county coverage; Ashen general aviation airstrip with local aircraft and physical access.",
     "Maverick City 34.3: open off-road Ashen County, removed phantom slope barriers, filled northwest land, visible coastal transition and vehicle world-position terrain streaming; real scenery collision remains.",
     "Eight named rural towns with 64 registered buildings, including 16 apartments and eight repair sites, usable shops, local roads and county/biome map legend.",
     "Wildlife varies by biome, with fewer snakes, responsive snake encounters and tiny hive bees with original positional buzz.",
@@ -377,9 +382,14 @@
       ]
     },
     "citybreakout": {
-      "version": 20,
-      "updated": "2026-12-31T05:07:41.784326Z",
+      "version": 21,
+      "updated": "2026-12-31T05:24:37.008518Z",
       "notes": [
+        "Maverick City 34.4: recoverable frame and hook failures with visible diagnostics, guarded rejoin/audio resume and actual offline pause for map and menus.",
+        "Vehicle feedback with physical tire dust, braking tracks, steering and reversing poses, corrected motorcycle model and handle grips, safer queue following, six engine sound profiles, automatic lights and signals.",
+        "Three streamed recreational yachts and reusable nearby social/music activities, three original optional music cues, player radio requirements unchanged.",
+        "Smartphone dialer, stable fictional NPC contact numbers, simulated local 911 assistance, witness photos and scene-metadata replay; first-person phone photos and landmark GOAP opportunities.",
+        "Four rural sheriff stations and four fire/EMS depots with local clinic transport and booking; Ironmesa and Sunvault county coverage; Ashen general aviation airstrip with local aircraft and physical access.",
         "Maverick City 34.3: open off-road Ashen County, removed phantom slope barriers, filled northwest land, visible coastal transition and vehicle world-position terrain streaming; real scenery collision remains.",
         "Eight named rural towns with 64 registered buildings, including 16 apartments and eight repair sites, usable shops, local roads and county/biome map legend.",
         "Wildlife varies by biome, with fewer snakes, responsive snake encounters and tiny hive bees with original positional buzz.",

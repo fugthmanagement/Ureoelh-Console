@@ -1,8 +1,9 @@
 // Bounded public recreational marina fleet, independent of road NPCs.
 import * as T from './vendor/three.module.js';
-import {G,panel,say,save,landHeight} from './city3d.js?v=313';
-import {travelRestricted} from './city-airport-core.js?v=313';
-import {BOAT_DOCKS,boatDock,boatState,waterDomain,hullClear,stepBoat,beginBoat,finishBoat} from './city-boat-core.js?v=313';
+import {G,panel,say,save,landHeight} from './city3d.js?v=314';
+import {createRecreationBoats} from './city-recreation-boats.js?v=314';
+import {travelRestricted} from './city-airport-core.js?v=314';
+import {BOAT_DOCKS,boatDock,boatState,waterDomain,hullClear,stepBoat,beginBoat,finishBoat} from './city-boat-core.js?v=314';
 const W=-.72,geometry=new T.BoxGeometry(1,1,1),materials=new Map();
 function box(g,color,x,y,z,w,h,d){if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.78}));const m=new T.Mesh(geometry,materials.get(color));m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m}
 function launch(d){const g=new T.Group(),a=d.land,b=d.berth,len=Math.abs(a.z-b.z);g.name=d.name+' dock';const sign=d.id==='aster-marina'?-1:Math.sign(b.z-a.z);
@@ -40,8 +41,9 @@ function tick(dt,t,override=null){G.boatAction=null;if(scope!==G.s){scope=G.s;ow
  if(a.elapsed>=2.2){if(a.phase==='boarding'){a.phase='piloting';a.elapsed=0}else{b.dock=d.id;b.speed=0;s().active=null;G.doorBusy=false;ownedDoor=false;status.hidden=true;reset();save();return}}status.textContent=a.phase.toUpperCase();return}
  const k=G.keys||{},input=modal?{throttle:0,steer:0}:override||{throttle:(gas||k.w||k[' '])?1:(reverse||k.s)?-1:0,steer:(k.a?1:0)-(k.d?1:0)};
  const obstacles=Object.values(s().vessels).filter(q=>q!==b&&q.water===b.water).map(q=>({...q,radius:1.4}));const ferry=G.ferry?.boat;if(ferry?.visible&&ferry.parent===G.scene)obstacles.push({x:ferry.position.x,z:ferry.position.z,radius:5.4});
- if(!G.paused)stepBoat(b,input,dt,wet,obstacles);const model=models.get(b.id);model.position.set(b.x,W+.24,b.z);model.rotation.y=b.yaw;p.set(b.x,.07,b.z);G.hero.rotation.y=b.yaw;status.textContent='BOAT · '+Math.round(Math.abs(b.speed)*3.6)+' km/h · '+(b.water==='lake'?'Lake Aster':'Coastal waters');
+ if(b.water==='coast')obstacles.push(...(G.recreationBoats?.obstacles()||[]));if(!G.paused)stepBoat(b,input,dt,wet,obstacles);const model=models.get(b.id);model.position.set(b.x,W+.24,b.z);model.rotation.y=b.yaw;p.set(b.x,.07,b.z);G.hero.rotation.y=b.yaw;status.textContent='BOAT · '+Math.round(Math.abs(b.speed)*3.6)+' km/h · '+(b.water==='lake'?'Lake Aster':'Coastal waters');
 }
 G.boats={docks,models,open,board,leave,tick,wet,get active(){return occupied()},get current(){return current()},safeSavePosition(){const a=active(),d=a&&boatDock(a.origin);return d?new T.Vector3(d.land.x,landHeight(d.land.x,d.land.z),d.land.z):null}};
 for(const d of docks.values()){G.landmarks?.push({name:d.name,kind:'marina',x:d.land.x,z:d.land.z});G.addressBook?.push({id:d.id,name:d.name,address:d.name,district:d.water,kind:'marina',x:d.land.x,z:d.land.z})}
 G.hooks.push(tick);
+const recreation=createRecreationBoats(G,wet);G.hooks.push((dt,t)=>recreation.tick(dt,t));

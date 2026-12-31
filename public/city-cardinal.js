@@ -1,7 +1,7 @@
 // CARDINAL: the city director. State -> District -> Street (city-goap) -> Agent. Shared events, records, residents, police budget.
-import {G,person,panel,say,save} from './city3d.js?v=313';
+import {G,person,panel,say,save} from './city3d.js?v=314';
 import {agent} from './goap.js?v=1';
-import {POP,DISTRICTS as DIST} from './city-population.js?v=313';
+import {POP,DISTRICTS as DIST} from './city-population.js?v=314';
 export {POP};
 const S=()=>{const c=G.s.card||={};c.grudge||={};c.log||=[];c.fines||=[];return c};
 const log=t=>{const l=S().log;l.unshift(t);l.length=Math.min(l.length,12)};
@@ -11,7 +11,7 @@ const plain=d=>{try{return JSON.parse(JSON.stringify(d,(k,v)=>{if(k==='g'||k==='
 G.events={on:(k,f)=>(listeners[k]||=[]).push(f),emit:(k,d={})=>{for(const f of listeners[k]||[])f(d);systemFeed?.postMessage({type:'cardinal',game:'Maverick City',event:k,t:Date.now(),data:plain(d)})}};
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,district=()=>{const p=me();return G.police?.jurisdictionAt?.(p)?.precinct||(p.x<-220?(p.z<-22?'Maple Heights':'Foundry Quarter'):p.x<-154?'Westwood':p.x>166?(p.z<-10?'Projects':'Suburbs'):p.z<-66?'Yards':p.x>66?'Strip':p.x<-66?'Westgate':'Downtown')};
 /* ---------- State level: finite police ---------- */
-const U=G.units={officers:50,cruisers:9,out:[]};let tick=0,revengeT=0;
+const U=G.units={officers:50,cruisers:11,out:[]};let tick=0,revengeT=0;
 /* ---------- District level: each district keeps its own security with its own goals ---------- */
 const districts=DIST.map(name=>{const d={name,heat:0,patrols:name==='Downtown'?3:1};d.brain=agent(d,{facts:{quiet:true,covered:true},goals:[{priority:2,want:{quiet:true},when:a=>!a.facts.quiet},{priority:1,want:{covered:true},when:a=>!a.facts.covered}],
  actions:[{name:'reinforce',pre:{},eff:{quiet:true},run:()=>{if(U.officers>10){d.patrols=Math.min(5,d.patrols+1)}d.heat=Math.max(0,d.heat-2);return d.heat<2}},{name:'standDown',pre:{},eff:{covered:true},run:()=>{d.patrols=Math.max(1,d.patrols-1);return true}}]});return d});

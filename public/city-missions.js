@@ -1,7 +1,7 @@
 // Trigger the repository's offline-manifest refresh after mission updates.
 // Mission journal: main story, side, contact, random and activity missions, completion screen, consequences.
-import './city-campaign.js?v=313';
-import {G,PLACES,panel,question,say,save} from './city3d.js?v=313';
+import './city-campaign.js?v=314';
+import {G,PLACES,panel,question,say,save} from './city3d.js?v=314';
 const S=()=>G.s,log=()=>{const l=S().log||={done:[],trust:{},live:null};l.done||=[];l.trust||={};return l};
 const player=()=>(G.car?.g||G.ride?.g||G.hero).position;const near=(p,r=8)=>Math.hypot(p.x-player().x,p.z-player().z)<r;
 const go=(x,z,text,on)=>({at:{x,z},text,on});
@@ -29,7 +29,7 @@ const RANDOM=[['A man dropped his wallet. Return it to the Card Room.','cards',3
 /* One completion card, one transaction. Mission markers do not award anything by proximity. */
 const card=document.createElement('div');card.hidden=true;card.id='missionComplete';card.style.cssText='position:fixed;inset:0;z-index:69;display:grid;place-items:center;background:#000c;text-align:center;font:700 16px system-ui';document.body.append(card);let wasPlaying=false;
 card.onclick=()=>{card.hidden=true;G.playing=wasPlaying;G.missionResultOpen=false;save()};
-export function complete(name,pay,rep,note){card.replaceChildren();const b=document.createElement('div');b.className='mission-result-card';for(const [tag,content] of [['strong','MISSION COMPLETE'],['h3',name],['p','+$'+pay+' · Rep +'+rep],['p',note],['button','Continue']]){const t=document.createElement(tag);t.textContent=content;if(tag==='strong')t.style.cssText='font:italic 900 28px Georgia;color:#ffc93c';b.append(t)}card.append(b);wasPlaying=G.playing;G.playing=false;G.missionResultOpen=true;G.resetMovement?.();card.hidden=false}
+export function complete(name,pay,rep,note){card.replaceChildren();const b=document.createElement('div');b.className='mission-result-card';for(const [tag,content] of [['strong','MISSION COMPLETE'],['h3',name],['p','+$'+pay+' · Rep +'+rep],['p',note],['button','Continue']]){const t=document.createElement(tag);t.textContent=content;if(tag==='strong')t.style.cssText='font:italic 900 28px Georgia;color:#ffc93c';b.append(t)}card.append(b);if(card.hidden)wasPlaying=G.playing;G.playing=false;G.missionResultOpen=true;G.resetMovement?.();card.hidden=false}
 G.missionDone=complete;
 function point(p,text,pay=0,type='journal',key){G.side?.add('Journal',text,p,pay,900,{type,missionKey:key});}
 G.missionPoint=(k,name)=>point(at(k),name,0,'activity',k);

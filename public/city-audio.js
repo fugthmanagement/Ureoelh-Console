@@ -1,7 +1,9 @@
 // Separate explicit smartphone radio and locally bundled CC0 game sound effects.
-import {G,say,save} from './city3d.js?v=313';
-import './city-devices.js?v=313';
-import {createWorldSfx,worldSoundPlan,distanceGain,categoryLevel} from './city-sfx.js?v=313';
+import {G,say,save} from './city3d.js?v=314';
+import './city-devices.js?v=314';
+import {installWorldActivity} from './city-world-activity.js?v=314';
+import {createActivityAudio} from './city-world-activity-core.js?v=314';
+import {createWorldSfx,worldSoundPlan,distanceGain,categoryLevel} from './city-sfx.js?v=314';
 const BASE='./audio/maverick-city/',CACHE='maverick-city-radio-v1',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let sceneMode='menu',tracks=[],index=0,unlocked=false,musicRequested=false,ctx=null,master=null,sfxGain=null,loading=false,lastMaster=-1,lastSfx=-1,fallbackVoices=0;
 const audio=new Audio();audio.preload='none';audio.loop=false;audio.volume=.7;
@@ -12,9 +14,11 @@ const sfxLevel=()=>settings().sfxEnabled===false?0:scaled(settings().sfx,85);
 const listener=()=> (G.car?.g||G.ride?.g||G.hero)?.position;
 const activeGame=()=>!!(G.playing&&sceneMode==='game'&&!G.paused&&!document.hidden);
 const worldSfx=createWorldSfx({context:()=>ctx,bus:()=>sfxGain,settings,gameActive:activeGame,listener});
+G.worldActivity=installWorldActivity(G);
+const activityAudio=createActivityAudio({context:()=>ctx,bus:()=>master,settings,gameActive:()=>activeGame()&&!G.cine&&!G.heroDown,headphones:()=>!!(G.devices?.headset?.())});
 function volumes(){const m=scaled(settings().master,100),mu=scaled(settings().music,70),sx=sfxLevel();audio.volume=clamp(m*mu,0,1);if(ctx&&Math.abs(m-lastMaster)>.002){master.gain.setTargetAtTime(m,ctx.currentTime,.04);lastMaster=m}if(ctx&&Math.abs(sx-lastSfx)>.002){sfxGain.gain.setTargetAtTime(sx,ctx.currentTime,.04);lastSfx=sx}}
 function audioContext(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();master=ctx.createGain();sfxGain=ctx.createGain();const limiter=ctx.createDynamicsCompressor?.();if(limiter){limiter.threshold.value=-14;limiter.ratio.value=5;sfxGain.connect(limiter);limiter.connect(master)}else sfxGain.connect(master);master.connect(ctx.destination);volumes();return ctx}
-async function unlock(){unlocked=true;const c=audioContext();if(c?.state==='suspended')await c.resume().catch(()=>{});if(c?.state==='running')worldSfx.unlock();}
+async function unlock(){unlocked=true;const c=audioContext();if(c&&c.state!=='running'&&c.state!=='closed')await c.resume().catch(()=>{});if(c?.state==='running')worldSfx.unlock();}
 async function load(){if(loading||tracks.length)return;loading=true;try{const r=await fetch(BASE+'playlist.json',{cache:'no-cache'});if(!r.ok)throw Error('playlist unavailable');const data=await r.json();tracks=Array.isArray(data.tracks)?data.tracks:[];const saved=JSON.parse(localStorage.getItem('maverick-city-radio-state')||'{}');index=clamp(Number(saved.index)||0,0,Math.max(0,tracks.length-1));if(tracks.length){loadTrack(index,false);const t=Number(saved.time)||0;if(t>0)audio.addEventListener('loadedmetadata',()=>{audio.currentTime=Math.min(t,Math.max(0,(audio.duration||0)-.1))},{once:true})}renderList()}catch(e){console.warn('Maverick City Radio:',e)}finally{loading=false}}
 function persist(){if(!tracks.length&&!audio.src)return;try{localStorage.setItem('maverick-city-radio-state',JSON.stringify({index,time:audio.currentTime||0,volume:audio.volume}))}catch{}}
 function loadTrack(i,autoplay=true){if(!tracks.length)return;index=(i+tracks.length)%tracks.length;const t=tracks[index];audio.src=BASE+t.file;audio.load();title.textContent=t.title;artist.textContent=t.artist+' · '+t.mood;renderList();persist();if(autoplay&&musicRequested&&allowed())tryPlay()}
@@ -39,7 +43,7 @@ function syncDevice(){const headset=G.devices?.headset?.(),have=G.devices?.carri
 equipBtn.onclick=()=>{const item=G.devices?.carried?.('headphones')||G.devices?.carried?.('earbuds');if(item)G.devices.equip(item.id);syncDevice()};
 function tryPlay(){if(!allowed()||!musicRequested||!tracks.length||sceneMode!=='game')return false;if(!audio.src)loadTrack(index,false);audio.play().catch(()=>{musicRequested=false;playBtn.textContent='▶ Play';if(!root.hidden)say('Audio could not start. Tap Play again.',2)});return true}
 function stop(){musicRequested=false;audio.pause();if(typeof playBtn!=='undefined')playBtn.textContent='▶ Play';persist()}
-function resetForSave(){if(ownerSave===G.s)return;ownerSave=G.s;worldSfx.stopAll();stop();if(!root.hidden){root.hidden=true;G.phoneOpen=false}}
+function resetForSave(){if(ownerSave===G.s)return;ownerSave=G.s;worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();stop();if(!root.hidden){root.hidden=true;G.phoneOpen=false}}
 function openFromPhone(){if(!G.phoneOpen||!document.getElementById('citySmartphone')||!G.devices?.canUsePhone?.()||!G.playing)return say('Open a charged smartphone to use the Music app.');G.hustle?.close?.();resetForSave();root.hidden=false;G.phoneOpen=true;G.resetMovement?.();syncDevice();load();unlock().catch(()=>{});volumes()}
 function close(){root.hidden=true;G.phoneOpen=false;if(!allowed())stop();else persist()}
 root.querySelector('#mvrclose').onclick=close;root.querySelector('#mvrprev').onclick=prev;root.querySelector('#mvrnext').onclick=next;
@@ -50,7 +54,7 @@ root.querySelector('#mvrshuffle').onclick=e=>{shuffle=!shuffle;e.currentTarget.t
 root.querySelector('#mvroffline').onclick=async()=>{if(root.hidden||!G.devices?.canUsePhone?.())return;await load();const btn=root.querySelector('#mvroffline');btn.disabled=true;try{const cache=await caches.open(CACHE);let done=0;for(const t of tracks){const url=BASE+t.file;let response=await cache.match(url);if(!response){response=await fetch(url);if(!response.ok)throw Error('Could not cache '+t.title);await cache.put(url,response)}done++;status.textContent='Saved '+done+' / '+tracks.length+' tracks offline'}status.textContent='All 20 tracks are saved for offline play.'}catch(e){status.textContent='Offline save failed: '+e.message}finally{btn.disabled=false}};
 audio.addEventListener('ended',()=>{if(!musicRequested||!allowed()){stop();return}if(shuffle&&tracks.length>1){let n=index;while(n===index)n=Math.floor(Math.random()*tracks.length);loadTrack(n,true)}else next()});
 audio.addEventListener('play',()=>{if(tracks[index]){title.textContent=tracks[index].title;artist.textContent=tracks[index].artist+' · '+tracks[index].mood}});
-G.cityAudio={open:openFromPhone,close,stop,resetForSave,isActive:()=>!audio.paused&&musicRequested,setScene(mode){resetForSave();sceneMode=mode;if(mode!=='game'){worldSfx.stopAll();audio.pause();persist()}else if(musicRequested)tryPlay()},pause:stop,worldSfx,sfx(kind='ui',weapon='',position=null){
+G.cityAudio={open:openFromPhone,close,stop,resetForSave,isActive:()=>!audio.paused&&musicRequested,setScene(mode){resetForSave();sceneMode=mode;if(mode!=='game'){worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();audio.pause();persist()}else if(musicRequested)tryPlay()},pause:stop,worldSfx,activityAudio,sfx(kind='ui',weapon='',position=null){
  if(!activeGame()||!unlocked||!sfxLevel())return false;
  const sample={gun:'game-shot',shot:'game-shot',door:'door',step:'footstep',tyre:'tyre',horn:'horn','plane-takeoff':'plane-takeoff'}[kind];
  if(sample&&worldSfx.oneShot(sample,{position,range:kind==='gun'||kind==='shot'?92:kind==='plane-takeoff'?175:kind==='horn'?60:35,level:(kind==='gun'||kind==='shot') ? .22 : kind==='plane-takeoff' ? .16 : kind==='step' ? .10 : .14,rate:kind==='step' ? .94+Math.random()*.12 : 1}))return true;
@@ -70,16 +74,19 @@ G.cityAudio={open:openFromPhone,close,stop,resetForSave,isActive:()=>!audio.paus
  else if(kind==='cash'){osc(720,'sine',.09,.12,720);osc(1060,'sine',.13,.12,1060,.10)}
  else if(kind==='ui'){osc(620,'sine',.045,.045,840)}
  setTimeout(()=>{fallbackVoices=Math.max(0,fallbackVoices-1);try{g.disconnect()}catch{}},500);return true;
-},applyVolumes(){volumes();if(!sfxLevel())worldSfx.stopAll()},getCurrent:()=>tracks[index]||null};
-document.addEventListener('pointerdown',()=>{if(!unlocked){unlock().catch(()=>{})}},{once:true,capture:true});
-addEventListener('keydown',()=>{if(!unlocked)unlock().catch(()=>{})},{once:true,capture:true});
+},applyVolumes(){volumes();if(!sfxLevel())worldSfx.stopAll();if(settings().worldMusicEnabled!==true||!Number(settings().worldMusicVolume??65)||!Number(settings().master??100))activityAudio.stop(true)},getCurrent:()=>tracks[index]||null};
+// Android/iOS can suspend or interrupt a previously unlocked AudioContext
+// when the webview loses focus. A later genuine user gesture may resume it.
+const resumeContext=()=>{if(!unlocked||ctx?.state==='suspended'||ctx?.state==='interrupted')unlock().catch(()=>{})};
+document.addEventListener('pointerdown',resumeContext,{capture:true,passive:true});
+addEventListener('keydown',resumeContext,{capture:true});
 let uiTick=0;G.hooks.push(dt=>{resetForSave();if((uiTick-=dt)<=0){uiTick=.35;if(musicRequested&&!allowed())stop();if(!root.hidden&&(!G.playing||!G.devices?.canUsePhone?.()))close();if(!root.hidden)syncDevice()}volumes()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){worldSfx.stopAll();audio.pause();persist()}else if(musicRequested)tryPlay()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();audio.pause();persist()}else{if(unlocked)resumeContext();if(musicRequested)tryPlay()}});
 // Keep the soundtrack cold until the player explicitly enters the phone app.
 
 // Bounded local mixer, evaluated at low frequency instead of on every frame.
 let lastTyre=0,priorOwner=null,priorSpeed=0,lastHorn=0;
-function tickWorld(){if(!activeGame()||!unlocked){worldSfx.stopAll();if(!G.playing&&!audio.paused){audio.pause();persist()}return}worldSfx.update(worldSoundPlan(G));
+function tickWorld(){if(!activeGame()||!unlocked){worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();if(!G.playing&&!audio.paused){audio.pause();persist()}return}worldSfx.update(worldSoundPlan(G));activityAudio.update(settings().worldMusicEnabled===true?G.worldActivity.audioCue():null);
  const owner=G.car||G.ride,now=performance.now(),v=Math.max(Math.abs(owner?.v||0),Math.abs(owner?.roll||0));
  if(owner&&owner===priorOwner&&priorSpeed>7&&priorSpeed-v>3&&now-lastTyre>1250){lastTyre=now;G.cityAudio.sfx('tyre','',owner.g.position)}priorOwner=owner;priorSpeed=v;
  if(now-lastHorn>7500){const p=listener(),cars=(G.cars||[]).filter(c=>c.g?.parent&&c.g.visible&&!c.dead&&c.trafficWait>4&&c.trafficWaitReason==='vehicle'&&distanceGain(p,c.g.position,48)>.12);if(cars.length){lastHorn=now;G.cityAudio.sfx('horn','',cars[0].g.position)}}

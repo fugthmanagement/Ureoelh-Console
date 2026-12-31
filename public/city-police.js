@@ -1,9 +1,10 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=313';
-import {cops} from './city-cars.js?v=313';
-import {countyAt,COUNTY_POINTS} from './city-county-terrain-core.js?v=313';
-import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=313';
+import {G,person,walk,move,say,panel} from './city3d.js?v=314';
+import {cops} from './city-cars.js?v=314';
+import {SERVICE_HUBS} from './city-county-towns-core.js?v=314';
+import {countyAt,COUNTY_POINTS} from './city-county-terrain-core.js?v=314';
+import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=314';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
 const departments=Object.freeze([{id:'west',name:'Maverick West District Police',precincts:['Maple Heights','Foundry Quarter','Westwood','Cypress Park','Sunset Acres','Westhaven','Pinewood Reserve','Seabreeze Beach']},{id:'central',name:'Maverick Central District Police',precincts:['Yards','Westgate','Downtown','Strip','Northgate Commons','Grand Market']},{id:'east',name:'East District Police',precincts:['Projects','Suburbs','Northeast Lakeside','North Ridge','Marina Beach']},{id:'verdant',name:'Verdant County Sheriff',precincts:['Birch Crossing','Mossvale','Lake Aster Overlook','Reedmere Landing','Lantern Key']},{id:'ashen',name:'Ashen County Sheriff',precincts:['Ironmesa','Sunvault Outpost','Redridge Pass']}]);
@@ -20,9 +21,9 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),me=()=> (G.car?.g||G.ride?.g||G.he
 function officer(id,x,z){const g=person('#1b2a55');g.position.set(x,G.landHeight?.(x,z)||0,z);const hat=new T.Mesh(unit,cap);hat.scale.set(.46,.16,.52);hat.position.set(0,2.28,.05);hat.name='Patrol cap';g.add(hat);
  const record=G.population?.claim?.(g,{role:'police',preferredId:id,key:'officer-'+id});g.userData.policeId=id;const j=jurisdictionAt({x,z});
  return {g,rid:record?.id??id,record,name:record?.name||'Officer '+id,cop:true,hp:70,cool:0,down:0,home:{x,z},department:j.department,precinct:j.precinct,state:'patrol',tier:1,goal:null};}
-function init(){// 9 cruiser driver IDs are allocated separately in city-cars; 41 foot/off-duty identities complete 50.
- const posts=[[-66,-66],[22,22],[66,-22],[-110,66],[110,66],[198,-66],[242,22],[198,110],[22,-110],[-286,-66],[-242,22],[-198,110],[-506,-154],[-462,-330],[-462,-462],[-154,-374],[22,-374],[22,-198],[242,-330],[330,-462],[-374,132],[352,132],[-850,-110],[-1270,-110],[-1450,66],[-374,-1060],[154,-1060],[-374,-1420],[-1180,421]];
- for(let id=109;id<150;id++){const [x,z]=posts[(id-109)%posts.length],o=officer(id,x+((id-109)/posts.length|0)*1.5,z);
+function init(){// 11 cruiser driver IDs are allocated separately in city-cars; 39 foot/off-duty identities complete 50.
+ const posts=[[-66,-66],[22,22],[66,-22],[-110,66],[110,66],[198,-66],[242,22],[198,110],[22,-110],[-286,-66],[-242,22],[-198,110],[-506,-154],[-462,-330],[-462,-462],[-154,-374],[22,-374],[22,-198],[242,-330],[330,-462],[-374,132],[352,132],[-850,-110],[-1270,-110],[-1450,66],[-374,-1060],[154,-1060],[-374,-1420],[-1180,421],...SERVICE_HUBS.map(h=>[h.station.x,h.station.z+12.5])];
+ for(let id=111;id<150;id++){const [x,z]=posts[(id-111)%posts.length],o=officer(id,x+((id-111)/posts.length|0)*1.5,z);
   patrols.push({x,z,men:[o],t:id%12});if(id>=127){o.g.visible=false;o.state='reserve'}officers.push(o);}
 }
 let walkNet=null,walkSource=null;

@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import {ASHEN_AIRSTRIP as A,airstripPose,AIRSTRIP_CYCLE} from '../public/city-ashen-airstrip-core.js';
+import {AIRFIELDS,countyAt,airfieldAt,biomeAt,heightAt,waterDepthAt,featureBlocked,COUNTY_ROADS,nearTiles} from '../public/city-county-terrain-core.js';
+assert.equal(AIRFIELDS.length,3);assert.equal(A.commercial,false);assert.equal(countyAt(A.x,A.z).id,'ashen');assert.equal(airfieldAt(A.x,A.z).id,A.id);assert.equal(biomeAt(A.x,A.z),'airport');
+for(let z=A.runway.minZ;z<=A.runway.maxZ;z+=5)for(const dx of [-5,0,5]){const x=A.runway.x+dx;assert.ok(Math.abs(heightAt(x,z))<.02);assert.equal(waterDepthAt(x,z),0);assert.equal(featureBlocked(x,z,.8),false)}
+const adj=new Map(COUNTY_ROADS.nodes.map(p=>[p.x+','+p.z,[]]));for(const [a,b] of COUNTY_ROADS.edges){adj.get(a.x+','+a.z).push(b.x+','+b.z);adj.get(b.x+','+b.z).push(a.x+','+a.z)}const start=['-550,-1060'],seen=new Set(start);while(start.length)for(const n of adj.get(start.shift())||[])if(!seen.has(n)){seen.add(n);start.push(n)}assert.ok(seen.has(A.access.x+','+A.access.z));assert.ok(nearTiles(A.access,100,20).length<=20);
+const parked=airstripPose(0),taxi=airstripPose(.30*AIRSTRIP_CYCLE),air=airstripPose(.60*AIRSTRIP_CYCLE),land=airstripPose(.88*AIRSTRIP_CYCLE);assert.equal(parked.moving,false);assert.equal(taxi.moving,true);assert.ok(air.y>40);assert.ok(land.y<1);assert.equal(airstripPose(AIRSTRIP_CYCLE).stage,'parked');assert.equal(airstripPose(AIRSTRIP_CYCLE).x,parked.x);
+console.log('PASS Ashen general aviation area: flat runway, connected road, bounded tiles and continuous deterministic local aircraft activity');

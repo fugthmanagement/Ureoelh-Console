@@ -1,14 +1,15 @@
 // Persistent, bounded task records for simulation actors. Game adapters own navigation
 // and outcomes; a task is never deemed complete just because time elapsed.
 export const TASK_VERSION=1;
-export const TASK_KINDS=Object.freeze(['work','errands','home','social','patrol','shelter','recover','safety','court','report','respond','shop','shopping','grocery','groceries','eat','dice','gamble']);
+export const TASK_KINDS=Object.freeze(['work','errands','home','social','patrol','shelter','recover','safety','court','report','respond','shop','shopping','grocery','groceries','eat','dice','gamble','photo']);
 export const TASK_PHASES=Object.freeze(['deferred','planned','travel','blocked','performing','completed','failed','cancelled']);
 export const TASK_SCOPES=Object.freeze(['routine','appointment','safety','activity']);
-export const TASK_OUTCOMES=Object.freeze(['arrived','visited','work-credited','work-already-credited','purchase','insufficient-funds','cooldown','safe','hearing','expired','superseded','interrupted','reconciled']);
+export const TASK_OUTCOMES=Object.freeze(['arrived','visited','work-credited','work-already-credited','purchase','insufficient-funds','cooldown','safe','hearing','expired','superseded','interrupted','reconciled','photographed']);
 const finite=n=>typeof n==='number'&&Number.isFinite(n),int=n=>Number.isInteger(n)&&n>=0;
 const trim=(s,n)=>typeof s==='string'?s.slice(0,n):'';
 export function taskTarget(value){if(!value||!finite(value.x)||!finite(value.z)||Math.abs(value.x)>10000||Math.abs(value.z)>10000)return null;
  const target={x:Math.round(value.x*1000)/1000,z:Math.round(value.z*1000)/1000};
+ if(typeof value.photoSiteId==='string'&&value.photoSiteId.length<=100&&finite(value.photoX)&&finite(value.photoY)&&finite(value.photoZ)&&Math.abs(value.photoX+value.photoZ)<20000){target.photoSiteId=value.photoSiteId;target.photoLabel=trim(value.photoLabel,100);target.photoX=value.photoX;target.photoY=value.photoY;target.photoZ=value.photoZ}
  if(typeof value.businessId==='string'&&value.businessId.length<=100)target.businessId=value.businessId;
  if(int(value.caseId))target.caseId=value.caseId;if(value.legacyGrocery===true)target.legacyGrocery=true;
  // Optional city residential metadata is bounded and carried across save slots.

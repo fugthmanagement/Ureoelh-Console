@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {TOWNS,TOWN_LOTS,townAt,townLotAt} from './city-county-towns-core.js?v=313';
+import {TOWNS,TOWN_LOTS,townAt,townLotAt} from './city-county-towns-core.js?v=314';
 // One compact batch per lot; existing exterior chunk budgets park distant towns.
 // Genuine registered interiors, door permissions, renters and retail all use
 // the exact same systems as original city businesses.
@@ -12,10 +12,12 @@ export function createCountyTowns({G,buildings,solids,person,walk,move}){
   // Keep all decorative entry plazas/tarmac outside the interior facade; the
   // ground and parking strip remain after the actual door opens.
   const padRows=[['#9e9886',x,.045,z,w+.5,.09,d+.7],['#beb6a1',x,.075,front+1,w+.5,.14,2.0]];
+  if(b.countyService){padRows.push(['#6b7776',x,.06,front+3.6,w+.5,.12,5.2]);for(const dx of [-w*.35,0,w*.35])padRows.push(['#dad4bd',x+dx,.13,front+3.6,.09,.018,4.7]);}
   if(kind==='repair'){padRows.push(['#766f64',x,.055,front+2.3,w,.11,2.0]);for(const s of [-1,1])padRows.push(['#d2c195',x+s*(w/2-1.2),.118,front+2.25,.07,.016,1.8]);}
   batch(pavement,padRows,'County paved approach');
   r.push([b.color,x,h/2,z,w,h,d],['#5d655b',x,h+.14,z,w+.38,.28,d+.38],['#e0c6a4',x,.2,front+.035,w,.40,.07]);
-  if(b.kind==='apartment'){
+  if(b.countyService){const fire=b.countyService==='emergency';r.push([fire?'#a83f35':'#3b5268',x,3.25,front+.32,w+.2,.5,.62]);for(const dx of [-w*.27,w*.27]){r.push([fire?'#56636a':'#50717a',x+dx,1.7,front+.07,fire?5.6:w*.32,fire?3.05:1.75,.12]);if(fire)for(let i=0;i<5;i++)r.push(['#8b9698',x+dx,.6+i*.49,front+.13,5.6,.04,.045]);}r.push([fire?'#f0d5bc':'#d7dfd8',x,3.8,front+.38,.65,.65,.12]);}
+  else if(b.kind==='apartment'){
    for(let floor=0;floor<3;floor++)for(const dx of [-w*.34,-w*.12,w*.12,w*.34]){if(floor===0&&Math.abs(dx)<w*.2)continue;const yy=1.6+floor*3.25;r.push(['#52717c',x+dx,yy,front+.055,2.0,1.62,.08],['#e9d7b9',x+dx,yy-.86,front+.13,2.25,.12,.25]);if(floor>0)r.push(['#7b817a',x+dx,yy-.46,front+.64,2.35,.63,.12]);}
    for(const side of [-1,1])for(let f=1;f<3;f++)r.push(['#627f85',x+side*(w/2+.05),1.4+f*3.25,z,.08,1.5,d*.63]);
    r.push(['#6a766a',x,2.5,front+.72,3.7,.23,1.55]);

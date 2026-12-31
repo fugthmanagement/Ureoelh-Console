@@ -1,9 +1,9 @@
 // Maverick City: procedural architecture, shared habitat shells, and detailed car meshes.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=313';
-import {cars,cops} from './city-cars.js?v=313';
+import {G,PLACES,buildings} from './city3d.js?v=314';
+import {cars,cops} from './city-cars.js?v=314';
 import * as MK from './model-kit.js?v=4';
-import {fitCityProp} from './city-models.js?v=313';
+import {fitCityProp} from './city-models.js?v=314';
 const on=()=>true; // vehicle meshes only; buildings remain generated block geometry
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
 btn.hidden=true; // preserve user control slot without re-enabling primitive-only mode
@@ -66,15 +66,15 @@ const modelFor=c=>c.kind?.bike?'city/moto':c.preferredDriverId!=null||String(c.t
 const vehicleModels=['city/moto','cars/police-car','cars/taxi','cars/sports-car','cars/sports-car-2','cars/car-2','cars/suv','cars/car'];
 // ModelKit loads shared vehicle assets when the nearest vehicle requests them.
 const pending=new Map(),styled=new Set();let skinT=0;
-function dressVehicle(c,skin,id){if(!skin?.wrap)return null;const g=c.g,body=g.children.find(o=>o.isMesh&&o.material?.color),color=body?.material?.color,paint=[],beacons=[],owned=[];const isPolice=id==='cars/police-car',isTaxi=id==='cars/taxi';
- skin.wrap.traverse(o=>{if(!o.isMesh)return;const finish=m=>{const n=(m.name||'').toLowerCase();if(/window|glass/.test(n)){const v=m.clone();owned.push(v);v.transparent=true;v.opacity=.7;v.depthWrite=false;v.color.lerp(new T.Color('#759eaf'),.25);return v}if(/whitelights|bluelights/.test(n)){const v=m.clone();owned.push(v);v.emissive?.copy(v.color);v.emissiveIntensity=.12;beacons.push(v);return v}if(color&&!isPolice&&!isTaxi&&!c.kind?.bike&&/^(blue|lightblue|white|red|yellow|green|orange|silver|body|material\.007)$/.test(n)){const v=m.clone();owned.push(v);v.color.copy(color);v.roughness=.38;paint.push(v);return v}return m};o.material=Array.isArray(o.material)?o.material.map(finish):finish(o.material)});
+function dressVehicle(c,skin,id){if(!skin?.wrap)return null;const g=c.g,body=g.children.find(o=>o.isMesh&&o.material?.color),color=body?.material?.color,paint=[],beacons=[],headlamps=[],taillamps=[],owned=[];const isPolice=id==='cars/police-car',isTaxi=id==='cars/taxi';
+ skin.wrap.traverse(o=>{if(!o.isMesh)return;const finish=m=>{const n=(m.name||'').toLowerCase();if(/window|glass/.test(n)){const v=m.clone();owned.push(v);v.transparent=true;v.opacity=.7;v.depthWrite=false;v.color.lerp(new T.Color('#759eaf'),.25);return v}if(/^(headlights|taillights)$/.test(n)){const v=m.clone();owned.push(v);v.emissive?.copy(v.color);v.emissiveIntensity=0;(n==='headlights'?headlamps:taillamps).push(v);return v}if(/whitelights|bluelights/.test(n)){const v=m.clone();owned.push(v);v.emissive?.copy(v.color);v.emissiveIntensity=.12;beacons.push(v);return v}if(color&&!isPolice&&!isTaxi&&!c.kind?.bike&&/^(blue|lightblue|white|red|yellow|green|orange|silver|body|material\.007)$/.test(n)){const v=m.clone();owned.push(v);v.color.copy(color);v.roughness=.38;paint.push(v);return v}return m};o.material=Array.isArray(o.material)?o.material.map(finish):finish(o.material)});
  // ModelKit preserves a single driver/hero scene child. Bike riders must be visible,
  // and car occupants remain behind tinted glass instead of being arbitrarily deleted.
  for(const child of g.children){if(child.legs)continue;else if(child.isMesh&&child.userData.cityVehicleAddon)child.layers.set(0);else if(child.isMesh){child.layers.set(1);child.userData.cityVehiclePrimitive=true}}
- skin.wrap.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(skin.wrap,true),height=box.max.y-box.min.y;c.citySeatY=c.kind?.bike?-.07:Math.min(-.7,height-2.21-(isPolice||isTaxi?.18:.07));G.vehicleSeats?.sync?.(c);c.cityOwnedSkinMaterials=owned;c.cityPaintMaterials=paint;c.cityBeaconMaterials=beacons;g.userData.cityVehicleMesh=id;styled.add(c);skin.visible(true);return skin}
+ skin.wrap.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(skin.wrap,true),height=box.max.y-box.min.y;c.citySeatY=c.kind?.bike?-.07:Math.min(-.7,height-2.21-(isPolice||isTaxi?.18:.07));G.vehicleSeats?.sync?.(c);c.cityOwnedSkinMaterials=owned;c.cityPaintMaterials=paint;c.cityBeaconMaterials=beacons;c.cityHeadlightMaterials=headlamps;c.cityTailLightMaterials=taillamps;g.userData.cityVehicleMesh=id;styled.add(c);skin.visible(true);return skin}
 G.skinVehicle=c=>{if(!c?.g?.parent)return Promise.resolve(null);const g=c.g;if(g.userData.cityVehicleMesh)return Promise.resolve(g.userData.skin);if(pending.has(c))return pending.get(c);const id=modelFor(c),length=c.kind?.bike?2.25:4.35;
  const job=MK.vehicle(g,id,{length}).then(s=>{if(!g.parent||!g.visible){undressVehicle(c);return null}return dressVehicle(c,s,id)}).catch(()=>{undressVehicle(c);return null}).finally(()=>pending.delete(c));pending.set(c,job);return job};
-function undressVehicle(c){const g=c.g,skin=g.userData.skin;skin?.visible(false);skin?.wrap?.removeFromParent();for(const m of c.cityOwnedSkinMaterials||[])m.dispose();c.cityOwnedSkinMaterials=[];c.cityPaintMaterials=[];c.cityBeaconMaterials=[];delete g.userData.skin;delete g.userData.cityVehicleMesh;delete c.citySeatY;for(const part of g.children)if(part.isMesh&&(part.userData.cityVehiclePrimitive||!part.userData.cityVehicleAddon)){part.layers.set(0);delete part.userData.cityVehiclePrimitive}styled.delete(c);G.vehicleSeats?.sync?.(c)}
+function undressVehicle(c){const g=c.g,skin=g.userData.skin;skin?.visible(false);skin?.wrap?.removeFromParent();for(const m of c.cityOwnedSkinMaterials||[])m.dispose();c.cityOwnedSkinMaterials=[];c.cityPaintMaterials=[];c.cityBeaconMaterials=[];c.cityHeadlightMaterials=[];c.cityTailLightMaterials=[];delete g.userData.skin;delete g.userData.cityVehicleMesh;delete c.citySeatY;for(const part of g.children)if(part.isMesh&&(part.userData.cityVehiclePrimitive||!part.userData.cityVehicleAddon)){part.layers.set(0);delete part.userData.cityVehiclePrimitive}styled.delete(c);G.vehicleSeats?.sync?.(c)}
 G.vehicleSkinBudget={get attached(){return styled.size},get pending(){return pending.size}};
 G.vehiclePaint=(c,col)=>{const color=new T.Color(col);for(const m of c.cityPaintMaterials||[])m.color.copy(color)};
 

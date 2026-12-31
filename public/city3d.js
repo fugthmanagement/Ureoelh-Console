@@ -1,13 +1,14 @@
+import {createFrameHealth,orphanedSimulation,createWorldTimers} from './city-frame-health.js?v=314';
 import * as T from './vendor/three.module.js';
-import {inExpansion,inWorld,heightAt,shoreAt,MAP_BOUNDS} from './city-county-terrain-core.js?v=313';
-import {createCountyTerrain} from './city-county-terrain.js?v=313';
-import {createCityPanels} from './city-question-ui.js?v=313';
-import {chooseShot,transitionShot,segmentClear} from './city-cinematic-core.js?v=313';
-import {performanceGovernor,shouldShowAvatar} from './city-resilience-core.js?v=313';
-import {createCalendar,advanceClock} from './city-calendar.js?v=313';
-import {createCitySlots} from './city-save.js?v=313';
+import {inExpansion,inWorld,heightAt,shoreAt,MAP_BOUNDS} from './city-county-terrain-core.js?v=314';
+import {createCountyTerrain} from './city-county-terrain.js?v=314';
+import {createCityPanels} from './city-question-ui.js?v=314';
+import {chooseShot,transitionShot,segmentClear} from './city-cinematic-core.js?v=314';
+import {performanceGovernor,shouldShowAvatar} from './city-resilience-core.js?v=314';
+import {createCalendar,advanceClock} from './city-calendar.js?v=314';
+import {createCitySlots} from './city-save.js?v=314';
 import {startScreen} from './game-start.js?v=6';
-import {makeH7,walkH7,tickH7,styleH7,poseH7,H7_HAIR_STYLES} from './city-h7.js?v=313';
+import {makeH7,walkH7,tickH7,styleH7,poseH7,H7_HAIR_STYLES} from './city-h7.js?v=314';
 await window.MaverickLoading?.beforeWorld?.();
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const ONLINE_PAGE=new URLSearchParams(location.search).get('online')==='1',KEY=ONLINE_PAGE?'ureoelh-citybreakout3d-online':'ureoelh-citybreakout3d',renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.prepend(renderer.domElement);
@@ -189,7 +190,7 @@ function radar(){const now=performance.now();if(now-radarAt<65)return;radarAt=no
  rad.clearRect(0,0,120,120);rad.save();rad.beginPath();rad.arc(60,60,58,0,7);rad.clip();const indoor=G.habitatFloors?.active||interiorContext(h)?.floor;if(indoor?.plan&&!indoor.plan.authored){const p=indoor.plan,b=indoor.e.b,s=Math.min(94/p.width,94/p.depth),gx=x=>60+(x)*s,gz=z=>60+(z)*s;rad.fillStyle='#182732';rad.fillRect(0,0,120,120);rad.fillStyle='#546b76';rad.fillRect(gx(-p.width/2),gz(-p.depth/2),p.width*s,p.depth*s);
  for(const hall of p.halls){const [a,c,d,f]=hall.bounds;rad.fillStyle='#b6b8a8';rad.fillRect(gx(a),gz(c),(d-a)*s,(f-c)*s)}for(const u of p.units){const[a,c,d,f]=u.bounds;rad.fillStyle='#81968e';rad.fillRect(gx(a)+1,gz(c)+1,Math.max(1,(d-a)*s-2),Math.max(1,(f-c)*s-2));rad.fillStyle='#243b42';rad.font='8px system-ui';rad.textAlign='center';rad.fillText(u.number,gx((a+d)/2),gz((c+f)/2)+3)}rad.strokeStyle='#26383e';rad.lineWidth=1.65;rad.strokeRect(gx(-p.width/2),gz(-p.depth/2),p.width*s,p.depth*s);for(const q of p.walls){rad.beginPath();rad.moveTo(gx(q.a.x),gz(q.a.z));rad.lineTo(gx(q.b.x),gz(q.b.z));rad.stroke()}for(const q of p.doors){if(q.kind!=='entry')continue;rad.fillStyle='#ddbd72';rad.beginPath();rad.arc(gx(q.x),gz(q.z),1.6,0,7);rad.fill()}rad.fillStyle='#d5efd7';rad.fillRect(gx(p.elevator.x)-3,gz(p.elevator.z)-3,6,6);rad.save();rad.translate(gx(h.x-b.x),gz(h.z-b.z));rad.rotate(-hero.rotation.y+Math.PI);rad.beginPath();rad.moveTo(0,-5);rad.lineTo(3,4);rad.lineTo(-3,4);rad.closePath();rad.fillStyle='#fff';rad.fill();rad.restore();rad.restore();rad.textAlign='center';rad.font='bold 10px system-ui';rad.fillStyle='#f0ead9';rad.fillText('F'+(indoor.floor+1),60,11);return}rad.fillStyle='#163744';rad.fillRect(0,0,120,120);rad.save();rad.translate(60,60);rad.rotate(viewYaw);rad.translate(-h.x*k,-h.z*k);rad.drawImage(radarBase,(-WEST-12)*k,(-NORTH-12)*k,radarBase.width*k,radarBase.height*k);const route=G.nav?.path||[];if(route.length>1){rad.beginPath();route.forEach(([x,z],i)=>i?rad.lineTo(x*k,z*k):rad.moveTo(x*k,z*k));rad.strokeStyle='#bf78ff';rad.lineWidth=3;rad.lineJoin='round';rad.stroke()}if(G.zone&&Number.isFinite(G.zone.x+G.zone.z+G.zone.r)){const z=G.zone;rad.fillStyle='#ff2a3c33';rad.strokeStyle='#ff596b';rad.lineWidth=1.25;rad.beginPath();rad.arc(z.x*k,z.z*k,z.r*k,0,7);rad.fill();rad.stroke()}rad.restore();
  for(const p of Object.values(PLACES))if(p.door)pt(p.door.x,p.door.z,p.c,2.5);for(const b of G.businessDirectory?.locations||[]){if(b.placeId||((b.x-h.x)**2+(b.z-h.z)**2)>66**2)continue;pt(b.x,b.z,b.color,b.ownership==='independent'?1.7:3)}for(const m of G.blips||[])pt(m.x,m.z,m.c,2.8);const goal=G.nav?.target;if(goal)pt(goal.x,goal.z,'#ffd35c',4,true);const available=G.nav?.missionTarget;if(available?.available)pt(available.x,available.z,available.color||'#ffd35c',3.6,false);for(const w of G.nav?.list||[])pt(w.x,w.z,'#bf78ff',3.5,true);
- rad.save();rad.translate(60,60);rad.rotate(hero.rotation.y-viewYaw+Math.PI);rad.fillStyle='#fff';rad.strokeStyle='#172129';rad.lineWidth=1.5;rad.beginPath();rad.moveTo(0,-7);rad.lineTo(5,5);rad.lineTo(0,2);rad.lineTo(-5,5);rad.closePath();rad.fill();rad.stroke();rad.restore();rad.restore();rad.fillStyle='#e7f3e8';rad.font='bold 10px system-ui';rad.textAlign='center';rad.fillText('N',60+50*Math.sin(viewYaw),60-50*Math.cos(viewYaw)+3)}
+ rad.save();rad.translate(60,60);rad.rotate(Math.PI-((G.car?.g||G.ride?.g||hero).rotation.y-viewYaw));rad.fillStyle='#fff';rad.strokeStyle='#172129';rad.lineWidth=1.5;rad.beginPath();rad.moveTo(0,-7);rad.lineTo(5,5);rad.lineTo(0,2);rad.lineTo(-5,5);rad.closePath();rad.fill();rad.stroke();rad.restore();rad.restore();rad.fillStyle='#e7f3e8';rad.font='bold 10px system-ui';rad.textAlign='center';rad.fillText('N',60+50*Math.sin(viewYaw),60-50*Math.cos(viewYaw)+3)}
 /* ---------- loop ---------- */
 let h7Scan=0,nearH7=[];const h7Point=new T.Vector3();
 let last=performance.now(),t=0,saveT=0,lastHud='',lastMission='';const cam=new T.Vector3();
@@ -266,11 +267,19 @@ G.interiorContext=interiorContext;
 const finiteCash=()=>Math.max(0,Math.round(Number(G.s.cash)||0)).toString().padStart(6,'0');
 // Account for slower devices without allowing large physics leaps after backgrounding.
 // Movement and vehicle routing already use swept steps and can handle a 100 ms tick.
-function frame(now){const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.1,elapsed),clockDt=elapsed<=1?elapsed:dt;last=now;t+=dt;
+const frameHealth=createFrameHealth({report:(info,error)=>{console.error('Maverick City world fault',info,error);window.dispatchEvent(new CustomEvent('city:frame-error',{detail:info}))}});G.frameHealth=frameHealth;const worldTimers=createWorldTimers();G.deferWorld=(ms,fn)=>worldTimers.defer(G.s,ms,fn);G.cancelWorld=id=>worldTimers.cancel(id);
+let orphanSince=null;
+function recoverOrphan(now){
+ const visible=id=>{const e=$(id);return !!e&&!e.hidden&&e.style.display!=='none'};
+ if(document.hidden||!orphanedSimulation(G,visible)){orphanSince=null;return}
+ if(orphanSince===null){orphanSince=now;return}if(now-orphanSince<700)return;
+ orphanSince=null;G.paused=false;G.playing=true;G.resetMovement?.();G.cityAudio?.setScene?.('game');frameHealth.recoveredOrphan();console.warn('Maverick City recovered an orphaned pause; no pause owner was active.')
+}
+function executeFrame(now){recoverOrphan(now);const offlinePaused=!G.onlineMode&&G.paused&&!G.minigameActive&&(!G.playing||$('mvpause')?.hidden===false||$('bigmap')?.hidden===false),elapsed=offlinePaused?0:Math.max(0,(now-last)/1000),dt=Math.min(.1,elapsed),clockDt=elapsed<=1?elapsed:dt;last=now;t+=dt;
 
- G.syncCinematic();const canWalk=G.playing&&!G.onlinePanelOpen&&!G.cinematicInputLocked()&&!G.minigameActive&&!G.paused&&!G.heroDown&&!G.ragdoll?.bodies?.has(hero)&&$('panel').hidden&&!G.car&&!G.ride&&!G.ferry?.tripActive&&!G.boats?.active&&!G.doorBusy&&!G.fixtureBusy&&!G.wheelOpen&&!G.phoneOpen&&!G.carjack?.active;
+G.syncCinematic();const canWalk=G.playing&&!G.onlinePanelOpen&&!G.cinematicInputLocked()&&!G.minigameActive&&!G.paused&&!G.heroDown&&!G.ragdoll?.bodies?.has(hero)&&$('panel').hidden&&!G.car&&!G.ride&&!G.ferry?.tripActive&&!G.boats?.active&&!G.doorBusy&&!G.fixtureBusy&&!G.wheelOpen&&!G.phoneOpen&&!G.carjack?.active;
  if(!canWalk)clearHeroMotion();
- if(G.playing&&!G.cine&&!G.minigameActive){const x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(x,y),moving=canWalk&&len>.15;
+ if(G.playing&&!offlinePaused&&!G.cine&&!G.minigameActive){const x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(x,y),moving=canWalk&&len>.15;
   if(canWalk){
    const h=hero.position,q=heroMotion,fp=!!G.firstPerson,sign=fp?-1:1,boost=clamp(Number(G.gameBuffs?.speedScale?.())||1,.35,3),injuryValue=Number(G.injury?.moveScale?.(hero)??1),injury=clamp(Number.isFinite(injuryValue)?injuryValue:1,.12,1);
    if(q.lastX!==null&&(Math.hypot(h.x-q.lastX,h.z-q.lastZ)>2.5||Math.abs(h.y-q.lastY)>1.4))clearHeroMotion();
@@ -285,7 +294,7 @@ function frame(now){const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.1,ela
    q.lastX=h.x;q.lastZ=h.z;q.lastY=h.y;q.phase+=actual*dt*(sprint?1.8:2.4);q.idle=q.speed<.12?q.idle+dt:0;
    walkH7(hero,q.speed>.09,t,9,{speed:q.speed,phase:q.phase,dt,sprint:sprint&&!water});
   }else if(!G.cinematicInputLocked()&&!G.car&&!G.ride&&!G.heroDown&&!G.ragdoll?.bodies?.has(hero)&&!G.doorBusy&&!G.fixtureBusy)walk(hero,false,t);
-  G.cameraYaw=yaw;G.cameraPitch=pitch;G.s.clock=advanceClock(G.s.clock,clockDt,G.s.settings?.mods?.fastClock);G.action=null;for(const f of G.hooks)f(dt,t);
+  G.cameraYaw=yaw;G.cameraPitch=pitch;G.s.clock=advanceClock(G.s.clock,clockDt,G.s.settings?.mods?.fastClock);G.action=null;worldTimers.tick(G.s,dt,(fn,id)=>frameHealth.hook(fn,'timer-'+id,[],now));for(let i=0;i<G.hooks.length;i++)frameHealth.hook(G.hooks[i],i,[dt,t],now);
   const side=G.side?.blips?.()[0],main=G.objective.at&&PLACES[G.objective.at],goal=side||main?.door||(Number.isFinite(G.objective.x)&&Number.isFinite(G.objective.z)?G.objective:null);beacon.visible=false;
   if((saveT+=dt)>8){saveT=0;save()}if((sayT-=dt)<0)$('say').hidden=true;
   $('act').textContent=G.ride?'Exit ride':G.action?.label?(G.action.label+(G.action.detail?' · '+G.action.detail:'')):'Action';
@@ -304,15 +313,16 @@ function frame(now){const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.1,ela
  }
  cull();
  // The same H7 details animate during regular play, physics, vehicle rides and live scenes.
- if((h7Scan-=dt)<=0){h7Scan=.4;const at=camera.position;nearH7=[];const candidates=new Set((G.people||[]).map(n=>n.g));for(const o of scene.children)if(o.h7)candidates.add(o);for(const o of candidates){if(!o?.h7||o===hero||!o.visible||!o.parent)continue;const p=o.getWorldPosition(h7Point);const near=Math.hypot(p.x-at.x,p.z-at.z)<(G.renderBudget?.limits?.actor||24)&&Math.abs(p.y-at.y)<8;if(near)nearH7.push(o);else for(const d of o.h7.detail)d.visible=false}}
+ if(!offlinePaused&&(h7Scan-=dt)<=0){h7Scan=.4;const at=camera.position;nearH7=[];const candidates=new Set((G.people||[]).map(n=>n.g));for(const o of scene.children)if(o.h7)candidates.add(o);for(const o of candidates){if(!o?.h7||o===hero||!o.visible||!o.parent)continue;const p=o.getWorldPosition(h7Point);const near=Math.hypot(p.x-at.x,p.z-at.z)<(G.renderBudget?.limits?.actor||24)&&Math.abs(p.y-at.y)<8;if(near)nearH7.push(o);else for(const d of o.h7.detail)d.visible=false}}
  const held=!G.car&&!G.ride&&!G.swim&&!G.heroDown&&!G.cinematicActive()&&G.s.weapon!=='Fists'?G.s.weapon:'';
- tickH7(hero,t,dt,{hero:true,held,strike:Math.max(0,(G.h7StrikeUntil||0)-t),shot:G.recoil||0,seated:!!(G.car||G.ride),look:canWalk&&!G.swim&&!G.range?.active?{yaw:angleDiff((G.firstPerson?yaw:yaw+Math.PI),hero.rotation.y),pitch:G.firstPerson?pitch:Math.min(.38,Math.max(-.32,-pitch*.35))}:null,motion:canWalk?heroMotion:null,aiming:!!G.aiming});for(const g of nearH7)tickH7(g,t,dt,{seated:g.parent?.isGroup&&g.parent!==scene&&g.legs.every(l=>l.rotation.x<-.9)});
- G.h7Time=t;G.firstPersonView?.update(dt,t);
+ if(!offlinePaused){tickH7(hero,t,dt,{hero:true,held,strike:Math.max(0,(G.h7StrikeUntil||0)-t),shot:G.recoil||0,seated:!!(G.car||G.ride),look:canWalk&&!G.swim&&!G.range?.active?{yaw:angleDiff((G.firstPerson?yaw:yaw+Math.PI),hero.rotation.y),pitch:G.firstPerson?pitch:Math.min(.38,Math.max(-.32,-pitch*.35))}:null,motion:canWalk?heroMotion:null,aiming:!!G.aiming});for(const g of nearH7)tickH7(g,t,dt,{seated:g.parent?.isGroup&&g.parent!==scene&&g.legs.every(l=>l.rotation.x<-.9)});
+ G.h7Time=t;G.firstPersonView?.update(dt,t)}
  // Third-person body visibility can be lost on a tight indoor camera fallback.
  // Treat intentional hiding as frame-local state; never reparent or revive actors.
  const showAvatar=shouldShowAvatar({playing:G.playing,firstPerson:G.firstPersonView?.active?.()&&!G.cinematicActive(),interiorEye,transit:!!G.metroRideActive?.()||!!G.airport?.tripActive,medical:!!G.emergencyServices?.playerWaiting&&G.hero.visible===false,switching:G.switchingWorld,cinematic:G.cinematicActive()});
  if(showAvatar&&hero.parent&&hero.visible===false){hero.visible=true;avatarRecoveries++}
- sea.material.map.offset.set(t*.009,t*.004);foam.material.opacity=.13+Math.sin(t*1.2)*.035;draw();requestAnimationFrame(frame)}
+ if(!offlinePaused){sea.material.map.offset.set(t*.009,t*.004);foam.material.opacity=.13+Math.sin(t*1.2)*.035}draw()}
+let frameSweep=0;function frame(now){frameHealth.frameStart(now);let delay=0;try{executeFrame(now);frameHealth.frameComplete(now);if(++frameSweep%180===0)frameHealth.clean(G.hooks)}catch(error){delay=frameHealth.frameFailed(error,now)}finally{if(delay>0)setTimeout(()=>requestAnimationFrame(frame),delay);else requestAnimationFrame(frame)}}
 /* ---------- performance: a phone cannot draw thousands of separate boxes ---------- */
 const governor=performanceGovernor();
 let batched=false,playT=0,drawAt=performance.now(),lastRender=-Infinity,slow=0,fast=0,ratio=Math.min(devicePixelRatio,1.1),qualityTarget=ratio;
@@ -327,7 +337,7 @@ function batch(){batched=true;const keep=new Set([...towers,...buildings.flatMap
  for(const g of new Set(statics)){const by=new Map();for(const m of g.children){if(!m.isMesh||m.isInstancedMesh||m.children.length||!m.visible||Array.isArray(m.material)||!m.material.isMeshStandardMaterial||m.material.transparent||m.userData.cityProp||m.userData.cityMeshAwaiting||keep.has(m))continue;const k=m.geometry.uuid+m.material.uuid;(by.get(k)||by.set(k,[]).get(k)).push(m)}
   for(const list of by.values()){if(list.length<3)continue;const inst=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);list.forEach((m,i)=>{m.updateMatrix();inst.setMatrixAt(i,m.matrix);g.remove(m)});inst.computeBoundingSphere();g.add(inst)}}}
 /* people and cars far from the camera are skipped for this frame only, so game logic is untouched */
-const skipped=[],savedSky=new T.Color(),savedFog=new T.Color();function draw(){const now=performance.now(),preference=G.s.settings?.frameRate||'Auto',interval=G.phoneOpen?1000/15:preference==='30 FPS'?1000/30:preference==='60 FPS'?1000/60:0;
+const skipped=[],savedSky=new T.Color(),savedFog=new T.Color();function draw(){const now=performance.now(),preference=G.s.settings?.frameRate||'Auto',interval=G.paused&&!G.onlineMode?1000/10:G.phoneOpen?1000/15:preference==='30 FPS'?1000/30:preference==='60 FPS'?1000/60:0;
  if(interval&&now-lastRender<interval-2)return;
  const ms=now-drawAt;drawAt=lastRender=now;governor.sample(ms,{active:G.playing&&!G.phoneOpen&&!G.paused&&!document.hidden,cap:preference==='30 FPS'?30:60});
  if(G.playing&&!batched&&(playT+=Math.min(ms,100))>2500)batch();

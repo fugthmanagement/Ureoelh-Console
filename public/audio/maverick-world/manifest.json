@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "tracks": [
+    {
+      "style": "street",
+      "title": "Sidewalk Signal",
+      "bpm": 94,
+      "duration": 20.426,
+      "file": "street.mp3",
+      "bytes": 128903,
+      "sha256": "c5273aeeb337b634db28db9c66a38b36bb49a4e2cc61fa9b18e4cc39d4509e97",
+      "license": "CC0-1.0",
+      "source": "Original procedural instrumental; no samples, no external music."
+    },
+    {
+      "style": "house",
+      "title": "Neon Current",
+      "bpm": 118,
+      "duration": 16.271,
+      "file": "house.mp3",
+      "bytes": 107844,
+      "sha256": "5376c08a82b864fec3f943de28cac6ed7782183cfda919504e60ecbefd03d757",
+      "license": "CC0-1.0",
+      "source": "Original procedural instrumental; no samples, no external music."
+    },
+    {
+      "style": "beach",
+      "title": "Lantern Breeze",
+      "bpm": 102,
+      "duration": 18.824,
+      "file": "beach.mp3",
+      "bytes": 122636,
+      "sha256": "a8b9797e86c8540c4bbe05eecac116cc024215502d196a58d427666958f1668d",
+      "license": "CC0-1.0",
+      "source": "Original procedural instrumental; no samples, no external music."
+    }
+  ]
+}

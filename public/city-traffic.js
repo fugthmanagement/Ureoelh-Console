@@ -1,9 +1,9 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=313';
-import {equipSiren,setSiren,activeSiren,audibleSignal,responseSiren} from './city-siren-core.js?v=313';
-import {driverMood,noteDriverFrustration} from './city-driver-mood-core.js?v=313';
+import {G} from './city3d.js?v=314';
+import {equipSiren,setSiren,activeSiren,audibleSignal,responseSiren} from './city-siren-core.js?v=314';
+import {driverMood,noteDriverFrustration} from './city-driver-mood-core.js?v=314';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);
@@ -231,7 +231,7 @@ function yieldForSignal(c,to,dt,vehicles){if(activeSiren(c)||c.parked&&c!==G.rid
  const target={x:road.q.x+fz*sign*5.7+fx*2.5,z:road.q.z-fx*sign*5.7+fz*2.5,y:p.y};const travelYaw=Math.atan2(target.x-p.x,target.z-p.z);y=c.sirenYield={emitter:v,target,yaw:travelYaw};}
  if(dist(p,y.target)<.35)return wait(c,'siren-yield',dt);const forward=Math.atan2(y.target.x-p.x,y.target.z-p.z);if(!segmentClear(c,p,y.target,vehicles)||!poseClear(c,y.target,y.yaw))return wait(c,'siren-yield',dt);
  const n=Math.min(dist(p,y.target),dt*3.5),raw={x:p.x+Math.sin(forward)*n,z:p.z+Math.cos(forward)*n,y:p.y},step=sweepVehicle(c,p,raw,vehicles,{yaw:forward,impact:0});if(step.blocked)return wait(c,'siren-yield',dt);const actual=dist(p,step);p.x=step.x;p.z=step.z;p.y=G.landHeight?.(p.x,p.z)??p.y;c.g.rotation.y=forward;c.roll=actual/Math.max(dt,.001);c.trafficWaitReason='siren-yield';return 'waiting'}
-function stepVehicle(c,to,dt,speed=12,{emergency=false,points=[]}={}){const p=c.g.position,vehicles=[...(G.cars||[]),...(G.trafficPolice||[]),...(G.emergencyServices?.vehicles||[])];
+function stepVehicle(c,to,dt,speed=12,{emergency=false,points=[]}={}){G.vehicleLights?.route(c,to,points,speed);const p=c.g.position,vehicles=[...(G.cars||[]),...(G.trafficPolice||[]),...(G.emergencyServices?.vehicles||[])];
  if(c.sunk||c.sinking||!dry(p.x,p.z))return wait(c,'blocked',dt,'blocked');if(c.policeHold>0&&!emergency)return wait(c,'police',dt);const yielded=yieldForSignal(c,to,dt,vehicles);if(yielded)return yielded;
  const id=key(to);if(c.localBypass?.id!==id)c.localBypass=null;let detour=c.localBypass,goal=detour?.pts[0]||to,d=dist(p,goal);
  if(d<.35){if(detour){detour.pts.shift();if(!detour.pts.length){c.localBypass=null;if(detour.skip)return 'arrived'}return 'moving'}c.trafficWaitReason=null;c.trafficWait=0;return 'arrived'}
@@ -240,8 +240,8 @@ function stepVehicle(c,to,dt,speed=12,{emergency=false,points=[]}={}){const p=c.
  // if the light changes. Wait for an actual crossing pedestrian, not a mere
  // camera-proximity trigger or a resident upstairs.
  const risk=pedestrianRisk(p,yaw,Math.max(4,Math.min(12,3+speed*.46)));if(risk){const late=!detour&&risk.f<1.65&&Math.abs(c.roll||0)>7;if(!late)return wait(c,'pedestrian',dt);speed=Math.max(0,Math.abs(c.roll)-18*dt);if(speed<5)return wait(c,'pedestrian',dt)}
- const block=aheadBlock(c,p,yaw,vehicles,Math.min(near,d));if(block){const gap=c.kind?.bike?2.6:4.15;
-  const mayBypass=!detour&&(block.kind==='obstacle'||block.kind==='waiting'&&(c.trafficWait||0)>2.3&&!!signalAt(p));
+ const block=aheadBlock(c,p,yaw,vehicles,Math.min(near,d));if(block){const other=block.vehicle,shape=other?envelope(other):null,angle=other?other.g.rotation.y-yaw:0,gap=envelope(c).l+(shape?shape.l*Math.abs(Math.cos(angle))+shape.w*Math.abs(Math.sin(angle)):1.1)+.65;
+  const mayBypass=!detour&&(block.kind==='obstacle'||block.kind==='waiting'&&((c.trafficWait||0)>2.3&&!!signalAt(p)||(c.trafficWait||0)>3.5&&Math.abs(block.vehicle?.roll||block.vehicle?.v||0)<.75&&!['signal','stop-sign','pedestrian','pedestrian-crossing','police','siren-yield'].includes(block.vehicle?.trafficWaitReason)&&!approach(p,yaw)));
   if(mayBypass){let target=to,skip=false;if(dist(p,to)<block.f+3.1&&Array.isArray(points)&&points.length>1){const ahead=points[1],len=dist(p,to)||1,far=dist(p,ahead),dx=to.x-p.x,dz=to.z-p.z;if(far>block.f+4&&((ahead.x-p.x)*dx+(ahead.z-p.z)*dz)/(far*len)>.95){target=ahead;skip=true}}const pts=bypass(c,p,target,block,vehicles);if(pts){c.localBypass={id,pts,skip};return wait(c,'detour',dt,'moving')}}
   if(block.kind!=='waiting'){if(detour)c.localBypass=null;return wait(c,block.kind,dt,block.kind)}
   speed=Math.min(speed,Math.max(0,(block.f-gap)*2));if(speed<.4)return wait(c,'vehicle',dt)

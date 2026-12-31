@@ -1,15 +1,15 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=313';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=313';
-import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=313';
+import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=314';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=314';
+import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=314';
 import {taskFor,setTask,advanceTask,terminal,taskTarget} from './cardinal-actor-tasks.js?v=3';
-import './city-dialogue.js?v=313';
-import {weatherAt,sunlight} from './city-calendar.js?v=313';
-import {installLocalWeather} from './city-weather-local.js?v=313';
-import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=313';
-import {installVenueLife} from './city-venue-life.js?v=313';
-import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=313';
+import './city-dialogue.js?v=314';
+import {weatherAt,sunlight} from './city-calendar.js?v=314';
+import {installLocalWeather} from './city-weather-local.js?v=314';
+import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=314';
+import {installVenueLife} from './city-venue-life.js?v=314';
+import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=314';
 const rnd=(a,b)=>a+Math.random()*(b-a),ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
@@ -89,6 +89,13 @@ function taskDecision(n,h,wet,offscreen=false){
  const meeting=G.homeLife?.pendingMeetup(n);if(meeting)return setTask(m,n.rid,{...meeting,kind:'social',scope:'activity',deferred:offscreen},c);
  if(old?.target.legacyGrocery&&!terminal(old)&&c>=old.startedAt&&c-old.startedAt<160)return old;
  const key='routine:'+scheduleAt(c);
+ // Existing leisure routines may take a local scenic detour when a real
+ // nearby opportunity appears. Keep it through routing, never interrupt
+ // work, appointments or safety; offscreen residents cannot take photos.
+ if(old?.kind==='photo'&&!terminal(old)&&c>=old.startedAt&&c-old.startedAt<100)return old;
+ const shift=n.record.shiftStart,end=n.record.shiftEnd,onShift=shift<end?h>=shift&&h<end:h>=shift||h<end,leisure=!onShift&&h>=6&&h<23&&!wet;
+ if(!offscreen&&leisure&&(!old||terminal(old)||['deferred','planned'].includes(old.phase)&&['social','errands'].includes(old.kind))){const photo=G.social?.opportunityFor?.(n);if(photo){m.lastSceneryAttemptAt=c;return setTask(m,n.rid,{key:'photo:'+scheduleAt(c)+':'+photo.photoSiteId,kind:'photo',scope:'activity',target:photo,engine:'GOAP',replacedBy:'superseded'},c)}}
+
  // An interrupted, still-unfinished commute can continue through hour/day
  // changes. It is only superseded by a real higher-priority event or expiry.
  if(old?.scope==='routine'&&(old.key===key||!terminal(old)&&c>=old.startedAt&&c-old.startedAt<160))return old;
@@ -129,6 +136,7 @@ function completeArrival(n,t){
  const m=G.population.memory(n.rid),p=n.g.position,c=G.s.clock;
  if(!t||terminal(t)||t.id!==n.taskId||Math.hypot(p.x-t.target.x,p.z-t.target.z)>=2)return false;
  recordLocation(n);
+ if(t.kind==='photo'){const ok=G.social?.captureOpportunity?.(n,t.target,t.id);return settle(n,t,ok?'completed':'failed',ok?'photographed':'interrupted')}
  if(t.target.buildingId||t.target.meetupId){
   if(G.homeLife?.arrival(n,t))return true;
   // A doorstep arrival is not an apartment arrival. Keep the task pending

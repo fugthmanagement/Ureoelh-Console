@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import {RECREATION_BOATS,recreationPose,recreationHullClear,createRecreationState,advanceRecreation,recreationalObstacle} from '../public/city-recreation-boat-core.js';
+import {waterDomain,hullClear} from '../public/city-boat-core.js';
+import {inWorld,waterDepthAt} from '../public/city-county-terrain-core.js';
+const wet=(w,x,z)=>waterDomain(w,x,z)&&(inWorld(x,z)?waterDepthAt(x,z)>.52:w==='coast'&&z>252&&z<=515&&x>=-1540&&x<=410);
+const states=createRecreationState(),anchored=states[0],moving=states[1],initial={...moving.pose};for(const r of states){assert.ok(recreationHullClear(r.spec,r.pose,wet),r.id);for(let t=0;t<=Math.max(r.spec.period||0,1);t+=.25)assert.ok(recreationHullClear(r.spec,recreationPose(r.spec,t),wet),r.id+' dry route '+t)}
+for(let i=0;i<500;i++)for(const r of states)advanceRecreation(r,.1,wet,states.filter(v=>v!==r).map(recreationalObstacle));assert.deepEqual(anchored.pose,recreationPose(anchored.spec,0));assert.ok(Math.hypot(moving.pose.x-initial.x,moving.pose.z-initial.z)>4);const before={...moving.pose};advanceRecreation(moving,.1,wet,[{x:before.x,z:before.z,radius:1.8}]);assert.equal(moving.waiting,true);assert.equal(moving.pose.x,before.x);assert.equal(moving.pose.z,before.z);assert.equal(moving.pose.speed,0);advanceRecreation(moving,.1,wet,[]);assert.equal(moving.waiting,false);assert.notEqual(moving.pose.x,before.x);assert.equal(hullClear({x:anchored.pose.x,z:anchored.pose.z},0,'coast',wet,[recreationalObstacle(anchored)]),false);
+console.log('PASS 3 physically wet recreation routes incl anchored yacht, cruising loop, swept obstruction stop/restart and compatible player hull clearance');

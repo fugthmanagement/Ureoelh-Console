@@ -1,10 +1,11 @@
-import {createUmbrella,sampleUmbrella} from './city-umbrella.js?v=313';
+import './city-vehicle-fx.js?v=314';
+import {createUmbrella,sampleUmbrella} from './city-umbrella.js?v=314';
 // H7 embodied first-person view: the same anatomical arm builder, two-bone
 // joints, actual gait/strike state, and camera grip anchors for game props.
 import * as T from './vendor/three.module.js';
-import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=313';
-import {makeH7ViewArms,reachH7View} from './city-h7.js?v=313';
-import {G,save,say,panel} from './city3d.js?v=313';
+import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=314';
+import {makeH7ViewArms,reachH7View} from './city-h7.js?v=314';
+import {G,save,say,panel} from './city3d.js?v=314';
 const button=document.createElement('button');button.id='cityViewToggle';button.textContent='1P';button.title='Toggle first-person / third-person view';
 button.style.cssText='position:fixed;right:12px;top:54px;z-index:7;min-width:58px;height:42px;border-radius:12px;background:#071a2bef;border:1px solid #39e8ff;color:#fff;font:800 13px system-ui';document.body.append(button);
 const mirrorButton=document.createElement('button');mirrorButton.id='cityVehicleMirror';mirrorButton.textContent='🪞 Car mirror';mirrorButton.hidden=true;mirrorButton.title='Use the vanity mirror while safely seated and stopped';document.body.append(mirrorButton);
@@ -59,11 +60,12 @@ function propPose(t){
  rig.position.set(0,0,0);rig.rotation.set(0,0,0);
  if(vehicle){model.visible=false;const cameraYaw=G.cameraYaw??c.g.rotation.y,angle=deltaAngle(cameraYaw,c.g.rotation.y);
   if(!cabin||Math.abs(angle)>.9){rig.visible=false;return}
-  if(G.car===c){const tilt=(c.st||0)*.36;const points=[V(-.145*Math.cos(tilt),-.145*Math.sin(tilt),0),V(.145*Math.cos(tilt),.145*Math.sin(tilt),0)];
-   for(let i=0;i<2;i++){const p=cabin.group.localToWorld(points[i].add(cabin.wheel.position)),grip=rig.worldToLocal(p);const shoulder=V(i?.28:-.28,-.43,.03);aimArm(i,shoulder,grip,V(0,-.22,-.98).normalize(),.7)}
+  if(G.car===c){const motion=G.vehicleFeedback?.motion(c),reverse=motion?.reverse||0,theta=Math.PI-reverse*.8;const points=[V(.145*Math.cos(theta),.145*Math.sin(theta),0),V(.145,0,0)];
+   for(let i=0;i<2;i++){const p=cabin.wheel.localToWorld(points[i]),shift=cabin.group.localToWorld(V(-.04,cabin.wheel.position.y-.12,.16));if(i&&reverse>.01)p.lerp(shift,reverse);const grip=rig.worldToLocal(p),shoulder=V(i?.28:-.28,-.43,.03);aimArm(i,shoulder,grip,V(0,-.22,-.98).normalize(),i&&reverse>.45?.38:.7)}
   }else{for(let i=0;i<2;i++){aimArm(i,V(i?.28:-.28,-.42,.05),V(i?.25:-.25,-.27,-.37),V(0,-.25,-.97).normalize(),.22)}}
   leftMarker.position.copy(gripPoint(0));handMarker.position.copy(gripPoint(1));return;
  }
+ if(c?.kind?.bike){model.visible=false;const angle=deltaAngle(G.cameraYaw??c.g.rotation.y,c.g.rotation.y);if(G.car!==c||Math.abs(angle)>1){rig.visible=false;return}const targets=G.vehicleFeedback?.bikeGrips(c);if(!targets){rig.visible=false;return}for(let i=0;i<2;i++){const shoulder=rig.worldToLocal(G.hero.h7.arms[i].g.getWorldPosition(V())),grip=rig.worldToLocal(targets[i]);aimArm(i,shoulder,grip,V(0,-.20,-.98).normalize(),.82)}leftMarker.position.copy(gripPoint(0));handMarker.position.copy(gripPoint(1));return}
  const strike=Math.max(0,Math.min(1,(t-strikeAt)/.34)),pulse=t-strikeAt<.34?Math.sin(Math.PI*strike):0;
  const hPose=G.hero.h7?.poseUntil>t?G.hero.h7.pose:'idle',inspectionIdle=G.hero.h7?.idleInspection||0,stretchIdle=G.hero.h7?.idleStretch||0;
  for(let i=0;i<2;i++){
@@ -128,7 +130,7 @@ function updateMirror(q){const m=q.mirror;if(!m||!m.mesh.parent)return;
  m.mesh.position.copy(center);m.mesh.scale.set(fold?1.62:1,fold?1.8:1,1);
  m.mesh.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(aim,center,up));
  q.frame.position.copy(center).add(V(0,0,.018));q.frame.quaternion.copy(m.mesh.quaternion);q.frame.scale.copy(m.mesh.scale);
- q.wheel.rotation.z=(c.st||0)*.36;
+ q.wheel.rotation.z=G.vehicleFeedback?.motion(c)?.wheel??(c.st||0)*.36;
 }
 function openMirror(){const c=seated();if(!parked(c)||!cabin?.mirror)return say('Stop safely in first-person before using the car mirror.',2),false;
  inspectCar=c;inspectMirrorId=cabin.mirror.id;

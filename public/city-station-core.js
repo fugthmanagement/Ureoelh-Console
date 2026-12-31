@@ -18,7 +18,7 @@ export function startBooking(save,record,options=0){
  // Numeric fee path is preserved for legacy save migration / old callers;
  // new bookings always use the explicit game-offense quotation.
  if(options&&typeof options==='object'){booking.bail=quoteGameBail(record,options.offense||record.offense||{});record.bail={...booking.bail}}
- record.bookingId=id;record.station='Maverick Central Police';record.status='booked';record.cell=cell;save.stationCustody=booking;return booking
+ const station=options&&typeof options==='object'?options.station:null;if(station?.id&&station?.name){booking.stationId=String(station.id);booking.stationName=String(station.name)}record.bookingId=id;record.station=booking.stationName||'Maverick Central Police';if(booking.stationId)record.stationId=booking.stationId;record.status='booked';record.cell=cell;save.stationCustody=booking;return booking
 }
 const pending=save=>save.stationCustody?.state==='held'&&save.stationCustody.bail?.status==='pending'?save.stationCustody:null;
 const debts=save=>save.gameBailDebts??=[];

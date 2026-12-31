@@ -1,8 +1,8 @@
 // Drivers and riders react to what happens to them: get up, check the damage, speak, get back on.
 // One small state machine per person, using the same driver mesh and resident identity throughout.
 import * as T from './vendor/three.module.js';
-import {G,move,walk,say,save} from './city3d.js?v=313';
-import {cars} from './city-cars.js?v=313';
+import {G,move,walk,say,save} from './city3d.js?v=314';
+import {cars} from './city-cars.js?v=314';
 const active=[],recent=new WeakMap(),photos=[];let saveState=G.s;
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const COLOURS={'#c4323f':'Red','#2f6fd0':'Blue','#e0b030':'Gold','#1f9b8b':'Teal','#7a3fa0':'Purple','#d8d8e0':'White','#222831':'Black','#d5d5d6':'Silver','#397479':'Green','#646b78':'Grey','#e4bd35':'Yellow'};
@@ -56,22 +56,22 @@ function onTraffic(e){if(e.kind!=='collision')return;const other=e.other;if(!oth
 // Photographs are of fictional game characters, not a device camera. React only to a nearby
 // unobstructed subject in the rendered frame; tourists, cautious or irritated people behave differently.
 const point=new T.Vector3();
-function photoSubject(){
+function photoSubject(camera=G.camera){
  if(!G.playing||G.cine||G.heroDown||G.car||G.ride)return null;
- G.camera.updateMatrixWorld(true);
+ camera.updateMatrixWorld(true);
  const h=G.hero.position;let best=null,score=Infinity;
  for(const n of G.people||[]){
   if(!n.g?.parent||n.g.parent!==G.scene||n.g.visible===false||n.down||n.angry||n.cop||n.officer||n.vehicle||n.crew||
      n.activityOverride&&n.activityOverride!=='photo-reaction'||n.encounterId||n.calling||n.squat&&n.activityOverride!=='photo-reaction')continue;
   const p=n.g.position,d=flat(h,p);if(d>12||d<.6||!G.los(h,p))continue;
-  point.set(p.x,p.y+1.2,p.z).project(G.camera);
+  point.set(p.x,p.y+1.2,p.z).project(camera);
   if(point.z>1||point.z<-1||Math.abs(point.x)>.74||Math.abs(point.y)>.82)continue;
   const rank=Math.hypot(point.x,point.y)+d*.022;if(rank<score){score=rank;best=n}
  }
  return best;
 }
-function capturePhoto(){
- const n=photoSubject();if(!n)return null;
+function capturePhoto(camera=G.camera){
+ const n=photoSubject(camera);if(!n)return null;
  const record=n.record||G.population?.forMesh(n.g),traits=record?.traits||{},id=record?.id??n.rid;
  let a=photos.find(x=>x.n===n);const repeated=!!a;
  const attitude=repeated?'object':(traits.social??.5)>.66?'pose':(traits.caution??.5)>.58?'avoid':(traits.patience??.5)<.4?'object':'ignore';

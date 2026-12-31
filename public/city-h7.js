@@ -1,8 +1,9 @@
 // H7 (Humanoid Seven): one authored, articulated block rig for every City resident.
 // All geometry is procedural primitive geometry; no imported character files or fallback avatars.
+import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=314';
 import * as T from './vendor/three.module.js';
-import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=313';
-import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=313';
+import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=314';
+import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=314';
 export {H7_FACE_VARIANTS};
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),portraitMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.83});
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
@@ -104,6 +105,8 @@ export function poseH7(g,pose,t=0,strength=1,duration=.24){
 }
 export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seated=false,look=null,motion=null,aiming=false}={}){
  const r=g?.h7;if(!r)return;
+ if(!hero)clearActivityPose(g);
+ const drive=seated&&g.userData.cityVehicleSeat?.role==='driver'?g.userData.cityDrivePose:null;if(!drive&&r.driveActive){r.driveActive=false;for(const [i,a] of r.arms.entries()){a.g.position.set(i?.40:-.40,1.65,0);a.g.rotation.set(0,0,0);a.elbow.rotation.set(0,0,0);a.wrist.rotation.set(0,0,0)}r.head.rotation.set(0,0,0)}
  const world=g.getWorldPosition(_v),m=clamp(Math.hypot(world.x-r.lastX,world.z-r.lastZ)/Math.max(dt,.016),0,15);
  const yaw=g.rotation.y,dy=Math.atan2(Math.sin(yaw-r.lastYaw),Math.cos(yaw-r.lastYaw));
  r.velocity+=(m-r.velocity)*Math.min(1,dt*7);r.turn+=(clamp(dy/Math.max(dt,.016),-7,7)-r.turn)*Math.min(1,dt*8);
@@ -117,7 +120,7 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
   const a=r.arms[i],l=r.legs[i],right=i===1,grip=held&&(right||['Uzi','SMG','Shotgun','Carbine'].includes(held));
   if(fixture){const seat=explicit==='fixture-sit'||explicit==='fixture-rest',wash=explicit==='fixture-wash',drink=explicit==='fixture-drink';l.g.rotation.x=seat?-1.1:0;l.knee.rotation.x=seat?1.38:.12;l.ankle.rotation.x=seat?-.22:0;a.g.rotation.x=seat?-.40:wash?-.72:drink&&right?-1.05:right?-.62:0;a.elbow.rotation.x=seat?-.28:wash?-1.05:drink&&right?-1.35:right?-.58:0;a.wrist.rotation.x=wash?.16*Math.sin(t*9):0;if(explicit==='fixture-sit'&&Number.isFinite(g.userData.fixtureSeatY))g.position.y=g.userData.fixtureSeatY}
   else if(restroom){const sitting=explicit==='restroom-seated';l.g.rotation.x=sitting?-.66:0;l.knee.rotation.x=sitting?1.3:.08;l.ankle.rotation.x=sitting?-.35:0;a.g.rotation.x=sitting?-.34:(right?-.20:0);a.elbow.rotation.x=-.40;a.wrist.rotation.x=0}
-  else if(seated){l.knee.rotation.x=1.42;l.ankle.rotation.x=-.2;l.toe.rotation.x=0;a.elbow.rotation.x=-.46}
+  else if(seated){const bike=g.userData.cityVehicleSeat?.bike;l.g.rotation.x=bike?-1.03:-1.4;l.g.rotation.z=bike?(right?1:-1)*.44:0;l.knee.rotation.x=bike?1.68:1.42;l.ankle.rotation.x=bike?-.60:-.2;l.toe.rotation.x=0;a.elbow.rotation.x=-.46;if(bike&&!drive)r.head.rotation.x=-g.rotation.x*.82}
   else if(explicit==='stomp'){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),lift=Math.sin(Math.PI*k);l.g.rotation.x=right?-.78*lift:.04;l.knee.rotation.x=right?1.05*lift:.10;l.ankle.rotation.x=right?-.25*lift:0;a.g.rotation.x=-.18*lift;a.elbow.rotation.x=-.25*lift}
   else if(['melee-punch','melee-prop','knife-swing'].includes(explicit)){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),arc=Math.sin(Math.PI*k);a.g.rotation.x=right?-.38-1.25*arc:-.18;a.elbow.rotation.x=right?-.55*(1-arc):-.18;a.wrist.rotation.x=right?.14*arc:0}
   else if(door){a.elbow.rotation.x=i===doorSide?(forearm?-.54-force*.45:-.13-force*.21):0;a.wrist.rotation.x=i===doorSide?(forearm?.14:-.12-force*.20):0;}
@@ -147,6 +150,8 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
   if(free&&!held){for(const [i,a] of r.arms.entries()){a.g.rotation.z=(i?1:-1)*stretch*.55;a.g.rotation.x-=stretch*.42;a.elbow.rotation.x-=stretch*.45}}
   if(free&&held&&inspect){const a=r.arms[1];a.g.rotation.x-=inspect*.20;a.elbow.rotation.x-=inspect*.28}
  }
+ if(drive)applyH7DrivePose(g,drive);
+ if(!hero&&g.userData.worldActivityPose)applyActivityPose(g,t,seated);
  if(!near)return;
  // A tiny outward-only morph preserves scalp roots and the visible face.
  const loosen=r.profile.hairStyle==='Tied-back dreads'?.28:r.profile.hairStyle==='Half-up dreads'?.52:1;
@@ -195,3 +200,7 @@ export function reachH7View(rig,index,{shoulder,wrist,pole=null,handAxis=null,cu
  a.thumb.rotation.x=-.71*curl;a.thumbTip.rotation.x=-.85*curl;
  return true;
 }
+
+// Vehicle grip targets are in this actor's local rig, so the actual articulated
+// shoulders and hands work for compact seat scales and human NPC passengers.
+export function applyH7DrivePose(g,p){const r=g?.h7;if(!r||!p?.grips)return false;r.driveActive=true;for(let i=0;i<2;i++){const side=i?1:-1,grip=new T.Vector3(...p.grips[i]),axis=new T.Vector3(0,p.bike?-.30:-.12,.99).normalize();reachH7View(r,i,{shoulder:new T.Vector3(side*.40,1.65,0),wrist:grip.addScaledVector(axis,-.082),pole:new T.Vector3(side*.5,-.86,.08),handAxis:axis,curl:i===1&&p.reverse>.45?.38:.78})}r.head.rotation.y=-Math.min(p.bike?.52:1.15,Number(p.reverse)||0)*(p.bike?.48:1.05);r.head.rotation.x=p.bike?-g.rotation.x*.9:(Number(p.reverse)||0)*.04;return true}

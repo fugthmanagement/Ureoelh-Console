@@ -30,7 +30,7 @@ export async function character(rig,id,{height=2.2,hide=null,yaw=0}={}){const g=
 /* a car body drawn over a box car; front wheels decide which way it faces */
 export async function vehicle(group,id,{length=4.4}={}){const g=await load(id);if(!g||group.userData.skin)return group.userData.skin;const root=g.scene.clone(true);root.updateMatrixWorld(true);
  const all=new T.Box3().setFromObject(root),c=all.getCenter(new T.Vector3()),size=all.getSize(new T.Vector3()),front=new T.Vector3();let n=0;root.traverse(o=>{if(/front/i.test(o.name)){front.add(new T.Box3().setFromObject(o).getCenter(new T.Vector3()));n++}});
- const {wrap,hold}=fit(root,length,'z');if(n){front.divideScalar(n).sub(c);hold.rotation.y=-Math.atan2(front.x,front.z)}else if(size.x>size.z)hold.rotation.y=Math.PI/2;
+ const {wrap,hold}=fit(root,length,'z');if(n){front.divideScalar(n).sub(c);hold.rotation.y=-Math.atan2(front.x,front.z)}else if(id==='city/moto')hold.rotation.y=Math.PI;else if(size.x>size.z)hold.rotation.y=Math.PI/2;
  const boxes=group.children.filter(o=>o.isMesh);group.add(wrap);show(boxes,false);let shown=true;
  const skin={id,wrap,visible(v){if(v===shown)return;shown=v;wrap.visible=v;show(boxes,!v)}};group.userData.skin=skin;return skin}
 export const pick=(role,seed)=>SKINS[role][Math.abs(seed|0)%SKINS[role].length];

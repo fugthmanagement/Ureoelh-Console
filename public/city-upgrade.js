@@ -1,7 +1,7 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=313';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=314';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
@@ -39,7 +39,7 @@ function police(dt,t){if(!ticket)return;if(G.wanted>0)return dropCop();if(!ticke
  const p=ticket.cop.position,dx=h().x-p.x,dz=h().z-p.z,d=Math.hypot(dx,dz);ticket.cop.rotation.y=Math.atan2(dx,dz);ticket.time-=dt;
  if(d>45||G.car&&Math.abs(G.car.v)>10){const why=ticket.why;dropCop();say('You fled a citation. That is a warrant.',4);return crime?.(1,'Evading: '+why)}
  if(d>2){move(p,dx/d*(d>12?6:3.5)*dt,dz/d*(d>12?6:3.5)*dt);walk(ticket.cop,true,t);if(ticket.time<0){p.set(h().x+1.5,0,h().z)}return}
- walk(ticket.cop,false,t);const k=ticket;if(k.asked)return;k.asked=true;panel('Citation',`Officer: "${k.why} That is a $${k.fine} ticket."`,[[`Pay $${k.fine}`,()=>{if(S().cash>=k.fine){S().cash-=k.fine;say('Paid. Stay out of trouble.')}else{S().debt=(S().debt||0)+k.fine;say('Added to what you owe.')}dropCop()}],['Sign the ticket (pay later)',()=>{S().debt=(S().debt||0)+k.fine;dropCop();say('Ticket signed.')}]]);k.later=setTimeout(()=>{if(ticket===k)k.asked=false},8000)}
+ walk(ticket.cop,false,t);const k=ticket;if(k.asked)return;k.asked=true;panel('Citation',`Officer: "${k.why} That is a $${k.fine} ticket."`,[[`Pay $${k.fine}`,()=>{if(S().cash>=k.fine){S().cash-=k.fine;say('Paid. Stay out of trouble.')}else{S().debt=(S().debt||0)+k.fine;say('Added to what you owe.')}dropCop()}],['Sign the ticket (pay later)',()=>{S().debt=(S().debt||0)+k.fine;dropCop();say('Ticket signed.')}]]);k.later=G.deferWorld?.(8000,()=>{if(ticket===k)k.asked=false})}
 
 /* ---------- walk-in counters and the diner ---------- */
 const unit=new T.BoxGeometry(1,1,1),mats={},bx=(p,c,x,y,z,w,hh,d)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(w,hh,d);p.add(m);return m};

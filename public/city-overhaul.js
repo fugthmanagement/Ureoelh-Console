@@ -1,13 +1,14 @@
 // Maverick City immersion pass: animated doors, staffed named interiors, interaction repair, and mod effects.
 import * as T from './vendor/three.module.js';
-import {PHONE_MODELS} from './city-device-core.js?v=313';
-import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=313';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=313';
-import {fitCityProp} from './city-models.js?v=313';
-import {authorHospital} from './city-hospital.js?v=313';
-import {installStoreRooms} from './city-store-rooms.js?v=313';
-import {authorCountyProperty} from './city-county-property.js?v=313';
-import {authorStation} from './city-station.js?v=313';
+import {PHONE_MODELS} from './city-device-core.js?v=314';
+import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=314';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=314';
+import {fitCityProp} from './city-models.js?v=314';
+import {authorHospital} from './city-hospital.js?v=314';
+import {installStoreRooms} from './city-store-rooms.js?v=314';
+import {authorCountyProperty} from './city-county-property.js?v=314';
+import {installRuralServices} from './city-rural-services.js?v=314';
+import {authorStation} from './city-station.js?v=314';
 const S=()=>G.s,box=new T.BoxGeometry(1,1,1),mats=new Map();
 const material=(c,emissive=false)=>{const k=c+emissive;if(!mats.has(k))mats.set(k,emissive?new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.7,roughness:.45}):new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(k)};
 const mesh=(g,c,x,y,z,sx,sy,sz,glow=false)=>{const m=new T.Mesh(box,material(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
@@ -160,6 +161,7 @@ G.hooks.push((dt,t)=>{
  for(const id of namedIds){const p=PLACES[id],d=Math.hypot(h.x-p.door.x,h.z-p.door.z);if(d<4.8){G.namedDoorAction=G.action={label:'Open '+p.name,run:()=>enterPlace(id),__doorWrapped:true};return}}
 
 });
+installRuralServices(G,{panel,say,save,rooms});
 const phoneBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='📱');
 if(phoneBtn)phoneBtn.onclick=()=>{if(!G.playing)return;if(!S().phone)G.oldPhone?.();else if(G.hustle?.open)G.hustle.open();else panel('Phone','Your apps are loading.',(G.phoneApps||[]).map(([i,n,c,fn])=>[n,fn]))};
 const style=document.createElement('style');style.textContent='#panel{z-index:60;pointer-events:auto}#panel button{pointer-events:auto}#mvpause{z-index:70}';document.head.append(style);

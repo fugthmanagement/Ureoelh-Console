@@ -68,6 +68,14 @@ jobs:
       - run: node tests/city-county-terrain.mjs
       - run: node tests/city-wildlife-core.mjs
       - run: node tests/city-sfx-core.mjs
+      - run: node tests/city-world-activity-core.mjs
+      - run: node tests/city-dialer-core.mjs
+      - run: node tests/city-ashen-airstrip.mjs
+      - run: node tests/city-frame-health.mjs
+      - run: node tests/city-social-witness.mjs
+      - run: node tests/city-vehicle-lights.mjs
+      - run: node tests/city-vehicle-fx-core.mjs
+      - run: node tests/city-recreation-boats.mjs
       - run: node tests/city-dispatch-handoff.cjs
       - run: node tests/city-siren-core.mjs
       - run: node tests/city-county-towns.mjs

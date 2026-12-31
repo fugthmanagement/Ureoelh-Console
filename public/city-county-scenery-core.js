@@ -1,7 +1,7 @@
 // Deterministic cosmetic near-ground scenery. Heightfield, roads, collider and
 // biome registry stay authoritative; visual meadow patches don't alter physics.
-import {tileAt,biomeAt,heightAt,waterDepthAt,nearestCountyRoad,COUNTY_FACILITIES,airfieldAt,WATER_LEVEL} from './city-county-terrain-core.js?v=313';
-import {townAt} from './city-county-towns-core.js?v=313';
+import {tileAt,biomeAt,heightAt,waterDepthAt,nearestCountyRoad,COUNTY_FACILITIES,airfieldAt,WATER_LEVEL} from './city-county-terrain-core.js?v=314';
+import {townAt} from './city-county-towns-core.js?v=314';
 export const CELL=12,CACHE_CAP=96;
 export const SCENERY_TIERS=Object.freeze([
  {radius:46,grass:840,flower:118,fern:100,reed:140,pad:34},
