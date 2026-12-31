@@ -1,7 +1,7 @@
 // One three-page wheel: equipment, backpack and the fictional city economy.
-import {WEAPON_CATEGORIES,weaponProfile,ownedCategory} from './city-weapon-catalog.js?v=316';
-import {G,say,save,panel} from './city3d.js?v=316';
-import {BANKS,COMPANIES,wallet,totals,openAccount,transfer,trade,marketEvent,paymentSources,chargePayment,refundPayment,paymentReceipts,bankTransfer,contactBank,familyBank,isFamilyContact,migrateFamilyContacts,transferContact,accountFeeMonth} from './city-economy.js?v=316';
+import {WEAPON_CATEGORIES,weaponProfile,ownedCategory} from './city-weapon-catalog.js?v=317';
+import {G,say,save,panel} from './city3d.js?v=317';
+import {BANKS,COMPANIES,wallet,totals,openAccount,transfer,trade,marketEvent,paymentSources,chargePayment,refundPayment,paymentReceipts,bankTransfer,contactBank,familyBank,isFamilyContact,migrateFamilyContacts,transferContact,accountFeeMonth} from './city-economy.js?v=317';
 const btn=document.createElement('button');btn.id='itemsWheelBtn';btn.textContent='Backpack / Wallet';document.getElementById('acts').append(btn);
 const wheel=document.createElement('div');wheel.id='cityUnifiedWheel';wheel.hidden=true;wheel.style.cssText='position:fixed;inset:0;z-index:54;background:#050915c9;display:grid;place-items:center';document.body.append(wheel);
 const style=document.createElement('style');style.textContent=`
@@ -52,7 +52,7 @@ function weapons(body){
  b.className='wheel-slot';b.style.setProperty('--x',50+39*Math.cos(angle)+'%');b.style.setProperty('--y',50+39*Math.sin(angle)+'%');b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',name+(has?'':' locked'));b.append(icon(name),el('b','',name),el('small','',!has?'Locked':category?items.length>1?items.length+' owned':String(G.s.ammoByWeapon?.[items[0]]??0):active?'Equipped':''))});
 }
 function use(body,label,fn){button(body,label,()=>{close();fn()})}
-function backpack(body){const s=G.s,grid=el('div','wheel-grid');body.append(el('div','','Personal items and services'),grid);
+function backpack(body){const s=G.s,grid=el('div','wheel-grid');body.append(el('div','','Personal items and services'),grid);if(s.calloutItem)grid.append(el('div','','Quest item · '+s.calloutItem.name+' · return to owner'));
  G.devices?.normalize?.();use(grid,s.phone?'📱 Smartphone':'📟 Old phone',()=>G.devices?.openPhone?.());
  if(s.umbrella||s.owned?.includes('Umbrella'))use(grid,s.weapon==='Umbrella'?'☂️ Put umbrella away':'☂️ Equip umbrella',()=>{if(G.car||G.ride)return say('Leave the vehicle first.');G.s.weapon=s.weapon==='Umbrella'?'Fists':'Umbrella';save()});
  use(grid,'🪪 Game equipment permit',()=>G.carryPermit?.open());use(grid,'🧾 Game equipment receipts',()=>G.carryPermit?.receipts());use(grid,'🧾 Citations',()=>G.hustle?.citations?.());use(grid,'📋 Contracts',()=>G.contracts?.open?.());if(s.phone)use(grid,'📦 Stash',()=>G.hustle?.stash?.());

@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';
+import {recoveryStore,beginEpisode,finishEpisode,publicEpisode} from '../public/city-apparent-death.js';
+import {caseStore,caseSync,attachPublicRumor} from '../public/city-law-cases.js';
+const state={},s=recoveryStore(state),l=caseStore({});
+const p={x:1,y:0,z:2},ep=beginEpisode(s,{position:p,witnessIds:[2,2,3,'fake'],at:1}),r=publicEpisode(ep);assert.deepEqual(r.witnessIds,[2,3]);assert.equal(r.identityStatus,'unverified');assert.equal(r.verifiedDeath,false);assert.equal(beginEpisode(s,{position:p}),null);
+const base={kind:'crime',state:'reported',charge:'Fictional case',actorId:'player',reporter:'resident',position:p,stars:4,identified:true,evidence:[{source:'witness',witnessId:2,known:true}]};const match=caseSync(l,{...base,id:1},1),unlinked=caseSync(l,{...base,id:2,evidence:[{source:'witness',witnessId:9}]},1),unknown=caseSync(l,{...base,id:3,identified:false},1),snapshot=JSON.stringify(match.evidence),deadline=match.reviewAt;
+assert.equal(attachPublicRumor(l,r,2),2);assert.equal(attachPublicRumor(l,r,2),0);assert.equal(match.subject,'player');assert.equal(unknown.subject,null);assert.equal(match.reviewAt,deadline);assert.equal(match.state,'investigating');assert.equal(JSON.stringify(match.evidence),snapshot);assert.equal(unlinked.publicRumors,undefined);
+const restored=JSON.parse(JSON.stringify(s));const done=finishEpisode(restored,3);assert.equal(done.recovered,true);assert.equal(done.publicStatus,'unconfirmed-apparent-death');assert.equal(done.verifiedDeath,false);assert.equal(finishEpisode(restored,4),null);
+const alone=beginEpisode(restored,{position:p,witnessIds:[],at:4});assert.equal(publicEpisode(alone),null);assert.equal(alone.publicStatus,'not-reported');console.log('PASS witnessed/unwitnessed recovery, bounded dedup, no evidence/identity/deadline mutation, persisted recovery');

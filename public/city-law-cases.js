@@ -13,7 +13,7 @@ export function casePlan(m){
 export function caseStore(s){return s.lawCases??={seq:0,revision:0,files:[]}}
 function bump(s,c,t,state,reason){c.state=state;c.updatedAt=stamp(t);(c.history??=[]).push({at:c.updatedAt,state,reason});c.history=c.history.slice(-16);s.revision++;return c}
 export function caseSync(s,m,t){
- if(!m||!m.reporter||m.kind==='assistance'||!['crime','npc','traffic'].includes(m.kind)||m.state==='incident')return null;
+ if(!m||m.reporter==null||m.reporter===''||m.kind==='assistance'||!['crime','npc','traffic'].includes(m.kind)||m.state==='incident')return null;
  t=stamp(t);const plan=casePlan(m);let c=s.files.find(c=>c.missionId===m.id);
  if(!c){
   if(s.files.length>=LIMIT){const old=s.files.findIndex(f=>terminal.has(f.state));if(old<0)return null;s.files.splice(old,1)}
@@ -32,3 +32,16 @@ export function caseSync(s,m,t){
 }
 export function reviewCases(s,t){const changes=[];t=stamp(t);for(const c of s.files){if(terminal.has(c.state)||t<c.reviewAt||!c.sceneOutcome)continue;bump(s,c,t,'archived',c.subject==null?'review completed without identification':'scheduled evidence review completed');changes.push(c)}return changes}
 export function caseDate(t){const day=Math.floor(stamp(t)/DAY);return 'Year '+(Math.floor(day/365)+1)+' · Day '+(day%365+1)}
+
+// Unverified public rumor can accompany a case only when an existing recorded
+// witness is shared and the original observed scene is nearby. No identity,
+// evidence, disposition, review date, or pursuit status is changed.
+export function attachPublicRumor(s,r,t){
+ if(!r||r.verifiedDeath!==false||r.identityStatus!=='unverified'||!r.witnessIds?.length||!r.position)return 0;let count=0;
+ for(const c of s.files){
+  if(terminal.has(c.state)||!c.position||Math.hypot(c.position.x-r.position.x,c.position.z-r.position.z)>24)continue;
+  if(!c.evidence.some(e=>r.witnessIds.includes(e.witnessId)))continue;
+  const rumors=c.publicRumors??=[];if(rumors.some(x=>x.eventId===r.eventId))continue;
+  rumors.push({eventId:r.eventId,at:stamp(t),status:'unverified-apparent-death',identityStatus:'unverified',verifiedDeath:false});if(rumors.length>8)rumors.shift();s.revision++;count++;
+ }return count
+}

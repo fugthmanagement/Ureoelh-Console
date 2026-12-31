@@ -155,7 +155,7 @@ export function serviceState(s){
  if(!validPlan(state.plan))state.plan=null;if(!validPlan(state.paidPlan))state.paidPlan=null;if(!monthSafe(state.paidMonth))state.paidMonth=null;if(!monthSafe(state.attemptMonth))state.attemptMonth=null;
  state.autopay=!!state.autopay;state.wifi=state.wifi!==false;state.data=state.data!==false;s.phoneService=state;return state
 }
-export function fallbackMonth(s){const i=Math.floor(Math.max(0,Number(s.clock)||0)/(960*30));return (2025+Math.floor(i/12))+'-'+String(i%12+1).padStart(2,'0')}
+export function fallbackMonth(s){const d=new Date(Date.UTC(2018,3,27,16)+Math.floor(Math.max(0,Number(s.clock)||0)*1.5+1e-8)*60000);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')}
 export function activePlan(s,month){const r=serviceState(s);return r.paidMonth===month&&validPlan(r.paidPlan)?PHONE_PLANS[r.paidPlan]:null}
 export function setPlan(s,id,autopay=false){if(id!==null&&!validPlan(id))return false;const r=serviceState(s);r.plan=id;r.autopay=!!id&&autopay;return true}
 export function payService(s,month,{method='cash',automatic=false}={}){

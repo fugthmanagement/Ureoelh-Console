@@ -1,14 +1,14 @@
 // Maverick City immersion pass: animated doors, staffed named interiors, interaction repair, and mod effects.
 import * as T from './vendor/three.module.js';
-import {PHONE_MODELS} from './city-device-core.js?v=316';
-import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=316';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=316';
-import {fitCityProp} from './city-models.js?v=316';
-import {authorHospital} from './city-hospital.js?v=316';
-import {installStoreRooms} from './city-store-rooms.js?v=316';
-import {authorCountyProperty} from './city-county-property.js?v=316';
-import {installRuralServices} from './city-rural-services.js?v=316';
-import {authorStation} from './city-station.js?v=316';
+import {PHONE_MODELS} from './city-device-core.js?v=317';
+import {G,PLACES,rooms,say,panel,save} from './city3d.js?v=317';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=317';
+import {fitCityProp} from './city-models.js?v=317';
+import {authorHospital} from './city-hospital.js?v=317';
+import {installStoreRooms} from './city-store-rooms.js?v=317';
+import {authorCountyProperty} from './city-county-property.js?v=317';
+import {installRuralServices} from './city-rural-services.js?v=317';
+import {authorStation} from './city-station.js?v=317';
 const S=()=>G.s,box=new T.BoxGeometry(1,1,1),mats=new Map();
 const material=(c,emissive=false)=>{const k=c+emissive;if(!mats.has(k))mats.set(k,emissive?new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.7,roughness:.45}):new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(k)};
 const mesh=(g,c,x,y,z,sx,sy,sz,glow=false)=>{const m=new T.Mesh(box,material(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};

@@ -1,8 +1,8 @@
 // Locally streamed emitter registry. Nearby vehicles and registered activity
 // objects share the same source, motion, distance and chatter gates.
 import * as T from './vendor/three.module.js';
-import {ACTIVITY_STYLES,ACTIVITY_LIMIT,ACTOR_LIMIT,hash,distance,activityGain,finitePosition,vehicleMusicChoice,gestureKind} from './city-world-activity-core.js?v=316';
-import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=316';
+import {ACTIVITY_STYLES,ACTIVITY_LIMIT,ACTOR_LIMIT,hash,distance,activityGain,finitePosition,vehicleMusicChoice,gestureKind} from './city-world-activity-core.js?v=317';
+import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=317';
 const hidden=g=>{for(let q=g;q;q=q.parent)if(q.visible===false)return true;return false};
 const v=new T.Vector3(),project=new T.Vector3();
 const attached=(g,scene)=>{for(let q=g;q;q=q.parent)if(q===scene)return true;return false};

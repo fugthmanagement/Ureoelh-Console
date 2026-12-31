@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {LIGHT_MODES,SIGNAL_MODES,darkAt,lightProfile,resolveHeadlights,routeTurn,indicatorBits} from './city-vehicle-lights-core.js?v=316';
+import {LIGHT_MODES,SIGNAL_MODES,darkAt,lightProfile,resolveHeadlights,routeTurn,indicatorBits} from './city-vehicle-lights-core.js?v=317';
 const live=c=>!!c?.g?.parent&&c.g.visible!==false&&!c.dead&&!c.sinking&&!c.sunk,dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const boxGeo=new T.BoxGeometry(1,1,1),material=(color,on=false)=>new T.MeshBasicMaterial({color,toneMapped:!on});
 const mat={headOn:material('#fff5cf',true),headOff:material('#7a8890'),tailOn:material('#f13935',true),tailOff:material('#6c2528'),brake:material('#ff3733',true),turnOn:material('#ffc13d',true),turnOff:material('#805220')};

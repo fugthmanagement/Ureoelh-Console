@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {actionFor,gameMelee,canGroundContact} from '../public/city-melee-core.js?v=316';
+import {actionFor,gameMelee,canGroundContact} from '../public/city-melee-core.js?v=317';
 assert.equal(actionFor({weapon:'Fists'}),'Punch');
 assert.equal(actionFor({weapon:'Fists',grounded:true}),'Stomp');
 assert.equal(actionFor({weapon:'Knife'}),'Stab');

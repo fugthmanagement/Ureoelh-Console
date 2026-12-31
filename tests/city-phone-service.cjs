@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../public/city-device-core.js'),'utf8').replace(/\bexport /g,'')+'\nglobalThis.D={PHONE_PLANS,serviceState,fallbackMonth,activePlan,setPlan,payService,networkState};';
 const context={};vm.runInNewContext(src,context);const D=context.D,s={cash:12,bank:14,clock:0};
-assert.equal(D.fallbackMonth(s),'2025-01');const jan='2025-01',feb='2025-02',mar='2025-03';
+assert.equal(D.fallbackMonth(s),'2018-04');const jan='2025-01',feb='2025-02',mar='2025-03';
 assert.equal(D.networkState(s,jan).online,false);assert.equal(D.networkState(s,jan,true).label,'Wi-Fi');
 assert.equal(D.setPlan(s,'basic',false),true);assert.ok(D.payService(s,jan).ok);assert.equal(s.cash,11);assert.equal(D.activePlan(s,jan).price,1);assert.equal(D.payService(s,jan).reason,'paid');
 D.setPlan(s,'premium',true);assert.equal(D.networkState(s,jan).speed,2,'switch cannot double charge/alter paid month');assert.equal(D.activePlan(s,feb),null);

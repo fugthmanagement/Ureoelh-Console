@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {NEWS_TEMPLATES,recordPublicIncident,selectBulletin,markBulletinAired,publicRecent,debugNews} from '../public/city-news-core.js';
+const s={clock:0},calendar={year:2018,month:4,day:27,dayIndex:0,dateKey:'2018-04-27'};
+assert.equal(Object.values(NEWS_TEMPLATES).flat().length,100);assert.equal(new Set(Object.values(NEWS_TEMPLATES).flat()).size,100);
+const e={eventId:'player-private-id-1',position:{x:50,z:24},actorId:'player',publicStatus:'unconfirmed-apparent-death',identityStatus:'unverified',verifiedDeath:false,witnessIds:[9]};
+assert.equal(recordPublicIncident(s,'player-apparent-death',{...e,witnessIds:[]},'Birch',{calendar}),null);
+assert.ok(recordPublicIncident(s,'player-apparent-death',e,'Birch',{calendar}));assert.equal(recordPublicIncident(s,'player-apparent-death',e,'Birch',{calendar}),null);
+assert.equal(recordPublicIncident(s,'player-recovered',{...e,recovered:true},'Hospital',{calendar}),null);
+assert.equal(recordPublicIncident(s,'law-mission',{state:'incident',missionId:3,actorId:'player'},'Birch',{calendar}),null);
+const b=selectBulletin(s,{calendar});assert.equal(b.kind,'rumor');assert.ok(b.text.includes('Birch')&&b.text.includes('April 27, 2018'));assert.equal(publicRecent(s).length,0);assert.ok(markBulletinAired(s,b,{calendar}));assert.equal(publicRecent(s)[0].confirmedDeath,false);assert.equal(publicRecent(s)[0].status,'unconfirmed-rumor');assert.ok(!publicRecent(s)[0].sourceRef.includes('player'));assert.equal(markBulletinAired(s,b,{calendar}),null);
+for(let i=0;i<11;i++)recordPublicIncident(s,'traffic-incident',{kind:'collision',eventId:'c'+i,position:{x:i*100,z:10}},'Verdant',{calendar});let n=0,b2,ids=new Set();while(b2=selectBulletin(s,{calendar})){assert.ok(!ids.has(b2.templateId));ids.add(b2.templateId);markBulletinAired(s,b2,{calendar});n++}assert.equal(n,10);
+s.clock=3*960;assert.ok(selectBulletin(s,{calendar:{...calendar,dayIndex:3}}));const restored=JSON.parse(JSON.stringify(s));assert.equal(publicRecent(restored).length,11);assert.equal(debugNews(restored).length,12);
+assert.equal(recordPublicIncident(s,'public-case-update',{caseId:'x',publiclyReleased:false},'Birch',{calendar}),null);
+console.log('PASS 100 varied templates, public witness rumor only, opaque references, private recovery excluded, no incident-as-proof, exact release calendar, dedup + 3-day cooldown + saved ledger');

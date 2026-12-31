@@ -1,13 +1,13 @@
-import './city-ground-rail.js?v=316';
+import './city-ground-rail.js?v=317';
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=316';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=317';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=3';
-import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=316';
-import {mountAnimalArt} from './city-animal-art.js?v=316';
-import {installWildlife} from './city-wildlife.js?v=316';
-import {installAnimalStruggle} from './city-animal-struggle.js?v=316';
+import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=317';
+import {mountAnimalArt} from './city-animal-art.js?v=317';
+import {installWildlife} from './city-wildlife.js?v=317';
+import {installAnimalStruggle} from './city-animal-struggle.js?v=317';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* ---- animals ---- */

@@ -1,12 +1,12 @@
 // Persistent procedural building interiors. A building's seed and generated layout are saved per save slot.
 import * as T from './vendor/three.module.js';
-import {chooseEntrance,transform,at,styleFor} from './city-entrances.js?v=316';
-import {PHONE_MODELS} from './city-device-core.js?v=316';
+import {chooseEntrance,transform,at,styleFor} from './city-entrances.js?v=317';
+import {PHONE_MODELS} from './city-device-core.js?v=317';
 import './cardinal-habitat.js?v=2';
-import './city-habitat-floors.js?v=316';
-import {G,buildings,rooms,say,panel,save,person,walk,move} from './city3d.js?v=316';
-import {fitCityProp} from './city-models.js?v=316';
-import {installStoreRooms} from './city-store-rooms.js?v=316';
+import './city-habitat-floors.js?v=317';
+import {G,buildings,rooms,say,panel,save,person,walk,move} from './city3d.js?v=317';
+import {fitCityProp} from './city-models.js?v=317';
+import {installStoreRooms} from './city-store-rooms.js?v=317';
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),S=()=>G.s;
 function mat(c,glow=false){const k=c+glow;if(!mats.has(k))mats.set(k,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.78}));return mats.get(k)}
 function box(g,c,x,y,z,sx,sy,sz,glow=false){const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}

@@ -1,8 +1,13 @@
 {
-  "patch": "34.6",
-  "updated": "2026-12-31T06:01:36.725958Z",
+  "patch": "34.7",
+  "updated": "2026-12-31T06:09:22.861488Z",
   "branch": "main",
   "notes": [
+    "Maverick City 34.7: story release epoch Friday, April 27, 2018, with legacy billing migration and preserved existing relative timers.",
+    "100 original dynamically dated radio bulletin templates, persistent variety cooldown, witnessed public reports distinguished from police findings and private supernatural hospital recovery.",
+    "Occasional fictional mistaken-identity public witness rumors can name an existing resident who denies the report; public speculation does not alter case evidence or wanted status.",
+    "Genesis significant resident memories survive multiple days and save reloads with bounded witness and listener facts; discover a roadside conspiracy character and a physical redacted field journal that gradually collects event-based entries.",
+    "Persistent chance encounters replace missing culprits with real residents carrying physical quest items, last-seen search areas, description, actual return interaction and additional lost-item and parcel callouts.",
     "Maverick City 34.6: bounded fictional rail service incidents with disabled track visual, rolled train pose, persistent closure and recovery; abstract tagged world effects enter investigations.",
     "Long-running fictional evidence-based investigation files, scheduled day/week/month/extended reviews and year tier, Bureau of Interior Affairs and Civic Intelligence Service, passive case review independent from wanted level.",
     "Three expanded terminal designs with live flight boards, functional seats and wash stations, animated baggage and civilian signage; category-specific store interiors and public service counters.",
@@ -394,9 +399,14 @@
       ]
     },
     "citybreakout": {
-      "version": 23,
-      "updated": "2026-12-31T06:01:36.725958Z",
+      "version": 24,
+      "updated": "2026-12-31T06:09:22.861488Z",
       "notes": [
+        "Maverick City 34.7: story release epoch Friday, April 27, 2018, with legacy billing migration and preserved existing relative timers.",
+        "100 original dynamically dated radio bulletin templates, persistent variety cooldown, witnessed public reports distinguished from police findings and private supernatural hospital recovery.",
+        "Occasional fictional mistaken-identity public witness rumors can name an existing resident who denies the report; public speculation does not alter case evidence or wanted status.",
+        "Genesis significant resident memories survive multiple days and save reloads with bounded witness and listener facts; discover a roadside conspiracy character and a physical redacted field journal that gradually collects event-based entries.",
+        "Persistent chance encounters replace missing culprits with real residents carrying physical quest items, last-seen search areas, description, actual return interaction and additional lost-item and parcel callouts.",
         "Maverick City 34.6: bounded fictional rail service incidents with disabled track visual, rolled train pose, persistent closure and recovery; abstract tagged world effects enter investigations.",
         "Long-running fictional evidence-based investigation files, scheduled day/week/month/extended reviews and year tier, Bureau of Interior Affairs and Civic Intelligence Service, passive case review independent from wanted level.",
         "Three expanded terminal designs with live flight boards, functional seats and wash stations, animated baggage and civilian signage; category-specific store interiors and public service counters.",

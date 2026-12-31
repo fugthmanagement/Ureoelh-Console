@@ -1,14 +1,15 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=316';
-import {createCountyTowns} from './city-county-towns.js?v=316';
-import {createResort} from './city-resort.js?v=316';
-import {DEALERS} from './city-dealership-core.js?v=316';
-import {installDealerships} from './city-dealership.js?v=316';
-import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=316';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=316';
-import {cars,spawnCar,leave} from './city-cars.js?v=316';
-import {POP,DISTRICT_CENTERS} from './city-population.js?v=316';
+import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=317';
+import {createCountyTowns} from './city-county-towns.js?v=317';
+import {installDesertMystery} from './city-desert-mystery.js?v=317';
+import {createResort} from './city-resort.js?v=317';
+import {DEALERS} from './city-dealership-core.js?v=317';
+import {installDealerships} from './city-dealership.js?v=317';
+import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=317';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=317';
+import {cars,spawnCar,leave} from './city-cars.js?v=317';
+import {POP,DISTRICT_CENTERS} from './city-population.js?v=317';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -157,6 +158,7 @@ for(const d of boroughs.filter(b=>b.biome==='woods'||b.biome==='park')){
 // Append stable resort lots after legacy IDs; regular business/habitat systems own them.
 createResort({G,buildings,solids,person,walk,move,say,panel,save});
 createCountyTowns({G,buildings,solids,person,walk,move});
+installDesertMystery({G,solids,person,walk,move,say,panel,save});
 // Address records are stable, data-only and available to GPS/phone/map consumers.
 const streets=['Maple Avenue','Union Street','Foundry Drive','Cedar Avenue','Harbor Road','Elm Street','Civic Way','Broadway','East Avenue','Vista Drive','Juniper Road','Park Place','Linden Street','West Avenue','Lake Drive','Grove Avenue','Market Road','Crown Street'];const westStreets=['Pacific Highway','Pine Road','Cypress Avenue','Sunset Drive','Meadow Way','Fairview Road','Willow Avenue'];
 for(const b of buildings){const i=Math.max(0,Math.min(streets.length-1,Math.round((b.x+330)/44)));b.street??=b.x<-342?westStreets[Math.max(0,Math.min(westStreets.length-1,Math.floor((b.x+650)/44)))]:streets[i];b.houseNumber??=b.z<-166?2000+Math.round((b.z+562)*4)+Math.abs(Math.round((b.x+342)%44)):Math.round((b.z+180)*4)+Math.round((b.x+342)%44);b.address??=b.houseNumber+' '+b.street;b.district??=b.x>166?'Eastside':b.x<22?'Old Town':'Downtown';b.name??=b.kind==='store'?'Local business':b.kind==='apartment'?'Apartments':'Residence'}

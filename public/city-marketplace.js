@@ -1,6 +1,6 @@
-import {G,say,save} from './city3d.js?v=316';
-import * as M from './city-marketplace-core.js?v=316';
-import {phoneModel} from './city-device-core.js?v=316';
+import {G,say,save} from './city3d.js?v=317';
+import * as M from './city-marketplace-core.js?v=317';
+import {phoneModel} from './city-device-core.js?v=317';
 const S=()=>G.s,record=n=>G.population?.records?.[n?.rid],memory=n=>G.population?.memory(n.rid);
 const near=(n,d=5.5)=>Number.isInteger(n?.rid)&&G.population?.active.get(n.rid)===n.g&&n.g?.parent&&n.g.visible&&!n.dead&&!n.down&&!n.vehicle&&!n.calling&&!n.emergencyCase&&n.g.position.distanceTo(G.hero.position)<d;
 const create=(tag,text,css='')=>{const e=document.createElement(tag);e.textContent=text;e.style.cssText=css;return e};

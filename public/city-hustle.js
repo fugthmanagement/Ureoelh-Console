@@ -1,11 +1,11 @@
-import {caseDate} from './city-law-cases.js?v=316';
+import {caseDate} from './city-law-cases.js?v=317';
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=316';
-import './city-social.js?v=316';
-import './city-marketplace.js?v=316';
-import './city-game-buffs.js?v=316';
-import './city-pickup-mission.js?v=316';
-import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=316';
+import {G,person,say,save,panel} from './city3d.js?v=317';
+import './city-social.js?v=317';
+import './city-marketplace.js?v=317';
+import './city-game-buffs.js?v=317';
+import './city-pickup-mission.js?v=317';
+import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=317';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
@@ -166,7 +166,7 @@ function scannerRows(){
  const list=G.dispatch?.radioHistory||[],last=list.at(-1)?.seq||0,local=G.police?.jurisdictionAt?.((G.car?.g||G.ride?.g||G.hero).position)?.precinct,accept=r=>scannerScope==='city'||!local||r.precinct===local,newRows=list.filter(r=>r.seq>scannerLast&&accept(r)),key=last+'|'+scannerScope+'|'+local+'|'+(G.dispatch?.caseRevision||0);
  scannerLast=last;if(newRows.length)for(const r of newRows.slice(-4))sayScanner(r.line);
  if(scanner.drawn!==key){scanner.drawn=key;const feed=list.filter(accept);scanner.log.replaceChildren();if(!feed.length)scanner.log.append(el('p','opacity:.75','Waiting for calls. When residents report incidents, dispatch, arriving units and observed descriptions appear here.'));
- for(const d of feed.slice(-35).reverse()){const card=el('article','display:grid;gap:6px;border-radius:12px;background:#122333;border:1px solid #375368;padding:10px');card.append(el('small','color:#8bbff5;font-weight:800;text-transform:uppercase',d.precinct+' · '+d.state+' · CALL '+d.missionId),el('span','line-height:1.4;font-size:13px',d.line));const local=G.police?.jurisdictionAt?.(d.position);if(local)card.append(el('small','opacity:.7',local.name+' · '+Math.round(d.position.x)+', '+Math.round(d.position.z)));scanner.log.append(card)}const cases=(G.dispatch?.cases||[]).filter(accept);scanner.cases.replaceChildren();scanner.cases.append(el('h3','margin:8px 0','Reported case files · '+cases.filter(c=>['investigating','reviewing'].includes(c.state)).length+' pending'));for(const c of cases.slice(-20).reverse()){const card=el('article','display:grid;gap:4px;padding:10px;border:1px solid #425c73;border-radius:12px;background:#122333');card.append(el('strong','color:#b8dfff',c.id+' · '+c.charge),el('small','opacity:.9',c.agency+' · '+c.state+' · '+c.tier+' review'),el('small','opacity:.75','Opened '+caseDate(c.openedAt)+' | Review '+caseDate(c.reviewAt)),el('small','opacity:.75',c.evidence.length+' evidence entries · '+c.handoffs.length+' handoff(s) · '+(c.subject==null?'unidentified subject':'recorded identification')));if(c.sceneOutcome)card.append(el('small','opacity:.75','Scene: '+c.sceneOutcome.replaceAll('-',' ')));scanner.cases.append(card)}}
+ for(const d of feed.slice(-35).reverse()){const card=el('article','display:grid;gap:6px;border-radius:12px;background:#122333;border:1px solid #375368;padding:10px');card.append(el('small','color:#8bbff5;font-weight:800;text-transform:uppercase',d.precinct+' · '+d.state+' · CALL '+d.missionId),el('span','line-height:1.4;font-size:13px',d.line));const local=G.police?.jurisdictionAt?.(d.position);if(local)card.append(el('small','opacity:.7',local.name+' · '+Math.round(d.position.x)+', '+Math.round(d.position.z)));scanner.log.append(card)}const cases=(G.dispatch?.cases||[]).filter(accept);scanner.cases.replaceChildren();scanner.cases.append(el('h3','margin:8px 0','Reported case files · '+cases.filter(c=>['investigating','reviewing'].includes(c.state)).length+' pending'));for(const c of cases.slice(-20).reverse()){const card=el('article','display:grid;gap:4px;padding:10px;border:1px solid #425c73;border-radius:12px;background:#122333');card.append(el('strong','color:#b8dfff',c.id+' · '+c.charge),el('small','opacity:.9',c.agency+' · '+c.state+' · '+c.tier+' review'),el('small','opacity:.75','Opened '+caseDate(c.openedAt)+' | Review '+caseDate(c.reviewAt)),el('small','opacity:.75',c.evidence.length+' evidence entries · '+c.handoffs.length+' handoff(s) · '+(c.subject==null?'unidentified subject':'recorded identification')));if(c.publicRumors?.length)card.append(el('small','color:#ffd6a5','Unverified public report: apparent death; identity unconfirmed. Case evidence unchanged.'));if(c.sceneOutcome)card.append(el('small','opacity:.75','Scene: '+c.sceneOutcome.replaceAll('-',' ')));scanner.cases.append(card)}}
  const count=G.dispatch?.missions?.filter(m=>!['incident','cancelled','expired','resolved'].includes(m.state)&&accept(m)).length||0,text=count+' open call'+(count===1?'':'s')+' · '+(scannerScope==='city'?'citywide':local||'nearby');if(scanner.status.textContent!==text)scanner.status.textContent=text;
 }
 function openScanner(){

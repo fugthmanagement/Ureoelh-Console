@@ -1,9 +1,9 @@
-import {rentStatus,canFinishRent} from './city-rent-core.js?v=316';
+import {rentStatus,canFinishRent} from './city-rent-core.js?v=317';
 // Jewelry and bank heists, clubs, your crew, five story missions.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=316';
+import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=317';
 import {createCrew} from './crew.js?v=3';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=316';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=317';
 const unit=new T.BoxGeometry(1,1,1),mats={},S=()=>G.s,HALF=166;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* storefronts on the East Side */

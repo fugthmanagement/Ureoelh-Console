@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {addFact,factsFor,significantFacts,memoryByKey,relatedMemory,addHeardNews,describeFact,memoryStore,MEMORY_LIMITS,roleOf} from '../public/city-resident-facts-core.js';
+const s={clock:40},fact=addFact(s,{kind:'collision',key:'crash-1',at:40,place:'Birch Crossing',participants:[{id:17,role:'driver'},{id:18,role:'other'}],witnesses:[19]});
+addFact(s,{kind:'rain',key:'rain',at:40,participants:[19]});addFact(s,{kind:'ticket',key:'case:9:ticket',at:45,participants:[17],detail:{caseId:9,charge:'Failure to yield'}});const paid=addFact(s,{kind:'payment',key:'case:9:paid',at:50,participants:[17],detail:{caseId:9}});assert.equal(roleOf(paid,19),null);
+assert.equal(relatedMemory(s,17,paid,[])[0].key,'case:9:ticket');assert.equal(relatedMemory(s,19,fact,[17,18]).length,0);
+assert.equal(addHeardNews(s,{actorIds:[20],bulletinId:'bulletin-1',kind:'collision',where:'Birch Crossing',text:'A collision was reported.',gameClock:40,source:'vehicle-news',status:'started',provenance:'public-report'}),null);
+const heard=addHeardNews(s,{actorIds:[20,421],bulletinId:'bulletin-1',kind:'collision',where:'Birch Crossing',text:'A collision was reported.',gameClock:40,source:'vehicle-news',status:'completed',provenance:'public-report',reportStatus:'reported'});assert.equal(roleOf(heard,421),'listener');assert.match(describeFact(heard,20),/heard a report.*did not see it myself/);assert.equal(significantFacts(s,19,{topic:'news'}).length,0);
+s.clock=960*8;addFact(s,{kind:'rain',key:'new-rain',participants:[17],at:s.clock});assert.equal(factsFor(s,19).length,0);assert.ok(significantFacts(s,19).some(f=>f.key==='crash-1'));assert.ok(!significantFacts(s,19).some(f=>f.key==='rain'));assert.equal(memoryByKey(s,20,'crash-1'),null);
+const saved=JSON.parse(JSON.stringify(s));assert.deepEqual(significantFacts(saved,20,{topic:'news'}),significantFacts(s,20,{topic:'news'}));
+for(let i=0;i<600;i++)addFact(saved,{kind:'fight',key:'fight-'+i,participants:[i%424],at:saved.clock});assert.ok(memoryStore(saved).rows.length<=MEMORY_LIMITS.total);assert.ok(significantFacts(saved,1).length<=MEMORY_LIMITS.perResident);
+s.clock=960*40;assert.equal(significantFacts(s,19).length,0);
+console.log('PASS long-term archive bounded by count/days, actual role-only access, no news without completed listening, links require personal knowledge and saved reload');

@@ -1,6 +1,6 @@
 // Persistent contact intelligence, repeat customers, and playable job contracts for Maverick City.
-import {G,PLACES,panel,question,say,save} from './city3d.js?v=316';
-import {isFamilyContact,migrateFamilyContacts} from './city-economy.js?v=316';
+import {G,PLACES,panel,question,say,save} from './city3d.js?v=317';
+import {isFamilyContact,migrateFamilyContacts} from './city-economy.js?v=317';
 const S=()=>G.s,contacts=()=>{if(migrateFamilyContacts(S())){G.contactsBook?.remember({name:'Dad',source:'story',place:'Mama’s apartment · family contact restored',channel:'number'});save()}return S().contacts||[]},customers=()=>S().customers||[],jobs=()=>S().cityContracts||=[];
 function profile(name){if(isFamilyContact(name)&&contacts().includes(name))return {type:'family',risk:'not applicable',trust:1};const saved=(S().contactProfiles||={})[name];if(saved)return saved;const n=(G.people||[]).find(p=>p.name===name);if(n&&G.hustle?.profile){const p=G.hustle.profile(n);return (S().contactProfiles||={})[name]={type:p.type,risk:p.type==='setup'?'high':p.type==='snitch'||p.type==='caller'||p.type==='undercover'?'high':'unknown',trust:0}}return {type:'unverified',risk:'unknown',trust:0}}
 function contactDetail(name){const p=profile(name),c=customers().find(x=>x.name===name);panel('Contact · '+name,'Type: '+p.type+' · Risk: '+p.risk+' · Trust: '+(p.trust||0)+' · '+(G.contactsBook?.label(name)||'Origin not recorded')+(c?' · Purchases: '+c.purchases+' · Lifetime: $'+c.total:''),[['Call',()=>call(name,p,c)],...(isFamilyContact(name)?[['Send / request game money',()=>G.wallet?.contactMoney(name)]]:[]),['Back',openContacts]])}

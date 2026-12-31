@@ -1,9 +1,9 @@
 // Cardinal law queue: observation -> report -> finite available patrol -> travel -> arrival -> outcome.
 // Persistent plain records; the live meshes are resolved by stable roster/vehicle IDs, never saved.
-import {G,say,save} from './city3d.js?v=316';
-import {cops} from './city-cars.js?v=316';
-import './city-police-evidence.js?v=316';
-import {caseStore,caseSync,reviewCases} from './city-law-cases.js?v=316';
+import {G,say,save} from './city3d.js?v=317';
+import {cops} from './city-cars.js?v=317';
+import './city-police-evidence.js?v=317';
+import {caseStore,caseSync,reviewCases,attachPublicRumor} from './city-law-cases.js?v=317';
 const E=globalThis.CityPoliceEvidence;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const active=n=>!!n?.g?.parent&&n.g.visible!==false&&!n.down&&!(n.out&&n.footAgent?.down>0);
@@ -306,7 +306,7 @@ function reportPhone(caller,existingId=null){const p=E.point(caller);if(!p||dist
 // Rail telemetry describes a service incident, not an identified suspect.
 function onRailIncident(e){const p=E.point(e?.position);if(!p||!e.eventId)return null;const prior=all().find(m=>m.eventId===e.eventId);if(prior||ledger().files.some(c=>c.eventId===e.eventId))return prior||null;const m=incident({kind:'npc',charge:'Rail service incident',position:p,actorId:null,stars:2,eventId:e.eventId});if(m?.state==='incident'){evidenceFor(m,{source:'service-report',position:p,known:false,confidence:.5,willingness:1,eventId:e.eventId});report(m,false,'rail-service')}return m}
 function publishService(record){if(!record?.line||!Number.isFinite(record.position?.x+record.position?.z))return false;const s=store(),list=radioHistory();list.push({...record,missionId:record.service+'-'+record.missionId,seq:s.radioSeq=(Number(s.radioSeq)||0)+1,department:record.department||'municipal'});if(list.length>80)list.splice(0,list.length-80);return true}
-G.dispatch={get cases(){return ledger().files},get caseRevision(){return ledger().revision},reportPhone,reportPlayer,capturePlayerReport,hasContact,canSee:visible,isInterview,assigned,publishService,get radioHistory(){return radioHistory()},calls,missionFor,targetFor:u=>{const m=missionFor(u);return m?target(m,u):null},onTraffic,onNpc,get missions(){return all()},get identified(){return identified},get lastCharge(){return lastCharge},get arrived(){return all().filter(m=>m.actorId==='player'&&m.kind==='crime'&&m.state==='arrived').length},resolvePlayerSearch(reason,except){for(const m of all())if(m.id!==except&&m.actorId==='player'&&!finished(m)&&m.kind==='crime')end(m,'resolved',reason||'search-ended')},unitPoint,get capacity(){return cops.length},
+G.dispatch={recordPublicRumor:r=>{const count=attachPublicRumor(ledger(),r,G.s.clock);if(count)save();return count},get cases(){return ledger().files},get caseRevision(){return ledger().revision},reportPhone,reportPlayer,capturePlayerReport,hasContact,canSee:visible,isInterview,assigned,publishService,get radioHistory(){return radioHistory()},calls,missionFor,targetFor:u=>{const m=missionFor(u);return m?target(m,u):null},onTraffic,onNpc,get missions(){return all()},get identified(){return identified},get lastCharge(){return lastCharge},get arrived(){return all().filter(m=>m.actorId==='player'&&m.kind==='crime'&&m.state==='arrived').length},resolvePlayerSearch(reason,except){for(const m of all())if(m.id!==except&&m.actorId==='player'&&!finished(m)&&m.kind==='crime')end(m,'resolved',reason||'search-ended')},unitPoint,get capacity(){return cops.length},
  get searching(){return all().some(m=>m.actorId==='player'&&m.kind==='crime'&&m.state==='arrived'&&!finished(m)&&!!m.search)},
  get enroute(){return all().some(m=>m.actorId==='player'&&m.kind==='crime'&&m.identified&&['reported','assigned','travel'].includes(m.state))},
  get status(){const m=all().find(m=>m.actorId==='player'&&m.kind==='crime'&&m.state!=='incident'&&!finished(m));if(!m)return '';const h=m.handoffs?.at(-1);if(h&&now-h.at<8)return 'Case handoff · '+h.fromPrecinct+' → '+h.toPrecinct;const agency=G.police?.agencyFor?.(m)||'Patrol';if(m.state==='arrived')return agency+(m.search?' searching reported scene':' on scene');const u=unitOf(m);return (m.precinct||'')+' · '+(u?agency+' en route · '+Math.round(dist(unitPoint(u),m.position))+'m':'Waiting for a free unit')},

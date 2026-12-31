@@ -1,7 +1,7 @@
 // The city runs itself: GOAP, shared fictional affiliations, and local peer activity.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,panel,say,save} from './city3d.js?v=316';
-import {CREWS,affiliationOf,assignAffiliation,revealAffiliation,knownAffiliation,rememberPeer,relation,tension} from './city-affiliations-core.js?v=316';
+import {G,person,walk,move,panel,say,save} from './city3d.js?v=317';
+import {CREWS,affiliationOf,assignAffiliation,revealAffiliation,knownAffiliation,rememberPeer,relation,tension} from './city-affiliations-core.js?v=317';
 import {agent} from './goap.js?v=1';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],S=()=>G.s,HALF=166;
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,closed=()=>document.getElementById('panel').hidden;

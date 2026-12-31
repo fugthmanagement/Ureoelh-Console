@@ -1,14 +1,14 @@
 // Actual city events -> a bounded identity-indexed memory ledger. No time-based
 // event generation: offscreen plans, denied transactions, and rumours are not facts.
-import {G} from './city3d.js?v=316';
-import {DISTRICT_CENTERS} from './city-population.js?v=316';
-import {addFact,factsFor,factStore,dayAt,normalizedActor,validActor,describeFact,factTitle} from './city-resident-facts-core.js?v=316';
+import {G} from './city3d.js?v=317';
+import {DISTRICT_CENTERS} from './city-population.js?v=317';
+import {addFact,factsFor,factStore,dayAt,normalizedActor,validActor,describeFact,factTitle,archiveFact,significantFacts,memoryByKey,addHeardNews,relatedMemory,noticeMistaken} from './city-resident-facts-core.js?v=317';
 const now=()=>Number(G.s.clock)||0,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 const identity=id=>{id=normalizedActor(id);return id==='player'||id!==null&&G.population?.records?.[id]?id:null};
 const role=(id,r)=>{id=identity(id);return id===null?[]:[{id,role:r}]};
 const actual=id=>{id=identity(id);if(id==='player')return {id:'player',g:G.car?.g||G.ride?.g||G.hero};return id!==null&&(G.people||[]).find(n=>n.rid===id&&n.g?.parent&&G.population?.active?.get(id)===n.g)||null};
 function positionOf(id){const a=actual(id);return a?.g?.position&&valid(a.g.position)&&!a.homeLifeHidden&&a.g.visible!==false?a.g.position:null}
-function placeAt(p){if(!valid(p))return '';if(p.x>500)return 'an indoor location';let name='',d=Infinity;for(const [key,xy] of Object.entries(DISTRICT_CENTERS)){const k=Math.hypot(p.x-xy[0],p.z-xy[1]);if(k<d){d=k;name=key}}return name}
+function placeAt(p){if(!valid(p))return '';const district=G.worldDistrictAt?.(p.x,p.z);if(district?.name)return district.name;if(p.x>500)return 'an indoor location';let name='',d=Infinity;for(const [key,xy] of Object.entries(DISTRICT_CENTERS)){const k=Math.hypot(p.x-xy[0],p.z-xy[1]);if(k<d){d=k;name=key}}return name}
 function witnessesAt(p,participants,radius=24){
  if(!valid(p))return [];const excluded=new Set(participants.map(x=>x.id)),w=[];
  for(const n of G.people||[]){if(!Number.isInteger(n.rid)||excluded.has(n.rid)||n.g?.parent!==G.scene||G.population?.active?.get(n.rid)!==n.g||!n.g.visible||n.dead||n.down||n.vehicle||n.homeLifeHidden||n.emergencyCase)continue;const q=n.g.position,d=dist(p,q);
@@ -20,7 +20,8 @@ const row=(kind,key,ps,p,detail={},witnesses=null)=>addFact(G.s,{kind,key,at:now
 const bucket=(n=20)=>Math.floor(now()/n);
 const findCase=(id,actor=null)=>G.court?.cases?.find(c=>Number(c.id)===Number(id)&&(actor==null||identity(c.actorId)===actor));
 function record(type,e={}){
- if(!G.playing||!e)return null;
+ if(!G.playing||!e)return null;migrate();
+ if(type==='news-heard'){const actorIds=(e.actorIds||[]).map(identity).filter(id=>id!==null&&id!=='player');return addHeardNews(G.s,{...e,actorIds})}
  const actor=identity(e.actorId),p=valid(e.position)?e.position:positionOf(actor);
  if(['citation-issued','citation-paid','court-heard','court-missed'].includes(type)){
   if(actor===null||!Number.isFinite(Number(e.caseId)))return null;
@@ -88,8 +89,9 @@ function record(type,e={}){
  if(type==='resident-light-gift')return row('lighter','light:'+actor+':'+bucket(),[...role(actor,'subject'),...role('player','partner')],p,{},[]);
  return null
 }
-let bound=false;
-function bind(){if(bound||!G.events?.on)return;bound=true;for(const type of ['citation-issued','citation-paid','court-heard','court-missed','traffic-incident','npc-encounter','assault','npc-injury','combat-hit','hurt','law-mission','npc-police-stop','npc-police-contact','npc-witness','emergency-call','resident-work','shopping','resident-meetup','rain-touch','photo-captured','resident-light-gift'])G.events.on(type,e=>{try{record(type,e)}catch(err){console.debug('Skipped an unrecordable city fact',err?.message||err)}})}
+let bound=false,archiveOwner=null;
+function migrate(){if(archiveOwner===G.s)return;archiveOwner=G.s;for(const f of factStore(G.s).rows)archiveFact(G.s,f)}
+function bind(){if(bound||!G.events?.on)return;bound=true;for(const type of ['citation-issued','citation-paid','court-heard','court-missed','traffic-incident','npc-encounter','assault','npc-injury','combat-hit','hurt','law-mission','npc-police-stop','npc-police-contact','npc-witness','emergency-call','resident-work','shopping','resident-meetup','rain-touch','photo-captured','resident-light-gift','news-heard'])G.events.on(type,e=>{try{record(type,e)}catch(err){console.debug('Skipped an unrecordable city fact',err?.message||err)}})}
 if(document.readyState==='complete')bind();else window.addEventListener('load',bind,{once:true});G.hooks.push(()=>{if(G.playing&&!bound)bind()});
 const nameFor=id=>id==='player'?'you':G.population?.records?.[id]?.name||'a resident';
 // Old saves retain authoritative court and completed-task receipts. Use them
@@ -122,8 +124,9 @@ function savedEvidence(id,topic,rows){
 }
 function knownIds(id){const m=G.population.memory(id),r=G.population.records[id],ids=Object.keys(m.relations||{}).map(Number).filter(x=>Number.isInteger(x)&&x!==id);for(const q of G.population.records)if(q.id!==id&&q.household===r.household)ids.push(q.id);return [...new Set(ids)]}
 function get(id,topic='all'){
- bind();id=identity(id);if(id===null||id==='player')return [];const rows=factsFor(G.s,id,{topic,clock:now(),limit:12}),saved=savedEvidence(id,topic,rows);return [...rows,...saved].sort((a,b)=>b.at-a.at||a.key.localeCompare(b.key)).slice(0,12)
+ bind();migrate();id=identity(id);if(id===null||id==='player')return [];if(topic==='memories'||topic==='news')return significantFacts(G.s,id,{topic,clock:now()});const rows=factsFor(G.s,id,{topic,clock:now(),limit:12}),saved=savedEvidence(id,topic,rows);return [...rows,...saved].sort((a,b)=>b.at-a.at||a.key.localeCompare(b.key)).slice(0,12)
 }
 function render(id,f){return describeFact(f,id,{nameFor,clock:now(),caseLookup:(caseId,actor)=>findCase(caseId,actor),knownIds:knownIds(id)})}
-G.residentFacts={get,render,knownIds,factTitle,bind,records:()=>factStore(G.s).rows.slice()};
+const memory=(id,key)=>memoryByKey(G.s,id,key,now()),related=(id,f)=>relatedMemory(G.s,id,f,knownIds(id),now());
+G.residentFacts={get,render,knownIds,factTitle,bind,memory,related,noticeMistaken:id=>{if(identity(id)===null)return null;const row=G.news?.mistakenFor(id);return row?noticeMistaken(G.s,id,row):null},records:()=>factStore(G.s).rows.slice()};
 export {get,render,knownIds,factTitle,bind};
