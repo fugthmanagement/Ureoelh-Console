@@ -1,10 +1,10 @@
 // Authored fictional airport. Scheduled visitors and visual aircraft are game
 // entities; no real flight, passenger, screening, or security service.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=319';
-import {AIRPORT_IDS,SLOT_LENGTH,LIVE_PASSENGER_CAP,slotAt,phaseAt,stageAt,flightFor,schedule,dailyCohort,gateReservations,passengerPhase,travelRestricted,airportState,terminalState,nextFlight,buyTicket,cancelTicket,boardTicket,completeTicket,expireTicket} from './city-airport-core.js?v=319';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,roomById,pointIn} from './city-landmarks.js?v=319';
-import {installAshenAirstrip} from './city-ashen-airstrip.js?v=319';
+import {G,PLACES,buildings,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=320';
+import {AIRPORT_IDS,SLOT_LENGTH,LIVE_PASSENGER_CAP,slotAt,phaseAt,stageAt,flightFor,schedule,dailyCohort,gateReservations,passengerPhase,travelRestricted,airportState,terminalState,nextFlight,buyTicket,cancelTicket,boardTicket,completeTicket,expireTicket} from './city-airport-core.js?v=320';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,roomById,pointIn} from './city-landmarks.js?v=320';
+import {installAshenAirstrip} from './city-ashen-airstrip.js?v=320';
 const NAME='Maverick Gateway Airport',place=PLACES.airport={x:220,z:-590,name:NAME,c:'#a7becb',door:{x:220,z:-566}},cities=['Port Solace','Vesper City','Meridian Falls','Copper Ridge','Asterhaven','Marrow Bay','Silvergrove','Lumen Coast'],geo=new T.BoxGeometry(1,1,1),mats=new Map();
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76}));return mats.get(c)};
 function box(parent,c,x,y,z,w,h,d){const o=new T.Mesh(geo,mat(c));o.position.set(x,y,z);o.scale.set(w,h,d);parent.add(o);return o}

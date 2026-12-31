@@ -1,5 +1,5 @@
 // The story's rent is a separate obligation, never the player's wallet balance.
-import {creditGameCash,spendGameCash,cleanCash,spendCleanCash} from './city-campaign-money.js?v=319';
+import {creditGameCash,spendGameCash,cleanCash,spendCleanCash} from './city-campaign-money.js?v=320';
 export const RENT_DUE=2500,LEGACY_RENT_DUE=150;
 const cashInt=n=>Math.max(0,Math.floor(Number(n)||0));
 export function rentDue(c){if(c?.rentDue===RENT_DUE||c?.rentDue===LEGACY_RENT_DUE)return c.rentDue;return cashInt(c?.rent)>=LEGACY_RENT_DUE&&['closing','done'].includes(c?.stage)?LEGACY_RENT_DUE:RENT_DUE}

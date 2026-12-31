@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {ASHEN_AIRSTRIP as A,airstripPose} from './city-ashen-airstrip-core.js?v=319';
+import {ASHEN_AIRSTRIP as A,airstripPose} from './city-ashen-airstrip-core.js?v=320';
 const cube=new T.BoxGeometry(1,1,1),mats=new Map();
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.82}));return mats.get(c)};
 function box(g,c,x,y,z,w,h,d){const o=new T.Mesh(cube,mat(c));o.position.set(x,y,z);o.scale.set(w,h,d);g.add(o);return o}

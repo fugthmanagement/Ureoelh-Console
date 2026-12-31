@@ -1,5 +1,5 @@
 // No ghosts: every person you can see can be punched, shot and talked to.
-import {G,move,walk,say,panel} from './city3d.js?v=319';
+import {G,move,walk,say,panel} from './city3d.js?v=320';
 const known=new Map();
 const people=()=>G.people||[];
 /* officers and guards keep their own health; this lets the same punch reach them */

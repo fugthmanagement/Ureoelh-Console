@@ -1,7 +1,7 @@
 // Fictional smartphone dialer. No WebRTC, tel: links, external numbers or
 // device calls: the directory resolves saved City identities and local queues.
-import {G,say,save} from './city3d.js?v=319';
-import {dialDigits,showNumber,residentNumber,storyNumber,lookupNumber,contactNumbers,rememberCall} from './city-dialer-core.js?v=319';
+import {G,say,save} from './city3d.js?v=320';
+import {dialDigits,showNumber,residentNumber,storyNumber,lookupNumber,contactNumbers,rememberCall} from './city-dialer-core.js?v=320';
 const S=()=>G.s,roster=()=>G.population?.records||[],position=()=>{const p=(G.car?.g||G.ride?.g||G.hero).position;return{x:p.x,y:p.y||0,z:p.z}},distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),closed=m=>['resolved','expired','cancelled','completed'].includes(m.state),power=()=>!!(G.devices?.canUsePhone?.()??S().phone),lineReady=()=>power()&&!(G.devices?.service?.handset?.().airplane),saved=()=>contactNumbers(S(),roster()),numFor=key=>Number.isInteger(key)?residentNumber(key):saved().find(r=>r.name===key)?.number||storyNumber(key);
 const el=(tag,text='',css='')=>{const n=document.createElement(tag);n.textContent=text;n.style.cssText=css;return n};const press=(body,text,fn,css='')=>{const b=el('button',text,'padding:10px 12px;min-height:43px;border:1px solid #ffffff27;border-radius:13px;background:#ffffff1d;color:#fff;font:650 14px system-ui;touch-action:manipulation;'+css);b.type='button';b.onclick=fn;body.append(b);return b};
 let digits='',owner=null,activeCall=null;

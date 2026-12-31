@@ -127,3 +127,4 @@ jobs:
       - run: node tests/cardinal-actor-tasks.mjs
       - run: node tests/vector-campaign-save.mjs
       - run: node tests/city-season-core.mjs
+      - run: node tests/city-road-policy.mjs

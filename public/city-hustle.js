@@ -1,11 +1,11 @@
-import {caseDate} from './city-law-cases.js?v=319';
+import {caseDate} from './city-law-cases.js?v=320';
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=319';
-import './city-social.js?v=319';
-import './city-marketplace.js?v=319';
-import './city-game-buffs.js?v=319';
-import './city-pickup-mission.js?v=319';
-import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=319';
+import {G,person,say,save,panel} from './city3d.js?v=320';
+import './city-social.js?v=320';
+import './city-marketplace.js?v=320';
+import './city-game-buffs.js?v=320';
+import './city-pickup-mission.js?v=320';
+import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=320';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){const mem=Number.isInteger(n.rid)?G.population?.memory?.(n.rid):null;if(mem?.gameHustleProfile)return n.profile=mem.gameHustleProfile;if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();

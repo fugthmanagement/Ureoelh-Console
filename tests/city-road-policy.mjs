@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {roadProfile,junctionPolicy,legitimateWait,recoveryCandidates,ashenPoint} from '../public/city-road-policy.js';
+assert(ashenPoint({x:-374,z:-900}));assert(!ashenPoint({x:22,z:22}));
+assert.equal(roadProfile({x:-374,z:-825},{x:-374,z:-1060},{x:-374,z:-900}).kind,'highway');
+const town={x:-374,z:-1060},townLinks=[{x:-374,z:-1240},{x:-110,z:-1060},{x:-550,z:-1060},{x:-374,z:-825}];assert.equal(junctionPolicy(town,townLinks).kind,'signal');assert.equal(junctionPolicy(town,townLinks.slice(0,3)).kind,'stop');
+const rural={x:330,z:-1580};assert.equal(junctionPolicy(rural,[{x:154,z:-1580},{x:330,z:-1420},{x:410,z:-1580}]).kind,'merge');
+assert.equal(junctionPolicy({x:22,z:22},[{x:22,z:66},{x:66,z:22},{x:-22,z:22},{x:22,z:-22}]).kind,'signal');
+const scan=recoveryCandidates({x:0,y:1,z:0},0,(a,b)=>b.z<0);assert.equal(scan.back.clear,true);assert.equal(scan.front.clear,false);assert.equal(scan.left.clear,false);assert.equal(scan.right.clear,false);assert.equal(scan.back.point.z,-3.2);assert.equal(scan.left.point.x,3.45);
+assert(legitimateWait('merge-yield'));assert(legitimateWait('stop-sign'));assert(!legitimateWait('obstacle'));
+console.log('PASS Ashen highway profile, real-town controls, implicit highway merges and four-direction recovery scan');

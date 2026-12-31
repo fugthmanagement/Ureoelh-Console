@@ -1,11 +1,11 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {SERVICE_HUBS} from './city-county-towns-core.js?v=319';
-import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=319';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=319';
-import './city-traffic.js?v=319';
-import {installCabWork} from './city-cab-work.js?v=319';
-import {installVehicleLights} from './city-vehicle-lights.js?v=319';
+import {SERVICE_HUBS} from './city-county-towns-core.js?v=320';
+import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=320';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=320';
+import './city-traffic.js?v=320';
+import {installCabWork} from './city-cab-work.js?v=320';
+import {installVehicleLights} from './city-vehicle-lights.js?v=320';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -263,7 +263,7 @@ function roadSpawn(c,p,local){const all=availableEdges(),near=local?all.filter((
  for(let i=0;i<Math.min(120,near.length*4);i++){let [a,b]=pick(near);if(Math.random()<.5)[a,b]=[b,a];const d=planar(a,b),k=.27+Math.random()*.46,l=lanePoints(a,b),x=a.x+(b.x-a.x)*k-l.dz*2.3,z=a.z+(b.z-a.z)*k+l.dx*2.3,gap=planar(p,{x,z});
   if(local&&(gap<18||gap>94)||!local&&gap<120||!G.traffic.dry(x,z)||G.blocked(x,z,1.2)||!G.traffic.free({x,z},l.end)||[...cars,...cops].some(v=>v!==c&&activeVehicle(v)&&planar(v.g.position,{x,z})<8))continue;
   G.traffic.parking.release(c);if(c.driverRecord&&c.driver)G.population?.release?.(c.driver);c.driverRecord=null;c.registeredOwnerId=null;c.driverBindAfter=0;
-  if(!c.driver)seatedDriver(c);c.g.visible=true;c.g.position.set(x,G.landHeight?.(x,z)||0,z);c.g.rotation.set(0,Math.atan2(l.dx,l.dz),0);c.flowPrev=a;c.flowAnchor=b;c.trafficPath=[l.end];c.v=0;c.roll=0;c.hp=100;c.dead=0;c.sinking=0;c.sunk=false;c.parked=false;c.trafficRetained=false;c.wait=0;c.blockedT=0;c.policeHold=0;c.localBypass=null;c.trafficWait=0;c.trafficWaitReason=null;c.flowTimer=0;c.flowAge=0;c.speed=c.speed0;c.driverDisabled=false;c.damageActorId=c.damageSource=null;return true;
+  if(!c.driver)seatedDriver(c);c.g.visible=true;c.g.position.set(x,G.landHeight?.(x,z)||0,z);c.g.rotation.set(0,Math.atan2(l.dx,l.dz),0);c.flowPrev=a;c.flowAnchor=b;c.trafficPath=[l.end];c.v=0;c.roll=0;c.hp=100;c.dead=0;c.sinking=0;c.sunk=false;c.parked=false;c.trafficRetained=false;c.wait=0;c.blockedT=0;c.policeHold=0;c.localBypass=null;c.roadRecovery=null;c.recoveryRouteBudget=null;c.trafficWait=0;c.trafficWaitReason=null;c.flowTimer=0;c.flowAge=0;c.speed=c.speed0;c.driverDisabled=false;c.damageActorId=c.damageSource=null;return true;
  }return false}
 let flowRefresh=0,spawnCounter=0;
 function refreshDensity(eager=false){if(insideStore())return;const p=focus();if(!p||p.x>=500||!Number.isFinite(p.x+p.z))return;const density=trafficDensity(),desired=Math.round(density*.82),targetLocal=density>0?Math.round(4+density*.27):0,total=ambient.filter(c=>availableFlow(c)).length;
@@ -374,7 +374,7 @@ G.hooks.push((dt,t)=>{parkingTick(dt);stepCarjack(dt,t);G.policeAction=null;cons
   const target=c.trafficPath[0],before={x:p.x,z:p.z};const result=traffic.stepVehicle(c,target,step,traffic.driveSpeed(c,c.speed||12),{points:c.trafficPath});if(c.blockageHorn&&c.hornPosition&&planar(p,c.hornPosition)>5){c.blockageHorn=false;c.hornPosition=null}
   if(result==='arrived'){c.trafficPath.shift();c.blockedT=0;}
   else if(result==='blocked'){if((c.blockedT=(c.blockedT||0)+step)>2){c.trafficPath=null;c.flowAnchor=null;c.blockedT=0}}
-  else if(result==='waiting'||result==='obstacle'){if(['signal','stop-sign','pedestrian','pedestrian-crossing','police','siren-yield'].includes(c.trafficWaitReason)){c.wait=0;continue}c.wait=(c.wait||0)+step;if(c.wait>12&&result==='obstacle'||c.wait>32&&result==='waiting'){const avoid=traffic.parkedObstaclesNear(p,35,c),go=c.flowAnchor||c.trafficPath?.at(-1);if(avoid.length&&go&&civilianRouteBudget>0){civilianRouteBudget--;const alternate=traffic.laneRoute(p,go,{avoid});if(alternate.length)c.trafficPath=alternate;else if(c.ambient&&!retained(c)&&!near)roadSpawn(c,focus(),false);else {c.trafficPath=null;c.flowAnchor=null}}else{c.trafficPath=null;c.flowAnchor=null;if(c.ambient&&!retained(c)&&!near)roadSpawn(c,focus(),false)}c.wait=0}if(c.wait>4&&c.wait-step<=4&&planar(p,me)<35&&!c.blockageHorn){c.blockageHorn=true;c.hornPosition={x:p.x,z:p.z};traffic.frustrate?.(c,.75);G.cityAudio?.sfx('horn','',p)}}
+  else if(result==='waiting'||result==='obstacle'){if(['signal','stop-sign','pedestrian','pedestrian-crossing','police','siren-yield','merge-yield','rail-crossing'].includes(c.trafficWaitReason)){c.wait=0;continue}c.wait=(c.wait||0)+step;if(c.wait>12&&result==='obstacle'||c.wait>32&&result==='waiting'){const avoid=traffic.parkedObstaclesNear(p,35,c),go=c.flowAnchor||c.trafficPath?.at(-1);if(avoid.length&&go&&civilianRouteBudget>0){civilianRouteBudget--;const alternate=traffic.laneRoute(p,go,{avoid});if(alternate.length)c.trafficPath=alternate;else if(c.ambient&&!retained(c)&&!near)roadSpawn(c,focus(),false);else {c.trafficPath=null;c.flowAnchor=null}}else{c.trafficPath=null;c.flowAnchor=null;if(c.ambient&&!retained(c)&&!near)roadSpawn(c,focus(),false)}c.wait=0}if(c.wait>4&&c.wait-step<=4&&planar(p,me)<35&&!c.blockageHorn){c.blockageHorn=true;c.hornPosition={x:p.x,z:p.z};traffic.frustrate?.(c,.75);G.cityAudio?.sfx('horn','',p)}}
   else{c.wait=0;c.blockedT=0;const land=G.landHeight?.(p.x,p.z);if(Number.isFinite(land))p.y=land}
 
  }

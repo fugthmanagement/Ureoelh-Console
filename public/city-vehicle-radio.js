@@ -1,6 +1,6 @@
-import {STATIONS,SCRIPTS,NEWS_LINES,regionStation} from './city-vehicle-radio-core.js?v=319';
-import {recordPublicIncident,selectBulletin,markBulletinAired,publicRecent,debugNews,recordMistakenRumor,mistakenFor} from './city-news-core.js?v=319';
-import {save} from './city3d.js?v=319';
+import {STATIONS,SCRIPTS,NEWS_LINES,regionStation} from './city-vehicle-radio-core.js?v=320';
+import {recordPublicIncident,selectBulletin,markBulletinAired,publicRecent,debugNews,recordMistakenRumor,mistakenFor} from './city-news-core.js?v=320';
+import {save} from './city3d.js?v=320';
 const BASE='./audio/maverick-city/',voiceBase=BASE+'vehicle-radio/',now=()=>performance.now(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function installVehicleRadio(G,{activeGame,unlock,phoneSuspend,phoneResume,worldSilence}){
  const audio=new Audio();audio.preload='none';audio.loop=false;let fetching=false,station='off',owner=null,saveOwner=G.s,tracks=[],load=null,tickClock=0,queue=[],serial={news:0,talk:0},musicSerial={},speech=null,deadline=0,line='',lineUntil=0,pending=0,bound=false,token=0,region='',newsDirty=false,flushAt=0,speechMeta=null;

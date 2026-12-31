@@ -1,8 +1,8 @@
-import {nearRailPlan} from './city-ground-rail-core.js?v=319';
+import {nearRailPlan} from './city-ground-rail-core.js?v=320';
 // Deterministic cosmetic near-ground scenery. Heightfield, roads, collider and
 // biome registry stay authoritative; visual meadow patches don't alter physics.
-import {tileAt,biomeAt,heightAt,waterDepthAt,nearestCountyRoad,NON_TOWN_FACILITIES,airfieldAt,WATER_LEVEL} from './city-county-terrain-core.js?v=319';
-import {townAt} from './city-county-towns-core.js?v=319';
+import {tileAt,biomeAt,heightAt,waterDepthAt,nearestCountyRoad,NON_TOWN_FACILITIES,airfieldAt,WATER_LEVEL} from './city-county-terrain-core.js?v=320';
+import {townAt} from './city-county-towns-core.js?v=320';
 export const CELL=12,CACHE_CAP=96;
 export const SCENERY_TIERS=Object.freeze([
  {radius:46,grass:840,flower:118,fern:100,reed:140,pad:34},

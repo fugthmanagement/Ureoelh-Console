@@ -1,7 +1,7 @@
 // Original rural public service interiors and county station destinations.
 import * as T from './vendor/three.module.js';
-import {SERVICE_HUBS,nearestServiceHub} from './city-county-towns-core.js?v=319';
-import {STATION_CELLS} from './city-station-core.js?v=319';
+import {SERVICE_HUBS,nearestServiceHub} from './city-county-towns-core.js?v=320';
+import {STATION_CELLS} from './city-station-core.js?v=320';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),geo=new T.BoxGeometry(1,1,1),materials=new Map();
 const mat=c=>{if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c,roughness:.82}));return materials.get(c)};
 function box(g,c,x,y,z,w,h,d){const o=new T.Mesh(geo,mat(c));o.position.set(x,y,z);o.scale.set(w,h,d);g.add(o);return o}

@@ -1,6 +1,6 @@
-import {G,panel,say,save} from './city3d.js?v=319';
-import {venueHours,publicVenue,venueKind} from './city-venue-core.js?v=319';
-import * as R from './city-home-rentals-core.js?v=319';
+import {G,panel,say,save} from './city3d.js?v=320';
+import {venueHours,publicVenue,venueKind} from './city-venue-core.js?v=320';
+import * as R from './city-home-rentals-core.js?v=320';
 const S=()=>G.s,clock=()=>Number(S().clock)||0,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),hour=()=>((16+clock()/40)%24+24)%24;
 const hotel=b=>b?.businessType==='hotel'&&!b.specialId;
 const eligible=b=>b&&!b.project&&!b.named&&!b.specialId&&(b.kind==='apartment'||hotel(b))&&G.habitatFloors?.isMultiFloor(b);

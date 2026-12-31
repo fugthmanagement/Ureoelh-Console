@@ -1,10 +1,11 @@
 // Streamed county ground, road ribbons and procedural instanced vegetation.
 // A shared fixed-resolution heightfield backs physics and rendered triangles.
 import * as T from './vendor/three.module.js';
-import {createCountyScenery} from './city-county-scenery.js?v=319';
-import {visualGround} from './city-county-scenery-core.js?v=319';
-import {rankVisualTiles} from './city-lod-core.js?v=319';
-import {COUNTIES,MAP_BOUNDS,ISLAND,AIRFIELDS,COUNTY_POINTS,COUNTY_FACILITIES,COUNTY_ROADS,WATER_LEVEL,BIOME_COLORS,countyAt,inExpansion,biomeAt,heightAt,heightTile,waterDepthAt,featureBlocked,features,tileAt,nearTiles,shoreAt,nearestCountyRoad,overviewColorAt} from './city-county-terrain-core.js?v=319';
+import {createCountyScenery} from './city-county-scenery.js?v=320';
+import {visualGround} from './city-county-scenery-core.js?v=320';
+import {roadProfile} from './city-road-policy.js?v=320';
+import {rankVisualTiles} from './city-lod-core.js?v=320';
+import {COUNTIES,MAP_BOUNDS,ISLAND,AIRFIELDS,COUNTY_POINTS,COUNTY_FACILITIES,COUNTY_ROADS,WATER_LEVEL,BIOME_COLORS,countyAt,inExpansion,biomeAt,heightAt,heightTile,waterDepthAt,featureBlocked,features,tileAt,nearTiles,shoreAt,nearestCountyRoad,overviewColorAt} from './city-county-terrain-core.js?v=320';
 const MAX_ACTIVE=20,MAX_CACHE=24;
 const tileColor=new Map(Object.entries(BIOME_COLORS).map(([k,v])=>[k,new T.Color(v)]));
 const geometry={trunk:new T.CylinderGeometry(.24,.34,1,5),pine:new T.ConeGeometry(1,1,6),grass:new T.ConeGeometry(.28,1,3),rock:new T.IcosahedronGeometry(.6,0),leaf:new T.IcosahedronGeometry(1,0),cactus:new T.CylinderGeometry(.19,.22,1,6),cube:new T.BoxGeometry(1,1,1),roof:new T.ConeGeometry(1,1,4)};
@@ -18,7 +19,7 @@ function terrainTexture(){
 }
 function ownedGeometry(pos,index,colors){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));if(index)g.setIndex(index);if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();g.computeBoundingSphere();g.userData.countyOwned=true;return g}
 const roadPieces=new Map();
-for(const [a,b] of COUNTY_ROADS.edges){const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len,n=Math.ceil(len/4);for(let i=0;i<n;i++){const s=i/n,e=(i+1)/n,x=a.x+dx*(s+e)/2,z=a.z+dz*(s+e)/2,tile=tileAt(x,z);if(!tile)continue;let list=roadPieces.get(tile.id);if(!list)roadPieces.set(tile.id,list=[]);list.push({x1:a.x+dx*s,z1:a.z+dz*s,x2:a.x+dx*e,z2:a.z+dz*e,ux,uz,mark:i%2===0})}}
+for(const [a,b] of COUNTY_ROADS.edges){const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len,n=Math.ceil(len/4);for(let i=0;i<n;i++){const s=i/n,e=(i+1)/n,x=a.x+dx*(s+e)/2,z=a.z+dz*(s+e)/2,tile=tileAt(x,z);if(!tile)continue;let list=roadPieces.get(tile.id);if(!list)roadPieces.set(tile.id,list=[]);list.push({x1:a.x+dx*s,z1:a.z+dz*s,x2:a.x+dx*e,z2:a.z+dz*e,ux,uz,mark:i%2===0,profile:roadProfile(a,b,{x,z})})}}
 function strip(p,width,offset,raise,arr,idx){
  const start=arr.length/3;
  for(const [x,z] of [[p.x1,p.z1],[p.x2,p.z2]])for(const side of [-1,1]){const qx=x-p.uz*(offset+side*width/2),qz=z+p.ux*(offset+side*width/2);arr.push(qx,heightAt(qx,qz)+raise,qz)}
@@ -31,7 +32,7 @@ function makeTile(tile){
  for(let z=0;z<q.nz;z++)for(let x=0;x<q.nx;x++){const a=z*(q.nx+1)+x,b=a+1,c=a+q.nx+1,d=c+1;idx.push(a,c,b,b,c,d)}
  const groundGeo=ownedGeometry(pos,idx,colors);groundGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const ground=new T.Mesh(groundGeo,material.ground);ground.name='Heightfield ground';ground.receiveShadow=true;group.add(ground);
  // Shared world water plane covers inland basins and all coastal edges.
- const pieces=roadPieces.get(tile.id)||[];if(pieces.length){const p=[],i=[],m=[],mi=[];for(const e of pieces){strip(e,12,0,.065,p,i);if(e.mark)strip(e,.15,0,.085,m,mi);strip(e,.11,5.4,.085,m,mi);strip(e,.11,-5.4,.085,m,mi)}
+ const pieces=roadPieces.get(tile.id)||[];if(pieces.length){const p=[],i=[],m=[],mi=[];for(const e of pieces){const w=e.profile.width,edge=w*.5-.6;strip(e,w,0,.065,p,i);if(e.mark)strip(e,.15,0,.085,m,mi);strip(e,.11,edge,.085,m,mi);strip(e,.11,-edge,.085,m,mi)}
   const road=new T.Mesh(ownedGeometry(p,i),material.road);road.material.side=T.DoubleSide;road.name='County road';group.add(road);const marks=new T.Mesh(ownedGeometry(m,mi),material.mark);marks.material.side=T.DoubleSide;marks.name='Road markings';group.add(marks)}
  const f=features(tile),buckets=new Map();const add=(type,entry)=>{if(!buckets.has(type))buckets.set(type,[]);buckets.get(type).push(entry)};
  for(const a of f){const y=a.y,s=a.scale;if(a.type==='tree'){add('trunk',{...a,y:y+1.7*s,scale:[s,3.4*s,s],color:'#6e553d'});const broad=Math.sin(a.x*3.14+a.z*1.27)>.0||biomeAt(a.x,a.z)==='wetland';if(broad){add('leaf',{...a,y:y+4.36*s,scale:[1.78*s,1.90*s,1.68*s],color:'#456f46'});for(const d of [-1,1])add('leafDetail',{...a,x:a.x+d*.95*s,z:a.z+d*.32*s,y:y+4.10*s,scale:[1.0*s,1.15*s,.97*s],color:d>0?'#567d46':'#3e6843'})}else{add('pine',{...a,y:y+4.45*s,scale:[2.0*s,4.7*s,2.0*s],color:'#426d45'});add('pineDetail',{...a,y:y+3.68*s,scale:[2.25*s,2.5*s,2.25*s],color:'#365f42'})}}

@@ -1,10 +1,10 @@
 // Bounded local ambient animals, existing biome/terrain queries and optional
 // future content registry. Animals are not human combat targets.
 import * as T from './vendor/three.module.js';
-import {ANIMALS,WILDLIFE_CAP,wildlifeKinds,animalChoice,karmaLabel,chooseSpecies,wildlifeReaction,stepWildlifeReaction} from './city-wildlife-core.js?v=319';
-import {nearestCountyRoad} from './city-county-terrain-core.js?v=319';
-import {createWildlifeHive} from './city-wildlife-hive.js?v=319';
-import {mountAnimalArt} from './city-animal-art.js?v=319';
+import {ANIMALS,WILDLIFE_CAP,wildlifeKinds,animalChoice,karmaLabel,chooseSpecies,wildlifeReaction,stepWildlifeReaction} from './city-wildlife-core.js?v=320';
+import {nearestCountyRoad} from './city-county-terrain-core.js?v=320';
+import {createWildlifeHive} from './city-wildlife-hive.js?v=320';
+import {mountAnimalArt} from './city-animal-art.js?v=320';
 const rnd=(x,z,k)=>{let n=Math.imul(x+811,73856093)^Math.imul(z+131,19349663)^Math.imul(k+997,83492791);n=Math.imul(n^(n>>>16),0x45d9f3b);return ((n^(n>>>16))>>>0)/4294967296};
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function installWildlife(G,say,panel,save){
