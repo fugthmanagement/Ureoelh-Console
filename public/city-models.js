@@ -1,6 +1,6 @@
 // Offline-first GLB registry and shared neon-New-York material system for Maverick City.
 import * as T from './vendor/three.module.js';
-import {G} from './city3d.js?v=314';
+import {G} from './city3d.js?v=315';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {clone as cloneSkinned} from './vendor/SkeletonUtils.js';
 const loader=new GLTFLoader(),cache=new Map();
@@ -42,23 +42,32 @@ function topCell(o){for(let n=o;n&&n!==G.scene;n=n.parent)if(Number.isFinite(n.c
 function live(o){let n=o;while(n&&n!==G.scene){if(!n.visible)return false;n=n.parent}return n===G.scene}
 function bucket(q){const cell=topCell(q.parent);if(cell){if(!cellBuckets.has(cell))cellBuckets.set(cell,new Set());cellBuckets.get(cell).add(q);q.cell=cell}else localProps.add(q)}
 function restoreFallback(q){for(let i=0;i<q.hide.length;i++){const m=q.hide[i];if(!m?.userData)continue;delete m.userData.cityMeshReplaced;m.userData.cityMeshAwaiting=true;if(m.parent&&!m.userData.liveRoomHidden)m.visible=q.prior[i]}}
-function detach(q){if(q.holder){q.holder.removeFromParent();q.holder=null;loadedProps.delete(q);stats.evicted++;restoreFallback(q)}}
+function detach(q){if(q.holder){q.holder.removeFromParent();q.holder=null;q.displayed=null;loadedProps.delete(q);stats.evicted++;restoreFallback(q)}}
 function removeRecord(q){q.dead=true;G.cityFixtures?.unregisterProp?.(q);detach(q);if(q.cell){const a=cellBuckets.get(q.cell);a?.delete(q);if(!a?.size)cellBuckets.delete(q.cell)}else localProps.delete(q);stats.registered--}
 export function releaseCityProps(root){const victims=[];for(const q of localProps){for(let p=q.parent;p;p=p.parent)if(p===root){victims.push(q);break}}for(const q of victims)removeRecord(q)}
 G.releaseCityProps=releaseCityProps;
-const nearEnough=(q,cam,far=false)=>{if(q.dead||!live(q.parent))return Infinity;q.parent.localToWorld(at.fromArray(q.position));delta.subVectors(at,cam.position);const d=Math.hypot(delta.x,delta.z);if(Math.abs(delta.y)>20||d>(far?Math.max(21,(G.renderBudget?.limits?.decor||28)+10):G.renderBudget?.limits?.decor||28))return Infinity;const horizontal=Math.hypot(forward.x,forward.z)||1,cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*horizontal);if(!far&&d>13&&cos<.20)return Infinity;return d};
-function wantedProps(){const cam=G.camera;if(!cam)return[];cam.getWorldDirection(forward);const list=[];for(const [cell,records] of cellBuckets){if(!cell.visible||Math.hypot(cell.cx-cam.position.x,cell.cz-cam.position.z)>94)continue;for(const q of records){const d=nearEnough(q,cam);if(Number.isFinite(d))list.push([q,d])}}for(const q of localProps){const d=nearEnough(q,cam);if(Number.isFinite(d))list.push([q,d])}return list.sort((a,b)=>a[1]-b[1]||a[0].serial-b[0].serial)}
+// An exterior cell may warm a model while parked invisible. Interior/local
+// props still require their genuine live parent, so this never streams rooms.
+function liveForWarm(q){let n=q.parent;while(n&&n!==G.scene){if(!n.visible&&!(n===q.cell&&n.userData.cityPrewarm&&n.parent===G.scene))return false;n=n.parent}return n===G.scene}
+const nearEnough=(q,cam,mode='display')=>{const outward=q.cell&&G.renderBudget?.exterior?.mode==='outdoor',warm=outward&&mode!=='display';if(q.dead||!(warm?liveForWarm(q):live(q.parent)))return Infinity;
+ q.parent.localToWorld(at.fromArray(q.position));delta.subVectors(at,cam.position);const d=Math.hypot(delta.x,delta.z),base=outward?(G.renderBudget?.exterior?.decor||G.renderBudget?.limits?.decor||28):(G.renderBudget?.limits?.decor||28),cap=base+(mode==='retain'?(outward?20:10):mode==='warm'&&outward?10:0);if(Math.abs(delta.y)>20||d>cap)return Infinity;
+ const horizontal=Math.hypot(forward.x,forward.z)||1,cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*horizontal);if(mode==='warm'&&d>14&&cos<-.35)return Infinity;if(!outward&&mode==='display'&&d>13&&cos<.20)return Infinity;return d};
+function applyDisplay(q,cam){if(!q.holder)return;const outdoor=q.cell&&G.renderBudget?.exterior?.mode==='outdoor',d=outdoor?nearEnough(q,cam):0,show=(outdoor?Number.isFinite(d):live(q.parent))&&!q.hide.some(m=>m?.userData?.liveRoomHidden);if(show===q.displayed)return;q.displayed=show;q.holder.visible=show;
+ if(!show){restoreFallback(q);return}for(const m of q.hide){if(!m?.userData)continue;m.visible=false;m.userData.cityMeshReplaced=true;delete m.userData.cityMeshAwaiting}}
+function wantedProps(){const cam=G.camera;if(!cam)return[];cam.getWorldDirection(forward);const list=[],add=q=>{const d=nearEnough(q,cam),inside=Number.isFinite(d);if(!inside){const warm=nearEnough(q,cam,'warm');if(Number.isFinite(warm)&&q.cell&&G.renderBudget?.exterior?.mode==='outdoor')list.push([q,warm+45,false]);return}
+ const cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*(Math.hypot(forward.x,forward.z)||1));list.push([q,d+(q.cell&&d>13&&cos<.1?20:0),true])};
+ for(const [cell,records] of cellBuckets){if((!cell.visible&&!cell.userData.cityPrewarm)||!cell.parent||Math.hypot(cell.cx-cam.position.x,cell.cz-cam.position.z)>94)continue;for(const q of records)add(q)}
+ for(const q of localProps)add(q);return list.sort((a,b)=>a[1]-b[1]||a[0].serial-b[0].serial)}
 async function loadProp(q){pendingProps.add(q);try{const {id,parent,position,size,yaw,hide}=q;
  const path='./assets/models/'+id+'.glb';
  if(!propCache.has(id)){stats.requests++;propCache.set(id,loader.loadAsync(new URL(path,import.meta.url).href).then(g=>{const root=textureArchitecture(g.scene,id);root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root,true);return{root,d:b.getSize(new T.Vector3()),c:b.getCenter(new T.Vector3()),minY:b.min.y}}).catch(e=>{propCache.delete(id);return null}));}
  lastSourceUse.set(id,performance.now());const source=await propCache.get(id);if(!source){q.failedUntil=performance.now()+10000;return null}
- if(q.dead||!live(parent)||!Number.isFinite(nearEnough(q,G.camera,true)))return null;
+ if(q.dead||!Number.isFinite(nearEnough(q,G.camera,'retain')))return null;
  const model=source.root.clone(true),fit=new T.Group(),holder=new T.Group(),{d,c,minY}=source;
  if(!Number.isFinite(d.x+d.y+d.z)||d.x<.001||d.y<.00001||d.z<.001){q.failedUntil=Infinity;return null}
  model.position.sub(new T.Vector3(c.x,minY,c.z));fit.add(model);
  fit.scale.set(size[0]/d.x,size[1]/Math.max(.001,d.y),size[2]/d.z);holder.add(fit);holder.position.set(...position);holder.rotation.y=yaw;
- holder.userData.cityMesh=id;holder.userData.cityLodManaged=true;holder.userData.cityLodFallback=hide;holder.userData.fitFootprint={width:size[0],height:size[1],depth:size[2]};parent.add(holder);for(const m of hide){if(!m?.userData)continue;m.visible=false;m.userData.cityMeshReplaced=true;delete m.userData.cityMeshAwaiting}
- q.holder=holder;loadedProps.add(q);G.cityFixtures?.bindPropVisual?.(q,holder);return holder;
+ holder.userData.cityMesh=id;holder.userData.cityLodManaged=true;holder.userData.cityLodFallback=hide;holder.userData.fitFootprint={width:size[0],height:size[1],depth:size[2]};parent.add(holder);q.holder=holder;q.displayed=null;loadedProps.add(q);applyDisplay(q,G.camera);G.cityFixtures?.bindPropVisual?.(q,holder);return holder;
  }finally{pendingProps.delete(q)}
 }
 export function fitCityProp(id,parent,{position=[0,0,0],size=[1,1,1],yaw=0,hide=[]}={}) {
@@ -69,9 +78,14 @@ export function fitCityProp(id,parent,{position=[0,0,0],size=[1,1,1],yaw=0,hide=
  bucket(q);stats.registered++;G.cityFixtures?.registerProp?.(q);return q;
 }
 function streamProps(dt){if(!G.playing)return;const now=performance.now();if(now<scanClock)return;scanClock=now+280;
- const list=wantedProps(),budget=Math.min(G.renderBudget?.ratio<=.75?45:80,G.renderBudget?.limits?.props||80),desired=new Set(list.slice(0,budget).map(a=>a[0]));
- for(const q of loadedProps){const d=nearEnough(q,G.camera,true);if(!Number.isFinite(d)||(!desired.has(q)&&(loadedProps.size>=budget||now-(q.lastSeen||0)>2600)))detach(q)}
+ const list=wantedProps(),budget=Math.min(G.renderBudget?.ratio<=.75?45:80,G.renderBudget?.limits?.props||80),chosen=list.slice(0,budget),desired=new Set(chosen.map(a=>a[0])),neededVisible=chosen.filter(([q,,visible])=>visible&&!q.holder&&!pendingProps.has(q)&&q.failedUntil<=now);
+ for(const q of loadedProps){const d=nearEnough(q,G.camera,'retain');if(!Number.isFinite(d)||(!desired.has(q)&&now-(q.lastSeen||0)>2400))detach(q);else applyDisplay(q,G.camera)}
  for(const q of desired)q.lastSeen=now;
+ // Real visible requests can reclaim an unused speculative slot at the hard
+ // budget. Don't churn retained models merely to warm another distant model.
+ const stale=[...loadedProps].filter(q=>!desired.has(q)).sort((a,b)=>Number(a.displayed)-Number(b.displayed)||(a.lastSeen||0)-(b.lastSeen||0));
+ while(loadedProps.size+pendingProps.size>budget){const q=stale.shift()||[...loadedProps].sort((a,b)=>Number(a.displayed)-Number(b.displayed)||(a.lastSeen||0)-(b.lastSeen||0))[0];if(!q)break;detach(q)}
+ while(neededVisible.length&&loadedProps.size+pendingProps.size>=budget&&stale.length){const q=stale.shift();if(q.holder)detach(q)}
  for(const q of desired){if(pendingProps.size>=(G.renderBudget?.limits?.loads||2)||loadedProps.size+pendingProps.size>=budget)break;if(!q.holder&&!pendingProps.has(q)&&q.failedUntil<=now)loadProp(q)}
  // Bound source templates too. Never dispose geometry/material while a loaded
  // clone or pending fetch references it. Shared architecture atlases stay alive.
@@ -79,6 +93,6 @@ function streamProps(dt){if(!G.playing)return;const now=performance.now();if(now
  stats.attached=loadedProps.size;stats.pending=pendingProps.size;
 }
 G.hooks.push(streamProps);
-G.cityPropStreaming={tick:streamProps,descriptors(){return [...localProps,...[...cellBuckets.values()].flatMap(a=>[...a])]},get stats(){return{...stats,sourceAssets:propCache.size,attached:loadedProps.size,pending:pendingProps.size,cellCount:cellBuckets.size}}};
+G.cityPropStreaming={tick:streamProps,descriptors(){return [...localProps,...[...cellBuckets.values()].flatMap(a=>[...a])]},get stats(){return{...stats,sourceAssets:propCache.size,attached:loadedProps.size,pending:pendingProps.size,cellCount:cellBuckets.size,displayed:[...loadedProps].filter(q=>q.displayed).length,prewarmed:[...loadedProps].filter(q=>!q.displayed).length}}};
 
 G.fitCityProp=fitCityProp;

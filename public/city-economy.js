@@ -1,4 +1,4 @@
-import {spendGameCash,creditGameCash} from './city-campaign-money.js?v=314';
+import {spendGameCash,creditGameCash} from './city-campaign-money.js?v=315';
 // Maverick City fictional money ledger. All balances and prices are integer game dollars.
 export const BANKS=['Harbor Trust','Neon Credit Union','Vault & Co'];
 export const COMPANIES=[

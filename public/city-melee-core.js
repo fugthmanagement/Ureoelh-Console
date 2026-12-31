@@ -1,5 +1,6 @@
 // Shared fictional arcade action selection. No real-world injury model.
-const GUNS=new Set(['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine']);
+import {FIREARM_IDS} from './city-weapon-catalog.js?v=315';
+const GUNS=new Set(FIREARM_IDS);
 export function actionFor({weapon='Fists',aim=false,passenger=false,range=false,grounded=false,close=false}={}){
  if(range||passenger&&GUNS.has(weapon))return 'Shoot';
  if(GUNS.has(weapon)){if(aim)return 'Shoot';return grounded?'Stomp':close?'Melee':'Shoot'}

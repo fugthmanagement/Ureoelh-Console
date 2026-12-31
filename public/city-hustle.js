@@ -1,10 +1,10 @@
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=314';
-import './city-social.js?v=314';
-import './city-marketplace.js?v=314';
-import './city-game-buffs.js?v=314';
-import './city-pickup-mission.js?v=314';
-import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=314';
+import {G,person,say,save,panel} from './city3d.js?v=315';
+import './city-social.js?v=315';
+import './city-marketplace.js?v=315';
+import './city-game-buffs.js?v=315';
+import './city-pickup-mission.js?v=315';
+import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=315';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
@@ -155,21 +155,11 @@ function batteryApp(){
 let batteryRefresh=null;
 /* Live fictional in-game police scanner. The phone owns audio lifetime: no
  * dispatch speech when leaving the app, closing the handset or switching saves. */
-let scanner=null,scannerLast=0,scannerTick=0,scannerScope='city',scannerVoice=true,speaking=false,speechQueue=[],scannerSave=null,scannerHasSpeech=false;
-const synth=()=>globalThis.speechSynthesis;
-function cancelScannerVoice(){speechQueue.length=0;if(speaking)try{synth()?.cancel()}catch{}speaking=false}
+let scanner=null,scannerLast=0,scannerTick=0,scannerScope='city',scannerVoice=true,scannerSave=null,scannerHasSpeech=false;
+function cancelScannerVoice(){G.voice?.stop('radio')}
 function stopScanner(){cancelScannerVoice();scanner=null;scannerSave=null;scannerTick=0}
 function scannerVisible(){return !!(scanner?.body?.isConnected&&G.phoneOpen&&G.playing&&G.s===scannerSave&&!document.hidden)}
-function sayScanner(line){
- if(!scannerVisible()||!scannerVoice)return false;
- const engine=synth(),Speech=globalThis.SpeechSynthesisUtterance;
- if(!engine||!Speech)return false;
- speechQueue.push(String(line));if(speechQueue.length>4)speechQueue.splice(0,speechQueue.length-4);flushScanner();return true
-}
-function flushScanner(){
- if(!scannerVisible()||!scannerVoice){cancelScannerVoice();return}if(speaking||!speechQueue.length)return;const engine=synth(),Speech=globalThis.SpeechSynthesisUtterance;if(!engine||!Speech){speechQueue.length=0;return}
- try{const u=new Speech(speechQueue.shift());u.rate=.93;u.pitch=.82;u.volume=.75;const voice=engine.getVoices().find(v=>v.localService&&/^en/i.test(v.lang));if(voice)u.voice=voice;speaking=true;u.onend=u.onerror=()=>{speaking=false;if(scannerVisible())flushScanner()};engine.speak(u)}catch{speaking=false}
-}
+function sayScanner(line,repeat=false){if(!scannerVisible()||!scannerVoice)return false;return !!G.voice?.speak({actorId:'dispatch-radio',text:String(line),channel:'radio',priority:2,repeat,guard:()=>scannerVisible()&&scannerVoice})}
 function scannerRows(){
  if(!scannerVisible())return;
  const list=G.dispatch?.radioHistory||[],last=list.at(-1)?.seq||0,local=G.police?.jurisdictionAt?.((G.car?.g||G.ride?.g||G.hero).position)?.precinct,accept=r=>scannerScope==='city'||!local||r.precinct===local,newRows=list.filter(r=>r.seq>scannerLast&&accept(r)),key=last+'|'+scannerScope+'|'+local;
@@ -179,11 +169,11 @@ function scannerRows(){
  const count=G.dispatch?.missions?.filter(m=>!['incident','cancelled','expired','resolved'].includes(m.state)&&accept(m)).length||0,text=count+' open call'+(count===1?'':'s')+' · '+(scannerScope==='city'?'citywide':local||'nearby');if(scanner.status.textContent!==text)scanner.status.textContent=text;
 }
 function openScanner(){
- if(!phoneAccess())return;const body=frame('Police Dispatch');scannerSave=G.s;scannerLast=G.dispatch?.radioHistory?.at(-1)?.seq||0;scannerVoice=true;scannerScope='city';scannerHasSpeech=!!(synth()&&globalThis.SpeechSynthesisUtterance);
+ if(!phoneAccess())return;const body=frame('Police Dispatch');scannerSave=G.s;scannerLast=G.dispatch?.radioHistory?.at(-1)?.seq||0;scannerVoice=true;scannerScope='city';scannerHasSpeech=!!G.voice?.available&&!!G.voice?.enabled;
  const status=el('div','padding:12px;border:1px solid #5b9dc8;background:#12283a;border-radius:14px;color:#b6ffce;font-weight:800','Live · citywide');body.append(status,el('small','line-height:1.45;opacity:.8','In-game scanner. Transmissions reflect actual reported incidents and police responses, not your hidden location. Voice plays only with this app open.'));
- const voice=row(body,scannerHasSpeech?'🔊 Live voice: ON':'Live captions · device speech unavailable',()=>{if(!scannerHasSpeech)return;scannerVoice=!scannerVoice;if(!scannerVoice)cancelScannerVoice();voice.textContent=scannerVoice?'🔊 Live voice: ON':'🔇 Live voice: OFF'});voice.disabled=!scannerHasSpeech;
+ const voice=row(body,scannerHasSpeech?'🔊 Live voice: ON':G.voice?.enabled?'Live captions · local speech unavailable':'Live captions · enable dialogue voices in Audio options',()=>{if(!scannerHasSpeech)return;scannerVoice=!scannerVoice;if(!scannerVoice)cancelScannerVoice();voice.textContent=scannerVoice?'🔊 Live voice: ON':'🔇 Live voice: OFF'});voice.disabled=!scannerHasSpeech;
  const scope=row(body,'Channel: Citywide',()=>{scannerScope=scannerScope==='city'?'local':'city';scope.textContent=scannerScope==='city'?'Channel: Citywide':'Channel: Nearby precinct';cancelScannerVoice();scannerRows()});
- row(body,'Replay last transmission',()=>{const j=G.police?.jurisdictionAt?.((G.car?.g||G.ride?.g||G.hero).position)?.precinct,r=(G.dispatch?.radioHistory||[]).filter(d=>scannerScope==='city'||d.precinct===j).at(-1);if(r)sayScanner(r.line)});row(body,'Back to phone',open);
+ row(body,'Replay last transmission',()=>{const j=G.police?.jurisdictionAt?.((G.car?.g||G.ride?.g||G.hero).position)?.precinct,r=(G.dispatch?.radioHistory||[]).filter(d=>scannerScope==='city'||d.precinct===j).at(-1);if(r)sayScanner(r.line,true)});row(body,'Back to phone',open);
  const log=el('section','display:grid;gap:7px');body.append(log);scanner={body,status,log,drawn:-1};scannerRows();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelScannerVoice();else if(scannerVisible())scannerLast=G.dispatch?.radioHistory?.at(-1)?.seq||0});

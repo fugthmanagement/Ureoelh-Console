@@ -1,15 +1,15 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=314';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=314';
-import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=314';
+import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=315';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=315';
+import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=315';
 import {taskFor,setTask,advanceTask,terminal,taskTarget} from './cardinal-actor-tasks.js?v=3';
-import './city-dialogue.js?v=314';
-import {weatherAt,sunlight} from './city-calendar.js?v=314';
-import {installLocalWeather} from './city-weather-local.js?v=314';
-import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=314';
-import {installVenueLife} from './city-venue-life.js?v=314';
-import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=314';
+import './city-dialogue.js?v=315';
+import {weatherAt,sunlight} from './city-calendar.js?v=315';
+import {installLocalWeather} from './city-weather-local.js?v=315';
+import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=315';
+import {installVenueLife} from './city-venue-life.js?v=315';
+import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=315';
 const rnd=(a,b)=>a+Math.random()*(b-a),ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);

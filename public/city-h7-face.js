@@ -41,26 +41,27 @@ function disc(buf,x,y,z,rx,ry,c,n=12){const points=[[x,y,z]];for(let i=0;i<n;i++
 function strip(buf,pts,width,c){const p=[];for(const [x,y,z] of pts)p.push([x,y-width*.5,z],[x,y+width*.5,z]);const idx=[];for(let i=0;i<pts.length-1;i++){const a=i*2;idx.push(a,a+2,a+3,a,a+3,a+1)}poly(buf,p,idx,c)}
 export function faceGeometry(index=0){
  index=faceIndex(index);if(shapeCache.has(index))return shapeCache.get(index);const v=variants[index],j=v.jaw;
- const head=ringGeometry([[-.208,.101*j,.100,.019],[-.165,.137*j,.137,.021],[-.100,.167*j,.157,.018],[-.025,.182,.170,.015],[.055,.185,.174,.012],[.145,.178,.169,.008],[.207,.147,.143,.004]],12);
- const b=makeBuf(),nose=ringGeometry([[-.072,.017*v.nose,.010,.004],[-.059,.029*v.nose,.019,.005],[-.039,.029*v.nose,.030,.008],[-.008,.020*v.nose,.023,.005],[.031,.016*v.nose,.014,.003],[.065,.011*v.nose,.009,.001]],8);append(b,nose,[0,0,.185],[1,1,1],null);nose.dispose();
- for(const sign of [-1,1])append(b,sphere,[sign*.179,-.012,.001],[.024,.058,.034],null)
+ const head=ringGeometry([[-.208,.086*j,.093,.024],[-.174,.127*j,.128,.025],[-.125,.157*j,.149,.026],[-.063,.177*j,.166,.018],[-.009,.184,.172,.016],[.057,.181,.170,.012],[.112,.179,.170,.010],[.163,.171,.164,.006],[.207,.147,.143,.004]],16);
+ const b=makeBuf(),nose=ringGeometry([[-.072,.016*v.nose,.010,.004],[-.059,.026*v.nose,.017,.005],[-.041,.026*v.nose,.026,.007],[-.009,.019*v.nose,.019,.005],[.032,.015*v.nose,.013,.003],[.065,.010*v.nose,.008,.001]],8);append(b,nose,[0,0,.178],[1,1,1],null);nose.dispose();
+ for(const sign of [-1,1]){append(b,sphere,[sign*.178,-.013,.001],[.021,.055,.031],null);append(b,sphere,[sign*.020*v.nose,-.055,.191],[.010,.013,.010],null)}
  const details=finish(b);shapeCache.set(index,{head,details});return shapeCache.get(index)
 }
 export function faceAccents(index=0,skin='#8d5a3b',hair='#14100e'){
  index=faceIndex(index);const key=index+'|'+skin+'|'+hair;if(accentCache.has(key))return accentCache.get(key);
- const v=variants[index],b=makeBuf(),skinC=color(skin),dark=skinC.clone().multiplyScalar(.43),lip=skinC.clone().lerp(color('#986466'),.20).multiplyScalar(.79),lower=lip.clone().lerp(skinC,.24),eye=color('#e9e3d8'),iris=color(v.iris),pupil=color('#171315'),brow=color(hair).lerp(dark,.16);
+ const v=variants[index],b=makeBuf(),skinC=color(skin),dark=skinC.clone().multiplyScalar(.43),lip=skinC.clone().lerp(color('#986466'),.20).multiplyScalar(.79),lower=lip.clone().lerp(skinC,.24),eye=color('#c9c4b8'),iris=color(v.iris),pupil=color('#171315'),brow=color(hair).lerp(dark,.16);
  for(const sign of [-1,1]){
-  const x=sign*.078*v.eyes,y=.047,z=.176,slant=sign*.002;
-  almond(b,x,y,z,.037,.017,.013,eye,slant);
-  disc(b,x,y+.001,z+.015,.0135,.014,iris);disc(b,x,y+.001,z+.016,.0075,.009,pupil,10);disc(b,x-.004,y+.006,z+.017,.0031,.0031,color('#f2eee7'),6);
-  strip(b,[[x-.037,y,z+.001],[x-.021,y+.011,z+.009],[x,y+.016,z+.013],[x+.021,y+.010,z+.009],[x+.037,y,z+.001]],.0045,dark);
-  strip(b,[[x-.043,.094+v.brow,z-.002],[x-.023,.104+v.brow,z+.002],[x+.006,.107+v.brow,z+.005],[x+.027,.101+v.brow,z+.001],[x+.043,.094+v.brow,z-.004]],.010,brow);
-  almond(b,sign*.017*v.nose,-.061,.209,.007,.0025,.001,dark);
+  const x=sign*.076*v.eyes,y=.044,z=.177,slant=sign*.0025;
+  almond(b,x,y,z-.002,.039,.018,.008,skinC.clone().multiplyScalar(.72),slant);
+  almond(b,x,y,z,.034,.013,.011,eye,slant);
+  disc(b,x,y+.001,z+.013,.011,.012,iris);disc(b,x,y+.001,z+.014,.0065,.0075,pupil,10);disc(b,x-.003,y+.004,z+.015,.0022,.0022,color('#e1dcd2'),6);
+  strip(b,[[x-.034,y,z+.001],[x-.020,y+.010,z+.009],[x,y+.013,z+.011],[x+.020,y+.010,z+.009],[x+.034,y,z+.001]],.0036,dark);
+  strip(b,[[x-.043,.094+v.brow,z-.002],[x-.023,.104+v.brow,z+.002],[x+.006,.107+v.brow,z+.005],[x+.027,.101+v.brow,z+.001],[x+.043,.094+v.brow,z-.004]],.006,brow);
+  almond(b,sign*.017*v.nose,-.061,.203,.005,.0022,.001,dark);
   append(b,sphere,[sign*.195,-.013,.019],[.006,.029,.016],skinC.clone().multiplyScalar(.77));
  }
- almond(b,0,-.110,.173,.049,.0085,.009,lip);
- almond(b,0,-.121,.173,.041,.0065,.007,lower);
- strip(b,[[-.045,-.113,.174],[-.020,-.115,.181],[0,-.114,.184],[.020,-.115,.181],[.045,-.113,.174]],.0034,dark);
+ almond(b,0,-.110,.177,.046,.008,.009,lip);
+ almond(b,0,-.121,.177,.040,.007,.007,lower);
+ strip(b,[[-.043,-.113,.178],[-.020,-.115,.184],[0,-.114,.188],[.020,-.115,.184],[.043,-.113,.178]],.0034,dark);
  const g=finish(b);accentCache.set(key,g);if(accentCache.size>140){const old=accentCache.keys().next().value;accentCache.delete(old)}return g
 }
 // Rounded bevel-like clothing volumes. Same bounding dimensions and pivot

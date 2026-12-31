@@ -2,9 +2,9 @@
 // live H7 dialogue/props, consequential choices and recovery of older staged saves.
 // Native commerce, vehicle, law and heist systems remain authoritative.
 import * as T from './vendor/three.module.js';
-import {RENT_DUE,normalizeRent,rentStatus,creditDelivery,payRent,payRentReceipt,canFinishRent} from './city-rent-core.js?v=314';
-import {rentSources,rentTone} from './city-campaign-money.js?v=314';
-import {G,PLACES,person,walk,say,save,panel,question} from './city3d.js?v=314';
+import {RENT_DUE,normalizeRent,rentStatus,creditDelivery,payRent,payRentReceipt,canFinishRent} from './city-rent-core.js?v=315';
+import {rentSources,rentTone} from './city-campaign-money.js?v=315';
+import {G,PLACES,person,walk,say,save,panel,question} from './city3d.js?v=315';
 const S=()=>G.s,arc=()=>S().storyArc,main=()=>G.jobs?.story,active=()=>main()?.live;
 const near=(p,r=3.4)=>!!p&&!G.car&&!G.ride&&Math.hypot(G.hero.position.x-p.x,G.hero.position.z-p.z)<r;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),copy=p=>({x:p.x,z:p.z});
@@ -64,10 +64,10 @@ function drawLine(){
  if(!scene)return;const line=scene.lines[scene.i],who=line[0],speaker=who==='Mael'?G.hero:cast.get(who)||G.hero;
  scene.speaker=speaker;scene.left=Math.max(3.5,line[1].length*.065);const title=document.createElement('span'),shot=document.createElement('div'),name=document.createElement('span'),text=document.createElement('div'),next=document.createElement('button'),skip=document.createElement('button');
  title.className='chapter';title.textContent='Chapter '+(arc().n+1)+' · '+main().list[arc().n].name;shot.className='shot';name.className='who';name.textContent=who;text.className='line';text.textContent=line[1];next.textContent=scene.i+1===scene.lines.length?'Continue':'Next line';skip.textContent='Skip scene';next.onclick=e=>{e.stopPropagation();advanceScene()};skip.onclick=e=>{e.stopPropagation();endScene()};shot.append(name,text,next,skip);ui.replaceChildren(title,shot);
- arc().dialogue={key:scene.key,i:scene.i};save();
+ const owner=scene,index=scene.i;G.voice?.speak({actorId:who,text:line[1],channel:'story',replace:true,repeat:true,guard:()=>scene===owner&&scene?.i===index&&!ui.hidden});arc().dialogue={key:scene.key,i:scene.i};save();
 }
 function advanceScene(){if(scene&&++scene.i>=scene.lines.length)endScene();else if(scene)drawLine()}
-function endScene(silent=false){if(!scene)return;const s=scene;scene=null;G.storySceneActive=false;G.doorBusy=s.oldBusy;document.body.classList.remove('city-story-scene');ui.hidden=true;G.syncCinematic?.();for(const g of s.actors)walk(g,false,0);if(!silent&&arc()){arc().dialogue=null;s.done?.();save()}}
+function endScene(silent=false){if(!scene)return;G.voice?.stop('story');const s=scene;scene=null;G.storySceneActive=false;G.doorBusy=s.oldBusy;document.body.classList.remove('city-story-scene');ui.hidden=true;G.syncCinematic?.();for(const g of s.actors)walk(g,false,0);if(!silent&&arc()){arc().dialogue=null;s.done?.();save()}}
 ui.onclick=advanceScene;
 addEventListener('keydown',e=>{if(!scene)return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')endScene();else if(e.key===' '||e.key==='Enter')advanceScene()},true);
 function shot(dt){if(!scene)return;const g=scene.speaker||G.hero,wide=scene.i===0;

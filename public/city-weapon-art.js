@@ -1,6 +1,7 @@
 // Presentation-only bridge to the console's existing fictional game props.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
+import {WEAPON_PROFILES} from './city-weapon-catalog.js?v=315';
 const loader=new GLTFLoader(),cache=new Map();
 export const CITY_WEAPON_ART={
  Pistol:['guns/pistol.glb',.70],Revolver:['guns/revolver-2.glb',.79],
@@ -9,6 +10,7 @@ export const CITY_WEAPON_ART={
 };
 // Where the hand closes on each prop: distance from the rear (fraction of length) and height (fraction from the bottom).
 export const CITY_GRIP={Pistol:[.2,.34],Revolver:[.17,.34],Uzi:[.42,.3],SMG:[.4,.38],Shotgun:[.36,.42],Carbine:[.38,.42]};
+for(const [id,p] of Object.entries(WEAPON_PROFILES)){if(CITY_WEAPON_ART[id])continue;CITY_WEAPON_ART[id]=[p.asset,p.category==='Sniper'?1.65:p.category==='LMG'?1.48:CITY_WEAPON_ART[p.art][1]];CITY_GRIP[id]=CITY_GRIP[p.art]}
 function load(name){
  const [file]=CITY_WEAPON_ART[name],path='./assets/models/'+file;
  if(!cache.has(path))cache.set(path,loader.loadAsync(new URL(path,import.meta.url).href).then(x=>x.scene).catch(e=>{cache.delete(path);throw e}));

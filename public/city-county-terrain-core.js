@@ -1,6 +1,8 @@
-import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=314';
-import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance} from './city-county-towns-core.js?v=314';
-import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=314';
+import {nearRailPlan} from './city-ground-rail-core.js?v=315';
+import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=315';
+import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=315';
+import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=315';
+import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=315';
 // Deterministic non-rendered county geography. Existing city coordinates and
 // building IDs are untouched. The full northern region is continuous terrain,
 // including the former blank northwest; x>500 still hosts legacy rooms.
@@ -56,10 +58,11 @@ function naturalHeight(x,z,c=countyAt(x,z)){
  return 0
 }
 // Small original roadside facilities, data only until their tiles stream.
-export const COUNTY_FACILITIES=Object.freeze([...TOWN_LOTS,...COUNTY_POINTS.filter(p=>!p.type.includes('town')&&p.type!=='airstrip').map((p,i)=>Object.freeze({id:p.id+':shelter',name:p.name+' shelter',x:p.x+16,z:p.z+17,w:8,d:8,h:2.8,kind:'shelter',solid:false,color:'#b5ad8e',padY:Math.max(0,naturalHeight(p.x,p.z))}))]);
+export const NON_TOWN_FACILITIES=Object.freeze(COUNTY_POINTS.filter(p=>!p.type.includes('town')&&p.type!=='airstrip').map((p,i)=>Object.freeze({id:p.id+':shelter',name:p.name+' shelter',x:p.x+16,z:p.z+17,w:8,d:8,h:2.8,kind:'shelter',solid:false,color:'#b5ad8e',padY:Math.max(0,naturalHeight(p.x,p.z))})));
+export const COUNTY_FACILITIES=Object.freeze([...TOWN_LOTS,...NON_TOWN_FACILITIES]);
 // Flat street and interior pads follow the original physical heightfield; a broad
 // graded apron transitions to native mountains/desert without invisible elevation jumps.
-function gradedHeight(x,z,h){const d=townPadDistance(x,z);return d<64?mix(0,h,smooth(d/64)):h}
+function gradedHeight(x,z,h){const d=Math.min(townPadDistance(x,z),dealerPadDistance(x,z));return d<64?mix(0,h,smooth(d/64)):h}
 // Sparse connected roads. Old grid endpoints are exact, so existing routes
 // remain unchanged. Junctions are split at every road crossing.
 const lines=[
@@ -69,26 +72,29 @@ const lines=[
  [[-955,66],[-955,10],[-955,-20]],
  [[-1180,421],[-1180,430],[-1220,430],[-1245,415],[-1220,395]],
  [[-850,-550],[-850,-110],[-850,66]], [[-1450,-550],[-1450,-110],[-1450,66]], [[-1060,-110],[-1060,66]], [[-1270,-110],[-1270,66]],
- [[-374,-550],[-374,-660],[-374,-742],[-374,-825],[-374,-1060],[-374,-1240],[-374,-1420],[-374,-1580]],
+ [[-374,-550],[-374,-616],[-374,-660],[-374,-742],[-374,-825],[-374,-1060],[-374,-1240],[-374,-1420],[-374,-1580]],
  [[-550,-825],[-374,-825],[-110,-825],[154,-825],[330,-825]],
  [[-550,-1060],[-374,-1060],[-110,-1060],[154,-1060],[330,-1060]],
  AIRSTRIP_ROAD,
- [[-374,-1420],[-110,-1420],[154,-1420],[330,-1420]],
+ ...DEALER_ROADS,
+ [[-374,-1420],[-110,-1420],[154,-1420],[245,-1420],[330,-1420]],
  [[-374,-1580],[-110,-1580],[154,-1580],[330,-1580]],
  [[-550,-825],[-550,-1060]], [[-110,-825],[-110,-1060],[-110,-1420],[-110,-1580]], [[154,-825],[154,-1060],[154,-1420],[154,-1580]], [[330,-825],[330,-1060],[330,-1420],[330,-1580]]
 ];
 const key=p=>p.x+','+p.z,nodeMap=new Map(),edgeList=[];
 function node(a){const p={x:a[0],z:a[1]};if(!nodeMap.has(key(p)))nodeMap.set(key(p),Object.freeze(p));return nodeMap.get(key(p))}
-// Split existing through roads at the local street junction; no duplicate edges.
-const shortcuts=TOWN_STREETS.filter(a=>a[0][0]===a[1][0]&&a[0][1]!==a[1][1]),junctions=shortcuts.map(a=>a[1]);
-const addEdge=(a,b)=>{a=node(a);b=node(b);if(!edgeList.some(([p,q])=>key(p)===key(a)&&key(q)===key(b)||key(q)===key(a)&&key(p)===key(b)))edgeList.push(Object.freeze([a,b]))};
-for(const line of lines)for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],dx=b[0]-a[0],dz=b[1]-a[1];const hits=junctions.filter(q=>Math.abs((q[0]-a[0])*dz-(q[1]-a[1])*dx)<.001&&q[0]>=Math.min(a[0],b[0])&&q[0]<=Math.max(a[0],b[0])&&q[1]>=Math.min(a[1],b[1])&&q[1]<=Math.max(a[1],b[1])&&q.join(',')!==a.join(',')&&q.join(',')!==b.join(',')).sort((q,r)=>Math.hypot(q[0]-a[0],q[1]-a[1])-Math.hypot(r[0]-a[0],r[1]-a[1]));const pieces=[a,...hits,b];for(let j=1;j<pieces.length;j++)addEdge(pieces[j-1],pieces[j])}
-for(const line of TOWN_STREETS)for(let i=1;i<line.length;i++){const [a,b]=[line[i-1],line[i]];const along=edgeList.some(([p,q])=>p.x===a[0]&&q.x===a[0]&&a[0]===b[0]&&Math.min(p.z,q.z)<=Math.min(a[1],b[1])&&Math.max(p.z,q.z)>=Math.max(a[1],b[1]));if(!along)addEdge(a,b)}
+// Split every physical crossing, including curved residential connections
+// and collinear overlaps, into stable graph nodes. Existing coordinates and
+// the original airstrip/highway links remain unchanged.
+const segments=[];for(const line of [...lines,...TOWN_STREETS])for(let i=1;i<line.length;i++)if(Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1])>.01)segments.push({a:line[i-1],b:line[i],parts:[0,1]});
+const cross=(ax,az,bx,bz)=>ax*bz-az*bx,parameter=(s,p)=>{const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1];return ((p[0]-s.a[0])*dx+(p[1]-s.a[1])*dz)/(dx*dx+dz*dz)},push=(s,t)=>{if(t>1e-7&&t<1-1e-7&&!s.parts.some(q=>Math.abs(q-t)<1e-7))s.parts.push(t)};
+for(let i=0;i<segments.length;i++)for(let j=i+1;j<segments.length;j++){const a=segments[i],b=segments[j],ax=a.b[0]-a.a[0],az=a.b[1]-a.a[1],bx=b.b[0]-b.a[0],bz=b.b[1]-b.a[1],dx=b.a[0]-a.a[0],dz=b.a[1]-a.a[1],d=cross(ax,az,bx,bz);if(Math.abs(d)<1e-7){if(Math.abs(cross(dx,dz,ax,az))<1e-6){for(const p of [b.a,b.b])push(a,parameter(a,p));for(const p of [a.a,a.b])push(b,parameter(b,p))}}else{const t=cross(dx,dz,bx,bz)/d,u=cross(dx,dz,ax,az)/d;if(t>=-1e-7&&t<=1+1e-7&&u>=-1e-7&&u<=1+1e-7){push(a,t);push(b,u)}}}
+const edgeKeys=new Set(),pt=(s,t)=>[Math.round((s.a[0]+(s.b[0]-s.a[0])*t)*1000)/1000,Math.round((s.a[1]+(s.b[1]-s.a[1])*t)*1000)/1000];for(const s of segments){s.parts.sort((a,b)=>a-b);for(let i=1;i<s.parts.length;i++){const a=node(pt(s,s.parts[i-1])),b=node(pt(s,s.parts[i])),k=[key(a),key(b)].sort().join('|');if(key(a)!==key(b)&&!edgeKeys.has(k)){edgeKeys.add(k);edgeList.push(Object.freeze([a,b]))}}}
 export const COUNTY_ROADS=Object.freeze({nodes:Object.freeze([...nodeMap.values()]),edges:Object.freeze(edgeList)});
 const roadBuckets=new Map(),BUCKET=88;
 for(const [a,b] of COUNTY_ROADS.edges){const h1=airfieldAt(a.x,a.z)?0:Math.max(0,gradedHeight(a.x,a.z,naturalHeight(a.x,a.z))),h2=airfieldAt(b.x,b.z)?0:Math.max(0,gradedHeight(b.x,b.z,naturalHeight(b.x,b.z))),e={a,b,h1,h2};for(let x=Math.floor((Math.min(a.x,b.x)-26)/BUCKET);x<=Math.floor((Math.max(a.x,b.x)+26)/BUCKET);x++)for(let z=Math.floor((Math.min(a.z,b.z)-26)/BUCKET);z<=Math.floor((Math.max(a.z,b.z)+26)/BUCKET);z++){const k=x+','+z;if(!roadBuckets.has(k))roadBuckets.set(k,[]);roadBuckets.get(k).push(e)}}
 export function nearestCountyRoad(x,z){let best=null;for(const e of roadBuckets.get(Math.floor(x/BUCKET)+','+Math.floor(z/BUCKET))||[]){const dx=e.b.x-e.a.x,dz=e.b.z-e.a.z,t=clamp(((x-e.a.x)*dx+(z-e.a.z)*dz)/(dx*dx+dz*dz),0,1),qx=e.a.x+dx*t,qz=e.a.z+dz*t,d=Math.hypot(x-qx,z-qz);if(!best||d<best.distance)best={distance:d,x:qx,z:qz,height:mix(e.h1,e.h2,t),edge:e}}return best}
-function rawHeight(x,z){const c=countyAt(x,z),island=islandRegion(x,z);if(c!==A&&c!==V)return z>166?Math.max(-8,-(z-166)*.092):0;let h=naturalHeight(x,z,c);for(const f of COUNTY_FACILITIES){if(f.authored)continue;const d=Math.max(Math.abs(x-f.x)-f.w/2,Math.abs(z-f.z)-f.d/2,0);if(d<12)h=mix(f.padY,h,smooth(d/12))}for(const f of AIRFIELDS){const d=padDistance(f,x,z),grade=f.grade||22;if(d<grade)h=mix(f.elevation,h,smooth(d/grade))}
+function rawHeight(x,z){const c=countyAt(x,z),island=islandRegion(x,z);if(c!==A&&c!==V)return z>166?Math.max(-8,-(z-166)*.092):0;let h=naturalHeight(x,z,c);for(const f of NON_TOWN_FACILITIES){const d=Math.max(Math.abs(x-f.x)-f.w/2,Math.abs(z-f.z)-f.d/2,0);if(d<12)h=mix(f.padY,h,smooth(d/12))}for(const f of AIRFIELDS){const d=padDistance(f,x,z),grade=f.grade||22;if(d<grade)h=mix(f.elevation,h,smooth(d/grade))}
  const road=nearestCountyRoad(x,z);if(road&&road.distance<26&&(z<=166||island))h=mix(road.height,h,smooth((road.distance-6)/20));
  // runway terminal pads remain exactly flat including under their road access.
  h=gradedHeight(x,z,h);
@@ -119,13 +125,13 @@ export function overviewColorAt(x,z){const c=countyAt(x,z);if(c!==V&&c!==A)retur
 const featureCache=new Map();
 export function features(tile){let old=featureCache.get(tile.id);if(old)return old;const out=[],w=tile.maxX-tile.minX,d=tile.maxZ-tile.minZ;
  for(let i=0;i<36;i++){const x=tile.minX+2+hash(tile.ix,tile.iz,i+19)*Math.max(0,w-4),z=tile.minZ+2+hash(tile.iz,tile.ix,i+87)*Math.max(0,d-4),biome=biomeAt(x,z),h=heightAt(x,z),r=hash(tile.ix+40,tile.iz-20,i+7),road=nearestCountyRoad(x,z);
-  if(h<WATER_LEVEL+.18||islandRegion(x,z)&&(resortPadDistance(x,z)<8||isResortBeach(x,z))||road?.distance<11||airfieldAt(x,z,9)||townAt(x,z,3)||COUNTY_POINTS.some(p=>gap({x,z},p)<37))continue;
+  if(h<WATER_LEVEL+.18||nearRailPlan(x,z,5.2)||islandRegion(x,z)&&(resortPadDistance(x,z)<8||isResortBeach(x,z))||road?.distance<11||airfieldAt(x,z,9)||dealerPadDistance(x,z)<7||townAt(x,z,3)||COUNTY_POINTS.some(p=>gap({x,z},p)<37))continue;
   let type;if(biome==='forest')type=r<.55?'tree':r<.82?'grass':'rock';else if(biome==='grassland'||biome==='county-town')type=r<.78?'grass':r<.91?'tree':'rock';else if(biome==='wetland'||biome==='coast')type=r<.84?'reeds':'tree';else type=r<.38?'cactus':r<.65?'rock':r<.79?'scrub':null;
   if(type)out.push({id:tile.id+'-'+i,type,x,z,y:h,scale:.65+hash(tile.iz,tile.ix,i+199)*1.15,block:type==='tree'?.36:type==='rock'?.64:type==='cactus'?.27:0})
  }
  old=out;featureCache.set(tile.id,old);return old
 }
-export function featureBlocked(x,z,r=.5){const tile=tileAt(x,z);if(!tile)return false;if(COUNTY_FACILITIES.some(f=>f.solid&&Math.abs(x-f.x)<f.w/2+r&&Math.abs(z-f.z)<f.d/2+r))return true;// A slope is traversable ground, not an invisible wall. Real props/buildings below remain solid.
+export function featureBlocked(x,z,r=.5){const tile=tileAt(x,z);if(!tile)return false;if(townLotAt(x,z,r)?.solid||NON_TOWN_FACILITIES.some(f=>f.solid&&Math.abs(x-f.x)<f.w/2+r&&Math.abs(z-f.z)<f.d/2+r))return true;// A slope is traversable ground, not an invisible wall. Real props/buildings below remain solid.
  const seen=new Set();for(const dx of [-1,0,1])for(const dz of [-1,0,1]){const t=tileAt(x+dx*(r+1),z+dz*(r+1));if(t&&!seen.has(t.id)){seen.add(t.id);if(features(t).some(f=>f.block&&Math.hypot(f.x-x,f.z-z)<f.block*f.scale+r))return true}}
  return false
 }

@@ -1,9 +1,10 @@
 // Resident conversation is an on-demand view of actual save-local identity,
 // observed event facts, completed tasks, relationships and authored Buzz posts.
-import {G,panel,say,save} from './city3d.js?v=314';
-import {affiliationChoice} from './city-affiliations-core.js?v=314';
-import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=314';
-import {isSAEClerk,saeAnswer,dayAt,roleOf} from './city-resident-facts-core.js?v=314';
+import {G,panel,say,save} from './city3d.js?v=315';
+import './city-voice.js?v=315';
+import {affiliationChoice} from './city-affiliations-core.js?v=315';
+import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=315';
+import {isSAEClerk,saeAnswer,dayAt,roleOf} from './city-resident-facts-core.js?v=315';
 const now=()=>Number(G.s.clock)||0,record=id=>G.population?.records?.[id],memory=n=>G.population.memory(n.rid),name=id=>record(id)?.name||'a resident';
 const personaOf=n=>n?.clerk?'employee':n?.persona||(/engineer|tech|math|repair/i.test(n?.job||'')?'geek':'resident');
 const phoneReady=()=>G.devices?.canUsePhone?.()??!!G.s.phone;
@@ -14,6 +15,7 @@ function log(n,topic,text,fact=null){
  const event={actorId:id,actorName:n.name||String(id),topic,text,persona:personaOf(n),factKey:fact?.key||null};
  G.events?.emit('dialogue',event);return text
 }
+function spokenPanel(n,title,text,choices,speech=text){const shown=panel(title,text,choices);if(shown!==false){const root=document.getElementById('panel'),body=root?.querySelector('p');G.voice?.speak({actorId:n?.rid??n?.id??n?.name,text:speech,channel:'dialogue',replace:true,repeat:true,guard:()=>!!(root&&!root.hidden&&body?.isConnected&&body.textContent===text)})}return shown}
 function touch(n,topic,fact=null){
  const m=memory(n),before=Math.max(0,Number(m.playerChats)||0),last=m.lastPlayerChatAt;
  if(!before){m.playerMetAt=now();G.s.rep=(G.s.rep||0)+1}
@@ -74,7 +76,7 @@ function ask(n,topic='day',key=null){
  if(out.post)choices.push(['Open their Buzz profile',()=>openProfile(n.rid)]);
  const topicFacts=topic==='incident'||topic==='witness'?get(n.rid,'incident'):topic==='legal'?get(n.rid,'legal'):get(n.rid,'today');
  if(['incident','witness','legal','day'].includes(topic))for(const f of topicFacts.filter(f=>f.key!==out.fact?.key&&(topic!=='witness'||roleOf(f,n.rid)==='witness')).slice(0,4))choices.push([`Tell me about: ${factTitle(f)} · Day ${f.day}`,()=>ask(n,topic,f.key)]);
- choices.push(['Back to conversation',()=>openResident(n)]);panel(n.name,text,choices);save();return out
+ choices.push(['Back to conversation',()=>openResident(n)]);spokenPanel(n,n.name,text,choices);save();return out
 }
 function number(n){
  if(!ready(n))return say('Move closer to ask for their number.');if(!phoneReady())return say('Get a working smartphone to save resident contacts.');const list=G.s.contacts??=[],links=G.s.contactResidentIds??={};
@@ -86,7 +88,7 @@ function openResident(n){
  if(!ready(n))return say('Move closer to talk.');
  face(n);
  const choices=[['How’s your day?',()=>ask(n,'day')],['What happened?',()=>ask(n,'incident')],['What did you witness?',()=>ask(n,'witness')],['Any tickets or court dates?',()=>ask(n,'legal')],['Tell me about yourself / who you know',()=>ask(n,'people')],['Have we met before?',()=>ask(n,'relationship')],['Any recent Buzz posts?',()=>ask(n,'posts')],['Get their number',()=>number(n)],['Open / follow their Buzz account',()=>openProfile(n.rid)],...(G.affiliations?.of(n.rid)?[['Talk about their circle',()=>circleTalk(n)]]:[]),...(G.lighter?.choices(n)||[]),...(G.homeLife?.talkChoices(n)||[]),...(G.side?.partnerTalkChoices?.(n)||[]),...(G.marketplace?.talkChoices(n)||[])];
- panel(n.name,greeting(n),choices)
+ spokenPanel(n,n.name,greeting(n),choices)
 }
 // S.A.E. is a clerk-only running joke, with persistent per-employee ask count.
 const saeQuestion='What does S.A.E. actually stand for?';
@@ -97,6 +99,6 @@ export function line(topic,actor={}){
  return 'Hey. What’s on your mind?'
 }
 export function exchange(topic,asker,responder){if(topic==='sae.explain'&&!isSAEClerk(responder))return 'Ask the salesperson at the S.A.E. counter.';const q=saeQuestion,a=line(topic,responder);G.events?.emit('dialogue.exchange',{actorId:String(asker?.id??'player'),actorName:asker?.name||'Player',topic,question:q,response:a,responderId:String(responder?.id??'unknown'),responderName:responder?.name||'Resident'});return (asker?.name||'You')+': “'+q+'”\n'+(responder?.name||'Salesperson')+': “'+a+'”'}
-function saeChoices(clerk,opts={}){if(!isSAEClerk(clerk))return [];const askClerk=()=>{const text=exchange('sae.explain',{id:'player',name:'You'},clerk),choices=[['Ask for another explanation',askClerk]];const back=typeof opts==='function'?opts:opts.reopen;if(back)choices.push(['Back to electronics shop',back]);else if(G.devices?.openShop)choices.push(['Back to electronics shop',()=>G.devices.openShop({title:'S.A.E. Electronics',clerk})]);panel(clerk.name||'S.A.E. salesperson',text,choices);save()};return [['Ask what S.A.E. stands for',askClerk]]}
+function saeChoices(clerk,opts={}){if(!isSAEClerk(clerk))return [];const askClerk=()=>{const text=exchange('sae.explain',{id:'player',name:'You'},clerk),choices=[['Ask for another explanation',askClerk]];const back=typeof opts==='function'?opts:opts.reopen;if(back)choices.push(['Back to electronics shop',back]);else if(G.devices?.openShop)choices.push(['Back to electronics shop',()=>G.devices.openShop({title:'S.A.E. Electronics',clerk})]);spokenPanel(clerk,clerk.name||'S.A.E. salesperson',text,choices,text.split('\n').at(-1).replace(/^.*?:\s*“|”$/g,''));save()};return [['Ask what S.A.E. stands for',askClerk]]}
 export const topics=['day','incident','witness','legal','people','relationship','posts','sae.explain'];
 G.dialogue={line,exchange,answer,ask,openResident,saeChoices,persona:personaOf,topics};

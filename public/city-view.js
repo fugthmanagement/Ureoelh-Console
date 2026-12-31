@@ -1,11 +1,12 @@
-import './city-vehicle-fx.js?v=314';
-import {createUmbrella,sampleUmbrella} from './city-umbrella.js?v=314';
+import './city-vehicle-fx.js?v=315';
+import {createUmbrella,sampleUmbrella} from './city-umbrella.js?v=315';
 // H7 embodied first-person view: the same anatomical arm builder, two-bone
 // joints, actual gait/strike state, and camera grip anchors for game props.
 import * as T from './vendor/three.module.js';
-import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=314';
-import {makeH7ViewArms,reachH7View} from './city-h7.js?v=314';
-import {G,save,say,panel} from './city3d.js?v=314';
+import {weaponProfile} from './city-weapon-catalog.js?v=315';
+import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=315';
+import {makeH7ViewArms,reachH7View} from './city-h7.js?v=315';
+import {G,save,say,panel} from './city3d.js?v=315';
 const button=document.createElement('button');button.id='cityViewToggle';button.textContent='1P';button.title='Toggle first-person / third-person view';
 button.style.cssText='position:fixed;right:12px;top:54px;z-index:7;min-width:58px;height:42px;border-radius:12px;background:#071a2bef;border:1px solid #39e8ff;color:#fff;font:800 13px system-ui';document.body.append(button);
 const mirrorButton=document.createElement('button');mirrorButton.id='cityVehicleMirror';mirrorButton.textContent='🪞 Car mirror';mirrorButton.hidden=true;mirrorButton.title='Use the vanity mirror while safely seated and stopped';document.body.append(mirrorButton);
@@ -19,7 +20,7 @@ const metal=new T.MeshStandardMaterial({color:'#394653',metalness:.7,roughness:.
 const box=(p,m,x,y,z,w,h,d)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
 const cyl=(p,m,x,y,z,r,l)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,l,12),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);p.add(o);return o};
 function makeWeapon(name,optic){const g=new T.Group();if(name==='Fists')return g;if(name==='Knife'){box(g,dark,0,-.04,-.20,.10,.14,.22);box(g,metal,0,-.04,-.40,.07,.075,.27);return g}if(name==='Bat'){cyl(g,wood,0,-.04,-.63,.065,.8);box(g,dark,0,-.04,-.25,.12,.12,.12);return g}if(name==='Umbrella')return createUmbrella(G.s.umColor||'#45e6ff')
- const long=['Shotgun','Carbine'].includes(name),smg=['Uzi','SMG'].includes(name);box(g,metal,0,-.08,-.42,smg?.3:.23,.17,long?1.05:smg?.8:.56);cyl(g,dark,0,-.055,-.84,long?.045:.032,long?.55:.38);box(g,dark,0,-.2,-.38,.13,.28,.2);box(g,metal,0,-.08,-.13,.14,.09,.12);if(name==='Revolver')box(g,dark,0,-.08,-.28,.23,.19,.22);if(long)box(g,wood,0,-.08,.02,.22,.2,.48);
+ const category=weaponProfile(name)?.category,long=['Shotgun','Rifle','LMG','Sniper'].includes(category),smg=category==='SMG';box(g,metal,0,-.08,-.42,smg?.3:.23,.17,long?1.05:smg?.8:.56);cyl(g,dark,0,-.055,-.84,long?.045:.032,long?.55:.38);box(g,dark,0,-.2,-.38,.13,.28,.2);box(g,metal,0,-.08,-.13,.14,.09,.12);if(name==='Revolver')box(g,dark,0,-.08,-.28,.23,.19,.22);if(long)box(g,wood,0,-.08,.02,.22,.2,.48);
  // Iron sights are built in on every firearm; paid optics are optional.
  box(g,dark,-.055,.035,-.34,.045,.08,.08);box(g,dark,.055,.035,-.34,.045,.08,.08);box(g,metal,0,.045,-.87,.055,.1,.07);
  const baseChildren=new Set(g.children);if(optic==='Red Dot'||optic==='2× Scope'||optic==='Holographic'){box(g,metal,0,.11,-.48,.19,.13,.26);const lens=new T.Mesh(new T.CylinderGeometry(.065,.065,.015,16),glass);lens.rotation.x=Math.PI/2;lens.position.set(0,.12,-.61);g.add(lens);if(optic==='Red Dot'||optic==='Holographic'){const dot=new T.Mesh(new T.SphereGeometry(.012,8,8),new T.MeshBasicMaterial({color:'#ff3131'}));dot.position.set(0,.12,-.62);g.add(dot)}if(optic==='2× Scope')box(g,dark,0,.12,-.48,.23,.16,.42)}
@@ -43,7 +44,7 @@ function heroVisibility(){// Restore only visibility controlled by this view, ne
 function refreshModel(){
  view.sync(G.hero);
  const actual=G.s.weapon||'Fists',held=G.range?.active?'Pistol':G.rain?.heroCarry&&['Fists','Umbrella'].includes(actual)?'Umbrella':actual==='Umbrella'&&!G.rain?.heroOpen?'Fists':actual;
- const name=currentVehicle()?'Fists':held,optic=G.s.attachments?.[name]?.optic||'Iron Sights';
+ const name=currentVehicle()?'Fists':held,optic=G.s.attachments?.[name]?.optic||(weaponProfile(name)?.scope?'2× Scope':'Iron Sights');
  if(active===name+'|'+optic)return;
  active=name+'|'+optic;if(model){rig.remove(model);if(!model.userData.umbrella)model.traverse(o=>{if(o.isMesh&&!o.parent?.name?.startsWith('console-art:')&&!o.userData?.shared&&o.parent===model)o.geometry?.dispose()})}
  model=makeWeapon(name,optic);rig.add(model);model.visible=name!=='Fists';model.name='H7 held fictional prop · '+name;

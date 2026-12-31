@@ -1,12 +1,14 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=314';
-import {createCountyTowns} from './city-county-towns.js?v=314';
-import {createResort} from './city-resort.js?v=314';
-import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=314';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=314';
-import {cars,spawnCar,leave} from './city-cars.js?v=314';
-import {POP,DISTRICT_CENTERS} from './city-population.js?v=314';
+import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=315';
+import {createCountyTowns} from './city-county-towns.js?v=315';
+import {createResort} from './city-resort.js?v=315';
+import {DEALERS} from './city-dealership-core.js?v=315';
+import {installDealerships} from './city-dealership.js?v=315';
+import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=315';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=315';
+import {cars,spawnCar,leave} from './city-cars.js?v=315';
+import {POP,DISTRICT_CENTERS} from './city-population.js?v=315';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -166,6 +168,7 @@ const BRANDS=[
  {id:'sae',name:'S.A.E. Electronics',type:'electronics',c:'#55d5ee',icon:'E',sector:'technology',hq:'phone'},
  {id:'first',name:'First City Bank',type:'bank',c:'#e1d399',icon:'$',sector:'property',special:'bank'},
  {id:'chop',name:'Chop Shop',type:'repair',c:'#b6d773',icon:'R',sector:'transport',hq:'chop'},
+ {id:'dealer',name:'Vehicle Dealerships',type:'dealership',c:'#a7d9c8',icon:'D',sector:'transport'},
  {id:'ammo',name:'Ammo & Supply',type:'guns',c:'#ee9361',icon:'A',sector:'retail',hq:'guns'},
  {id:'meridian',name:'Meridian Health',type:'clinic',c:'#ff7287',icon:'+',sector:'retail'},
  {id:'juniper',name:'Juniper Coffee',type:'cafe',c:'#d6b78a',icon:'C',sector:'retail'},
@@ -174,7 +177,7 @@ const BRANDS=[
 ];
 const brands=new Map(BRANDS.map(b=>[b.id,b])),locations=[],byId=new Map(),usedOwners=new Set(),usedLots=new Set(),districtNames=[...G.neighborhoods];
 function chooseOwner(d,x,z){const aliases={'Lakeside':'Northeast Lakeside','Eastside Commons':'Projects','Vista Gardens':'Projects','Harbor View':'Suburbs','Civic District':'Suburbs'},all=POP.filter(r=>r.role==='civilian'&&!['judge','retired','unemployed','student'].includes(r.job)&&!usedOwners.has(r.id)),locale=all.filter(r=>r.district===(aliases[d]||d));const owners=locale.length?locale:all,score=r=>Math.hypot((DISTRICT_CENTERS[r.district]?.[0]||0)-x,(DISTRICT_CENTERS[r.district]?.[1]||0)-z)+(r.job==='retail worker'||r.job==='office worker'||r.job==='service worker'?0:3);owners.sort((a,b)=>score(a)-score(b)||a.id-b.id);const fallback=POP.filter(r=>r.role==='civilian'&&r.job!=='judge').sort((a,b)=>score(a)-score(b)||a.id-b.id).slice(0,12);const owner=owners[0]||fallback[Math.abs(Math.round(x*13+z*29))%Math.max(1,fallback.length)];if(owner)usedOwners.add(owner.id);return owner}
-const hints={liquor:'Liquor store',grocery:'Groceries',restaurant:'Food',clothing:'Clothing',electronics:'Electronics',bank:'Bank',repair:'Auto service',guns:'Equipment',clinic:'Health',cafe:'Coffee',pharmacy:'Pharmacy',market:'Market',office:'Office',bookstore:'Books',hardware:'Hardware',hotel:'Hotel',gym:'Fitness',gallery:'Gallery',beach:'Beach',pawn:'Pawn shop',salon:'Hair salon'};
+const hints={liquor:'Liquor store',grocery:'Groceries',restaurant:'Food',clothing:'Clothing',electronics:'Electronics',bank:'Bank',repair:'Auto service',dealership:'Vehicle dealership',guns:'Equipment',clinic:'Health',cafe:'Coffee',pharmacy:'Pharmacy',market:'Market',office:'Office',bookstore:'Books',hardware:'Hardware',hotel:'Hotel',gym:'Fitness',gallery:'Gallery',beach:'Beach',pawn:'Pawn shop',salon:'Hair salon'};
 function deriveType(b){if(b.businessType)return b.businessType;const n=b.name||'';return /pawn/i.test(n)?'pawn':/salon|hair|barber/i.test(n)?'salon':/pharmacy/i.test(n)?'pharmacy':/clinic|health/i.test(n)?'clinic':/cafe|coffee|bakery/i.test(n)?'cafe':/deli|diner|restaurant/i.test(n)?'restaurant':/auto|repair/i.test(n)?'repair':/hardware/i.test(n)?'hardware':/book/i.test(n)?'bookstore':/tailor|clothing/i.test(n)?'clothing':/gallery|florist/i.test(n)?'gallery':/bank/i.test(n)?'bank':/grocer|market/i.test(n)?'grocery':'market'}
 const branchTag=(r)=>r.ownership==='franchise'?'Independent franchise':r.ownership==='company'?'Company-owned branch':r.ownership==='flagship'?'Flagship':'Independent local business';
 function register({id,door,name,address,district,brand,businessType,building,placeId,ownership}){
@@ -229,6 +232,7 @@ for(const b of buildings.filter(b=>b.kind==='store'&&!b.business&&!b.parts.some(
  // Co-located special storefronts keep their existing interaction handlers.
  register({id:b.id,door:b.door,name:b.name,address:b.address,district:b.district,businessType:type,building:b,ownership:'independent'});
 }
+for(const d of DEALERS)register({id:d.id,door:d.access,name:d.name,address:d.address,district:d.district,businessType:'dealership',brand:brands.get('dealer'),ownership:'independent'});
 const ledger=id=>{const row=byId.get(id);if(!row)return null;const e=(G.s.businessLedger??={})[id]??={visits:0,sales:0,revenue:0,royalties:0,ownerRevenue:0};return e};
 function recordSale(id,amount){const row=byId.get(id),v=Math.round(Number(amount)||0);if(!row||v<=0)return false;const e=ledger(id),royalty=row.ownership==='franchise'?Math.floor(v*.08):0;e.sales++;e.revenue+=v;e.royalties+=royalty;e.ownerRevenue+=v-royalty;return true}
 function nearby(x,z,kind){return locations.filter(b=>!kind||b.businessType===kind||b.brandId===kind).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))}
@@ -240,6 +244,7 @@ let businessEvents=false;G.hooks.push(()=>{if(!businessEvents&&G.events?.on){bus
 (G.phoneApps||=[]).push(['▣','Businesses','#227968',()=>{G.hustle?.close?.();directory()}]);
 const nonbusiness=buildings.filter(b=>!b.business).map(b=>({id:b.id,name:b.name,address:b.address,district:b.district,kind:b.kind==='store'?'place':b.kind,businessType:b.businessType,x:b.door.x,z:b.door.z}));
 G.addressBook=[...locations,...nonbusiness,...G.landmarks.map((l,i)=>({...l,id:'landmark-'+i,address:l.name,district:l.name}))];
+installDealerships(G,{cars,spawnCar,solids,say,panel,save});
 const gas={x:308,z:58};
 /* Harbor rails, with gaps at existing ladders. */
 for(let x=-HALF;x<=HALF;x+=4){if(Math.abs(x%40)<5)continue;const g=area(x,HALF+8),m=bx(g,'#89929e',x,.6,HALF+8,3.9,1.2,.15);m.userData.cityProp='city/fence';m.userData.propSize=[4,1.2,.3]}
@@ -251,14 +256,12 @@ const paint=(c,col)=>{c.g.traverse(o=>{if(o.isMesh&&o===c.g.children[0]){o.mater
 function addon(c,k){const g=c.g,prior=new Set(g.children);if(k==='spoiler'){for(const x of [-.7,.7])bx(g,'#111318',x,1.15,-1.8,.1,.4,.15);bx(g,'#111318',0,1.38,-1.85,2,.08,.45)}if(k==='neon')bx(g,'#29f0ff',0,.16,0,2.2,.05,3.8,true);if(k==='rims')for(const x of [-1.06,1.06])for(const z of [-1.35,1.35])bx(g,'#e2b23a',x,.42,z,.08,.46,.46);if(k==='armor'){c.hp=200;bx(g,'#3a3f46',0,.55,2.12,2.2,.5,.15)}for(const child of g.children)if(!prior.has(child))child.userData.cityVehicleAddon=true}
 function custom(){const c=G.car,s=G.s,buy=(cost,fn)=>{if(s.cash<cost)return say('You need $'+cost+'.');s.cash-=cost;fn();say('Done. Looking clean.');save()};
  panel('Chop Shop · Customs','Make it yours.',[...[['Midnight black','#0b0c10'],['Candy red','#b3121f'],['Pearl white','#f1efe8'],['Royal purple','#5b22a8'],['Gold','#c9a227']].map(([n,col])=>[`Paint ${n} — $40`,()=>buy(40,()=>paint(c,col))]),['Spoiler — $80',()=>buy(80,()=>addon(c,'spoiler'))],['Gold rims — $120',()=>buy(120,()=>addon(c,'rims'))],['Neon underglow — $150',()=>buy(150,()=>addon(c,'neon'))],['Armor plating — $400',()=>buy(400,()=>addon(c,'armor'))]])}
-const LUX=[['Velour S600',900,'#0b0c10',['rims']],['Falcone V12',2500,'#b3121f',['rims','spoiler','neon']],['Sovereign Armored',6000,'#f1efe8',['rims','armor']]];
-function dealer(){const s=G.s;panel('Luxury lot','Delivered right here.',LUX.map(([n,cost,col,extra])=>[`${n} — $${cost}`,()=>{if(s.cash<cost)return say('You need $'+cost+'.');s.cash-=cost;const h=G.hero.position,c=spawnCar(2,col,h.x+4,h.z);c.parked=true;c.speed=0;c.mine=true;c.g.position.set(h.x+4,0,h.z);detail(c);extra.forEach(k=>addon(c,k));say(n+' is yours.',4);save()}]))}
 const btn=document.createElement('button');btn.textContent='🎨 Customs';btn.style.cssText='position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:6';btn.hidden=true;document.body.append(btn);
-btn.onclick=()=>G.car?custom():dealer();
+btn.onclick=()=>G.car?custom():say('Visit a vehicle dealership to buy a car.');
 /* per frame */
 G.hooks.push((dt,t)=>{if(!G.playing)return;
  for(const c of cars)if(c.g.parent&&!c.dead)detail(c);
- const d=PLACES.chop.door,at=(G.car?.g||G.ride?.g||G.hero).position,atChop=Math.hypot(d.x-at.x,d.z-at.z)<14;btn.hidden=!atChop;btn.textContent=G.car?'🎨 Customs':'🏎 Luxury lot';
+ const d=PLACES.chop.door,at=(G.car?.g||G.ride?.g||G.hero).position,atChop=Math.hypot(d.x-at.x,d.z-at.z)<14;btn.hidden=!atChop||!G.car;btn.textContent='🎨 Customs';
 
 });
 /* cocky people, real punches, weapons, and a gas station shop */

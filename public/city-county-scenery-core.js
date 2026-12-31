@@ -1,7 +1,8 @@
+import {nearRailPlan} from './city-ground-rail-core.js?v=315';
 // Deterministic cosmetic near-ground scenery. Heightfield, roads, collider and
 // biome registry stay authoritative; visual meadow patches don't alter physics.
-import {tileAt,biomeAt,heightAt,waterDepthAt,nearestCountyRoad,COUNTY_FACILITIES,airfieldAt,WATER_LEVEL} from './city-county-terrain-core.js?v=314';
-import {townAt} from './city-county-towns-core.js?v=314';
+import {tileAt,biomeAt,heightAt,waterDepthAt,nearestCountyRoad,NON_TOWN_FACILITIES,airfieldAt,WATER_LEVEL} from './city-county-terrain-core.js?v=315';
+import {townAt} from './city-county-towns-core.js?v=315';
 export const CELL=12,CACHE_CAP=96;
 export const SCENERY_TIERS=Object.freeze([
  {radius:46,grass:840,flower:118,fern:100,reed:140,pad:34},
@@ -29,14 +30,14 @@ const palettes={
  pad:['#547d46','#73954c','#456f44']
 };
 const pick=(a,r)=>a[Math.min(a.length-1,Math.floor(r*a.length))];
-function facilityClear(x,z){return !townAt(x,z,1)&&!COUNTY_FACILITIES.some(f=>Math.abs(x-f.x)<f.w/2+1.8&&Math.abs(z-f.z)<f.d/2+1.8)}
+function facilityClear(x,z){return !townAt(x,z,1)&&!NON_TOWN_FACILITIES.some(f=>Math.abs(x-f.x)<f.w/2+1.8&&Math.abs(z-f.z)<f.d/2+1.8)}
 export function generateScenicCell(ix,iz){
  const out=[];
  for(let k=0;k<3;k++){
   const px=(ix+.14+.72*hash(ix,iz,k*4+1))*CELL,pz=(iz+.14+.72*hash(ix,iz,k*4+2))*CELL,spread=2.1+1.5*hash(ix,iz,k*4+3);
   for(let i=0;i<16;i++){const n=k*16+i,a=hash(ix,iz,n+101)*Math.PI*2,r=Math.sqrt(hash(ix,iz,n+151))*spread,
    x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r,tile=tileAt(x,z);if(!tile||airfieldAt(x,z,5)||!facilityClear(x,z))continue;
-   const road=nearestCountyRoad(x,z);if(road&&road.distance<7.5)continue;
+   const road=nearestCountyRoad(x,z);if(nearRailPlan(x,z,4.1)||road&&road.distance<7.5)continue;
    const biome=biomeAt(x,z),h=heightAt(x,z),depth=waterDepthAt(x,z),v=hash(ix,iz,n+201),u=hash(ix,iz,n+259),s=hash(ix,iz,n+317),yaw=hash(ix,iz,n+397)*Math.PI*2;
    let type=null,size=0,c;
    if(depth>.08){

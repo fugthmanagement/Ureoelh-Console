@@ -1,11 +1,13 @@
 // Separate explicit smartphone radio and locally bundled CC0 game sound effects.
-import {G,say,save} from './city3d.js?v=314';
-import './city-devices.js?v=314';
-import {installWorldActivity} from './city-world-activity.js?v=314';
-import {createActivityAudio} from './city-world-activity-core.js?v=314';
-import {createWorldSfx,worldSoundPlan,distanceGain,categoryLevel} from './city-sfx.js?v=314';
+import {G,say,save} from './city3d.js?v=315';
+import './city-devices.js?v=315';
+import {installVehicleRadio} from './city-vehicle-radio.js?v=315';
+import {installWorldActivity} from './city-world-activity.js?v=315';
+import {createActivityAudio} from './city-world-activity-core.js?v=315';
+import {chooseSound,fixtureSound,groundSurface} from './city-audio-events.js?v=315';
+import {createWorldSfx,worldSoundPlan,distanceGain,spatialPan} from './city-sfx.js?v=315';
 const BASE='./audio/maverick-city/',CACHE='maverick-city-radio-v1',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let sceneMode='menu',tracks=[],index=0,unlocked=false,musicRequested=false,ctx=null,master=null,sfxGain=null,loading=false,lastMaster=-1,lastSfx=-1,fallbackVoices=0;
+let sceneMode='menu',tracks=[],index=0,unlocked=false,musicRequested=false,ctx=null,master=null,sfxGain=null,loading=false,lastMaster=-1,lastSfx=-1;
 const audio=new Audio();audio.preload='none';audio.loop=false;audio.volume=.7;
 const settings=()=>G.s.settings||{};
 const musicLevel=()=>clamp((Number(settings().master??100)/100)*(Number(settings().music??70)/100),0,1);
@@ -16,7 +18,7 @@ const activeGame=()=>!!(G.playing&&sceneMode==='game'&&!G.paused&&!document.hidd
 const worldSfx=createWorldSfx({context:()=>ctx,bus:()=>sfxGain,settings,gameActive:activeGame,listener});
 G.worldActivity=installWorldActivity(G);
 const activityAudio=createActivityAudio({context:()=>ctx,bus:()=>master,settings,gameActive:()=>activeGame()&&!G.cine&&!G.heroDown,headphones:()=>!!(G.devices?.headset?.())});
-function volumes(){const m=scaled(settings().master,100),mu=scaled(settings().music,70),sx=sfxLevel();audio.volume=clamp(m*mu,0,1);if(ctx&&Math.abs(m-lastMaster)>.002){master.gain.setTargetAtTime(m,ctx.currentTime,.04);lastMaster=m}if(ctx&&Math.abs(sx-lastSfx)>.002){sfxGain.gain.setTargetAtTime(sx,ctx.currentTime,.04);lastSfx=sx}}
+function volumes(){const m=scaled(settings().master,100),mu=scaled(settings().music,70),sx=sfxLevel();audio.volume=clamp(m*mu*(G.voice?.active?.channel&&G.voice.active.channel!=='vehicle-radio'?.18:1),0,1);if(ctx&&Math.abs(m-lastMaster)>.002){master.gain.setTargetAtTime(m,ctx.currentTime,.04);lastMaster=m}if(ctx&&Math.abs(sx-lastSfx)>.002){sfxGain.gain.setTargetAtTime(sx,ctx.currentTime,.04);lastSfx=sx}}
 function audioContext(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();master=ctx.createGain();sfxGain=ctx.createGain();const limiter=ctx.createDynamicsCompressor?.();if(limiter){limiter.threshold.value=-14;limiter.ratio.value=5;sfxGain.connect(limiter);limiter.connect(master)}else sfxGain.connect(master);master.connect(ctx.destination);volumes();return ctx}
 async function unlock(){unlocked=true;const c=audioContext();if(c&&c.state!=='running'&&c.state!=='closed')await c.resume().catch(()=>{});if(c?.state==='running')worldSfx.unlock();}
 async function load(){if(loading||tracks.length)return;loading=true;try{const r=await fetch(BASE+'playlist.json',{cache:'no-cache'});if(!r.ok)throw Error('playlist unavailable');const data=await r.json();tracks=Array.isArray(data.tracks)?data.tracks:[];const saved=JSON.parse(localStorage.getItem('maverick-city-radio-state')||'{}');index=clamp(Number(saved.index)||0,0,Math.max(0,tracks.length-1));if(tracks.length){loadTrack(index,false);const t=Number(saved.time)||0;if(t>0)audio.addEventListener('loadedmetadata',()=>{audio.currentTime=Math.min(t,Math.max(0,(audio.duration||0)-.1))},{once:true})}renderList()}catch(e){console.warn('Maverick City Radio:',e)}finally{loading=false}}
@@ -41,55 +43,62 @@ const allowed=()=>!!G.playing&&!!G.devices?.canPlayMusic?.();
 const gadget=root.querySelector('#mvrdevice'),equipBtn=root.querySelector('#mvrequip');
 function syncDevice(){const headset=G.devices?.headset?.(),have=G.devices?.carried?.('headphones')||G.devices?.carried?.('earbuds');gadget.textContent='Battery '+Math.floor(G.devices?.battery?.()||0)+'%'+(G.devices?.isCharging?.()?' ⚡ charging':'')+' · '+(headset?'Headphones worn':have?'Equip headphones or earbuds':'Buy headphones or earbuds at S.A.E.');equipBtn.hidden=!!headset||!have;playBtn.disabled=!allowed();}
 equipBtn.onclick=()=>{const item=G.devices?.carried?.('headphones')||G.devices?.carried?.('earbuds');if(item)G.devices.equip(item.id);syncDevice()};
-function tryPlay(){if(!allowed()||!musicRequested||!tracks.length||sceneMode!=='game')return false;if(!audio.src)loadTrack(index,false);audio.play().catch(()=>{musicRequested=false;playBtn.textContent='▶ Play';if(!root.hidden)say('Audio could not start. Tap Play again.',2)});return true}
+function tryPlay(){if(G.vehicleRadio?.selected?.()||!allowed()||!musicRequested||!tracks.length||sceneMode!=='game')return false;if(!audio.src)loadTrack(index,false);audio.play().catch(()=>{musicRequested=false;playBtn.textContent='▶ Play';if(!root.hidden)say('Audio could not start. Tap Play again.',2)});return true}
 function stop(){musicRequested=false;audio.pause();if(typeof playBtn!=='undefined')playBtn.textContent='▶ Play';persist()}
-function resetForSave(){if(ownerSave===G.s)return;ownerSave=G.s;worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();stop();if(!root.hidden){root.hidden=true;G.phoneOpen=false}}
+function resetForSave(){if(ownerSave===G.s)return;ownerSave=G.s;worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();G.vehicleRadio?.stop?.({resume:false});stop();if(!root.hidden){root.hidden=true;G.phoneOpen=false}}
 function openFromPhone(){if(!G.phoneOpen||!document.getElementById('citySmartphone')||!G.devices?.canUsePhone?.()||!G.playing)return say('Open a charged smartphone to use the Music app.');G.hustle?.close?.();resetForSave();root.hidden=false;G.phoneOpen=true;G.resetMovement?.();syncDevice();load();unlock().catch(()=>{});volumes()}
 function close(){root.hidden=true;G.phoneOpen=false;if(!allowed())stop();else persist()}
 root.querySelector('#mvrclose').onclick=close;root.querySelector('#mvrprev').onclick=prev;root.querySelector('#mvrnext').onclick=next;
-playBtn.onclick=()=>{if(root.hidden||!G.phoneOpen||!allowed())return syncDevice();if(musicRequested){stop();return}musicRequested=true;playBtn.textContent='Ⅱ Stop';unlock().catch(()=>{});if(!tracks.length){load().then(()=>{if(musicRequested)tryPlay()});return}tryPlay()};
+playBtn.onclick=()=>{if(root.hidden||!G.phoneOpen||!allowed())return syncDevice();if(musicRequested&&!audio.paused){stop();return}G.vehicleRadio?.stop?.({resume:false});musicRequested=true;playBtn.textContent='Ⅱ Stop';unlock().catch(()=>{});if(!tracks.length){load().then(()=>{if(musicRequested)tryPlay()});return}tryPlay()};
 G.phoneApps??=[];G.phoneApps.push(['🎵','Music','#1d8d62',openFromPhone]);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden)close()});
 root.querySelector('#mvrshuffle').onclick=e=>{shuffle=!shuffle;e.currentTarget.textContent='Shuffle: '+(shuffle?'On':'Off')};
 root.querySelector('#mvroffline').onclick=async()=>{if(root.hidden||!G.devices?.canUsePhone?.())return;await load();const btn=root.querySelector('#mvroffline');btn.disabled=true;try{const cache=await caches.open(CACHE);let done=0;for(const t of tracks){const url=BASE+t.file;let response=await cache.match(url);if(!response){response=await fetch(url);if(!response.ok)throw Error('Could not cache '+t.title);await cache.put(url,response)}done++;status.textContent='Saved '+done+' / '+tracks.length+' tracks offline'}status.textContent='All 20 tracks are saved for offline play.'}catch(e){status.textContent='Offline save failed: '+e.message}finally{btn.disabled=false}};
 audio.addEventListener('ended',()=>{if(!musicRequested||!allowed()){stop();return}if(shuffle&&tracks.length>1){let n=index;while(n===index)n=Math.floor(Math.random()*tracks.length);loadTrack(n,true)}else next()});
 audio.addEventListener('play',()=>{if(tracks[index]){title.textContent=tracks[index].title;artist.textContent=tracks[index].artist+' · '+tracks[index].mood}});
-G.cityAudio={open:openFromPhone,close,stop,resetForSave,isActive:()=>!audio.paused&&musicRequested,setScene(mode){resetForSave();sceneMode=mode;if(mode!=='game'){worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();audio.pause();persist()}else if(musicRequested)tryPlay()},pause:stop,worldSfx,activityAudio,sfx(kind='ui',weapon='',position=null){
- if(!activeGame()||!unlocked||!sfxLevel())return false;
- const sample={gun:'game-shot',shot:'game-shot',door:'door',step:'footstep',tyre:'tyre',horn:'horn','plane-takeoff':'plane-takeoff'}[kind];
- if(sample&&worldSfx.oneShot(sample,{position,range:kind==='gun'||kind==='shot'?92:kind==='plane-takeoff'?175:kind==='horn'?60:35,level:(kind==='gun'||kind==='shot') ? .22 : kind==='plane-takeoff' ? .16 : kind==='step' ? .10 : .14,rate:kind==='step' ? .94+Math.random()*.12 : 1}))return true;
- // Small familiar UI, impact and splash sounds remain original synth effects.
- // Recorded samples fall back quietly if a browser can't decode an asset.
- const c=ctx;if(!c||c.state!=='running')return false;
- const attenuation=position?distanceGain(listener(),position,kind==='gun'||kind==='shot'?92:45):1,volume=categoryLevel(settings(),'action')*attenuation;
- if(volume<=.001||fallbackVoices>=8)return false;fallbackVoices++;const now=c.currentTime,g=c.createGain();g.gain.value=volume*.22;g.connect(sfxGain);
- const osc=(freq,type,dur,peak=.15,end=freq*.55,delay=0)=>{const at=now+delay;const o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,at);if(end!==freq)o.frequency.exponentialRampToValueAtTime(Math.max(20,end),at+dur);v.gain.setValueAtTime(peak,at);v.gain.exponentialRampToValueAtTime(.001,at+dur);o.connect(v);v.connect(g);o.start(at);o.stop(at+dur+.02)};
- if(kind==='gun'||kind==='shot'){osc(135,'sawtooth',.12,.38,40);osc(420,'square',.035,.08,50)}
- else if(kind==='punch'){osc(95,'triangle',.09,.18,42)}
- else if(kind==='hit'){osc(62,'sawtooth',.18,.22,28)}
- else if(kind==='door'){osc(210,'triangle',.18,.09,120)}
- else if(kind==='step'){osc(90,'triangle',.04,.12,45)}
- else if(kind==='splash'){osc(130,'triangle',.18,.10,280)}
- else if(kind==='notice'){osc(820,'sine',.12,.09,820);osc(1240,'sine',.18,.07,1020,.08)}
- else if(kind==='cash'){osc(720,'sine',.09,.12,720);osc(1060,'sine',.13,.12,1060,.10)}
- else if(kind==='ui'){osc(620,'sine',.045,.045,840)}
- setTimeout(()=>{fallbackVoices=Math.max(0,fallbackVoices-1);try{g.disconnect()}catch{}},500);return true;
-},applyVolumes(){volumes();if(!sfxLevel())worldSfx.stopAll();if(settings().worldMusicEnabled!==true||!Number(settings().worldMusicVolume??65)||!Number(settings().master??100))activityAudio.stop(true)},getCurrent:()=>tracks[index]||null};
+G.cityAudio={open:openFromPhone,close,stop,resetForSave,isActive:()=>!audio.paused&&musicRequested,setScene(mode){resetForSave();sceneMode=mode;if(mode!=='game'){G.vehicleRadio?.stop?.({resume:false});worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();audio.pause();persist()}else if(musicRequested)tryPlay()},pause:stop,worldSfx,activityAudio,sfx(kind='ui',weapon='',position=null){
+ if(!activeGame()||!unlocked||!sfxLevel()||!Number(settings().master??100))return false;
+ const cue=chooseSound(G,kind,weapon,position),p=cue.position,pan=p?spatialPan(G,listener(),p):0;
+ return worldSfx.oneShot(cue.file,{...cue,pan,tag:kind});
+},applyVolumes(){volumes();worldSfx.pruneMuted();if(!sfxLevel()||!Number(settings().master??100))worldSfx.stopAll();if(settings().worldMusicEnabled!==true||!Number(settings().worldMusicVolume??65)||!Number(settings().master??100))activityAudio.stop(true)},getCurrent:()=>tracks[index]||null};
 // Android/iOS can suspend or interrupt a previously unlocked AudioContext
 // when the webview loses focus. A later genuine user gesture may resume it.
 const resumeContext=()=>{if(!unlocked||ctx?.state==='suspended'||ctx?.state==='interrupted')unlock().catch(()=>{})};
 document.addEventListener('pointerdown',resumeContext,{capture:true,passive:true});
 addEventListener('keydown',resumeContext,{capture:true});
 let uiTick=0;G.hooks.push(dt=>{resetForSave();if((uiTick-=dt)<=0){uiTick=.35;if(musicRequested&&!allowed())stop();if(!root.hidden&&(!G.playing||!G.devices?.canUsePhone?.()))close();if(!root.hidden)syncDevice()}volumes()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();audio.pause();persist()}else{if(unlocked)resumeContext();if(musicRequested)tryPlay()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){G.vehicleRadio?.stop?.({resume:false});worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();audio.pause();persist()}else{if(unlocked)resumeContext();if(musicRequested)tryPlay()}});
 // Keep the soundtrack cold until the player explicitly enters the phone app.
 
 // Bounded local mixer, evaluated at low frequency instead of on every frame.
 let lastTyre=0,priorOwner=null,priorSpeed=0,lastHorn=0;
-function tickWorld(){if(!activeGame()||!unlocked){worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();if(!G.playing&&!audio.paused){audio.pause();persist()}return}worldSfx.update(worldSoundPlan(G));activityAudio.update(settings().worldMusicEnabled===true?G.worldActivity.audioCue():null);
+function tickWorld(){G.vehicleRadio?.tick?.(.22);if(!activeGame()||!unlocked){worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();if(!G.playing&&!audio.paused){audio.pause();persist()}return}worldSfx.update(worldSoundPlan(G));activityAudio.update(settings().worldMusicEnabled===true&&!G.vehicleRadio?.selected?.()&&!G.cityAudio.isActive()&&!G.voice?.active?G.worldActivity.audioCue():null);
  const owner=G.car||G.ride,now=performance.now(),v=Math.max(Math.abs(owner?.v||0),Math.abs(owner?.roll||0));
  if(owner&&owner===priorOwner&&priorSpeed>7&&priorSpeed-v>3&&now-lastTyre>1250){lastTyre=now;G.cityAudio.sfx('tyre','',owner.g.position)}priorOwner=owner;priorSpeed=v;
  if(now-lastHorn>7500){const p=listener(),cars=(G.cars||[]).filter(c=>c.g?.parent&&c.g.visible&&!c.dead&&c.trafficWait>4&&c.trafficWaitReason==='vehicle'&&distanceGain(p,c.g.position,48)>.12);if(cars.length){lastHorn=now;G.cityAudio.sfx('horn','',cars[0].g.position)}}
 }
 if(typeof setInterval==='function')setInterval(tickWorld,220);
-let registeredSfxEvents=false;G.hooks.push(()=>{if(!registeredSfxEvents&&G.events?.on){registeredSfxEvents=true;G.events.on('traffic-incident',e=>{if(e.kind==='collision'&&e.position&&performance.now()-lastTyre>1100){lastTyre=performance.now();G.cityAudio.sfx('tyre','',e.position)}})}});
+// Only true gameplay events may make a world sound. Shared bounded cooldown
+// prevents duplicated event handling across routes without using police-report cooldowns.
+const seenSound=new Map(),pointOf=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)?{x:p.x,y:Number(p.y)||0,z:p.z}:null;
+function allowSound(key,ms=180){const now=performance.now();if(!key)return true;if(now-(seenSound.get(key)??-1e9)<ms)return false;seenSound.set(key,now);while(seenSound.size>160)seenSound.delete(seenSound.keys().next().value);return true}
+function actorPoint(id){const g=id==='player'?G.hero:G.population?.active?.get(Number(id))||(G.people||[]).find(n=>String(n.rid)===String(id))?.g;if(!g?.parent||g.visible===false)return null;return g.getWorldPosition?.(g.position.clone())||g.position}
+function sound(kind,detail,position,key=null,period=180){if(!position||!allowSound(key,period))return false;return G.cityAudio.sfx(kind,detail,position)}
+let registeredSfxEvents=false;G.hooks.push(()=>{if(registeredSfxEvents||!G.events?.on)return;registeredSfxEvents=true;
+ G.events.on('game-audio-impact',e=>{const p=pointOf(e?.position);if(!p)return;const collision=e.kind==='vehicle-collision'||e.kind==='world-collision',key=collision?'collision:'+String(e.contactKey||e.vehicleId):e.eventId?String(e.eventId):null;sound(collision?'collision':'impact',{material:e.material,force:e.force},p,key,collision?650:100)});
+ G.events.on('combat-hit',e=>{const p=pointOf(e?.position);if(!p||!(e.damage>0||e.armorAbsorbed>0))return;const material=e.region==='vehicle'?'metal':'soft';sound('impact',{material,force:e.damage},p,'hit:'+e.actorId+':'+e.targetId+':'+material,70)});
+ G.events.on('fixture-use',e=>{const f=G.cityFixtures?.objects?.get(e.fixtureId),kind=fixtureSound(e,f);if(!kind)return;const p=pointOf(f?.worldPoint?.()||e.position||actorPoint(e.actorId));sound(kind,'',p,'fixture:'+e.fixtureId+':'+e.action+':'+e.phase,500)});
+ G.events.on('world-explosion',e=>sound('burst','',pointOf(e.position),'burst:'+e.vehicleId,650));
+ G.events.on('npc-encounter',e=>{if(!['talking','argument'].includes(e.state))return;const p=actorPoint(e.actors?.[0]);sound('conversation','',pointOf(p),'encounter:'+e.id+':'+e.state,1200)});
+ G.events.on('dialogue',e=>{if(!G.voice?.enabled)sound('conversation','',pointOf(actorPoint(e.actorId)),'dialogue:'+e.actorId,750)});
+ G.events.on('landmark-photo',e=>sound('camera','',pointOf(e.position),'camera:'+e.photoId,200));
+ G.events.on('photo-captured',e=>sound('camera','',pointOf(e.position||listener()),'camera:player',200));
+});
+// Walking Foley accrues from measured displacement. It cannot run while idle,
+// seated, teleporting, swimming deeply or in an unrelated menu/save.
+let stepClock=0,steps=new WeakMap(),stepWorld=G.s;function stride(g,p,npc=false){let m=steps.get(g);if(!m){steps.set(g,{p:{...p},carry:0});return}const d=Math.hypot(p.x-m.p.x,p.z-m.p.z),dy=Math.abs((p.y||0)-(m.p.y||0));m.p={...p};if(d>2.8||dy>1.1){m.carry=0;return}if(d<.015)return;m.carry=Math.min(1.8,m.carry+d);const span=d>.65?1.06:.72;if(m.carry<span)return;m.carry-=span;G.cityAudio.sfx('step',groundSurface(G,p),p)}
+G.hooks.push(dt=>{if(stepWorld!==G.s){steps=new WeakMap();stepWorld=G.s}if((stepClock-=dt)>0)return;stepClock=.15;const hero=G.hero,p=hero.position;if(!activeGame()||G.cine||G.heroDown){steps.delete(hero);return}if(!G.car&&!G.ride&&!G.boats?.active&&G.swim!=='moving'&&G.swim!=='treading')stride(hero,p);else steps.delete(hero);
+ const local=(G.people||[]).filter(n=>n.g?.parent===G.scene&&n.g.visible!==false&&!n.down&&!n.dead&&!n.vehicle&&Math.hypot(n.g.position.x-p.x,n.g.position.z-p.z)<11&&Math.abs((n.g.position.y||0)-(p.y||0))<1.65).sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z)).slice(0,2);for(const n of local)stride(n.g,n.g.position,true)
+});
+
+G.vehicleRadio=installVehicleRadio(G,{activeGame,unlock,phoneSuspend:()=>{audio.pause();persist()},phoneResume:()=>{if(musicRequested&&allowed()&&activeGame())tryPlay()},worldSilence:()=>activityAudio.stop(true)});

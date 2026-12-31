@@ -62,6 +62,9 @@ public class MainActivity extends Activity {
     private NativeCatalog catalog;
     private String catalogIssue="";
     private WebView web;
+    private LocalCityVoice cityVoice;
+    private String cityVoiceNonce="";
+    private boolean cityVoiceForeground;
     private LinearLayout shell, webShell, webBar, content, gameList, nav, body;
     private ScrollView scroll;
     private TextView topStatus, syncStatus;
@@ -257,17 +260,39 @@ public class MainActivity extends Activity {
         if(!saving&&prefs.getBoolean("keep_awake",true))getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         String orientation=prefs.getString("orientation","Auto");setRequestedOrientation(saving?ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED:orientation.equals("Landscape")?ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE:orientation.equals("Portrait")?ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT:ActivityInfo.SCREEN_ORIENTATION_FULL_USER);applyImmersive();web.requestFocus();}
     private void returnToShell(boolean settings){if(!playing||returning)return;returning=true;boolean isBackup=backup||"index.html".equals(openPath);if(isBackup&&sameOrigin(web.getUrl())){web.evaluateJavascript("JSON.stringify({owned:localStorage.getItem('ureoelh-library-v1'),favorites:localStorage.getItem('ureoelh-launcher-favorites-v1'),native:localStorage.getItem('ureoelh-native-launcher-v1')})",value->{if(returning){mergeLauncher(value);finishReturn(settings);}});new Handler(getMainLooper()).postDelayed(()->{if(returning)finishReturn(settings);},1200);}else finishReturn(settings);}
-    private void finishReturn(boolean settings){returning=false;playing=false;backup=false;openPath="";web.loadUrl("about:blank");resolver.unpin();webShell.setVisibility(View.GONE);shell.setVisibility(View.VISIBLE);getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);applyImmersive();applyNetwork();if(settings){tab="settings";detailId=null;scopeScroll=0;}render();}
+    private void finishReturn(boolean settings){stopCityVoice();cityVoiceNonce="";returning=false;playing=false;backup=false;openPath="";web.loadUrl("about:blank");resolver.unpin();webShell.setVisibility(View.GONE);shell.setVisibility(View.VISIBLE);getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);applyImmersive();applyNetwork();if(settings){tab="settings";detailId=null;scopeScroll=0;}render();}
     private void applyImmersive(){getWindow().getDecorView().setSystemUiVisibility(playing&&!backup&&prefs.getBoolean("fullscreen",true)?View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION:View.SYSTEM_UI_FLAG_VISIBLE);}
     @Override public void onWindowFocusChanged(boolean has){super.onWindowFocusChanged(has);if(has)applyImmersive();}
     private static boolean sameOrigin(String raw){if(raw==null)return false;Uri u=Uri.parse(raw);return "https".equals(u.getScheme())&&SiteResolver.HOST.equals(u.getHost())&&(u.getPort()==-1||u.getPort()==443);}
     private boolean isSavePage(){return playing&&backup&&sameOrigin(web.getUrl())&&"/save-manager.html".equals(Uri.parse(web.getUrl()).getPath())&&!returning;}
+    private boolean isCityVoicePage(){return cityVoiceForeground&&playing&&!backup&&!returning&&sameOrigin(web.getUrl())&&"/city.html".equals(Uri.parse(web.getUrl()).getPath());}
+    private void stopCityVoice(){if(cityVoice!=null)cityVoice.stop(null);}
+    private static float voiceNumber(String value,float min,float max,float fallback){try{float n=Float.parseFloat(value);return Float.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;}catch(Exception ignored){return fallback;}}
+    private void cityVoiceResult(String nonce,String id,String status){if(!isCityVoicePage()||!cityVoiceNonce.equals(nonce))return;web.evaluateJavascript("(function(){if(typeof window.__ureoelhCityVoiceResult==='function')window.__ureoelhCityVoiceResult("+JSONObject.quote(id)+","+JSONObject.quote(status)+");})()",null);}
+    private void handleCityVoice(Uri u){
+        String id=u.getQueryParameter("id"),nonce=u.getQueryParameter("nonce");
+        if(id==null||!id.matches("voice-[0-9]{1,10}")||nonce==null||!cityVoiceNonce.equals(nonce))return;
+        if("stop".equals(u.getHost())){if(cityVoice!=null)cityVoice.stop(id);return;}
+        if(!"speak".equals(u.getHost())||u.toString().length()>8500)return;
+        String text=u.getQueryParameter("text");if(text==null||text.trim().isEmpty()||text.length()>600){cityVoiceResult(nonce,id,"unavailable");return;}
+        long seed=0;try{seed=Long.parseLong(u.getQueryParameter("seed"));}catch(Exception ignored){}
+        if(seed<0||seed>4294967295L)seed=0;
+        if(cityVoice==null)cityVoice=new LocalCityVoice(this);
+        cityVoice.speak(id,text,seed,voiceNumber(u.getQueryParameter("pitch"),.75f,1.25f,1f),voiceNumber(u.getQueryParameter("rate"),.85f,1.2f,1f),voiceNumber(u.getQueryParameter("volume"),0f,1f,0f),(token,status)->cityVoiceResult(nonce,token,status));
+    }
+    private void installCityVoice(){
+        if(!isCityVoicePage()||cityVoiceNonce.isEmpty())return;
+        // Scoped, nonce-bound main-frame custom navigation; no JavascriptInterface,
+        // no callable native capabilities on other local pages or external origins.
+        String nonce=JSONObject.quote(cityVoiceNonce);
+        web.evaluateJavascript("(function(){var k="+nonce+";function url(action,params){var s='ureoelh-city-voice://'+action+'?nonce='+encodeURIComponent(k);for(var p in params)s+='&'+p+'='+encodeURIComponent(params[p]);location.href=s;}window.UreoelhCityVoice=Object.freeze({speak:function(id,text,seed,pitch,rate,volume){url('speak',{id:id,text:text,seed:seed,pitch:pitch,rate:rate,volume:volume});},stop:function(id){url('stop',{id:id});}});})()",null);
+    }
     private void setupWeb(){
         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setMediaPlaybackRequiresUserGesture(false);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);s.setSupportMultipleWindows(false);
         web.setWebViewClient(new WebViewClient(){
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){return resolver.resolve(r);}
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
-                Uri u=r.getUrl();if("ureoelh-native".equals(u.getScheme())){
+                Uri u=r.getUrl();if("ureoelh-city-voice".equals(u.getScheme())){if(r.isForMainFrame()&&isCityVoicePage()&&cityVoiceNonce.equals(u.getQueryParameter("nonce")))handleCityVoice(u);return true;}if("ureoelh-native".equals(u.getScheme())){
                     if(r.isForMainFrame()&&isSavePage()&&launchNonce.equals(u.getQueryParameter("nonce"))){if("export".equals(u.getHost()))requestExport();else if("import".equals(u.getHost()))requestImport();}
                     return true;
                 }
@@ -275,7 +300,8 @@ public class MainActivity extends Activity {
                 if(r.isForMainFrame()&&r.hasGesture()&&"https".equals(u.getScheme()))external(u);
                 return true;
             }
-            @Override public void onPageFinished(WebView v,String url){if(clearHistory&&sameOrigin(url)){v.clearHistory();clearHistory=false;}if(isSavePage()){
+            @Override public void onPageStarted(WebView v,String url,Bitmap favicon){stopCityVoice();cityVoiceNonce=sameOrigin(url)&&"/city.html".equals(Uri.parse(url).getPath())?UUID.randomUUID().toString():"";}
+            @Override public void onPageFinished(WebView v,String url){if(isCityVoicePage())installCityVoice();if(clearHistory&&sameOrigin(url)){v.clearHistory();clearHistory=false;}if(isSavePage()){
                 // No JavascriptInterface: only a nonce-bound main-frame navigation on this bundled save utility.
                 String nonce=JSONObject.quote(launchNonce);v.evaluateJavascript("(function(){var k="+nonce+";window.UreoelhNative={requestExport:function(){location.href='ureoelh-native://export?nonce='+k;},requestImport:function(){location.href='ureoelh-native://import?nonce='+k;}};})()",null);writeLauncherToWeb();
             }}
@@ -326,9 +352,9 @@ public class MainActivity extends Activity {
     }
     private void external(Uri uri){try{startActivity(new Intent(Intent.ACTION_VIEW,uri));}catch(Exception ignored){toast("No app can open this link");}}
     @Override public void onBackPressed(){if(playing){if(!backup&&web.canGoBack())web.goBack();else returnToShell(backup);}else if(detailId!=null){detailId=null;render();}else if(!tab.equals("store"))navigate("store");else super.onBackPressed();}
-    @Override protected void onPause(){super.onPause();if(web!=null)web.onPause();}
-    @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
-    @Override protected void onDestroy(){if(resolver!=null)resolver.unpin();if(web!=null)web.destroy();files.shutdown();super.onDestroy();}
+    @Override protected void onPause(){cityVoiceForeground=false;stopCityVoice();super.onPause();if(web!=null)web.onPause();}
+    @Override protected void onResume(){super.onResume();cityVoiceForeground=true;if(web!=null){web.onResume();if(isCityVoicePage())installCityVoice();}}
+    @Override protected void onDestroy(){cityVoiceForeground=false;if(cityVoice!=null)cityVoice.destroy();if(resolver!=null)resolver.unpin();if(web!=null)web.destroy();files.shutdown();super.onDestroy();}
 
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
     private LinearLayout column(){LinearLayout v=new LinearLayout(this);v.setOrientation(LinearLayout.VERTICAL);return v;}

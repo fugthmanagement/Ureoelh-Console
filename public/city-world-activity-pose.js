@@ -1,5 +1,5 @@
 // Apply a temporary articulated layer; restore only fields still owned by it.
-import {gestureFrame} from './city-world-activity-core.js?v=314';
+import {gestureFrame} from './city-world-activity-core.js?v=315';
 const prior=new WeakMap();
 export function clearActivityPose(g){const rows=prior.get(g);if(rows){for(const row of rows)if(Math.abs(row.rotation[row.axis]-row.applied)<.00001)row.rotation[row.axis]=row.before;prior.delete(g)}}
 export function applyActivityPose(g,t,seated=false){

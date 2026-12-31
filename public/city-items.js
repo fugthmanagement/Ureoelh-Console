@@ -1,6 +1,7 @@
 // One three-page wheel: equipment, backpack and the fictional city economy.
-import {G,say,save,panel} from './city3d.js?v=314';
-import {BANKS,COMPANIES,wallet,totals,openAccount,transfer,trade,marketEvent,paymentSources,chargePayment,refundPayment,paymentReceipts,bankTransfer,contactBank,familyBank,isFamilyContact,migrateFamilyContacts,transferContact,accountFeeMonth} from './city-economy.js?v=314';
+import {WEAPON_CATEGORIES,weaponProfile,ownedCategory} from './city-weapon-catalog.js?v=315';
+import {G,say,save,panel} from './city3d.js?v=315';
+import {BANKS,COMPANIES,wallet,totals,openAccount,transfer,trade,marketEvent,paymentSources,chargePayment,refundPayment,paymentReceipts,bankTransfer,contactBank,familyBank,isFamilyContact,migrateFamilyContacts,transferContact,accountFeeMonth} from './city-economy.js?v=315';
 const btn=document.createElement('button');btn.id='itemsWheelBtn';btn.textContent='Backpack / Wallet';document.getElementById('acts').append(btn);
 const wheel=document.createElement('div');wheel.id='cityUnifiedWheel';wheel.hidden=true;wheel.style.cssText='position:fixed;inset:0;z-index:54;background:#050915c9;display:grid;place-items:center';document.body.append(wheel);
 const style=document.createElement('style');style.textContent=`
@@ -21,7 +22,7 @@ const style=document.createElement('style');style.textContent=`
 #cityUnifiedWheel .gear-note strong{color:#f1e2b9;font-size:19px}
 #cityUnifiedWheel .wheel-ring{width:min(440px,100%,72dvh);aspect-ratio:1;position:relative;flex:none;isolation:isolate;border-radius:50%;border:2px solid #73838c;box-shadow:inset 0 0 0 4px #0b121b,0 10px 35px #020609;background:repeating-conic-gradient(from -20deg,#27343e 0deg 38deg,#090f17 38deg 40deg);overflow:hidden}
 #cityUnifiedWheel .wheel-ring:before{content:'';position:absolute;inset:34%;border-radius:50%;background:#0b131d;border:1px solid #87949f}
-#cityUnifiedWheel .wheel-slot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:19%;height:19%;min-height:0;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;font-size:clamp(9px,2.5vw,12px);line-height:1.05;text-align:center;color:#e8ecf1;background:#26343ae8;border:1px solid #667780}
+#cityUnifiedWheel .wheel-slot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:17%;height:17%;min-height:0;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;font-size:clamp(9px,2.5vw,12px);line-height:1.05;text-align:center;color:#e8ecf1;background:#26343ae8;border:1px solid #667780}
 #cityUnifiedWheel .wheel-slot svg{height:24%;min-height:15px;width:68%;fill:currentColor;stroke:#a9bac7;stroke-width:.75}
 #cityUnifiedWheel .wheel-slot small{font-size:9px;color:#c1c7c9}
 #cityUnifiedWheel .wheel-slot[aria-pressed=true]{color:#ffdc82;border:2px solid #ffd27b;background:#343f42;box-shadow:0 0 10px #ffd27b66}
@@ -39,13 +40,16 @@ const close=()=>{wheel.hidden=true;wheel.replaceChildren();G.wheelOpen=false};
 wheel.addEventListener('click',e=>{if(e.target===wheel)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!wheel.hidden){e.stopImmediatePropagation();close()}},true);
 const icons={Fists:'M3 13 9 9 13 10 15 6 19 8 22 13 19 20H8Z',Bat:'M4 20 19 4 22 5 21 8 7 22Z',Knife:'M12 2 16 7 15 14 18 15 17 17 14 16 10 22 7 19 11 14 9 12 12 10Z',Pistol:'M3 5h21v5H13l-1 4h-3l1 8H4V11H3Z',Revolver:'M2 6h22v4h-9l-3 4-1 8H5L4 12H2Z',Uzi:'M2 6h21v6h-8v10h-4v-8H7v4H3V11H2Z',SMG:'M1 7h6V5h13l6 2v4H15l-2 9H9V12H6l-3 3H1Z',Shotgun:'M0 10h8l4-4h15v4H15l-4 4H6v6H0Z',Carbine:'M0 5l5 3h4V6h11v2h7v4H18l-1 6-5 2-2-8H7l-2 5H1Z',Umbrella:'M1 12C5 3 10 0 13 0s10 3 13 12H14v8q1 3 3 0l2 1q-3 5-7 0v-9Z'};
-function icon(name){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 28 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',icons[name]||icons.Fists);svg.append(path);return svg}
+function icon(name){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 28 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',icons[name]||icons[weaponProfile(name)?.art]||icons[({Rifle:'Carbine',LMG:'Carbine',Sniper:'Carbine'})[name]]||icons.Fists);svg.append(path);return svg}
 function weapons(body){
  const owned=G.s.owned||['Fists'],ring=el('div','wheel-ring'),current=G.s.weapon||'Fists',center=el('div','wheel-center'),ammo=G.s.ammoByWeapon?.[current]??G.s.ammo??0,layout=el('div','gear-layout'),note=el('div','gear-note');
  center.append(icon(current),el('b','',current),el('small','',['Fists','Bat','Knife','Umbrella'].includes(current)?'EQUIPPED':ammo+' rounds'));ring.append(center);
  note.append(el('strong','',current),el('p','','Game permit · '+(G.carryPermit?.status().active?'Active':'Not issued · separate from purchases.')),el('p','',G.car?'Leave the driver seat to change gear.':'Select a slot from your personal equipment.'),el('p','',G.ride?'Passenger seat · firearms available.':'Locked equipment is available at Ammo & Supply.'));layout.append(note,ring);body.append(layout);
- Object.keys(icons).forEach((name,i)=>{const has=owned.includes(name)||(name==='Umbrella'&&G.s.umbrella),ammo=G.s.ammoByWeapon?.[name]??(name===G.s.weapon?G.s.ammo:0)??0,angle=i*Math.PI*2/Object.keys(icons).length-Math.PI/2,b=button(ring,'',()=>{G.s.weapon=name;G.s.ammo=ammo;save();close()},!has||!!G.car||!!G.range?.active);
- b.className='wheel-slot';b.style.setProperty('--x',50+39*Math.cos(angle)+'%');b.style.setProperty('--y',50+39*Math.sin(angle)+'%');b.setAttribute('aria-pressed',String(name===current));b.setAttribute('aria-label',name+(has?'':' locked'));b.append(icon(name),el('b','',name),el('small','',!has?'Locked':!['Fists','Bat','Knife','Umbrella'].includes(name)?String(ammo):name===current?'Equipped':''))});
+ const slots=['Fists','Bat','Knife',...WEAPON_CATEGORIES,'Umbrella'];
+ const equip=id=>{if(G.weaponCatalog?.select(id)===false)return;save();close()};
+ const selectCategory=(category,items)=>{if(items.length===1)return equip(items[0]);note.replaceChildren(el('strong','',category+' inventory'),el('p','','Choose an owned variant'));const picks=el('div','wheel-variants');picks.style.cssText='max-height:38dvh;overflow:auto;display:grid;gap:4px';for(const id of items)button(picks,id+' · '+(G.s.ammoByWeapon?.[id]??0)+' rounds',()=>equip(id));note.append(picks);button(note,'Back',()=>render());};
+ slots.forEach((name,i)=>{const category=WEAPON_CATEGORIES.includes(name),items=category?ownedCategory(owned,name):(owned.includes(name)||(name==='Umbrella'&&G.s.umbrella)?[name]:[]),has=items.length>0,active=category?weaponProfile(current)?.category===name:name===current,angle=i*Math.PI*2/slots.length-Math.PI/2,b=button(ring,'',()=>category?selectCategory(name,items):equip(name),!has||!!G.car||!!G.range?.active);
+ b.className='wheel-slot';b.style.setProperty('--x',50+39*Math.cos(angle)+'%');b.style.setProperty('--y',50+39*Math.sin(angle)+'%');b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',name+(has?'':' locked'));b.append(icon(name),el('b','',name),el('small','',!has?'Locked':category?items.length>1?items.length+' owned':String(G.s.ammoByWeapon?.[items[0]]??0):active?'Equipped':''))});
 }
 function use(body,label,fn){button(body,label,()=>{close();fn()})}
 function backpack(body){const s=G.s,grid=el('div','wheel-grid');body.append(el('div','','Personal items and services'),grid);

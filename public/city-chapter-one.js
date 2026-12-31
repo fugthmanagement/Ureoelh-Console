@@ -2,10 +2,10 @@
 // Release -> belongings -> call Tay -> ride home with a reply -> family reunion -> apartment -> done.
 // Progress is plain data in G.s.ks, so Continue resumes at the last finished beat.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=314';
-import {recordPrecinctChoice,tayCountyLines} from './city-precinct-dialogue.js?v=314';
-import {makePropertyItem,PROPERTY_POINT} from './city-county-property.js?v=314';
-import {spawnCar,cars} from './city-cars.js?v=314';
+import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=315';
+import {recordPrecinctChoice,tayCountyLines} from './city-precinct-dialogue.js?v=315';
+import {makePropertyItem,PROPERTY_POINT} from './city-county-property.js?v=315';
+import {spawnCar,cars} from './city-cars.js?v=315';
 const COUNTY={x:-88,z:97},CLERK={x:-92.5,z:95},TABLE={x:-90.5,z:96.5},CURB={x:-80,z:110},PICKUP_SIDE={x:CURB.x,z:CURB.z-5};
 const ITEMS=[['phone','Old phone','#3b4a55',-.5],['keys','Apartment keys','#d9b23a',0],['wallet','Wallet · $12','#6b4128',.5]];
 const holder=new T.Group();holder.name='chapter-one';G.scene.add(holder);
@@ -23,9 +23,8 @@ const css=document.createElement('style');css.textContent=`.ks-scene #acts,.ks-s
 const ui=document.createElement('div');ui.id='ksBox';ui.hidden=true;document.body.append(ui);
 // Local OS voices are optional, use subtitles as the authoritative fallback.
 // No network TTS, background radio, or scanner voice is started by the story.
-let storyVoice=null;
-function stopStoryVoice(){if(!storyVoice)return;storyVoice=null;try{globalThis.speechSynthesis?.cancel()}catch{}}
-function speakStory(who,text){stopStoryVoice();const engine=globalThis.speechSynthesis,Speech=globalThis.SpeechSynthesisUtterance,s=G.s.settings||{};if(!engine||!Speech||engine.speaking||document.hidden||s.sfxEnabled===false)return;const volume=Math.max(0,Math.min(1,(Number(s.master??100)/100)*(Number(s.sfx??85)/100)));if(!volume)return;try{const voices=engine.getVoices().filter(v=>v.localService&&/^en/i.test(v.lang));if(!voices.length)return;const u=new Speech(text);u.voice=voices[(who==='Tay'?1:0)%voices.length];u.lang=u.voice.lang;u.rate=who==='Tay'?1.02:.97;u.pitch=who==='Tay'?1.03:who==='Mael'?.86:1.0;u.volume=volume;storyVoice=u;u.onend=u.onerror=()=>{if(storyVoice===u)storyVoice=null};engine.speak(u)}catch{storyVoice=null}}
+function stopStoryVoice(){G.voice?.stop('story')}
+function speakStory(who,text){const owner=scene,index=scene?.i;G.voice?.speak({actorId:who,text,channel:'story',replace:true,repeat:true,guard:()=>scene===owner&&scene?.i===index&&!ui.hidden})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopStoryVoice()});
 function play(lines,then,{camera=true,key=null,index=0}={}){endScene(true);scene={lines,i:Math.max(0,Math.min(lines.length-1,index)),then,camera,key,oldBusy:!!G.doorBusy};document.body.classList.add('ks-scene');G.resetMovement?.();G.doorBusy=true;show();G.syncCinematic?.()}
 function show(){const [who,text,g]=scene.lines[scene.i],name=document.createElement('b'),line=document.createElement('div'),skip=document.createElement('button');name.textContent=who.toUpperCase();line.textContent=text;skip.type='button';skip.textContent=scene.i+1<scene.lines.length?'Skip scene':'Continue';skip.onclick=e=>{e.stopPropagation();endScene()};ui.replaceChildren(name,line,skip);ui.hidden=false;scene.left=Math.min(9.5,Math.max(2.9,text.split(/\s+/).length*.39+1.0));scene.who=g||(who==='Mael'?G.hero:cast[who]);speakStory(who,text)}

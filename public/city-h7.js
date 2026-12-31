@@ -1,9 +1,10 @@
 // H7 (Humanoid Seven): one authored, articulated block rig for every City resident.
 // All geometry is procedural primitive geometry; no imported character files or fallback avatars.
-import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=314';
+import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=315';
 import * as T from './vendor/three.module.js';
-import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=314';
-import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=314';
+import {isFirearm,twoHanded} from './city-weapon-catalog.js?v=315';
+import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=315';
+import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=315';
 export {H7_FACE_VARIANTS};
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),portraitMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.83});
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
@@ -117,7 +118,7 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
  if(!groom&&r.groomingActive){r.groomingActive=false;for(const a of r.arms){a.g.rotation.y=a.g.rotation.z=0;a.elbow.rotation.set(0,0,0);a.wrist.rotation.set(0,0,0)}}
  if(explicit==='idle'&&r.pose!=='idle'){r.pose='idle';for(const a of r.arms){a.elbow.rotation.x=0;a.wrist.rotation.x=0}}
  for(let i=0;i<2;i++){
-  const a=r.arms[i],l=r.legs[i],right=i===1,grip=held&&(right||['Uzi','SMG','Shotgun','Carbine'].includes(held));
+  const a=r.arms[i],l=r.legs[i],right=i===1,grip=held&&(right||twoHanded(held));
   if(fixture){const seat=explicit==='fixture-sit'||explicit==='fixture-rest',wash=explicit==='fixture-wash',drink=explicit==='fixture-drink';l.g.rotation.x=seat?-1.1:0;l.knee.rotation.x=seat?1.38:.12;l.ankle.rotation.x=seat?-.22:0;a.g.rotation.x=seat?-.40:wash?-.72:drink&&right?-1.05:right?-.62:0;a.elbow.rotation.x=seat?-.28:wash?-1.05:drink&&right?-1.35:right?-.58:0;a.wrist.rotation.x=wash?.16*Math.sin(t*9):0;if(explicit==='fixture-sit'&&Number.isFinite(g.userData.fixtureSeatY))g.position.y=g.userData.fixtureSeatY}
   else if(restroom){const sitting=explicit==='restroom-seated';l.g.rotation.x=sitting?-.66:0;l.knee.rotation.x=sitting?1.3:.08;l.ankle.rotation.x=sitting?-.35:0;a.g.rotation.x=sitting?-.34:(right?-.20:0);a.elbow.rotation.x=-.40;a.wrist.rotation.x=0}
   else if(seated){const bike=g.userData.cityVehicleSeat?.bike;l.g.rotation.x=bike?-1.03:-1.4;l.g.rotation.z=bike?(right?1:-1)*.44:0;l.knee.rotation.x=bike?1.68:1.42;l.ankle.rotation.x=bike?-.60:-.2;l.toe.rotation.x=0;a.elbow.rotation.x=-.46;if(bike&&!drive)r.head.rotation.x=-g.rotation.x*.82}
@@ -129,7 +130,7 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
   const curl=groom?.24:door&&i===doorSide?(forearm?.48:0):grip?.96:hero&&strike>0?1:r.moving?.28:.12;
   for(const [j,f] of a.fingers.entries()){
    // Index bends separately during the fictional firing animation; other fingers keep their grip.
-   const bend=grip&&right&&j===0&&['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'].includes(held)?.24+shot*.63:curl;
+   const bend=grip&&right&&j===0&&isFirearm(held)?.24+shot*.63:curl;
    f.base.rotation.x=-bend*1.05;f.end.rotation.x=-bend*1.13;
   }
   a.thumb.rotation.x=-(grip||strike>0?.71:.06);a.thumbTip.rotation.x=-(grip||strike>0?.9:.13);
@@ -153,9 +154,10 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
  if(drive)applyH7DrivePose(g,drive);
  if(!hero&&g.userData.worldActivityPose)applyActivityPose(g,t,seated);
  if(!near)return;
- // A tiny outward-only morph preserves scalp roots and the visible face.
+ // Smoothed head-local inertia: individual loc tips sway oppositely to a
+ // turn, then settle. No per-strand meshes, extra physics bodies or rig changes.
  const loosen=r.profile.hairStyle==='Tied-back dreads'?.28:r.profile.hairStyle==='Half-up dreads'?.52:1;
- if(r.hair.mesh.morphTargetInfluences)r.hair.mesh.morphTargetInfluences[0]=clamp((.2+.22*Math.sin(t*6)+Math.min(.62,r.velocity*.07)+Math.min(.18,Math.abs(r.turn)*.025))*loosen,0,1);
+ const morph=r.hair.mesh.morphTargetInfluences;if(morph){const alpha=1-Math.exp(-Math.max(0,dt)*9),speed=Math.min(1,r.velocity/5.5),bounce=(.04+speed*(.28+.20*Math.sin(t*(r.moving?9:6))))*loosen,turn=clamp(-r.turn*.12,-.82,.82)*loosen;const targets=[bounce,Math.max(0,turn),Math.max(0,-turn)];for(let i=0;i<morph.length;i++)morph[i]=clamp(morph[i]+((targets[i]||0)-morph[i])*alpha,0,1)}
 }
 // Two-joint reach to the side/crown of the head with a gentle hand rub.
 const downAxis=new T.Vector3(0,-1,0),q1=new T.Quaternion(),q2=new T.Quaternion(),q0=new T.Quaternion();

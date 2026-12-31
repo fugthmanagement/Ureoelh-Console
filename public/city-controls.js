@@ -1,5 +1,6 @@
 // One fixed control layout: every button has its own slot, so nothing can sit on top of anything else.
-import {G} from './city3d.js?v=314';
+import {isFirearm} from './city-weapon-catalog.js?v=315';
+import {G} from './city3d.js?v=315';
 const $=id=>document.getElementById(id),acts=$('acts'),act=$('act'),run=$('run'),stick=$('stick'),drive=$('drive');
 const make=(id,text,parent)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;parent.append(b);return b};
 const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),manualAim=make('freeAimBtn','Aim',acts),more=make('moreBtn','',document.body);
@@ -41,7 +42,7 @@ more.onclick=()=>{tray.hidden=!tray.hidden;gather()};
 tray.addEventListener('click',()=>setTimeout(()=>tray.hidden=true,0));
 tray.addEventListener('pointerup',e=>{if(e.target.closest('button'))setTimeout(()=>tray.hidden=true,50)});
 /* attack button: always attacks, hold to keep firing */
-let held=null;const fireAllowed=()=>!G.airport?.tripActive&&!G.ferry?.tripActive&&!G.boats?.active&&!G.cinematicInputLocked?.()&&!G.carjack?.active&&!G.car&&(!G.ride||G.range?.active||['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'].includes(G.s.weapon));const swing=()=>{if(G.playing&&!G.wheelOpen&&!G.phoneOpen&&$('panel').hidden&&fireAllowed()&&!G.heroDown)G.attack?.()};
+let held=null;const fireAllowed=()=>!G.airport?.tripActive&&!G.ferry?.tripActive&&!G.boats?.active&&!G.cinematicInputLocked?.()&&!G.carjack?.active&&!G.car&&(!G.ride||G.range?.active||isFirearm(G.s.weapon));const swing=()=>{if(G.playing&&!G.wheelOpen&&!G.phoneOpen&&$('panel').hidden&&fireAllowed()&&!G.heroDown)G.attack?.()};
 atk.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(atk.hidden||held!==null)return;try{atk.setPointerCapture?.(e.pointerId)}catch{}held=e.pointerId;swing()});
 // Non-primary touch clicks need explicit dispatch; prevent duplicate native clicks.
 acts.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&b!==atk&&!b.hidden&&e.pointerType==='touch'&&!e.isPrimary){e.preventDefault();b.click()}});
@@ -63,7 +64,7 @@ G.hooks.push(()=>{const on=G.playing&&!G.airport?.tripActive&&!G.ferry?.tripActi
  if(car&&!riding)G.action={label:'Gas',run(){}};
  if(!on||!fireAllowed()||!$('panel').hidden)held=null;else if(held!==null)swing();
  atk.hidden=!on||!fireAllowed();atk.textContent=G.ride||G.range?.active?'Shoot':G.combatLabel||'Punch';
- manualAim.hidden=!on||!!car||!!G.range?.active||!['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine'].includes(G.s.weapon);manualAim.textContent=G.manualAimActive?.()?'Free aim':'Aim';
+ manualAim.hidden=!on||!!car||!!G.range?.active||!isFirearm(G.s.weapon);manualAim.textContent=G.weaponCatalog?.profile(G.s.weapon)?.scope?(G.weaponScope?.active?'Unscope':'Scope'):G.manualAimActive?.()?'Free aim':'Aim';
  act.hidden=!on||riding||!G.action?.label;
  run.hidden=!on||!car||riding;
  stick.hidden=!on||!!car||!!ride;drive.hidden=!on||!car||riding;

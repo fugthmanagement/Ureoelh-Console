@@ -72,6 +72,15 @@ jobs:
       - run: node tests/city-dialer-core.mjs
       - run: node tests/city-ashen-airstrip.mjs
       - run: node tests/city-frame-health.mjs
+      - run: node tests/game-error-log.cjs
+      - run: node tests/city-watchdog-core.mjs
+      - run: node tests/city-lod-core.mjs
+      - run: node tests/city-dealership.mjs
+      - run: node tests/city-ground-rail-core.mjs
+      - run: node tests/city-weapon-catalog.mjs
+      - run: node tests/city-audio-foley-core.mjs
+      - run: node tests/city-vehicle-radio-core.mjs
+      - run: node tests/city-voice-core.mjs
       - run: node tests/city-social-witness.mjs
       - run: node tests/city-vehicle-lights.mjs
       - run: node tests/city-vehicle-fx-core.mjs

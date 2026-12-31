@@ -1,9 +1,9 @@
 // Maverick City: procedural architecture, shared habitat shells, and detailed car meshes.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=314';
-import {cars,cops} from './city-cars.js?v=314';
+import {G,PLACES,buildings} from './city3d.js?v=315';
+import {cars,cops} from './city-cars.js?v=315';
 import * as MK from './model-kit.js?v=4';
-import {fitCityProp} from './city-models.js?v=314';
+import {fitCityProp} from './city-models.js?v=315';
 const on=()=>true; // vehicle meshes only; buildings remain generated block geometry
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
 btn.hidden=true; // preserve user control slot without re-enabling primitive-only mode
@@ -31,7 +31,7 @@ function facadeDetail(b,d){const parent=b.parts[0]?.parent;if(!parent)return;con
  if(d<=20)buildingSign(b,g);parent.add(g);details.set(b.id,{b,g,sign:d<=20});
 }
 let facadeT=0;
-G.hooks.push(dt=>{if((facadeT-=dt)>0||!G.playing)return;facadeT=.36;const c=G.camera,p=G.hero.position,fr=new T.Vector3();c.getWorldDirection(fr);const indoor=G.interiorContext?.(p),candidates=buildings.map(b=>{const d=Math.hypot(b.x-c.position.x,b.z-c.position.z),dot=(b.x-c.position.x)*fr.x+(b.z-c.position.z)*fr.z;return[b,d,dot]}).filter(([b,d,dot])=>(!indoor||indoor.roof||G.renderBudget?.exterior?.mode==='exit')&&d<42&&(d<16||dot>0)&&!G.buildingInteriors?.rooms.has(b.id)&&!b.parts[0]?.userData.liveRoomHidden).sort((a,b)=>a[1]-b[1]).slice(0,G.renderBudget?.limits?.facades||24),desired=new Map(candidates.map(([b,d])=>[b.id,d]));
+G.hooks.push(dt=>{if((facadeT-=dt)>0||!G.playing)return;facadeT=.36;const c=G.camera,p=G.hero.position,fr=new T.Vector3();c.getWorldDirection(fr);const indoor=G.interiorContext?.(p),candidates=buildings.map(b=>{const d=Math.hypot(b.x-c.position.x,b.z-c.position.z),dot=(b.x-c.position.x)*fr.x+(b.z-c.position.z)*fr.z;return[b,d,dot]}).filter(([b,d,dot])=>!b.countyResidential&&(!indoor||indoor.roof||G.renderBudget?.exterior?.mode==='exit')&&d<42&&(d<16||dot>0)&&!G.buildingInteriors?.rooms.has(b.id)&&!b.parts[0]?.userData.liveRoomHidden).sort((a,b)=>a[1]-b[1]).slice(0,G.renderBudget?.limits?.facades||24),desired=new Map(candidates.map(([b,d])=>[b.id,d]));
  for(const [id,q] of details)if(!desired.has(id)){q.g.traverse(o=>{if(o.userData.cityOwnedSign){o.geometry.dispose();o.material.map.dispose();o.material.dispose()}});q.g.removeFromParent();if(q.b.entryMesh===q.g)delete q.b.entryMesh;details.delete(id)}
  for(const [id,d] of desired){const q=details.get(id);if(q){if(d<=20&&!q.sign){buildingSign(q.b,q.g);q.sign=true}else if(d>23&&q.sign){for(const o of [...q.g.children])if(o.userData.cityOwnedSign){o.removeFromParent();o.geometry.dispose();o.material.map.dispose();o.material.dispose()}q.sign=false}continue}const b=buildings.find(b=>b.id===id);if(b)facadeDetail(b,d)}
 });G.facadeLOD={get details(){return details.size},get materials(){return facadeMats.size}};
@@ -62,7 +62,7 @@ G.streetLighting={fixtures:streetLED,lights};
 const raw=[];G.scene.traverse(o=>{if(o.userData.cityProp)raw.push(o)});for(const m of raw){const pos=m.position.toArray();pos[1]=m.userData.propY??0;fitCityProp(m.userData.cityProp,m.parent,{position:pos,size:m.userData.propSize,hide:[m]})}
 /* Vehicle identity must match its actual role. Preload the small shared local GLBs on startup;
  * never toggle a car back into an ugly cube just because more vehicles enter the scene. */
-const modelFor=c=>c.kind?.bike?'city/moto':c.preferredDriverId!=null||String(c.trafficId||'').startsWith('police-car')?'cars/police-car':c.taxi?'cars/taxi':c.kind?.name==='Sports car'?(c.g.id%2?'cars/sports-car':'cars/sports-car-2'):c.kind?.name==='Lowrider'?'cars/car-2':c.g.id%5===0?'cars/suv':'cars/car';
+const modelFor=c=>vehicleModels.includes(c.modelAsset)?c.modelAsset:c.kind?.bike?'city/moto':c.preferredDriverId!=null||String(c.trafficId||'').startsWith('police-car')?'cars/police-car':c.taxi?'cars/taxi':c.kind?.name==='Sports car'?(c.g.id%2?'cars/sports-car':'cars/sports-car-2'):c.kind?.name==='Lowrider'?'cars/car-2':c.g.id%5===0?'cars/suv':'cars/car';
 const vehicleModels=['city/moto','cars/police-car','cars/taxi','cars/sports-car','cars/sports-car-2','cars/car-2','cars/suv','cars/car'];
 // ModelKit loads shared vehicle assets when the nearest vehicle requests them.
 const pending=new Map(),styled=new Set();let skinT=0;

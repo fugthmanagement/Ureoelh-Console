@@ -1,12 +1,13 @@
+import './city-ground-rail.js?v=315';
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=314';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=315';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=3';
-import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=314';
-import {mountAnimalArt} from './city-animal-art.js?v=314';
-import {installWildlife} from './city-wildlife.js?v=314';
-import {installAnimalStruggle} from './city-animal-struggle.js?v=314';
+import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=315';
+import {mountAnimalArt} from './city-animal-art.js?v=315';
+import {installWildlife} from './city-wildlife.js?v=315';
+import {installAnimalStruggle} from './city-animal-struggle.js?v=315';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* ---- animals ---- */
@@ -142,7 +143,7 @@ function defensiveStep(g,ownerId,dt,t){
    g.userData.petBark=.55;barkMarker(g).visible=true;
    const hp=target.rid==='player'?G.s.hp:target.hp??100,damage=Math.min(5,Math.max(0,(hp-1)/(target.rid==='player'?2:1)));let result=false;
    if(damage>0&&credible(g,owner,target)&&planar(p,q)<=1.35)result=target.rid==='player'?G.injury?.damagePlayer?.(damage,{source:'pet-defense',actorId:ownerId,region:'core',from:p}):G.worldDamage?.(target,damage,'pet-defense',{actorId:ownerId,region:'core',from:p});
-   if(result){G.cityAudio?.sfx?.('hit');G.events?.emit('pet-defense',{state:'contact',ownerId,attackerId:target.rid});if(target.rid==='player')G.animalStruggle?.begin(g,ownerId,()=>stopDefense(state))}
+   if(result){G.events?.emit('pet-defense',{state:'contact',ownerId,attackerId:target.rid});if(target.rid==='player')G.animalStruggle?.begin(g,ownerId,()=>stopDefense(state))}
   }}
  return true;
 }

@@ -1,12 +1,12 @@
 // Persistent procedural building interiors. A building's seed and generated layout are saved per save slot.
 import * as T from './vendor/three.module.js';
-import {chooseEntrance,transform,at,styleFor} from './city-entrances.js?v=314';
-import {PHONE_MODELS} from './city-device-core.js?v=314';
+import {chooseEntrance,transform,at,styleFor} from './city-entrances.js?v=315';
+import {PHONE_MODELS} from './city-device-core.js?v=315';
 import './cardinal-habitat.js?v=2';
-import './city-habitat-floors.js?v=314';
-import {G,buildings,rooms,say,panel,save,person,walk,move} from './city3d.js?v=314';
-import {fitCityProp} from './city-models.js?v=314';
-import {installStoreRooms} from './city-store-rooms.js?v=314';
+import './city-habitat-floors.js?v=315';
+import {G,buildings,rooms,say,panel,save,person,walk,move} from './city3d.js?v=315';
+import {fitCityProp} from './city-models.js?v=315';
+import {installStoreRooms} from './city-store-rooms.js?v=315';
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),S=()=>G.s;
 function mat(c,glow=false){const k=c+glow;if(!mats.has(k))mats.set(k,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.78}));return mats.get(k)}
 function box(g,c,x,y,z,sx,sy,sz,glow=false){const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
@@ -27,7 +27,7 @@ const blueprintType=b=>b.kind==='apartment'?'apartment':b.kind==='house'?'house'
 const hotels=buildings.filter(b=>ordinary(b)&&b.businessType==='hotel');
 if(!hotels.some(b=>!b.resort)){const b=buildings.find(b=>ordinary(b)&&!b.resort&&b.kind==='store'&&b.business?.ownership==='independent'&&b.businessType==='market'&&b.w>=10&&b.d>=10);if(b){b.businessType='hotel';b.name='Harbor Guesthouse';Object.assign(b.business,{businessType:'hotel',category:'Hotel',name:b.name});hotels.push(b)}}
 for(const b of hotels){if(b.h<9.8){const old=b.h;b.h=9.8;for(const mesh of b.parts){if(mesh.isMesh&&Math.abs(mesh.scale.y-old)<.15){mesh.scale.y=b.h;mesh.position.y=b.h/2}else if(mesh.position?.y>old&&mesh.position.y<old+1.5)mesh.position.y+=b.h-old}}}
-for(const b of buildings){b.door??={x:b.x,z:b.z+b.d/2+1.15};const movable=ordinary(b)&&b.kind!=='apartment'&&!b.resort&&!b.countyTown;const e=chooseEntrance(b,G.roadNetwork,(x,z,r)=>G.blocked(x,z,r,0),(x,z)=>G.isWater?.(x,z),movable);if(movable){b.legacyDoor={...b.door};Object.assign(b.door,e.door)}else{e.x=b.x;e.z=b.z+b.d/2;e.heading=0;e.normal={x:0,z:1};e.side='south';}b.entry={...e,id:b.id+':front'};const swap=!!e.normal.x;b.habitat=registry.register({id:b.id,type:blueprintType(b),width:swap?b.d:b.w,depth:swap?b.w:b.d,height:b.h,district:b.district,biome:b.biome,name:b.name,address:b.address});if(!b.business&&!named(b)&&!b.specialId&&/^(Residence|Apartments|Local business)$/i.test(b.name||'')){b.name=b.habitat.name;const address=G.addressBook?.find(p=>p.id===b.id);if(address)address.name=b.name}}
+for(const b of buildings){b.door??={x:b.x,z:b.z+b.d/2+1.15};const movable=ordinary(b)&&b.kind!=='apartment'&&!b.resort&&!b.countyTown;const e=b.countyResidential?{x:b.x,z:b.z+b.d/2,door:{...b.door},width:Math.max(1.65,Math.min(2.6,b.w*.22)),heading:0,normal:{x:0,z:1},side:'south',street:true}:chooseEntrance(b,G.roadNetwork,(x,z,r)=>G.blocked(x,z,r,0),(x,z)=>G.isWater?.(x,z),movable);if(movable){b.legacyDoor={...b.door};Object.assign(b.door,e.door)}else{e.x=b.x;e.z=b.z+b.d/2;e.heading=0;e.normal={x:0,z:1};e.side='south';}b.entry={...e,id:b.id+':front'};const swap=!!e.normal.x;b.habitat=registry.register({id:b.id,type:blueprintType(b),width:swap?b.d:b.w,depth:swap?b.w:b.d,height:b.h,district:b.district,biome:b.biome,name:b.name,address:b.address});if(!b.business&&!named(b)&&!b.specialId&&/^(Residence|Apartments|Local business)$/i.test(b.name||'')){b.name=b.habitat.name;const address=G.addressBook?.find(p=>p.id===b.id);if(address)address.name=b.name}}
 // Landmark blueprints are available for future mission-safe conversion; their existing authored room routes remain intact.
 for(const [id,p] of Object.entries(G.places||{})){const match=buildings.find(b=>b.parts?.some(o=>p.shellParts?.includes(o)));p.habitat=match?.habitat||registry.register({id:'place:'+id,type:{home:'apartment',clothes:'clothing',store:'grocery',phone:'electronics',guns:'guns',diner:'restaurant',hospital:'clinic',court:'courthouse',courthouse:'courthouse',prison:'prison',chop:'repair'}[id]||'market',width:p.footprint?.width||22,depth:p.footprint?.depth||16,height:p.footprint?.height||5.5,district:'Maverick City',name:p.name,address:p.name})}
 const labels={liquor:'Liquor store',apartment:'Residence',grocery:'Grocery',market:'Market',cafe:'Cafe',restaurant:'Restaurant',clinic:'Clinic',pharmacy:'Pharmacy',repair:'Auto repair',hardware:'Hardware store',bookstore:'Bookstore',clothing:'Clothing boutique',office:'Office',gym:'Gym',beach:'Beach club',hotel:'Hotel',gallery:'Gallery',bank:'Bank',electronics:'Electronics store',guns:'Equipment store',pawn:'Pawn shop',salon:'Salon',pet:'Pet shop'};

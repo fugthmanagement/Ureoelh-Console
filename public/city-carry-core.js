@@ -1,7 +1,8 @@
 // Entirely fictional Maverick City economy/state. These are game UI rules,
 // not laws, screening procedures or advice for acquiring or carrying real weapons.
-export const GAME_GEAR=Object.freeze(['Pistol','Revolver','Uzi','SMG','Shotgun','Carbine']);
-const LARGE=new Set(['Uzi','SMG','Shotgun','Carbine']),COMPACT=new Set(['Pistol','Revolver']);
+import {FIREARM_IDS,twoHanded} from './city-weapon-catalog.js?v=315';
+export const GAME_GEAR=FIREARM_IDS;
+const LARGE=new Set(GAME_GEAR.filter(twoHanded)),COMPACT=new Set(GAME_GEAR.filter(id=>!twoHanded(id)));
 export const PERMIT_FEE=25;
 export const GAME_QUIZ=Object.freeze([
  {question:'Which Maverick City screen changes your character’s selected equipment?',options:['The equipment wheel','The taxi map','The weather display'],correct:0},

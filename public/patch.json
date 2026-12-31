@@ -1,8 +1,16 @@
 {
-  "patch": "34.4",
-  "updated": "2026-12-31T05:24:37.008518Z",
+  "patch": "34.5",
+  "updated": "2026-12-31T05:41:30.819216Z",
   "branch": "main",
   "notes": [
+    "Refined original H7 faces and fuller crown of reactive dreadlocks, all saved hair style IDs and rig anchors retained.",
+    "Maverick City 34.5: 400 new standalone houses across eight rural towns, preserved 16 apartments and local services, named connected streets, streamed interiors and bounded nearby residents.",
+    "Predictive LOD prewarm, normal near facade distance 20 to 30 meters, short unload retention and low polygon distant house silhouettes with unchanged terrain tile cap.",
+    "Five moving ground trains on thirteen connected mainland routes, streamed tracks and station signage, fictional route switches, physical occupancy and cooperative startup; elevated metro remains separate.",
+    "Four dealerships with regional inventories and pricing, actual displayed vehicle purchases through cash/bank, persistent ownership and stock.",
+    "Bounded watchdog with healthy local checkpoint, one soft recovery and bounded reload fallback; preserves manual saves and separate previous autosave, local redacted cross-game diagnostic export.",
+    "67 checked game sound effects, material and collision Foley, six fictional weapon categories with nineteen variants, scoped zoom and gameplay inventory persistence.",
+    "Explicit car radio wheel with three music stations using existing CC0 tracks and two original spoken stations, fictional event-driven news; optional stable resident speech voice profiles with local captions fallback.",
     "Maverick City 34.4: recoverable frame and hook failures with visible diagnostics, guarded rejoin/audio resume and actual offline pause for map and menus.",
     "Vehicle feedback with physical tire dust, braking tracks, steering and reversing poses, corrected motorcycle model and handle grips, safer queue following, six engine sound profiles, automatic lights and signals.",
     "Three streamed recreational yachts and reusable nearby social/music activities, three original optional music cues, player radio requirements unchanged.",
@@ -382,9 +390,17 @@
       ]
     },
     "citybreakout": {
-      "version": 21,
-      "updated": "2026-12-31T05:24:37.008518Z",
+      "version": 22,
+      "updated": "2026-12-31T05:41:30.819216Z",
       "notes": [
+        "Refined original H7 faces and fuller crown of reactive dreadlocks, all saved hair style IDs and rig anchors retained.",
+        "Maverick City 34.5: 400 new standalone houses across eight rural towns, preserved 16 apartments and local services, named connected streets, streamed interiors and bounded nearby residents.",
+        "Predictive LOD prewarm, normal near facade distance 20 to 30 meters, short unload retention and low polygon distant house silhouettes with unchanged terrain tile cap.",
+        "Five moving ground trains on thirteen connected mainland routes, streamed tracks and station signage, fictional route switches, physical occupancy and cooperative startup; elevated metro remains separate.",
+        "Four dealerships with regional inventories and pricing, actual displayed vehicle purchases through cash/bank, persistent ownership and stock.",
+        "Bounded watchdog with healthy local checkpoint, one soft recovery and bounded reload fallback; preserves manual saves and separate previous autosave, local redacted cross-game diagnostic export.",
+        "67 checked game sound effects, material and collision Foley, six fictional weapon categories with nineteen variants, scoped zoom and gameplay inventory persistence.",
+        "Explicit car radio wheel with three music stations using existing CC0 tracks and two original spoken stations, fictional event-driven news; optional stable resident speech voice profiles with local captions fallback.",
         "Maverick City 34.4: recoverable frame and hook failures with visible diagnostics, guarded rejoin/audio resume and actual offline pause for map and menus.",
         "Vehicle feedback with physical tire dust, braking tracks, steering and reversing poses, corrected motorcycle model and handle grips, safer queue following, six engine sound profiles, automatic lights and signals.",
         "Three streamed recreational yachts and reusable nearby social/music activities, three original optional music cues, player radio requirements unchanged.",

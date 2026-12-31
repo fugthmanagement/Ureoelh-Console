@@ -1,10 +1,10 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {SERVICE_HUBS} from './city-county-towns-core.js?v=314';
-import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=314';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=314';
-import './city-traffic.js?v=314';
-import {installVehicleLights} from './city-vehicle-lights.js?v=314';
+import {SERVICE_HUBS} from './city-county-towns-core.js?v=315';
+import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=315';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=315';
+import './city-traffic.js?v=315';
+import {installVehicleLights} from './city-vehicle-lights.js?v=315';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -110,7 +110,7 @@ function roadside(c,g,offset=2.5){const access=sideAccess(c,null,offset);release
 G.abandonDriver=(c,{preservePosition=false}={})=>{if(!c?.driver||c.partnerDriver)return false;bindDriver(c,'civilian',true);const d=c.driver,record=c.driverRecord;if(preservePosition&&d.parent===G.scene){releaseSeat(d);d.visible=true;d.rotation.x=d.rotation.z=0;d.legs?.forEach(l=>l.rotation.set(0,0,0));d.arms?.forEach(l=>l.rotation.set(0,0,0))}else roadside(c,d);flee.push({g:d,t:7,record,yaw:c.g.rotation.y-Math.PI/2});c.driver=null;c.driverRecord=null;c.parked=true;c.v=c.roll=0;c.trafficPath=null;c.trafficRetained=true;G.everyone?.register?.();return true};
 const occupied=c=>!!c?.driver&&c.driver.parent===c.g;
 function claimCar(c){G.traffic.parking.release(c);if(c.npcParkingId)forgetNpcParking(c);c.mine=true;c.trafficRetained=true;c.playerParked=false;c.v=c.roll=0;G.resetMovement?.();G.car=c;G.ride=null;G.hero.visible=true;driverSeat(c,G.hero);G.side?.vehicleChanged?.(c);ui(true);rememberParking(c);return true}
-export function enter(c,{requireAccess=false}={}){if(!c||c.dead||c.sinking||c.sunk)return say('This vehicle is unusable.',2);
+export function enter(c,{requireAccess=false}={}){if(c?.dealerStock){G.dealerships?.openVehicle(c);return false}if(!c||c.dead||c.sinking||c.sunk)return say('This vehicle is unusable.',2);
  if(occupied(c))return beginCarjack(c);
  if(requireAccess&&!sideAccess(c,G.hero.position))return say('Approach a clear vehicle door.',2),false;
  if(cops.includes(c))c.playerTaken=true;
@@ -385,13 +385,13 @@ G.hooks.push((dt,t)=>{parkingTick(dt);stepCarjack(dt,t);G.policeAction=null;cons
   if(G.traffic.poseClear(c,c.g.position,priorYaw)&&!G.traffic.poseClear(c,c.g.position,c.g.rotation.y)||vehicles.some(o=>o!==c&&activeVehicle(o)&&planar(c.g.position,o.g.position)<5.2&&G.traffic.overlapAt(c,c.g.position,o,o.g.position,c.g.rotation.y)>G.traffic.overlapAt(c,c.g.position,o,o.g.position,priorYaw)+.015))c.g.rotation.y=priorYaw;
   /* weight: the body leans out of turns and dips when braking; the car keeps sliding the way it was going */
   c.lean=(c.lean||0)+((c.kind.bike?.012:-.0042)*c.st*c.v-(c.lean||0))*Math.min(1,dt*4);c.pitch=(c.pitch||0)+((c.v>1?-throttle*(throttle<0?-.04:.022):0)-(c.pitch||0))*Math.min(1,dt*5);c.g.rotation.z=c.lean;c.g.rotation.x=c.pitch;
-  const a=c.g.rotation.y,p=c.g.position,bx=p.x,bz=p.z,_old={x:bx,z:bz};if(c.vh===undefined||Math.abs(c.v)<3)c.vh=a;c.vh+=Math.atan2(Math.sin(a-c.vh),Math.cos(a-c.vh))*Math.min(1,dt*(c.kind.bike?9:4.2));const impact=Math.abs(c.v),target={x:p.x+Math.sin(c.vh)*c.v*dt,z:p.z+Math.cos(c.vh)*c.v*dt,y:p.y},step=G.traffic.sweepVehicle(c,p,target,vehicles,{impact});p.x=step.x;p.z=step.z;if(step.blocked){if(!step.contact&&impact>8){c.damageSource='player';c.damageActorId='player';c.hp=Math.max(0,c.hp-impact*.6);G.traffic.incident('collision',c,null,{speed:impact,object:'building',physicalContact:true});say('Crash!',1.5);ejectBike(c,impact,c.vh)}c.v=0;c.vh=c.g.rotation.y}if(G.car===c)waterPhysics(c,0,t);
+  const a=c.g.rotation.y,p=c.g.position,bx=p.x,bz=p.z,_old={x:bx,z:bz};if(c.vh===undefined||Math.abs(c.v)<3)c.vh=a;c.vh+=Math.atan2(Math.sin(a-c.vh),Math.cos(a-c.vh))*Math.min(1,dt*(c.kind.bike?9:4.2));const impact=Math.abs(c.v),target={x:p.x+Math.sin(c.vh)*c.v*dt,z:p.z+Math.cos(c.vh)*c.v*dt,y:p.y},step=G.traffic.sweepVehicle(c,p,target,vehicles,{impact});p.x=step.x;p.z=step.z;if(step.blocked){if(!step.contact&&impact>.8)G.events?.emit?.('game-audio-impact',{kind:'world-collision',material:G.countyTerrain?.biomeAt?.(p.x,p.z)==='desert'?'earth':'stone',force:impact,vehicleId:c.trafficId,contactKey:c.trafficId+':world',position:{x:p.x,y:p.y||0,z:p.z}});if(!step.contact&&impact>8){c.damageSource='player';c.damageActorId='player';c.hp=Math.max(0,c.hp-impact*.6);G.traffic.incident('collision',c,null,{speed:impact,object:'building',physicalContact:true});say('Crash!',1.5);ejectBike(c,impact,c.vh)}c.v=0;c.vh=c.g.rotation.y}if(G.car===c)waterPhysics(c,0,t);
   G.traffic.manualCrossing(c,_old,p);
   if(G.car===c){c.g.rotation.z=c.lean||0;const y=G.landHeight?.(p.x,p.z);if(Number.isFinite(y))p.y=y;}
   for(const n of G.people||[])if(G.car===c&&!n.down&&!n.vehicle&&n.g?.parent===G.scene&&n.g.visible!==false&&Math.abs(c.v)>6&&n.g.position.distanceTo(p)<2){G.hurt(n,Math.min(60,12+Math.abs(c.v)*2),true,{region:'movement',kinetic:true,from:p});G.traffic.incident('pedestrian-collision',c,n,{speed:Math.abs(c.v)});c.v*=.7}
   if(G.car===c)G.action={label:'Gas',run(){}};
   const d=PLACES.chop.door,inShop=G.car===c&&Math.hypot(p.x-d.x,p.z-d.z)<9&&Math.abs(c.v)<3;if(inShop&&!chopAsked)sell(c);chopAsked=inShop}
- else if(!c&&!G.ride&&!jacking){let best=null,bd=3.6;for(const v of [...cars,...cops]){if(v.dead||v.sinking||v.sunk||!v.g.visible)continue;const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best){const law=cops.includes(best),name=best.taxi?'Taxi':best.kind?.name||'vehicle';G.action=law||occupied(best)?{label:law?'Police cruiser':best.taxi?'Taxi':'Vehicle',detail:law?best.precinct||'Patrol':name,run:()=>vehicleOptions(best)}:{label:'Drive',detail:name,run:()=>enter(best,{requireAccess:true})};if(lastRideOffer!==best){lastRideOffer=best;say(law?'Police cruiser nearby · choose an interaction.':occupied(best)?'Vehicle nearby · ride or carjack.':'Vehicle nearby · drive.',2.2)}}else lastRideOffer=null}
+ else if(!c&&!G.ride&&!jacking){let best=null,bd=3.6;for(const v of [...cars,...cops]){if(v.dead||v.sinking||v.sunk||!v.g.visible)continue;const q=v.g.position.distanceTo(h);if(q<bd){bd=q;best=v}}if(best){const law=cops.includes(best),name=best.taxi?'Taxi':best.displayName||best.kind?.name||'vehicle';G.action=best.dealerStock?{label:'View for sale',detail:name,run:()=>G.dealerships?.openVehicle(best)}:law||occupied(best)?{label:law?'Police cruiser':best.taxi?'Taxi':'Vehicle',detail:law?best.precinct||'Patrol':name,run:()=>vehicleOptions(best)}:{label:'Drive',detail:name,run:()=>enter(best,{requireAccess:true})};if(lastRideOffer!==best){lastRideOffer=best;say(best.dealerStock?'Dealer inventory · inspect the vehicle to buy.':law?'Police cruiser nearby · choose an interaction.':occupied(best)?'Vehicle nearby · ride or carjack.':'Vehicle nearby · drive.',2.2)}}else lastRideOffer=null}
  // Persistent cruisers: dispatch assigns existing route units, never creates units at the player.
  const stars=Math.ceil(G.wanted||0);let seen=false;
  cops.forEach((k,i)=>{

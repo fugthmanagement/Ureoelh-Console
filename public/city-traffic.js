@@ -1,9 +1,9 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=314';
-import {equipSiren,setSiren,activeSiren,audibleSignal,responseSiren} from './city-siren-core.js?v=314';
-import {driverMood,noteDriverFrustration} from './city-driver-mood-core.js?v=314';
+import {G} from './city3d.js?v=315';
+import {equipSiren,setSiren,activeSiren,audibleSignal,responseSiren} from './city-siren-core.js?v=315';
+import {driverMood,noteDriverFrustration} from './city-driver-mood-core.js?v=315';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);
@@ -219,9 +219,9 @@ const envelope=c=>({w:c.kind?.bike?.49:1.04,l:c.kind?.bike?1.03:2.14});
 function overlapAt(a,p,b,q,ya=a.g.rotation.y,yb=b.g.rotation.y){const A=envelope(a),B=envelope(b),u={x:Math.cos(ya),z:-Math.sin(ya)},v={x:Math.sin(ya),z:Math.cos(ya)},r={x:Math.cos(yb),z:-Math.sin(yb)},t={x:Math.sin(yb),z:Math.cos(yb)},dot=(x,y)=>x.x*y.x+x.z*y.z,d={x:q.x-p.x,z:q.z-p.z};let depth=Infinity;for(const n of [u,v,r,t]){const h=A.w*Math.abs(dot(n,u))+A.l*Math.abs(dot(n,v))+B.w*Math.abs(dot(n,r))+B.l*Math.abs(dot(n,t))-Math.abs(dot(d,n));if(h<=0)return 0;depth=Math.min(depth,h)}return depth}
 function poseClear(c,p,yaw=c.g.rotation.y){const {w,l}=envelope(c),cs=Math.cos(yaw),sn=Math.sin(yaw);for(const z of [-l,0,l])for(const x of [-w,0,w])if(G.blocked?.(p.x+x*cs+z*sn,p.z-x*sn+z*cs,.12,p.y||0))return false;return true}
 const contacts=new WeakMap();
-function applyContact(c,o,speed){if(!o||speed<.8)return false;const prev=contacts.get(c);if(prev?.other===o&&clock-prev.time<.7)return false;contacts.set(c,{other:o,time:clock});contacts.set(o,{other:c,time:clock});const damage=Math.max(1,Math.min(35,speed*.6));c.hp=Math.max(0,(c.hp??100)-damage);o.hp=Math.max(0,(o.hp??100)-damage);c.damageSource=o.damageSource=G.car===c?'player':'npc';c.damageActorId=o.damageActorId=G.car===c?'player':c.driverRecord?.id;c.v=c.roll=o.v=o.roll=0;frustrate(c,Math.min(3,speed*.18));frustrate(o,Math.min(3,speed*.21));incident('collision',c,o,{speed,physicalContact:true});if(speed>=8){G.vehiclePhysics?.ejectBike?.(c,speed,c.g.rotation.y);G.vehiclePhysics?.ejectBike?.(o,speed,c.g.rotation.y)}return true}
+function applyContact(c,o,speed){if(!o||speed<.8)return false;const prev=contacts.get(c);if(prev?.other===o&&clock-prev.time<.7)return false;contacts.set(c,{other:o,time:clock});contacts.set(o,{other:c,time:clock});const damage=Math.max(1,Math.min(35,speed*.6));c.hp=Math.max(0,(c.hp??100)-damage);o.hp=Math.max(0,(o.hp??100)-damage);c.damageSource=o.damageSource=G.car===c?'player':'npc';c.damageActorId=o.damageActorId=G.car===c?'player':c.driverRecord?.id;c.v=c.roll=o.v=o.roll=0;frustrate(c,Math.min(3,speed*.18));frustrate(o,Math.min(3,speed*.21));const a=c.g.position,b=o.g.position;G.events?.emit?.('game-audio-impact',{kind:'vehicle-collision',material:'metal',force:speed,contactKey:[c.trafficId||'vehicle',o.trafficId||'vehicle'].sort().join('|'),vehicleId:c.trafficId,position:{x:(a.x+b.x)/2,y:((a.y||0)+(b.y||0))/2,z:(a.z+b.z)/2}});incident('collision',c,o,{speed,physicalContact:true});if(speed>=8){G.vehiclePhysics?.ejectBike?.(c,speed,c.g.rotation.y);G.vehiclePhysics?.ejectBike?.(o,speed,c.g.rotation.y)}return true}
 function sweepVehicle(c,p,q,vehicles,{yaw=c.g.rotation.y,impact=0}={}){const n=Math.max(1,Math.ceil(dist(p,q)/.22)),near=vehicles.filter(o=>o!==c&&liveVehicle(o)&&dist(p,o.g.position)<dist(p,q)+6&&Math.abs((p.y||0)-(o.g.position.y||0))<1.6);let last={x:p.x,z:p.z,y:p.y},solid=poseClear(c,last,yaw);
- for(let i=1;i<=n;i++){const next={x:p.x+(q.x-p.x)*i/n,z:p.z+(q.z-p.z)*i/n,y:p.y};let hit=null;for(const o of near){const old=overlapAt(c,last,o,o.g.position,yaw),nextDepth=overlapAt(c,next,o,o.g.position,yaw);if(nextDepth>0&&nextDepth>=old-.002){hit=o;break}}if(hit){applyContact(c,hit,Math.abs(impact)+Math.abs(hit.roll||hit.v||0)*.3);return {...last,contact:hit,blocked:true}}const clear=poseClear(c,next,yaw);if(!clear&&solid)return {...last,blocked:true};if(!clear&&!solid&&i===n)return {x:p.x,z:p.z,y:p.y,blocked:true};if(clear)solid=true;last=next}return {...last,blocked:false}}
+ for(let i=1;i<=n;i++){const next={x:p.x+(q.x-p.x)*i/n,z:p.z+(q.z-p.z)*i/n,y:p.y};const railHit=G.groundRail?.vehicleContact(c,last,next,Math.abs(impact),yaw);if(railHit)return {...last,contact:railHit,blocked:true};let hit=null;for(const o of near){const old=overlapAt(c,last,o,o.g.position,yaw),nextDepth=overlapAt(c,next,o,o.g.position,yaw);if(nextDepth>0&&nextDepth>=old-.002){hit=o;break}}if(hit){applyContact(c,hit,Math.abs(impact)+Math.abs(hit.roll||hit.v||0)*.3);return {...last,contact:hit,blocked:true}}const clear=poseClear(c,next,yaw);if(!clear&&solid)return {...last,blocked:true};if(!clear&&!solid&&i===n)return {x:p.x,z:p.z,y:p.y,blocked:true};if(clear)solid=true;last=next}return {...last,blocked:false}}
 // Pull over only if the audible emitter could intersect this vehicle's path. Never
 // stop in an occupied intersection, teleport to a curb, or cross geometry/people.
 function yieldForSignal(c,to,dt,vehicles){if(activeSiren(c)||c.parked&&c!==G.ride&&c!==G.car&&G.rideApp?.trip?.c!==c)return null;
@@ -235,7 +235,7 @@ function stepVehicle(c,to,dt,speed=12,{emergency=false,points=[]}={}){G.vehicleL
  if(c.sunk||c.sinking||!dry(p.x,p.z))return wait(c,'blocked',dt,'blocked');if(c.policeHold>0&&!emergency)return wait(c,'police',dt);const yielded=yieldForSignal(c,to,dt,vehicles);if(yielded)return yielded;
  const id=key(to);if(c.localBypass?.id!==id)c.localBypass=null;let detour=c.localBypass,goal=detour?.pts[0]||to,d=dist(p,goal);
  if(d<.35){if(detour){detour.pts.shift();if(!detour.pts.length){c.localBypass=null;if(detour.skip)return 'arrived'}return 'moving'}c.trafficWaitReason=null;c.trafficWait=0;return 'arrived'}
- let yaw=Math.atan2(goal.x-p.x,goal.z-p.z);const near=Math.min(Math.max(5,3+speed*.42),d+1);c.g.rotation.y=yaw;
+ if(G.groundRail?.roadYield(p,goal,c))return wait(c,'rail-crossing',dt);let yaw=Math.atan2(goal.x-p.x,goal.z-p.z);const near=Math.min(Math.max(5,3+speed*.42),d+1);c.g.rotation.y=yaw;
  // A turn uses its street of entry; once inside the intersection, clear it even
  // if the light changes. Wait for an actual crossing pedestrian, not a mere
  // camera-proximity trigger or a resident upstairs.

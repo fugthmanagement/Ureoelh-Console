@@ -3,7 +3,7 @@
 // snapshot; retry with backoff rather than silently disabling a broken system.
 export function createFrameHealth({clock=()=>performance.now(),report=()=>{},limit=12}={}){
  const hooks=new Map(),ring=[];let attempts=0,complete=0,lastFrame=0,lastComplete=0,coreFailures=0,totalFaults=0,orphanRecoveries=0;
- const label=(f,i)=>String(f.name||'hook-'+i).slice(0,70);
+ const label=(f,i)=>String(f?.name||'hook-'+i).slice(0,70);
  function record(stage,error,count,at,name=''){
   const info={stage,name,at,count,message:String(error?.message||error).slice(0,180),kind:String(error?.name||'Error').slice(0,40)};
   totalFaults++;ring.push(info);if(ring.length>limit)ring.shift();try{report(info,error)}catch{}
