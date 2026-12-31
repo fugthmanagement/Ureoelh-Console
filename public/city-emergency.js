@@ -1,9 +1,9 @@
 // Cardinal's bounded fictional municipal services: incidents, actual street travel,
 // on-scene crews, non-graphic patient transport, fire suppression and water refill.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,walk,move,say,save} from './city3d.js?v=312';
-import {leave} from './city-cars.js?v=312';
-import {fitCityProp} from './city-models.js?v=312';
+import {G,PLACES,walk,move,say,save} from './city3d.js?v=313';
+import {leave} from './city-cars.js?v=313';
+import {fitCityProp} from './city-models.js?v=313';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),copy=p=>({x:p.x,y:p.y||0,z:p.z}),valid=p=>p&&Number.isFinite(p.x+p.z),closed=m=>['completed','expired','cancelled'].includes(m.state);
 const hospital=()=>PLACES.hospital.door||PLACES.hospital,player=()=>G.hero.position,geo=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.24,10),fireGeo=new T.ConeGeometry(.5,1,6),mats=new Map();
 const material=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76}));return mats.get(c)};
@@ -76,7 +76,7 @@ function clearCrew(v){for(const a of v.crew)a.g.visible=false;if(v.stretcher)v.s
 function plan(v,dest){const p=v.g.position,q=G.traffic.nearest(dest)?.q;if(!q)return false;v.destination=copy(q);v.path=(G.traffic.laneRoute(p,q,{avoid:v.stuck>=5?G.traffic.parkedObstaclesNear(p,45,v):[]})||[]).slice();v.path=v.path.filter(x=>dist(x,p)>.4);v.routeRetry=0;v.parked=false;v.responding=true;if(v.path.length&&dist(v.path.at(-1),q)>2&&G.traffic.free(v.path.at(-1),q,.8))v.path.push(q);if(!v.path.length&&dist(p,q)>3&&G.traffic.free(p,q,.85))v.path.push(q);return v.path.length||dist(p,q)<5.4}
 function drive(v,dt){const p=v.g.position;if(!v.destination)return false;if(dist(p,v.destination)<5.4){v.roll=v.v=0;v.parked=true;return true}
  if(!v.path.length){if((v.routeRetry=(v.routeRetry||0)+dt)>2){v.routeRetry=0;plan(v,v.destination)}return false}
- const status=G.traffic.stepVehicle(v,v.path[0],dt,13,{emergency:v.state!=='return',points:v.path});p.y=G.landHeight?.(p.x,p.z)||0;if(status==='arrived'){v.path.shift();v.stuck=0}else if(status==='moving')v.stuck=Math.max(0,(v.stuck||0)-dt);else if((v.stuck=(v.stuck||0)+dt)>5){v.stuck=5;plan(v,v.destination)}return false
+ const status=G.traffic.stepVehicle(v,v.path[0],dt,13,{emergency:!!G.sirens?.active(v),points:v.path});p.y=G.landHeight?.(p.x,p.z)||0;if(status==='arrived'){v.path.shift();v.stuck=0}else if(status==='moving')v.stuck=Math.max(0,(v.stuck||0)-dt);else if((v.stuck=(v.stuck||0)+dt)>5){v.stuck=5;plan(v,v.destination)}return false
 }
 function unload(v){const p=v.g.position;for(const [i,a] of v.crew.entries()){const dx=Math.cos(v.g.rotation.y)*(i?2:-2),dz=-Math.sin(v.g.rotation.y)*(i?2:-2);a.g.position.set(p.x+dx,p.y,p.z+dz);a.g.rotation.set(0,v.g.rotation.y,0);a.g.visible=true;a.walkPath=null;a.walkTo=null}}
 function walkTo(a,q,dt,t,r=1.45){const p=a.g.position,d=dist(p,q);if(d<r){walk(a.g,false,t);return true}let moving;if(G.police?.moveToward)moving=G.police.moveToward(a,q.x,q.z,4.2,dt);else {const before=copy(p);move(p,(q.x-p.x)/d*Math.min(d,dt*4.2),(q.z-p.z)/d*Math.min(d,dt*4.2),.38);moving=dist(before,p)>.005}walk(a.g,!!moving,t);return dist(p,q)<r}
@@ -92,7 +92,7 @@ function finish(v,m,reason){clearPatient(m,{delivered:true});record(m,'completed
 const outcomeFor=m=>{const a=Number(m.actorId)||0,k=(Math.imul(m.id+31,1103515245)^Math.imul(a+7919,2654435761))>>>0;return m.severity==='critical'&&k%20===0?'fatal':'recovered'};
 function admit(v,m,target){
  const ward=G.hospitalWard;if(!ward||m.severity==='fatal')return false;
- const kind=m.severity==='critical'?'serious':'triage',occupied=all().filter(c=>c.state==='admitted').map(c=>c.admission?.bed),bed=ward.nearestBed(kind,occupied);if(!bed)return false;
+ const kind=['critical','serious'].includes(m.severity)?'serious':'triage',occupied=all().filter(c=>c.state==='admitted').map(c=>c.admission?.bed),bed=ward.nearestBed(kind,occupied);if(!bed)return false;
  const p=ward.worldBed(bed);if(!p)return false;
  // On ambulance arrival, handoff places the actual patient in the assigned bed.
  m.admission={ward:kind,bed,position:copy(p),admittedAt:now,due:now+(kind==='serious'?12:6),outcome:m.actorId==='player'?'recovered':outcomeFor(m)};
@@ -178,7 +178,7 @@ function ensurePlayer(why){if(loaded!==store())sync();if(playerCase&&!closed(pla
  const at=(G.car?.g||G.ride?.g||G.hero).position.clone();if(G.car)leave(true);if(G.ride)G.leaveRide?.();
  // Existing hospital recovery remains a safe fallback for unreachable water or interiors.
  if(Math.abs(at.y)>1.5||G.isWater?.(at.x,at.z)||G.interiorContext?.(at)){return originals.hospital?.(why)}
- const m=makeCase('EMS',G.hero.position,'Player unresponsive',{actorId:'player',severity:'critical'});if(!m)return originals.hospital?.(why);
+ const m=makeCase('EMS',G.hero.position,'Player unresponsive · stable recovery',{actorId:'player',severity:'serious'});if(!m)return originals.hospital?.(why);
  playerCase=m;G.s.emergencyPlayer={id:m.id,why,at:now};G.s.hp=0;G.heroDown=2;G.resetMovement?.();G.ragdoll?.launch?.(G.hero,{speed:2,seconds:2});G.hero.visible=true;overlay.hidden=false;overlay.textContent='WASTED · Emergency services called';save();return m
 }
 G.hospital=why=>ensurePlayer(why||'You were knocked out.');

@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {ANIMALS,WILDLIFE_CAP,wildlifeKinds,animalChoice,karmaLabel,newStruggle,struggleTap,struggleStep} from '../public/city-wildlife-core.js';
-for(const d of Object.values(ANIMALS)){assert.ok(fs.existsSync(new URL('../public/assets/models/'+d.model+'.glb',import.meta.url)));assert.ok(d.size<=2&&d.size>=.04)}
+import {ANIMALS,WILDLIFE_CAP,BEE_COUNT,BEE_LENGTH,chooseSpecies,wildlifeReaction,stepWildlifeReaction,wildlifeKinds,animalChoice,karmaLabel,newStruggle,struggleTap,struggleStep} from '../public/city-wildlife-core.js';
+for(const d of Object.values(ANIMALS)){assert.ok(d.model.startsWith('procedural/')||fs.existsSync(new URL('../public/assets/models/'+d.model+'.glb',import.meta.url)));assert.ok(d.size<=2&&d.size>=.04)}
 assert.equal(WILDLIFE_CAP,12);assert.ok(wildlifeKinds('forest').includes('wasp'));assert.ok(wildlifeKinds('desert').includes('snake'));assert.ok(!wildlifeKinds('desert').includes('frog'));assert.ok(wildlifeKinds('lake-water',true).includes('tetra'));assert.equal(wildlifeKinds('lake-water',false).length,0);assert.ok(!wildlifeKinds('grassland').includes('cow'));assert.ok(wildlifeKinds('farm').includes('horse'));
 const save={};assert.ok(animalChoice(save,'respect','rat1',1));assert.equal(animalChoice(save,'respect','rat1',2),false);assert.ok(animalChoice(save,'disturb','rat1',3));assert.equal(save.animalKarma.score,-1);assert.equal(karmaLabel(-1),'Neutral');for(let i=0;i<60;i++)animalChoice(save,'care','pet'+i,4);assert.equal(save.animalKarma.history.length,40);
 let s=newStruggle();assert.equal(struggleTap(s),false);assert.equal(struggleTap(s),false);assert.equal(struggleTap(s),true);assert.equal(struggleStep(s,.1),'ended');s=newStruggle();assert.equal(struggleStep(s,1.8),'strain');assert.equal(struggleStep(s,.2),'active');assert.equal(struggleStep(s,2),'released');s=newStruggle();assert.equal(struggleStep(s,.1,false),'separated');
 console.log('PASS bundled species/biomes/natural scale, bounded karma, short tap-release state');
+
+let counts={};for(let i=0;i<24;i++){let k=chooseSpecies(wildlifeKinds('desert'),counts,(i*.618)%1);if(k)counts[k]=(counts[k]||0)+1}assert.ok(counts.snake===1&&Object.keys(counts).length>=4&&counts.lizard>counts.snake);
+assert.equal(BEE_COUNT,8);assert.ok(BEE_LENGTH<.03);
+const snake={key:'snake',state:'calm',retreat:0};assert.equal(wildlifeReaction(snake,'disturb'),'warning');assert.equal(wildlifeReaction(snake,'disturb'),'charge');assert.equal(stepWildlifeReaction(snake,.1,{valid:true,distance:1.3}),'approach');assert.equal(stepWildlifeReaction(snake,.1,{valid:true,distance:.4}),'bite');assert.equal(stepWildlifeReaction(snake,.1,{valid:true,distance:.4}),'cooldown');assert.equal(wildlifeReaction(snake,'disturb'),'cooldown');assert.equal(stepWildlifeReaction(snake,10,{valid:true,distance:.4}),'calm');assert.equal(wildlifeReaction(snake,'disturb'),'warning');assert.equal(wildlifeReaction(snake,'disturb'),'charge');assert.equal(stepWildlifeReaction(snake,.1,{valid:false,distance:.4}),'fled');
+console.log('PASS weighted biome populations and rare snake defensive response cooldown; bee scale');

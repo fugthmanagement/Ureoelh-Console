@@ -1,12 +1,14 @@
 // Cardinal law queue: observation -> report -> finite available patrol -> travel -> arrival -> outcome.
 // Persistent plain records; the live meshes are resolved by stable roster/vehicle IDs, never saved.
-import {G,say,save} from './city3d.js?v=312';
-import {cops} from './city-cars.js?v=312';
-import './city-police-evidence.js?v=312';
+import {G,say,save} from './city3d.js?v=313';
+import {cops} from './city-cars.js?v=313';
+import './city-police-evidence.js?v=313';
 const E=globalThis.CityPoliceEvidence;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const active=n=>!!n?.g?.parent&&n.g.visible!==false&&!n.down&&!(n.out&&n.footAgent?.down>0);
-const visible=(a,b,r=30)=>typeof G.blocked==='function'?E.lineOfSight(a,b,G.blocked,r):dist(a,b)<r&&Math.abs((a.y||0)-(b.y||0))<1.45&&G.los(a,b);
+const rural=p=>['verdant','ashen'].includes(G.countyTerrain?.countyAt?.(p.x,p.z)?.id);
+const relativeHeight=p=>(p.y||0)-(rural(p)?G.landHeight?.(p.x,p.z)||0:0);
+const visible=(a,b,r=30)=>rural(a)||rural(b)?dist(a,b)<r&&Math.abs(relativeHeight(a)-relativeHeight(b))<1.45&&G.los(a,b):typeof G.blocked==='function'?E.lineOfSight(a,b,G.blocked,r):dist(a,b)<r&&Math.abs((a.y||0)-(b.y||0))<1.45&&G.los(a,b);
 const applyConfirmed=G.crime, assigned=new Set(),calls=[],vehicles=new Map(),custodyHolds=new Map();
 const jurisdiction=p=>G.police?.jurisdictionAt?.(p)||{department:'central',precinct:'Central',name:'Maverick City Police'};
 const unitPoint=u=>u.out&&u.driver?.parent?u.driver.position:u.g.position;
@@ -46,7 +48,8 @@ function radioMessage(m,state,reason=''){
  let line;
  switch(state){
  case 'reported':line=`${district} dispatch: ${m.charge}${detailsLine}. Assess the reported location.`;break;
- case 'assigned':line=`${district} dispatch to ${unit}: respond to call ${m.id}.`;break;
+ case 'assigned':line=`${district} dispatch to ${unit}: ${G.police?.agencyFor?.(m)||'Patrol'} respond to call ${m.id}.`;break;
+ case 'handoff':{const h=m.handoffs?.at(-1);line=`${h?.fromPrecinct||h?.from||'Dispatch'} hands call ${m.id} to ${h?.toPrecinct||h?.to||district}. ${h?.continued?'Existing unit maintains contact.':'Local unit requested.'}`;break;}
  case 'travel':line=`${unit}, responding to call ${m.id} in ${district}.`;break;
  case 'arrived':line=`${unit}, on scene in ${district}. Checking the reported incident.`;break;
  case 'search':line=`${district} dispatch to ${unit}: searching the reported scene. No confirmed subject contact.`;break;
@@ -78,7 +81,7 @@ function assignedUnit(id){return units().find(x=>x.id===id)?.u}
 function witnessActor(id){return (G.people||[]).find(n=>String(n.rid)===String(id)&&aliveWitness(n))}
 function interviewTarget(m,u){const interview=m.interview;if(!interview)return null;const n=witnessActor(interview.witnessId);if(n&&visible(unitPoint(u),n.g.position,10))interview.position=E.point(n.g.position);return interview.position;}
 
-function policeNear(p){return units().find(({u})=>unitDepartment(u)===jurisdiction(p).department&&visible(unitPoint(u),p,24))}
+function policeNear(p){const seen=units().filter(({u})=>visible(unitPoint(u),p,24));return seen.find(({u})=>unitDepartment(u)===jurisdiction(p).department)||seen[0]}
 function vehicleOf(m){const v=vehicles.get(m.id)||(G.cars||[]).find(c=>m.vehicleId!=null&&c.trafficId===m.vehicleId);return v?.g?.parent&&!v.dead?v:null}
 function updateLocation(m,p){m.position=E.point(p);const j=jurisdiction(p);m.currentDepartment=j.department;m.currentPrecinct=j.precinct}
 function target(m,viewer=unitOf(m)){
@@ -87,11 +90,11 @@ function target(m,viewer=unitOf(m)){
  if(m.kind==='traffic'){const v=vehicleOf(m);if(v&&v.g.visible!==false&&visible(unitPoint(u),v.g.position,25)){updateLocation(m,v.g.position);return E.point(v.g.position);}}
  if(m.kind==='npc'&&m.npcCustody?.destination&&m.state==='arrived')return m.npcCustody.destination;
  if(m.actorId!=='player'&&m.identified){const n=(G.people||[]).find(n=>String(n.rid)===String(m.actorId)&&active(n));if(n&&visible(unitPoint(u),n.g.position,24)){updateLocation(m,n.g.position);return E.point(n.g.position);}}
- if(m.actorId==='player'&&m.kind==='crime'){const contact=actorContact(m,u);if(contact){delete m.staging;return contact}if(m.state==='arrived'&&m.search?.point)return m.search.point;if(G.blocked?.(m.position.x,m.position.z,.55,m.position.y||0)||(m.position.y||0)>1.45){const origin=m.position;if(!m.staging||dist(m.staging.origin,origin)>2){const candidates=[];for(const r of [4,8,12,16])for(let i=0;i<8;i++){const a=i*Math.PI/4,q={x:origin.x+Math.cos(a)*r,y:0,z:origin.z+Math.sin(a)*r};if(!G.blocked?.(q.x,q.z,.55,0)&&!G.isWater?.(q.x,q.z))candidates.push(q)}candidates.sort((a,b)=>dist(a,origin)+dist(a,unitPoint(u))*.2-dist(b,origin)-dist(b,unitPoint(u))*.2);if(candidates.length)m.staging={origin:E.point(origin),point:candidates[0]}}if(m.staging)return m.staging.point;}}
+ if(m.actorId==='player'&&m.kind==='crime'){const contact=actorContact(m,u);if(contact){delete m.staging;return contact}if(m.state==='arrived'&&m.search?.point)return m.search.point;if(G.blocked?.(m.position.x,m.position.z,.55,m.position.y||0)||relativeHeight(m.position)>1.45){const origin=m.position;if(!m.staging||dist(m.staging.origin,origin)>2){const candidates=[];for(const r of [4,8,12,16])for(let i=0;i<8;i++){const a=i*Math.PI/4,q={x:origin.x+Math.cos(a)*r,y:0,z:origin.z+Math.sin(a)*r};q.y=G.landHeight?.(q.x,q.z)||0;if(!G.blocked?.(q.x,q.z,.55,q.y)&&!G.isWater?.(q.x,q.z))candidates.push(q)}candidates.sort((a,b)=>dist(a,origin)+dist(a,unitPoint(u))*.2-dist(b,origin)-dist(b,unitPoint(u))*.2);if(candidates.length)m.staging={origin:E.point(origin),point:candidates[0]}}if(m.staging)return m.staging.point;}}
  return m.position;
 }
 function hasContact(u,m=missionFor(u)){if(!m||m.unitId!==unitKey(u)||isInterview(u,m)||m.kind!=='crime'||m.actorId!=='player')return false;return !!actorContact(m,unitOf(m))}
-function searchPoint(m,index=0){const anchor=m.search?.origin||m.position,phase=(m.id*1.83+index*1.61),r=5+Math.min(index,3)*3;for(let i=0;i<5;i++){const a=phase+i*1.27,p={x:anchor.x+Math.cos(a)*r,y:anchor.y||0,z:anchor.z+Math.sin(a)*r};if(!G.blocked?.(p.x,p.z,.42,p.y)&&!G.isWater?.(p.x,p.z))return p}return E.point(anchor)}
+function searchPoint(m,index=0){const anchor=m.search?.origin||m.position,phase=(m.id*1.83+index*1.61),r=5+Math.min(index,3)*3;for(let i=0;i<5;i++){const a=phase+i*1.27,p={x:anchor.x+Math.cos(a)*r,y:anchor.y||0,z:anchor.z+Math.sin(a)*r};if(rural(p)&&relativeHeight(anchor)<1.45)p.y=G.landHeight?.(p.x,p.z)||0;if(!G.blocked?.(p.x,p.z,.42,p.y)&&!G.isWater?.(p.x,p.z))return p}return E.point(anchor)}
 function searchScene(m,u,dt){if(!m.search){m.search={phase:'searching',origin:E.point(m.position),startedAt:now,index:0,visited:0,point:null,nextAt:now};radioMessage(m,'search');if(typeof save==='function')save();}
  const s=m.search;if(now-s.startedAt>26){end(m,'resolved',s.visited>0?'searched-scene':'scene-access-blocked');return}
  const reached=s.point&&dist(unitPoint(u),s.point)<2.5&&visible(unitPoint(u),s.point,4);if(reached){s.visited=(s.visited||0)+1;G.events?.emit('police-search-step',{missionId:m.id,unitId:unitKey(u),position:E.point(s.point)})}
@@ -115,7 +118,7 @@ function incident({kind='incident',charge,actorId=null,position,stars=1,violent=
  const s=store(),j=jurisdiction(position),m={id:++s.seq,kind,charge:charge||kind,actorId,department:j.department,precinct:j.precinct,originDepartment:j.department,stolen,eventId,encounterId,victimId,position:E.point(position),incidentPosition:E.point(position),evidence:[],stars,violent,amount,vehicleId,identified:false,state:'incident',createdAt:now,updatedAt:now,history:[{state:'incident',at:now}]};
  s.missions.push(m);if(vehicle)vehicles.set(m.id,vehicle);trim();G.events?.emit('law-mission',{missionId:m.id,kind,actorId,state:'incident',position:m.position});return m;
 }
-function confirmPlayer(m){if(m.actorId!=='player'||m.kind!=='crime'||m.confirmed)return;m.confirmed=true;lastCharge=m.charge;applyConfirmed?.(m.stars,m.charge,m.violent,m.position);if(G.s.record){G.s.record.push({why:m.charge,level:m.stars>1?'felony':'misdemeanor',day:Math.floor((G.s.clock||0)/1440)});if(G.s.record.length>40)G.s.record.shift()}}
+function confirmPlayer(m){if(m.actorId!=='player'||m.kind!=='crime'||m.confirmed)return;m.confirmed=true;lastCharge=m.charge;const count=all().filter(x=>x.confirmed&&x.violent&&!finished(x)&&x.actorId==='player').length;m.responseTier=Math.min(5,Math.max(m.stars,m.violent&&count>=4?5:m.violent&&count>=2?4:1));applyConfirmed?.(m.responseTier,m.charge,m.violent,m.position);if(G.s.record){G.s.record.push({why:m.charge,level:m.stars>1?'felony':'misdemeanor',day:Math.floor((G.s.clock||0)/1440)});if(G.s.record.length>40)G.s.record.shift()}}
 function report(m,known,reporter){if(!m||m.state!=='incident')return m;m.identified=!!known&&m.actorId!=null;m.reporter=reporter;m.description=m.identified?reportDescription(m):null;m.trackMode=m.description?.vehicle?'vehicle':'foot';delete m.observed;transition(m,'reported');
  if(m.actorId==='player'&&m.kind==='crime'){if(m.identified)confirmPlayer(m);else if(!G.wanted)G.zone={...m.position,r:34};if(typeof save==='function')save();}
  return m;
@@ -164,9 +167,13 @@ function assign(m){const j=jurisdiction(m.position);m.department??=j.department;
  let pool=free.filter(x=>unitDepartment(x.u)===m.department);if(!pool.length&&now-m.updatedAt>5)pool=free;
  const u=pool.sort((a,b)=>score(a)-score(b))[0];if(!u)return;m.best=null;m.bestAt=now;
  m.unitId=u.id;m.assignedAt=now;m.unitDepartment=unitDepartment(u.u);transition(m,'assigned');}
-function handoff(m){if(!m.currentDepartment||m.currentDepartment===m.department)return false;
- const next=m.currentDepartment,old=m.department;m.lastUnitId=m.unitId||m.lastUnitId||null;m.unitId=null;m.department=next;m.precinct=m.currentPrecinct;m.unitDepartment=null;
- (m.handoffs??=[]).push({from:old,to:next,at:now});transition(m,'reported','jurisdiction-handoff');return true;}
+function handoff(m){if(!m.currentDepartment)return false;const next=m.currentDepartment,old=m.department,fromPrecinct=m.precinct,toPrecinct=m.currentPrecinct;
+ const continuing=m.kind==='crime'&&m.identified&&m.lastSighting?.unitId===m.unitId&&now-m.lastSighting.at<1.5;
+ if(next===old&&toPrecinct===fromPrecinct){if(!continuing&&m.unitDepartment&&m.unitDepartment!==next&&m.handoffs?.at(-1)?.continued&&m.lastSighting&&now-m.lastSighting.at>4){m.lastUnitId=m.unitId||m.lastUnitId;m.unitId=null;m.unitDepartment=null;transition(m,'reported','local-unit-requested');return true}return false}
+ m.department=next;m.precinct=toPrecinct;const history=m.handoffs??=[];history.push({from:old,to:next,fromPrecinct,toPrecinct,at:now,continued:!!continuing});if(history.length>12)history.shift();radioMessage(m,'handoff');if(typeof save==='function')save();
+ // A contact actually witnessed by the original officer can continue across district boundaries.
+ if(continuing||next===old)return false;m.lastUnitId=m.unitId||m.lastUnitId||null;m.unitId=null;m.unitDepartment=null;transition(m,'reported','jurisdiction-handoff');return true;}
+
 function end(m,state='resolved',reason='completed'){if(m.npcCustody){const n=npcActor(m.actorId);if(n)releaseNpcHold(n,'contact-interrupted');delete m.npcCustody}if(m.npcContact){const n=npcActor(m.actorId);if(n?.activityOverride==='police-contact'){n.activityOverride=null;n.squat=false;n.replanPending=true}delete m.npcContact}if(m.interview?.unitId){m.interview.lastUnitId=m.interview.unitId;m.interview.unitId=null;m.interview.status='closed'}const v=vehicleOf(m);if(v)v.policeHold=0;vehicles.delete(m.id);m.lastUnitId=m.unitId||m.lastUnitId||null;m.unitId=null;transition(m,state,reason);trim();}
 const npcActor=id=>(G.people||[]).find(n=>String(n.rid)===String(id)&&active(n));
 const actualFoot=u=>!!u&&(!cops.includes(u)||u.out&&u.driver?.parent===G.scene);
@@ -219,7 +226,7 @@ function advance(m,dt){
  }else if(m.actorId==='player'&&m.kind==='crime'){
   if(m.identified&&!G.wanted){end(m,'resolved','search-ended');return}
   const sight=actorContact(m,u);if(!sight){m.contact=0;searchScene(m,u,dt);return}
-  const gap=dist(unitPoint(u),sight);
+  const gap=dist(unitPoint(u),sight);if((m.responseTier||m.stars||1)>=5)return;
   if(G.handsUp&&!G.car&&!G.ride&&gap<7){G.handsUp=false;G.busted?.('You surrendered.',{type:'surrender',charge:m.charge,department:m.department,precinct:m.precinct,missionId:m.id});end(m,'resolved','surrendered')}
   else if(!m.violent&&m.stars===1&&!/carjack|vehicle taken|robbery|break.in/i.test(m.charge)&&!G.car&&!G.ride&&gap<4&&document.getElementById('panel').hidden&&G.court?.offerCitation(m.charge,m.amount||50,{department:m.department,precinct:m.precinct}))end(m,'resolved','citation-issued');
   else if(!G.car&&!G.ride&&gap<3.2){m.contact=(m.contact||0)+dt;if(!m.commanded){m.commanded=true;say('🚔 '+m.precinct+' police: stop! Hands up.',3)}G.held=true;if(m.contact>4.5){G.busted?.('Police caught you on foot.',{type:'pursuit',charge:m.charge,department:m.department,precinct:m.precinct,missionId:m.id});end(m,'resolved','pursuit-arrest')}}
@@ -294,7 +301,7 @@ function publishService(record){if(!record?.line||!Number.isFinite(record.positi
 G.dispatch={reportPlayer,capturePlayerReport,hasContact,canSee:visible,isInterview,assigned,publishService,get radioHistory(){return radioHistory()},calls,missionFor,targetFor:u=>{const m=missionFor(u);return m?target(m,u):null},onTraffic,onNpc,get missions(){return all()},get identified(){return identified},get lastCharge(){return lastCharge},get arrived(){return all().filter(m=>m.actorId==='player'&&m.kind==='crime'&&m.state==='arrived').length},resolvePlayerSearch(reason,except){for(const m of all())if(m.id!==except&&m.actorId==='player'&&!finished(m)&&m.kind==='crime')end(m,'resolved',reason||'search-ended')},unitPoint,get capacity(){return cops.length},
  get searching(){return all().some(m=>m.actorId==='player'&&m.kind==='crime'&&m.state==='arrived'&&!finished(m)&&!!m.search)},
  get enroute(){return all().some(m=>m.actorId==='player'&&m.kind==='crime'&&m.identified&&['reported','assigned','travel'].includes(m.state))},
- get status(){const m=all().find(m=>m.actorId==='player'&&m.kind==='crime'&&m.state!=='incident'&&!finished(m));if(!m)return '';if(m.state==='arrived')return m.search?'Searching reported scene':'Police on scene';const u=unitOf(m);return u?'Unit en route · '+Math.round(dist(unitPoint(u),m.position))+'m':'Waiting for a free unit'},
+ get status(){const m=all().find(m=>m.actorId==='player'&&m.kind==='crime'&&m.state!=='incident'&&!finished(m));if(!m)return '';const h=m.handoffs?.at(-1);if(h&&now-h.at<8)return 'Case handoff · '+h.fromPrecinct+' → '+h.toPrecinct;const agency=G.police?.agencyFor?.(m)||'Patrol';if(m.state==='arrived')return agency+(m.search?' searching reported scene':' on scene');const u=unitOf(m);return (m.precinct||'')+' · '+(u?agency+' en route · '+Math.round(dist(unitPoint(u),m.position))+'m':'Waiting for a free unit')},
  get eta(){return null}};
 G.hooks.push(dt=>{
  if(!G.playing)return;

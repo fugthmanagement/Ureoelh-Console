@@ -1,7 +1,7 @@
 // Side hustles, hit-up calls, licks with a partner and cousin talks. The main mission and its waypoint are never touched here.
-import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=312';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=312';
-import {crewState,transitionCrew,setCrewMode,changeCrewDestination,updateCrew,canCommitCrew,commitCrew,canFinishCrew,settleCrew,reasonText,CREW_LIMITS,point as crewPoint} from './city-crew-scenario.js?v=312';
+import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=313';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=313';
+import {crewState,transitionCrew,setCrewMode,changeCrewDestination,updateCrew,canCommitCrew,commitCrew,canFinishCrew,settleCrew,reasonText,CREW_LIMITS,point as crewPoint} from './city-crew-scenario.js?v=313';
 const S=()=>G.s,list=()=>S().side||=[],me=()=>(G.car?.g||G.ride?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=(css,text,tag='div')=>{const e=document.createElement(tag);e.style.cssText=css;if(text!=null)e.textContent=text;return e};
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -100,7 +100,7 @@ function partnerPanel(h){
 function partnerTalkChoices(n){const h=list().find(h=>h.type==='lick'&&h.status==='on'&&h.actorId===n.rid);if(h)return [[`Talk about ${h.targetName}`,()=>partnerPanel(h)]];if(!activeCrew()&&availablePartner(n))return [['Plan a crew scenario together',()=>chooseScenario(n.rid)]];return []}
 let followGraph=null,followSource=null;
 function companionStep(pal,p,dt,t,maxSpeed=13){const pos=pal.position;let dest=p;const dryBlock=(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z);if(G.isWater?.(p.x,p.z)&&!G.isWater?.(pos.x,pos.z))dest=G.shorePoint?.(p.x,p.z)||p;
- if(!G.los(pos,dest)&&dest.x<500&&pos.x<500){if(followSource!==G.roadNetwork){followSource=G.roadNetwork;followGraph=pedestrianGraph(followSource?.xs||[],followSource?.zs||[],dryBlock)}let r=pal.userData.sideRoute;if(!r||dist(r.target,dest)>7||(!r.path.length&&t>=r.retry)){r=pal.userData.sideRoute={target:{x:dest.x,z:dest.z},path:sidewalkRoute(pos,dest,followGraph,dryBlock),retry:t+1.5}}while(r.path.length&&dist(pos,r.path[0])<.8)r.path.shift();if(!r.path.length){walk(pal,false,t);return}dest=r.path[0]}else delete pal.userData.sideRoute;const d=dist(pos,dest);if(d>.1){const dx=(dest.x-pos.x)/d,dz=(dest.z-pos.z)/d,v=Math.min(d,Math.min(maxSpeed,6+d*.4)*(G.injury?.moveScale(pal)??1)*dt),bx=pos.x,bz=pos.z;move(pos,dx*v,dz*v);pal.rotation.y=Math.atan2(dx,dz);walk(pal,Math.hypot(pos.x-bx,pos.z-bz)>.01,t)}}
+ if(!G.los(pos,dest)&&dest.x<500&&pos.x<500){if(followSource!==G.roadNetwork){followSource=G.roadNetwork;followGraph=pedestrianGraph(followSource?.xs||[],followSource?.zs||[],dryBlock,followSource)}let r=pal.userData.sideRoute;if(!r||dist(r.target,dest)>7||(!r.path.length&&t>=r.retry)){r=pal.userData.sideRoute={target:{x:dest.x,z:dest.z},path:sidewalkRoute(pos,dest,followGraph,dryBlock),retry:t+1.5}}while(r.path.length&&dist(pos,r.path[0])<.8)r.path.shift();if(!r.path.length){walk(pal,false,t);return}dest=r.path[0]}else delete pal.userData.sideRoute;const d=dist(pos,dest);if(d>.1){const dx=(dest.x-pos.x)/d,dz=(dest.z-pos.z)/d,v=Math.min(d,Math.min(maxSpeed,6+d*.4)*(G.injury?.moveScale(pal)??1)*dt),bx=pos.x,bz=pos.z;move(pos,dx*v,dz*v);pal.rotation.y=Math.atan2(dx,dz);walk(pal,Math.hypot(pos.x-bx,pos.z-bz)>.01,t)}}
 function observedPartner(n){if(!n?.g?.parent)return null;return crewPoint(n.vehicle?.g?.position||n.g.position)}
 function validSavedPartner(p){return !!(crewPoint(p)&&p.x<500&&Math.abs(p.y||0)<2.1&&!G.blocked(p.x,p.z,.45,p.y||0)&&!G.isWater?.(p.x,p.z))}
 function warnCrew(h,key){

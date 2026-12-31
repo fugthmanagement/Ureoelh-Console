@@ -1,9 +1,9 @@
 // Resident conversation is an on-demand view of actual save-local identity,
 // observed event facts, completed tasks, relationships and authored Buzz posts.
-import {G,panel,say,save} from './city3d.js?v=312';
-import {affiliationChoice} from './city-affiliations-core.js?v=312';
-import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=312';
-import {isSAEClerk,saeAnswer,dayAt,roleOf} from './city-resident-facts-core.js?v=312';
+import {G,panel,say,save} from './city3d.js?v=313';
+import {affiliationChoice} from './city-affiliations-core.js?v=313';
+import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=313';
+import {isSAEClerk,saeAnswer,dayAt,roleOf} from './city-resident-facts-core.js?v=313';
 const now=()=>Number(G.s.clock)||0,record=id=>G.population?.records?.[id],memory=n=>G.population.memory(n.rid),name=id=>record(id)?.name||'a resident';
 const personaOf=n=>n?.clerk?'employee':n?.persona||(/engineer|tech|math|repair/i.test(n?.job||'')?'geek':'resident');
 const phoneReady=()=>G.devices?.canUsePhone?.()??!!G.s.phone;

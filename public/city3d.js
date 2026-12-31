@@ -1,13 +1,13 @@
 import * as T from './vendor/three.module.js';
-import {inExpansion,inWorld,heightAt,shoreAt,MAP_BOUNDS} from './city-county-terrain-core.js?v=312';
-import {createCountyTerrain} from './city-county-terrain.js?v=312';
-import {createCityPanels} from './city-question-ui.js?v=312';
-import {chooseShot,transitionShot,segmentClear} from './city-cinematic-core.js?v=312';
-import {performanceGovernor,shouldShowAvatar} from './city-resilience-core.js?v=312';
-import {createCalendar,advanceClock} from './city-calendar.js?v=312';
-import {createCitySlots} from './city-save.js?v=312';
+import {inExpansion,inWorld,heightAt,shoreAt,MAP_BOUNDS} from './city-county-terrain-core.js?v=313';
+import {createCountyTerrain} from './city-county-terrain.js?v=313';
+import {createCityPanels} from './city-question-ui.js?v=313';
+import {chooseShot,transitionShot,segmentClear} from './city-cinematic-core.js?v=313';
+import {performanceGovernor,shouldShowAvatar} from './city-resilience-core.js?v=313';
+import {createCalendar,advanceClock} from './city-calendar.js?v=313';
+import {createCitySlots} from './city-save.js?v=313';
 import {startScreen} from './game-start.js?v=6';
-import {makeH7,walkH7,tickH7,styleH7,poseH7,H7_HAIR_STYLES} from './city-h7.js?v=312';
+import {makeH7,walkH7,tickH7,styleH7,poseH7,H7_HAIR_STYLES} from './city-h7.js?v=313';
 await window.MaverickLoading?.beforeWorld?.();
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const ONLINE_PAGE=new URLSearchParams(location.search).get('online')==='1',KEY=ONLINE_PAGE?'ureoelh-citybreakout3d-online':'ureoelh-citybreakout3d',renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.prepend(renderer.domElement);
@@ -22,11 +22,15 @@ function sign(text,color,x,y,z,w,ry=0){const c=document.createElement('canvas');
 /* ---------- expanded Maverick: original city, north and west boroughs, coastline ---------- */
 const STEP=44,HALF=166,NORTH=742,WEST=650,EAST=418,solids=[],CH=44,chunks=new Map();
 const WATER_Y=-.72,BEACH_END=252;
-export const landHeight=(x,z)=>{if(inExpansion(x,z))return heightAt(x,z);if(z<=HALF)return 0;const d=z-HALF,near=Math.min(Math.abs(x+396),Math.abs(x-352)),blend=clamp((88-near)/30,0,1),shore=d<23?-d*.025:-.575-(d-23)*.155;return Math.max(-8,(-d*.092)*(1-blend)+shore*blend)};
+// Exterior deep water continues past mapped mainland shores. Legacy rooms east
+// of the city keep their own coordinate space; vehicles sink and swimmers float.
+const openSea=(x,z)=>Number.isFinite(x+z)&&x<=500&&!inWorld(x,z)&&x>=MAP_BOUNDS.minX-800&&z>=MAP_BOUNDS.minZ-800&&z<=MAP_BOUNDS.maxZ+800;
+
+export const landHeight=(x,z)=>{if(inExpansion(x,z))return heightAt(x,z);if(openSea(x,z))return -8;if(z<=HALF)return 0;const d=z-HALF,near=Math.min(Math.abs(x+396),Math.abs(x-352)),blend=clamp((88-near)/30,0,1),shore=d<23?-d*.025:-.575-(d-23)*.155;return Math.max(-8,(-d*.092)*(1-blend)+shore*blend)};
 export const isOutside=(x,z)=>inWorld(x,z);
-export const waterDepth=(x,z)=>isOutside(x,z)?Math.max(0,WATER_Y-landHeight(x,z)):0;
+export const waterDepth=(x,z)=>(isOutside(x,z)||openSea(x,z))?Math.max(0,WATER_Y-landHeight(x,z)):0;
 export const isWater=(x,z)=>waterDepth(x,z)>.12;
-export const shorePoint=(x,z)=>inExpansion(x,z)?shoreAt(x,z)||{x,z}:{x:clamp(x,-WEST+3,EAST-3),z:Math.min(z,HALF+3)};
+export const shorePoint=(x,z)=>inExpansion(x,z)||openSea(x,z)?shoreAt(x,z)||{x:clamp(x,-WEST+3,EAST-3),z:clamp(z,-NORTH+3,HALF+3)}:{x:clamp(x,-WEST+3,EAST-3),z:Math.min(z,HALF+3)};
 // Procedural material maps are generated once, not a large external texture dependency.
 function groundTexture(type){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');let seed=333;const r=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
  const dark=type==='road';g.fillStyle=dark?'#77787a':type==='water'?'#66848a':'#c9c2a8';g.fillRect(0,0,128,128);
@@ -39,7 +43,7 @@ function surface(name,map,color,w,d,x,z,y,repeat,extras={}){const tex=map.clone(
 
 const chunk=(x,z)=>{const k=Math.round(x/CH)+','+Math.round(z/CH);let c=chunks.get(k);if(!c){c=new T.Group();c.cx=Math.round(x/CH)*CH;c.cz=Math.round(z/CH)*CH;chunks.set(k,c);scene.add(c)}return c};
 const width=EAST+WEST,depth=NORTH+HALF,middleX=(EAST-WEST)/2,middleZ=(HALF-NORTH)/2;
-const oceanWidth=MAP_BOUNDS.maxX-MAP_BOUNDS.minX+460,oceanX=(MAP_BOUNDS.minX+MAP_BOUNDS.maxX)/2,oceanDepth=900,oceanZ=HALF+oceanDepth/2;
+const oceanWidth=MAP_BOUNDS.maxX-MAP_BOUNDS.minX+1800,oceanX=(MAP_BOUNDS.minX+MAP_BOUNDS.maxX)/2,oceanDepth=MAP_BOUNDS.maxZ-MAP_BOUNDS.minZ+1800,oceanZ=(MAP_BOUNDS.maxZ+MAP_BOUNDS.minZ)/2;
 const seabed=surface('Deep coastal seabed',SAND_MAP,'#6f897e',oceanWidth,oceanDepth,oceanX,oceanZ,-8.04,14);
 const sea=surface('Ocean surface',WATER_MAP,'#377f94',oceanWidth,oceanDepth,oceanX,oceanZ,WATER_Y,25,{roughness:.38,metalness:.18,transparent:true,opacity:.78,depthWrite:true,side:T.DoubleSide});
 const land=box(scene,'#667479',middleX,-1.3,middleZ,width+16,2,depth);land.position.y=-1.32;
@@ -89,7 +93,7 @@ for(let i=0;i<36;i++){const e=i%3,t=rnd(-NORTH+20,HALF-20),x=e===0?EAST+5:e===1?
 // leave the render scene entirely (collision/registry remain in world data).
 const fwd=new T.Vector3(),chunkFrustum=new T.Frustum(),chunkMatrix=new T.Matrix4(),chunkSphere=new T.Sphere(new T.Vector3(),48);
 let cullCounts={visible:0,total:0,parked:0,prewarmed:0},exteriorBudget={mode:'outdoor',draw:155,prewarm:155,near:20,mid:65};
-function cull(){camera.updateMatrixWorld();camera.getWorldDirection(fwd);chunkFrustum.setFromProjectionMatrix(chunkMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const lodFocus=G.cinematicFocus?.()||G.hero.position,context=interiorContext(lodFocus),limits=G.renderBudget?.limits||{outdoor:155,near:20,mid:65,decor:28},outdoorLimit=Math.min(G.renderBudget?.ratio<=.75?118:155,limits.outdoor);
+function cull(){camera.updateMatrixWorld();camera.getWorldDirection(fwd);chunkFrustum.setFromProjectionMatrix(chunkMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const lodFocus=G.cinematicFocus?.()||(G.car?.g||G.ride?.g||G.hero).position,context=interiorContext(lodFocus),limits=G.renderBudget?.limits||{outdoor:155,near:20,mid:65,decor:28},outdoorLimit=Math.min(G.renderBudget?.ratio<=.75?118:155,limits.outdoor);
  const exitDistance=context?.exit?Math.hypot(lodFocus.x-context.exit.x,lodFocus.z-context.exit.z):Infinity,nearExit=!!context&&!context.roof&&!context.elevator&&exitDistance<=5;
  const indoors=!!context&&!context.roof,mode=!indoors?'outdoor':context.glassView?'window':nearExit?'exit':'sealed',drawLimit=mode==='outdoor'?outdoorLimit:mode==='window'?Math.min(120,limits.outdoor):mode==='exit'&&context.open?Math.min(90,limits.outdoor):0,prewarmLimit=mode==='outdoor'?outdoorLimit:mode==='window'?Math.min(95,limits.outdoor):mode==='exit'?Math.min(72,limits.outdoor):0;
  exteriorBudget={mode,draw:drawLimit,prewarm:prewarmLimit,near:limits.near,mid:limits.mid};G.countyTerrain?.update(lodFocus,{sealed:mode==='sealed',radius:mode==='exit'?72:outdoorLimit+30,scenerySealed:mode!=='outdoor',pressure:Math.max(G.renderBudget?.pressure||0,(G.renderBudget?.ratio??1)<.7?2:0),quality:G.s.settings?.quality||'High',heading:{x:fwd.x,z:fwd.z}});let visible=0,prewarmed=0,parked=0;
@@ -111,13 +115,13 @@ let solidCount=-1,footCount=-1,roofCount=-1,wallIndex=new Map(),footIndex=new Ma
 function addToIndex(index,o){if(!Number.isFinite(o.x+o.z+o.w+o.d))return;for(let i=Math.floor((o.x-o.w)/CELL);i<=Math.floor((o.x+o.w)/CELL);i++)for(let j=Math.floor((o.z-o.d)/CELL);j<=Math.floor((o.z+o.d)/CELL);j++){const k=i+','+j;if(!index.has(k))index.set(k,[]);index.get(k).push(o)}}
 function indexGeometry(){if(solidCount!==solids.length){solidCount=solids.length;wallIndex=new Map();for(const o of solids)addToIndex(wallIndex,o)}if(footCount!==buildings.length||roofCount!==roofs.length){footCount=buildings.length;roofCount=roofs.length;footIndex=new Map();for(const b of buildings)addToIndex(footIndex,{x:b.x,z:b.z,w:(b.groundW||b.w)/2,d:b.d/2});for(const b of roofs)addToIndex(footIndex,{x:b.x,z:b.z,w:11,d:8})}}
 function obstructs(index,x,z,r){for(let i=Math.floor((x-r)/CELL);i<=Math.floor((x+r)/CELL);i++)for(let j=Math.floor((z-r)/CELL);j<=Math.floor((z+r)/CELL);j++)for(const o of index.get(i+','+j)||[]){if(Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r)return true}return false}
-export function blocked(x,z,r=.5,y=0){if(x>500)return !rooms.some(m=>Math.abs(x-m.x)<m.w-r&&Math.abs(z-m.z)<m.d-r&&!m.solids.some(o=>Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r));if(!isOutside(x,z))return true;
+export function blocked(x,z,r=.5,y=0){if(x>500)return !rooms.some(m=>Math.abs(x-m.x)<m.w-r&&Math.abs(z-m.z)<m.d-r&&!m.solids.some(o=>Math.abs(x-o.x)<o.w+r&&Math.abs(z-o.z)<o.d+r));if(!isOutside(x,z))return !openSea(x,z);
  // Elevated outdoor ground is not an apartment upper floor. The old floor
  // controller intentionally rejects y>1.45 outside its active building.
- if(inExpansion(x,z)){const lot=G.resort?.lotAt(x,z,1.2);if(lot){const active=G.habitatFloors?.active,upper=active?.buildingId===lot.id||G.habitatFloors?.ridingBuildingId===lot.id;if(upper){const f=G.habitatFloors?.collision(x,z,r,y);if(f!==null&&f!==undefined)return f}if(y<1.45){const f=G.habitatFloors?.collision(x,z,r,y);if(f!==null&&f!==undefined)return f;const room=G.habitat?.collision(x,z,r);if(room!==null&&room!==undefined)return room}}const authored=G.cityLandmarks?.collision(x,z,r,y);if(authored!==null&&authored!==undefined)return authored;indexGeometry();return !!G.countyTerrain?.featureBlocked(x,z,r)||obstructs(footIndex,x,z,r)||obstructs(wallIndex,x,z,r)}
+ if(inExpansion(x,z)){const lot=G.resort?.lotAt(x,z,1.2)||G.countyTowns?.lotAt(x,z,1.2);if(lot){const active=G.habitatFloors?.active,upper=active?.buildingId===lot.id||G.habitatFloors?.ridingBuildingId===lot.id;if(upper){const f=G.habitatFloors?.collision(x,z,r,y);if(f!==null&&f!==undefined)return f}if(y<1.45){const f=G.habitatFloors?.collision(x,z,r,y);if(f!==null&&f!==undefined)return f;const room=G.habitat?.collision(x,z,r);if(room!==null&&room!==undefined)return room}}const authored=G.cityLandmarks?.collision(x,z,r,y);if(authored!==null&&authored!==undefined)return authored;indexGeometry();return !!G.countyTerrain?.featureBlocked(x,z,r)||obstructs(footIndex,x,z,r)||obstructs(wallIndex,x,z,r)}
  const floor=G.habitatFloors?.collision(x,z,r,y);if(floor!==null&&floor!==undefined)return floor;const landmark=G.cityLandmarks?.collision(x,z,r,y);if(landmark!==null&&landmark!==undefined)return landmark;const habitat=G.habitat?.collision(x,z,r);if(habitat!==null&&habitat!==undefined)return habitat;indexGeometry();return obstructs(footIndex,x,z,r)||obstructs(wallIndex,x,z,r)}
 // Sweep in small steps; a saved position inside a wall is recovered to nearest valid space.
-export function move(o,dx,dz,r=.5){if(!Number.isFinite(dx)||!Number.isFinite(dz))return;const wasExpansion=inExpansion(o.x,o.z),n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.33));if(blocked(o.x,o.z,r,o.y||0)){let found=false;for(let d=.5;d<=12&&!found;d+=.5)for(let a=0;a<16;a++){const x=o.x+Math.cos(a*Math.PI/8)*d,z=o.z+Math.sin(a*Math.PI/8)*d;if(!blocked(x,z,r,o.y||0)){o.x=x;o.z=z;found=true;break}}if(!found)return}for(let i=0;i<n;i++){if(!blocked(o.x+dx/n,o.z,r,o.y||0)&&!G.homeRentals?.blocksHeroStep(o,o.x+dx/n,o.z,r))o.x+=dx/n;if(!blocked(o.x,o.z+dz/n,r,o.y||0)&&!G.homeRentals?.blocksHeroStep(o,o.x,o.z+dz/n,r))o.z+=dz/n}if((wasExpansion||inExpansion(o.x,o.z))&&!isWater(o.x,o.z)&&!(o===G.hero.position&&G.resort?.upperHero()))o.y=landHeight(o.x,o.z)}
+export function move(o,dx,dz,r=.5){if(!Number.isFinite(dx)||!Number.isFinite(dz))return;const wasExpansion=inExpansion(o.x,o.z),n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.33));if(blocked(o.x,o.z,r,o.y||0)){let found=false;for(let d=.5;d<=12&&!found;d+=.5)for(let a=0;a<16;a++){const x=o.x+Math.cos(a*Math.PI/8)*d,z=o.z+Math.sin(a*Math.PI/8)*d;if(!blocked(x,z,r,o.y||0)){o.x=x;o.z=z;found=true;break}}if(!found)return}for(let i=0;i<n;i++){if(!blocked(o.x+dx/n,o.z,r,o.y||0)&&!G.homeRentals?.blocksHeroStep(o,o.x+dx/n,o.z,r))o.x+=dx/n;if(!blocked(o.x,o.z+dz/n,r,o.y||0)&&!G.homeRentals?.blocksHeroStep(o,o.x,o.z+dz/n,r))o.z+=dz/n}if((wasExpansion||inExpansion(o.x,o.z))&&!isWater(o.x,o.z)&&!(o===G.hero.position&&G.countyUpperHero?.()))o.y=landHeight(o.x,o.z)}
 /* ---------- state, controls ---------- */
 const fresh=()=>({hp:100,weapon:'Fists',ammo:0,ammoByWeapon:{},attachments:{},owned:['Fists'],firstPerson:false,cash:12,phone:false,electronics:[],fit:'Release fit',umbrella:false,contacts:[],rep:0,heat:0,jobs:0,licks:0,chapter:1,hairStyle:'Loose dreads',clock:0,x:-88,z:97,savedAt:0});
 export const G={onlineMode:ONLINE_PAGE,joy:null,keys:null,car:null,wanted:0,s:fresh(),hero,scene,camera,renderer,hemi,sun,towers,playing:false,firstPerson:false,aiming:false,recoil:0,hooks:[],action:null,objective:{text:'Get to your apartment',at:'home'}};
@@ -136,7 +140,7 @@ function skipCinematic(next=false){if(G.cinematicQuestion?.active){if(!next)G.ci
 for(const type of ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','click','dblclick','wheel','contextmenu'])addEventListener(type,e=>{const id=currentCinematic();if(!id||e.target?.closest?.('#'+id))return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()}, {capture:true,passive:false});
 for(const type of ['keydown','keyup'])addEventListener(type,e=>{if(!G.cinematicInputLocked())return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();if(type==='keydown'&&!e.repeat){if(G.cinematicQuestion?.active){G.cinematicQuestion.key(e);return}if(e.key==='Escape')skipCinematic();else if(e.key==='Enter'||e.key===' ')skipCinematic(true)}},true);
 
-const citySlots=createCitySlots(localStorage,KEY);G.saveSlots=citySlots;G.buildings=buildings;G.roofs=roofs;G.chunkAt=chunk;G.bounds={minX:-WEST,maxX:EAST,minZ:-NORTH,maxZ:HALF};G.mapBounds={...MAP_BOUNDS};G.countyTerrain=createCountyTerrain(scene);G.isOutside=G.isOutdoor=isOutside;G.isWater=isWater;G.waterDepth=waterDepth;G.landHeight=landHeight;G.shorePoint=shorePoint;G.waterSurface=WATER_Y;G.swimBounds={...G.bounds,maxZ:BEACH_END};G.places=PLACES;G.hero.userData.isPlayer=true;G.makeH7=makeH7;G.styleH7=styleH7;G.H7HairStyles=H7_HAIR_STYLES;G.setH7Hair=style=>{if(!H7_HAIR_STYLES.includes(style))return false;G.s.hairStyle=style;styleH7(hero,style);return true};G.poseH7=(actor,pose,strength=1,duration=.24)=>poseH7(actor,pose,t,strength,duration);
+const citySlots=createCitySlots(localStorage,KEY);G.saveSlots=citySlots;G.buildings=buildings;G.roofs=roofs;G.chunkAt=chunk;G.bounds={minX:-WEST,maxX:EAST,minZ:-NORTH,maxZ:HALF};G.mapBounds={...MAP_BOUNDS};G.countyTerrain=createCountyTerrain(scene);G.countyUpperHero=()=>{const f=G.habitatFloors?.active,id=f?.buildingId||G.habitatFloors?.ridingBuildingId;return !!id&&inExpansion(hero.position.x,hero.position.z)&&(hero.position.y>1.2||G.habitatFloors?.lifting)};G.isOutside=G.isOutdoor=isOutside;G.isWater=isWater;G.waterDepth=waterDepth;G.landHeight=landHeight;G.shorePoint=shorePoint;G.waterSurface=WATER_Y;G.swimBounds={...G.bounds,maxZ:BEACH_END};G.places=PLACES;G.hero.userData.isPlayer=true;G.makeH7=makeH7;G.styleH7=styleH7;G.H7HairStyles=H7_HAIR_STYLES;G.setH7Hair=style=>{if(!H7_HAIR_STYLES.includes(style))return false;G.s.hairStyle=style;styleH7(hero,style);return true};G.poseH7=(actor,pose,strength=1,duration=.24)=>poseH7(actor,pose,t,strength,duration);
 export function save(){if(G.switchingWorld)return false;if(!G.started&&!G.playing){try{localStorage.setItem(KEY+':settings',JSON.stringify(G.s.settings||{}))}catch{}return}const at=(G.car||G.ride)?.g.position||G.airport?.safeSavePosition?.()||G.ferry?.safeSavePosition?.()||G.boats?.safeSavePosition?.()||G.cityFixtures?.safeSavePosition?.()||hero.position;G.s.x=at.x;G.s.z=at.z;G.s.homeProjectVersion=1;G.habitatFloors?.capture(G.s,at);if(at.x<500&&!G.cityLandmarks?.inside&&!G.habitat?.inside&&!G.habitatFloors?.active)G.s.lastOutside={x:at.x,z:at.z};G.s.objective={...G.objective};if(G.captureLawState)G.s.law=G.captureLawState();G.captureCardinalCrew?.();G.s.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(G.s));if(G.s.settings)localStorage.setItem(KEY+':settings',JSON.stringify(G.s.settings))}catch{}}
 G.captureCheckpoint=label=>{save();return citySlots.checkpoint(G.s,label)};
 G.clearCheckpoint=()=>citySlots.clearCheckpoint();
@@ -206,16 +210,31 @@ const indoorBlocked=(r,x,z,pad=.16)=>Math.abs(x-r.x)>r.w-pad||Math.abs(z-r.z)>r.
 G.cinematicShot=(dt,key,actor,{heading=0,range=3.5,height=2.25,lookHeight=1.45,worldPoint=null}={})=>{
  const at=worldPoint||actor?.getWorldPosition(new T.Vector3())||hero.getWorldPosition(new T.Vector3()),room=interiorContext(at),look=new T.Vector3(at.x,at.y+lookHeight,at.z),lo=room&&!room.roof?room.y+.25:WATER_Y+.35,hi=room&&!room.roof?room.y+room.ceilingHeight-.25:Infinity;
  look.y=clamp(look.y,lo,hi);
- const blockedPoint=p=>room&&!room.roof?!!indoorBlocked(room,p.x,p.z,.18)||p.y<lo||p.y>hi:blocked(p.x,p.z,.18,at.y);
- const prior=cinemaShot,changed=!prior||prior.focus.distanceTo(at)>12;
- const chosen=chooseShot({x:look.x,y:look.y,z:look.z},{heading,range,height:at.y+height,previousHeading:changed?heading:prior.heading,blocked:blockedPoint,low:lo,high:hi});
- if(!chosen){ // A tiny confined room may have no third-person shot. Use the safe focus position rather than a wall.
-  let p=new T.Vector3(at.x,clamp(at.y+1.72,lo,hi),at.z);if(blockedPoint(p)){let found=false;for(let r=.35;r<=3&&!found;r+=.35)for(let i=0;i<12;i++){const q=new T.Vector3(at.x+Math.sin(i*Math.PI/6)*r,p.y,at.z+Math.cos(i*Math.PI/6)*r);if(!blockedPoint(q)){p=q;found=true;break}}}if(!blockedPoint(p)){camera.position.copy(p);if(p.distanceTo(look)>.22)camera.lookAt(look);else camera.lookAt(p.x+Math.sin(heading+Math.PI)*4,p.y,p.z+Math.cos(heading+Math.PI)*4)}return false;
+ // A camera has volume, not just an eye point. Leave enough clearance for its
+ // near-plane corners and clip the whole boom against the indoor envelope,
+ // persistent building collision and actual terrain slope before moving it.
+ const pad=.28,blockedPoint=p=>{if(p.y<lo||p.y>hi)return true;if(room&&!room.roof)return !!indoorBlocked(room,p.x,p.z,pad);if(inExpansion(p.x,p.z)&&p.y<landHeight(p.x,p.z)+.32)return true;return blocked(p.x,p.z,pad,at.y)};
+ const prior=cinemaShot,changed=!prior||prior.key!==key||prior.focus.distanceTo(at)>12;
+ const bearing=changed?heading:prior.bearing+Math.atan2(Math.sin(heading-prior.bearing),Math.cos(heading-prior.bearing))*(1-Math.exp(-dt*5));
+ let chosen=chooseShot({x:look.x,y:look.y,z:look.z},{heading:bearing,range,height:at.y+height,previousHeading:changed?bearing:prior.heading,blocked:blockedPoint,low:lo,high:hi});
+ // If a face is near a counter/closed doorway, use a slightly tighter-volume
+ // camera as a last resort. The near plane is only .08 during cinema.
+ if(!chosen){const compact=p=>{if(p.y<lo||p.y>hi)return true;if(room&&!room.roof)return !!indoorBlocked(room,p.x,p.z,.10);return blocked(p.x,p.z,.10,at.y)||inExpansion(p.x,p.z)&&p.y<landHeight(p.x,p.z)+.2};chosen=chooseShot({x:look.x,y:look.y,z:look.z},{heading:bearing,range:Math.min(range,1.25),height:at.y+height,previousHeading:changed?bearing:prior.heading,blocked:compact,low:lo,high:hi});if(!chosen){
+   // An actor may be posed partly inside furniture (e.g. a hospital bed).
+   // Never leave a previous shot trapped in that object: find a nearby safe eye.
+   let safe=null;const baseY=clamp(at.y+1.68,lo,hi);for(const radius of [0,.28,.56,.9,1.3,1.9,2.6,3.4,4.5]){for(let i=0;i<16;i++){const a=bearing+i*Math.PI/8,p=new T.Vector3(at.x+Math.sin(a)*radius,baseY,at.z+Math.cos(a)*radius);if(!compact(p)){safe=p;break}}if(safe)break}if(safe){camera.position.copy(safe);if(safe.distanceTo(look)>.25)camera.lookAt(look);else camera.lookAt(safe.x+Math.sin(bearing+Math.PI)*4,safe.y,safe.z+Math.cos(bearing+Math.PI)*4)}cinemaShot=null;return !!safe}
+  camera.position.set(chosen.position.x,chosen.position.y,chosen.position.z);camera.lookAt(look);cinemaShot={key,focus:at.clone(),look:look.clone(),heading:chosen.heading,bearing};return true}
+ const desired=new T.Vector3(chosen.position.x,chosen.position.y,chosen.position.z);
+ // Follow actor translation, then smooth the relative boom. Contract quickly when
+ // an obstruction appears, extend gradually after passing it. This avoids a
+ // chase camera racing backward and forward every time a vehicle passes a wall.
+ let position=desired;
+ if(!changed){const carried=camera.position.clone().add(at.clone().sub(prior.focus)),oldRange=carried.distanceTo(look),newRange=desired.distanceTo(look),valid=q=>!blockedPoint(q)&&segmentClear(look,q,blockedPoint,.12,.02);
+  if(valid(carried)){const smooth=transitionShot(carried,desired,newRange<oldRange?dt*3:dt*.72,blockedPoint);position=valid(smooth)?smooth:desired}
+  else if(valid(camera.position)){const smooth=transitionShot(camera.position,desired,dt*3,blockedPoint);position=valid(smooth)?smooth:desired}
  }
- const desired=chosen.position;let position=changed?desired:transitionShot(camera.position,desired,dt,blockedPoint);if(!segmentClear(look,position,blockedPoint,.20,.02))position=desired;
- camera.position.set(position.x,inExpansion(position.x,position.z)&&!room?Math.max(position.y,landHeight(position.x,position.z)+.25):position.y,position.z);
- const aim=changed?look:prior.look.clone().lerp(look,1-Math.exp(-dt*7));camera.lookAt(aim);
- cinemaShot={key,focus:at.clone(),look:aim,heading:chosen.heading};G.hero.visible=true;return true;
+ camera.position.copy(position);
+ camera.lookAt(look);cinemaShot={key,focus:at.clone(),look:look.clone(),heading:chosen.heading,bearing};G.hero.visible=true;return true;
 };
 function genericShot(dt){const c=G.cine;if(!c)return;
  c.t+=dt;if(c.view?.(dt,c)){if(c.t>=c.dur)G.endCine?.();return}const actor=c.focusHero?hero:G.arrestScene?.actor,worldPoint=actor?null:new T.Vector3(c.x,0,c.z),f=actor?.rotation?.y||0;
@@ -258,7 +277,7 @@ function frame(now){const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.1,ela
    const sprint=run||keys.shift||Math.hypot(joy.x,joy.y)>.88,water=isWater(h.x,h.z),sensitivity=clamp(Number(G.s.settings?.moveSensitivity)||1,.5,1.8),cap=(water?2.7:sprint?7.0:3.4)*sensitivity*(G.s.settings?.mods?.superSpeed?1.8:1)*boost*injury,amount=moving?Math.min(1,len):0;
    const dx=len>.15?sign*(x*Math.cos(yaw)+y*Math.sin(yaw))/len:0,dz=len>.15?sign*(y*Math.cos(yaw)-x*Math.sin(yaw))/len:0,tx=dx*cap*amount,tz=dz*cap*amount;
    const accel=moving?7:11,alpha=1-Math.exp(-dt*accel);q.vx+=(tx-q.vx)*alpha;q.vz+=(tz-q.vz)*alpha;if(!moving&&Math.hypot(q.vx,q.vz)<.08)q.vx=q.vz=0;
-   const ox=h.x,oz=h.z;if(dt>0&&Math.hypot(q.vx,q.vz)>.001)move(h,q.vx*dt,q.vz*dt);if(inExpansion(h.x,h.z)&&!isWater(h.x,h.z)&&!G.resort?.upperHero())h.y=landHeight(h.x,h.z);
+   const ox=h.x,oz=h.z;if(dt>0&&Math.hypot(q.vx,q.vz)>.001)move(h,q.vx*dt,q.vz*dt);if(inExpansion(h.x,h.z)&&!isWater(h.x,h.z)&&!G.countyUpperHero?.())h.y=landHeight(h.x,h.z);
    const actual=dt>0?Math.hypot(h.x-ox,h.z-oz)/dt:0;q.speed+=(actual-q.speed)*(1-Math.exp(-dt*10));if(actual<.04&&!moving&&q.speed<.09)q.speed=0;
    if(dt>0){if(Math.abs(h.x-ox)<.0001)q.vx=0;if(Math.abs(h.z-oz)<.0001)q.vz=0}
    const gaze=fp?yaw:yaw+Math.PI,looking=angleDiff(gaze,hero.rotation.y),turnTarget=moving?(fp||G.aiming?gaze:Math.atan2(dx,dz)):G.aiming?gaze:fp&&Math.abs(looking)>1.05?gaze-Math.sign(looking)*.72:null;

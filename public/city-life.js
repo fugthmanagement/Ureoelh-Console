@@ -1,15 +1,15 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=312';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=312';
-import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=312';
+import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=313';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=313';
+import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=313';
 import {taskFor,setTask,advanceTask,terminal,taskTarget} from './cardinal-actor-tasks.js?v=3';
-import './city-dialogue.js?v=312';
-import {weatherAt,sunlight} from './city-calendar.js?v=312';
-import {installLocalWeather} from './city-weather-local.js?v=312';
-import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=312';
-import {installVenueLife} from './city-venue-life.js?v=312';
-import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=312';
+import './city-dialogue.js?v=313';
+import {weatherAt,sunlight} from './city-calendar.js?v=313';
+import {installLocalWeather} from './city-weather-local.js?v=313';
+import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=313';
+import {installVenueLife} from './city-venue-life.js?v=313';
+import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=313';
 const rnd=(a,b)=>a+Math.random()*(b-a),ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
@@ -20,7 +20,7 @@ function umbrella(g,color){const um=createUmbrella(color);g.add(um);return um}
 function ownership(r,m){return m.umbrellaOwned??=(r.role==='civilian'&&r.id%3!==0)}
 // sidewalk lines run along both edges of every block, so routes never cross a building
 const lanes=[];for(let b=-3;b<=3;b++){lanes.push(b*44-15,b*44+15)}
-function makeResident(r,i=r.id){const name=r.name,m=G.population.memory(r.id),idx=r.id;if(m.deceased)return null;const g=person(shirts[idx%shirts.length],{skin:skins[(idx*7)%skins.length],pants:pants[(idx*3+1)%pants.length],hairColor:hair[(idx*5+2)%hair.length],shoe:shoes[(idx*11+3)%shoes.length],hairStyle:G.H7HairStyles?.[idx%4]});const p=homeFor(r),loc=m.location,spot=validPoint(loc)&&loc.x<500&&!G.blocked(loc.x,loc.z,.4)&&!G.isWater?.(loc.x,loc.z)?loc:safePoint(p.x+(idx%3-1)*1.3,p.z+(idx%2)*1.7);g.position.set(spot.x,0,spot.z);const record=G.population.claim(g,{preferredId:r.id,strictPreferred:true,role:'civilian',key:'resident-'+r.id});if(record?.id!==r.id){G.population.release(g);G.scene.remove(g);return null}
+function makeResident(r,i=r.id){const name=r.name,m=G.population.memory(r.id),idx=r.id;if(m.deceased)return null;const g=person(shirts[idx%shirts.length],{skin:skins[(idx*7)%skins.length],pants:pants[(idx*3+1)%pants.length],hairColor:hair[(idx*5+2)%hair.length],shoe:shoes[(idx*11+3)%shoes.length],hairStyle:G.H7HairStyles?.[idx%4]});const p=homeFor(r),loc=m.location,spot=validPoint(loc)&&loc.x<500&&!G.blocked(loc.x,loc.z,.4)&&!G.isWater?.(loc.x,loc.z)?loc:safePoint(p.x+(idx%3-1)*1.3,p.z+(idx%2)*1.7);g.position.set(spot.x,G.landHeight?.(spot.x,spot.z)||0,spot.z);const record=G.population.claim(g,{preferredId:r.id,strictPreferred:true,role:'civilian',key:'resident-'+r.id});if(record?.id!==r.id){G.population.release(g);G.scene.remove(g);return null}
  const hasUm=ownership(r,m),um=hasUm?umbrella(g,colors[idx%colors.length]):null;
  return {id:'resident-'+r.id,rid:r.id,record:r,name,job:r.job,g,um,hasUm,persona:idx%7===0?'geek':idx%5===0?'employee':'resident',speed:2+(idx%17)*.1,tx:g.position.x,tz:g.position.z,axis:idx%2,wait:0,met:(m.encounters||0)>0,dialogueHistory:{},replanPending:true,visit:m.visitCount||0,hazard:m.hazard||null}}
 export const npcs=initial.map((r,i)=>makeResident(r,i)).filter(Boolean);
@@ -54,7 +54,7 @@ function walkGraph(){
  const bounds=G.bounds||{minX:-342,maxX:418,minZ:-166,maxZ:166},xs=[],zs=[];
  for(let x=22+44*Math.ceil((bounds.minX+7-22)/44);x<=bounds.maxX-7;x+=44)xs.push(x);
  for(let z=22+44*Math.ceil((bounds.minZ+7-22)/44);z<=bounds.maxZ-7;z+=44)zs.push(z);
- const key=[...xs,...zs].join(',');if(graphKey!==key||!graph){graphKey=key;graph=pedestrianGraph(xs,zs,(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z))}return graph;
+ const key=[...xs,...zs,G.roadNetwork?.edges?.length||0].join(',');if(graphKey!==key||!graph){graphKey=key;graph=pedestrianGraph(xs,zs,(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z),G.roadNetwork)}return graph;
 }
 let routeBudget=3,routeCursor=0,residentWorld=null;
 const dayAt=c=>Math.floor((c+640)/960),scheduleAt=c=>Math.floor((c+640)/40),outdoor=p=>p&&Number.isFinite(p.x+p.z)&&p.x<500&&!G.blocked(p.x,p.z,.4)&&!G.isWater?.(p.x,p.z);
@@ -70,7 +70,7 @@ function restoreResidents(){
  for(const n of [...npcs]){
   const m=G.population.memory(n.rid),t=taskFor(m,n.rid),appointment=m.courtAppointment;if(m.deceased){dropResidentMesh(n);continue}if(replacing){delete n.emergencyCase;delete n.dead}
   const home=homeFor(n.record),start=outdoor(m.location)?m.location:safePoint(home.x+(n.rid%3-1)*1.3,home.z+(n.rid%2)*1.7);
-  n.g.position.set(start.x,0,start.z);
+  n.g.position.set(start.x,G.landHeight?.(start.x,start.z)||0,start.z);
   if(appointment?.entered&&Number.isFinite(appointment.roomX+appointment.roomZ))n.g.position.set(appointment.roomX+1,0,appointment.roomZ+2);
   n.tx=n.g.position.x;n.tz=n.g.position.z;n.wait=0;n.goal=null;n.goalTarget=null;n.route=[];n.routeIndex=0;n.taskId=null;n.goalHour=undefined;n.replanPending=true;n.visit=m.visitCount||0;n.hazard=m.hazard||null;
   if(replacing){n.activity=null;n.activityTarget=null;n.activityKey='';n.activityOverride=null;n.pendingVenueExit=null;n.squat=false;n.shoppingCompleteUntil=0}

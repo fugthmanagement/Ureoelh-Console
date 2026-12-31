@@ -2,8 +2,8 @@
 // are normalized from their source units to natural game-world tuft heights.
 import * as T from './vendor/three.module.js';
 import {load} from './model-kit.js?v=4';
-import {CELL,CACHE_CAP,SCENERY_TIERS,GRASS_SOURCES,effectivePressure,generateScenicCell,scenicCells,selectScenery} from './city-county-scenery-core.js?v=312';
-import {tileAt,heightAt} from './city-county-terrain-core.js?v=312';
+import {CELL,CACHE_CAP,SCENERY_TIERS,GRASS_SOURCES,effectivePressure,generateScenicCell,scenicCells,selectScenery} from './city-county-scenery-core.js?v=313';
+import {tileAt,heightAt} from './city-county-terrain-core.js?v=313';
 const maximum=SCENERY_TIERS[0],rootName='Nearby natural scenery · instanced';
 const buf=(verts,indices,colors=null)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g};
 function blades(kind){

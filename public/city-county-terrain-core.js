@@ -1,13 +1,14 @@
-import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=312';
+import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance} from './city-county-towns-core.js?v=313';
+import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=313';
 // Deterministic non-rendered county geography. Existing city coordinates and
-// building IDs are untouched. New playable land is an L-shaped adjacent world,
-// not the blank north-west rectangle or x>500 legacy room space.
+// building IDs are untouched. The full northern region is continuous terrain,
+// including the former blank northwest; x>500 still hosts legacy rooms.
 export const LEGACY_BOUNDS=Object.freeze({minX:-650,maxX:418,minZ:-742,maxZ:166});
 export const WATER_LEVEL=-.72,COAST_END=252,TILE_SIZE=88;
 export const COUNTIES=Object.freeze([
  Object.freeze({id:'maverick',name:'Maverick County',biome:'city',...LEGACY_BOUNDS}),
  Object.freeze({id:'verdant',name:'Verdant County',biome:'grassland',minX:-1558,maxX:-650,minZ:-742,maxZ:166}),
- Object.freeze({id:'ashen',name:'Ashen County',biome:'desert',minX:-650,maxX:418,minZ:-1650,maxZ:-742})
+ Object.freeze({id:'ashen',name:'Ashen County',biome:'desert',minX:-1558,maxX:418,minZ:-1650,maxZ:-742})
 ]);
 // Lantern Key is an offshore part of Verdant County, not a fourth county.
 export const ISLAND=Object.freeze({id:'verdant-island',county:'verdant',name:'Lantern Key',x:-1180,z:405,rx:110,rz:70,minX:-1370,maxX:-990,minZ:252,maxZ:520,landBounds:Object.freeze({minX:-1290,maxX:-1070,minZ:335,maxZ:475})});
@@ -32,14 +33,9 @@ function noise(x,z,scale=100){const u=x/scale,v=z/scale,i=Math.floor(u),j=Math.f
 const bump=(x,z,cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2)*2);
 export const LAKE=Object.freeze({x:-1130,z:-333,rx:174,rz:133,name:'Lake Aster'});
 export const WETLAND=Object.freeze({x:-1390,z:95,rx:130,rz:73,name:'Reedmere Wetlands'});
-export const COUNTY_POINTS=Object.freeze([
- {id:'birch-crossing',name:'Birch Crossing',county:'verdant',x:-850,z:-110,type:'rural-town'},
+export const COUNTY_POINTS=Object.freeze([...TOWNS,
  {id:'lake-aster',name:'Lake Aster Overlook',county:'verdant',x:-1060,z:-110,type:'lake-overlook'},
- {id:'mossvale',name:'Mossvale',county:'verdant',x:-1270,z:-110,type:'rural-town'},
- {id:'reedmere',name:'Reedmere Landing',county:'verdant',x:-1450,z:66,type:'wetland'},
- {id:'ironmesa',name:'Ironmesa',county:'ashen',x:-374,z:-1060,type:'desert-town'},
- {id:'sunvault',name:'Sunvault Outpost',county:'ashen',x:154,z:-1060,type:'desert-outpost'},
- {id:'redridge',name:'Redridge Pass',county:'ashen',x:-374,z:-1420,type:'mountain-pass'}
+ {id:'reedmere',name:'Reedmere Landing',county:'verdant',x:-1450,z:66,type:'wetland'}
 ].map(Object.freeze));
 const ell=(x,z,e)=>Math.hypot((x-e.x)/e.rx,(z-e.z)/e.rz);
 function naturalHeight(x,z,c=countyAt(x,z)){
@@ -51,16 +47,16 @@ function naturalHeight(x,z,c=countyAt(x,z)){
   const w=ell(x,z,WETLAND);if(w<1.35){const marsh=-1.35+(noise(x,z,29)-.45)*2.3;h=mix(marsh,h,smooth((w-.65)/.70))}
   if(z>120)h=mix(h,0,smooth((z-120)/46));return h
  }
- if(c===A){const edge=smooth((A.maxZ-z)/95);
-  return edge*Math.max(0,2+(noise(x,z,100)-.32)*8+Math.sin(x*.026+z*.009)*1.3+bump(x,z,-545,-1340,170,190,48)+bump(x,z,-120,-1450,140,130,36)+bump(x,z,270,-1320,142,200,57)+bump(x,z,305,-920,105,120,14))
+ if(c===A){const edge=smooth((A.maxZ-z)/95),south=x<V.maxX?naturalHeight(x,V.minZ,V):0;
+  return mix(south,Math.max(0,2+(noise(x,z,100)-.32)*8+Math.sin(x*.026+z*.009)*1.3+bump(x,z,-545,-1340,170,190,48)+bump(x,z,-120,-1450,140,130,36)+bump(x,z,270,-1320,142,200,57)+bump(x,z,305,-920,105,120,14)+bump(x,z,-1030,-1300,200,180,38)),edge)
  }
  return 0
 }
 // Small original roadside facilities, data only until their tiles stream.
-export const COUNTY_FACILITIES=Object.freeze(COUNTY_POINTS.flatMap((p,i)=>{
- const town=p.type.includes('town'),count=town?4:p.type==='desert-outpost'?2:1;
- return Array.from({length:count},(_,j)=>{const sx=j%2?-1:1,sz=j<2?1:-1,x=p.x+sx*16,z=p.z+sz*17,w=town?11:8,d=town?10:8,kind=town?['market','residence','workshop','community'][j]:p.type==='desert-outpost'?'outpost':'shelter';return Object.freeze({id:p.id+':'+j,name:p.name+' '+kind,x,z,w,d,h:kind==='shelter'?2.8:kind==='residence'?4.8:4.2,kind,solid:kind!=='shelter',color:i<4?'#b5ad8e':'#c0a37a',padY:Math.max(0,naturalHeight(p.x,p.z))})})
-}));
+export const COUNTY_FACILITIES=Object.freeze([...TOWN_LOTS,...COUNTY_POINTS.filter(p=>!p.type.includes('town')).map((p,i)=>Object.freeze({id:p.id+':shelter',name:p.name+' shelter',x:p.x+16,z:p.z+17,w:8,d:8,h:2.8,kind:'shelter',solid:false,color:'#b5ad8e',padY:Math.max(0,naturalHeight(p.x,p.z))}))]);
+// Flat street and interior pads follow the original physical heightfield; a broad
+// graded apron transitions to native mountains/desert without invisible elevation jumps.
+function gradedHeight(x,z,h){const d=townPadDistance(x,z);return d<64?mix(0,h,smooth(d/64)):h}
 // Sparse connected roads. Old grid endpoints are exact, so existing routes
 // remain unchanged. Junctions are split at every road crossing.
 const lines=[
@@ -79,17 +75,29 @@ const lines=[
 ];
 const key=p=>p.x+','+p.z,nodeMap=new Map(),edgeList=[];
 function node(a){const p={x:a[0],z:a[1]};if(!nodeMap.has(key(p)))nodeMap.set(key(p),Object.freeze(p));return nodeMap.get(key(p))}
-for(const line of lines)for(let i=1;i<line.length;i++){const a=node(line[i-1]),b=node(line[i]);edgeList.push(Object.freeze([a,b]))}
+// Split existing through roads at the local street junction; no duplicate edges.
+const shortcuts=TOWN_STREETS.filter(a=>a[0][0]===a[1][0]&&a[0][1]!==a[1][1]),junctions=shortcuts.map(a=>a[1]);
+const addEdge=(a,b)=>{a=node(a);b=node(b);if(!edgeList.some(([p,q])=>key(p)===key(a)&&key(q)===key(b)||key(q)===key(a)&&key(p)===key(b)))edgeList.push(Object.freeze([a,b]))};
+for(const line of lines)for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],dx=b[0]-a[0],dz=b[1]-a[1];const hits=junctions.filter(q=>Math.abs((q[0]-a[0])*dz-(q[1]-a[1])*dx)<.001&&q[0]>=Math.min(a[0],b[0])&&q[0]<=Math.max(a[0],b[0])&&q[1]>=Math.min(a[1],b[1])&&q[1]<=Math.max(a[1],b[1])&&q.join(',')!==a.join(',')&&q.join(',')!==b.join(',')).sort((q,r)=>Math.hypot(q[0]-a[0],q[1]-a[1])-Math.hypot(r[0]-a[0],r[1]-a[1]));const pieces=[a,...hits,b];for(let j=1;j<pieces.length;j++)addEdge(pieces[j-1],pieces[j])}
+for(const line of TOWN_STREETS)for(let i=1;i<line.length;i++){const [a,b]=[line[i-1],line[i]];const along=edgeList.some(([p,q])=>p.x===a[0]&&q.x===a[0]&&a[0]===b[0]&&Math.min(p.z,q.z)<=Math.min(a[1],b[1])&&Math.max(p.z,q.z)>=Math.max(a[1],b[1]));if(!along)addEdge(a,b)}
 export const COUNTY_ROADS=Object.freeze({nodes:Object.freeze([...nodeMap.values()]),edges:Object.freeze(edgeList)});
 const roadBuckets=new Map(),BUCKET=88;
-for(const [a,b] of COUNTY_ROADS.edges){const h1=airfieldAt(a.x,a.z)?0:Math.max(0,naturalHeight(a.x,a.z)),h2=airfieldAt(b.x,b.z)?0:Math.max(0,naturalHeight(b.x,b.z)),e={a,b,h1,h2};for(let x=Math.floor((Math.min(a.x,b.x)-26)/BUCKET);x<=Math.floor((Math.max(a.x,b.x)+26)/BUCKET);x++)for(let z=Math.floor((Math.min(a.z,b.z)-26)/BUCKET);z<=Math.floor((Math.max(a.z,b.z)+26)/BUCKET);z++){const k=x+','+z;if(!roadBuckets.has(k))roadBuckets.set(k,[]);roadBuckets.get(k).push(e)}}
+for(const [a,b] of COUNTY_ROADS.edges){const h1=airfieldAt(a.x,a.z)?0:Math.max(0,gradedHeight(a.x,a.z,naturalHeight(a.x,a.z))),h2=airfieldAt(b.x,b.z)?0:Math.max(0,gradedHeight(b.x,b.z,naturalHeight(b.x,b.z))),e={a,b,h1,h2};for(let x=Math.floor((Math.min(a.x,b.x)-26)/BUCKET);x<=Math.floor((Math.max(a.x,b.x)+26)/BUCKET);x++)for(let z=Math.floor((Math.min(a.z,b.z)-26)/BUCKET);z<=Math.floor((Math.max(a.z,b.z)+26)/BUCKET);z++){const k=x+','+z;if(!roadBuckets.has(k))roadBuckets.set(k,[]);roadBuckets.get(k).push(e)}}
 export function nearestCountyRoad(x,z){let best=null;for(const e of roadBuckets.get(Math.floor(x/BUCKET)+','+Math.floor(z/BUCKET))||[]){const dx=e.b.x-e.a.x,dz=e.b.z-e.a.z,t=clamp(((x-e.a.x)*dx+(z-e.a.z)*dz)/(dx*dx+dz*dz),0,1),qx=e.a.x+dx*t,qz=e.a.z+dz*t,d=Math.hypot(x-qx,z-qz);if(!best||d<best.distance)best={distance:d,x:qx,z:qz,height:mix(e.h1,e.h2,t),edge:e}}return best}
-function rawHeight(x,z){const c=countyAt(x,z),island=islandRegion(x,z);if(c!==A&&c!==V)return z>166?Math.max(-8,-(z-166)*.092):0;let h=naturalHeight(x,z,c);for(const f of COUNTY_FACILITIES){const d=Math.max(Math.abs(x-f.x)-f.w/2,Math.abs(z-f.z)-f.d/2,0);if(d<12)h=mix(f.padY,h,smooth(d/12))}for(const f of AIRFIELDS){const d=padDistance(f,x,z);if(d<22)h=mix(f.elevation,h,smooth(d/22))}
+function rawHeight(x,z){const c=countyAt(x,z),island=islandRegion(x,z);if(c!==A&&c!==V)return z>166?Math.max(-8,-(z-166)*.092):0;let h=naturalHeight(x,z,c);for(const f of COUNTY_FACILITIES){if(f.authored)continue;const d=Math.max(Math.abs(x-f.x)-f.w/2,Math.abs(z-f.z)-f.d/2,0);if(d<12)h=mix(f.padY,h,smooth(d/12))}for(const f of AIRFIELDS){const d=padDistance(f,x,z);if(d<22)h=mix(f.elevation,h,smooth(d/22))}
  const road=nearestCountyRoad(x,z);if(road&&road.distance<26&&(z<=166||island))h=mix(road.height,h,smooth((road.distance-6)/20));
  // runway terminal pads remain exactly flat including under their road access.
+ h=gradedHeight(x,z,h);
  if(airfieldAt(x,z))h=0;
  if(island){const pd=resortPadDistance(x,z);if(pd<10)h=mix(0,h,smooth(pd/10));}
- if(!island&&z<=166)h*=smooth((c===V?V.maxX-x:A.maxZ-z)/30);return h}
+ if(!island&&z<=166){
+  if(c===V)h*=smooth((V.maxX-x)/30);
+  else if(x>=V.maxX)h*=smooth((A.maxZ-z)/30);
+  // Fade into real beaches/seabed at the continental edge, not a collision plane.
+  // Existing roads end at least 70m inside the boundary and remain on dry land.
+  const shoreDistance=Math.min(x-MAP_BOUNDS.minX,c===A?Math.min(z-MAP_BOUNDS.minZ,MAP_BOUNDS.maxX-x):Infinity);
+  if(shoreDistance<48)h=mix(-8,h,smooth(shoreDistance/48));
+ }return h}
 
 export function tileAt(x,z){const c=tileRegion(x,z);if(c!==V&&c!==A&&c!==ISLAND)return null;const maxZ=c===V?COAST_END:c.maxZ,ix=Math.min(Math.floor((c.maxX-c.minX-.001)/TILE_SIZE),Math.floor((x-c.minX)/TILE_SIZE)),iz=Math.min(Math.floor((maxZ-c.minZ-.001)/TILE_SIZE),Math.floor((z-c.minZ)/TILE_SIZE));if(ix<0||iz<0)return null;const minX=c.minX+ix*TILE_SIZE,minZ=c.minZ+iz*TILE_SIZE;return{id:c.id+':'+ix+','+iz,county:c===ISLAND?'verdant':c.id,ix,iz,minX,minZ,maxX:Math.min(c.maxX,minX+TILE_SIZE),maxZ:Math.min(maxZ,minZ+TILE_SIZE)}}
 const heightCache=new Map();
@@ -100,20 +108,20 @@ export function heightTile(tile){let old=heightCache.get(tile.id);if(old)return 
 // This triangular interpolation is exactly the mesh topology used by renderer.
 export function heightAt(x,z){const tile=tileAt(x,z);if(!tile)return 0;const q=heightTile(tile),u=clamp((x-q.minX)/q.dx,0,q.nx),v=clamp((z-q.minZ)/q.dz,0,q.nz),i=Math.min(q.nx-1,Math.floor(u)),j=Math.min(q.nz-1,Math.floor(v)),a=u-i,b=v-j,k=j*(q.nx+1)+i,h=q.h,h00=h[k],h10=h[k+1],h01=h[k+q.nx+1],h11=h[k+q.nx+2];return a+b<=1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}
 export function waterDepthAt(x,z){return inExpansion(x,z)?Math.max(0,WATER_LEVEL-heightAt(x,z)):0}
-export function biomeAt(x,z){const c=countyAt(x,z);if(!c)return null;if(c===COUNTIES[0])return z>166?'coast':'city';if(airfieldAt(x,z,5))return 'airport';if(islandRegion(x,z))return waterDepthAt(x,z)>.12||isResortBeach(x,z)?'coast':'grassland';if(c===V&&z>145)return 'coast';if(c===V&&ell(x,z,LAKE)<1.07&&waterDepthAt(x,z)>.12)return 'lake';if(c===V&&ell(x,z,WETLAND)<1.3)return 'wetland';if(COUNTY_POINTS.some(p=>Math.hypot(x-p.x,z-p.z)<55&&p.type.includes('town')))return 'county-town';if(c===A)return naturalHeight(x,z,c)>26?'mountain':'desert';return naturalHeight(x,z,c)>12?'mountain':noise(x,z,160)>.50?'forest':'grassland'}
+export function biomeAt(x,z){const c=countyAt(x,z);if(!c)return null;if(c===COUNTIES[0])return z>166?'coast':'city';if(airfieldAt(x,z,5))return 'airport';if(islandRegion(x,z))return waterDepthAt(x,z)>.12||isResortBeach(x,z)?'coast':'grassland';if(c===V&&z>145)return 'coast';if(c===V&&ell(x,z,LAKE)<1.07&&waterDepthAt(x,z)>.12)return 'lake';if(c===V&&ell(x,z,WETLAND)<1.3)return 'wetland';if(townAt(x,z))return 'county-town';if(c===A)return naturalHeight(x,z,c)>26?'mountain':'desert';return naturalHeight(x,z,c)>12?'mountain':noise(x,z,160)>.50?'forest':'grassland'}
 export const BIOME_COLORS=Object.freeze({forest:'#355e3e',grassland:'#70814c',wetland:'#637c58',lake:'#537e8b',desert:'#c4a16d',mountain:'#867c70',coast:'#b7ae78','county-town':'#8c8a73',airport:'#898e86',city:'#536b68'});
 // Coarse cartographic overview avoids allocating heightfield tiles at boot.
-export function overviewColorAt(x,z){const c=countyAt(x,z);if(c!==V&&c!==A)return null;const h=rawHeight(x,z);if(h<WATER_LEVEL-.12)return '#487d92';if(airfieldAt(x,z,5))return BIOME_COLORS.airport;if(islandRegion(x,z))return BIOME_COLORS[isResortBeach(x,z)?'coast':'grassland'];if(c===V&&z>145)return BIOME_COLORS.coast;if(c===V&&ell(x,z,WETLAND)<1.3)return BIOME_COLORS.wetland;if(COUNTY_POINTS.some(p=>Math.hypot(x-p.x,z-p.z)<55&&p.type.includes('town')))return BIOME_COLORS['county-town'];if(c===A)return BIOME_COLORS[h>26?'mountain':'desert'];return BIOME_COLORS[h>12?'mountain':noise(x,z,160)>.50?'forest':'grassland']}
+export function overviewColorAt(x,z){const c=countyAt(x,z);if(c!==V&&c!==A)return null;const h=rawHeight(x,z);if(h<WATER_LEVEL-.12)return '#487d92';if(airfieldAt(x,z,5))return BIOME_COLORS.airport;if(islandRegion(x,z))return BIOME_COLORS[isResortBeach(x,z)?'coast':'grassland'];if(c===V&&z>145)return BIOME_COLORS.coast;if(c===V&&ell(x,z,WETLAND)<1.3)return BIOME_COLORS.wetland;if(townAt(x,z))return BIOME_COLORS['county-town'];if(c===A)return BIOME_COLORS[h>26?'mountain':'desert'];return BIOME_COLORS[h>12?'mountain':noise(x,z,160)>.50?'forest':'grassland']}
 const featureCache=new Map();
 export function features(tile){let old=featureCache.get(tile.id);if(old)return old;const out=[],w=tile.maxX-tile.minX,d=tile.maxZ-tile.minZ;
  for(let i=0;i<36;i++){const x=tile.minX+2+hash(tile.ix,tile.iz,i+19)*Math.max(0,w-4),z=tile.minZ+2+hash(tile.iz,tile.ix,i+87)*Math.max(0,d-4),biome=biomeAt(x,z),h=heightAt(x,z),r=hash(tile.ix+40,tile.iz-20,i+7),road=nearestCountyRoad(x,z);
-  if(h<WATER_LEVEL+.18||islandRegion(x,z)&&(resortPadDistance(x,z)<8||isResortBeach(x,z))||road?.distance<11||airfieldAt(x,z,9)||COUNTY_POINTS.some(p=>gap({x,z},p)<37))continue;
+  if(h<WATER_LEVEL+.18||islandRegion(x,z)&&(resortPadDistance(x,z)<8||isResortBeach(x,z))||road?.distance<11||airfieldAt(x,z,9)||townAt(x,z,3)||COUNTY_POINTS.some(p=>gap({x,z},p)<37))continue;
   let type;if(biome==='forest')type=r<.55?'tree':r<.82?'grass':'rock';else if(biome==='grassland'||biome==='county-town')type=r<.78?'grass':r<.91?'tree':'rock';else if(biome==='wetland'||biome==='coast')type=r<.84?'reeds':'tree';else type=r<.38?'cactus':r<.65?'rock':r<.79?'scrub':null;
   if(type)out.push({id:tile.id+'-'+i,type,x,z,y:h,scale:.65+hash(tile.iz,tile.ix,i+199)*1.15,block:type==='tree'?.36:type==='rock'?.64:type==='cactus'?.27:0})
  }
  old=out;featureCache.set(tile.id,old);return old
 }
-export function featureBlocked(x,z,r=.5){const tile=tileAt(x,z);if(!tile)return false;if(COUNTY_FACILITIES.some(f=>f.solid&&Math.abs(x-f.x)<f.w/2+r&&Math.abs(z-f.z)<f.d/2+r))return true;const h=heightAt(x,z);if(waterDepthAt(x,z)<=.12){const sx=Math.abs(heightAt(x+1.2,z)-heightAt(x-1.2,z))/2.4,sz=Math.abs(heightAt(x,z+1.2)-heightAt(x,z-1.2))/2.4;if(Math.hypot(sx,sz)>.94)return true}
+export function featureBlocked(x,z,r=.5){const tile=tileAt(x,z);if(!tile)return false;if(COUNTY_FACILITIES.some(f=>f.solid&&Math.abs(x-f.x)<f.w/2+r&&Math.abs(z-f.z)<f.d/2+r))return true;// A slope is traversable ground, not an invisible wall. Real props/buildings below remain solid.
  const seen=new Set();for(const dx of [-1,0,1])for(const dz of [-1,0,1]){const t=tileAt(x+dx*(r+1),z+dz*(r+1));if(t&&!seen.has(t.id)){seen.add(t.id);if(features(t).some(f=>f.block&&Math.hypot(f.x-x,f.z-z)<f.block*f.scale+r))return true}}
  return false
 }
@@ -121,7 +129,7 @@ export function nearTiles(p,r=185,limit=20){const out=[];for(const c of [V,A,ISL
  out.sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id));return out.slice(0,limit)
 }
 const shoreCache=new Map();
-export function shoreAt(x,z){if(!inExpansion(x,z))return null;if(waterDepthAt(x,z)<=.12&&!featureBlocked(x,z,.5))return{x,z};const key=Math.floor(x/12)+','+Math.floor(z/12),cached=shoreCache.get(key);if(cached)return cached;
+export function shoreAt(x,z){if(!valid(x,z))return null;if(inExpansion(x,z)&&waterDepthAt(x,z)<=.12&&!featureBlocked(x,z,.5))return{x,z};const key=Math.floor(x/12)+','+Math.floor(z/12),cached=shoreCache.get(key);if(cached)return cached;
  let found=null;for(let r=4;r<=240&&!found;r+=4)for(let i=0;i<24;i++){const a=i*Math.PI/12,q={x:x+Math.cos(a)*r,z:z+Math.sin(a)*r};if(inWorld(q.x,q.z)&&inExpansion(q.x,q.z)&&waterDepthAt(q.x,q.z)<=.06&&!featureBlocked(q.x,q.z,.55)){found=q;break}}
  if(found){shoreCache.set(key,found);if(shoreCache.size>48)shoreCache.delete(shoreCache.keys().next().value)}return found
 }

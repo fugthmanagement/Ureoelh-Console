@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC0-1.0",
-  "source": "Freesound public playable previews; no music or external runtime fetches.",
+  "source": "CC0 Freesound field recordings and original designed game effects; no runtime external fetches or music.",
   "files": [
     {
       "name": "car-idle",
@@ -208,6 +208,57 @@
       "loop": true,
       "changes": "Public playable HQ preview; selected excerpt, downmixed to mono, amplitude adjusted, seam crossfaded for game loop, compressed for local game playback.",
       "additionalCredit": "Original CC0 Police Siren Yelp by MultiMax2121, as credited on egomassive source page."
+    },
+    {
+      "name": "siren-wail",
+      "title": "Original siren wail",
+      "author": "Maverick City original synthesized effect",
+      "sourcePage": null,
+      "downloadUrl": null,
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceDuration": 8.0,
+      "sourceBytes": null,
+      "file": "siren-wail.mp3",
+      "duration": 8.0,
+      "bytes": 97244,
+      "sha256": "318c07a8e2d66b1b12eac8a56c412844cff4a98fa752cb89a8f1085b12270751",
+      "loop": true,
+      "changes": "Procedural original game sound effect; whole continuous multicycle sweep with anti-click endpoints."
+    },
+    {
+      "name": "siren-urgent",
+      "title": "Original siren urgent",
+      "author": "Maverick City original synthesized effect",
+      "sourcePage": null,
+      "downloadUrl": null,
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceDuration": 4.0,
+      "sourceBytes": null,
+      "file": "siren-urgent.mp3",
+      "duration": 4.0,
+      "bytes": 49292,
+      "sha256": "a8b2fc01e3212a8d5943ed8f03ffe6721eb72b2df6839ad5dd5266a364c6fdad",
+      "loop": true,
+      "changes": "Procedural original game sound effect; whole continuous multicycle sweep with anti-click endpoints."
+    },
+    {
+      "name": "bee-buzz",
+      "title": "Original designed honeybee swarm loop",
+      "author": "Maverick City original procedural sound",
+      "sourcePage": null,
+      "downloadUrl": null,
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceDuration": 8,
+      "sourceBytes": 13279,
+      "file": "bee-buzz.mp3",
+      "duration": 8,
+      "bytes": 13279,
+      "sha256": "334f96158cbce28a4871976bceef3a7b002af2fd3de31ca13b72eee86107757d",
+      "loop": true,
+      "changes": "Original synthesized sound effect from independent periodic flutter voices; no external source or music."
     }
   ]
 }

@@ -1,7 +1,7 @@
 // Separate explicit smartphone radio and locally bundled CC0 game sound effects.
-import {G,say,save} from './city3d.js?v=312';
-import './city-devices.js?v=312';
-import {createWorldSfx,worldSoundPlan,distanceGain,categoryLevel} from './city-sfx.js?v=312';
+import {G,say,save} from './city3d.js?v=313';
+import './city-devices.js?v=313';
+import {createWorldSfx,worldSoundPlan,distanceGain,categoryLevel} from './city-sfx.js?v=313';
 const BASE='./audio/maverick-city/',CACHE='maverick-city-radio-v1',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let sceneMode='menu',tracks=[],index=0,unlocked=false,musicRequested=false,ctx=null,master=null,sfxGain=null,loading=false,lastMaster=-1,lastSfx=-1,fallbackVoices=0;
 const audio=new Audio();audio.preload='none';audio.loop=false;audio.volume=.7;

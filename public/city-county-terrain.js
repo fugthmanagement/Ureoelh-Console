@@ -1,9 +1,9 @@
 // Streamed county ground, road ribbons and procedural instanced vegetation.
 // A shared fixed-resolution heightfield backs physics and rendered triangles.
 import * as T from './vendor/three.module.js';
-import {createCountyScenery} from './city-county-scenery.js?v=312';
-import {visualGround} from './city-county-scenery-core.js?v=312';
-import {COUNTIES,MAP_BOUNDS,ISLAND,AIRFIELDS,COUNTY_POINTS,COUNTY_FACILITIES,COUNTY_ROADS,WATER_LEVEL,BIOME_COLORS,countyAt,inExpansion,biomeAt,heightAt,heightTile,waterDepthAt,featureBlocked,features,tileAt,nearTiles,shoreAt,nearestCountyRoad,overviewColorAt} from './city-county-terrain-core.js?v=312';
+import {createCountyScenery} from './city-county-scenery.js?v=313';
+import {visualGround} from './city-county-scenery-core.js?v=313';
+import {COUNTIES,MAP_BOUNDS,ISLAND,AIRFIELDS,COUNTY_POINTS,COUNTY_FACILITIES,COUNTY_ROADS,WATER_LEVEL,BIOME_COLORS,countyAt,inExpansion,biomeAt,heightAt,heightTile,waterDepthAt,featureBlocked,features,tileAt,nearTiles,shoreAt,nearestCountyRoad,overviewColorAt} from './city-county-terrain-core.js?v=313';
 const MAX_ACTIVE=20,MAX_CACHE=24;
 const tileColor=new Map(Object.entries(BIOME_COLORS).map(([k,v])=>[k,new T.Color(v)]));
 const geometry={trunk:new T.CylinderGeometry(.24,.34,1,5),pine:new T.ConeGeometry(1,1,6),grass:new T.ConeGeometry(.28,1,3),rock:new T.IcosahedronGeometry(.6,0),leaf:new T.IcosahedronGeometry(1,0),cactus:new T.CylinderGeometry(.19,.22,1,6),cube:new T.BoxGeometry(1,1,1),roof:new T.ConeGeometry(1,1,4)};
@@ -29,7 +29,7 @@ function makeTile(tile){
  for(let j=0;j<=q.nz;j++)for(let i=0;i<=q.nx;i++){const x=q.minX+i*q.dx,z=q.minZ+j*q.dz,h=q.h[j*(q.nx+1)+i];pos.push(x,h,z);uv.push(x/7,z/7);const biome=biomeAt(x-.00001,z-.00001)||'grassland',i0=Math.max(0,i-1),i1=Math.min(q.nx,i+1),j0=Math.max(0,j-1),j1=Math.min(q.nz,j+1),sx=(q.h[j*(q.nx+1)+i1]-q.h[j*(q.nx+1)+i0])/Math.max(.01,(i1-i0)*q.dx),sz=(q.h[j1*(q.nx+1)+i]-q.h[j0*(q.nx+1)+i])/Math.max(.01,(j1-j0)*q.dz),tone=visualGround(x,z,biome,Math.hypot(sx,sz));color.copy(tileColor.get(biome)||tileColor.get('grassland')).lerp(meadowColor,tone.meadow*.62).lerp(stoneColor,tone.dry*.45).multiplyScalar(tone.brightness);if(h<WATER_LEVEL&&z<166){inlandWet=true;color.lerp(wetColor,.38)}colors.push(color.r,color.g,color.b)}
  for(let z=0;z<q.nz;z++)for(let x=0;x<q.nx;x++){const a=z*(q.nx+1)+x,b=a+1,c=a+q.nx+1,d=c+1;idx.push(a,c,b,b,c,d)}
  const groundGeo=ownedGeometry(pos,idx,colors);groundGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const ground=new T.Mesh(groundGeo,material.ground);ground.name='Heightfield ground';ground.receiveShadow=true;group.add(ground);
- if(inlandWet){const maxZ=Math.min(166,tile.maxZ),geom=new T.PlaneGeometry(tile.maxX-tile.minX,maxZ-tile.minZ);geom.userData.countyOwned=true;const water=new T.Mesh(geom,material.water);water.name='Inland water';water.rotation.x=-Math.PI/2;water.position.set((tile.minX+tile.maxX)/2,WATER_LEVEL,(tile.minZ+maxZ)/2);group.add(water)}
+ // Shared world water plane covers inland basins and all coastal edges.
  const pieces=roadPieces.get(tile.id)||[];if(pieces.length){const p=[],i=[],m=[],mi=[];for(const e of pieces){strip(e,12,0,.065,p,i);if(e.mark)strip(e,.15,0,.085,m,mi);strip(e,.11,5.4,.085,m,mi);strip(e,.11,-5.4,.085,m,mi)}
   const road=new T.Mesh(ownedGeometry(p,i),material.road);road.material.side=T.DoubleSide;road.name='County road';group.add(road);const marks=new T.Mesh(ownedGeometry(m,mi),material.mark);marks.material.side=T.DoubleSide;marks.name='Road markings';group.add(marks)}
  const f=features(tile),buckets=new Map();const add=(type,entry)=>{if(!buckets.has(type))buckets.set(type,[]);buckets.get(type).push(entry)};
@@ -37,7 +37,7 @@ function makeTile(tile){
   else if(a.type==='rock')add('rock',{...a,y:y+.42*s,scale:[1.2*s,.7*s,s],color:'#918879'});
   else if(a.type==='cactus'){if(tile.county==='verdant'){/* The existing mountain feature collider doubles as a small conifer trunk in the green county. */add('trunk',{...a,y:y+1.05*s,scale:[.65*s,2.1*s,.65*s],color:'#67523d'});add('pine',{...a,y:y+2.35*s,scale:[.82*s,2.7*s,.82*s],color:'#456c43'})}else{add('cactus',{...a,y:y+.9*s,scale:[s,1.8*s,s],color:'#66854d'});add('cactus',{...a,x:a.x+.28*s,y:y+1.15*s,scale:[.54*s,.72*s,.54*s],color:'#789459'})}}}
  const obj=new T.Object3D(),c=new T.Color();for(const [kind,list] of buckets){const m=new T.InstancedMesh(geometry[kind.replace('Detail','')],material.vegetation,list.length);m.name='County '+kind+' instances';m.userData.detail=kind.endsWith('Detail');for(const [i,a] of list.entries()){obj.position.set(a.x,a.y,a.z);obj.rotation.set(0,Math.sin(a.x*1.7+a.z)*Math.PI,0);obj.scale.set(...a.scale);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);m.setColorAt(i,c.set(a.color))}m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();group.add(m)}
- const structures=COUNTY_FACILITIES.filter(f=>f.x>=tile.minX&&f.x<tile.maxX&&f.z>=tile.minZ&&f.z<tile.maxZ);const boxes=[];
+ const structures=COUNTY_FACILITIES.filter(f=>!f.authored&&f.x>=tile.minX&&f.x<tile.maxX&&f.z>=tile.minZ&&f.z<tile.maxZ);const boxes=[];
  for(const f of structures){const y=heightAt(f.x,f.z);if(f.solid){boxes.push({x:f.x,y:y+f.h/2,z:f.z,w:f.w,h:f.h,d:f.d,c:f.color},{x:f.x,y:y+f.h+.19,z:f.z,w:f.w+.7,h:.38,d:f.d+.7,c:'#555e56'},{x:f.x,y:y+1.13,z:f.z+f.d/2+.035,w:1.7,h:2.26,d:.08,c:'#465650'});for(const s of [-1,1])boxes.push({x:f.x+s*f.w*.28,y:y+2.45,z:f.z+f.d/2+.06,w:1.7,h:1.24,d:.09,c:'#71999e'})}
   else{boxes.push({x:f.x,y:y+2.8,z:f.z,w:f.w+.5,h:.30,d:f.d+.5,c:'#7e7461'});for(const dx of [-.4,.4])for(const dz of [-.4,.4])boxes.push({x:f.x+dx*f.w,y:y+1.4,z:f.z+dz*f.d,w:.18,h:2.8,d:.18,c:'#7f7460'})}}
  if(boxes.length){const m=new T.InstancedMesh(geometry.cube,material.structure,boxes.length);m.name='County roadside facilities';for(const [i,a] of boxes.entries()){obj.position.set(a.x,a.y,a.z);obj.rotation.set(0,0,0);obj.scale.set(a.w,a.h,a.d);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);m.setColorAt(i,c.set(a.c))}m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();group.add(m)}
@@ -50,7 +50,9 @@ export function createCountyTerrain(scene){
  function update(p,{sealed=false,radius=185,pressure=0,quality='High',heading=null,scenerySealed=false}={}){
   if(!p||!Number.isFinite(p.x+p.z))return;focus={x:p.x,z:p.z};const wanted=sealed?[]:nearTiles(p,radius,MAX_ACTIVE),ids=new Set(wanted.map(q=>q.id));
   for(const id of [...active])if(!ids.has(id)){cache.get(id)?.removeFromParent();active.delete(id)}
-  const under=!sealed&&tileAt(p.x,p.z);if(under&&!active.has(under.id))attach(under);
+  // Close-contact geometry is synchronous even while detailed distant tiles catch up.
+  // A vehicle crossing a tile corner must never collide with a rock before its mesh exists.
+  if(!sealed){for(const tile of wanted)if(tile.d<8&&!active.has(tile.id))attach(tile)}
   let budget=2;for(const tile of wanted){if(active.has(tile.id)){const item=cache.get(tile.id);if(item)for(const child of item.children)if(child.userData.detail)child.visible=tile.d<Math.max(24,76-14*pressure);continue}if(budget-->0){const item=attach(tile);for(const child of item.children)if(child.userData.detail)child.visible=tile.d<Math.max(24,76-14*pressure)}}
   scenery.update(p,{sealed:sealed||scenerySealed,pressure,quality,heading,activeTiles:active});
   while(cache.size>MAX_CACHE){const id=[...cache.keys()].find(k=>!active.has(k));if(!id)break;dispose(cache.get(id));cache.delete(id);evicted++}

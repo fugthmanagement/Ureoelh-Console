@@ -1,11 +1,12 @@
 // The East Side (projects + suburbs), swimming, street crowds, traffic that hits, better cars and chop customization.
 import * as T from './vendor/three.module.js';
-import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=312';
-import {createResort} from './city-resort.js?v=312';
-import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=312';
-import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=312';
-import {cars,spawnCar,leave} from './city-cars.js?v=312';
-import {POP,DISTRICT_CENTERS} from './city-population.js?v=312';
+import {mergeRoads,COUNTIES,COUNTY_POINTS} from './city-county-terrain-core.js?v=313';
+import {createCountyTowns} from './city-county-towns.js?v=313';
+import {createResort} from './city-resort.js?v=313';
+import {PROJECT,createProjectFacade,parkingColliders} from './city-home-project.js?v=313';
+import {G,PLACES,solids,buildings,person,walk,move,say,save,panel} from './city3d.js?v=313';
+import {cars,spawnCar,leave} from './city-cars.js?v=313';
+import {POP,DISTRICT_CENTERS} from './city-population.js?v=313';
 const HALF=166,unit=new T.BoxGeometry(1,1,1),mats={},pick=a=>a[Math.random()*a.length|0];
 const mat=(c,glow)=>mats[c+(glow||'')]||=new T.MeshStandardMaterial({color:c,roughness:.6,...(glow?{emissive:c,emissiveIntensity:.8}:{})});
 const bx=(p,c,x,y,z,sx,sy,sz,glow)=>{const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
@@ -77,7 +78,7 @@ const boroughs=[
  {name:'Marina Beach',x:352,z:154,biome:'coast',note:'Beachside promenade and seaside cafes'}];
 G.neighborhoods.push(...boroughs);
 const districtFor=(x,z)=>boroughs.reduce((a,b)=>Math.hypot(x-a.x,z-a.z)<=Math.hypot(x-b.x,z-b.z)?a:b);
-G.worldDistrictAt=(x,z)=>{const c=G.countyTerrain?.countyAt(x,z);if(c&&c.id!=='maverick'){const p=COUNTY_POINTS.filter(q=>q.county===c.id).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return {...c,name:p&&Math.hypot(p.x-x,p.z-z)<80?p.name:c.name,county:c.name,biome:G.countyTerrain.biomeAt(x,z)}}return z<-166||x<-342||z>=150?districtFor(x,z):null};
+G.worldDistrictAt=(x,z)=>{const c=G.countyTerrain?.countyAt(x,z);if(c&&c.id!=='maverick'){const p=COUNTY_POINTS.filter(q=>q.county===c.id).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return {...c,name:G.countyTowns?.townAt(x,z,10)?.name||(p&&Math.hypot(p.x-x,p.z-z)<80?p.name:c.name),county:c.name,biome:G.countyTerrain.biomeAt(x,z)}}return z<-166||x<-342||z>=150?districtFor(x,z):null};
 const businesses=[['Market','grocery'],['Coffee House','cafe'],['Medical Clinic','clinic'],['Auto Service','repair'],['Pharmacy','pharmacy'],['Bookshop','bookstore'],['Clothing Co.','clothing'],['Office Suites','office'],['Kitchen','restaurant'],['Fitness Club','gym'],['Hardware','hardware'],['Beach Cafe','beach'],['Fresh Market','market'],['Hotel','hotel'],['Gallery','gallery'],['Pawn & Trade','pawn'],['Hair Studio','salon']];
 const hash=(a,b,k=0)=>((Math.imul(a+31,73856093)^Math.imul(b+53,19349663)^Math.imul(k+11,83492791))>>>0)/4294967296;
 const parkColors={woods:'#3e5d41',park:'#627e49',residential:'#68765b',urban:'#747d82',commercial:'#82817b',industrial:'#6c6e68',coast:'#bda580'};
@@ -153,6 +154,7 @@ for(const d of boroughs.filter(b=>b.biome==='woods'||b.biome==='park')){
 }
 // Append stable resort lots after legacy IDs; regular business/habitat systems own them.
 createResort({G,buildings,solids,person,walk,move,say,panel,save});
+createCountyTowns({G,buildings,solids,person,walk,move});
 // Address records are stable, data-only and available to GPS/phone/map consumers.
 const streets=['Maple Avenue','Union Street','Foundry Drive','Cedar Avenue','Harbor Road','Elm Street','Civic Way','Broadway','East Avenue','Vista Drive','Juniper Road','Park Place','Linden Street','West Avenue','Lake Drive','Grove Avenue','Market Road','Crown Street'];const westStreets=['Pacific Highway','Pine Road','Cypress Avenue','Sunset Drive','Meadow Way','Fairview Road','Willow Avenue'];
 for(const b of buildings){const i=Math.max(0,Math.min(streets.length-1,Math.round((b.x+330)/44)));b.street??=b.x<-342?westStreets[Math.max(0,Math.min(westStreets.length-1,Math.floor((b.x+650)/44)))]:streets[i];b.houseNumber??=b.z<-166?2000+Math.round((b.z+562)*4)+Math.abs(Math.round((b.x+342)%44)):Math.round((b.z+180)*4)+Math.round((b.x+342)%44);b.address??=b.houseNumber+' '+b.street;b.district??=b.x>166?'Eastside':b.x<22?'Old Town':'Downtown';b.name??=b.kind==='store'?'Local business':b.kind==='apartment'?'Apartments':'Residence'}
@@ -177,7 +179,7 @@ function deriveType(b){if(b.businessType)return b.businessType;const n=b.name||'
 const branchTag=(r)=>r.ownership==='franchise'?'Independent franchise':r.ownership==='company'?'Company-owned branch':r.ownership==='flagship'?'Flagship':'Independent local business';
 function register({id,door,name,address,district,brand,businessType,building,placeId,ownership}){
  const owner=chooseOwner(district,door.x,door.z),brandId=brand?.id||id,kind=businessType||brand?.type||'market';
- if(ownership==='independent'&&building&&!building.specialId&&!building.resort){const personal=(owner?.name||'Local Proprietor').split(' ')[0],suffix={liquor:'Liquor Store',pawn:'Pawn & Trade',salon:'Hair Studio',grocery:'Fresh Market',market:'General Store',restaurant:'Kitchen',cafe:'Coffee House',pharmacy:'Pharmacy',bookstore:'Books',hardware:'Hardware',clothing:'Clothing',repair:'Auto Service',clinic:'Clinic',gallery:'Gallery',gym:'Fitness',hotel:'Inn',office:'Offices',beach:'Beach Cafe'}[kind]||hints[kind]||'Shop';name=`${personal}’s ${suffix} · ${district} ${building.houseNumber||building.id.split('-').at(-1)}`;building.name=name}
+ if(ownership==='independent'&&building&&!building.specialId&&!building.resort&&!building.countyTown){const personal=(owner?.name||'Local Proprietor').split(' ')[0],suffix={liquor:'Liquor Store',pawn:'Pawn & Trade',salon:'Hair Studio',grocery:'Fresh Market',market:'General Store',restaurant:'Kitchen',cafe:'Coffee House',pharmacy:'Pharmacy',bookstore:'Books',hardware:'Hardware',clothing:'Clothing',repair:'Auto Service',clinic:'Clinic',gallery:'Gallery',gym:'Fitness',hotel:'Inn',office:'Offices',beach:'Beach Cafe'}[kind]||hints[kind]||'Shop';name=`${personal}’s ${suffix} · ${district} ${building.houseNumber||building.id.split('-').at(-1)}`;building.name=name}
  const row={id,name,address,district,x:door.x,z:door.z,kind:'store',businessType:kind,category:hints[kind]||kind,brandId,brand:brand?.name||name,ownership,ownerId:owner?.id,ownerName:owner?.name||'Local proprietor',color:brand?.c||'#b7c3c8',icon:brand?.icon||'·',placeId,sector:brand?.sector||'retail'};
  row.ownershipLabel=branchTag(row);row.legalOwner=ownership==='company'||ownership==='flagship'?row.brand+' Holdings':row.ownerName;if(building){building.businessType=kind;building.business=row;building.branchId=id;building.ownerId=row.ownerId;building.ownerName=row.ownerName;}
  locations.push(row);byId.set(id,row);return row;
@@ -210,7 +212,7 @@ const schedules={
  'Foundry Quarter':['corner','burger','chop','fuel','ammo','first'],
  'Westwood':['corner','burger','sae','threads','first','meridian']
 };
-const safeLots=buildings.filter(b=>!b.specialId&&!b.parts.some(p=>reserved.has(p))&&b.h<23&&b.kind!=='courthouse'&&Math.hypot(b.x-308,b.z-39)>16&&!G.blocked(b.door.x,b.door.z,.52));
+const safeLots=buildings.filter(b=>!b.countyTown&&!b.specialId&&!b.parts.some(p=>reserved.has(p))&&b.h<23&&b.kind!=='courthouse'&&Math.hypot(b.x-308,b.z-39)>16&&!G.blocked(b.door.x,b.door.z,.52));
 for(const d of districtNames){
  const plan=schedules[d.name]||['corner','burger','threads','sae','harbor'],assigned=[];
  for(const [i,bid] of plan.entries()){

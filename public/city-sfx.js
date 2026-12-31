@@ -1,7 +1,8 @@
 // Locally bundled CC0 field recordings and designed game effects.
 // Music lives in city-audio's separate explicit smartphone player.
+import {activeSiren} from './city-siren-core.js?v=313';
 const BASE='./audio/maverick-sfx/';
-export const SFX_FILES=Object.freeze({'car-idle':['engine',true],'car-rev':['engine',true],motorbike:['engine',true],tyre:['engine',false],traffic:['ambient',true],'plane-engine':['engine',true],'plane-takeoff':['engine',false],'game-shot':['action',false],door:['action',false],footstep:['action',false],horn:['engine',false],siren:['ambient',true]});
+export const SFX_FILES=Object.freeze({'car-idle':['engine',true],'car-rev':['engine',true],motorbike:['engine',true],tyre:['engine',false],traffic:['ambient',true],'plane-engine':['engine',true],'plane-takeoff':['engine',false],'game-shot':['action',false],door:['action',false],footstep:['action',false],horn:['engine',false],siren:['ambient',true],'siren-wail':['ambient',true],'siren-urgent':['ambient',true],'bee-buzz':['ambient',true]});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 export function distanceGain(listener,source,range,min=1){if(!valid(listener)||!valid(source)||!Number.isFinite(range)||range<=0)return 0;const d=Math.hypot(listener.x-source.x,(listener.y||0)-(source.y||0),listener.z-source.z);return d>=range?0:(1-clamp((d-min)/Math.max(1,range-min),0,1))**2}
@@ -18,8 +19,9 @@ export function worldSoundPlan(G){
  if(bike)plan.push({key:'motorbike',file:'motorbike',gain:(bike===owner ? .21:distanceGain(listener,bike.g.position,55)*.15),rate:.85+clamp(speed(bike)/30,0,1)*.43});
  const nearby=cars.filter(c=>c!==owner&&c.g?.parent&&c.g.visible&&!c.dead&&moving(c)&&distanceGain(listener,c.g.position,105)>0).length;
  if(outdoor&&nearby>0)plan.push({key:'traffic',file:'traffic',gain:Math.min(.12,nearby*.018)*(owner ? .52:1),rate:1});
- const responders=[...(G.police?.cruisers||[]),...(G.emergencyServices?.vehicles||[])],siren=nearestAudible(listener,responders,120,c=>c.responding&&!c.out&&!c.parked&&c.service!=='Coroner'&&(c.service?['travel','transport'].includes(c.state):true));
- if(siren)plan.push({key:'siren',file:'siren',gain:.13*distanceGain(listener,siren.g.position,120)*(outdoor?1:.55),rate:1});
+ const siren=nearestAudible(listener,cars,120,c=>!!activeSiren(c));
+ if(siren)plan.unshift({key:'siren',file:activeSiren(siren).mode==='urgent'?'siren-urgent':'siren-wail',gain:.16*distanceGain(listener,siren.g.position,120)*(outdoor?1:.55),rate:1});
+ const buzz=G.wildlife?.buzzSource;if(outdoor&&valid(buzz))plan.push({key:'bee-buzz',file:'bee-buzz',gain:.13*distanceGain(listener,buzz,12),rate:1});
  const plane=G.airport?.audioState;if(plane?.active&&valid(plane.position)){const a=distanceGain(listener,plane.position,175);if(a>.003)plan.push({key:'plane',file:'plane-engine',gain:.17*a*(outdoor?1:.6),rate:plane.airborne?1.04:.90})}
  return plan
 }

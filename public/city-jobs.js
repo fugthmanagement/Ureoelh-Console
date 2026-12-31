@@ -1,9 +1,9 @@
-import {rentStatus,canFinishRent} from './city-rent-core.js?v=312';
+import {rentStatus,canFinishRent} from './city-rent-core.js?v=313';
 // Jewelry and bank heists, clubs, your crew, five story missions.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=312';
+import {G,PLACES,rooms,solids,person,walk,move,say,save,panel} from './city3d.js?v=313';
 import {createCrew} from './crew.js?v=3';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=312';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=313';
 const unit=new T.BoxGeometry(1,1,1),mats={},S=()=>G.s,HALF=166;
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* storefronts on the East Side */
@@ -69,7 +69,7 @@ function crewMissionRoute(m,p,dest,t){
  const blocked=(x,z,r)=>G.blocked(x,z,r)||G.isWater?.(x,z);
  if(G.los(p,dest)&&!blocked(dest.x,dest.z,.5)){delete m.route;return dest}
  if(p.x>=500||dest.x>=500)return p;
- if(crewGraphSource!==G.roadNetwork||!crewGraph){crewGraphSource=G.roadNetwork;crewGraph=pedestrianGraph(G.roadNetwork?.xs||[],G.roadNetwork?.zs||[],blocked)}
+ if(crewGraphSource!==G.roadNetwork||!crewGraph){crewGraphSource=G.roadNetwork;crewGraph=pedestrianGraph(G.roadNetwork?.xs||[],G.roadNetwork?.zs||[],blocked,G.roadNetwork)}
  let r=m.route;if(!r||Math.hypot(r.target.x-dest.x,r.target.z-dest.z)>5||(!r.path.length&&t>r.retry)){
   r=m.route={target:{x:dest.x,z:dest.z},path:sidewalkRoute(p,dest,crewGraph,blocked),retry:t+1.5}
  }

@@ -68,6 +68,10 @@ jobs:
       - run: node tests/city-county-terrain.mjs
       - run: node tests/city-wildlife-core.mjs
       - run: node tests/city-sfx-core.mjs
+      - run: node tests/city-dispatch-handoff.cjs
+      - run: node tests/city-siren-core.mjs
+      - run: node tests/city-county-towns.mjs
+      - run: node tests/city-rural-pedestrian.mjs
       - run: node tests/achievements.cjs
       - run: node tests/city-online-core.mjs
       - run: node tests/city-online-transport.mjs

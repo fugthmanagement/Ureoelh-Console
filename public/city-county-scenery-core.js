@@ -1,6 +1,7 @@
 // Deterministic cosmetic near-ground scenery. Heightfield, roads, collider and
 // biome registry stay authoritative; visual meadow patches don't alter physics.
-import {tileAt,biomeAt,heightAt,waterDepthAt,nearestCountyRoad,COUNTY_FACILITIES,airfieldAt,WATER_LEVEL} from './city-county-terrain-core.js?v=312';
+import {tileAt,biomeAt,heightAt,waterDepthAt,nearestCountyRoad,COUNTY_FACILITIES,airfieldAt,WATER_LEVEL} from './city-county-terrain-core.js?v=313';
+import {townAt} from './city-county-towns-core.js?v=313';
 export const CELL=12,CACHE_CAP=96;
 export const SCENERY_TIERS=Object.freeze([
  {radius:46,grass:840,flower:118,fern:100,reed:140,pad:34},
@@ -28,7 +29,7 @@ const palettes={
  pad:['#547d46','#73954c','#456f44']
 };
 const pick=(a,r)=>a[Math.min(a.length-1,Math.floor(r*a.length))];
-function facilityClear(x,z){return !COUNTY_FACILITIES.some(f=>Math.abs(x-f.x)<f.w/2+1.8&&Math.abs(z-f.z)<f.d/2+1.8)}
+function facilityClear(x,z){return !townAt(x,z,1)&&!COUNTY_FACILITIES.some(f=>Math.abs(x-f.x)<f.w/2+1.8&&Math.abs(z-f.z)<f.d/2+1.8)}
 export function generateScenicCell(ix,iz){
  const out=[];
  for(let k=0;k<3;k++){

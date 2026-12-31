@@ -1,8 +1,13 @@
 {
-  "patch": "34.2",
-  "updated": "2026-12-30T22:40:17.834521Z",
+  "patch": "34.3",
+  "updated": "2026-12-31T05:07:41.784326Z",
   "branch": "main",
   "notes": [
+    "Maverick City 34.3: open off-road Ashen County, removed phantom slope barriers, filled northwest land, visible coastal transition and vehicle world-position terrain streaming; real scenery collision remains.",
+    "Eight named rural towns with 64 registered buildings, including 16 apartments and eight repair sites, usable shops, local roads and county/biome map legend.",
+    "Wildlife varies by biome, with fewer snakes, responsive snake encounters and tiny hive bees with original positional buzz.",
+    "Purposeful reusable emergency sirens, traffic yield behavior, regional law departments and fictional jurisdiction handoffs; SWAT and federal tiers replace routine military deployment.",
+    "Expanded Tay pickup dialogue and Haitian elder's gift story, hospital recovery continuity, smoother camera obstruction handling and safer driving during dialogue.",
     "Maverick City 34.2: actual manual recreational boating (four marinas across coast and lake), local dry boarding/disembarking and collision-aware hull movement with saved location and game travel holds.",
     "Lantern Key resort district: beach boardwalk, original shops and hotel with upper guest floors and actual keyed rooms, separate local visitor budget and real shop checkout.",
     "Airport arrivals include physical NPC baggage collection and public exits, player claim recorded once, and actual terminal visitor amenities.",
@@ -372,9 +377,14 @@
       ]
     },
     "citybreakout": {
-      "version": 19,
-      "updated": "2026-12-30T22:40:17.834521Z",
+      "version": 20,
+      "updated": "2026-12-31T05:07:41.784326Z",
       "notes": [
+        "Maverick City 34.3: open off-road Ashen County, removed phantom slope barriers, filled northwest land, visible coastal transition and vehicle world-position terrain streaming; real scenery collision remains.",
+        "Eight named rural towns with 64 registered buildings, including 16 apartments and eight repair sites, usable shops, local roads and county/biome map legend.",
+        "Wildlife varies by biome, with fewer snakes, responsive snake encounters and tiny hive bees with original positional buzz.",
+        "Purposeful reusable emergency sirens, traffic yield behavior, regional law departments and fictional jurisdiction handoffs; SWAT and federal tiers replace routine military deployment.",
+        "Expanded Tay pickup dialogue and Haitian elder's gift story, hospital recovery continuity, smoother camera obstruction handling and safer driving during dialogue.",
         "Maverick City 34.2: actual manual recreational boating (four marinas across coast and lake), local dry boarding/disembarking and collision-aware hull movement with saved location and game travel holds.",
         "Lantern Key resort district: beach boardwalk, original shops and hotel with upper guest floors and actual keyed rooms, separate local visitor budget and real shop checkout.",
         "Airport arrivals include physical NPC baggage collection and public exits, player claim recorded once, and actual terminal visitor amenities.",
