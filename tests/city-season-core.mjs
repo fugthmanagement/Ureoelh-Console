@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {MAIN,MISC,CHAPTER_COUNTS} from '../public/city-season-data.js?v=320';
-import {seasonState,nextEpisode,seasonCounts,eligible,beginSeason,briefSeason,collectSeason,verifySeason,travelStep,finishSeason,dropSeason,priorContext,freshReceipt} from '../public/city-season-core.js?v=320';
+import {MAIN,MISC,CHAPTER_COUNTS} from '../public/city-season-data.js?v=321';
+import {seasonState,nextEpisode,seasonCounts,eligible,beginSeason,briefSeason,collectSeason,verifySeason,travelStep,finishSeason,dropSeason,priorContext,freshReceipt} from '../public/city-season-core.js?v=321';
 assert.equal(MAIN.length,69);assert.equal(MISC.length,33);
 assert.deepEqual(CHAPTER_COUNTS,[23,30,16]);assert.deepEqual(MAIN.map(x=>x.n),Array.from({length:69},(_,i)=>i+1));assert.equal(new Set([...MAIN,...MISC].map(x=>x.id)).size,102);
 const s={mission:0,clock:1,cash:100};assert.equal(nextEpisode(s).id,'main-1');assert.equal(beginSeason(s,'main-6'),false);assert.equal(beginSeason(s,'misc-1'),false);

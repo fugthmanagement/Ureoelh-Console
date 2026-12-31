@@ -1,8 +1,8 @@
-import {nearRailPlan} from './city-ground-rail-core.js?v=320';
+import {nearRailPlan} from './city-ground-rail-core.js?v=321';
 // Deterministic cosmetic near-ground scenery. Heightfield, roads, collider and
 // biome registry stay authoritative; visual meadow patches don't alter physics.
-import {tileAt,biomeAt,heightAt,waterDepthAt,nearestCountyRoad,NON_TOWN_FACILITIES,airfieldAt,WATER_LEVEL} from './city-county-terrain-core.js?v=320';
-import {townAt} from './city-county-towns-core.js?v=320';
+import {tileAt,biomeAt,heightAt,waterDepthAt,nearestCountyRoad,NON_TOWN_FACILITIES,airfieldAt,WATER_LEVEL} from './city-county-terrain-core.js?v=321';
+import {townAt} from './city-county-towns-core.js?v=321';
 export const CELL=12,CACHE_CAP=96;
 export const SCENERY_TIERS=Object.freeze([
  {radius:46,grass:840,flower:118,fern:100,reed:140,pad:34},
@@ -66,7 +66,7 @@ export function scenicCells(focus,radius){const ix=Math.floor(focus.x/CELL),iz=M
  for(let x=ix-n;x<=ix+n;x++)for(let z=iz-n;z<=iz+n;z++){const d=Math.hypot(Math.max(x*CELL-focus.x,0,focus.x-(x+1)*CELL),Math.max(z*CELL-focus.z,0,focus.z-(z+1)*CELL));if(d<=radius)out.push({x,z,d,id:x+','+z})}return out.sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id))}
 export function selectScenery(candidates,focus,{heading=null,activeTiles=null,pressure=0,quality='High'}={}){
  const tier=effectivePressure(pressure,quality),budget=SCENERY_TIERS[tier],out={grass:[],flower:[],fern:[],reed:[],pad:[]},hx=Number(heading?.x)||0,hz=Number(heading?.z)||0,h=Math.hypot(hx,hz);
- const eligible=[];for(const q of candidates){if(activeTiles&&!activeTiles.has(q.tile))continue;const x=q.x-focus.x,z=q.z-focus.z,d=Math.hypot(x,z);if(d>budget.radius||d>14&&h>.15&&(x*hx+z*hz)/(d*h)<-.18)continue;eligible.push({q,d})}
+ const eligible=[];for(const q of candidates){if(activeTiles&&!activeTiles.has(q.tile))continue;const x=q.x-focus.x,z=q.z-focus.z,d=Math.hypot(x,z);if(d>budget.radius)continue;eligible.push({q,d})}
  eligible.sort((a,b)=>a.d-b.d||a.q.id.localeCompare(b.q.id));
  for(const {q,d} of eligible){if(d>budget.radius||out[q.type].length>=budget[q.type])continue;out[q.type].push(q)}
  return {tier,budget,out}

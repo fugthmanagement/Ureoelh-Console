@@ -1,11 +1,11 @@
-import {caseDate} from './city-law-cases.js?v=320';
+import {caseDate} from './city-law-cases.js?v=321';
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=320';
-import './city-social.js?v=320';
-import './city-marketplace.js?v=320';
-import './city-game-buffs.js?v=320';
-import './city-pickup-mission.js?v=320';
-import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=320';
+import {G,person,say,save,panel} from './city3d.js?v=321';
+import './city-social.js?v=321';
+import './city-marketplace.js?v=321';
+import './city-game-buffs.js?v=321';
+import './city-pickup-mission.js?v=321';
+import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=321';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){const mem=Number.isInteger(n.rid)?G.population?.memory?.(n.rid):null;if(mem?.gameHustleProfile)return n.profile=mem.gameHustleProfile;if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
@@ -330,7 +330,7 @@ const deal=el('button','position:fixed;right:10px;bottom:220px;width:64px;height
 let connectT=60,connectSave=null;
 G.hooks.push((dt)=>{if(!G.playing)return;const s=S(),h=H(),me=G.hero.position;if(connectSave!==s){connectSave=s;connectT=60}buyer=null;let bd=4;
  if(h.bags&&!G.car)for(const n of G.people||[]){if(n.down||n.angry||n.temp||n.cop||n.vehicle||!n.g?.visible||n.activityOverride)continue;const d=n.g.position.distanceTo(me);if(d<bd){bd=d;buyer=n}}deal.hidden=!buyer;
- if(s.phone&&!h.who&&!G.wanted&&!G.phoneOpen&&!G.wheelOpen&&!G.journal?.active&&!(G.jobs?.story?.live>=0)&&!G.contracts?.active&&document.getElementById('panel').hidden&&(connectT-=dt)<=0&&me.x<500){connectT=200+Math.random()*200;offer()}
+ if(!G.onlineMode&&s.phone&&!h.who&&!G.wanted&&!G.phoneOpen&&!G.wheelOpen&&!G.journal?.active&&!(G.jobs?.story?.live>=0)&&!G.contracts?.active&&document.getElementById('panel').hidden&&(connectT-=dt)<=0&&me.x<500){connectT=200+Math.random()*200;offer()}
  if(h.who&&!h.pendingPickup&&(h.left-=dt)<=0){say(`${h.who}: "Time is up."`,4);cutOff()}
  for(let i=(G.people?.length||0)-1;i>=0;i--){const n=G.people[i];if(n.temp&&(n.temp-=dt)<=0){G.scene.remove(n.g);G.people.splice(i,1)}}});
 let phoneBatteryRefresh=0;G.hooks.push(dt=>{if(!phone?.isConnected||(phoneBatteryRefresh-=dt)>0)return;phoneBatteryRefresh=.3;if(!phoneAllowed()){close();say(S().phone&&G.devices?.service?.handset?.().on===false?'Phone powered off.':S().phone?'Battery empty; use your power bank or electronics counter.':'Smartphone not available.',4);return}const node=phone.querySelector('#cityPhoneBattery'),text=`${G.devices?.service?.network?.().label||'Offline'} ▮ ${Math.round(G.devices?.battery?.()??100)}%${G.devices?.isCharging?.()?' ⚡':''}`;if(node&&node.textContent!==text)node.textContent=text;batteryRefresh?.()});

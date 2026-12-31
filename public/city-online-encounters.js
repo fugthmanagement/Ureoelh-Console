@@ -1,0 +1,46 @@
+// Offline simulation remains unchanged. Online optional local neighborhood
+// scenes are discovered in person; no unsolicited calls or dealer offers.
+import {G,move,walk,panel,say,save} from './city3d.js?v=321';
+import {onlineNeighborhood,neighborhoodLevel,chooseGroup,recordMeeting,beginGroup,groupArrived,finishGroup,cancelGroup,groupDistance as dist} from './city-online-encounter-core.js?v=321';
+import {rememberContact} from './city-hustle-book.js?v=321';
+if(G.onlineMode){
+ let group=null,owner=null,scan=1,groupAge=0;
+ const state=()=>onlineNeighborhood(G.s),hero=()=>G.hero.position,actor=id=>(G.residentAI?.active||G.people||[]).find(n=>n.rid===id);
+ const alive=n=>!!(n?.g?.parent===G.scene&&Number.isInteger(n.rid)&&G.population?.active?.get(n.rid)===n.g&&n.g.visible!==false&&!n.generic&&!n.wrapped&&!n.down&&!n.dead&&!n.emergencyCase&&!n.angry&&!n.cop&&!n.officer&&!n.vehicle&&!n.calling&&!n.crew&&!G.interiorContext?.(n.g.position)&&!G.isWater?.(n.g.position.x,n.g.position.z));
+ const free=n=>alive(n)&&!n.activityOverride&&!n.encounterId&&!n.squat;
+ const clear=p=>!!p&&G.isOutside?.(p.x,p.z)&&!G.isWater?.(p.x,p.z)&&!G.blocked(p.x,p.z,.6,G.landHeight?.(p.x,p.z)||0);
+ const near=n=>alive(n)&&!G.car&&!G.ride&&!G.swim&&dist(hero(),n.g.position)<4.8&&Math.abs(hero().y-n.g.position.y)<3&&G.los?.(hero(),n.g.position)!==false;
+ const available=()=>G.playing&&!G.cine&&!G.car&&!G.ride&&!G.swim&&!G.heroDown&&!G.pauseOverlayOpen&&!G.onlinePanelOpen&&!G.phoneOpen&&!G.wheelOpen&&!G.minigameActive&&document.getElementById('panel').hidden;
+ function release(){if(group)for(const n of group.actors){if(n.activityOverride==='online-neighborhood'){delete n.encounterId;n.activityOverride=null;n.squat=false;n.replanPending=true}}group=null;groupAge=0}
+ function hold(spec,actors){if(actors.length<2||actors.some(n=>!free(n)))return false;group={...spec,actors};for(const n of actors){n.activityOverride='online-neighborhood';n.encounterId='online-neighborhood';n.wait=0}groupAge=0;return true}
+ function gather(){const focus=hero(),rows=(G.residentAI?.active||G.people||[]).filter(n=>free(n)&&dist(n.g.position,focus)<45).map(n=>({id:n.rid,x:n.g.position.x,z:n.g.position.z})),q=chooseGroup(rows,focus,{valid:clear,size:2+Math.floor(Math.random()*3)});if(q){const actors=q.members.map(actor);if(actors.every(free))hold(q,actors)}}
+ const marker=m=>G.side?.list?.().find(h=>h.type==='online-group'&&h.missionKey===m?.id);
+ function mark(m){if(!marker(m))G.side?.add('Neighborhood group',m.kind==='crew-story'?'Crew story scene':'Community meetup',m.target,0,600,{type:'online-group',missionKey:m.id})}
+ function unmark(m){const h=marker(m);if(h)G.side.drop(h)}
+ function stop(m){if(m&&cancelGroup(G.s,m.id)){unmark(m);release();save();say('Community meetup cancelled.',3)}}
+ function remember(n){if(!near(n))return false;recordMeeting(G.s,n.rid);rememberContact(G.s,{id:n.rid,name:n.name,source:'street',place:G.contactsBook?.place?.()?.place||'Neighborhood meetup',channel:'number'});G.population?.remember?.(n.rid,'online-neighborhood-meeting',2);save();return true}
+ function guide(){panel('Online · Neighborhood contacts','Meet actual residents in the world. A group of two to four locals may be hanging out nearby. Approach them and choose a community scene; no mission starts until you ask in person. Rewards and NPCs are local to your avatar.',[['Continue free roam',()=>{}],...(state().active?[['Cancel active meetup',()=>stop(state().active)]]:[])])}
+ function targetFor(center){
+  // Choose a nearby, visible public space. No teleporting or traffic crossing.
+  for(let r=9;r<=24;r+=3)for(let i=0;i<8;i++){const p={x:center.x+Math.sin(i*Math.PI/4)*r,z:center.z+Math.cos(i*Math.PI/4)*r};if(!clear(p)||G.los?.(center,p)===false)continue;const spots=group.actors.map((_,i)=>({x:p.x+Math.sin(i*2*Math.PI/group.actors.length)*1.55,z:p.z+Math.cos(i*2*Math.PI/group.actors.length)*1.55}));if(spots.every(clear))return p}return null;
+ }
+ function start(n,kind='meetup'){if(!group||!group.members.includes(n.rid)||!near(n)||state().active||group.actors.some(a=>!alive(a)||dist(a.g.position,group.center)>4))return say('Meet the whole group first.',3);const target=targetFor(group.center);if(!target)return say('No open public meetup point nearby. Try another group.',3);const m=beginGroup(G.s,group.members,target,G.s.clock,kind);if(!m)return;groupAge=0;remember(n);mark(m);save();say(kind==='crew-story'?'The crew has a local story scene. Meet them at the nearby marker.':'Meet the group at their nearby community meetup marker.',4)}
+ function complete(n){const m=state().active;if(!m||!near(n))return;const observed=new Map(group?.actors.filter(alive).map(a=>[a.rid,a.g.position])||[]);if(!groupArrived(m,hero(),observed))return say('Wait until the whole group arrives.',3);if(!finishGroup(G.s,m.id,hero(),observed))return;unmark(m);for(const a of group.actors){if(near(a))remember(a);G.population?.remember?.(a.rid,'online-meetup-completed',3)}G.s.rep=(G.s.rep||0)+1;G.events?.emit?.('online-neighborhood',{id:m.id,actors:m.members,outcome:'completed',xp:25});release();save();say(m.kind==='crew-story'?'Crew story scene complete · +25 XP':'Neighborhood meetup complete · +25 XP',4)}
+ function talk(n){if(!near(n))return say('Move closer to the resident first.',3);const m=state().active;if(m&&m.members.includes(n.rid)&&m.kind==='crew-story')return panel(n.name+' · Crew story scene','A friend missed an agreement and the group is arguing. Get everyone together, then choose what the scene means for your friendship. This is a fictional dialogue scene; no real crime or combat is simulated.',[['Talk it out together',()=>complete(n)],['Call the scene off',()=>stop(m)],['Save their number',()=>remember(n)]]);if(m&&m.members.includes(n.rid))return panel(n.name+' · Community meetup','We are meeting the others at the marked neighborhood spot.',[['Finish meetup with everyone',()=>complete(n)],['Save their number',()=>remember(n)],['Cancel meetup',()=>stop(m)]]);
+  if(group?.members.includes(n.rid)){const members=group.actors.filter(alive),known=state().met.includes(n.rid);return panel('Neighborhood group',n.name+(known?' recognizes you.':' introduces the group.')+' Here today: '+members.map(a=>a.name).join(', ')+'. They know people from around the neighborhood.',[['Save '+n.name+' as a contact',()=>remember(n)],['Join their community meetup',()=>start(n)],['Join a crew story scene',()=>start(n,'crew-story')],['Ask who they know',()=>{if(!near(n))return;const others=members.filter(a=>a!==n&&near(a));panel(n.name+' · Introductions',others.length?'You can speak to the people actually here.':'Catch up with the others when they arrive.',[...others.map(a=>['Talk to '+a.name,()=>talk(a)]),['Back',()=>talk(n)]])}],['Leave',()=>{}]])}
+  return panel(n.name,'You can save this resident as a contact or find a neighborhood group for local Online scenes.',[['Save their number',()=>remember(n)],['Back to free roam',()=>{}]])
+ }
+ function choices(n){return near(n)?[[state().active?.members?.includes(n.rid)?'Talk about your community meetup':group?.members.includes(n.rid)?'Talk to the neighborhood group':'Ask about neighborhood contacts',()=>talk(n)]]:[]}
+ function tick(dt,t){if(owner!==G.s){release();owner=G.s;scan=.5}if(!G.playing)return;const active=state().active,H=hero();groupAge+=dt;
+  if(active&&!group){if((scan-=dt)>0)return;scan=1;mark(active);const actors=active.members.map(actor);if(actors.every(free)&&actors.every(a=>dist(a.g.position,H)<70)){hold({members:active.members,center:active.target,spots:[]},actors)}else if(groupAge>90){stop(active)}return}
+  if(!group){if(!available()||(scan-=dt)>0)return;scan=4;gather();return}
+  const valid=group.actors.every(alive);if(!valid){if(active)stop(active);else release();scan=5;return}
+  if(!active&&(groupAge>120||dist(group.center,H)>70)){release();scan=4;return}
+  if(active&&dist(active.target,H)>120){stop(active);return}
+  const center=active?.target||group.center;for(let i=0;i<group.actors.length;i++){const n=group.actors[i],p=n.g.position,angle=i*2*Math.PI/group.actors.length,q=active?{x:center.x+Math.sin(angle)*1.55,z:center.z+Math.cos(angle)*1.55}:group.spots[i],d=q&&dist(p,q);let moving=false;if(q&&d>.5&&clear(q)&&G.los?.(p,q)!==false&&(!G.traffic?.canCross||G.traffic.canCross(p,q,{actor:n}))){const step=Math.min(d,dt*2.4),ox=p.x,oz=p.z;move(p,(q.x-p.x)/d*step,(q.z-p.z)/d*step,.45);moving=Math.hypot(p.x-ox,p.z-oz)>.01;if(moving)n.g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z)}if(!moving)n.g.rotation.y=Math.atan2(center.x-p.x,center.z-p.z);walk(n.g,moving,t)}
+  if(active&&groupAge>100&&!groupArrived(active,H,new Map(group.actors.map(n=>[n.rid,n.g.position])))){stop(active);return}
+  if(!available())return;const close=group.actors.find(near);if(close&&(!G.action||G.action.label?.startsWith('Talk'))){G.action={label:active?'Meetup · talk to '+close.name:'Talk to neighborhood group',run:()=>talk(close)}}
+ }
+ G.onlineEncounters={guide,talk,talkChoices:choices,dropMarker(h){if(state().active?.id!==h.missionKey)return false;stop(state().active);return true},get level(){return neighborhoodLevel(G.s)},get group(){return group?{members:[...group.members],center:{...group.center},actors:group.actors}:null},get active(){return state().active},get history(){return state().history}};
+ G.hooks.push(tick);
+}

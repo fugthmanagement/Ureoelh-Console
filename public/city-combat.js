@@ -1,12 +1,12 @@
 // Punching, weapons and ammo, residents who bark and fight back.
 import * as T from './vendor/three.module.js';
-import {worldMaterial} from './city-audio-events.js?v=320';
-import {replaceCityWeaponArt} from './city-weapon-art.js?v=320';
-import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=320';
-import './city-injury.js?v=320';
-import {actionFor,gameMelee,canGroundContact} from './city-melee-core.js?v=320';
-import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear,vendorStatus,inventoryQuote,consumeInventory} from './city-carry-core.js?v=320';
-import {WEAPON_PROFILES,WEAPON_CATEGORIES,FIREARM_IDS,weaponProfile,twoHanded,categoryItems} from './city-weapon-catalog.js?v=320';
+import {worldMaterial} from './city-audio-events.js?v=321';
+import {replaceCityWeaponArt} from './city-weapon-art.js?v=321';
+import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=321';
+import './city-injury.js?v=321';
+import {actionFor,gameMelee,canGroundContact} from './city-melee-core.js?v=321';
+import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear,vendorStatus,inventoryQuote,consumeInventory} from './city-carry-core.js?v=321';
+import {WEAPON_PROFILES,WEAPON_CATEGORIES,FIREARM_IDS,weaponProfile,twoHanded,categoryItems} from './city-weapon-catalog.js?v=321';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
 const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Knife:{dmg:28,reach:2.25},Pistol:{dmg:60,reach:32,gun:true,rate:.42},Revolver:{dmg:72,reach:38,gun:true,rate:.62},Uzi:{dmg:35,reach:28,gun:true,rate:.14},SMG:{dmg:38,reach:30,gun:true,rate:.12},Shotgun:{dmg:82,reach:19,gun:true,rate:.82},Carbine:{dmg:58,reach:42,gun:true,rate:.22},Umbrella:{dmg:14,reach:2.6}};
 Object.assign(fists,WEAPON_PROFILES);
@@ -100,7 +100,7 @@ function contextMelee(actor,target,label){
  return true
 }
 G.contextMelee={choose:context,perform:contextMelee};
-function attack(){if(!G.playing||G.cinematicInputLocked?.()||G.cine||G.car||G.paused||G.wheelOpen||G.phoneOpen||G.minigameActive||G.heroDown||G.carjack?.active||!document.getElementById('panel').hidden||cool>0)return;
+function attack(){if(!G.playing||G.cinematicInputLocked?.()||G.cine||G.car||G.paused||G.pauseOverlayOpen||G.onlinePanelOpen||G.wheelOpen||G.phoneOpen||G.minigameActive||G.heroDown||G.carjack?.active||!document.getElementById('panel').hidden||cool>0)return;
  if(G.range?.active){if(G.range.shoot()){cool=.28;G.lastWeaponShot=(G.lastWeaponShot||0)+1;G.recoil=1;G.cityAudio?.sfx('gun','Pistol')}return}
  if(G.swim==='moving')return say('Tread still to shoot.',1);
  const contextual=context();if(contextual.target&&['Stomp','Melee'].includes(contextual.label)){if(contextMelee(G.hero,contextual.target,contextual.label)){cool=contextual.label==='Stomp'?.62:.48;return}}

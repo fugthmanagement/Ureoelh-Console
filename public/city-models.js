@@ -1,6 +1,6 @@
 // Offline-first GLB registry and shared neon-New-York material system for Maverick City.
 import * as T from './vendor/three.module.js';
-import {G} from './city3d.js?v=320';
+import {G} from './city3d.js?v=321';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {clone as cloneSkinned} from './vendor/SkeletonUtils.js';
 const loader=new GLTFLoader(),cache=new Map();
@@ -50,13 +50,13 @@ G.releaseCityProps=releaseCityProps;
 // props still require their genuine live parent, so this never streams rooms.
 function liveForWarm(q){let n=q.parent;while(n&&n!==G.scene){if(!n.visible&&!(n===q.cell&&n.userData.cityPrewarm&&n.parent===G.scene))return false;n=n.parent}return n===G.scene}
 const nearEnough=(q,cam,mode='display')=>{const outward=q.cell&&G.renderBudget?.exterior?.mode==='outdoor',warm=outward&&mode!=='display';if(q.dead||!(warm?liveForWarm(q):live(q.parent)))return Infinity;
- q.parent.localToWorld(at.fromArray(q.position));delta.subVectors(at,cam.position);const d=Math.hypot(delta.x,delta.z),base=outward?(G.renderBudget?.exterior?.decor||G.renderBudget?.limits?.decor||28):(G.renderBudget?.limits?.decor||28),cap=base+(mode==='retain'?(outward?20:10):mode==='warm'&&outward?10:0);if(Math.abs(delta.y)>20||d>cap)return Infinity;
- const horizontal=Math.hypot(forward.x,forward.z)||1,cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*horizontal);if(mode==='warm'&&d>14&&cos<-.35)return Infinity;if(!outward&&mode==='display'&&d>13&&cos<.20)return Infinity;return d};
+ q.parent.localToWorld(at.fromArray(q.position));const origin=outward?G.renderBudget?.exterior?.focus||cam.position:cam.position;delta.set(at.x-origin.x,at.y-origin.y,at.z-origin.z);const d=Math.hypot(delta.x,delta.z),base=outward?(G.renderBudget?.exterior?.decor||G.renderBudget?.limits?.decor||28):(G.renderBudget?.limits?.decor||28),cap=base+(mode==='retain'?(outward?20:10):mode==='warm'&&outward?10:0);if(Math.abs(delta.y)>20||d>cap)return Infinity;
+ const horizontal=Math.hypot(forward.x,forward.z)||1,cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*horizontal);if(!outward&&mode==='warm'&&d>14&&cos<-.35)return Infinity;if(!outward&&mode==='display'&&d>13&&cos<.20)return Infinity;return d};
 function applyDisplay(q,cam){if(!q.holder)return;const outdoor=q.cell&&G.renderBudget?.exterior?.mode==='outdoor',d=outdoor?nearEnough(q,cam):0,show=(outdoor?Number.isFinite(d):live(q.parent))&&!q.hide.some(m=>m?.userData?.liveRoomHidden);if(show===q.displayed)return;q.displayed=show;q.holder.visible=show;
  if(!show){restoreFallback(q);return}for(const m of q.hide){if(!m?.userData)continue;m.visible=false;m.userData.cityMeshReplaced=true;delete m.userData.cityMeshAwaiting}}
 function wantedProps(){const cam=G.camera;if(!cam)return[];cam.getWorldDirection(forward);const list=[],add=q=>{const d=nearEnough(q,cam),inside=Number.isFinite(d);if(!inside){const warm=nearEnough(q,cam,'warm');if(Number.isFinite(warm)&&q.cell&&G.renderBudget?.exterior?.mode==='outdoor')list.push([q,warm+45,false]);return}
- const cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*(Math.hypot(forward.x,forward.z)||1));list.push([q,d+(q.cell&&d>13&&cos<.1?20:0),true])};
- for(const [cell,records] of cellBuckets){if((!cell.visible&&!cell.userData.cityPrewarm)||!cell.parent||Math.hypot(cell.cx-cam.position.x,cell.cz-cam.position.z)>94)continue;for(const q of records)add(q)}
+ const cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*(Math.hypot(forward.x,forward.z)||1));list.push([q,d+(q.holder?-5:0),true])};
+ for(const [cell,records] of cellBuckets){if((!cell.visible&&!cell.userData.cityPrewarm)||!cell.parent||Math.hypot(cell.cx-(G.renderBudget?.exterior?.focus?.x??cam.position.x),cell.cz-(G.renderBudget?.exterior?.focus?.z??cam.position.z))>125)continue;for(const q of records)add(q)}
  for(const q of localProps)add(q);return list.sort((a,b)=>a[1]-b[1]||a[0].serial-b[0].serial)}
 async function loadProp(q){pendingProps.add(q);try{const {id,parent,position,size,yaw,hide}=q;
  const path='./assets/models/'+id+'.glb';
@@ -77,16 +77,16 @@ export function fitCityProp(id,parent,{position=[0,0,0],size=[1,1,1],yaw=0,hide=
  const q={serial:++propSequence,id,parent,position:[...position],size:[...size],yaw,hide:[...hide],prior:hide.map(m=>m.visible),holder:null,dead:false,failedUntil:0};
  bucket(q);stats.registered++;G.cityFixtures?.registerProp?.(q);return q;
 }
-function streamProps(dt){if(!G.playing)return;const now=performance.now();if(now<scanClock)return;scanClock=now+280;
+function streamProps(dt){if(!G.playing)return;const now=performance.now();if(now<scanClock)return;scanClock=now+140;
  const list=wantedProps(),budget=Math.min(G.renderBudget?.ratio<=.75?45:80,G.renderBudget?.limits?.props||80),chosen=list.slice(0,budget),desired=new Set(chosen.map(a=>a[0])),neededVisible=chosen.filter(([q,,visible])=>visible&&!q.holder&&!pendingProps.has(q)&&q.failedUntil<=now);
- for(const q of loadedProps){const d=nearEnough(q,G.camera,'retain');if(!Number.isFinite(d)||(!desired.has(q)&&now-(q.lastSeen||0)>2400))detach(q);else applyDisplay(q,G.camera)}
+ let detachBudget=4;for(const q of loadedProps){const d=nearEnough(q,G.camera,'retain');if((!Number.isFinite(d)||(!desired.has(q)&&now-(q.lastSeen||0)>3600))&&detachBudget-->0)detach(q);else applyDisplay(q,G.camera)}
  for(const q of desired)q.lastSeen=now;
  // Real visible requests can reclaim an unused speculative slot at the hard
  // budget. Don't churn retained models merely to warm another distant model.
  const stale=[...loadedProps].filter(q=>!desired.has(q)).sort((a,b)=>Number(a.displayed)-Number(b.displayed)||(a.lastSeen||0)-(b.lastSeen||0));
  while(loadedProps.size+pendingProps.size>budget){const q=stale.shift()||[...loadedProps].sort((a,b)=>Number(a.displayed)-Number(b.displayed)||(a.lastSeen||0)-(b.lastSeen||0))[0];if(!q)break;detach(q)}
  while(neededVisible.length&&loadedProps.size+pendingProps.size>=budget&&stale.length){const q=stale.shift();if(q.holder)detach(q)}
- for(const q of desired){if(pendingProps.size>=(G.renderBudget?.limits?.loads||2)||loadedProps.size+pendingProps.size>=budget)break;if(!q.holder&&!pendingProps.has(q)&&q.failedUntil<=now)loadProp(q)}
+ let loadBudget=1;for(const q of desired){if(loadBudget<=0||pendingProps.size>=(G.renderBudget?.limits?.loads||2)||loadedProps.size+pendingProps.size>=budget)break;if(!q.holder&&!pendingProps.has(q)&&q.failedUntil<=now){loadBudget--;loadProp(q)}}
  // Bound source templates too. Never dispose geometry/material while a loaded
  // clone or pending fetch references it. Shared architecture atlases stay alive.
  const sourceLimit=G.renderBudget?.limits?.sources||24;if(propCache.size>sourceLimit){const used=new Set([...loadedProps,...pendingProps].map(q=>q.id)),eligible=[...propCache.keys()].filter(id=>!used.has(id)).sort((a,b)=>(lastSourceUse.get(a)||0)-(lastSourceUse.get(b)||0));for(const id of eligible){if(propCache.size<=sourceLimit)break;const entry=propCache.get(id);propCache.delete(id);lastSourceUse.delete(id);entry.then(source=>{if(!source)return;const geometries=new Set(),materials=new Set();source.root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m)});for(const g of geometries)g.dispose();const shared=new Set(architectureMaps.values()),textures=new Set();for(const m of materials){for(const key of Object.keys(m)){const v=m[key];if(v?.isTexture&&!shared.has(v))textures.add(v)}m.dispose()}for(const t of textures)t.dispose()})}}

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {exteriorVisualLimits,facadeVisualTier,headingCos,chunkVisualState,rankVisualTiles} from '../public/city-lod-core.js?v=320';
+import {exteriorVisualLimits,facadeVisualTier,headingCos,chunkVisualState,rankVisualTiles} from '../public/city-lod-core.js?v=321';
 const high=exteriorVisualLimits({near:20,mid:65,decor:28},0),low=exteriorVisualLimits({near:12,mid:34,decor:14},3);
-assert.equal(high.near,30);assert.equal(high.decor,32);assert.ok(low.near<high.near&&low.extraChunks<high.extraChunks);
+assert.equal(high.near,48);assert.equal(high.decor,62);assert.ok(low.near<high.near&&low.extraChunks<high.extraChunks);
 assert.equal(facadeVisualTier(31,30,70,'near'),'near');assert.equal(facadeVisualTier(31,30,70,'mid'),'mid');assert.equal(facadeVisualTier(33,30,70,'near'),'mid');assert.equal(facadeVisualTier(75,30,70,'mid'),'far');
 const args={distance:178,view:false,cos:.8,draw:165,prewarm:189,mode:'outdoor',attached:false,lastWanted:0,now:1000,detachMargin:16,holdMs:2400};
+assert.equal(chunkVisualState({...args,distance:80,cos:-1,view:false}).show,true);
 assert.deepEqual(chunkVisualState(args),{show:false,wanted:true,retained:false});
 assert.deepEqual(chunkVisualState({...args,distance:194,attached:true}),{show:false,wanted:false,retained:true});
 assert.equal(chunkVisualState({...args,distance:194,attached:true,now:2600}).retained,false);
@@ -11,4 +12,4 @@ assert.deepEqual(chunkVisualState({...args,mode:'sealed',draw:0,prewarm:0,attach
 const tiles=Array.from({length:24},(_,i)=>({id:String(i),d:i*7,minX:0,maxX:44,minZ:i*7,maxZ:i*7+44}));const active=new Set(['20','21','22']);
 const ranked=rankVisualTiles(tiles,{focus:{x:0,z:0},heading:{x:0,z:1},active,radius:135,cap:20});
 assert.equal(ranked.length,20);assert.ok(ranked.some(t=>t.id==='0')&&ranked.some(t=>t.id==='1'));assert.ok(ranked.every(t=>t.d<=151));assert.equal(headingCos(0,-1,{x:0,z:1}),-1);
-console.log('PASS 20→30m normal facade, nearby/distant material hysteresis, forward warming and delayed bounded detach; sealed rooms cold; county tile cap/contact');
+console.log('PASS 48m normal facade and radial camera-independent visibility, nearby/distant material hysteresis, forward warming and delayed bounded detach; sealed rooms cold; county tile cap/contact');

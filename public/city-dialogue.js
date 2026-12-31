@@ -1,10 +1,10 @@
 // Resident conversation is an on-demand view of actual save-local identity,
 // observed event facts, completed tasks, relationships and authored Buzz posts.
-import {G,panel,say,save} from './city3d.js?v=320';
-import './city-voice.js?v=320';
-import {affiliationChoice} from './city-affiliations-core.js?v=320';
-import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=320';
-import {isSAEClerk,saeAnswer,dayAt,roleOf,memoryIntro,MEMORY_LIMITS} from './city-resident-facts-core.js?v=320';
+import {G,panel,say,save} from './city3d.js?v=321';
+import './city-voice.js?v=321';
+import {affiliationChoice} from './city-affiliations-core.js?v=321';
+import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=321';
+import {isSAEClerk,saeAnswer,dayAt,roleOf,memoryIntro,MEMORY_LIMITS} from './city-resident-facts-core.js?v=321';
 const now=()=>Number(G.s.clock)||0,record=id=>G.population?.records?.[id],memory=n=>G.population.memory(n.rid),name=id=>record(id)?.name||'a resident';
 const personaOf=n=>n?.clerk?'employee':n?.persona||(/engineer|tech|math|repair/i.test(n?.job||'')?'geek':'resident');
 const phoneReady=()=>G.devices?.canUsePhone?.()??!!G.s.phone;
@@ -91,7 +91,7 @@ function circleTalk(n){if(!ready(n))return say('Move closer to talk.');const a=G
 function openResident(n){
  if(!ready(n))return say('Move closer to talk.');
  face(n);
- const choices=[['How’s your day?',()=>ask(n,'day')],['What happened?',()=>ask(n,'incident')],['What did you witness?',()=>ask(n,'witness')],['Anything you remember from before?',()=>ask(n,'memories')],['Hear anything on the news?',()=>ask(n,'news')],...(G.news?.mistakenFor(n.rid)||get(n.rid,'memories').some(f=>f.kind==='mistaken')?[['Ask about the radio rumor naming them',()=>ask(n,'rumor')]]:[]),['Any tickets or court dates?',()=>ask(n,'legal')],['Tell me about yourself / who you know',()=>ask(n,'people')],['Have we met before?',()=>ask(n,'relationship')],['Any recent Buzz posts?',()=>ask(n,'posts')],['Get their number',()=>number(n)],['Open / follow their Buzz account',()=>openProfile(n.rid)],...(G.affiliations?.of(n.rid)?[['Talk about their circle',()=>circleTalk(n)]]:[]),...(G.lighter?.choices(n)||[]),...(G.homeLife?.talkChoices(n)||[]),...(G.side?.partnerTalkChoices?.(n)||[]),...(G.marketplace?.talkChoices(n)||[]),...(G.callouts?.talkChoices(n)||[])];
+ const choices=[['How’s your day?',()=>ask(n,'day')],['What happened?',()=>ask(n,'incident')],['What did you witness?',()=>ask(n,'witness')],['Anything you remember from before?',()=>ask(n,'memories')],['Hear anything on the news?',()=>ask(n,'news')],...(G.news?.mistakenFor(n.rid)||get(n.rid,'memories').some(f=>f.kind==='mistaken')?[['Ask about the radio rumor naming them',()=>ask(n,'rumor')]]:[]),['Any tickets or court dates?',()=>ask(n,'legal')],['Tell me about yourself / who you know',()=>ask(n,'people')],['Have we met before?',()=>ask(n,'relationship')],['Any recent Buzz posts?',()=>ask(n,'posts')],['Get their number',()=>number(n)],['Open / follow their Buzz account',()=>openProfile(n.rid)],...(G.affiliations?.of(n.rid)?[['Talk about their circle',()=>circleTalk(n)]]:[]),...(G.lighter?.choices(n)||[]),...(G.homeLife?.talkChoices(n)||[]),...(G.side?.partnerTalkChoices?.(n)||[]),...(G.onlineEncounters?.talkChoices?.(n)||[]),...(G.marketplace?.talkChoices(n)||[]),...(G.callouts?.talkChoices(n)||[])];
  spokenPanel(n,n.name,greeting(n),choices)
 }
 // S.A.E. is a clerk-only running joke, with persistent per-employee ask count.

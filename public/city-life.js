@@ -1,15 +1,15 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=320';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=320';
-import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=320';
+import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=321';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=321';
+import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=321';
 import {taskFor,setTask,advanceTask,terminal,taskTarget} from './cardinal-actor-tasks.js?v=3';
-import './city-dialogue.js?v=320';
-import {weatherAt,sunlight} from './city-calendar.js?v=320';
-import {installLocalWeather} from './city-weather-local.js?v=320';
-import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=320';
-import {installVenueLife} from './city-venue-life.js?v=320';
-import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=320';
+import './city-dialogue.js?v=321';
+import {weatherAt,sunlight} from './city-calendar.js?v=321';
+import {installLocalWeather} from './city-weather-local.js?v=321';
+import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=321';
+import {installVenueLife} from './city-venue-life.js?v=321';
+import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=321';
 const rnd=(a,b)=>a+Math.random()*(b-a),ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
@@ -292,7 +292,7 @@ G.rain={sheltered,step(dt){rainStep(dt);umbrellaPose(dt)},visualProgress:()=>her
 if(document.readyState==='loading'||document.readyState==='interactive')window.addEventListener('load',()=>G.hooks.push(rainPose,dt=>G.localWeather.step(dt)),{once:true});else G.hooks.push(rainPose,dt=>G.localWeather.step(dt));
 G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain',day=h>7&&h<19,sunny=!wet&&h>9&&h<18.5,hero=(G.car?.g||G.ride?.g||G.hero).position;
  if(w!==was){if(wet||was==='rain')say(wet?'It is starting to rain.':'The rain is letting up.');was=w}
- sky.set(h>=7&&h<17.5?DAY:h>=17.5&&h<20?DUSK:h>=5&&h<7?DUSK:NIGHT);if(w!=='clear')sky.lerp(cloudTint,wet?.7:.35);G.scene.background.lerp(sky,dt*.6);G.scene.fog.color.copy(G.scene.background);G.scene.fog.far=wet?140:230;
+ sky.set(h>=7&&h<17.5?DAY:h>=17.5&&h<20?DUSK:h>=5&&h<7?DUSK:NIGHT);if(w!=='clear')sky.lerp(cloudTint,wet?.7:.35);G.scene.background.lerp(sky,dt*.6);G.scene.fog.color.copy(G.scene.background);G.scene.fog.far=wet?210:(G.renderBudget?.pressure>=2?320:390);G.scene.fog.near=wet?70:125;
  G.hemi.color.set(day?(wet?'#d7e1e8':'#f4f5ff'):'#7ea6de');G.hemi.groundColor.set(day?'#918c80':'#20273a');G.sun.color.set(day?(wet?'#d3dce6':'#fff1d7'):'#99b5ef');G.hemi.intensity+=((day?1.65:.85)-G.hemi.intensity)*dt;G.sun.intensity+=((day&&w==='clear'?2.25:day&&w==='cloudy'?1:.5)-G.sun.intensity)*dt;if(day!==towerDay||towerCount!==G.towers.length){towerDay=day;towerCount=G.towers.length;for(const m of G.towers)m.material.emissiveIntensity=day?.25:.95;}
  const light=sunlight(h);disc.visible=w==='clear'&&light.daylight>.02;disc.position.set(hero.x+light.x*180,light.y*180,hero.z+light.z*180);G.localWeather.shadow(dt,h,w);if(!G.sun.castShadow){G.sun.target.position.set(hero.x,0,hero.z);G.sun.position.set(hero.x+light.x*100,light.y*100,hero.z+light.z*100)}
  rain.visible=wet&&hero.x<500&&!sheltered(hero);if(rain.visible){rain.position.set(hero.x,0,hero.z);const field=coverage(),um=heroUm.userData.umbrella.progress>.8&&G.rain.heroOpen;

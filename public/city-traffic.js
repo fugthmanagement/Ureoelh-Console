@@ -1,10 +1,10 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=320';
-import {equipSiren,setSiren,activeSiren,audibleSignal,responseSiren} from './city-siren-core.js?v=320';
-import {roadProfile,junctionPolicy,legitimateWait,recoveryCandidates,ashenPoint} from './city-road-policy.js?v=320';
-import {driverMood,noteDriverFrustration} from './city-driver-mood-core.js?v=320';
+import {G} from './city3d.js?v=321';
+import {equipSiren,setSiren,activeSiren,audibleSignal,responseSiren} from './city-siren-core.js?v=321';
+import {roadProfile,junctionPolicy,legitimateWait,recoveryCandidates,ashenPoint} from './city-road-policy.js?v=321';
+import {driverMood,noteDriverFrustration} from './city-driver-mood-core.js?v=321';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);

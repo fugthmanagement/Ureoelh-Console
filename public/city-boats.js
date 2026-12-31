@@ -1,9 +1,9 @@
 // Bounded public recreational marina fleet, independent of road NPCs.
 import * as T from './vendor/three.module.js';
-import {G,panel,say,save,landHeight} from './city3d.js?v=320';
-import {createRecreationBoats} from './city-recreation-boats.js?v=320';
-import {travelRestricted} from './city-airport-core.js?v=320';
-import {BOAT_DOCKS,boatDock,boatState,waterDomain,hullClear,stepBoat,beginBoat,finishBoat} from './city-boat-core.js?v=320';
+import {G,panel,say,save,landHeight} from './city3d.js?v=321';
+import {createRecreationBoats} from './city-recreation-boats.js?v=321';
+import {travelRestricted} from './city-airport-core.js?v=321';
+import {BOAT_DOCKS,boatDock,boatState,waterDomain,hullClear,stepBoat,beginBoat,finishBoat} from './city-boat-core.js?v=321';
 const W=-.72,geometry=new T.BoxGeometry(1,1,1),materials=new Map();
 function box(g,color,x,y,z,w,h,d){if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.78}));const m=new T.Mesh(geometry,materials.get(color));m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m}
 function launch(d){const g=new T.Group(),a=d.land,b=d.berth,len=Math.abs(a.z-b.z);g.name=d.name+' dock';const sign=d.id==='aster-marina'?-1:Math.sign(b.z-a.z);
@@ -35,7 +35,7 @@ function tick(dt,t,override=null){G.boatAction=null;if(scope!==G.s){scope=G.s;ow
  if((G.wanted||G.held)&&!G.station?.inCustody&&!G.arrestScene){b.speed=0;G.doorBusy=true;ownedDoor=true;status.hidden=false;status.textContent='BOAT HOLD · Game travel is suspended';reset();p.set(b.x,.07,b.z);return}
  if(!allowed()||!origin||!hullClear(b,b.yaw,b.water,wet)){if(origin){Object.assign(b,origin.berth,{dock:origin.id,yaw:origin.yaw,speed:0});if(!G.station?.inCustody&&!G.arrestScene)p.set(origin.land.x,landHeight(origin.land.x,origin.land.z),origin.land.z)}s().active=null;G.doorBusy=false;ownedDoor=false;status.hidden=true;reset();save();return}
  G.doorBusy=true;ownedDoor=true;status.hidden=false;
- const modal=G.paused||G.phoneOpen||G.wheelOpen||!document.getElementById('panel').hidden||G.cine||G.onlinePanelOpen;
+ const modal=G.paused||G.pauseOverlayOpen||G.phoneOpen||G.wheelOpen||!document.getElementById('panel').hidden||G.cine||G.onlinePanelOpen;
  if(a.phase==='boarding'||a.phase==='disembarking'){if(!modal)a.elapsed=Math.min(2.2,(Number(a.elapsed)||0)+Math.min(.1,dt));const d=a.phase==='boarding'?origin:docks.get(a.destination);if(!d)return;
  const q=a.phase==='boarding'?a.elapsed/2.2:1-a.elapsed/2.2;p.set(d.land.x+(b.x-d.land.x)*q,landHeight(d.land.x,d.land.z)*(1-q)+.05*q,d.land.z+(b.z-d.land.z)*q);G.hero.rotation.y=b.yaw;
  if(a.elapsed>=2.2){if(a.phase==='boarding'){a.phase='piloting';a.elapsed=0}else{b.dock=d.id;b.speed=0;s().active=null;G.doorBusy=false;ownedDoor=false;status.hidden=true;reset();save();return}}status.textContent=a.phase.toUpperCase();return}

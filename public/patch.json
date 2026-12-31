@@ -1,8 +1,10 @@
 {
-  "patch": "35.0",
-  "updated": "2026-12-31T13:54:25.227360Z",
+  "patch": "35.1",
+  "updated": "2026-12-31T14:42:25.712142Z",
   "branch": "main",
   "notes": [
+    "Maverick City 35.1: wider player-centered 360-degree exterior LOD, velocity-based prewarming, bounded heightfield and prop loading, incremental terrain mesh and static batching, distant low-poly terrain and camera-facing tree cards.",
+    "Online free roam: optional in-person local group encounters instead of automatic crew calls, live pause menu without pausing the shared world, level and player names above avatars. Online group encounters are locally simulated narrative activity.",
     "Maverick City 35.0: Ashen County now treats out-of-town arterials as faster highway roads with wider shoulders, route preference and smooth lane transitions; 11 remote junctions use unsignaled yield/merge reservations instead of traffic lights and crosswalks. Real town and city intersections retain stop signs and signals.",
     "Shared NPC, cab, mission, emergency and autonomous vehicle routing detects non-progressing obstructions, checks front/left/right/rear against actual geometry, pedestrians, vehicles and rail crossings, reverses only on a clear swept path, and rejoins or recalculates toward the original destination. Normal signal, pedestrian, police and rail waits are respected.",
     "Car and motorcycle indicator meshes now attach directly to actual primitive body or model ray-hit surfaces, with distinct front/rear and left/right attachments; invalid model placements are hidden rather than floating. Existing blink, headlight material and hazard behavior remains.",
@@ -411,9 +413,11 @@
       ]
     },
     "citybreakout": {
-      "version": 27,
-      "updated": "2026-12-31T13:54:25.227360Z",
+      "version": 28,
+      "updated": "2026-12-31T14:42:25.712142Z",
       "notes": [
+        "Maverick City 35.1: wider player-centered 360-degree exterior LOD, velocity-based prewarming, bounded heightfield and prop loading, incremental terrain mesh and static batching, distant low-poly terrain and camera-facing tree cards.",
+        "Online free roam: optional in-person local group encounters instead of automatic crew calls, live pause menu without pausing the shared world, level and player names above avatars. Online group encounters are locally simulated narrative activity.",
         "Maverick City 35.0: Ashen County now treats out-of-town arterials as faster highway roads with wider shoulders, route preference and smooth lane transitions; 11 remote junctions use unsignaled yield/merge reservations instead of traffic lights and crosswalks. Real town and city intersections retain stop signs and signals.",
         "Shared NPC, cab, mission, emergency and autonomous vehicle routing detects non-progressing obstructions, checks front/left/right/rear against actual geometry, pedestrians, vehicles and rail crossings, reverses only on a clear swept path, and rejoins or recalculates toward the original destination. Normal signal, pedestrian, police and rail waits are respected.",
         "Car and motorcycle indicator meshes now attach directly to actual primitive body or model ray-hit surfaces, with distinct front/rear and left/right attachments; invalid model placements are hidden rather than floating. Existing blink, headlight material and hazard behavior remains.",

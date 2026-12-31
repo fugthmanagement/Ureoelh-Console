@@ -1,8 +1,8 @@
 // Compact, validated, fictional avatar-only presence. Not a game authority.
-import {ISLAND,MAP_BOUNDS,AIRFIELDS,countyAt} from './city-county-terrain-core.js?v=320';
-import {DOCKS} from './city-ferry-core.js?v=320';
-import {TOWNS} from './city-county-towns-core.js?v=320';
-import {RESORT} from './city-resort-core.js?v=320';
+import {ISLAND,MAP_BOUNDS,AIRFIELDS,countyAt} from './city-county-terrain-core.js?v=321';
+import {DOCKS} from './city-ferry-core.js?v=321';
+import {TOWNS} from './city-county-towns-core.js?v=321';
+import {RESORT} from './city-resort-core.js?v=321';
 export const ONLINE_PROFILE_KEY='ureoelh-city-online-avatar-v1';
 export const BIRTHPLACES=Object.freeze(['maverick','verdant','ashen','lantern']);
 export const BIRTHPLACE_NAMES=Object.freeze({maverick:'Maverick City',verdant:'Verdant County · countryside',ashen:'Ashen County · desert',lantern:'Lantern Key · island'});
@@ -26,7 +26,8 @@ export function onlineRegionAt(x,z){
  const county=countyAt(x,z);return BIRTHPLACES.includes(county?.id)?county.id:'water';
 }
 export function compactState(v,limits=ONLINE_WORLD_BOUNDS){if(!v||!Number.isFinite(v.x)||!Number.isFinite(v.z)||!Number.isFinite(v.y)||!Number.isFinite(v.yaw))return null;if(v.x<limits.minX||v.x>limits.maxX||v.z<limits.minZ||v.z>limits.maxZ||v.y<(limits.minY??-10)||v.y>(limits.maxY??160))return null;const q=n=>Math.round(n*100)/100,x=q(v.x),z=q(v.z),region=onlineRegionAt(x,z);if(!region)return null;return {x,z,y:q(v.y),yaw:q(angle(v.yaw)),region,move:['idle','walk','run','swim','ride'].includes(v.move)?v.move:'idle',visible:v.visible!==false,avatar:avatar(v.avatar)}}
-export function peerState(v,now,limits){if(!v||!Number.isFinite(v.t)||!Number.isFinite(now)||v.t<now-ONLINE_STALE||v.t>now+5000||!Number.isInteger(v.seq)||v.seq<0||v.seq>0x7fffffff)return null;const state=compactState(v,limits);if(!state)return null;return {...state,name:nickname(v.name),t:v.t,seq:v.seq}}
+export function onlineLevel(value){return Number.isInteger(value)&&value>=1&&value<=999?value:1}
+export function peerState(v,now,limits){if(!v||!Number.isFinite(v.t)||!Number.isFinite(now)||v.t<now-ONLINE_STALE||v.t>now+5000||!Number.isInteger(v.seq)||v.seq<0||v.seq>0x7fffffff)return null;const state=compactState(v,limits);if(!state)return null;return {...state,name:nickname(v.name),level:onlineLevel(v.level),t:v.t,seq:v.seq}}
 export function blendPeer(a,b,dt){const f=1-Math.exp(-Math.min(.15,Math.max(0,dt))*12),mix=(x,y)=>x+(y-x)*f;return {x:mix(a.x,b.x),z:mix(a.z,b.z),y:mix(a.y,b.y),yaw:angle(a.yaw+angle(b.yaw-a.yaw)*f)}}
 
 // Fictional character backstories select existing safe public arrival regions.

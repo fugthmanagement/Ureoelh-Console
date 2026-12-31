@@ -1,8 +1,8 @@
-import {nearRailPlan} from './city-ground-rail-core.js?v=320';
-import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=320';
-import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=320';
-import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=320';
-import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=320';
+import {nearRailPlan} from './city-ground-rail-core.js?v=321';
+import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=321';
+import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=321';
+import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=321';
+import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=321';
 // Deterministic non-rendered county geography. Existing city coordinates and
 // building IDs are untouched. The full northern region is continuous terrain,
 // including the former blank northwest; x>500 still hosts legacy rooms.
@@ -110,26 +110,31 @@ function rawHeight(x,z){const c=countyAt(x,z),island=islandRegion(x,z);if(c!==A&
  }return h}
 
 export function tileAt(x,z){const c=tileRegion(x,z);if(c!==V&&c!==A&&c!==ISLAND)return null;const maxZ=c===V?COAST_END:c.maxZ,ix=Math.min(Math.floor((c.maxX-c.minX-.001)/TILE_SIZE),Math.floor((x-c.minX)/TILE_SIZE)),iz=Math.min(Math.floor((maxZ-c.minZ-.001)/TILE_SIZE),Math.floor((z-c.minZ)/TILE_SIZE));if(ix<0||iz<0)return null;const minX=c.minX+ix*TILE_SIZE,minZ=c.minZ+iz*TILE_SIZE;return{id:c.id+':'+ix+','+iz,county:c===ISLAND?'verdant':c.id,ix,iz,minX,minZ,maxX:Math.min(c.maxX,minX+TILE_SIZE),maxZ:Math.min(maxZ,minZ+TILE_SIZE)}}
-const heightCache=new Map();
-export function heightTile(tile){let old=heightCache.get(tile.id);if(old)return old;const nx=Math.ceil((tile.maxX-tile.minX)/4),nz=Math.ceil((tile.maxZ-tile.minZ)/4),dx=(tile.maxX-tile.minX)/nx,dz=(tile.maxZ-tile.minZ)/nz,h=new Float32Array((nx+1)*(nz+1));
- for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++)h[j*(nx+1)+i]=rawHeight(tile.minX+i*dx,tile.minZ+j*dz);
- old={...tile,nx,nz,dx,dz,h};heightCache.set(tile.id,old);return old
-}
+const heightCache=new Map(),heightPending=new Map();
+function heightJob(tile){let job=heightPending.get(tile.id);if(job)return job;const nx=Math.ceil((tile.maxX-tile.minX)/4),nz=Math.ceil((tile.maxZ-tile.minZ)/4),dx=(tile.maxX-tile.minX)/nx,dz=(tile.maxZ-tile.minZ)/nz;job={q:{...tile,nx,nz,dx,dz,h:new Float32Array((nx+1)*(nz+1))},row:0};heightPending.set(tile.id,job);return job}
+// Speculative visual jobs build a few rows at a time; physics asks for the
+// exact same heightfield and synchronously finishes only the contact tile.
+export function warmHeightTile(tile,rows=3){if(heightCache.has(tile.id))return true;const job=heightJob(tile),q=job.q,limit=Math.min(q.nz+1,job.row+rows);while(job.row<limit){const j=job.row++;for(let i=0;i<=q.nx;i++)q.h[j*(q.nx+1)+i]=rawHeight(tile.minX+i*q.dx,tile.minZ+j*q.dz)}if(job.row>q.nz){heightCache.set(tile.id,q);heightPending.delete(tile.id);return true}return false}
+export function heightTile(tile){if(!heightCache.has(tile.id))warmHeightTile(tile,Infinity);return heightCache.get(tile.id)}
+// Only the visual horizon uses this lower resolution function. Collision,
+// navigation, roads and local ground always use the exact heightfield.
+export function horizonHeight(x,z){return rawHeight(x,z)}
+export function pruneHeightJobs(keep){for(const id of heightPending.keys())if(!keep.has(id))heightPending.delete(id)}
 // This triangular interpolation is exactly the mesh topology used by renderer.
 export function heightAt(x,z){const tile=tileAt(x,z);if(!tile)return 0;const q=heightTile(tile),u=clamp((x-q.minX)/q.dx,0,q.nx),v=clamp((z-q.minZ)/q.dz,0,q.nz),i=Math.min(q.nx-1,Math.floor(u)),j=Math.min(q.nz-1,Math.floor(v)),a=u-i,b=v-j,k=j*(q.nx+1)+i,h=q.h,h00=h[k],h10=h[k+1],h01=h[k+q.nx+1],h11=h[k+q.nx+2];return a+b<=1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}
 export function waterDepthAt(x,z){return inExpansion(x,z)?Math.max(0,WATER_LEVEL-heightAt(x,z)):0}
-export function biomeAt(x,z){const c=countyAt(x,z);if(!c)return null;if(c===COUNTIES[0])return z>166?'coast':'city';if(airfieldAt(x,z,5))return 'airport';if(islandRegion(x,z))return waterDepthAt(x,z)>.12||isResortBeach(x,z)?'coast':'grassland';if(c===V&&z>145)return 'coast';if(c===V&&ell(x,z,LAKE)<1.07&&waterDepthAt(x,z)>.12)return 'lake';if(c===V&&ell(x,z,WETLAND)<1.3)return 'wetland';if(townAt(x,z))return 'county-town';if(c===A)return naturalHeight(x,z,c)>26?'mountain':'desert';return naturalHeight(x,z,c)>12?'mountain':noise(x,z,160)>.50?'forest':'grassland'}
+export function biomeAt(x,z,approximate=false){const c=countyAt(x,z);if(!c)return null;if(c===COUNTIES[0])return z>166?'coast':'city';if(airfieldAt(x,z,5))return 'airport';if(islandRegion(x,z))return (approximate?WATER_LEVEL-rawHeight(x,z):waterDepthAt(x,z))>.12||isResortBeach(x,z)?'coast':'grassland';if(c===V&&z>145)return 'coast';if(c===V&&ell(x,z,LAKE)<1.07&&(approximate?WATER_LEVEL-rawHeight(x,z):waterDepthAt(x,z))>.12)return 'lake';if(c===V&&ell(x,z,WETLAND)<1.3)return 'wetland';if(townAt(x,z))return 'county-town';if(c===A)return naturalHeight(x,z,c)>26?'mountain':'desert';return naturalHeight(x,z,c)>12?'mountain':noise(x,z,160)>.50?'forest':'grassland'}
 export const BIOME_COLORS=Object.freeze({forest:'#355e3e',grassland:'#70814c',wetland:'#637c58',lake:'#537e8b',desert:'#c4a16d',mountain:'#867c70',coast:'#b7ae78','county-town':'#8c8a73',airport:'#898e86',city:'#536b68'});
 // Coarse cartographic overview avoids allocating heightfield tiles at boot.
 export function overviewColorAt(x,z){const c=countyAt(x,z);if(c!==V&&c!==A)return null;const h=rawHeight(x,z);if(h<WATER_LEVEL-.12)return '#487d92';if(airfieldAt(x,z,5))return BIOME_COLORS.airport;if(islandRegion(x,z))return BIOME_COLORS[isResortBeach(x,z)?'coast':'grassland'];if(c===V&&z>145)return BIOME_COLORS.coast;if(c===V&&ell(x,z,WETLAND)<1.3)return BIOME_COLORS.wetland;if(townAt(x,z))return BIOME_COLORS['county-town'];if(c===A)return BIOME_COLORS[h>26?'mountain':'desert'];return BIOME_COLORS[h>12?'mountain':noise(x,z,160)>.50?'forest':'grassland']}
 const featureCache=new Map();
-export function features(tile){let old=featureCache.get(tile.id);if(old)return old;const out=[],w=tile.maxX-tile.minX,d=tile.maxZ-tile.minZ;
- for(let i=0;i<36;i++){const x=tile.minX+2+hash(tile.ix,tile.iz,i+19)*Math.max(0,w-4),z=tile.minZ+2+hash(tile.iz,tile.ix,i+87)*Math.max(0,d-4),biome=biomeAt(x,z),h=heightAt(x,z),r=hash(tile.ix+40,tile.iz-20,i+7),road=nearestCountyRoad(x,z);
+export function features(tile,visualOnly=false){let old=featureCache.get(tile.id);if(old)return old;const out=[],w=tile.maxX-tile.minX,d=tile.maxZ-tile.minZ;
+ for(let i=0;i<36;i++){const x=tile.minX+2+hash(tile.ix,tile.iz,i+19)*Math.max(0,w-4),z=tile.minZ+2+hash(tile.iz,tile.ix,i+87)*Math.max(0,d-4),biome=biomeAt(x,z,visualOnly),h=visualOnly?rawHeight(x,z):heightAt(x,z),r=hash(tile.ix+40,tile.iz-20,i+7),road=nearestCountyRoad(x,z);
   if(h<WATER_LEVEL+.18||nearRailPlan(x,z,5.2)||islandRegion(x,z)&&(resortPadDistance(x,z)<8||isResortBeach(x,z))||road?.distance<11||airfieldAt(x,z,9)||dealerPadDistance(x,z)<7||townAt(x,z,3)||COUNTY_POINTS.some(p=>gap({x,z},p)<37))continue;
   let type;if(biome==='forest')type=r<.55?'tree':r<.82?'grass':'rock';else if(biome==='grassland'||biome==='county-town')type=r<.78?'grass':r<.91?'tree':'rock';else if(biome==='wetland'||biome==='coast')type=r<.84?'reeds':'tree';else type=r<.38?'cactus':r<.65?'rock':r<.79?'scrub':null;
   if(type)out.push({id:tile.id+'-'+i,type,x,z,y:h,scale:.65+hash(tile.iz,tile.ix,i+199)*1.15,block:type==='tree'?.36:type==='rock'?.64:type==='cactus'?.27:0})
  }
- old=out;featureCache.set(tile.id,old);return old
+ old=out;if(!visualOnly)featureCache.set(tile.id,old);return old
 }
 export function featureBlocked(x,z,r=.5){const tile=tileAt(x,z);if(!tile)return false;if(townLotAt(x,z,r)?.solid||NON_TOWN_FACILITIES.some(f=>f.solid&&Math.abs(x-f.x)<f.w/2+r&&Math.abs(z-f.z)<f.d/2+r))return true;// A slope is traversable ground, not an invisible wall. Real props/buildings below remain solid.
  const seen=new Set();for(const dx of [-1,0,1])for(const dz of [-1,0,1]){const t=tileAt(x+dx*(r+1),z+dz*(r+1));if(t&&!seen.has(t.id)){seen.add(t.id);if(features(t).some(f=>f.block&&Math.hypot(f.x-x,f.z-z)<f.block*f.scale+r))return true}}

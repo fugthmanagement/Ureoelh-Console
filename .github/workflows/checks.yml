@@ -128,3 +128,5 @@ jobs:
       - run: node tests/vector-campaign-save.mjs
       - run: node tests/city-season-core.mjs
       - run: node tests/city-road-policy.mjs
+
+      - run: node tests/city-online-neighborhood.mjs

@@ -1,5 +1,5 @@
 // Maverick City pause menu: GTA-style shell with persistent, working settings.
-import {G,save,say,panel,PLACES} from './city3d.js?v=320';
+import {G,save,say,panel,PLACES} from './city3d.js?v=321';
 const $=id=>document.getElementById(id),KEY='maverick-city-settings';
 const defaults={mods:{godMode:false,infiniteAmmo:false,noWanted:false,superSpeed:false,vehicleGodMode:false,infiniteCash:false,allWeapons:false,fastClock:false,noReload:false},lookSensitivity:1,aimSensitivity:1,aimAssist:true,autoAim:true,trafficDensity:55,rightOnRed:true,autoMissionNav:true,targeting:'Assisted',cameraShake:true,hud:true,quality:'High',shadows:true,effects:true,frameRate:'Auto',master:100,music:70,worldMusicEnabled:false,worldMusicVolume:65,sfx:85,sfxEnabled:true,vehicleSfx:80,ambientSfx:55,actionSfx:85,dialogue:90,voiceEnabled:false,pauseOnFocus:true,language:'English',subtitles:true,subtitleSize:100,subtitleBackground:false,helpTextSize:100,colorBlind:'Off',invertY:false,controlScheme:'Touch'};
 const settings=()=>G.s.settings??=( {...defaults,...(G.s.settings||{})} );
@@ -71,13 +71,13 @@ function saveMenu(mode='home'){
  const recovery=G.recovery?.previous?.();if(recovery)actions.push(['Restore pre-recovery autosave · '+new Date(recovery.at).toLocaleDateString(),()=>content('RESTORE PREVIOUS AUTOSAVE?','This replaces the current autosave with the copy kept before recovery. Your three manual save slots remain unchanged.',[['Restore previous autosave',()=>G.recovery?.restorePrevious?.()],['Cancel',()=>saveMenu()]] )]);
  content('GAME','Choose what you want to do with your current progress.',actions)
 }
-function open(p='options'){if(G.minigameActive||G.wheelOpen||G.phoneOpen)return;if(root.hidden)wasPlaying=G.playing;G.unmountMap?.();G.resetMovement?.();G.paused=true;G.voice?.stop();if(!G.onlineMode)G.playing=false;save();G.cityAudio?.setScene?.('menu');root.hidden=false;page=p;root.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));root.querySelector('.tabs').hidden=p!=='options';root.querySelectorAll('[data-tab]').forEach(b=>b.hidden=p!=='options');if(p==='options')options();else if(p==='map')mapPage();else if(p==='game')saveMenu();else if(p==='briefs')content('BRIEFS',G.objective?.text||'No active mission.',[['View mission journal',()=>{close();G.missionMenu?.()}],['Resume',close]]);else if(p==='stats')content('STATS',`Cash: $${G.s.cash||0} · Respect: ${G.s.rep||0} · Wanted: ${G.wanted||0}`,[['Resume',close]]);apply()}
-function close(){G.unmountMap?.();root.hidden=true;G.paused=false;G.playing=wasPlaying;G.cityAudio?.setScene?.(wasPlaying?'game':'menu');save()}
+function open(p='options'){if(G.minigameActive||G.wheelOpen||G.phoneOpen)return;if(root.hidden)wasPlaying=G.playing;G.unmountMap?.();G.resetMovement?.();G.pauseOverlayOpen=true;G.paused=!G.onlineMode;if(!G.onlineMode){G.voice?.stop();G.playing=false;G.cityAudio?.setScene?.('menu')}save();root.hidden=false;$('mvhelp').textContent=G.onlineMode?'MAVERICK CITY · LIVE':'MAVERICK CITY · PAUSED';page=p;root.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));root.querySelector('.tabs').hidden=p!=='options';root.querySelectorAll('[data-tab]').forEach(b=>b.hidden=p!=='options');if(p==='options')options();else if(p==='map')mapPage();else if(p==='game')saveMenu();else if(p==='briefs')content('BRIEFS',G.objective?.text||'No active mission.',[['View mission journal',()=>{close();G.missionMenu?.()}],['Resume',close]]);else if(p==='stats')content('STATS',`Cash: $${G.s.cash||0} · Respect: ${G.s.rep||0} · Wanted: ${G.wanted||0}`,[['Resume',close]]);apply()}
+function close(){G.unmountMap?.();root.hidden=true;G.pauseOverlayOpen=false;G.paused=false;G.playing=wasPlaying;G.resetMovement?.();if(!G.onlineMode)G.cityAudio?.setScene?.(wasPlaying?'game':'menu');save()}
 G.openPause=open;G.closePause=close;
 root.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.page;if(p==='resume')close();else open(p)}));
 root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;page='options';options()}));
 $('mvresume').onclick=close;
 $('menuBtn').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();open('options')},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&G.playing){e.preventDefault();open('options')}else if(e.key==='Escape'&&!root.hidden){e.preventDefault();close()}});
-addEventListener('blur',()=>{if(settings().pauseOnFocus&&G.playing)open('options')});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden){e.preventDefault();close()}else if(e.key==='Escape'&&G.playing&&!G.onlinePanelOpen){e.preventDefault();open('options')}});
+addEventListener('blur',()=>{if(!G.onlineMode&&settings().pauseOnFocus&&G.playing)open('options')});
 G.applyCitySettings=apply;apply();

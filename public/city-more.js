@@ -1,6 +1,6 @@
 // Robbery, ATMs, the phone bank.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,panel,say,save} from './city3d.js?v=320';
+import {G,PLACES,person,walk,move,panel,say,save} from './city3d.js?v=321';
 const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a)),pick=a=>a[Math.random()*a.length|0];
 const acts=document.getElementById('acts'),rob=document.createElement('button');rob.id='robBtn';rob.textContent='Rob';rob.hidden=true;acts.append(rob);
 const transfer=(from,to,n)=>{const s=G.s;s.bank??=0;const amt=Math.min(n,from==='cash'?s.cash:s.bank);if(amt<=0)return say('Nothing to move.');s[from]-=amt;s[to]+=amt;say(`${to==='bank'?'Deposited':'Withdrew'} $${amt}.`);save()};
@@ -36,7 +36,7 @@ function gatherDice(){const s=G.s;if(!candidates.length)return;const spot=pick(c
 G.streetDicePlayers=()=>diceGroup?.men.filter(n=>live(n)&&Math.hypot(n.g.position.x-diceGroup.x,n.g.position.z-diceGroup.z)<4)||[];
 G.hooks.push((dt,t)=>{if(!G.playing)return;const s=G.s,h=G.hero.position;
  if(G.who!==s){releaseDice();G.who=s;for(const n of G.people||[])n.crew=(s.crew||[]).includes(n.name)}
- if((next-=dt)<0){next=170+Math.random()*120;if(!G.cine&&!G.wanted)offer()}
+ if(!G.onlineMode&&(next-=dt)<0){next=170+Math.random()*120;if(!G.cine&&!G.wanted)offer()}
  if(!diceGroup&&(nextGroup-=dt)<=0){nextGroup=20;gatherDice()}
  if(diceGroup){if(s.clock>diceGroup.until||diceGroup.men.filter(live).length<2)releaseDice();else{
  for(const n of diceGroup.men.filter(live)){const p=n.g.position,q=n.diceTarget,dist=Math.hypot(q.x-p.x,q.z-p.z);if(dist>.8){move(p,(q.x-p.x)/dist*Math.min(dt*2.5,dist),(q.z-p.z)/dist*Math.min(dt*2.5,dist));n.g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);walk(n.g,true,t)}else{n.g.rotation.y=Math.atan2(diceGroup.x-p.x,diceGroup.z-p.z);walk(n.g,false,t)}}

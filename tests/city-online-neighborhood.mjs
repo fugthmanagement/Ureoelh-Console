@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {onlineNeighborhood,chooseGroup,recordMeeting,beginGroup,finishGroup,cancelGroup,neighborhoodLevel,groupArrived} from '../public/city-online-encounter-core.js';
+import {peerState} from '../public/city-online-core.js';
+const rows=[{id:4,x:5,z:3},{id:8,x:7,z:4},{id:12,x:7,z:1},{id:15,x:45,z:1}];
+const g=chooseGroup(rows,{x:0,z:0},{size:4});assert.equal(g.members.length,3);assert.equal(new Set(g.members).size,3);assert.ok(g.spots.every(s=>Number.isFinite(s.x+s.z)));assert.equal(chooseGroup(rows,{x:0,z:0},{valid:()=>false}),null);
+const s={};assert.equal(neighborhoodLevel(s),1);assert.ok(recordMeeting(s,4));assert.equal(recordMeeting(s,4),false);assert.deepEqual(s.onlineNeighborhood.met,[4]);
+assert.equal(beginGroup(s,[4],{x:1,z:1}),null);assert.equal(beginGroup(s,[4,4],{x:1,z:1}),null);const m=beginGroup(s,[4,8,12],{x:10,z:10},10);assert.ok(m);assert.equal(beginGroup(s,[4,8],{x:10,z:10}),null);
+const obs=new Map([[4,{x:9,z:10}],[8,{x:10,z:9}],[12,{x:11,z:10}]]);assert.ok(groupArrived(m,{x:10,z:10},obs));assert.ok(!finishGroup(s,m.id,{x:0,z:0},obs));assert.ok(!finishGroup(s,m.id,{x:10,z:10},new Map()));assert.ok(finishGroup(s,m.id,{x:10,z:10},obs));assert.equal(finishGroup(s,m.id,{x:10,z:10},obs),null);assert.equal(s.onlineNeighborhood.xp,25);
+for(let i=0;i<3;i++){const m=beginGroup(s,[4,8,12],{x:10,z:10},11+i);assert.ok(finishGroup(s,m.id,{x:10,z:10},obs))}assert.equal(neighborhoodLevel(JSON.parse(JSON.stringify(s))),2);
+const last=beginGroup(s,[4,8],{x:10,z:10},99);assert.equal(cancelGroup(s,'wrong'),false);assert.ok(cancelGroup(s,last.id));assert.equal(neighborhoodLevel(s),2);
+const raw={name:'Peer',x:22,y:0,z:22,yaw:0,t:1000,seq:2,level:7};assert.equal(peerState(raw,1000).level,7);assert.equal(peerState({...raw,level:9999},1000).level,1);assert.equal(peerState({...raw,level:'7'},1000).level,1);assert.equal(peerState({...raw,level:undefined},1000).level,1);
+console.log('PASS bounded persistent Online groups, actual member arrival, one XP reward, save migration, backward-compatible validated level');

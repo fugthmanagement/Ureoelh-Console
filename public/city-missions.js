@@ -1,8 +1,8 @@
 // Trigger the repository's offline-manifest refresh after mission updates.
 // Mission journal: main story, side, contact, random and activity missions, completion screen, consequences.
-import './city-campaign.js?v=320';
-import './city-season.js?v=320';
-import {G,PLACES,panel,question,say,save} from './city3d.js?v=320';
+import './city-campaign.js?v=321';
+import './city-season.js?v=321';
+import {G,PLACES,panel,question,say,save} from './city3d.js?v=321';
 const S=()=>G.s,log=()=>{const l=S().log||={done:[],trust:{},live:null};l.done||=[];l.trust||={};return l};
 const player=()=>(G.car?.g||G.ride?.g||G.hero).position;const near=(p,r=8)=>Math.hypot(p.x-player().x,p.z-player().z)<r;
 const go=(x,z,text,on)=>({at:{x,z},text,on});
@@ -51,7 +51,7 @@ function random(manual=true){const l=log();if((G.side?.list()||[]).some(h=>h.typ
 G.recordFavor=h=>{const l=log();(l.randomDone||=[]).push({name:h.title,pay:h.pay,clock:S().clock||0});if(l.randomDone.length>30)l.randomDone.shift()};
 const sec=t=>['— '+t+' —',()=>G.missionMenu()];
 const activity=(k,name)=>{for(const h of G.side?.list().filter(h=>h.type==='activity')||[])G.side.drop(h);point(at(k),name,0,'activity',k);say('Activity marked. Use the real entrance or counter, then play.',4)};
-G.missionMenu=()=>{const s=S(),l=log(),st=G.jobs?.story,n=s.mission||0,o=[];
+G.missionMenu=()=>{if(G.onlineMode)return G.onlineEncounters?.guide();const s=S(),l=log(),st=G.jobs?.story,n=s.mission||0,o=[];
  const chapters=G.campaign?.chapters()||[],counts=G.season?.counts()||{main:Math.min(5,n),chapters:[Math.min(5,n),0,0],misc:0};
  o.push(sec('CAMPAIGN · '+counts.main+'/69 MAIN MISSIONS'));
  if(st?.live===1){const r=G.authoredStory?.rentStatus?.();if(r)o.push(sec('MAMA’S RENT · $'+r.paid+'/$'+r.due+' paid · $'+r.remaining+' due · $'+r.earned+' earned'))}
@@ -72,6 +72,6 @@ G.hooks.push(dt=>{G.journalAction=null;if(!G.playing||G.car||G.ride)return;const
  if(l.live?.id&&open){const j=JOBS[l.live.id];if(j){const p=at(j.steps[l.live.step]?.[0]||j.steps[0][0]),distance=Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z);if(distance<11){G.journalAction={label:'Meet '+j.who+' · '+(l.live.step+1)+'/'+j.steps.length,run:arrive};if(distance<8&&!G.cine)G.action=G.journalAction}}}
  // Activity markers are navigation only. Their real door/table/counter controls remain in charge.
  for(const h of G.side?.list().filter(h=>h.type==='activity'&&near(h,5))||[])G.side.drop(h);
- if((next-=dt)<0){next=(S().randomFrequency==='rare'?420:180)+Math.random()*180;if(S().randomFavors&&!G.cine&&!G.wanted)random(false)}
+ if(!G.onlineMode&&(next-=dt)<0){next=(S().randomFrequency==='rare'?420:180)+Math.random()*180;if(S().randomFavors&&!G.cine&&!G.wanted)random(false)}
 });
 G.journal={jobs:JOBS,random:RANDOM,get active(){return log().live},get completed(){return log().history||[]},get favors(){return log().randomDone||[]}};

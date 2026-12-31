@@ -1,9 +1,9 @@
 // Over-the-shoulder aiming with soft lock, and stick-ups ("run that money").
 import * as T from './vendor/three.module.js';
-import {G,move,say,save} from './city3d.js?v=320';
+import {G,move,say,save} from './city3d.js?v=321';
 let aim=false,mark=null,grab=0,tick=0,face=0,robbery=false;
-import {pointedReaction,aimReactionActive} from './city-civic-reaction-core.js?v=320';
-import {isFirearm,weaponProfile} from './city-weapon-catalog.js?v=320';
+import {pointedReaction,aimReactionActive} from './city-civic-reaction-core.js?v=321';
+import {isFirearm,weaponProfile} from './city-weapon-catalog.js?v=321';
 const GUNS=()=>isFirearm(G.s.weapon);
 const dot=document.createElement('div');dot.id='npcTargetRing';dot.style.cssText='position:fixed;width:26px;height:26px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;z-index:4;pointer-events:none;box-shadow:0 0 7px #000';dot.hidden=true;document.body.append(dot);
 const actions=document.createElement('div');actions.id='npcActions';actions.hidden=true;actions.style.cssText='position:fixed;left:50%;bottom:clamp(142px,25vh,210px);transform:translateX(-50%);display:flex;gap:5px;z-index:5;align-items:center;padding:5px;background:#101727e8;border-radius:14px;max-width:96vw';document.body.append(actions);
@@ -15,7 +15,7 @@ const ret=document.createElement('div');ret.id='cityFreeReticle';ret.style.cssTe
 const scopeView=document.createElement('div');scopeView.id='cityScopeView';scopeView.hidden=true;scopeView.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at center,transparent 0,transparent 32vmin,#090e12 33vmin,#05080bf5 34vmin);';scopeView.innerHTML='<div style="position:absolute;left:50%;top:50%;width:54vmin;height:54vmin;transform:translate(-50%,-50%);border:1px solid #d9e3e7aa;border-radius:50%;background:linear-gradient(#d9e3e7aa,#d9e3e7aa) center/1px 72% no-repeat,linear-gradient(#d9e3e7aa,#d9e3e7aa) center/72% 1px no-repeat"></div><div style="position:absolute;bottom:9%;left:50%;transform:translateX(-50%);color:#ddd;font:700 11px system-ui">GAME SCOPE</div>';document.body.append(scopeView);
 const scopeStyle=document.createElement('style');scopeStyle.textContent='body.city-weapon-scoped #stick,body.city-weapon-scoped #hud,body.city-weapon-scoped #radar,body.city-weapon-scoped #menuBtn,body.city-weapon-scoped #say{z-index:3}';document.head.append(scopeStyle);
 const normalFov=G.camera.fov;let scoped=false;
-function updateScope(){const p=weaponProfile(G.s.weapon),on=!!(p?.scope&&G.playing&&!G.paused&&!G.cinematicActive?.()&&!G.cinematicInputLocked?.()&&!G.heroDown&&!G.car&&!G.ride&&!G.swim&&!G.phoneOpen&&!G.wheelOpen&&!G.range?.active&&!G.minigameActive&&!G.airport?.tripActive&&!G.ferry?.tripActive&&document.getElementById('panel').hidden&&manual),fov=on?normalFov*p.scope:normalFov;
+function updateScope(){const p=weaponProfile(G.s.weapon),on=!!(p?.scope&&G.playing&&!G.paused&&!G.pauseOverlayOpen&&!G.onlinePanelOpen&&!G.cinematicActive?.()&&!G.cinematicInputLocked?.()&&!G.heroDown&&!G.car&&!G.ride&&!G.swim&&!G.phoneOpen&&!G.wheelOpen&&!G.range?.active&&!G.minigameActive&&!G.airport?.tripActive&&!G.ferry?.tripActive&&document.getElementById('panel').hidden&&manual),fov=on?normalFov*p.scope:normalFov;
  if((on||scoped)&&G.camera.fov!==fov){G.camera.fov=fov;G.camera.updateProjectionMatrix()}scopeView.hidden=!on;document.body.classList.toggle('city-weapon-scoped',on);scoped=on;return on}
 G.weaponScope={update:updateScope,get active(){return scoped},get normalFov(){return normalFov}};
 const canSee=n=>G.combatLOS?G.combatLOS(n):G.los(G.hero.position,pos(n));

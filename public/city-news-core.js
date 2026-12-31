@@ -1,7 +1,7 @@
 // Public fictional reports are a separate save ledger, never legal evidence.
 // Templates tell only the observed/reported category, place/date and a generic
 // subject unless an explicitly public, verified identity is supplied.
-import {calendarAt} from './city-calendar.js?v=320';
+import {calendarAt} from './city-calendar.js?v=321';
 export const NEWS_TEMPLATES=Object.freeze({
 collision:[
 'A road collision involving {subject} was reported in {place} on {date}. The circumstances remain unclear.',

@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
-import {G,person,save} from './city3d.js?v=320';
-import {MAX_SUPPLY_TRUCKS,distance,validPoint,supplyState,eligibleBusiness,scheduleDelivery,beginUnloading,settleDelivery} from './city-supply-core.js?v=320';
+import {G,person,save} from './city3d.js?v=321';
+import {MAX_SUPPLY_TRUCKS,distance,validPoint,supplyState,eligibleBusiness,scheduleDelivery,beginUnloading,settleDelivery} from './city-supply-core.js?v=321';
 
 const geo=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.38,.38,.29,10),live=new Map(),materials=new Map();
 const mat=c=>{if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return materials.get(c)};

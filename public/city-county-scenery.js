@@ -2,8 +2,8 @@
 // are normalized from their source units to natural game-world tuft heights.
 import * as T from './vendor/three.module.js';
 import {load} from './model-kit.js?v=4';
-import {CELL,CACHE_CAP,SCENERY_TIERS,GRASS_SOURCES,effectivePressure,generateScenicCell,scenicCells,selectScenery} from './city-county-scenery-core.js?v=320';
-import {tileAt,heightAt} from './city-county-terrain-core.js?v=320';
+import {CELL,CACHE_CAP,SCENERY_TIERS,GRASS_SOURCES,effectivePressure,generateScenicCell,scenicCells,selectScenery} from './city-county-scenery-core.js?v=321';
+import {tileAt,heightAt} from './city-county-terrain-core.js?v=321';
 const maximum=SCENERY_TIERS[0],rootName='Nearby natural scenery · instanced';
 const buf=(verts,indices,colors=null)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g};
 function blades(kind){
@@ -51,7 +51,7 @@ export function createCountyScenery(scene){
   tier=effectivePressure(pressure,quality);lastBudget=SCENERY_TIERS[tier];
   if(sealed||!p||!tileAt(p.x,p.z)||Number.isFinite(p.y)&&p.y-heightAt(p.x,p.z)>14){clear();return}
   if(loadedSeen!==assetCount){loadedSeen=assetCount;grass.forEach((m,i)=>{m.geometry=grassGeos[i];m.material=grassGeos[i]===fallbackGrass?bladeMat:grassMat})}
-  const candidates=[];let generationBudget=eager?Infinity:8;pending=0;for(const cell of scenicCells(p,lastBudget.radius)){let list=cellCache.get(cell.id);if(!list){if(generationBudget--<=0){pending++;continue}list=generateScenicCell(cell.x,cell.z);cellCache.set(cell.id,list);cacheMisses++}else{cellCache.delete(cell.id);cellCache.set(cell.id,list)}candidates.push(...list)}
+  const candidates=[];let generationBudget=eager?Infinity:2;const generationStart=performance.now();pending=0;for(const cell of scenicCells(p,lastBudget.radius)){let list=cellCache.get(cell.id);if(!list){if(generationBudget--<=0||!eager&&generationBudget<1&&performance.now()-generationStart>2){pending++;continue}list=generateScenicCell(cell.x,cell.z);cellCache.set(cell.id,list);cacheMisses++}else{cellCache.delete(cell.id);cellCache.set(cell.id,list)}candidates.push(...list)}
   while(cellCache.size>CACHE_CAP)cellCache.delete(cellCache.keys().next().value);
   const result=selectScenery(candidates,p,{heading,activeTiles,pressure,quality}),out=result.out;for(let i=0;i<grass.length;i++)set(grass[i],out.grass.filter(q=>q.variant===i));
   set(flowers,out.flower);set(stems,out.flower,'#597c4c');set(fern,out.fern);set(reeds,out.reed);set(pads,out.pad);
@@ -62,7 +62,7 @@ export function createCountyScenery(scene){
   if(opts.sealed||!p||!tileAt(p.x,p.z)||Number.isFinite(p.y)&&p.y-heightAt(p.x,p.z)>14){if(attached||current)clear();return}
   const t=effectivePressure(opts.pressure,opts.quality),heading=opts.heading,k=opts.activeTiles?[...opts.activeTiles].sort().join('|'):'',turned=heading&&lastHeading&&Math.hypot(heading.x-lastHeading.x,heading.z-lastHeading.z)>.36;
   const moved=current?Math.hypot(p.x-current.x,p.z-current.z):Infinity,elapsed=performance.now()-lastBuild;
-  if(!current||moved>8||lastPressure!==t||!lastKey||elapsed>140&&(moved>3.5||lastTileKey!==k||turned||pending>0))refresh(p,opts);
+  if(!current||moved>8||lastPressure!==t||!lastKey||elapsed>140&&(moved>3.5||lastTileKey!==k||pending>0))refresh(p,opts);
  }
  return {update,refresh,clear,ready,stats:()=>({attached,counts:{...counts},batches:root.parent?all.filter(m=>m.visible&&m.count).length:0,drawnInstances:root.parent?all.reduce((n,m)=>n+(m.visible?m.count:0),0):0,cache:cellCache.size,cacheCap:CACHE_CAP,builds,cacheMisses,pendingCells:pending,loadedAssets:assetCount,radius:lastBudget.radius,pressure:tier,budget:{...lastBudget},sceneAttached:root.parent===scene,tiles:currentTiles.slice()})}
 }

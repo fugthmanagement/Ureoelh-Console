@@ -1,11 +1,11 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {SERVICE_HUBS} from './city-county-towns-core.js?v=320';
-import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=320';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=320';
-import './city-traffic.js?v=320';
-import {installCabWork} from './city-cab-work.js?v=320';
-import {installVehicleLights} from './city-vehicle-lights.js?v=320';
+import {SERVICE_HUBS} from './city-county-towns-core.js?v=321';
+import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=321';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=321';
+import './city-traffic.js?v=321';
+import {installCabWork} from './city-cab-work.js?v=321';
+import {installVehicleLights} from './city-vehicle-lights.js?v=321';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -383,7 +383,7 @@ G.hooks.push((dt,t)=>{parkingTick(dt);stepCarjack(dt,t);G.policeAction=null;cons
   if(f.t<=0&&(planar(p,me)>70||planar(p,me)>24&&!G.los(p,me))){const record=G.population?.forMesh(f.g)||f.record;if(record&&Number.isInteger(record.id))G.population.memory(record.id).location={x:p.x,z:p.z};G.scene.remove(f.g);G.population?.release?.(f.g);f.done=true}}
  flee=flee.filter(f=>!f.done);
  const c=G.car;if(c&&G.rideApp?.trip?.c===c)c.engineThrottle=0;
- if(c&&G.rideApp?.trip?.c!==c){c.roll=0;const modal=!document.getElementById('panel').hidden||G.phoneOpen||G.wheelOpen||G.paused||G.minigameActive||G.cinematicInputLocked?.();if(modal)neutralInput();const k=G.keys,throttle=modal?(c.v>0?-1:c.v<0?1:0):c.policeHold>0?(c.v>0?-1:0):(gas||k.w||k[' '])?1:(brake||k.s)?-1:0,steer=modal?0:(k.a?1:0)-(k.d?1:0);c.engineThrottle=modal||c.policeHold>0?0:throttle>0?1:throttle<0&&c.v<=.05?-1:0;c.v+=throttle*(throttle<0&&c.v>0?17:c.kind.bike?11:8)*dt;c.v*=1-dt*(throttle?.22:.55);c.v=Math.max(-Math.min(8,G.traffic.capOf(c)),Math.min(G.traffic.capOf(c),c.v));if(modal&&Math.abs(c.v)<2)c.v=0;if(c.policeHold>0)c.v=Math.max(0,c.v);c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,dt*(c.kind.bike?7:3.5));c.g.rotation.order='YXZ';const priorYaw=c.g.rotation.y;c.g.rotation.y+=c.st*dt*(c.kind.bike?2.3:1.65)*Math.max(-1,Math.min(1,c.v/7))*(1-Math.min(.45,Math.abs(c.v)/70));
+ if(c&&G.rideApp?.trip?.c!==c){c.roll=0;const modal=!document.getElementById('panel').hidden||G.phoneOpen||G.wheelOpen||G.paused||G.pauseOverlayOpen||G.onlinePanelOpen||G.minigameActive||G.cinematicInputLocked?.();if(modal)neutralInput();const k=G.keys,throttle=modal?(c.v>0?-1:c.v<0?1:0):c.policeHold>0?(c.v>0?-1:0):(gas||k.w||k[' '])?1:(brake||k.s)?-1:0,steer=modal?0:(k.a?1:0)-(k.d?1:0);c.engineThrottle=modal||c.policeHold>0?0:throttle>0?1:throttle<0&&c.v<=.05?-1:0;c.v+=throttle*(throttle<0&&c.v>0?17:c.kind.bike?11:8)*dt;c.v*=1-dt*(throttle?.22:.55);c.v=Math.max(-Math.min(8,G.traffic.capOf(c)),Math.min(G.traffic.capOf(c),c.v));if(modal&&Math.abs(c.v)<2)c.v=0;if(c.policeHold>0)c.v=Math.max(0,c.v);c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,dt*(c.kind.bike?7:3.5));c.g.rotation.order='YXZ';const priorYaw=c.g.rotation.y;c.g.rotation.y+=c.st*dt*(c.kind.bike?2.3:1.65)*Math.max(-1,Math.min(1,c.v/7))*(1-Math.min(.45,Math.abs(c.v)/70));
   if(G.traffic.poseClear(c,c.g.position,priorYaw)&&!G.traffic.poseClear(c,c.g.position,c.g.rotation.y)||vehicles.some(o=>o!==c&&activeVehicle(o)&&planar(c.g.position,o.g.position)<5.2&&G.traffic.overlapAt(c,c.g.position,o,o.g.position,c.g.rotation.y)>G.traffic.overlapAt(c,c.g.position,o,o.g.position,priorYaw)+.015))c.g.rotation.y=priorYaw;
   /* weight: the body leans out of turns and dips when braking; the car keeps sliding the way it was going */
   c.lean=(c.lean||0)+((c.kind.bike?.012:-.0042)*c.st*c.v-(c.lean||0))*Math.min(1,dt*4);c.pitch=(c.pitch||0)+((c.v>1?-throttle*(throttle<0?-.04:.022):0)-(c.pitch||0))*Math.min(1,dt*5);c.g.rotation.z=c.lean;c.g.rotation.x=c.pitch;

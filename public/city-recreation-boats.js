@@ -1,7 +1,7 @@
 // Locally streamed yachts, party passengers and wake geometry. No persistent
 // scene attachment, no extra roadway NPCs, no dependency on a real marina service.
 import * as T from './vendor/three.module.js';
-import {createRecreationState,advanceRecreation,recreationHullClear,recreationalObstacle} from './city-recreation-boat-core.js?v=320';
+import {createRecreationState,advanceRecreation,recreationHullClear,recreationalObstacle} from './city-recreation-boat-core.js?v=321';
 const W=-.72,MAX_PASSENGERS=8,SHOW_RADIUS=108,PEOPLE_RADIUS=59,colors=['#d88363','#6da6af','#eecc87','#6d8278','#b8819d','#ebe5c9','#4b768b','#be926c'],shorts=['#3a5266','#ccb17e','#8b9d9a'];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),cube=new T.BoxGeometry(1,1,1),mat=new T.MeshStandardMaterial({color:'#ffffff',roughness:.67}),obj=new T.Object3D(),col=new T.Color();
 function batch(g,rows,name){const m=new T.InstancedMesh(cube,mat,rows.length);m.name=name;for(const [i,[c,x,y,z,w,h,d,ry=0,rx=0]] of rows.entries()){obj.position.set(x,y,z);obj.rotation.set(rx,ry,0);obj.scale.set(w,h,d);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);m.setColorAt(i,col.set(c))}m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();g.add(m);return m}
