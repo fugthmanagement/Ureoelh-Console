@@ -21,11 +21,11 @@ await choose(/sorry/i);await talk();
 for(let i=0;i<200&&await st()==='ride';i++){await talk();await page.waitForTimeout(500)}
 assert.equal(await st(),'arrive');await talk();
 const door=await page.evaluate(()=>({x:-88+0,z:0}));
-await page.evaluate(async()=>{const m=await import('/city3d.js?v=317');const d=m.PLACES.home.door;window.__city.hero.position.set(d.x,0,d.z+2)});
+await page.evaluate(async()=>{const m=await import('/city3d.js?v=318');const d=m.PLACES.home.door;window.__city.hero.position.set(d.x,0,d.z+2)});
 await press('Go inside');await page.waitForFunction(()=>{const G=window.__city;return G.cityLandmarks.insideLandmark('home')&&!G.cityLandmarks.busy},null,{timeout:120000});
 if(await page.evaluate(()=>!!window.__city.homeApartment)){
  assert.equal(await page.evaluate(()=>window.__city.chapterOne.homeInside()),false,'building lobby is not the family apartment');
- const walk=async inside=>page.evaluate(async inside=>{const G=window.__city,{move}=await import('/city3d.js?v=317'),q=inside?G.homeApartment.room.homeUnit.inside:G.homeApartment.entry(),h=G.hero.position;for(let i=0;i<160;i++){const dx=q.x-h.x,dz=q.z-h.z,d=Math.hypot(dx,dz);if(d<.14)return;move(h,dx/d*Math.min(.2,d),dz/d*Math.min(.2,d),.4)}throw Error('Home corridor blocked')},inside);
+ const walk=async inside=>page.evaluate(async inside=>{const G=window.__city,{move}=await import('/city3d.js?v=318'),q=inside?G.homeApartment.room.homeUnit.inside:G.homeApartment.entry(),h=G.hero.position;for(let i=0;i<160;i++){const dx=q.x-h.x,dz=q.z-h.z,d=Math.hypot(dx,dz);if(d<.14)return;move(h,dx/d*Math.min(.2,d),dz/d*Math.min(.2,d),.4)}throw Error('Home corridor blocked')},inside);
  await walk(false);await press('Open apartment door');await walk(true);
 }
 await page.waitForFunction(()=>window.__city.chapterOne.homeInside()&&window.__city.chapterOne.scene,null,{timeout:120000});await page.waitForTimeout(2000);await snap('4-reunion');await talk();

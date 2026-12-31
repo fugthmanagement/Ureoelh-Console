@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {supplyState,eligibleBusiness,scheduleDelivery,beginUnloading,settleDelivery,MAX_SUPPLY_TRUCKS} from '../public/city-supply-core.js';
+const save={},b={id:'flagship-grocer',placeId:'store',businessType:'grocery',x:0,z:0},q=supplyState(save);
+assert.equal(MAX_SUPPLY_TRUCKS,3);
+assert.equal(eligibleBusiness(q,b,0),true);
+const r=scheduleDelivery(q,b,0,{x:60,z:0},{x:5,z:0},[{x:40,z:0},{x:5,z:0}]);
+assert.equal(r.roomId,'store');assert.equal(eligibleBusiness(q,b,0),false);assert.equal(beginUnloading(r,1),false);
+r.position={x:5,z:0};assert.equal(beginUnloading(r,2),true);assert.equal(settleDelivery(q,r,5),null);r.unloaded=4;
+const restored=supplyState(JSON.parse(JSON.stringify(save))),rr=restored.active[0];
+const receipt=settleDelivery(restored,rr,5);assert.equal(receipt.businessId,b.id);assert.equal(receipt.quantity,5);assert.equal(settleDelivery(restored,rr,8),null);assert.equal(restored.receipts.length,1);restored.active=[];assert.equal(eligibleBusiness(restored,b,964),false);assert.equal(eligibleBusiness(restored,b,965),true);
+console.log('PASS persistent bounded single-branch supply schedule, arrival gate, reload, one receipt and daily cooldown');

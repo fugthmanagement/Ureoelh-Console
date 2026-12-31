@@ -1,8 +1,8 @@
 import * as T from './vendor/three.module.js';
-import {venueKind,publicVenue,near,venueHours,venueScore,venueCapacity} from './city-venue-core.js?v=317';
+import {venueKind,publicVenue,near,venueHours,venueScore,venueCapacity} from './city-venue-core.js?v=318';
 const localPoint=new T.Vector3();
 export function installVenueLife(G,move,walk){
- const sessions=new Map(),cooldown=new Map(),MAX=4;let saved=null,scan=0,active=null;
+ const sessions=new Map(),cooldown=new Map(),MAX=6;let saved=null,scan=0,active=null;
  const inside=(m,p)=>Math.abs(p.x-m.x)<m.w-.16&&Math.abs(p.z-m.z)<m.d-.16&&Math.abs(p.y||0)<1.2;
  const clear=(x,z)=>!G.blocked(x,z,.38,0)&&!G.isWater?.(x,z);
  const world=(m,x,z)=>{m.g.updateWorldMatrix(true,false);localPoint.set(x,0,z);m.g.localToWorld(localPoint);return{x:localPoint.x,z:localPoint.z}};
@@ -41,14 +41,14 @@ export function installVenueLife(G,move,walk){
  const eligible=n=>n?.record?.role==='civilian'&&Number.isInteger(n.rid)&&n.g?.parent===G.scene&&n.g.visible!==false&&!n.down&&!n.dead&&!n.emergencyCase&&!n.vehicle&&!n.angry&&!n.calling&&!n.crew&&!n.cop&&!n.squat&&!n.encounterId&&!n.activityOverride&&!n.activity&&!n.hazard&&!n.goalTarget?.legacyGrocery&&!G.population.memory(n.rid).courtAppointment&&!G.population.memory(n.rid).homeMeetup&&!sessions.has(n)&&!(cooldown.get(n.rid)>G.s.clock);
  function start(v){
   const h=(16+G.s.clock/40)%24;if(!venueHours(v.kind,h)||sessions.size>=MAX)return;
-  const group=[...sessions.values()].filter(s=>s.v.m===v.m);if(group.length>=venueCapacity(v.kind))return;
+  const group=[...sessions.values()].filter(s=>s.v.m===v.m);if(group.length>=venueCapacity(v.kind)+(G.employment?.active?.buildingId===v.m.id&&v.m.stockWork?2:0))return;
   const candidates=(G.people||[]).filter(n=>eligible(n)&&!inside(v.m,n.g.position)&&near(n.g.position,v.out)<=22&&line(n.g.position,v.out));
   const mealScore=n=>{if(!['restaurant','cafe'].includes(v.kind))return 0;const m=G.population.memory(n.rid),last=m.lastMeal?.at??-120;return (m.cash??n.record.cash)<8||G.s.clock-last<15?Infinity:-Math.min(12,(G.s.clock-last)/12)};
   let staff=!group.some(s=>s.staff);let ranked=candidates.map(n=>({n,score:venueScore(n,v.branch,v.kind,h,near(n.g.position,v.out),staff)+(staff?0:mealScore(n))})).filter(q=>Number.isFinite(q.score)).sort((a,b)=>a.score-b.score||a.n.rid-b.n.rid);
   if(staff&&!ranked.length){staff=false;ranked=candidates.map(n=>({n,score:venueScore(n,v.branch,v.kind,h,near(n.g.position,v.out),false)+mealScore(n)})).filter(q=>Number.isFinite(q.score)).sort((a,b)=>a.score-b.score||a.n.rid-b.n.rid)}
-  if(!ranked.length)return;const n=ranked[0].n,q=spot(v,staff,group.length);if(!q)return;
+  if(!ranked.length)return;const n=ranked[0].n;let q=spot(v,staff,group.length);if(!q)return;const list=!staff&&G.stockWork?.shopperStops(v.m,n)||[];let retailStops=list.filter(p=>clear(p.x,p.z));if(retailStops.length){const first=retailStops.shift(),route=path(v,v.inner,first);if(route.length){q={q:first,route};const check=(v.m.spots||[]).find(q=>/checkout|^pay$|counter/i.test(q.label)&&clear(q.x,q.z));if(check)retailStops.push({...check,checkout:true});}else retailStops=[];}
   n.activityOverride='public-venue';n.squat=false;const task=G.residentAI?.getTask(n.rid),taskId=task?.target?.businessId===v.branch.id?task.id:null;
-  sessions.set(n,{v,n,staff,spot:q.q,inRoute:q.route,phase:'approach',route:[],elapsed:0,stuck:0,wait:staff?35:7+(n.rid%9),taskId,completed:false,food:q.food||null,foodBefore:G.population.memory(n.rid).lastMeal?.id||null,foodRetry:0});
+  sessions.set(n,{v,n,staff,spot:q.q,inRoute:q.route,phase:'approach',route:[],elapsed:0,stuck:0,wait:staff?35:7+(n.rid%9),taskId,completed:false,retailStops,retailItems:q.q.category?[q.q.category,...retailStops.filter(p=>p.category).map(p=>p.category)]:[],category:q.q.category,checkout:q.q.checkout,retail:!!q.q.category,food:q.food||null,foodBefore:G.population.memory(n.rid).lastMeal?.id||null,foodRetry:0});
  }
  function open(s){if(s.v.named)G.cityLandmarks?.openFor(s.v.id,s.n.g,1.8);else G.habitat?.doorMotion(s.n.g,s.v.b,s.v.m,1.8)}
  function routeExit(s){
@@ -96,11 +96,13 @@ export function installVenueLife(G,move,walk){
    if(!s.route.length&&near(p,s.spot)<.35)arrive(s);return
   }
   if(s.phase==='dwell'){
+   if(s.retail&&s.category&&s.elapsed>1.3&&s.elapsed<3.5&&!s.asked&&G.employment?.active?.buildingId===v.m.id&&near(G.hero.position,p)<1.6){s.asked=true;G.stockWork?.customerQuestion(v.m,n,s.category);}
+   if(s.retail&&s.retailStops.length&&s.elapsed>=2.7){const next=s.retailStops.shift(),route=path(v,p,next);if(route.length){s.category=next.category;s.checkout=next.checkout;s.spot=next;s.route=route;s.phase='to-spot';s.elapsed=0;return;}s.elapsed=2.5;return;}
    if(!inside(v.m,p)){finish(s);return}
    if(!G.cityFixtures?.objectSessions?.has(n.g)){walk(n.g,false,t);if(!s.staff)n.g.rotation.y+=Math.sin(t*.9+n.rid)*dt*.25}
    if(!s.food&&!s.seatTried&&!s.staff&&['restaurant','cafe','hotel'].includes(v.kind)){s.seatTried=true;const f=G.cityFixtures?.nearby('seat',p,1.25,{visible:true})?.[0];if(f)G.cityFixtures.request(n.g,f.id,'sit')}
    if(s.food&&!s.completed){const mem=G.population.memory(n.rid),receipt=mem.lastMeal;if(receipt?.id!==s.foodBefore&&receipt?.fixtureId===s.food.id&&receipt?.taskId===(s.taskId||null)){s.completed=true;if(s.taskId)s.taskSettled=G.residentAI?.completeVenue?.(n,s.taskId,v.branch,false,receipt);G.events?.emit('venue-activity',{actorId:n.rid,businessId:v.branch.id,activity:'meal',receiptId:receipt.id})}else if(!G.cityFixtures?.objectSessions?.has(n.g)&&(s.foodRetry-=dt)<=0){s.foodRetry=.65;G.cityFixtures?.request(n.g,s.food.id,'meal',{taskId:s.taskId})}}
-   else if(!s.completed&&s.elapsed>=3){s.completed=true;if(s.taskId)s.taskSettled=G.residentAI?.completeVenue?.(n,s.taskId,v.branch,s.staff);G.events?.emit('venue-activity',{actorId:n.rid,businessId:v.branch.id,activity:s.staff?'staff-duty':'browse'})}
+   else if(!s.completed&&s.elapsed>=3){s.completed=true;if(s.taskId)s.taskSettled=G.residentAI?.completeVenue?.(n,s.taskId,v.branch,s.staff);else if(s.retail&&s.checkout){const mem=G.population.memory(n.rid),price=s.retailItems.length*(2+n.rid%3);mem.cash??=n.record.cash;if(mem.cash>=price&&(mem.lastLocalShop??-999)+40<G.s.clock){mem.cash-=price;mem.lastLocalShop=G.s.clock;mem.lastRetailList=s.retailItems.slice(0,3);G.events?.emit('shopping',{actorId:n.rid,businessId:v.branch.id,place:v.branch.name,amount:price,items:mem.lastRetailList});G.save?.()}}G.events?.emit('venue-activity',{actorId:n.rid,businessId:v.branch.id,activity:s.staff?'staff-duty':s.retail&&s.checkout?'retail-checkout':'browse',items:s.retailItems})}
    if(active?.m!==v.m||s.elapsed>(s.food&&!s.completed?Math.max(16,s.wait):s.wait)||!venueHours(v.kind,(16+G.s.clock/40)%24)){if(v.m.clerk===n)v.m.clerk=null;routeExit(s)}return
   }
   if(s.phase==='exit-room'){

@@ -16,3 +16,8 @@ export function rentTone(c){const v=rentSources(c);return v.cheat>0?'cheat':v.qu
 const MOD_KEYS=['godMode','infiniteAmmo','noWanted','superSpeed','vehicleGodMode','infiniteCash','allWeapons','fastClock','noReload'];
 export function markModUse(s,key){if(!MOD_KEYS.includes(key))return false;const q=s.modUse??={v:1,first:null,keys:{},cashGranted:0};q.keys??={};if(q.keys[key])return false;const row={key,clock:Number(s.clock)||0};q.keys[key]=row;if(!q.first)q.first={...row};return true}
 export function noteCheatGrant(s,amount){if(!(amount>0))return;markModUse(s,'infiniteCash');const q=s.modUse;q.cashGranted=Math.min(1e9,money(q.cashGranted)+money(amount));q.firstCashGrant??={amount:money(amount),clock:Number(s.clock)||0}}
+
+// Earned receipts are a separate game story resource, not a wallet cap.
+// Normal purchases keep FIFO; protected family obligations may spend only wages.
+export function cleanCash(s){return reconcileCash(s).batches.reduce((n,b)=>n+(b.kind==='wages'?b.amount:0),0)}
+export function spendCleanCash(s,amount){amount=money(amount);const q=reconcileCash(s);if(amount>cleanCash(s))return null;let left=amount;for(const b of q.batches){if(b.kind!=='wages')continue;const n=Math.min(left,b.amount);b.amount-=n;left-=n;if(!left)break}compact(q);q.balance=q.batches.reduce((n,b)=>n+b.amount,0);return {wages:amount,questionable:0,cheat:0,unknown:0}}

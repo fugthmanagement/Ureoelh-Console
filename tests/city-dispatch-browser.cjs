@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{serve}=require('./vector-browser.cjs');
 (async()=>{const server=await serve();let browser;try{browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.CHROMIUM_ARGS?JSON.parse(process.env.CHROMIUM_ARGS):['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());await page.goto('http://127.0.0.1:'+server.address().port+'/city.html?debug',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__city?.dispatch&&window.__city?.court&&window.__city?.police);
-const result=await page.evaluate(async()=>{const G=window.__city,{spawnCar,boardRide}=await import('/city-cars.js?v=317');G.playing=true;G.s.card={};const tick=(n=1)=>{for(let i=0;i<n;i++)G.hooks.forEach(f=>f(.1,i*.1))};tick(2);
+const result=await page.evaluate(async()=>{const G=window.__city,{spawnCar,boardRide}=await import('/city-cars.js?v=318');G.playing=true;G.s.card={};const tick=(n=1)=>{for(let i=0;i<n;i++)G.hooks.forEach(f=>f(.1,i*.1))};tick(2);
 const o=G.police.roster.find(x=>x.g.visible&&!x.down),v=G.police.roster.find(x=>x!==o&&x.g.visible&&!x.down);o.g.position.set(22,0,22);v.g.position.set(66,0,22);
 const target=G.people.find(n=>!n.cop&&!n.down&&n.g.visible);target.g.position.set(22,0,32);target.angry=false;target.squat=true;target.wait=100;target.tx=22;target.tz=32;
 const c=spawnCar(0,'#444',66,32);boardRide(c);c.parked=true;

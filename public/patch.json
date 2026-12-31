@@ -1,8 +1,13 @@
 {
-  "patch": "34.7",
-  "updated": "2026-12-31T06:09:22.861488Z",
+  "patch": "34.8",
+  "updated": "2026-12-31T06:48:29.424501Z",
   "branch": "main",
   "notes": [
+    "Maverick City 34.8: DDen local hiring and FME retail shift scheduling, clocked work, clean wages, promotions and employer consequences; real stores with physical carton stocking, scanner-only waypoints, shopper lists and checkout.",
+    "Scheduled branded supply trucks use actual traffic routes to one assigned business, unload once, and record a persistent delivery receipt.",
+    "Cabby dispatch offers and actual resident passenger pickup/drop-off; BiteRun food and ParcelLoop package gigs with vehicle storage, actual NPC wallets, food freshness and clean game earnings.",
+    "Clean-only family rent obligations and ordinary purchase provenance; revised five opening story missions, conscience and Tay dialogue, family property invitation restrictions and optional courthouse counsel. Existing campaigns preserved.",
+    "Fictional crew story command and tone options, ordinary venue doorway scene entry where supported, resident aim reaction animation, and persistent fictional transaction wallet accounting.",
     "Maverick City 34.7: story release epoch Friday, April 27, 2018, with legacy billing migration and preserved existing relative timers.",
     "100 original dynamically dated radio bulletin templates, persistent variety cooldown, witnessed public reports distinguished from police findings and private supernatural hospital recovery.",
     "Occasional fictional mistaken-identity public witness rumors can name an existing resident who denies the report; public speculation does not alter case evidence or wanted status.",
@@ -399,9 +404,14 @@
       ]
     },
     "citybreakout": {
-      "version": 24,
-      "updated": "2026-12-31T06:09:22.861488Z",
+      "version": 25,
+      "updated": "2026-12-31T06:48:29.424501Z",
       "notes": [
+        "Maverick City 34.8: DDen local hiring and FME retail shift scheduling, clocked work, clean wages, promotions and employer consequences; real stores with physical carton stocking, scanner-only waypoints, shopper lists and checkout.",
+        "Scheduled branded supply trucks use actual traffic routes to one assigned business, unload once, and record a persistent delivery receipt.",
+        "Cabby dispatch offers and actual resident passenger pickup/drop-off; BiteRun food and ParcelLoop package gigs with vehicle storage, actual NPC wallets, food freshness and clean game earnings.",
+        "Clean-only family rent obligations and ordinary purchase provenance; revised five opening story missions, conscience and Tay dialogue, family property invitation restrictions and optional courthouse counsel. Existing campaigns preserved.",
+        "Fictional crew story command and tone options, ordinary venue doorway scene entry where supported, resident aim reaction animation, and persistent fictional transaction wallet accounting.",
         "Maverick City 34.7: story release epoch Friday, April 27, 2018, with legacy billing migration and preserved existing relative timers.",
         "100 original dynamically dated radio bulletin templates, persistent variety cooldown, witnessed public reports distinguished from police findings and private supernatural hospital recovery.",
         "Occasional fictional mistaken-identity public witness rumors can name an existing resident who denies the report; public speculation does not alter case evidence or wanted status.",

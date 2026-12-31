@@ -1,10 +1,10 @@
 // The phone sees real, local game simulation; it never invents a remote crime
 // scene, position or photograph. Historical cards keep their recorded location.
 import * as T from './vendor/three.module.js';
-import {createSocialCamera} from './city-social-camera.js?v=317';
-import {G,save} from './city3d.js?v=317';
-import {DISTRICT_CENTERS} from './city-population.js?v=317';
-import {LIMITS,account,actorId,publicPhotos,socialState,trim,addPhoto,deletePhoto,addPost,sharePhoto,generateCaption,generateComments,reactLike,follow,comment,eventKind,hash,authorPhotos,recentAuthors,distinctRecentCaption,socialPlace,createClip,appendClipFrame,findClip} from './city-social-core.js?v=317';
+import {createSocialCamera} from './city-social-camera.js?v=318';
+import {G,save} from './city3d.js?v=318';
+import {DISTRICT_CENTERS} from './city-population.js?v=318';
+import {LIMITS,account,actorId,publicPhotos,socialState,trim,addPhoto,deletePhoto,addPost,sharePhoto,generateCaption,generateComments,reactLike,follow,comment,eventKind,hash,authorPhotos,recentAuthors,distinctRecentCaption,socialPlace,createClip,appendClipFrame,findClip} from './city-social-core.js?v=318';
 const at=()=>Number(G.s.clock)||0,dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z),hero=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const record=id=>id==='player'?'player':G.population?.records?.[id],profile=id=>account(record(id));
 const isLive=n=>Number.isInteger(n?.rid)&&n.g?.parent===G.scene&&n.g.visible&&G.population?.active.get(n.rid)===n.g&&!n.dead&&!n.down&&!n.vehicle&&!n.homeLifeHidden;

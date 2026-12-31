@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {DEALERS,DEALER_SLOTS,DEALER_MAX_OWNED,dealerPoint,dealerMarket,availableStock,dealerQuote,canCommitDealerSale,commitDealerSale,marketDay,stockKey} from './city-dealership-core.js?v=317';
+import {DEALERS,DEALER_SLOTS,DEALER_MAX_OWNED,dealerPoint,dealerMarket,availableStock,dealerQuote,canCommitDealerSale,commitDealerSale,marketDay,stockKey} from './city-dealership-core.js?v=318';
 const cube=new T.BoxGeometry(1,1,1),baseMat=new T.MeshStandardMaterial({color:'#ffffff',roughness:.84});
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),alive=c=>!!c?.g?.parent&&!c.dead&&!c.sunk&&!c.sinking;
 export function installDealerships(G,{cars,spawnCar,solids,say,panel,save}){

@@ -1,7 +1,7 @@
 // Side hustles, hit-up calls, licks with a partner and cousin talks. The main mission and its waypoint are never touched here.
-import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=317';
-import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=317';
-import {crewState,transitionCrew,setCrewMode,changeCrewDestination,updateCrew,canCommitCrew,commitCrew,canFinishCrew,settleCrew,reasonText,CREW_LIMITS,point as crewPoint} from './city-crew-scenario.js?v=317';
+import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=318';
+import {pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=318';
+import {crewState,transitionCrew,setCrewMode,changeCrewDestination,updateCrew,canCommitCrew,commitCrew,canFinishCrew,settleCrew,reasonText,setCrewTone,setCrewCommand,CREW_LIMITS,point as crewPoint} from './city-crew-scenario.js?v=318';
 const S=()=>G.s,list=()=>S().side||=[],me=()=>(G.car?.g||G.ride?.g||G.hero).position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=(css,text,tag='div')=>{const e=document.createElement(tag);e.style.cssText=css;if(text!=null)e.textContent=text;return e};
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -17,7 +17,7 @@ function activeCrew(){return list().find(x=>x.type==='lick'&&x.status==='on')}
 function accept(h){if(!list().includes(h))return false;if(ringing?.item===h){ringing=null;ring.hidden=true}if(h.type==='lick'&&activeCrew()&&activeCrew()!==h){say('Finish or cancel your current crew scenario first.');return false}if(h.status==='on'){S().sideTrack=h.id;save();return true}h.status='on';S().sideTrack=h.id;if(h.type==='lick'){h.targetName??=h.title?.replace(/^Lick: /,'')||'Selected marker';h.left=CREW_LIMITS.mission;transitionCrew(h,'pickup');if(!crewPoint(h.target)||!crewPoint(h.meet)){cancelCrew(h,'restore');return false}const n=resolvePartner(h.actorId,h.from,false);if(n){h.meet=crewPoint(n.g.position);crewState(h).partnerPosition=h.meet}h.x=h.meet.x;h.z=h.meet.z;say(`${h.from}: “Meet me first. We agreed on ${h.targetName}.”`,4)}else say('Added to your side hustles.',4);save();return true}
 function removeOffer(h,{depart=true}={}){if(h.type==='callout')G.callouts?.cleanup(h);const i=list().indexOf(h);if(i>=0)list().splice(i,1);if(ringing?.item===h){ringing=null;ring.hidden=true}if(S().sideTrack===h.id)S().sideTrack=null;if(h.type==='lick')gone(h,{depart});save()}
 function crewText(h,reason,subject,text){const id='crew:'+h.id+':'+reason;if(!G.inbox?.receive?.({id,from:h.from,subject,text}))say(h.from+': '+text,4)}
-function crewReceipt(h,outcome,pay=0,observation=null){const result=settleCrew(S(),h,outcome,pay,observation);if(!result)return null;const m=Number.isInteger(h.actorId)&&G.population?.memory?.(h.actorId);if(m){const stats=m.crewMissions??={completed:0,cancelled:0};const key=outcome==='completed'?'completed':'cancelled';stats[key]=(Number(stats[key])||0)+1;stats.last={id:h.id,target:h.targetName,outcome,at:S().clock};G.population.remember(h.actorId,'crew-scenario-'+outcome,result.delta)}G.events?.emit?.('crew-scenario',{id:h.id,actorId:h.actorId,target:h.targetName,state:outcome,relationshipDelta:result.delta,pay:result.pay});return result}
+function crewReceipt(h,outcome,pay=0,observation=null){const before=S().cash||0;const result=settleCrew(S(),h,outcome,pay,observation);if(!result)return null;if(result.pay>0)G.campaign?.recordCash(result.pay,'questionable','crew-story',before);const m=Number.isInteger(h.actorId)&&G.population?.memory?.(h.actorId);if(m){const stats=m.crewMissions??={completed:0,cancelled:0};const key=outcome==='completed'?'completed':'cancelled';stats[key]=(Number(stats[key])||0)+1;stats.last={id:h.id,target:h.targetName,outcome,at:S().clock};G.population.remember(h.actorId,'crew-scenario-'+outcome,result.delta)}G.events?.emit?.('crew-scenario',{id:h.id,actorId:h.actorId,target:h.targetName,state:outcome,relationshipDelta:result.delta,pay:result.pay});return result}
 function cancelCrew(h,reason='player'){if(!list().includes(h))return false;if(h.status!=='on'){removeOffer(h);return true}const result=crewReceipt(h,reason);if(!result){removeOffer(h);return false}const text=reasonText(h,reason);removeOffer(h,{depart:!['injured','unavailable','restore'].includes(reason)});crewText(h,'cancelled','Crew scenario cancelled',text);say(h.from+': “'+text+'”',5);return true}
 function drop(h){if(!h)return;if(h.type==='lick')return cancelCrew(h,'player');removeOffer(h)}
 function done(h,pay,line){if(!list().includes(h)||h.status!=='on'||h.claimed)return;if(h.type==='lick'||h.type==='callout'&&!G.callouts?.canSettle(h))return;h.claimed=true;S().cash=(S().cash||0)+pay;S().rep=(S().rep||0)+1;if(h.type==='favor')G.recordFavor?.(h);removeOffer(h);say(line||`Side hustle done: +$${pay}`,5);save()}
@@ -93,7 +93,8 @@ function partnerPanel(h){
  const state=crewState(h),dest=h.targetName||'the selected marker',link=pals.get(h.id),n=link?.userData.sideResident,near=link&&dist(me(),n?.vehicle?.g?.position||link.position)<12;
  const line=h.stage==='pickup'?`“Still going to ${dest}? Meet me at the current pickup marker.”`:h.stage==='away'?`“We started the ${dest} scene. Finish the game outcome together.”`:`“We are heading to ${dest}. ${state.mode==='lead'?'Follow me toward the marker.':state.mode==='wait'?'I am waiting here for you.':'I will stay with you.'}”`;
  const choices=[['Still going? · current destination',()=>say(`${h.from}: ${dest} · ${clock(h.left)} left. We have not completed the scenario yet.`,5)]];
- if(h.stage==='go'&&near){choices.push(['Lead me to the marker',()=>{setCrewMode(h,'lead');say(`${h.from}: “Follow me to ${dest}.”`,4);save()}],['Follow me instead',()=>{setCrewMode(h,'follow');say(h.from+': “I’ll stay with you.”');save()}],['Wait here',()=>{setCrewMode(h,'wait');say(h.from+': “I’ll wait for a little while.”');save()}])}
+ if(h.stage==='go'&&near){choices.push(['Complete the mission',()=>{setCrewCommand(h,'complete');say(h.from+': “I’ll take the lead in the scene.”');save()}],['Wait for me',()=>{setCrewCommand(h,'wait');say(h.from+': “I’ll wait here.”');save()}],['Protect me · stay with me',()=>{setCrewCommand(h,'protect');say(h.from+': “I’m right beside you.”');save()}])}
+ if(h.stage!=='away')choices.push(['Scene tone · '+state.tone.toUpperCase(),()=>panel('Scene tone','Choose the fictional scene’s dramatic tone. Partner personality can still change the performance. Each tone uses the same game result rules.',[['Discreet',()=>{setCrewTone(h,'discreet');save();partnerPanel(h)}],['Mid',()=>{setCrewTone(h,'mid');save();partnerPanel(h)}],['Loud',()=>{setCrewTone(h,'loud');save();partnerPanel(h)}]])]);
  if(h.stage!=='away')choices.push(['Change mission destination',()=>chooseDestination(h.actorId,{kind:h.kind,pay:h.pay,existing:h})]);
  choices.push(['Call off the scenario',()=>cancelCrew(h,'player')]);panel(h.from,line,choices)
 }
@@ -141,16 +142,27 @@ function runLick(h,dt,t){if(h.status!=='on'||!h.target)return;const p=me(),oldSt
  else if(d>2.6)companionStep(pal,p,dt,t);else walk(pal,false,t);
  cs.partnerPosition=observedPartner(n);
  if(h.stage==='go'&&h.id===S().sideTrack&&!c&&canCommitCrew(h,{player:p,partner:observedPartner(n),vehicle:false})){
-  G.sideAction=G.action={label:'Start crew scenario · '+h.targetName,run:()=>question(h.from+': “We made it to '+h.targetName+'.”','This is the fictional mission marker. Confirm to play the abstract story scene together.',[['Play the crew scenario',()=>hit(h)],['Talk with partner',()=>partnerPanel(h)],['Call it off',()=>cancelCrew(h,'player')]],{speaker:()=>pal,tag:'Crew mission • '+h.targetName,dismissible:true})}
+  G.sideAction=G.action={label:'Start crew scenario · '+h.targetName,run:()=>question(h.from+': “We made it to '+h.targetName+'.”','You reached the location with your partner. Choose whether to begin the scene together.',[['Begin the scene',()=>beginCrewBeat(h)],['Talk with partner',()=>partnerPanel(h)],['Call it off',()=>cancelCrew(h,'player')]],{speaker:()=>pal,tag:'Crew mission • '+h.targetName,dismissible:true})}
  }else if(!c&&d<3.1&&h.stage==='go'&&!G.action?.label)G.sideAction=G.action={label:'Talk to '+h.from,run:()=>partnerPanel(h)};
  if(h.stage==='away'){const hurt=(S().hp??100)<45;
   if(hurt&&h.kind!=='Rider'){cancelCrew(h,'injured');return}
   completeCrew(h,{player:p,partner:observedPartner(n),sameVehicle:seatedIn(pal,c),heatClear:G.storyHeatClear?.()??!G.wanted})
  }
 }
+function sceneVenue(h){const id=String(h.targetId||'').startsWith('landmark:')?h.targetId.slice(9):null;return id&&G.cityLandmarks?.registry?.has(id)?id:null}
+function beginCrewBeat(h){
+ const pal=pals.get(h.id),n=pal?.userData.sideResident;if(!n||!canCommitCrew(h,{player:me(),partner:observedPartner(n),vehicle:!!(G.car||G.ride)}))return say('Both partners must be present.');
+ const cs=crewState(h),id=sceneVenue(h),tone=cs.tone,voice=tone==='loud'?'“I’m fired up. Let’s keep our heads.”':tone==='discreet'?'“Easy. We’re in this together.”':'“Stay with me. Let’s see how this goes.”';
+ const proceed=()=>{if(!list().includes(h)||h.status!=='on')return;hit(h)};
+ const choices=[['Continue the story scene',proceed],['Change scene tone',()=>partnerPanel(h)],['Call it off',()=>cancelCrew(h,'player')]];
+ // A registered venue may be entered through its ordinary game doorway.
+ // The companion stays a real actor, and no payout occurs on entry.
+ if(id&&G.cityLandmarks?.inside!==id)choices.unshift(['Enter venue together',()=>{const m=G.cityLandmarks.roomById(id);if(!m||!G.cityLandmarks.enterLandmark(id,()=>{if(n?.g?.parent){G.cityLandmarks.openFor(id,n.g);say(n.name+': '+voice,3)};save()}))say('This venue is not available. Continue outside or come back later.') }]);
+ panel(n.name+' · '+h.targetName,voice,choices)
+}
 function hit(h){
  const pal=pals.get(h.id),n=pal?.userData.sideResident;if(!list().includes(h)||!n||!commitCrew(h,{player:me(),partner:observedPartner(n),vehicle:!!(G.car||G.ride)}))return say('Both partners must reach the selected story marker first.');
- h.x=h.target.x;h.z=h.target.z;G.crime?.(1,'Crew scenario reported.',false,h.target);say(h.from+': “The scene started. We finish this together.”',5);save()
+ h.x=h.target.x;h.z=h.target.z;G.crime?.(1,'Crew scenario reported.',false,h.target);say(h.from+': “'+(crewState(h).tone==='loud'?'That was intense. Stay with me.':crewState(h).tone==='discreet'?'All right. We finish this together.':'We got through the scene. Stay with me.')+'”',5);save()
 }
 /* ---- marker, timers, arrival ---- */
 let sync=0,sideSave=null;

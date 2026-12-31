@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {RESORT,RESORT_LOTS,RESORT_PATHS,RESORT_OUTFITS,resortLotAt} from './city-resort-core.js?v=317';
+import {RESORT,RESORT_LOTS,RESORT_PATHS,RESORT_OUTFITS,resortLotAt} from './city-resort-core.js?v=318';
 // Lightweight original resort architecture; every lot enters the existing
 // cardinal, shop, save, access, and streamed floor controllers.
 export function createResort({G,buildings,solids,person,walk,move,say,panel,save}){

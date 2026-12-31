@@ -1,5 +1,5 @@
 // The story's rent is a separate obligation, never the player's wallet balance.
-import {creditGameCash,spendGameCash} from './city-campaign-money.js?v=317';
+import {creditGameCash,spendGameCash,cleanCash,spendCleanCash} from './city-campaign-money.js?v=318';
 export const RENT_DUE=2500,LEGACY_RENT_DUE=150;
 const cashInt=n=>Math.max(0,Math.floor(Number(n)||0));
 export function rentDue(c){if(c?.rentDue===RENT_DUE||c?.rentDue===LEGACY_RENT_DUE)return c.rentDue;return cashInt(c?.rent)>=LEGACY_RENT_DUE&&['closing','done'].includes(c?.stage)?LEGACY_RENT_DUE:RENT_DUE}
@@ -22,8 +22,8 @@ export function creditDelivery(c,state,task){
 }
 export function payRent(c,state,request){
  if(!c||!state||!Number.isFinite(request)||request<=0)return 0;
- normalizeRent(c);const amount=Math.min(cashInt(request),cashInt(state.cash),c.rentDue-c.rent);if(!amount)return 0;
- const source=spendGameCash(state,amount);state.cash=cashInt(state.cash)-amount;c.rent+=amount;c.rentPayments.push({amount,source,clock:Number(state.clock)||0});return amount;
+ normalizeRent(c);const amount=Math.min(cashInt(request),(c.cleanOnly?cleanCash(state):cashInt(state.cash)),c.rentDue-c.rent);if(!amount)return 0;
+ const source=c.cleanOnly?spendCleanCash(state,amount):spendGameCash(state,amount);state.cash=cashInt(state.cash)-amount;c.rent+=amount;c.rentPayments.push({amount,source,clock:Number(state.clock)||0});return amount;
 }
 export const canFinishRent=c=>rentStatus(c).remaining===0;
 // A game payment receipt has already debited its selected cash/bank source.
@@ -31,7 +31,7 @@ export const canFinishRent=c=>rentStatus(c).remaining===0;
 // any untracked portion unknown. Never subtract the wallet a second time.
 export function payRentReceipt(c,state,receipt){
  if(!c||!state||receipt?.status!=='paid'||receipt.claimed||typeof receipt.id!=='string'||!Number.isInteger(receipt.amount)||receipt.amount<=0)return 0;
- normalizeRent(c);const amount=receipt.amount;if(amount>c.rentDue-c.rent||c.rentPayments.some(p=>p.receiptId===receipt.id))return 0;
+ normalizeRent(c);const amount=receipt.amount;if(c.cleanOnly&&cashInt(receipt.provenance?.wages)!==amount)return 0;if(amount>c.rentDue-c.rent||c.rentPayments.some(p=>p.receiptId===receipt.id))return 0;
  let remaining=amount;const source={wages:0,questionable:0,cheat:0,unknown:0};
  for(const k of Object.keys(source)){const n=Math.min(remaining,cashInt(receipt.provenance?.[k]));source[k]=n;remaining-=n}source.unknown+=remaining;
  receipt.claimed=true;c.rent+=amount;c.rentPayments.push({amount,source,method:String(receipt.method||receipt.source||'game-payment').slice(0,60),receiptId:receipt.id,clock:Number(state.clock)||0});return amount

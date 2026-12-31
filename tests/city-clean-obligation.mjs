@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {creditGameCash,cleanCash} from '../public/city-campaign-money.js';
+import {wallet,transfer,chargeCleanPayment,cleanFunds,chargePayment,refundPayment} from '../public/city-economy.js';
+import {payRent,payRentReceipt} from '../public/city-rent-core.js';
+const s={cash:1000000,clock:0};wallet(s);creditGameCash(s,1000000,'cheat',0);
+const c={rentDue:2500,rent:0,cleanOnly:true};assert.equal(payRent(c,s,2500),0);assert.equal(s.cash,1000000);
+s.cash+=800;creditGameCash(s,800,'wages',1000000);assert.equal(cleanCash(s),800);assert.equal(payRent(c,s,500),500);assert.equal(cleanCash(s),300);assert.equal(c.rent,500);
+s.cash+=3000;creditGameCash(s,3000,'wages',s.cash-3000);assert(transfer(s,'deposit','Harbor Trust',s.cash));assert.equal(cleanFunds(s).total,3300);const p=chargeCleanPayment(s,2000,{key:'rent-test'});assert(p.ok);assert.equal(p.receipt.provenance.wages,2000);assert.equal(payRentReceipt(c,s,p.receipt),2000);assert.equal(payRentReceipt(c,s,p.receipt),0);assert.equal(c.rent,2500);assert.equal(cleanFunds(s).total,1300);assert.equal(chargeCleanPayment(s,2000).ok,false);
+const ordinary=chargePayment(s,50,'bank:Harbor Trust');assert(ordinary.ok);assert.equal(ordinary.receipt.amount,50);assert(refundPayment(s,ordinary.receipt.id));assert.equal(cleanFunds(s).total,1300);
+console.log('PASS clean-only family obligation uses actual earned cash/bank lots, preserves mod cash, partial and duplicate guards, ordinary commerce unchanged');

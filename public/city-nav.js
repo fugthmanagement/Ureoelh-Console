@@ -1,6 +1,6 @@
 // Saved pins and an active stop queue are separate. Walking, auto-drive, Cabby and No Step
 // all use the same navigation state. Reaching a pin never erases its saved destination.
-import {G,PLACES,say,save} from './city3d.js?v=317';
+import {G,PLACES,say,save} from './city3d.js?v=318';
 const me=()=>(G.ride?G.ride.g:G.car?G.car.g:G.hero).position;
 const near=(a,b,r=9)=>Math.hypot(a.x-b.x,a.z-b.z)<r;
 const valid=w=>w&&Number.isFinite(w.x)&&Number.isFinite(w.z);

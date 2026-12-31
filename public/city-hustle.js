@@ -1,16 +1,16 @@
-import {caseDate} from './city-law-cases.js?v=317';
+import {caseDate} from './city-law-cases.js?v=318';
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=317';
-import './city-social.js?v=317';
-import './city-marketplace.js?v=317';
-import './city-game-buffs.js?v=317';
-import './city-pickup-mission.js?v=317';
-import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=317';
+import {G,person,say,save,panel} from './city3d.js?v=318';
+import './city-social.js?v=318';
+import './city-marketplace.js?v=318';
+import './city-game-buffs.js?v=318';
+import './city-pickup-mission.js?v=318';
+import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=318';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
-function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
+function profile(n){const mem=Number.isInteger(n.rid)?G.population?.memory?.(n.rid):null;if(mem?.gameHustleProfile)return n.profile=mem.gameHustleProfile;if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
  const type=r<(rich?.3:.06)?'caller':r<(rich?.4:.12)?'snitch':r<(rich?.46:.16)?'undercover':r<(rich?.5:.34)?'setup':r<.55?'square':'buyer';
- return n.profile={type,cheap:Math.random()<.35,money:rich?rnd(60,400):rnd(8,90)}}
+ const profile={type,cheap:Math.random()<.35,money:rich?rnd(60,400):rnd(8,90)};if(mem)mem.gameHustleProfile=profile;return n.profile=profile}
 /* goods: fictional product, sold by the bag */
 const H=()=>ledger(S());
 const CONNECTS=['Big Ru','Peanut','Tasha G','Old Man Cole'];
@@ -24,8 +24,9 @@ function sell(n){const h=H(),p=profile(n),each=h.size*10;if(!h.bags)return say('
  if(p.type==='caller'||p.type==='snitch'){G.crime?.(p.type==='caller'?2:1,`${n.name} called it in!`);return}
  if(p.type==='undercover'){G.crime?.(3,'Undercover! Run!');return}
  if(p.type==='setup')return fighters(2,`${n.name} texted their people. It is a setup!`);
- const price=Math.round(p.cheap?each*.55:each*(.9+Math.random()*.4));
- panel(n.name,p.cheap?`"I only got $${price}."`:`"Yeah, I will take one for $${price}."`,[['Deal',()=>{if(!h.bags||(Number.isFinite(h.lastSales[saleKey])&&now-h.lastSales[saleKey]<60))return;h.lastSales[saleKey]=S().clock||0;h.bags--;h.soldBags=(h.soldBags||0)+1;S().cash+=price;G.campaign?.recordCash(price,'questionable','story-sale',S().cash-price);G.storyEvents?.sale(saleKey);const customers=S().customers||=[];let q=customers.find(x=>Number.isInteger(n.rid)&&x.rid===n.rid||x.rid==null&&x.name===n.name);if(!q){q={rid:Number.isInteger(n.rid)?n.rid:null,name:n.name,purchases:0,total:0,loyalty:0};customers.push(q)}if(Number.isInteger(n.rid))q.rid=n.rid;q.purchases++;q.total+=price;recordContact(S(),{id:Number.isInteger(n.rid)?n.rid:null,name:n.name,role:'customer',count:1,total:price,clock:S().clock,kind:'transaction'});q.loyalty=Math.min(100,q.loyalty+12);const book=S().contactProfiles||={};book[n.name]={type:'customer',risk:'low',repeatBuyer:q.purchases>1,trust:q.loyalty};rememberContact(S(),{id:n.rid,name:n.name,...contactPlace(),channel:'number'});say(q.purchases>1?n.name+' is a repeat customer · '+q.purchases+' purchases.':'Customer saved: '+n.name);save()}],['No deal',()=>{}]])}
+ const price=Math.round(p.cheap?each*.55:each*(.9+Math.random()*.4)),scope=S(),memory=Number.isInteger(n.rid)?G.population?.memory?.(n.rid):null;
+ if(!memory||memory.deceased||Math.max(0,Math.floor(Number(memory.cash??n.record?.cash)||0))<price)return say(n.name+': “Not today.”');
+ panel(n.name,p.cheap?`"I only got $${price}."`:`"Yeah, I will take one for $${price}."`,[['Deal',()=>{if(S()!==scope||!h.bags||memory.deceased||!n.g?.parent||n.down||n.vehicle||!n.g.visible||n.g.position.distanceTo(G.hero.position)>5||(Number.isFinite(h.lastSales[saleKey])&&(S().clock||0)-h.lastSales[saleKey]<60))return;const cash=Math.max(0,Math.floor(Number(memory.cash??n.record?.cash)||0));if(cash<price)return say('That transaction is no longer available.');memory.cash=cash-price;h.lastSales[saleKey]=S().clock||0;h.bags--;h.soldBags=(h.soldBags||0)+1;S().cash+=price;G.campaign?.recordCash(price,'questionable','story-sale',S().cash-price);G.storyEvents?.sale(saleKey);const customers=S().customers||=[];let q=customers.find(x=>Number.isInteger(n.rid)&&x.rid===n.rid||x.rid==null&&x.name===n.name);if(!q){q={rid:Number.isInteger(n.rid)?n.rid:null,name:n.name,purchases:0,total:0,loyalty:0};customers.push(q)}if(Number.isInteger(n.rid))q.rid=n.rid;q.purchases++;q.total+=price;recordContact(S(),{id:Number.isInteger(n.rid)?n.rid:null,name:n.name,role:'customer',count:1,total:price,clock:S().clock,kind:'transaction'});q.loyalty=Math.min(100,q.loyalty+12);const book=S().contactProfiles||={};book[n.name]={type:'customer',risk:'low',repeatBuyer:q.purchases>1,trust:q.loyalty};rememberContact(S(),{id:n.rid,name:n.name,...contactPlace(),channel:'number'});say(q.purchases>1?n.name+' is a repeat customer · '+q.purchases+' purchases.':'Customer saved: '+n.name);save()}],['No deal',()=>{}]])}
 /* the phone */
 let phone;const phoneAllowed=()=>G.devices?.canUsePhone?.()??!!S().phone;
 function phoneAccess(){if(phoneAllowed())return true;if(S().phone&&G.devices?.service?.handset?.().on===false)powerScreen();else if(S().phone&&G.devices?.battery?.()<=0)say('Battery empty; use your power bank or electronics counter.',4);else G.oldPhone?.();return false}

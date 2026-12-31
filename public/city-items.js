@@ -1,7 +1,7 @@
 // One three-page wheel: equipment, backpack and the fictional city economy.
-import {WEAPON_CATEGORIES,weaponProfile,ownedCategory} from './city-weapon-catalog.js?v=317';
-import {G,say,save,panel} from './city3d.js?v=317';
-import {BANKS,COMPANIES,wallet,totals,openAccount,transfer,trade,marketEvent,paymentSources,chargePayment,refundPayment,paymentReceipts,bankTransfer,contactBank,familyBank,isFamilyContact,migrateFamilyContacts,transferContact,accountFeeMonth} from './city-economy.js?v=317';
+import {WEAPON_CATEGORIES,weaponProfile,ownedCategory} from './city-weapon-catalog.js?v=318';
+import {G,say,save,panel} from './city3d.js?v=318';
+import {BANKS,COMPANIES,wallet,totals,openAccount,transfer,trade,marketEvent,paymentSources,chargePayment,refundPayment,paymentReceipts,bankTransfer,contactBank,familyBank,isFamilyContact,migrateFamilyContacts,transferContact,accountFeeMonth} from './city-economy.js?v=318';
 const btn=document.createElement('button');btn.id='itemsWheelBtn';btn.textContent='Backpack / Wallet';document.getElementById('acts').append(btn);
 const wheel=document.createElement('div');wheel.id='cityUnifiedWheel';wheel.hidden=true;wheel.style.cssText='position:fixed;inset:0;z-index:54;background:#050915c9;display:grid;place-items:center';document.body.append(wheel);
 const style=document.createElement('style');style.textContent=`

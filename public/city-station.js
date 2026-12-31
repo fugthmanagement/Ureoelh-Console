@@ -1,10 +1,10 @@
 // Original authored Central Police station. Public desk, interview and staff
 // rooms, booking desk and four physical holding cells. No copied game assets/layout.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save,walk,move} from './city3d.js?v=317';
-import {pointIn} from './city-landmarks.js?v=317';
-import {recordPrecinctChoice,tayPending} from './city-precinct-dialogue.js?v=317';
-import {startBooking,advanceBooking,STATION_CELLS,settleBailPayment,eligibleCollateral,pledgeGameCollateral,eligibleSupport,requestGameSupport,repayGameBailDebt,collectGameCollateral} from './city-station-core.js?v=317';
+import {G,say,panel,save,walk,move} from './city3d.js?v=318';
+import {pointIn} from './city-landmarks.js?v=318';
+import {recordPrecinctChoice,tayPending} from './city-precinct-dialogue.js?v=318';
+import {startBooking,advanceBooking,STATION_CELLS,settleBailPayment,eligibleCollateral,pledgeGameCollateral,eligibleSupport,requestGameSupport,repayGameBailDebt,collectGameCollateral} from './city-station-core.js?v=318';
 export function authorStation(room,{mesh,fixture,placard}){
  const {g,x,z}=room,doors=[],cells=[];
  const wall=(lx,lz,w,d,h=3.4,color='#98a8b0')=>{mesh(g,color,lx,h/2,lz,w,h,d);room.solids.push({x:x+lx,z:z+lz,w:w/2,d:d/2})};

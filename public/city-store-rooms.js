@@ -1,9 +1,10 @@
 // Physical, streamed interior areas and their shared fictional object actions.
+import {installStockWork} from './city-stock-work.js?v=318';
 import * as T from './vendor/three.module.js';
-import {transform} from './city-entrances.js?v=317';
-import {G,say,panel,save} from './city3d.js?v=317';
-import {fitCityProp} from './city-models.js?v=317';
-import './city-store-plan.js?v=317';
+import {transform} from './city-entrances.js?v=318';
+import {G,say,panel,save} from './city3d.js?v=318';
+import {fitCityProp} from './city-models.js?v=318';
+import './city-store-plan.js?v=318';
 const P=globalThis.CityStorePlan,geo=new T.BoxGeometry(1,1,1),mats=new Map(),active=new Map();
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
 function box(g,c,x,y,z,w,h,d){if(w<=.015||d<=.015||h<=.015)return null;const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m}
@@ -52,7 +53,7 @@ export function installStoreRooms(room,plan,{authored=false,stockProps=true}={})
  }
  const px=room.kind==='bank'?cx:plan.door.x,stockZ=(split-d)/2;spot(room,px,stockZ,room.kind==='bank'?'Staff information':'Inspect stock labels',()=>panel(plan.staff.title,'Fictional game supplies and room information.',[['Check room inventory',()=>{const s=G.s.storeInspections??={};s[room.id]={seed:plan.seed,at:G.s.clock||0};const ids=Object.keys(s);if(ids.length>100)delete s[ids[0]];G.events?.emit?.('store-room-checked',{buildingId:room.id,kind:room.kind,seed:plan.seed});say('Room inventory checked.');save()}]]));
  if(!authored){const light=box(g,'#e8e8d6',0,2.99,(split-d)/2,Math.min(3.5,w*.45),.065,.48);if(light)light.name='Stock room fixture light'}
- return plan
+ installStockWork(room,plan);return plan
 }
 G.hooks.push(dt=>{for(const [d,q] of active){const m=q.room;if(!m.g.parent){d.open=false;d.angle=0;d.hinge.rotation.y=0;active.delete(d);continue}const p=worldDoor(m,d),h=G.hero.position,near=Math.hypot(h.x-p.x,h.z-p.z)<1.4&&Math.abs(h.y||0)<1.4;if(near)d.hold=Math.max(d.hold,.45);else d.hold-=dt;const desire=d.hold>0?1.32:0;d.angle+=(desire-d.angle)*Math.min(1,dt*12);d.hinge.rotation.y=d.angle*(d.rear?-1:1);if(desire===0&&Math.abs(d.angle)<.035){d.angle=0;d.hinge.rotation.y=0;d.open=false;active.delete(d)}}});
 G.cityStoreRooms={plan:P.plan,doorsFor,doorBlocks,rearDoor,openDoor,install:installStoreRooms,detach};

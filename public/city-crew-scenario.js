@@ -4,13 +4,16 @@
 export const CREW_LIMITS=Object.freeze({separation:24,idle:52,absent:32,mission:420,return:200,history:30});
 export const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)?{x:p.x,z:p.z,y:Number.isFinite(p.y)?p.y:0}:null;
 export const distance=(a,b)=>point(a)&&point(b)?Math.hypot(a.x-b.x,a.z-b.z):Infinity;
+export const CREW_TONES=Object.freeze(['discreet','mid','loud']);
+export function setCrewTone(h,tone){if(!CREW_TONES.includes(tone)||h.stage==='away')return false;crewState(h).tone=tone;return true}
+export function setCrewCommand(h,command){if(!['complete','wait','protect'].includes(command)||h.status!=='on'||h.stage!=='go')return false;const c=crewState(h);c.command=command;return setCrewMode(h,command==='wait'?'wait':command==='complete'?'lead':'follow')}
 const between=(n,a,b)=>Math.max(a,Math.min(b,n));
 const stageOf=h=>['pickup','go','away'].includes(h.stage)?h.stage:'pickup';
 export function crewState(h){
  let c=h.crewState;if(!c||c.v!==1||!['pickup','go','away'].includes(c.stage))h.crewState=c={v:1,stage:stageOf(h),mode:'follow',idle:0,separated:0,absent:0,manualHold:0,notices:[],lastPlayer:null,partnerPosition:null,attempted:false};
  if(c.stage!==stageOf(h)){c.stage=stageOf(h);c.idle=c.separated=c.absent=0;c.notices=[];c.lastPlayer=null;c.mode='follow'}
  if(!['follow','lead','wait'].includes(c.mode))c.mode='follow';
- if(!Array.isArray(c.notices))c.notices=[];return c
+ if(!Array.isArray(c.notices))c.notices=[];if(!CREW_TONES.includes(c.tone))c.tone='mid';if(!['complete','wait','protect'].includes(c.command))c.command='protect';return c
 }
 export function transitionCrew(h,stage){
  if(!['pickup','go','away'].includes(stage))return false;
@@ -69,7 +72,7 @@ export const relationDelta=reason=>({completed:7,time:-4,idle:-6,separated:-8,pl
 export function settleCrew(save,h,outcome,pay=0,observation=null){
  const history=save.crewMissionHistory??=[];if(!Array.isArray(history)||!h?.id||history.some(r=>r.id===h.id)||h.status!=='on')return null;
  const completed=outcome==='completed'&&observation&&canFinishCrew(h,observation);if(outcome==='completed'&&!completed)return null;
- const delta=relationDelta(outcome),amount=completed?Math.max(0,Math.round(Number(pay)||0)):0,row={id:h.id,actorId:h.actorId,target:String(h.targetName||'Selected marker').slice(0,90),outcome,at:Number(save.clock)||0,delta,pay:amount};history.push(row);if(history.length>CREW_LIMITS.history)history.splice(0,history.length-CREW_LIMITS.history);
+ const delta=relationDelta(outcome),amount=completed?Math.max(0,Math.round(Number(pay)||0)):0,row={id:h.id,actorId:h.actorId,target:String(h.targetName||'Selected marker').slice(0,90),outcome,tone:crewState(h).tone,command:crewState(h).command,at:Number(save.clock)||0,delta,pay:amount};history.push(row);if(history.length>CREW_LIMITS.history)history.splice(0,history.length-CREW_LIMITS.history);
  h.status=completed?'done':'cancelled';h.claimed=completed;
  if(completed){save.cash=(Number(save.cash)||0)+amount;save.rep=(Number(save.rep)||0)+1;save.licks=(Number(save.licks)||0)+1}return row
 }

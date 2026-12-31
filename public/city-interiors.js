@@ -1,13 +1,13 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=317';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=317';
-import {cars} from './city-cars.js?v=317';
-import {attachBathroom,attachMirror} from './city-fixtures.js?v=317';
-import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=317';
-import {installFittingPreview} from './city-fitting-preview.js?v=317';
-import {isPhone} from './city-device-core.js?v=317';
-import {installStoreRooms} from './city-store-rooms.js?v=317';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=318';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=318';
+import {cars} from './city-cars.js?v=318';
+import {attachBathroom,attachMirror} from './city-fixtures.js?v=318';
+import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=318';
+import {installFittingPreview} from './city-fitting-preview.js?v=318';
+import {isPhone} from './city-device-core.js?v=318';
+import {installStoreRooms} from './city-store-rooms.js?v=318';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];
@@ -138,7 +138,7 @@ function store(id,i,title,goods,walls){const m=room(id,i,10,8,'#c9c3b6',walls);
  const lamp=new T.PointLight('#e5eade',25,22,1.5);lamp.position.set(0,3.8,0);m.g.add(lamp);
  if(id==='clothes'){for(const x of [-6,0,6]){bx(m.g,'#666674',x,2.6,-m.d+.5,3.2,.08,.2);for(let j=0;j<4;j++){let c=THREADS[(j+Math.round(x+6))%4].c;bx(m.g,c,x-1.1+j*.7,2,-m.d+.53,.53,.82,.15)}}}
  else{for(let i=0;i<5;i++){const x=-7+i*3.1;bx(m.g,'#dce3e5',x,1.3,-m.d+.6,2.65,2.6,1);bx(m.g,'#8bafb9',x,1.32,-m.d+1.14,2.5,2.34,.08);for(let j=0;j<3;j++)bx(m.g,['#d3a654','#e8f4f0','#6b9d73'][j],x,.6+j*.67,-m.d+1.2,2.1,.09,.12)}}
- goods.forEach((it,n)=>{const x=-6.5+(n%5)*3.25,z=n<5?-4.6:-.6;solid(m,'#8b8f98',x,z,2,.9,.9);
+ goods.forEach((it,n)=>{const x=id==='store'?(n<5?-7:7):-6.5+(n%5)*3.25,z=id==='store'?-4.5+(n%5)*1.5:(n<5?-4.6:-.6);solid(m,'#8b8f98',x,z,2,.9,.9);
   if(it.type==='shirt'){bx(m.g,it.c,x,1.65,z,.8,.9,.2);bx(m.g,it.c,x,1.95,z,1.4,.28,.18)}else if(it.type==='umbrella'){bx(m.g,'#444444',x,1.5,z,.06,1.2,.06);bx(m.g,it.c,x,2.1,z,1.3,.18,1.3)}else if(it.type==='glasses'){bx(m.g,it.c,x-.15,1.05,z,.22,.12,.1);bx(m.g,it.c,x+.15,1.05,z,.22,.12,.1)}else bx(m.g,it.c,x,1.2,z,it.type==='bag'?.8:.45,it.type==='bag'?.6:.55,.4);
   spot(m,x,z+1.3,it.name+' $'+it.price,()=>look(m,it))});
  if(id==='clothes'){

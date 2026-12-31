@@ -2,10 +2,10 @@
 // Release -> belongings -> call Tay -> ride home with a reply -> family reunion -> apartment -> done.
 // Progress is plain data in G.s.ks, so Continue resumes at the last finished beat.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=317';
-import {recordPrecinctChoice,tayCountyLines} from './city-precinct-dialogue.js?v=317';
-import {makePropertyItem,PROPERTY_POINT} from './city-county-property.js?v=317';
-import {spawnCar,cars} from './city-cars.js?v=317';
+import {G,PLACES,person,walk,move,say,save,panel,question} from './city3d.js?v=318';
+import {recordPrecinctChoice,tayCountyLines} from './city-precinct-dialogue.js?v=318';
+import {makePropertyItem,PROPERTY_POINT} from './city-county-property.js?v=318';
+import {spawnCar,cars} from './city-cars.js?v=318';
 const COUNTY={x:-88,z:97},CLERK={x:-92.5,z:95},TABLE={x:-90.5,z:96.5},CURB={x:-80,z:110},PICKUP_SIDE={x:CURB.x,z:CURB.z-5};
 const ITEMS=[['phone','Old phone','#3b4a55',-.5],['keys','Apartment keys','#d9b23a',0],['wallet','Wallet · $12','#6b4128',.5]];
 const holder=new T.Group();holder.name='chapter-one';G.scene.add(holder);
@@ -63,7 +63,7 @@ const ROAD=[
 function roadBeat(id,index=0){const beat=ROAD[id];if(!travel||!beat)return;play(beat[1],()=>{if(!travel)return;travel.said=Math.max(travel.said,id+1);if(id===1){K().giftKnown=true;S().prisonGift={v:1,witness:'Joël',revealed:true,recoveries:Math.max(0,Number(S().prisonGift?.recoveries)||0)}}checkpointRide();save();if(travel.said===ROAD.length&&!K().reply)reply()},{camera:false,key:id,index});checkpointRide();save()}
 function reply(){if(K().reply||G.cinematicQuestion?.active)return;question('Tay: “So what you gonna say to them?”','',[
  ['“That I’m sorry. I mean it.”',()=>{if(K().reply)return;K().reply='sorry';S().rep+=1;save();play([['Mael','That I’m sorry. I mean it.'],['Tay','Say it to Mama just like that.']],null,{camera:false})}],
- ['“That I’m here to handle business.”',()=>{if(K().reply)return;K().reply='business';save();play([['Mael','That I’m here to handle business.'],['Tay','Tasha gon’ love that one.']],null,{camera:false})}]],{speaker:()=>cast.Tay,tag:'Chapter 1 • The Keys Still Fit'})}
+ ['“That I’m here to handle business.”',()=>{if(K().reply)return;K().reply='business';save();play([['Mael','That I’m here to handle business.'],['Tay','Tasha gon’ love that one.']],null,{camera:false})}]],{speaker:()=>cast.Tay,tag:'Chapter 1 · Mission 1 • The Keys Still Fit'})}
 function arrive(){const home=PLACES.home.door,spot=G.vehiclePhysics?.sideAccess(ride,null,2.2);if(!spot)return;G.ride=null;ride.roll=0;ride.parked=true;G.vehicleSeats?.release(G.hero);G.scene.add(G.hero);G.hero.position.copy(spot.q);G.hero.legs.forEach(l=>l.rotation.x=0);
  delete ride.storyCruiseCap;const tay=cast.Tay;G.vehicleSeats?.release(tay);ride.driver=null;holder.add(tay);const other=G.vehiclePhysics?.sideAccess(ride,null,2.8)?.q||spot.q.clone();tay.position.copy(other);tay.legs.forEach(l=>l.rotation.x=0);tay.arms.forEach(a=>a.rotation.x=0);face(tay,G.hero.position);travel=null;delete K().rideResume;step('arrive');
  play([['Tay','Home. Your key still work, I checked.'],['Tay','Go on up. I’ll bring your bag.']],null)}
@@ -80,7 +80,7 @@ function reunion(){const sorry=K().reply==='sorry';homeCast();face(G.hero,cast.M
   ['Mama','Both of you, not tonight. Rent is due Friday and I am short.'],['Mael','How short?'],['Mama','Twenty-five hundred still owing. I can’t cover it all by Friday. Help me put these groceries up, then we talk.']],()=>{step('choice');choose()})}
 function choose(){if(!homeInside()||K().help||G.cinematicQuestion?.active)return;question('Mama is waiting',' The grocery bags are on the table and Tasha still won’t look at you.',[
  ['Help with the groceries',()=>{if(K().help)return;K().help='groceries';S().rep+=1;step('explore');play([['Mama','Look at you, remembering where the rice go.'],['Tasha','Don’t get used to the applause.']],null)}],
- ['Talk to Tasha first',()=>{if(K().help)return;K().help='tasha';step('explore');play([['Mael','What I miss, Tash?'],['Tasha','I work nights now. Somebody had to.'],['Mael','Not by yourself no more.'],['Tasha','We’ll see.']],null)}]],{speaker:()=>cast.Mama,tag:'Chapter 1 • The Keys Still Fit'})}
+ ['Talk to Tasha first',()=>{if(K().help)return;K().help='tasha';step('explore');play([['Mael','What I miss, Tash?'],['Tasha','I work nights now. Somebody had to.'],['Mael','Not by yourself no more.'],['Tasha','We’ll see.']],null)}]],{speaker:()=>cast.Mama,tag:'Chapter 1 · Mission 1 • The Keys Still Fit'})}
 const LOOK=[['bed','Your old bed',-4,-4,[['Mael','Same blanket. She washed it.']]],['closet','Your closet',-.5,-4.8,[['Mael','Nothing fits. Kept every bit of it anyway.']]],
  ['table','Sit with Mama',2.4,-.4,[['Mama','I’ve got the notice by the phone. We need $2,500 to cover it. Please bring what you earn, but don’t put yourself in trouble.'],['Mael','I hear you.'],['Mama','Tay knows people paying for honest work. Start there.']]]];
 function finish(){if(!homeInside())return;const s=S(),k=K();s.contacts||=[];for(const n of ['Mama','Dad','Tasha','Tay'])if(!s.contacts.includes(n))s.contacts.push(n);G.contactsBook?.remember({name:'Dad',source:'story',place:'Mama’s apartment · family introduction',channel:'number'});step('done');

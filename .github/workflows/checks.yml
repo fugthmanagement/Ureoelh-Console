@@ -82,6 +82,13 @@ jobs:
       - run: node tests/city-apparent-death.mjs
       - run: node tests/city-news-core.mjs
       - run: node tests/city-mistaken-rumor.mjs
+      - run: node tests/city-clean-obligation.mjs
+      - run: node tests/city-courier-core.mjs
+      - run: node tests/city-cab-work.mjs
+      - run: node tests/city-supply.mjs
+      - run: node tests/city-employment.mjs
+      - run: node tests/city-civic-reaction.mjs
+      - run: node tests/city-stock-work.mjs
       - run: node tests/city-significant-memory.mjs
       - run: node tests/city-weapon-catalog.mjs
       - run: node tests/city-audio-foley-core.mjs

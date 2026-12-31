@@ -1,9 +1,9 @@
 // Persistent follow-up story missions. One real objective/carry state per
 // save. Story HUD text is independent from a player-set manual GPS waypoint.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,panel,say,save,person} from './city3d.js?v=317';
-import {CHAPTERS,SIDE,campaignState,unlocked,beginCampaign,collectCampaign,finishCampaign,chaptersFor} from './city-campaign-core.js?v=317';
-import {creditGameCash,rentTone,markModUse,noteCheatGrant} from './city-campaign-money.js?v=317';
+import {G,PLACES,panel,say,save,person} from './city3d.js?v=318';
+import {CHAPTERS,SIDE,campaignState,unlocked,beginCampaign,collectCampaign,finishCampaign,chaptersFor} from './city-campaign-core.js?v=318';
+import {creditGameCash,rentTone,markModUse,noteCheatGrant} from './city-campaign-money.js?v=318';
 const S=()=>G.s,near=(p,r=2.1)=>p&&Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r,distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const ROOM_LABELS={store:/checkout|counter|pay/i,phone:/electronic|phone|counter/i,hospital:/reception/i,courthouse:/court clerk|clerk/i};
 const areaNames={home:'the projects',courthouse:'the civic district'};
@@ -16,6 +16,7 @@ let mama=null,owner=null,lastGoal='',bound=false;
 function clearMama(){mama?.removeFromParent();if(mama)G.releaseH7?.(mama);mama=null}
 function showMama(){if(!G.homeApartment?.contains())return clearMama();if(!mama){mama=person('#7a3fa0',{skin:'#8d5a3b',hairColor:'#191311',hairStyle:'Half-up dreads'});mama.name='Mama · family check-in';G.scene.add(mama)}const p=G.homeApartment.point(2.4,-.4);mama.position.set(p.x,0,p.z);mama.rotation.y=Math.atan2(G.hero.position.x-p.x,G.hero.position.z-p.z)}
 function finish(id,evidence,verify){if(!verify())return false;const result=finishCampaign(S(),id,evidence,true);if(!result)return false;const before=S().cash;S().cash=(S().cash||0)+result.pay;if(result.pay)creditGameCash(S(),result.pay,'wages',before);S().rep=(S().rep||0)+result.rep;G.missionCheckpoint?.clear('campaign');G.manual=false;pack.visible=false;clearMama();lastGoal='';save();G.missionDone?.(result.name,result.pay,result.rep,'Follow-up mission completed. Your choices stay in your journal.');return true}
+function counsel(){if(!at("courthouse",3.5))return false;S().metCounsel=true;save();panel("Avery Cole · neighborhood attorney","Mael: I own a place but I don’t want to bring Mama into anything uncertain.\nAvery: Start with wages you can stand behind. I can help you understand your options. I cannot promise that a rumor means anything or erase the past.",[["Thank Avery",()=>say("Avery: You know where to find me.",4)]]);return true}
 const reject=text=>{say(text);return false};
 function start(id){if((G.jobs?.story?.live??-1)>=0||(G.jobs?.story?.selected??-1)>=0||G.journal?.active)return reject('Finish the active story or journal assignment first.');if(!SIDE[id]||!unlocked(S(),id)||campaignState(S()).done[id])return reject('That chapter follow-up is not available.');if(campaignState(S()).active)return reject('Finish or drop the active chapter follow-up first.');G.missionCheckpoint?.capture('campaign',SIDE[id].name);if(!beginCampaign(S(),id)){G.missionCheckpoint?.clear('campaign');return reject('That chapter follow-up is not available yet.')}lastGoal='';save();say(SIDE[id].name+' · '+SIDE[id].desc,5);return true}
 function drop(){const q=campaignState(S());if(!q.active)return false;q.active=null;pack.visible=false;clearMama();G.missionCheckpoint?.clear('campaign');G.manual=false;lastGoal='';save();return true}
@@ -32,6 +33,7 @@ G.hooks.push(()=>{
  if(!bound&&G.events){bound=true;G.events.on('dialogue',onDialogue)}
  if(owner!==S()){owner=S();lastGoal='';pack.visible=false;clearMama()}
  G.campaignAction=null;
+ if(G.playing&&(G.jobs?.story?.live??-1)<0&&!campaignState(S()).active&&!S().metCounsel&&at('courthouse',3.5)&&document.getElementById('panel')?.hidden){action('Speak to Avery Cole · neighborhood attorney',counsel);return}
  const a=campaignState(S()).active,m=SIDE[a?.id];if(!G.playing||!m||(G.jobs?.story?.live??-1)>=0||(G.jobs?.story?.selected??-1)>=0||G.journal?.active){pack.visible=false;clearMama();return}
  if(G.car||G.ride){pack.visible=false;clearMama();return}
  const panelOpen=!document.getElementById('panel')?.hidden;const canAct=!panelOpen&&!G.cine&&!G.doorBusy&&!G.habitatFloors?.active;

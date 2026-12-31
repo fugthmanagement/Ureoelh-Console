@@ -1,9 +1,9 @@
 // Streamed ground rail independent of the elevated metro. Logical trains keep
 // moving when distant; only nearby rails and rolling stock attach to the scene.
 import * as T from './vendor/three.module.js';
-import {G,say,save,panel} from './city3d.js?v=317';
+import {G,say,save,panel} from './city3d.js?v=318';
 import * as MK from './model-kit.js?v=4';
-import {buildRailGraphSteps,makeRailState,setRailSwitch,advanceRail,trainCars,snapshotRail,pointOnEdge,carriageContains,carriageVehicleOverlap,beginRailServiceIncident,advanceRailService,servicePose} from './city-ground-rail-core.js?v=317';
+import {buildRailGraphSteps,makeRailState,setRailSwitch,advanceRail,trainCars,snapshotRail,pointOnEdge,carriageContains,carriageVehicleOverlap,beginRailServiceIncident,advanceRailService,servicePose} from './city-ground-rail-core.js?v=318';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),unit=new T.BoxGeometry(1,1,1),dummy=new T.Object3D(),mat={bed:new T.MeshStandardMaterial({color:'#5e5650',roughness:1}),tie:new T.MeshStandardMaterial({color:'#675044',roughness:.88}),rail:new T.MeshStandardMaterial({color:'#a9abb0',metalness:.72,roughness:.47}),station:new T.MeshStandardMaterial({color:'#b9b6a8',roughness:.8}),roof:new T.MeshStandardMaterial({color:'#315964',roughness:.8}),sign:new T.MeshStandardMaterial({color:'#e4ab48',roughness:.7}),warning:new T.MeshBasicMaterial({color:'#bc4636'})};
 const TILES=88,tiles=new Map(),attached=new Map(),carsArt=new Map(),nodeArt=new Map(),contactTimes=new WeakMap();let graph=null,state=null,owner=null,poses=[],poseIndex=new Map(),scan=0,clock=0,streamed=0,trackSegments=0,blockedEdges=[],buildWork=null,buildSlices=0,buildMaxSliceMs=0,boundIncident=false,notice=null,nextServiceIncident=90;
 const focus=()=> (G.car?.g||G.ride?.g||G.hero).position,ground=p=>G.landHeight?.(p.x,p.z)||0,clear=p=>!!G.isOutside?.(p.x,p.z)&&!G.isWater?.(p.x,p.z)&&!G.blocked(p.x,p.z,2.05,ground(p)),tileKey=p=>Math.floor(p.x/TILES)+','+Math.floor(p.z/TILES),tile=(p)=>{const k=tileKey(p);if(!tiles.has(k)){const [x,z]=k.split(',').map(Number);tiles.set(k,{id:k,x:(x+.5)*TILES,z:(z+.5)*TILES,rails:[],nodes:[]})}return tiles.get(k)};

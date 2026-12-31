@@ -1,6 +1,6 @@
 // Shared fictional game Foley router. Material tags are cosmetic sound categories,
 // not real-world weapon behavior, physics, penetration or damage rules.
-import {tileAt,features} from './city-county-terrain-core.js?v=317';
+import {tileAt,features} from './city-county-terrain-core.js?v=318';
 export const SHOT_SOUNDS=Object.freeze({Pistol:'shot-pistol',Revolver:'shot-revolver',Uzi:'shot-compact',SMG:'shot-smg',Shotgun:'shot-shotgun',Carbine:'shot-carbine',Sniper:'shot-precision',LMG:'shot-support'});
 export const IMPACT_SOUNDS=Object.freeze({metal:'impact-metal',wood:'impact-wood',stone:'impact-stone',glass:'impact-glass',earth:'impact-earth',soft:'impact-soft',plastic:'impact-plastic'});
 const valid=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.z),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
