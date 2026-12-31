@@ -12,6 +12,7 @@ const witness=npc(7,3,0),events=[],confirmed=[];
 let closed=false;
 const G={hero:{position:p(0,0)},playing:true,hooks:[],s:{record:[],clock:0},people:[witness],wanted:0,los:()=>true,blocked:(x,z,r,y)=>closed&&Math.abs(x-9)<.25,wardrobe:{description:{shirt:'red',pants:'blue',shoes:'white'}},crime:(stars,why,violent,position)=>{confirmed.push({stars,why,position});G.wanted=stars;G.zone={...position,r:40}},events:{emit:(type,e)=>events.push({type,...e}),on:()=>{}}};
 const ctx=vm.createContext({G,cops,say:()=>{},save:()=>{},Math:Object.assign(Object.create(Math),{random:()=>.1}),Set,document:{getElementById:()=>({hidden:false})}});
+Object.assign(ctx,vm.runInContext('(()=>{'+fs.readFileSync(require('node:path').join(__dirname,'../public/city-law-cases.js'),'utf8').replace(/^export /gm,'')+';return {caseStore,caseSync,reviewCases};})()',ctx));
 for(const f of ['city-police-evidence.js','city-dispatch.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../public',f),'utf8').replace(/^import .*$/gm,''),ctx);
 const tick=dt=>G.hooks.forEach(fn=>fn(dt));
 G.crime(2,'Witnessed scene incident',true);assert.equal(G.dispatch.calls.length,1);tick(3);const m=G.dispatch.missions[0];

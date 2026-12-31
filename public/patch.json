@@ -1,8 +1,12 @@
 {
-  "patch": "34.5",
-  "updated": "2026-12-31T05:41:30.819216Z",
+  "patch": "34.6",
+  "updated": "2026-12-31T06:01:36.725958Z",
   "branch": "main",
   "notes": [
+    "Maverick City 34.6: bounded fictional rail service incidents with disabled track visual, rolled train pose, persistent closure and recovery; abstract tagged world effects enter investigations.",
+    "Long-running fictional evidence-based investigation files, scheduled day/week/month/extended reviews and year tier, Bureau of Interior Affairs and Civic Intelligence Service, passive case review independent from wanted level.",
+    "Three expanded terminal designs with live flight boards, functional seats and wash stations, animated baggage and civilian signage; category-specific store interiors and public service counters.",
+    "Online free-roam alpha now has four persistent fictional birthplaces, twelve tested arrival routes, regional public room selection and full-map avatar presence; shared NPC, economy and combat are not synchronized.",
     "Refined original H7 faces and fuller crown of reactive dreadlocks, all saved hair style IDs and rig anchors retained.",
     "Maverick City 34.5: 400 new standalone houses across eight rural towns, preserved 16 apartments and local services, named connected streets, streamed interiors and bounded nearby residents.",
     "Predictive LOD prewarm, normal near facade distance 20 to 30 meters, short unload retention and low polygon distant house silhouettes with unchanged terrain tile cap.",
@@ -390,9 +394,13 @@
       ]
     },
     "citybreakout": {
-      "version": 22,
-      "updated": "2026-12-31T05:41:30.819216Z",
+      "version": 23,
+      "updated": "2026-12-31T06:01:36.725958Z",
       "notes": [
+        "Maverick City 34.6: bounded fictional rail service incidents with disabled track visual, rolled train pose, persistent closure and recovery; abstract tagged world effects enter investigations.",
+        "Long-running fictional evidence-based investigation files, scheduled day/week/month/extended reviews and year tier, Bureau of Interior Affairs and Civic Intelligence Service, passive case review independent from wanted level.",
+        "Three expanded terminal designs with live flight boards, functional seats and wash stations, animated baggage and civilian signage; category-specific store interiors and public service counters.",
+        "Online free-roam alpha now has four persistent fictional birthplaces, twelve tested arrival routes, regional public room selection and full-map avatar presence; shared NPC, economy and combat are not synchronized.",
         "Refined original H7 faces and fuller crown of reactive dreadlocks, all saved hair style IDs and rig anchors retained.",
         "Maverick City 34.5: 400 new standalone houses across eight rural towns, preserved 16 apartments and local services, named connected streets, streamed interiors and bounded nearby residents.",
         "Predictive LOD prewarm, normal near facade distance 20 to 30 meters, short unload retention and low polygon distant house silhouettes with unchanged terrain tile cap.",

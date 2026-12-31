@@ -1,10 +1,10 @@
 // H7 (Humanoid Seven): one authored, articulated block rig for every City resident.
 // All geometry is procedural primitive geometry; no imported character files or fallback avatars.
-import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=315';
+import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=316';
 import * as T from './vendor/three.module.js';
-import {isFirearm,twoHanded} from './city-weapon-catalog.js?v=315';
-import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=315';
-import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=315';
+import {isFirearm,twoHanded} from './city-weapon-catalog.js?v=316';
+import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=316';
+import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=316';
 export {H7_FACE_VARIANTS};
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),portraitMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.83});
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};

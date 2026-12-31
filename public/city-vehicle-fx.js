@@ -2,10 +2,10 @@
 // sampled; two GPU batches hold all short-lived marks/particles, never per-car
 // scene objects. Driver motion data uses the same sampled kinematics as FX.
 import * as T from './vendor/three.module.js';
-import {G} from './city3d.js?v=315';
-import {biomeAt,nearestCountyRoad,inExpansion} from './city-county-terrain-core.js?v=315';
-import {tireSurface,tireMotion,tirePlan} from './city-vehicle-fx-core.js?v=315';
-import {applyH7DrivePose} from './city-h7.js?v=315';
+import {G} from './city3d.js?v=316';
+import {biomeAt,nearestCountyRoad,inExpansion} from './city-county-terrain-core.js?v=316';
+import {tireSurface,tireMotion,tirePlan} from './city-vehicle-fx-core.js?v=316';
+import {applyH7DrivePose} from './city-h7.js?v=316';
 const MAX_DUST=72,MAX_TRACK=150,MAX_CARS=12,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),dummy=new T.Object3D(),side=new T.Vector3(),tangent=new T.Vector3(),normal=new T.Vector3(),matrix=new T.Matrix4(),color=new T.Color();
 const styles={dust:'#c6a47b',smoke:'#d9d9d4',spray:'#b6d0d5',mud:'#70533b',grass:'#a0a17d'};
 function texture(track=false){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');if(track){const grad=g.createLinearGradient(0,0,64,0);grad.addColorStop(0,'#fff0');grad.addColorStop(.22,'#fff9');grad.addColorStop(.5,'#fffd');grad.addColorStop(.8,'#fff9');grad.addColorStop(1,'#fff0');g.fillStyle=grad;g.fillRect(0,0,64,64);g.globalCompositeOperation='destination-out';g.fillStyle='#0005';for(let i=0;i<8;i++){g.fillRect(6,i*8,52,2)}}else{const grad=g.createRadialGradient(32,32,1,32,32,30);grad.addColorStop(0,'#fffd');grad.addColorStop(.4,'#fff9');grad.addColorStop(.78,'#fff3');grad.addColorStop(1,'#fff0');g.fillStyle=grad;g.fillRect(0,0,64,64)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}

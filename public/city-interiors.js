@@ -1,13 +1,13 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=315';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=315';
-import {cars} from './city-cars.js?v=315';
-import {attachBathroom,attachMirror} from './city-fixtures.js?v=315';
-import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=315';
-import {installFittingPreview} from './city-fitting-preview.js?v=315';
-import {isPhone} from './city-device-core.js?v=315';
-import {installStoreRooms} from './city-store-rooms.js?v=315';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=316';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=316';
+import {cars} from './city-cars.js?v=316';
+import {attachBathroom,attachMirror} from './city-fixtures.js?v=316';
+import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=316';
+import {installFittingPreview} from './city-fitting-preview.js?v=316';
+import {isPhone} from './city-device-core.js?v=316';
+import {installStoreRooms} from './city-store-rooms.js?v=316';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];
@@ -167,7 +167,7 @@ function inventory(){const s=S(),list=inv(),n={};for(const i of list)n[i.name]=(
   ['Wardrobe and saved outfits',()=>G.wardrobe.closet()],
   ...(G.car||G.ride?[['🔌 Vehicle charging',()=>G.devices?.vehicleCharging?.()]]:[]),
   ...(G.devices?.carried?.('power-bank')?[['Recharge smartphone from power bank',()=>{G.devices?.charge?.();inventory()}]]:[]),
-  ...(eat?[[`Eat ${eat.name}`,()=>{list.splice(list.indexOf(eat),1);s.hp=Math.min(100,(s.hp??100)+eat.hp);say('+'+eat.hp+' health')}]]:[]),
+  ...(eat?[[`${eat.category==='medical'?'Use':'Eat'} ${eat.name}`,()=>{list.splice(list.indexOf(eat),1);s.hp=Math.min(100,(s.hp??100)+eat.hp);say('+'+eat.hp+' health')}]]:[]),
   ...(!G.car&&nearCar()?[['🚗 Open the trunk',()=>setTimeout(()=>stash('Trunk',trunk()),50)]]:[]),
   ...(s.bag&&s.bag!=='none'&&!G.car&&!G.ride&&G.hero.position.x<500?[['Ditch the bag',ditch]]:[])])}
 const bagBtn=document.createElement('button');bagBtn.textContent='🎒';bagBtn.style.cssText='position:fixed;right:126px;top:10px;width:44px;height:40px;border-radius:10px;border:1px solid #7de;background:#0b1424cc;font-size:18px;z-index:6';bagBtn.onclick=inventory;bagBtn.hidden=true;document.body.append(bagBtn);

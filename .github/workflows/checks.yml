@@ -77,6 +77,8 @@ jobs:
       - run: node tests/city-lod-core.mjs
       - run: node tests/city-dealership.mjs
       - run: node tests/city-ground-rail-core.mjs
+      - run: node tests/city-rail-service.mjs
+      - run: node tests/city-law-cases.mjs
       - run: node tests/city-weapon-catalog.mjs
       - run: node tests/city-audio-foley-core.mjs
       - run: node tests/city-vehicle-radio-core.mjs

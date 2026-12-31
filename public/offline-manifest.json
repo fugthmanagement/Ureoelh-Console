@@ -1,7 +1,7 @@
 {
- "version": "34.5+f24585d18a1f",
- "count": 2419,
- "bytes": 266400313,
+ "version": "34.6+83bb200c4125",
+ "count": 2420,
+ "bytes": 266433419,
  "files": [
   {
    "path": "CREDITS.json",
@@ -9796,7 +9796,7 @@
   {
    "path": "city-achievements.js",
    "size": 6573,
-   "sha256": "c8843a8b77c962a8fabb905b383bd3f02b76f046fedb88855f85f4feec9ac112"
+   "sha256": "550a9b443d98eecd44bd6cd058a4573bb113de57e9c9939425a207b44243e40a"
   },
   {
    "path": "city-affiliations-core.js",
@@ -9811,7 +9811,7 @@
   {
    "path": "city-aim.js",
    "size": 10305,
-   "sha256": "f94e344939847cb3f0c2d895fbc0bcf3663f73aca91ba21416a8ce6c1b0aa822"
+   "sha256": "83a4d457cb1eba22b7e3a2b9bb46bfa0cae456f7e22caf6d4704daa4ff5552b7"
   },
   {
    "path": "city-airport-core.js",
@@ -9820,8 +9820,8 @@
   },
   {
    "path": "city-airport.js",
-   "size": 34225,
-   "sha256": "ec18e389853f241f99c8c36275194b111bf876ed52ede3f763df68d73f4f4443"
+   "size": 41787,
+   "sha256": "9e3514e7b0f36c4a3acbb7372d36705f702955364e772604cea754b616837e83"
   },
   {
    "path": "city-animal-art.js",
@@ -9831,7 +9831,7 @@
   {
    "path": "city-animal-struggle.js",
    "size": 3453,
-   "sha256": "76c88eb5e2a30752d8c05f16d376f83de44d6d6fc7e2c8c45d55ad11ed7b6885"
+   "sha256": "3625e872bcf4e02531d0cf941a4dc16e13bfdb438d0fbe0401de7eea699d705a"
   },
   {
    "path": "city-art-direction.json",
@@ -9846,7 +9846,7 @@
   {
    "path": "city-ashen-airstrip.js",
    "size": 8017,
-   "sha256": "095386d35ae5d6cb8036850200d7736cf90774a7aad1e644aac00dac220c6232"
+   "sha256": "4857ca7b17b1d91fc755869773916e555d7504112a2a1fe7e23d3a5bf1bdae05"
   },
   {
    "path": "city-assets.json",
@@ -9856,17 +9856,17 @@
   {
    "path": "city-audio-events.js",
    "size": 5850,
-   "sha256": "98a3dd38f1550e6ed13c672e60e594d673cc54842c0dbf6af5dc07244ab375af"
+   "sha256": "752d19f942bded18f1f71f3fb7cec2fe32a1e03d01e30445b9b21ea04dee334c"
   },
   {
    "path": "city-audio.js",
    "size": 20159,
-   "sha256": "d3ec84417c45f25b175206290122150d0f346dba3d5e7875ec732c8c70a7850b"
+   "sha256": "8cd65e726425fe123ca3baead9dfb6ec4d703a4e72b93bd6b395b1d865d6ec00"
   },
   {
    "path": "city-bigmap.js",
    "size": 30529,
-   "sha256": "2c75c5c0adaf8897f8cf180b6e23b73f59f769138946c45887a2e3ec53406cc2"
+   "sha256": "1bd48e30de9b71f849a336f81a94ac7136a63d0bd5e9dcc50c36a44c05a2483f"
   },
   {
    "path": "city-boat-core.js",
@@ -9876,7 +9876,7 @@
   {
    "path": "city-boats.js",
    "size": 8051,
-   "sha256": "97125833ab7efcaeacce3ff59c1564baea295e7213f84c3b910ceb9cdb0616c6"
+   "sha256": "c24e2dc8ec0ffd113fcf6e4ec7491b6592228d76d25a2692afc015c706d68c18"
   },
   {
    "path": "city-breakout.js",
@@ -9885,8 +9885,8 @@
   },
   {
    "path": "city-buildings.js",
-   "size": 40063,
-   "sha256": "328da004df12eac3816259a107edd6a54188cb1b54508bfdefbce8d3c6cdb28b"
+   "size": 44552,
+   "sha256": "6a7a9e2df966037b0594a19f3b718604d09b0af6f727f4a59ac61403c2d49935"
   },
   {
    "path": "city-calendar.js",
@@ -9906,27 +9906,27 @@
   {
    "path": "city-campaign.js",
    "size": 10281,
-   "sha256": "0bf064073aab53359717fafd69d07017dcfdd3453da0ebd0a9b69fd5a274b809"
+   "sha256": "f2b25fe78cb0ea64484ce89628aa7caa0d799620b1e752f8603db7083a37d346"
   },
   {
    "path": "city-cardinal.js",
    "size": 8284,
-   "sha256": "b5c9bc105b5a939218d16d6c3a45944ac8a35c69fbc0be1df3fdf9ff2283a0b7"
+   "sha256": "d25a75db750b023afc9af05f88787948a4082440c73b671c732a036a679059a8"
   },
   {
    "path": "city-carry-core.js",
    "size": 5928,
-   "sha256": "8cd67e659ac048c580a7b07e08ab8398c1b89e084218e4f94558fd1b8edffd5d"
+   "sha256": "70306d1325608ad63e1693591ab023779bd2cfd65c0fff8ce8863840a24329c3"
   },
   {
    "path": "city-cars.js",
    "size": 76912,
-   "sha256": "537280096d50365c5e6b6d507cc9e45cc19f9662199a7c07556c3ee73ba3b474"
+   "sha256": "adf637007b23d029e395382eb143a3efe0cacc6bf6a9eab9c211fb9e32ef37c6"
   },
   {
    "path": "city-chapter-one.js",
    "size": 22109,
-   "sha256": "85d2f4aa3417564deca4b702adba1e5490903732436df155f4377714ee2f5de7"
+   "sha256": "140cdfb60ce11e5b91f8d96718cafc6ec31cb743a3d9bc2883a59388e200ecdc"
   },
   {
    "path": "city-cinematic-core.js",
@@ -9936,22 +9936,22 @@
   {
    "path": "city-cinematic.js",
    "size": 266,
-   "sha256": "81e9f887b4aca86c99b890618a826c75df7c5a74d9e1e9b3efb62a325e86da1b"
+   "sha256": "bf01adc19c28162ae042ff7d80b644c5482ab2f468659c54577a307f3e523172"
   },
   {
    "path": "city-combat.js",
    "size": 43709,
-   "sha256": "59be36f190da643ddac0faee04be78eec0a51dc5e2ead4243cf2e771e5528ab2"
+   "sha256": "a0cfb5a399ebddaa5f7fdc117df2b0732c7357d1d3dc5ac8bf450010a3facfd0"
   },
   {
    "path": "city-contracts.js",
    "size": 8757,
-   "sha256": "b79b091053f684ff34235408ed4d73b5f809765a20e1e9096859cae34350512a"
+   "sha256": "9b0ff45425d2398dc537af921ee18d7d2fbb84a00284974b17002c6e33ee8890"
   },
   {
    "path": "city-controls.js",
    "size": 10585,
-   "sha256": "598dd010c73b925bf169e6f36441fa0ae6971a3f96467e53a5672f6d0d3f17d6"
+   "sha256": "13d5f1f9d8e8bc45eab9aad34c8309b337144136cb37ac466aa79536642a7009"
   },
   {
    "path": "city-county-property.js",
@@ -9961,22 +9961,22 @@
   {
    "path": "city-county-scenery-core.js",
    "size": 5734,
-   "sha256": "706070d04241286cf8f78b4cbcd49dbec69f041bc48a7a3160560f030de91579"
+   "sha256": "19eaf4d54d7325193be04c2701985b40c695902b6c5a5826ff4dbb0c91848b6b"
   },
   {
    "path": "city-county-scenery.js",
    "size": 8837,
-   "sha256": "fe1ef33d56deae0b96148b356423d4034733ece4e682f9715f33cf7b5f0d547b"
+   "sha256": "28966b45c9239c516bb1ebe6aff5024055484c7dcc642deba7b01175e0c3774c"
   },
   {
    "path": "city-county-terrain-core.js",
    "size": 18468,
-   "sha256": "20686db2d164a39d4d16fa0a131c91fd2310fc92ec6a2200cdb734070865f755"
+   "sha256": "6fe153fed3a66d9d8e3c97c4dc1d616ea6b797be0398794a330b8f64ea5da311"
   },
   {
    "path": "city-county-terrain.js",
    "size": 11559,
-   "sha256": "7cad2aa46b9c4567cdd28cc55f1f6ca5f63799d82433cdb2d6a4518ffcd38362"
+   "sha256": "001e68f1f9f39ce52be98576f3f97d52162fe7ae4150f21008e721ed2f60390f"
   },
   {
    "path": "city-county-towns-core.js",
@@ -9986,12 +9986,12 @@
   {
    "path": "city-county-towns.js",
    "size": 12690,
-   "sha256": "be916dbb97a4f4653bafafe4f13659acf65d19720f9acb3b7a9565b8b1532ec5"
+   "sha256": "30bb86cd338466eefb3af2eb2d87fa07a4e88d8ff92af6ade7538c715b6864cf"
   },
   {
    "path": "city-court.js",
    "size": 10774,
-   "sha256": "73f6f7fcd0b311a8c5f32afd8fe0fd01d2736ef92b87d5d19e5dbd3c104dee59"
+   "sha256": "54b374a0e253d93269ee88f50c5e99fe638c3d228075096bd7872d04bedd3b48"
   },
   {
    "path": "city-crew-scenario.js",
@@ -10005,8 +10005,8 @@
   },
   {
    "path": "city-dealership.js",
-   "size": 9999,
-   "sha256": "6d7a4302912dc03e27154c2be0a36c63c665d7c63e8cf836213cc7f16e517315"
+   "size": 10956,
+   "sha256": "5a4138bb8482237a2ae3b87ce862780a8471e93b04c2e30791699f66d5eda7ae"
   },
   {
    "path": "city-device-core.js",
@@ -10016,7 +10016,7 @@
   {
    "path": "city-devices.js",
    "size": 19757,
-   "sha256": "a7ce44ca1f66836d6d37593f80c0ec3d4dc1b4aefc641bd35db4ea18dfe6ce26"
+   "sha256": "5f5d6b594eceb3e4d782725353ab6a2300283e73ebef61c349c3e30072284639"
   },
   {
    "path": "city-dialer-core.js",
@@ -10026,22 +10026,22 @@
   {
    "path": "city-dialer.js",
    "size": 11393,
-   "sha256": "1642e35e0a8a50768f9b98d7997ee5578a52624675b4f389f007551889afa254"
+   "sha256": "62896c1c5f8d5c4881fa3503d6622291908095779f3f675bc71b3853c0399a19"
   },
   {
    "path": "city-dialogue.js",
    "size": 13708,
-   "sha256": "b86e8cee72b2fa95afaa4c3935f7978777e19f43785308fd00245284c4e00743"
+   "sha256": "326c8d0e6ce6dfe699c20a0094cf65b4f1f0d57a25dfa5ab777990b5c05f77c6"
   },
   {
    "path": "city-dispatch.js",
-   "size": 41947,
-   "sha256": "5bce2d78c129bc1a26b47f29984adb3babbf8f7f8f7061dcf72814ff967646f5"
+   "size": 43519,
+   "sha256": "08ca72a4a556ead31656ce1ea368dc2263a1b6494bf7ff492b33a4d03af06989"
   },
   {
    "path": "city-distant-houses.js",
    "size": 3331,
-   "sha256": "dfdc62ef57da3198d68aea0a9129858d59e921cb99687ec470cc425cae4cc108"
+   "sha256": "83c31d26cd416e023f49f7d288a5dc8472a786ae700c782407dc37250d6f30e6"
   },
   {
    "path": "city-driver-mood-core.js",
@@ -10051,12 +10051,12 @@
   {
    "path": "city-economy.js",
    "size": 12915,
-   "sha256": "f81a352afd0b93ae39038c0b07bf7c80b2fc43328bdba532904160cb0c16ff23"
+   "sha256": "65120f980a808b4476685eef1c82b33ed0b2dbec561fd35776f88f5e2c8cfd5b"
   },
   {
    "path": "city-emergency.js",
    "size": 31267,
-   "sha256": "e2918c45657330421d0a2cf2643cc0b7dfbef57b299e9d0134b8366608fc7093"
+   "sha256": "b84ebfc48bb78eecba60223a6a4f61d8b233e2345b6359e9b1a050c50a8e9aad"
   },
   {
    "path": "city-entrances.js",
@@ -10066,17 +10066,17 @@
   {
    "path": "city-everyone.js",
    "size": 3526,
-   "sha256": "1522b755491b847cd054e5c915a2a7cd73e90c12954c8a08f3613a73f4f05d65"
+   "sha256": "e6ab102a7f0a63af1bbcf5f89236e8eafc9e1ae9b556ad3eb2766f1aa60bfb82"
   },
   {
    "path": "city-extras.js",
    "size": 6706,
-   "sha256": "c8a3ca25fb39e5764f54da42e1766edb89e64b4514255e0affdf75dd05f9bd5e"
+   "sha256": "ebc7acac8da91c2b2ab2451c4fd3db03d50f70ee99201803dc0a474d7a3dd694"
   },
   {
    "path": "city-feel.js",
    "size": 3678,
-   "sha256": "d063c0b8eb6c2efb01bb2f6d45cfee0a5f68db5f21ae1582779e8adcab662850"
+   "sha256": "a9336819a7057b0e57f09a29342e995a533d3bea65ba713caf7df7793e639348"
   },
   {
    "path": "city-ferry-core.js",
@@ -10086,7 +10086,7 @@
   {
    "path": "city-ferry.js",
    "size": 7038,
-   "sha256": "5cdd3beb494234c2dd3e0ed07b3144ce0e647458cc63bee85aa5102f9048181c"
+   "sha256": "a764e0205e45455a5ba2a34390f0830c22e9e3347fbff6d8da46dbf7a26fe7e5"
   },
   {
    "path": "city-fitting-preview.js",
@@ -10101,7 +10101,7 @@
   {
    "path": "city-fixtures.js",
    "size": 19233,
-   "sha256": "457e889c2423354dd5c2051dec8b40b773099db61197a5d559c9721b69fea8d6"
+   "sha256": "92c1eee3eb833759c05704b344b686f28ad45615bbfd9a3e0994d2b8670f8bbb"
   },
   {
    "path": "city-floor-plan.js",
@@ -10121,27 +10121,27 @@
   {
    "path": "city-game-buffs.js",
    "size": 1894,
-   "sha256": "33ac83c25270e9116d74d661105ce9d0aab1f843eb146866d7e03dc59451a181"
+   "sha256": "e7608eb6cb0ff4b5473e32cbd133cb989dd6d28241d7bbeb9f9cafcad9edfd58"
   },
   {
    "path": "city-games.js",
    "size": 28979,
-   "sha256": "1b03494b14aaea92db0bbb069fc64352d2523f15c46f8a7abac5f9dc7575bec2"
+   "sha256": "db0a164778c515d76c024493a7472496980bd547fe04e06dea9c5bcb1ce9ae47"
   },
   {
    "path": "city-goap.js",
    "size": 14046,
-   "sha256": "146c6594dbf9737c59c88be7edea6495073e24b434610bdae306ea81170ebb49"
+   "sha256": "6b666aded66929609b394afa8cd6dc6b37e609c1d6579d2b10403999b1f33be0"
   },
   {
    "path": "city-ground-rail-core.js",
-   "size": 12083,
-   "sha256": "ddba4f5fa57fb34baaa5acd57beee03eb2127fe529400c181a529b9fb2086834"
+   "size": 13937,
+   "sha256": "5ff53b929418d3e428746cdee0ae0b1fa81271cd35c95bd1490e6d4f596d93b8"
   },
   {
    "path": "city-ground-rail.js",
-   "size": 13380,
-   "sha256": "7c3556c0f3d0829a5e781064dcf08745e6e41d557388cb2bf078a35c5d0d0b78"
+   "size": 16421,
+   "sha256": "6882b423832c37af9d28414b5570b9310b038037f7a5b2c2d4a24d49fb62d580"
   },
   {
    "path": "city-h7-face.js",
@@ -10156,17 +10156,17 @@
   {
    "path": "city-h7.js",
    "size": 19720,
-   "sha256": "70471df6d8b97b96566dfce4586bd5b86f02bd57125f23b05110430a784e1d92"
+   "sha256": "a6b03c3684c83583dc9ed396d43ba6c5b7a1d6bd876301a6ffbedd26cf6b93cc"
   },
   {
    "path": "city-habitat-floors.js",
    "size": 31630,
-   "sha256": "2bf5019cab18fc52ea9f07c9eb9915e4a3ac8314a9202a3793ebd8623613f9e2"
+   "sha256": "f081e8ba5c765282cb870ba9f56981c411dedd3e73ec59ca76db49e268d1d69f"
   },
   {
    "path": "city-handset.js",
    "size": 2895,
-   "sha256": "59ec5e4c8005ed455f670a536cae86585f482020ddf7bc2edc0680d0f4c06c95"
+   "sha256": "9f7d1162cc6949ccf55b1a42641c31acd10802458c7b060983bcc6412d6a38a6"
   },
   {
    "path": "city-home-life-core.js",
@@ -10176,7 +10176,7 @@
   {
    "path": "city-home-life.js",
    "size": 22910,
-   "sha256": "23c04df20544238cc488f6c391189a8317620338911215741c7bca8792db3089"
+   "sha256": "d953fa906f304fd428b4eb5425ddd36b7140589c6c249cc863c493521312b099"
   },
   {
    "path": "city-home-project.js",
@@ -10191,12 +10191,12 @@
   {
    "path": "city-home-rentals.js",
    "size": 7274,
-   "sha256": "d3a646c9645cee107f58df96205e55320959f33d16a47130aca49284507c0acf"
+   "sha256": "86f3f1698b4329b073c6056b7b9c9c625150cdd22088dcd89c52d6e742d338d2"
   },
   {
    "path": "city-hospital.js",
    "size": 4330,
-   "sha256": "d829f7586b2f54f9acda97132d93a155a1dbbaaa56237c5895906ea5e68d0bab"
+   "sha256": "02d77f10109a1cd27b177265c7f92918003481425e80d5bfad0b4f6147d2d804"
   },
   {
    "path": "city-hustle-book.js",
@@ -10205,13 +10205,13 @@
   },
   {
    "path": "city-hustle.js",
-   "size": 64238,
-   "sha256": "4d3ac24f4c2624024e01b8133fce83623ba98927cd2b4bd3f71f414f045d90b3"
+   "size": 65311,
+   "sha256": "558476ef440765b6aa48b17e0894ca11db76f7f8b3e4a4350e919cb3a91ca4bc"
   },
   {
    "path": "city-indoor.js",
    "size": 915,
-   "sha256": "77fd4d059bf8d746b373c8001eca4fb08be1059534419e6c1cbe32d8c9447449"
+   "sha256": "7f1b1ffff34db4b9a750f0afc8f0ab7b8dce87eab651521ba8bcef8b6801cf4f"
   },
   {
    "path": "city-injury-core.js",
@@ -10221,37 +10221,42 @@
   {
    "path": "city-injury.js",
    "size": 9340,
-   "sha256": "d82b25e105cc6d7494fb3dd8b4aeb1fe0c22305efe01f98d4022393f0b7035ee"
+   "sha256": "dd6863ea1ed870dd68733528d2af395c035946d6ed7ee4c3fca54ee76efc1d27"
   },
   {
    "path": "city-interiors.js",
-   "size": 30053,
-   "sha256": "72f39d71d5ac48d1696ce46765836bf7246d383d8d8065b70996647907ff7ac5"
+   "size": 30089,
+   "sha256": "1fe4781c2cfb98db6239b029fd7f1ab9e6a638ec7ad3804c30d9c5cb6ce627a1"
   },
   {
    "path": "city-items.js",
-   "size": 20811,
-   "sha256": "02a4a79dbbd62a4fc38779d6696393ea68bf32a6bf7ee38d1f9991cecbac80ee"
+   "size": 20882,
+   "sha256": "a7530772c0adfa644e61107bf23608b0b269c599e6e9bb2447fa4fdf44e0ab64"
   },
   {
    "path": "city-jobs.js",
    "size": 32466,
-   "sha256": "606bf16a24f782857a00284775d5453ea6da491074165f43b9a7f2acd755b4db"
+   "sha256": "6c151e94a0a7398aba60db39110c62a18f193a5faeb0ae83222183525edb64f5"
   },
   {
    "path": "city-landmarks.js",
    "size": 17056,
-   "sha256": "022a34c9d6026333e9caa5e7347a6de286250b97035344c25e5e5f473592e12a"
+   "sha256": "d1a68f59731c2ae1984e79eb3e11843358d96686731d0ae4d8a51400cbf26dec"
+  },
+  {
+   "path": "city-law-cases.js",
+   "size": 4349,
+   "sha256": "a369ebdafc96b87ed52b57da9a147cf920b3f3f2a63cc5cec210a0adbf501c09"
   },
   {
    "path": "city-life.js",
    "size": 40687,
-   "sha256": "e3b4978fd2f8b433934ddfe179d82c6d308ced2259ee9d42617ddf051f11e4c9"
+   "sha256": "9f59dbc87476b3d87c8338a66d725a1199f056b6ef9aa5c21e437a024a148ec9"
   },
   {
    "path": "city-life2.js",
    "size": 20221,
-   "sha256": "ecf392a0f53aa815f551f05d1f9696c4aa061c93dd8178e33de78029212a705f"
+   "sha256": "1ef24ed80bc5a8ea115c4a2396a2f77de6c5ed2215a01d9bc8190a3def919751"
   },
   {
    "path": "city-load/1.jpg",
@@ -10371,57 +10376,57 @@
   {
    "path": "city-marketplace-core.js",
    "size": 3502,
-   "sha256": "e40033b1af6c5f0e5b8adfa9fd9ed68b5d6c6d771437afeaec56c9186bd30696"
+   "sha256": "303c60cc36b67dbba250ddd7dea3fb7d30e934c3222ae3b210f0735289bb8b18"
   },
   {
    "path": "city-marketplace.js",
    "size": 4556,
-   "sha256": "ae7ed2bbd22ca1cf451954be340dd46d0029472609da10b8bc195b5932e91c14"
+   "sha256": "62da67f62bfa916e3ae1222d3d4009d015ff9c4fdc661361b83bf8e776e68b50"
   },
   {
    "path": "city-melee-core.js",
    "size": 884,
-   "sha256": "83d46c6b83068ce68ff5e69625e77b8067558ae29d086b3115a8d2aba47ce234"
+   "sha256": "df713c02f0baf4636fd7f748cc24718a342f8cafd5cbc59bd38c8d32bd635f3f"
   },
   {
    "path": "city-metro.js",
    "size": 6641,
-   "sha256": "214df9f768edc8191090f9e240428f7a1d639f39741b76eb8d53b8415adb94f2"
+   "sha256": "8b3492f1e37aa4ba50bccea12a5fb82a1820612a2fcebeaef14505f7d3ae3317"
   },
   {
    "path": "city-missions.js",
    "size": 13852,
-   "sha256": "a4db79b6bd403e501e9f6411358d3bc82749c477812690bc5bcc12f83ca939d7"
+   "sha256": "ea924d3ac51269950212f2f7dc06382f5fa834815aa63abece88b63a057cc305"
   },
   {
    "path": "city-models.js",
    "size": 17896,
-   "sha256": "b46924a8c51e3acabc5a03d6e47453f5611393f783245e1adfbb367c266a21ba"
+   "sha256": "18539b8a8c09677678d40acb4f09e35c1044867b0391f08954bebd82d368a6c1"
   },
   {
    "path": "city-more.js",
    "size": 6831,
-   "sha256": "1fad4f4763dde13436445836b4c227764ec5ac42217ef07e695a716e92d49131"
+   "sha256": "374255cd09dd5c30ecd85e178645045939af3d69a7a8b63a0496ca395c7f1a6d"
   },
   {
    "path": "city-nav.js",
    "size": 6651,
-   "sha256": "ac44084ba5712c39c9715a1ec015271d797fbc8ead97e76d7038476eb8afd49e"
+   "sha256": "fc79f77dfbe92fa80e83f1350285bf1db8bb94439e1378b9417c6387e4d1eba3"
   },
   {
    "path": "city-online-core.js",
-   "size": 3603,
-   "sha256": "c757727fa3e76abc9ae0c8282aec8dbeb572c2670acd63e376101477134c069a"
+   "size": 6740,
+   "sha256": "a722866573c1990f11ffa2fb198d19a0c02645ca9163bf01b6ae9eaa24b975ae"
   },
   {
    "path": "city-online.js",
-   "size": 18223,
-   "sha256": "d61a6b2bbed004e918a5f2ae3e03c76c73f94abd312c35ddd7f5893950c9a70e"
+   "size": 20407,
+   "sha256": "0e518cbaf01c009b5098f2c73daf8ffecd37d8e68edc158b30e09f041db4203e"
   },
   {
    "path": "city-overhaul.js",
    "size": 22516,
-   "sha256": "32bbdb3716f2b7c5411b028fc4192b4f6d7d23550b05e0f37d7c1826390f4563"
+   "sha256": "e3da7cfcd4c90a2476d56a94ac3608d6d4e958c9b976817ed420784491b0a120"
   },
   {
    "path": "city-patrol-core.js",
@@ -10431,7 +10436,7 @@
   {
    "path": "city-pause.js",
    "size": 17969,
-   "sha256": "4b963ba25dc9c8a18e665341604a41a12e1b4178928d8e13306d4458c979c326"
+   "sha256": "ef4f721c0b5c5af2e110d16a66793687af0fb27d95b481cb78ae0458be88e8c7"
   },
   {
    "path": "city-pet-defense.js",
@@ -10441,17 +10446,17 @@
   {
    "path": "city-phone.js",
    "size": 22520,
-   "sha256": "63e5f7955390be329de856855000a6bd5a6577847cb9d37a73d6c9e40f58fd46"
+   "sha256": "a183579379752af5473d89d168b0d59c6e0979d8ee80965f35a436e87fdf66d5"
   },
   {
    "path": "city-pickup-mission.js",
    "size": 4587,
-   "sha256": "2676babe736c9e2c80add82e35cb4bfb8b6af42b431c3b3becf97b15103cd908"
+   "sha256": "526c87bfc83c7ee8efc915413b8e2a8b30ba399fb13188f1fcaa1abf96e50261"
   },
   {
    "path": "city-plus.js",
-   "size": 4798,
-   "sha256": "3e0026d0c7b598b16902d5baf263163c59d23aeb63a4926b243966ad87769567"
+   "size": 5108,
+   "sha256": "39fd473e708846605a120543495e4e6105605c4d4b7e86c44b21e8c8328bf419"
   },
   {
    "path": "city-police-evidence.js",
@@ -10460,8 +10465,8 @@
   },
   {
    "path": "city-police.js",
-   "size": 14386,
-   "sha256": "cc35a87a7db4b1130e5a660c4db9371c2e74d154c2f9cc7b26afb2e2b52d287c"
+   "size": 14392,
+   "sha256": "d84a186a8446af73a647df0d2ea11ae1fba8994a26103e696e1126590c77f7dd"
   },
   {
    "path": "city-population-brain.js",
@@ -10486,27 +10491,27 @@
   {
    "path": "city-ragdoll.js",
    "size": 7042,
-   "sha256": "9cdb49eef2c51840052cdf4c1e4d0152bcf68d99302b3dc9bf562f6fa9a2371f"
+   "sha256": "db19a6633626a1c600b33fea91d926a39eff111a9cdc6c5808addaa00fcb7998"
   },
   {
    "path": "city-reactions.js",
    "size": 11831,
-   "sha256": "5cafe2aa24d292202eabea478c34e1aad2a13642b4ea26c0a97418c61804987c"
+   "sha256": "25525677306f94f298a566750f0681951ba4047b8bf8e91d770754c29f05b3af"
   },
   {
    "path": "city-recreation-boat-core.js",
    "size": 2735,
-   "sha256": "54548df3642838753150e6196b1802e37966da3ea110fd8918d30409638b0fd3"
+   "sha256": "3431f836dd46e5d881a40ded158505822aa9a1abc7da96cfd081948d1281b5eb"
   },
   {
    "path": "city-recreation-boats.js",
    "size": 8928,
-   "sha256": "8339fee415e753e3487c1cb137a5c73a2ca07047714be1fd30e812e53f1075b1"
+   "sha256": "e8ff8227e1b7013922372911ec4d883aae48e3ce42accd1e0a4d8c96e4f15457"
   },
   {
    "path": "city-rent-core.js",
    "size": 3069,
-   "sha256": "096b32d0ef2222a43183321da92c92e0dc594c2b444ec589ae6463354313dea2"
+   "sha256": "51f27d13e2cb02d5243ee460170c13328832da8997aa30f7f4b3e571060de489"
   },
   {
    "path": "city-resident-facts-core.js",
@@ -10516,7 +10521,7 @@
   {
    "path": "city-resident-facts.js",
    "size": 12345,
-   "sha256": "fe3340e5eae37546b0d4aaa751f8a16daf0aa2c6deaa0dea6d6ab92286d9063a"
+   "sha256": "3af56b4174e89fde2fd214cd9028dd348f7fa037e19f61370899be940b52ee6f"
   },
   {
    "path": "city-resilience-core.js",
@@ -10531,12 +10536,12 @@
   {
    "path": "city-resort.js",
    "size": 12581,
-   "sha256": "3d76ee68efe8cfd5d5c8639543110b409421815eb2e9fde5cf13787603a35258"
+   "sha256": "6c477bb09022df2e351def19357dbbc497dd7dbdfb5d03e12454baf69a487b42"
   },
   {
    "path": "city-rural-services.js",
    "size": 7887,
-   "sha256": "942fbf5fca1fa4a6fcd76283afec9c520ca1315aba1a1c7f340e71c2b967850e"
+   "sha256": "dfa385fc34a11cc50b9eadc4b7153ce85702a0d5098c4e4bc816f503c9abe38f"
   },
   {
    "path": "city-save.js",
@@ -10551,22 +10556,22 @@
   {
    "path": "city-security.js",
    "size": 2502,
-   "sha256": "bb8a9b7386bc00b4db147d699452c1ff344e34c24e9abdae5398258646827760"
+   "sha256": "2313ededd802070867089e5849f2c2f3d68c690bbc4f729afee73330ea2f9cdb"
   },
   {
    "path": "city-sfx.js",
    "size": 13282,
-   "sha256": "9d0f392b45d5f5a34e6c65dd97411b720f9b9ece35f4411d1b0f0e63ed43963a"
+   "sha256": "515c4db3ef36565494b53c5ce0c800eafaed581d9b12bf60602835e85cd4cfbe"
   },
   {
    "path": "city-shoppers.js",
    "size": 4628,
-   "sha256": "a54544915cdcc84518fc077b38bb29473734798addd118e970ea3710a9cab0e6"
+   "sha256": "74ff6e40816b40ec217cc275c917010ae39341e958af7bba17125b7c54143aa9"
   },
   {
    "path": "city-side.js",
    "size": 28580,
-   "sha256": "38049edd756e14fc491361d4bdc8d8d823acff5e58fccf1206497e363c4be559"
+   "sha256": "f6c71b7aff393cc98eda0776394cfda336863415245302651434cde20e05cdbb"
   },
   {
    "path": "city-siren-core.js",
@@ -10576,12 +10581,12 @@
   {
    "path": "city-skins.js",
    "size": 14912,
-   "sha256": "f91d52651e724bf1508174c17c049692050648cead0a348e305f5e9b8a3889f0"
+   "sha256": "51019d3594e2ed4f8bfe8ef4f4a20b9bee42b8fa687432b4e688de53c1974323"
   },
   {
    "path": "city-social-camera.js",
    "size": 3563,
-   "sha256": "e47b118e3f3362aede6f5fc572f09b49b61633e1e7f9506acec3147e4a9fed8f"
+   "sha256": "8420b27f27a46c6f7fbf6b8f5eec4b8212af7398420947bd7b70e1a78a6c2591"
   },
   {
    "path": "city-social-core.js",
@@ -10591,12 +10596,12 @@
   {
    "path": "city-social.js",
    "size": 20685,
-   "sha256": "881d5c66e76e40e8c157c90d967b0d075f2491758abcc2fa635800fdf547bec0"
+   "sha256": "0c44da2b897bb954431628135c5dd814d715672eed2986dd102c5ec57e5c4991"
   },
   {
    "path": "city-stages.js",
    "size": 35902,
-   "sha256": "9c1f7671e0dfe6f2674c18835cf96255a345ab2a22790dd43a650f1937054fcd"
+   "sha256": "171b5dbac764c1e7f44ed8cddb760ac93192fca824073cf0896b8e45c80d97e0"
   },
   {
    "path": "city-station-core.js",
@@ -10606,7 +10611,7 @@
   {
    "path": "city-station.js",
    "size": 20427,
-   "sha256": "c12b40220a8b3c38478b3a2599c0502689744bac0b7de1f3ba9096f721ac92a8"
+   "sha256": "410468e15638e254f53512d06ddb9a6e85746637f98b504425d3e1d3a94619c4"
   },
   {
    "path": "city-store-plan.js",
@@ -10616,22 +10621,22 @@
   {
    "path": "city-store-rooms.js",
    "size": 8614,
-   "sha256": "83ac3725a39af6c5be5742b328ae8641c1e3a4d3328e72fd9301a1917b2339ee"
+   "sha256": "0f3726c2987cc86d6ff97f66e088b62fc9b1ea9702c10be31130f65fadac5eb8"
   },
   {
    "path": "city-story.js",
    "size": 5270,
-   "sha256": "c56552b58adc417865333e9916b7df448f7f97b73952bfbfd64a4af26d803d3f"
+   "sha256": "565fe063ab3d954b2694a45290c02688f66a7a499778febb4a3e4af12005efec"
   },
   {
    "path": "city-street.js",
    "size": 3110,
-   "sha256": "20a4c8da54f1173a0e628235b676c85c5a8a33585b07edd57c1e873c6f3e1887"
+   "sha256": "fee706ecf5c6ff9e7e552da9d0ae3831ee11071349116f1a2b7410107397fc87"
   },
   {
    "path": "city-traffic.js",
    "size": 51326,
-   "sha256": "3cd3eeae4de6f6f519217968c80801a2ebff5bb56a3e79767347fd72d9ac7fc6"
+   "sha256": "fc75c6f6c1f44117315f8fd98cc758f6dfdf6f480099d0261fe3a974b16b6269"
   },
   {
    "path": "city-umbrella.js",
@@ -10641,7 +10646,7 @@
   {
    "path": "city-upgrade.js",
    "size": 9648,
-   "sha256": "f77866e7d6ebabd02394e283e58fe02e384b556a5f7fa99b3e8519ccecf0283c"
+   "sha256": "1cf08e351d0fc8c8d32ee21d285e8a102df2550d0bbb087872e2bcfd13c6e757"
   },
   {
    "path": "city-vehicle-fx-core.js",
@@ -10651,7 +10656,7 @@
   {
    "path": "city-vehicle-fx.js",
    "size": 9614,
-   "sha256": "28bc43bbce899400d3e5f88d46d691d673b5671dbe59c056535ce0a51f42cbca"
+   "sha256": "9dec5085e958554dc14c28fb72925aae7b1ce56ea753b8f75649a8a9e7fad5a4"
   },
   {
    "path": "city-vehicle-lights-core.js",
@@ -10661,7 +10666,7 @@
   {
    "path": "city-vehicle-lights.js",
    "size": 8655,
-   "sha256": "263d00644b08e545ea32f17fd1480892ee52df8830e83ef4eb7fee4071f032ce"
+   "sha256": "b3d0e3cc099ac09c425d3be1cd3542e9c613115d8965c1d4d3a0d3eb54947ff4"
   },
   {
    "path": "city-vehicle-radio-core.js",
@@ -10671,7 +10676,7 @@
   {
    "path": "city-vehicle-radio.js",
    "size": 11460,
-   "sha256": "7aaa0f2f0f29e2a7dd84c7f57419f45f23be0fa884bfb11293273319af5f1a48"
+   "sha256": "3d31c91247b044dd6833fb3b4205515665bfc5db489d4a564e682c37b98bb23f"
   },
   {
    "path": "city-venue-core.js",
@@ -10681,12 +10686,12 @@
   {
    "path": "city-venue-life.js",
    "size": 10937,
-   "sha256": "0ea151d944e26c8ee71c5268e904afc317dd5769975950376b6c6f9b3f43fc25"
+   "sha256": "ac17f294aea89990e857dfe004450c2b6ad89d752f9717aaff669e0b0edf9c8e"
   },
   {
    "path": "city-view.js",
    "size": 20324,
-   "sha256": "94f8447a4fe11b82bd241d90b504c00075c8162067d83cdf8bb1d12bc22a1207"
+   "sha256": "3832b31c9f598a2522104ef4a1b54a53f305bbc2146e854f8e1cd1383463c4cd"
   },
   {
    "path": "city-voice-core.js",
@@ -10696,12 +10701,12 @@
   {
    "path": "city-voice.js",
    "size": 2073,
-   "sha256": "f61abf2052b231d35783d1f17a9de4e1a85f82dc93c3fc1a82c2d6bd60e05842"
+   "sha256": "bba5a31d9d25d56ae32fdb7e838886035a8dfcfd83baa944541c2837728fa172"
   },
   {
    "path": "city-wardrobe.js",
    "size": 7841,
-   "sha256": "ab83cca2a90c1a7c11e7575574c7579c56243db4bcef0859706af06947f9e0d7"
+   "sha256": "5877d2b163df17435d64cd9a94a45bfda0c9cf20ae01f0f68e4baa9466d66d78"
   },
   {
    "path": "city-watchdog-core.js",
@@ -10711,7 +10716,7 @@
   {
    "path": "city-weapon-art.js",
    "size": 2373,
-   "sha256": "457dc510b3c339e9e23f70ea5b1f3cf4efbefcccf6ef1b0501de32f5bd21b5ae"
+   "sha256": "e4dd44ace5e41aa5e8ba42186c17dd8edc65bcdc0d4a6c4b4735d9f20b1a49fc"
   },
   {
    "path": "city-weapon-catalog.js",
@@ -10721,7 +10726,7 @@
   {
    "path": "city-weather-local.js",
    "size": 6423,
-   "sha256": "58332c56eed57af34415dadd362af91a295b99c94688fc74da508cf0b76c9952"
+   "sha256": "b51939dc3a09719a43e98b8fb658ffe7a9ffbc5c8c362e7d34e39df54e0e337e"
   },
   {
    "path": "city-wildlife-core.js",
@@ -10731,12 +10736,12 @@
   {
    "path": "city-wildlife-hive.js",
    "size": 4231,
-   "sha256": "0ed64531f9c41c09469053a3b33253f98b84446b839c70a9d6f2df7baad5ed6b"
+   "sha256": "f389ff0108eb95e447b3260dc300c1af53d2f21ca55b9b830677bfa90949bde2"
   },
   {
    "path": "city-wildlife.js",
    "size": 9824,
-   "sha256": "ed4814b872157fcfa3f9f24f2b9b8686034db373e25617354fe01278789d297e"
+   "sha256": "f9cc5b145ab9710675cce3056f6759ae93e79c7cd410ab03c436db88c13ceb86"
   },
   {
    "path": "city-world-activity-core.js",
@@ -10746,32 +10751,32 @@
   {
    "path": "city-world-activity-pose.js",
    "size": 1534,
-   "sha256": "fe22db2d94b010ed4f5b1fc135939f3d02db902f87cc84fa1f94c6039b7426ae"
+   "sha256": "883a29e45223dc7f4b00e547545f2fe2544424fb16fe659afbd8e84fd6816a35"
   },
   {
    "path": "city-world-activity.js",
    "size": 7994,
-   "sha256": "1a4eb8362fa09fd70b303ba614cfe827ed22b7c6ba2d6eecbb0d141a33f59982"
+   "sha256": "b3262a864891a93e5974c42c5d5a95b98ee44c6202a58beee7b9e993a5698c5e"
   },
   {
    "path": "city-world-affordances.js",
    "size": 16290,
-   "sha256": "41753d942cdd81f2909c24259bed074bda16daa5871332bfab57363d66c78187"
+   "sha256": "8d8040e3a19a104c6edbef380cd5ad6859a6ee5327aafee604618b4c80e1a893"
   },
   {
    "path": "city-world.js",
    "size": 45089,
-   "sha256": "255069013eed793520d784c0b96087f8564b8f2b9e556741d1254c8caafd6497"
+   "sha256": "358af733d5e250420c16e407fe68ac35674e66268a341c16b9e200822da57bf9"
   },
   {
    "path": "city.html",
    "size": 7430,
-   "sha256": "c25c1ab442a63823246b8f01247207518976fb6b69bd4a0a0663b13807db7fcf"
+   "sha256": "2df5719baf4abcb9fe67786ffc231b180610c324fab4d4982e6129f5427d453a"
   },
   {
    "path": "city3d.js",
    "size": 74434,
-   "sha256": "f7913a62169c737fd71078c9d9041a04efa5b9048b4c9122f09e2e08f1c2f423"
+   "sha256": "205a475393db009a3bc444cb41704ff9a8e414e10c3f755dd86a902ef171036e"
   },
   {
    "path": "cloud.js",
@@ -10906,7 +10911,7 @@
   {
    "path": "index.html",
    "size": 10549,
-   "sha256": "4db600ee148b8a9341122796328f8a896a2e6f59a781b7a272ae1c8c731af3c4"
+   "sha256": "c449156fa5b884bd8d82091f0fd1a7e4a8e9efaf2ef4aa6a8c0aee02bfbb8362"
   },
   {
    "path": "ios-install.html",
@@ -11155,8 +11160,8 @@
   },
   {
    "path": "mp.js",
-   "size": 17292,
-   "sha256": "262a1073ff0e890f4bf542c26ad5a36c94d6579bac83be5ff6be5725ba7969d7"
+   "size": 18001,
+   "sha256": "5e62e2d34d6f164a631d315c3f5b4b6ae4970fd0bbca1f74c4de07c3be9e7073"
   },
   {
    "path": "murim-arts.js",
@@ -11460,8 +11465,8 @@
   },
   {
    "path": "patch.json",
-   "size": 82062,
-   "sha256": "b4f5e05637ca2bbdb0b6df748c80775edbc639d75151ee6bab2eab6b4fe7c2ef"
+   "size": 83790,
+   "sha256": "154387fd896cb7052bb6030dd04b180405b281ab7bdc1c76d0439b50eda5ac57"
   },
   {
    "path": "pc-controls.js",
@@ -11476,7 +11481,7 @@
   {
    "path": "play.html",
    "size": 5139,
-   "sha256": "906eae820ea246baf1911087ac70776d8f63b63c1d7d076d8ae16649b941ccf6"
+   "sha256": "315b7879de70b8a2f26a0032da532d0cc1c3ae57752fc71df212adaa8e7317be"
   },
   {
    "path": "play.js",
@@ -11690,8 +11695,8 @@
   },
   {
    "path": "sw.js",
-   "size": 32706,
-   "sha256": "cb372cf63c27abc8a8793412263b5285efc8c0dc7a2524a691b385c1ce08b645"
+   "size": 32734,
+   "sha256": "ca51b781ca70cfa40cd431aa725ea90af229478ae018d9cee614cc8d267d9f2e"
   },
   {
    "path": "thumbs/blocks.svg",

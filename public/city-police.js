@@ -1,10 +1,10 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=315';
-import {cops} from './city-cars.js?v=315';
-import {SERVICE_HUBS} from './city-county-towns-core.js?v=315';
-import {countyAt,COUNTY_POINTS} from './city-county-terrain-core.js?v=315';
-import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=315';
+import {G,person,walk,move,say,panel} from './city3d.js?v=316';
+import {cops} from './city-cars.js?v=316';
+import {SERVICE_HUBS} from './city-county-towns-core.js?v=316';
+import {countyAt,COUNTY_POINTS} from './city-county-terrain-core.js?v=316';
+import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=316';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
 const departments=Object.freeze([{id:'west',name:'Maverick West District Police',precincts:['Maple Heights','Foundry Quarter','Westwood','Cypress Park','Sunset Acres','Westhaven','Pinewood Reserve','Seabreeze Beach']},{id:'central',name:'Maverick Central District Police',precincts:['Yards','Westgate','Downtown','Strip','Northgate Commons','Grand Market']},{id:'east',name:'East District Police',precincts:['Projects','Suburbs','Northeast Lakeside','North Ridge','Marina Beach']},{id:'verdant',name:'Verdant County Sheriff',precincts:['Birch Crossing','Mossvale','Lake Aster Overlook','Reedmere Landing','Lantern Key']},{id:'ashen',name:'Ashen County Sheriff',precincts:['Ironmesa','Sunvault Outpost','Redridge Pass']}]);
@@ -12,7 +12,7 @@ function jurisdictionAt(p){const county=countyAt(p.x,p.z);if(county?.id==='verda
  const expanded=p.z<-166?(department==='west'?(p.x<-400?(p.z<-400?'Pinewood Reserve':p.z<-260?'Westhaven':'Sunset Acres'):'Cypress Park'):department==='east'?(p.z<-420?'North Ridge':'Northeast Lakeside'):(p.z<-300?'Northgate Commons':'Grand Market')):p.z>120&&p.x<-342?'Seabreeze Beach':p.z>120&&p.x>286?'Marina Beach':null;
  return {department,precinct:expanded||precinct,name:departments.find(d=>d.id===department).name};}
 function officerPanel(o,mission){const j=jurisdictionAt(o.home||o.g.position),w=G.court?.cases.find(c=>c.actorId==='player'&&c.status==='warrant');
- if(tierFor(mission)>=5)return panel('Federal Special Service','Federal game response active.',[['Close',()=>{}]]);
+ if(tierFor(mission)>=5)return panel('Civic Intelligence Service','Federal game response active.',[['Close',()=>{}]]);
  if(mission?.kind==='crime'&&mission.actorId==='player'&&mission.identified&&G.dispatch?.hasContact?.(o,mission))return panel(j.name+' · '+j.precinct,'Officer: Stop and identify yourself. '+mission.charge,[['Surrender peacefully',()=>{G.handsUp=true;say('You put your hands up.',2)}],['Ask why you are being stopped',()=>say('Officer: '+mission.charge,4)],['Leave',()=>{}]]);
  if(w)return panel(j.name+' · '+j.precinct,'Officer: There is an active court warrant on your record.',[['Surrender for the warrant',()=>G.busted?.('Taken in on a court warrant.',{type:'warrant',charge:w.charge,department:j.department,precinct:j.precinct,caseId:w.id})],['Ask about the hearing',()=>G.court?.openCase(w.id)],['Leave',()=>G.crime?.(2,'Outstanding court warrant.',false)]]);
  panel(j.name+' · '+j.precinct,'Officer '+o.name+': Need anything?'+(G.carryPermit?.visible?.()?' I see your game equipment; you can show your fictional carry permit if you want.':''),[['Check my record',()=>G.records?.()],['Show game equipment permit',()=>G.carryPermit?.show()],['Ask about the precinct',()=>say(j.name+' serves '+j.precinct+'. Other counties handle their own calls.',4)],['Leave',()=>{}]]);}
@@ -45,7 +45,7 @@ function publicRoute(o){const home=o.home,pts=[];for(const sx of [-1,1])for(cons
  }return pts
 }
 const tierFor=m=>m?.kind==='crime'&&m.identified?Math.min(5,Math.max(1,m.responseTier||m.stars||1)):1;
-const agencyFor=m=>tierFor(m)>=5?'Federal Special Service':tierFor(m)===4?'County SWAT':'Patrol';
+const agencyFor=m=>tierFor(m)>=5?'Civic Intelligence Service':tierFor(m)===4?'County SWAT':'Patrol';
 function dressFor(actor,m){const tier=tierFor(m),g=actor?.g||actor?.driver;if(!g)return;const prior=g.userData?.lawTier??1;if(prior===tier)return;g.userData.lawTier=tier;const color=tier>=5?'#131519':tier===4?'#35404a':null;for(const part of [g.getObjectByName('H7 torso'),g.getObjectByName('H7 hips'),...g.arms?.flatMap(a=>a.children.filter(n=>/upper arm/.test(n.name)))||[],...g.legs?.flatMap(a=>a.children.filter(n=>/upper leg/.test(n.name)))||[]])if(part?.material?.color){part.userData.patrolMaterial??=part.material;if(color){if(part.material===part.userData.patrolMaterial)part.material=part.material.clone();part.material.color.set(color)}else if(part.material!==part.userData.patrolMaterial){part.material.dispose();part.material=part.userData.patrolMaterial}}
  let suit=g.getObjectByName('Fictional federal suit details');if(tier>=5&&!suit){suit=new T.Group();suit.name='Fictional federal suit details';const white=new T.MeshStandardMaterial({color:'#e9e8e0',roughness:.8}),dark=new T.MeshStandardMaterial({color:'#0b0b0d',roughness:.85});for(const [m,x,y,w,h] of [[white,0,1.52,.16,.25],[dark,0,1.47,.055,.24],[dark,-.135,1.49,.11,.27],[dark,.135,1.49,.11,.27]]){const detail=new T.Mesh(unit,m);detail.position.set(x,y,.19);detail.scale.set(w,h,.025);suit.add(detail)}g.add(suit)}if(suit)suit.visible=tier>=5;const hat=g.getObjectByName('Patrol cap');if(hat)hat.visible=tier<5;
  if(actor.tier!=null)actor.tier=tier;

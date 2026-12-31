@@ -1,6 +1,6 @@
 // Entirely fictional Maverick City economy/state. These are game UI rules,
 // not laws, screening procedures or advice for acquiring or carrying real weapons.
-import {FIREARM_IDS,twoHanded} from './city-weapon-catalog.js?v=315';
+import {FIREARM_IDS,twoHanded} from './city-weapon-catalog.js?v=316';
 export const GAME_GEAR=FIREARM_IDS;
 const LARGE=new Set(GAME_GEAR.filter(twoHanded)),COMPACT=new Set(GAME_GEAR.filter(id=>!twoHanded(id)));
 export const PERMIT_FEE=25;

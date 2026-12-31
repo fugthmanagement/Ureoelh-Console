@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {DEALERS,DEALER_SLOTS,DEALER_MAX_OWNED,dealerPoint,dealerMarket,availableStock,dealerQuote,canCommitDealerSale,commitDealerSale,marketDay,stockKey} from './city-dealership-core.js?v=315';
+import {DEALERS,DEALER_SLOTS,DEALER_MAX_OWNED,dealerPoint,dealerMarket,availableStock,dealerQuote,canCommitDealerSale,commitDealerSale,marketDay,stockKey} from './city-dealership-core.js?v=316';
 const cube=new T.BoxGeometry(1,1,1),baseMat=new T.MeshStandardMaterial({color:'#ffffff',roughness:.84});
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),alive=c=>!!c?.g?.parent&&!c.dead&&!c.sunk&&!c.sinking;
 export function installDealerships(G,{cars,spawnCar,solids,say,panel,save}){
@@ -9,8 +9,12 @@ export function installDealerships(G,{cars,spawnCar,solids,say,panel,save}){
   const add=(c,x,y,z,w,h,d)=>rows.push({c,x,y,z,w,h,d}),wall=(c,x,y,z,w,h,d)=>{add(c,x,y,z,w,h,d);const p=dealerPoint(site,x,z),swap=Math.abs(Math.sin(site.yaw))>.5;solids.push({x:p.x,z:p.z,w:(swap?d:w)/2,d:(swap?w:d)/2})};
   add(site.county==='ashen'?'#737169':'#596366',0,.05,0,38,.10,42);add('#959a90',0,.065,18,14,.13,7);add('#d0cbbb',0,.125,11,3,.025,.28);for(const [x,z] of DEALER_SLOTS){for(const side of [-1,1])add('#dfd8bd',x+side*2.5,.13,z,.13,.026,6);add('#dfd8bd',x,.13,z-3,5,.026,.13)}
   // Actual walls and counter, open forecourt and marked display spaces.
-  add('#b8b6a8',0,.112,-14,23,.12,10);wall('#829196',0,1.85,-19,23,3.7,.26);for(const side of [-1,1]){wall('#829196',side*11.5,1.85,-14,.26,3.7,10);wall('#60777d',side*7.7,1.85,-9,7.5,3.7,.24);add('#90aeba',side*7.7,2.04,-8.83,6.4,1.85,.08)}
+  add('#b8b6a8',0,.112,-14,23,.12,10);wall('#829196',0,1.85,-19,23,3.7,.26);for(const side of [-1,1]){wall('#829196',side*11.5,1.85,-14,.26,3.7,10);wall('#60777d',side*7.7,.55,-9,7.5,1.1,.24);add('#60777d',side*7.7,3.26,-9,7.5,.88,.24);add('#60777d',side*7.7,2.08,-9,.16,2.1,.25);for(const j of [-1,1])add('#60777d',side*7.7+j*3.65,2.08,-9,.19,2.1,.25);
+   const p=dealerPoint(site,side*7.7,-9),swap=Math.abs(Math.sin(site.yaw))>.5;solids.push({x:p.x,z:p.z,w:(swap?.24:7.5)/2,d:(swap?7.5:.24)/2});
+   const glass=new T.Mesh(cube,new T.MeshStandardMaterial({color:'#abc4c8',opacity:.22,transparent:true,roughness:.28,depthWrite:false}));glass.name='Showroom display window';glass.position.set(side*7.7,2.08,-9);glass.scale.set(7.2,2.05,.07);g.add(glass)}
   add('#405d64',0,3.83,-14,23.7,.26,10.7);add('#b2b2a0',0,3.6,-8.7,7.5,.19,.85);wall('#465b61',0,.58,-16,8,1.16,1.3);add('#b8b8a9',0,1.21,-16,8.3,.12,1.6);add('#48616a',-2.8,1.52,-16,.65,.46,.35);add('#89afb1',-2.8,1.54,-15.8,.58,.36,.045);
+  for(const side of [-1,1]){const x=side*8.4;wall('#4c6970',x,.44,-12.65,3.05,.88,1.12);add('#b1b9ae',x,1.02,-13.15,3.05,.50,.25);add('#a6b7b0',x,.93,-12.65,2.90,.16,.94);wall('#a7a89a',x,.38,-10.8,1.26,.76,.65);add('#d4d5c9',x,.83,-10.8,1.36,.13,.73);for(let j=0;j<3;j++)add('#5d7c81',x-.35+j*.35,.92,-10.8,.25,.04,.30)}
+  add('#556d72',0,.15,-12,4.45,.06,4.0);add('#c5d0c7',2.8,1.52,-16,.67,.41,.34);add('#8eaeaf',2.8,1.55,-15.8,.61,.30,.05);
   for(const x of [-17,17]){wall('#687478',x,.5,-13,.24,1.0,15);for(let z=-19;z<=-5;z+=4)add('#cad0c8',x,1.05,z,.13,1.5,.13)}
   for(const x of [-17,17]){wall('#596e73',x,1.7,15,.18,3.4,.18);add('#f0dfab',x,3.43,15,.6,.15,.50)}
   const inst=new T.InstancedMesh(cube,baseMat,rows.length),o=new T.Object3D(),col=new T.Color();inst.name='Dealership lot, glass-front office, marked inventory spaces';

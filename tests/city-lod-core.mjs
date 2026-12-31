@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {exteriorVisualLimits,facadeVisualTier,headingCos,chunkVisualState,rankVisualTiles} from '../public/city-lod-core.js?v=315';
+import {exteriorVisualLimits,facadeVisualTier,headingCos,chunkVisualState,rankVisualTiles} from '../public/city-lod-core.js?v=316';
 const high=exteriorVisualLimits({near:20,mid:65,decor:28},0),low=exteriorVisualLimits({near:12,mid:34,decor:14},3);
 assert.equal(high.near,30);assert.equal(high.decor,32);assert.ok(low.near<high.near&&low.extraChunks<high.extraChunks);
 assert.equal(facadeVisualTier(31,30,70,'near'),'near');assert.equal(facadeVisualTier(31,30,70,'mid'),'mid');assert.equal(facadeVisualTier(33,30,70,'near'),'mid');assert.equal(facadeVisualTier(75,30,70,'mid'),'far');

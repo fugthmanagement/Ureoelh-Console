@@ -1,10 +1,11 @@
+import {caseDate} from './city-law-cases.js?v=316';
 // NPC personalities, the hustle (fronts, bagging, buyers, debts) and a modern phone with bank and social apps.
-import {G,person,say,save,panel} from './city3d.js?v=315';
-import './city-social.js?v=315';
-import './city-marketplace.js?v=315';
-import './city-game-buffs.js?v=315';
-import './city-pickup-mission.js?v=315';
-import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=315';
+import {G,person,say,save,panel} from './city3d.js?v=316';
+import './city-social.js?v=316';
+import './city-marketplace.js?v=316';
+import './city-game-buffs.js?v=316';
+import './city-pickup-mission.js?v=316';
+import {ledger,recordContact,bookView,contactOrigins,rememberContact,contactOrigin,contactOriginLabel} from './city-hustle-book.js?v=316';
 const S=()=>G.s,pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 /* every person gets a profile; rich blocks call police, the hood calls a crew */
 function profile(n){if(n.profile)return n.profile;const rich=n.g.position.x>40,r=Math.random();
@@ -162,10 +163,10 @@ function scannerVisible(){return !!(scanner?.body?.isConnected&&G.phoneOpen&&G.p
 function sayScanner(line,repeat=false){if(!scannerVisible()||!scannerVoice)return false;return !!G.voice?.speak({actorId:'dispatch-radio',text:String(line),channel:'radio',priority:2,repeat,guard:()=>scannerVisible()&&scannerVoice})}
 function scannerRows(){
  if(!scannerVisible())return;
- const list=G.dispatch?.radioHistory||[],last=list.at(-1)?.seq||0,local=G.police?.jurisdictionAt?.((G.car?.g||G.ride?.g||G.hero).position)?.precinct,accept=r=>scannerScope==='city'||!local||r.precinct===local,newRows=list.filter(r=>r.seq>scannerLast&&accept(r)),key=last+'|'+scannerScope+'|'+local;
+ const list=G.dispatch?.radioHistory||[],last=list.at(-1)?.seq||0,local=G.police?.jurisdictionAt?.((G.car?.g||G.ride?.g||G.hero).position)?.precinct,accept=r=>scannerScope==='city'||!local||r.precinct===local,newRows=list.filter(r=>r.seq>scannerLast&&accept(r)),key=last+'|'+scannerScope+'|'+local+'|'+(G.dispatch?.caseRevision||0);
  scannerLast=last;if(newRows.length)for(const r of newRows.slice(-4))sayScanner(r.line);
  if(scanner.drawn!==key){scanner.drawn=key;const feed=list.filter(accept);scanner.log.replaceChildren();if(!feed.length)scanner.log.append(el('p','opacity:.75','Waiting for calls. When residents report incidents, dispatch, arriving units and observed descriptions appear here.'));
- for(const d of feed.slice(-35).reverse()){const card=el('article','display:grid;gap:6px;border-radius:12px;background:#122333;border:1px solid #375368;padding:10px');card.append(el('small','color:#8bbff5;font-weight:800;text-transform:uppercase',d.precinct+' · '+d.state+' · CALL '+d.missionId),el('span','line-height:1.4;font-size:13px',d.line));const local=G.police?.jurisdictionAt?.(d.position);if(local)card.append(el('small','opacity:.7',local.name+' · '+Math.round(d.position.x)+', '+Math.round(d.position.z)));scanner.log.append(card)}}
+ for(const d of feed.slice(-35).reverse()){const card=el('article','display:grid;gap:6px;border-radius:12px;background:#122333;border:1px solid #375368;padding:10px');card.append(el('small','color:#8bbff5;font-weight:800;text-transform:uppercase',d.precinct+' · '+d.state+' · CALL '+d.missionId),el('span','line-height:1.4;font-size:13px',d.line));const local=G.police?.jurisdictionAt?.(d.position);if(local)card.append(el('small','opacity:.7',local.name+' · '+Math.round(d.position.x)+', '+Math.round(d.position.z)));scanner.log.append(card)}const cases=(G.dispatch?.cases||[]).filter(accept);scanner.cases.replaceChildren();scanner.cases.append(el('h3','margin:8px 0','Reported case files · '+cases.filter(c=>['investigating','reviewing'].includes(c.state)).length+' pending'));for(const c of cases.slice(-20).reverse()){const card=el('article','display:grid;gap:4px;padding:10px;border:1px solid #425c73;border-radius:12px;background:#122333');card.append(el('strong','color:#b8dfff',c.id+' · '+c.charge),el('small','opacity:.9',c.agency+' · '+c.state+' · '+c.tier+' review'),el('small','opacity:.75','Opened '+caseDate(c.openedAt)+' | Review '+caseDate(c.reviewAt)),el('small','opacity:.75',c.evidence.length+' evidence entries · '+c.handoffs.length+' handoff(s) · '+(c.subject==null?'unidentified subject':'recorded identification')));if(c.sceneOutcome)card.append(el('small','opacity:.75','Scene: '+c.sceneOutcome.replaceAll('-',' ')));scanner.cases.append(card)}}
  const count=G.dispatch?.missions?.filter(m=>!['incident','cancelled','expired','resolved'].includes(m.state)&&accept(m)).length||0,text=count+' open call'+(count===1?'':'s')+' · '+(scannerScope==='city'?'citywide':local||'nearby');if(scanner.status.textContent!==text)scanner.status.textContent=text;
 }
 function openScanner(){
@@ -174,7 +175,7 @@ function openScanner(){
  const voice=row(body,scannerHasSpeech?'🔊 Live voice: ON':G.voice?.enabled?'Live captions · local speech unavailable':'Live captions · enable dialogue voices in Audio options',()=>{if(!scannerHasSpeech)return;scannerVoice=!scannerVoice;if(!scannerVoice)cancelScannerVoice();voice.textContent=scannerVoice?'🔊 Live voice: ON':'🔇 Live voice: OFF'});voice.disabled=!scannerHasSpeech;
  const scope=row(body,'Channel: Citywide',()=>{scannerScope=scannerScope==='city'?'local':'city';scope.textContent=scannerScope==='city'?'Channel: Citywide':'Channel: Nearby precinct';cancelScannerVoice();scannerRows()});
  row(body,'Replay last transmission',()=>{const j=G.police?.jurisdictionAt?.((G.car?.g||G.ride?.g||G.hero).position)?.precinct,r=(G.dispatch?.radioHistory||[]).filter(d=>scannerScope==='city'||d.precinct===j).at(-1);if(r)sayScanner(r.line,true)});row(body,'Back to phone',open);
- const log=el('section','display:grid;gap:7px');body.append(log);scanner={body,status,log,drawn:-1};scannerRows();
+ const cases=el('section','display:grid;gap:7px'),log=el('section','display:grid;gap:7px');body.append(cases,log);scanner={body,status,log,cases,drawn:-1};scannerRows();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelScannerVoice();else if(scannerVisible())scannerLast=G.dispatch?.radioHistory?.at(-1)?.seq||0});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&scanner)close()});

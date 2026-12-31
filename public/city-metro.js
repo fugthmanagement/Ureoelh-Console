@@ -1,6 +1,6 @@
 // Manhattan-style skyline, ATMs set into buildings, random street encounters.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save} from './city3d.js?v=315';
+import {G,say,panel,save} from './city3d.js?v=316';
 const unit=new T.BoxGeometry(1,1,1),rnd=(a,b)=>a+Math.random()*(b-a);
 /* Real district meshes are the only skyline. The old procedural tower extensions
    and circular scatter were laid out for the pre-expansion map; they now overlap
