@@ -1,9 +1,9 @@
 // Over-the-shoulder aiming with soft lock, and stick-ups ("run that money").
 import * as T from './vendor/three.module.js';
-import {G,move,say,save} from './city3d.js?v=318';
+import {G,move,say,save} from './city3d.js?v=319';
 let aim=false,mark=null,grab=0,tick=0,face=0,robbery=false;
-import {pointedReaction,aimReactionActive} from './city-civic-reaction-core.js?v=318';
-import {isFirearm,weaponProfile} from './city-weapon-catalog.js?v=318';
+import {pointedReaction,aimReactionActive} from './city-civic-reaction-core.js?v=319';
+import {isFirearm,weaponProfile} from './city-weapon-catalog.js?v=319';
 const GUNS=()=>isFirearm(G.s.weapon);
 const dot=document.createElement('div');dot.id='npcTargetRing';dot.style.cssText='position:fixed;width:26px;height:26px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;z-index:4;pointer-events:none;box-shadow:0 0 7px #000';dot.hidden=true;document.body.append(dot);
 const actions=document.createElement('div');actions.id='npcActions';actions.hidden=true;actions.style.cssText='position:fixed;left:50%;bottom:clamp(142px,25vh,210px);transform:translateX(-50%);display:flex;gap:5px;z-index:5;align-items:center;padding:5px;background:#101727e8;border-radius:14px;max-width:96vw';document.body.append(actions);

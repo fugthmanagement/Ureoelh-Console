@@ -1,6 +1,6 @@
 // One fixed control layout: every button has its own slot, so nothing can sit on top of anything else.
-import {isFirearm} from './city-weapon-catalog.js?v=318';
-import {G} from './city3d.js?v=318';
+import {isFirearm} from './city-weapon-catalog.js?v=319';
+import {G} from './city3d.js?v=319';
 const $=id=>document.getElementById(id),acts=$('acts'),act=$('act'),run=$('run'),stick=$('stick'),drive=$('drive');
 const make=(id,text,parent)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;parent.append(b);return b};
 const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),manualAim=make('freeAimBtn','Aim',acts),more=make('moreBtn','',document.body);
@@ -60,7 +60,7 @@ G.hooks.push(()=>{const on=G.playing&&!G.airport?.tripActive&&!G.ferry?.tripActi
  if((fighting&&G.action&&SOCIAL.test(G.action.label||''))||ride)G.action=null;
  side.hidden=!on||!G.sideAction||!(car||ride);side.textContent=G.sideAction?.label||'Pickup';
  const urgentPolice=G.policeAction&&(G.wanted>0||G.held||G.court?.cases.some(c=>c.actorId==='player'&&c.status==='warrant'));
- if(!car&&!ride)G.action=G.storyAction||G.journalAction||G.campaignAction||G.contractAction||G.pickupAction||G.airportAction||G.ferryAction||G.boatAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.fixtureAction||G.floorAction||G.habitatAction||G.namedRoomAction||G.personalRoomAction||G.worldObjectAction||G.namedDoorAction||G.personalDoorAction||G.action||G.policeAction;
+ if(!car&&!ride)G.action=G.storyAction||G.seasonAction||G.journalAction||G.campaignAction||G.contractAction||G.pickupAction||G.airportAction||G.ferryAction||G.boatAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.fixtureAction||G.floorAction||G.habitatAction||G.namedRoomAction||G.personalRoomAction||G.worldObjectAction||G.namedDoorAction||G.personalDoorAction||G.action||G.policeAction;
  if(car&&!riding)G.action={label:'Gas',run(){}};
  if(!on||!fireAllowed()||!$('panel').hidden)held=null;else if(held!==null)swing();
  atk.hidden=!on||!fireAllowed();atk.textContent=G.ride||G.range?.active?'Shoot':G.combatLabel||'Punch';

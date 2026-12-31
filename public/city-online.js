@@ -1,10 +1,10 @@
 // Connected multiplayer alpha: only remote avatar presence is synchronized.
 // Every client has a separate local free-roam world; no shared NPC/economy/PvP.
 import * as T from './vendor/three.module.js';
-import {G,walk,save,say} from './city3d.js?v=318';
-import * as H7 from './city-h7.js?v=318';
+import {G,walk,save,say} from './city3d.js?v=319';
+import * as H7 from './city-h7.js?v=319';
 import {createRoomPresence} from './mp.js?v=4';
-import {ONLINE_PROFILE_KEY,PALETTES,RELATIVES,ORIGINS,AFFILIATIONS,BIRTHPLACES,BIRTHPLACE_NAMES,ONLINE_WORLD_BOUNDS,regionalArrival,safeRegionalPoint,onlineRegionAt,inheritAvatar,normalizeProfile,avatar,roomCode,compactState,peerState,blendPeer} from './city-online-core.js?v=318';
+import {ONLINE_PROFILE_KEY,PALETTES,RELATIVES,ORIGINS,AFFILIATIONS,BIRTHPLACES,BIRTHPLACE_NAMES,ONLINE_WORLD_BOUNDS,regionalArrival,safeRegionalPoint,onlineRegionAt,inheritAvatar,normalizeProfile,avatar,roomCode,compactState,peerState,blendPeer} from './city-online-core.js?v=319';
 const $=id=>document.getElementById(id),el=(tag,props={},...children)=>{const n=Object.assign(document.createElement(tag),props);n.append(...children);return n};
 const url=()=>new URL(location.href),read=()=>{try{return JSON.parse(localStorage.getItem(ONLINE_PROFILE_KEY)||'null')}catch{return null}},keep=v=>{try{localStorage.setItem(ONLINE_PROFILE_KEY,JSON.stringify(v));return true}catch{return false}};
 function goOnline(){const u=url();u.searchParams.set('online','1');location.href=u.href}

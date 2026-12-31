@@ -1,8 +1,12 @@
 {
-  "patch": "34.8",
-  "updated": "2026-12-31T06:48:29.424501Z",
+  "patch": "34.9",
+  "updated": "2026-12-31T11:26:35.621481Z",
   "branch": "main",
   "notes": [
+    "Maverick City 34.9: playable three-chapter campaign journal with 69 main episode slots (existing five opening scenes retained plus 64 new authored episodes), persistent scoped dialogue and choice memories, and one completion per story episode.",
+    "Thirty-three new optional favors with actual pickup and handoff, clean rewards, quest checkpoints and non-duplicating payout; existing legacy activities and follow-ups remain separately accessible.",
+    "New story travel sequences with continuous movement evidence, visible companions on foot and in vehicle rear seats, in-motion dialogue, physical story parcels and validated recent paid-work receipts. Existing clean-only family rent remains unchanged.",
+    "Later story includes a records-only Ice Box and First City route, family and crew relationship outcomes, and three recorded ending variants. This is modular authored gameplay, not a fully bespoke cinematic production.",
     "Maverick City 34.8: DDen local hiring and FME retail shift scheduling, clocked work, clean wages, promotions and employer consequences; real stores with physical carton stocking, scanner-only waypoints, shopper lists and checkout.",
     "Scheduled branded supply trucks use actual traffic routes to one assigned business, unload once, and record a persistent delivery receipt.",
     "Cabby dispatch offers and actual resident passenger pickup/drop-off; BiteRun food and ParcelLoop package gigs with vehicle storage, actual NPC wallets, food freshness and clean game earnings.",
@@ -404,9 +408,13 @@
       ]
     },
     "citybreakout": {
-      "version": 25,
-      "updated": "2026-12-31T06:48:29.424501Z",
+      "version": 26,
+      "updated": "2026-12-31T11:26:35.621481Z",
       "notes": [
+        "Maverick City 34.9: playable three-chapter campaign journal with 69 main episode slots (existing five opening scenes retained plus 64 new authored episodes), persistent scoped dialogue and choice memories, and one completion per story episode.",
+        "Thirty-three new optional favors with actual pickup and handoff, clean rewards, quest checkpoints and non-duplicating payout; existing legacy activities and follow-ups remain separately accessible.",
+        "New story travel sequences with continuous movement evidence, visible companions on foot and in vehicle rear seats, in-motion dialogue, physical story parcels and validated recent paid-work receipts. Existing clean-only family rent remains unchanged.",
+        "Later story includes a records-only Ice Box and First City route, family and crew relationship outcomes, and three recorded ending variants. This is modular authored gameplay, not a fully bespoke cinematic production.",
         "Maverick City 34.8: DDen local hiring and FME retail shift scheduling, clocked work, clean wages, promotions and employer consequences; real stores with physical carton stocking, scanner-only waypoints, shopper lists and checkout.",
         "Scheduled branded supply trucks use actual traffic routes to one assigned business, unload once, and record a persistent delivery receipt.",
         "Cabby dispatch offers and actual resident passenger pickup/drop-off; BiteRun food and ParcelLoop package gigs with vehicle storage, actual NPC wallets, food freshness and clean game earnings.",

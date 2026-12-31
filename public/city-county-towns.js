@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {TOWNS,TOWN_LOTS,townAt,townLotAt} from './city-county-towns-core.js?v=318';
+import {TOWNS,TOWN_LOTS,townAt,townLotAt} from './city-county-towns-core.js?v=319';
 // One compact batch per lot; existing exterior chunk budgets park distant towns.
 // Genuine registered interiors, door permissions, renters and retail all use
 // the exact same systems as original city businesses.

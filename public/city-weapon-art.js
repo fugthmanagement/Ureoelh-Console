@@ -1,7 +1,7 @@
 // Presentation-only bridge to the console's existing fictional game props.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {WEAPON_PROFILES} from './city-weapon-catalog.js?v=318';
+import {WEAPON_PROFILES} from './city-weapon-catalog.js?v=319';
 const loader=new GLTFLoader(),cache=new Map();
 export const CITY_WEAPON_ART={
  Pistol:['guns/pistol.glb',.70],Revolver:['guns/revolver-2.glb',.79],

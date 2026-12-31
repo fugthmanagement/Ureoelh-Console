@@ -1,7 +1,7 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=318';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=319';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 

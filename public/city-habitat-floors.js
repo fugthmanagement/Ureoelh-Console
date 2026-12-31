@@ -2,12 +2,12 @@
 // apartment/office plan, never a roofless city cutaway. Doors, geometry and routes
 // share collision-sized local-metre coordinates; the elevator keeps the lot ID.
 import * as T from './vendor/three.module.js';
-import {at} from './city-entrances.js?v=318';
-import {G,person,walk,move,panel,say,save} from './city3d.js?v=318';
+import {at} from './city-entrances.js?v=319';
+import {G,person,walk,move,panel,say,save} from './city3d.js?v=319';
 import './cardinal-habitat.js?v=2';
-import './city-floor-plan.js?v=318';
-import './city-home-rentals.js?v=318';
-import {fitCityProp} from './city-models.js?v=318';
+import './city-floor-plan.js?v=319';
+import './city-home-rentals.js?v=319';
+import {fitCityProp} from './city-models.js?v=319';
 const H=globalThis.CardinalHabitat,P=globalThis.CityFloorPlan,registered=new Map(),geo=new T.BoxGeometry(1,1,1),mats=new Map(),floorHeight=P.HEIGHT,unitCache=new Map();
 let active=null,ride=null,doorCount=0;
 const mat=(c,glow=false)=>{const key=c+glow;if(!mats.has(key))mats.set(key,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.82}));return mats.get(key)};

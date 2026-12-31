@@ -1,9 +1,9 @@
 // Maverick City: procedural architecture, shared habitat shells, and detailed car meshes.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=318';
-import {cars,cops} from './city-cars.js?v=318';
+import {G,PLACES,buildings} from './city3d.js?v=319';
+import {cars,cops} from './city-cars.js?v=319';
 import * as MK from './model-kit.js?v=4';
-import {fitCityProp} from './city-models.js?v=318';
+import {fitCityProp} from './city-models.js?v=319';
 const on=()=>true; // vehicle meshes only; buildings remain generated block geometry
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
 btn.hidden=true; // preserve user control slot without re-enabling primitive-only mode

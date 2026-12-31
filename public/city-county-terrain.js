@@ -1,10 +1,10 @@
 // Streamed county ground, road ribbons and procedural instanced vegetation.
 // A shared fixed-resolution heightfield backs physics and rendered triangles.
 import * as T from './vendor/three.module.js';
-import {createCountyScenery} from './city-county-scenery.js?v=318';
-import {visualGround} from './city-county-scenery-core.js?v=318';
-import {rankVisualTiles} from './city-lod-core.js?v=318';
-import {COUNTIES,MAP_BOUNDS,ISLAND,AIRFIELDS,COUNTY_POINTS,COUNTY_FACILITIES,COUNTY_ROADS,WATER_LEVEL,BIOME_COLORS,countyAt,inExpansion,biomeAt,heightAt,heightTile,waterDepthAt,featureBlocked,features,tileAt,nearTiles,shoreAt,nearestCountyRoad,overviewColorAt} from './city-county-terrain-core.js?v=318';
+import {createCountyScenery} from './city-county-scenery.js?v=319';
+import {visualGround} from './city-county-scenery-core.js?v=319';
+import {rankVisualTiles} from './city-lod-core.js?v=319';
+import {COUNTIES,MAP_BOUNDS,ISLAND,AIRFIELDS,COUNTY_POINTS,COUNTY_FACILITIES,COUNTY_ROADS,WATER_LEVEL,BIOME_COLORS,countyAt,inExpansion,biomeAt,heightAt,heightTile,waterDepthAt,featureBlocked,features,tileAt,nearTiles,shoreAt,nearestCountyRoad,overviewColorAt} from './city-county-terrain-core.js?v=319';
 const MAX_ACTIVE=20,MAX_CACHE=24;
 const tileColor=new Map(Object.entries(BIOME_COLORS).map(([k,v])=>[k,new T.Color(v)]));
 const geometry={trunk:new T.CylinderGeometry(.24,.34,1,5),pine:new T.ConeGeometry(1,1,6),grass:new T.ConeGeometry(.28,1,3),rock:new T.IcosahedronGeometry(.6,0),leaf:new T.IcosahedronGeometry(1,0),cactus:new T.CylinderGeometry(.19,.22,1,6),cube:new T.BoxGeometry(1,1,1),roof:new T.ConeGeometry(1,1,4)};

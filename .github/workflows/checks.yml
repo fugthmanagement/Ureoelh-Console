@@ -126,3 +126,4 @@ jobs:
       - run: node tests/cardinal-persistence.cjs
       - run: node tests/cardinal-actor-tasks.mjs
       - run: node tests/vector-campaign-save.mjs
+      - run: node tests/city-season-core.mjs

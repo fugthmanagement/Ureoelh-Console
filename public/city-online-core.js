@@ -1,8 +1,8 @@
 // Compact, validated, fictional avatar-only presence. Not a game authority.
-import {ISLAND,MAP_BOUNDS,AIRFIELDS,countyAt} from './city-county-terrain-core.js?v=318';
-import {DOCKS} from './city-ferry-core.js?v=318';
-import {TOWNS} from './city-county-towns-core.js?v=318';
-import {RESORT} from './city-resort-core.js?v=318';
+import {ISLAND,MAP_BOUNDS,AIRFIELDS,countyAt} from './city-county-terrain-core.js?v=319';
+import {DOCKS} from './city-ferry-core.js?v=319';
+import {TOWNS} from './city-county-towns-core.js?v=319';
+import {RESORT} from './city-resort-core.js?v=319';
 export const ONLINE_PROFILE_KEY='ureoelh-city-online-avatar-v1';
 export const BIRTHPLACES=Object.freeze(['maverick','verdant','ashen','lantern']);
 export const BIRTHPLACE_NAMES=Object.freeze({maverick:'Maverick City',verdant:'Verdant County · countryside',ashen:'Ashen County · desert',lantern:'Lantern Key · island'});

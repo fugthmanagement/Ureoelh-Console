@@ -1,12 +1,12 @@
 // Punching, weapons and ammo, residents who bark and fight back.
 import * as T from './vendor/three.module.js';
-import {worldMaterial} from './city-audio-events.js?v=318';
-import {replaceCityWeaponArt} from './city-weapon-art.js?v=318';
-import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=318';
-import './city-injury.js?v=318';
-import {actionFor,gameMelee,canGroundContact} from './city-melee-core.js?v=318';
-import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear,vendorStatus,inventoryQuote,consumeInventory} from './city-carry-core.js?v=318';
-import {WEAPON_PROFILES,WEAPON_CATEGORIES,FIREARM_IDS,weaponProfile,twoHanded,categoryItems} from './city-weapon-catalog.js?v=318';
+import {worldMaterial} from './city-audio-events.js?v=319';
+import {replaceCityWeaponArt} from './city-weapon-art.js?v=319';
+import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=319';
+import './city-injury.js?v=319';
+import {actionFor,gameMelee,canGroundContact} from './city-melee-core.js?v=319';
+import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear,vendorStatus,inventoryQuote,consumeInventory} from './city-carry-core.js?v=319';
+import {WEAPON_PROFILES,WEAPON_CATEGORIES,FIREARM_IDS,weaponProfile,twoHanded,categoryItems} from './city-weapon-catalog.js?v=319';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
 const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Knife:{dmg:28,reach:2.25},Pistol:{dmg:60,reach:32,gun:true,rate:.42},Revolver:{dmg:72,reach:38,gun:true,rate:.62},Uzi:{dmg:35,reach:28,gun:true,rate:.14},SMG:{dmg:38,reach:30,gun:true,rate:.12},Shotgun:{dmg:82,reach:19,gun:true,rate:.82},Carbine:{dmg:58,reach:42,gun:true,rate:.22},Umbrella:{dmg:14,reach:2.6}};
 Object.assign(fists,WEAPON_PROFILES);

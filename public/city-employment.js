@@ -1,5 +1,5 @@
-import {G,PLACES,panel,say,save} from './city3d.js?v=318';
-import {employmentState,STOCK_KINDS,employer,jobFor,applyJob,scheduleShift,startShift,recordTask,sampleShift,clockOut,payClean,reviewEmployment,checkMissed,WORK_HOUR} from './city-employment-core.js?v=318';
+import {G,PLACES,panel,say,save} from './city3d.js?v=319';
+import {employmentState,STOCK_KINDS,employer,jobFor,applyJob,scheduleShift,startShift,recordTask,sampleShift,clockOut,payClean,reviewEmployment,checkMissed,WORK_HOUR} from './city-employment-core.js?v=319';
 const S=()=>G.s, state=()=>employmentState(S()), dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function employers(){const rows=[employer('store','Corner Store','grocery',PLACES.store.door),employer('clothes','Threads','clothing',PLACES.clothes.door)];for(const b of G.buildings||[]){if(!b.door||b.specialId||!STOCK_KINDS.has(b.businessType)||!b.name)continue;if(b.parts?.some(q=>[...(PLACES.store.shellParts||[]),...(PLACES.clothes.shellParts||[])].includes(q)))continue;rows.push(employer(b.id,b.name,b.businessType,b.door))}return rows}
 const find=id=>employers().find(e=>String(e.buildingId)===String(id)||e.id===String(id));
