@@ -1,10 +1,10 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=321';
-import {cops} from './city-cars.js?v=321';
-import {SERVICE_HUBS} from './city-county-towns-core.js?v=321';
-import {countyAt,COUNTY_POINTS} from './city-county-terrain-core.js?v=321';
-import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=321';
+import {G,person,walk,move,say,panel} from './city3d.js?v=322';
+import {cops} from './city-cars.js?v=322';
+import {SERVICE_HUBS} from './city-county-towns-core.js?v=322';
+import {countyAt,COUNTY_POINTS} from './city-county-terrain-core.js?v=322';
+import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=322';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
 const departments=Object.freeze([{id:'west',name:'Maverick West District Police',precincts:['Maple Heights','Foundry Quarter','Westwood','Cypress Park','Sunset Acres','Westhaven','Pinewood Reserve','Seabreeze Beach']},{id:'central',name:'Maverick Central District Police',precincts:['Yards','Westgate','Downtown','Strip','Northgate Commons','Grand Market']},{id:'east',name:'East District Police',precincts:['Projects','Suburbs','Northeast Lakeside','North Ridge','Marina Beach']},{id:'verdant',name:'Verdant County Sheriff',precincts:['Birch Crossing','Mossvale','Lake Aster Overlook','Reedmere Landing','Lantern Key']},{id:'ashen',name:'Ashen County Sheriff',precincts:['Ironmesa','Sunvault Outpost','Redridge Pass']}]);
@@ -39,7 +39,7 @@ const toward=(o,x,z,speed,dt)=>{const p=o.g.position,target={x,z};if(dist(p,targ
  else{o.walkPath=null;o.walkTo=null}
  const dx=dest.x-p.x,dz=dest.z-p.z,d=Math.hypot(dx,dz);if(d<.1)return false;if(G.traffic?.canCross&&!G.traffic.canCross(p,dest,{actor:o}))return false;const v=Math.min(d,speed*dt),bx=p.x,bz=p.z;move(p,dx/d*v,dz/d*v);o.g.rotation.y=Math.atan2(dx,dz);return Math.hypot(p.x-bx,p.z-bz)>.01};
 function visible(o,p,r){return !o.down&&o.g.visible&&(G.dispatch?.canSee?.(o.g.position,p,r)??(dist(o.g.position,p)<r&&G.los(o.g.position,p)))}
-function offerFootContact(o){if(!o?.g?.parent||o.down||G.car||G.ride||G.policeAction||!visible(o,me(),3.2))return false;G.policeAction={label:'Speak to officer',run:()=>officerPanel(o,G.dispatch?.missionFor?.(o)||null)};return true}
+function offerFootContact(o){if(!o?.g?.parent||o.down||G.car||G.ride||G.policeAction||!visible(o,me(),3.2))return false;G.policeAction={label:'Speak to officer',run:()=>{const p=o.g.position,h=G.hero.position;o.g.rotation.y=Math.atan2(h.x-p.x,h.z-p.z);G.hero.rotation.y=Math.atan2(p.x-h.x,p.z-h.z);officerPanel(o,G.dispatch?.missionFor?.(o)||null)}};return true}
 function publicRoute(o){const home=o.home,pts=[];for(const sx of [-1,1])for(const sz of [-1,1])for(const d of [7,13]){
  const q={x:home.x+sx*7,z:home.z+sz*d};if(!G.blocked(q.x,q.z,.55)&&!G.isWater?.(q.x,q.z))pts.push(q)
  }return pts
@@ -52,20 +52,22 @@ function dressFor(actor,m){const tier=tierFor(m),g=actor?.g||actor?.driver;if(!g
 }
 function response(o,p,dt,t,m){
  dressFor(o,m);const interview=G.dispatch?.isInterview?.(o,m),pursuit=!interview&&m.kind==='crime'&&m.actorId==='player'&&m.identified&&G.wanted>0&&G.dispatch?.hasContact?.(o,m);
+ const dangerous=pursuit&&(G.lethal?.()||tierFor(m)>=5);if(G.cover?.npcStep(o,dt,t,dangerous)){o.state='covering';return}
  const moving=dist(o.g.position,p)>(pursuit?1.8:m.npcCustody?1.6:3.5)&&toward(o,p.x,p.z,pursuit?7.5:4.3,dt);walk(o.g,!!moving,t*(pursuit?1.7:1));
  o.state=interview?'interviewing':pursuit?'pursuit':m.search?'searching':'responding';
  if(pursuit&&tierFor(m)<5&&visible(o,me(),8)&&!G.car&&!G.ride){const a=dist(o.g.position,me());if(a<5){o.g.rotation.y=Math.atan2(me().x-o.g.position.x,me().z-o.g.position.z);G.policeAction={label:'Speak to officer',run:()=>officerPanel(o,m)}}if(a<2.8)G.held=true}
 
- if(!pursuit||(!G.lethal?.()&&tierFor(m)<5)||!visible(o,me(),5))return;
- if((o.cool-=dt)<=0){o.cool=2;if(G.injury?.damagePlayer)G.injury.damagePlayer(5,{source:'npc',actorId:o.rid,region:'core'});else{G.s.hp=Math.max(0,(G.s.hp??100)-5);if(G.s.hp<=0)G.hospital?.('You were injured.')}G.cityAudio?.sfx('gun','Pistol',o.g.position)}
+ if(!pursuit||moving||(!G.lethal?.()&&tierFor(m)<5)||!visible(o,me(),5))return;
+ const beat=G.cover?.ready(o,me(),dt);if(beat?.fire){G.cityAudio?.sfx('gun','Pistol',o.g.position);if(beat.hit&&!G.cover.blockedByCover(o.g.position,me())){if(G.injury?.damagePlayer)G.injury.damagePlayer(5,{source:'npc',actorId:o.rid,region:'core'});else{G.s.hp=Math.max(0,(G.s.hp??100)-5);if(G.s.hp<=0)G.hospital?.('You were injured.')}}}
 }
 G.hooks.push((dt,t)=>{if(!officers.length)init();const p=me();
  const hour=(16+(G.s.clock||0)/40)%24;
  squad.length=0;
  for(const o of officers){const start=o.record?.shiftStart??0,end=o.record?.shiftEnd??24;const onShift=start<end?hour>=start&&hour<end:hour>=start||hour<end;
  const mission=G.dispatch?.missionFor(o);
- if(!mission){dressFor(o,null);o.state=onShift?'patrol':'reserve';o.g.visible=onShift;}
- if(o.down>0){o.down=Math.max(0,o.down-dt);if(!o.down){o.hp=70;o.g.rotation.x=o.g.rotation.z=0;o.g.position.y=G.landHeight?.(o.g.position.x,o.g.position.z)||0}continue}
+ if(!mission){G.cover?.npcStep(o,0,t,false);dressFor(o,null);o.state=onShift?'patrol':'reserve';o.g.visible=onShift;}
+ if(o.dead||o.hp<=0)continue;
+ if(o.down>0){o.down=Math.max(0,o.down-dt);if(!o.down){o.g.rotation.x=o.g.rotation.z=0;o.g.position.y=G.landHeight?.(o.g.position.x,o.g.position.z)||0}continue}
  if(o.state==='reserve')continue;
  if(mission){if(mission.kind==='crime'&&mission.actorId==='player'&&mission.identified&&!G.dispatch?.isInterview?.(o,mission))squad.push(o);const target=G.dispatch.targetFor(o);if(target)response(o,target,dt,t,mission);continue}
  const warrant=G.court?.cases.find(c=>c.actorId==='player'&&c.status==='warrant');offerFootContact(o);

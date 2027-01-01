@@ -1,16 +1,16 @@
 // Streamed county ground, road ribbons and procedural instanced vegetation.
 // A shared fixed-resolution heightfield backs physics and rendered triangles.
 import * as T from './vendor/three.module.js';
-import {createCountyScenery} from './city-county-scenery.js?v=321';
-import {visualGround} from './city-county-scenery-core.js?v=321';
-import {roadProfile} from './city-road-policy.js?v=321';
-import {makeHorizonTile,treeCards} from './city-horizon.js?v=321';
-import {rankVisualTiles} from './city-lod-core.js?v=321';
-import {COUNTIES,MAP_BOUNDS,ISLAND,AIRFIELDS,COUNTY_POINTS,COUNTY_FACILITIES,COUNTY_ROADS,WATER_LEVEL,BIOME_COLORS,countyAt,inExpansion,biomeAt,heightAt,heightTile,warmHeightTile,pruneHeightJobs,waterDepthAt,featureBlocked,features,tileAt,nearTiles,shoreAt,nearestCountyRoad,overviewColorAt} from './city-county-terrain-core.js?v=321';
+import {createCountyScenery} from './city-county-scenery.js?v=322';
+import {visualGround} from './city-county-scenery-core.js?v=322';
+import {roadProfile} from './city-road-policy.js?v=322';
+import {makeHorizonTile,treeCards} from './city-horizon.js?v=322';
+import {rankVisualTiles} from './city-lod-core.js?v=322';
+import {COUNTIES,MAP_BOUNDS,ISLAND,AIRFIELDS,COUNTY_POINTS,COUNTY_FACILITIES,COUNTY_ROADS,WATER_LEVEL,BIOME_COLORS,countyAt,inExpansion,biomeAt,heightAt,heightTile,terrainRoadStrip,terrainSurfacePolygon,warmHeightTile,pruneHeightJobs,waterDepthAt,featureBlocked,features,tileAt,nearTiles,shoreAt,nearestCountyRoad,overviewColorAt} from './city-county-terrain-core.js?v=322';
 const MAX_ACTIVE=20,MAX_CACHE=24;
 const tileColor=new Map(Object.entries(BIOME_COLORS).map(([k,v])=>[k,new T.Color(v)]));
 const geometry={trunk:new T.CylinderGeometry(.24,.34,1,5),pine:new T.ConeGeometry(1,1,6),grass:new T.ConeGeometry(.28,1,3),rock:new T.IcosahedronGeometry(.6,0),leaf:new T.IcosahedronGeometry(1,0),cactus:new T.CylinderGeometry(.19,.22,1,6),cube:new T.BoxGeometry(1,1,1),roof:new T.ConeGeometry(1,1,4)};
-const material={ground:new T.MeshStandardMaterial({vertexColors:true,roughness:.98}),road:new T.MeshStandardMaterial({color:'#6a706d',roughness:.91}),mark:new T.MeshStandardMaterial({color:'#c6c2a9',roughness:.92}),water:new T.MeshStandardMaterial({color:'#578c9c',transparent:true,opacity:.79,roughness:.46,metalness:.12,depthWrite:true,side:T.DoubleSide}),vegetation:new T.MeshStandardMaterial({color:'#ffffff',roughness:.95}),structure:new T.MeshStandardMaterial({color:'#ffffff',roughness:.84})};
+const material={ground:new T.MeshStandardMaterial({vertexColors:true,roughness:.98}),road:new T.MeshStandardMaterial({color:'#626968',roughness:.91}),shoulder:new T.MeshStandardMaterial({color:'#887d69',roughness:.99}),mark:new T.MeshStandardMaterial({color:'#c6c2a9',roughness:.92}),water:new T.MeshStandardMaterial({color:'#578c9c',transparent:true,opacity:.79,roughness:.46,metalness:.12,depthWrite:true,side:T.DoubleSide}),vegetation:new T.MeshStandardMaterial({color:'#ffffff',roughness:.95}),structure:new T.MeshStandardMaterial({color:'#ffffff',roughness:.84})};
 let groundTexture=null;
 function terrainTexture(){
  if(groundTexture)return groundTexture;const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d'),im=ctx.createImageData(128,128);
@@ -19,13 +19,14 @@ function terrainTexture(){
  ctx.putImageData(im,0,0);groundTexture=new T.CanvasTexture(c);groundTexture.colorSpace=T.SRGBColorSpace;groundTexture.wrapS=groundTexture.wrapT=T.RepeatWrapping;groundTexture.anisotropy=2;return groundTexture
 }
 function ownedGeometry(pos,index,colors){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));if(index)g.setIndex(index);if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();g.computeBoundingSphere();g.userData.countyOwned=true;return g}
-const roadPieces=new Map();
-for(const [a,b] of COUNTY_ROADS.edges){const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len,n=Math.ceil(len/4);for(let i=0;i<n;i++){const s=i/n,e=(i+1)/n,x=a.x+dx*(s+e)/2,z=a.z+dz*(s+e)/2,tile=tileAt(x,z);if(!tile)continue;let list=roadPieces.get(tile.id);if(!list)roadPieces.set(tile.id,list=[]);list.push({x1:a.x+dx*s,z1:a.z+dz*s,x2:a.x+dx*e,z2:a.z+dz*e,ux,uz,mark:i%2===0,profile:roadProfile(a,b,{x,z})})}}
-function strip(p,width,offset,raise,arr,idx){
- const start=arr.length/3;
- for(const [x,z] of [[p.x1,p.z1],[p.x2,p.z2]])for(const side of [-1,1]){const qx=x-p.uz*(offset+side*width/2),qz=z+p.ux*(offset+side*width/2);arr.push(qx,heightAt(qx,qz)+raise,qz)}
- idx.push(start,start+1,start+2,start+2,start+1,start+3)
-}
+const roadPieces=new Map(),roadJunctions=new Map(),degree=new Map();
+for(const [a,b] of COUNTY_ROADS.edges)for(const q of [a,b])degree.set(q,(degree.get(q)||0)+1);
+function bucketRoad(data,p,r,record){for(const tile of nearTiles(p,r,Infinity)){if(!data.has(tile.id))data.set(tile.id,[]);data.get(tile.id).push(record)}}
+for(const [q,n] of degree)if(n>2)bucketRoad(roadJunctions,q,9,q);
+for(const [a,b] of COUNTY_ROADS.edges){const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len,n=Math.ceil(len/4);for(let i=0;i<n;i++){
+ const s=i/n,e=(i+1)/n,x=a.x+dx*(s+e)/2,z=a.z+dz*(s+e)/2,p={x1:a.x+dx*s,z1:a.z+dz*s,x2:a.x+dx*e,z2:a.z+dz*e,ux,uz,mark:i%2===0,markSafe:!((degree.get(a)||0)>2&&(s+e)*len/2<10||(degree.get(b)||0)>2&&(1-(s+e)/2)*len<10),profile:roadProfile(a,b,{x,z})};
+ bucketRoad(roadPieces,{x,z},12,p);
+}}
 function* makeTileSteps(tile){
  const q=heightTile(tile),group=new T.Group();group.name='County terrain '+tile.id;group.userData.countyTile=tile.id;
  const pos=[],idx=[],colors=[],uv=[],color=new T.Color(),meadowColor=new T.Color('#879b55'),stoneColor=new T.Color('#8e8571'),wetColor=new T.Color('#53695d');let inlandWet=false;
@@ -33,8 +34,12 @@ function* makeTileSteps(tile){
  for(let z=0;z<q.nz;z++)for(let x=0;x<q.nx;x++){const a=z*(q.nx+1)+x,b=a+1,c=a+q.nx+1,d=c+1;idx.push(a,c,b,b,c,d)}
  const groundGeo=ownedGeometry(pos,idx,colors);groundGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const ground=new T.Mesh(groundGeo,material.ground);ground.name='Heightfield ground';ground.receiveShadow=true;group.add(ground);yield null;
  // Shared world water plane covers inland basins and all coastal edges.
- const pieces=roadPieces.get(tile.id)||[];if(pieces.length){const p=[],i=[],m=[],mi=[];let count=0;for(const e of pieces){const w=e.profile.width,edge=w*.5-.6;strip(e,w,0,.065,p,i);if(e.mark)strip(e,.15,0,.085,m,mi);strip(e,.11,edge,.085,m,mi);strip(e,.11,-edge,.085,m,mi);if(++count%80===0)yield null}
-  const road=new T.Mesh(ownedGeometry(p,i),material.road);road.material.side=T.DoubleSide;road.name='County road';group.add(road);const marks=new T.Mesh(ownedGeometry(m,mi),material.mark);marks.material.side=T.DoubleSide;marks.name='Road markings';group.add(marks);yield null}
+ const pieces=roadPieces.get(tile.id)||[],junctions=roadJunctions.get(tile.id)||[];if(pieces.length||junctions.length){const p=[],i=[],m=[],mi=[],s=[],si=[];let count=0;for(const e of pieces){const w=e.profile.width,edge=w*.5-.6;terrainRoadStrip(q,e,w,0,.042,p,i);if(e.profile.kind==='highway'){terrainRoadStrip(q,e,2.2,w*.5+1.1,.028,s,si);terrainRoadStrip(q,e,2.2,-w*.5-1.1,.028,s,si)}if(e.markSafe){if(e.mark)terrainRoadStrip(q,e,.15,0,.060,m,mi);terrainRoadStrip(q,e,.11,edge,.060,m,mi);terrainRoadStrip(q,e,.11,-edge,.060,m,mi)}if(++count%14===0)yield null}
+ // Asphalt fan closes diagonal merge/gaps at intersecting ribbon ends. It is
+ // slightly higher than the adjacent strips, so the merge cannot z-fight.
+ for(const j of junctions){const r=tile.county==='ashen'?8.5:6.8;terrainSurfacePolygon(q,Array.from({length:16},(_,k)=>[j.x+Math.cos(k*Math.PI/8)*r,j.z+Math.sin(k*Math.PI/8)*r]),.050,p,i)}
+ if(s.length){const shoulders=new T.Mesh(ownedGeometry(s,si),material.shoulder);shoulders.material.side=T.DoubleSide;shoulders.name='County graded shoulders';group.add(shoulders)}
+ if(p.length){const road=new T.Mesh(ownedGeometry(p,i),material.road);road.material.side=T.DoubleSide;road.name='County road';group.add(road)}if(m.length){const marks=new T.Mesh(ownedGeometry(m,mi),material.mark);marks.material.side=T.DoubleSide;marks.name='Road markings';group.add(marks)}yield null}
  const f=features(tile);yield null;const buckets=new Map();const add=(type,entry)=>{if(!buckets.has(type))buckets.set(type,[]);buckets.get(type).push(entry)};
  for(const a of f){const y=a.y,s=a.scale;if(a.type==='tree'){add('trunk',{...a,y:y+1.7*s,scale:[s,3.4*s,s],color:'#6e553d'});const broad=Math.sin(a.x*3.14+a.z*1.27)>.0||biomeAt(a.x,a.z)==='wetland';if(broad){add('leaf',{...a,y:y+4.36*s,scale:[1.78*s,1.90*s,1.68*s],color:'#456f46'});for(const d of [-1,1])add('leafDetail',{...a,x:a.x+d*.95*s,z:a.z+d*.32*s,y:y+4.10*s,scale:[1.0*s,1.15*s,.97*s],color:d>0?'#567d46':'#3e6843'})}else{add('pine',{...a,y:y+4.45*s,scale:[2.0*s,4.7*s,2.0*s],color:'#426d45'});add('pineDetail',{...a,y:y+3.68*s,scale:[2.25*s,2.5*s,2.25*s],color:'#365f42'})}}
   else if(a.type==='rock')add('rock',{...a,y:y+.42*s,scale:[1.2*s,.7*s,s],color:'#918879'});
@@ -51,11 +56,11 @@ export function createCountyTerrain(scene){
  const cache=new Map(),active=new Set(),farCache=new Map(),farActive=new Set(),detailJobs=new Map(),scenery=createCountyScenery(scene);material.ground.map=terrainTexture();material.ground.needsUpdate=true;let built=0,evicted=0,focus=null,selection=null,lastCost=0,peakCost=0,slices=0,farBuilt=0,contactBuilds=0,pendingDetail=0;
  function dispose(group){group.removeFromParent();group.traverse(o=>{if(o.geometry?.userData?.countyOwned)o.geometry.dispose();if(o.isInstancedMesh)o.dispose?.()})}
  function attach(tile){let item=cache.get(tile.id);if(!item){const job=detailJobs.get(tile.id);if(job){let q=job.next();while(!q.done)q=job.next();item=q.value;detailJobs.delete(tile.id)}else item=makeTile(tile);cache.set(tile.id,item);built++}else{cache.delete(tile.id);cache.set(tile.id,item)}if(item.parent!==scene)scene.add(item);active.add(tile.id);item.visible=true;farCache.get(tile.id)?.removeFromParent();farActive.delete(tile.id);return item}
- function farAttach(tile){if(active.has(tile.id))return;let item=farCache.get(tile.id);if(!item){item=makeHorizonTile(tile);farCache.set(tile.id,item);farBuilt++}else{farCache.delete(tile.id);farCache.set(tile.id,item)}if(!item.parent)scene.add(item);farActive.add(tile.id);item.visible=true}
- function lod(item,d,pressure){if(!item)return;const detail=d<Math.max(30,90-12*pressure),cards=d>Math.max(78,112-8*pressure);for(const child of item.children){if(child.userData.countyTreeCards)child.visible=cards;else if(child.userData.treeVolume)child.visible=!cards&&(!child.userData.detail||detail);else if(child.userData.detail)child.visible=detail}}
+ function farAttach(tile){if(active.has(tile.id))return;let item=farCache.get(tile.id);if(!item){item=makeHorizonTile(tile,roadPieces.get(tile.id)||[],roadJunctions.get(tile.id)||[]);farCache.set(tile.id,item);farBuilt++}else{farCache.delete(tile.id);farCache.set(tile.id,item)}if(!item.parent)scene.add(item);farActive.add(tile.id);item.visible=true}
+ function lod(item,d,pressure){if(!item)return;const detail=d<Math.max(48,108-12*pressure),cards=d>Math.max(92,132-8*pressure);for(const child of item.children){if(child.userData.countyTreeCards)child.visible=cards;else if(child.userData.treeVolume)child.visible=!cards&&(!child.userData.detail||detail);else if(child.userData.detail)child.visible=detail}}
  function update(p,{sealed=false,radius=185,pressure=0,quality='High',heading=null,velocity=null,scenerySealed=false}={}){
-  if(!p||!Number.isFinite(p.x+p.z))return;const start=performance.now();focus={x:p.x,z:p.z};const delta=selection?Math.hypot(p.x-selection.x,p.z-selection.z):Infinity,farRadius=pressure>=2?335:395;
-  if(!selection||selection.sealed!==sealed||selection.radius!==radius||selection.pressure!==pressure||delta>9||start-selection.time>350){const wanted=sealed?[]:rankVisualTiles(nearTiles(p,radius+20,Infinity),{focus:p,heading,velocity,active,radius,cap:MAX_ACTIVE}),ids=new Set(wanted.map(q=>q.id)),far=sealed?[]:nearTiles(p,farRadius+18,Infinity).slice(0,pressure>=2?68:92),farIds=new Set(far.map(q=>q.id));for(const q of wanted)farIds.add(q.id);selection={x:p.x,z:p.z,time:start,sealed,radius,pressure,wanted,ids,far,farIds};pruneHeightJobs(ids);
+  if(!p||!Number.isFinite(p.x+p.z))return;const start=performance.now();focus={x:p.x,z:p.z};const delta=selection?Math.hypot(p.x-selection.x,p.z-selection.z):Infinity,farRadius=pressure>=2?360:435;
+  if(!selection||selection.sealed!==sealed||selection.radius!==radius||selection.pressure!==pressure||delta>7||start-selection.time>280){const wanted=sealed?[]:rankVisualTiles(nearTiles(p,radius+20,Infinity),{focus:p,heading,velocity,active,radius,cap:MAX_ACTIVE}),ids=new Set(wanted.map(q=>q.id)),far=sealed?[]:nearTiles(p,farRadius+18,Infinity).slice(0,pressure>=2?68:92),farIds=new Set(far.map(q=>q.id));for(const q of wanted)farIds.add(q.id);selection={x:p.x,z:p.z,time:start,sealed,radius,pressure,wanted,ids,far,farIds};pruneHeightJobs(ids);
    for(const id of [...active])if(!ids.has(id)){cache.get(id)?.removeFromParent();active.delete(id);if(farIds.has(id)&&farCache.has(id))farAttach({id})}
    for(const id of [...farActive])if(!farIds.has(id)||active.has(id)){farCache.get(id)?.removeFromParent();farActive.delete(id)}
    for(const t of wanted)if(active.has(t.id))lod(cache.get(t.id),t.d,pressure);

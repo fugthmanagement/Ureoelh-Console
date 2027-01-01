@@ -1,0 +1,34 @@
+// Contextual virtual cover interaction. All collision and animation are existing City world systems.
+import * as T from './vendor/three.module.js';
+import {G,move,walk} from './city3d.js?v=322';
+import {adjacentSpot,approachInput,turnCharacter,actionBeat} from './city-cover-core.js?v=322';
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),carList=()=>[...(G.cars||[]),...(G.trafficPolice||[])].filter(c=>c?.g?.parent&&c.g.visible&&!c.dead&&!c.sunk&&!c.sinking&&!c.kind?.bike);
+function solidNear(p){const cars=carList().filter(c=>distance(c.g.position,p)<9&&Math.abs(c.g.position.y-p.y)<1.5&&Math.abs(c.v||c.roll||0)<.6);return (x,z,y,r=.10)=>G.blocked(x,z,r,y)||cars.some(c=>{const q=c.g.position,dx=x-q.x,dz=z-q.z,cs=Math.cos(c.g.rotation.y),sn=Math.sin(c.g.rotation.y);return Math.abs(dx*cs-dz*sn)<1.02+r&&Math.abs(dx*sn+dz*cs)<2.03+r})}
+function candidate(p,near=null){const solid=solidNear(p),clear=q=>!G.isWater?.(q.x,q.z)&&!solid(q.x,q.z,q.y,.44);return adjacentSpot(p,solid,clear,{near})}
+const permits=()=>G.playing&&!G.paused&&!G.pauseOverlayOpen&&!G.onlinePanelOpen&&!G.wheelOpen&&!G.phoneOpen&&!G.heroDown&&!G.car&&!G.ride&&!G.boats?.active&&!G.aircraft?.active&&!G.swim&&!G.fixtureBusy&&!G.doorBusy&&!G.carjack?.active&&!G.cinematicInputLocked?.()&&!G.range?.active&&!G.minigameActive&&document.getElementById('panel').hidden;
+const btn=document.createElement('button');btn.id='cityCoverBtn';btn.textContent='Take cover';btn.type='button';btn.hidden=true;document.getElementById('acts').append(btn);
+const css=document.createElement('style');css.textContent='#cityCoverBtn{grid-area:2/2;background:#214754e8;font-size:10px!important;border-color:#b1d6e0}#cityCoverBtn[hidden]{display:none!important}';document.head.append(css);
+const halo=new T.Mesh(new T.RingGeometry(.38,.46,24),new T.MeshBasicMaterial({color:'#a9e5e5',transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide}));halo.rotation.x=-Math.PI/2;halo.visible=false;halo.name='Game cover destination';G.scene.add(halo);
+let player={phase:'idle',point:null},nearby=null,refresh=0,world=null;const npcState=new WeakMap(),beats=new WeakMap();
+function stop(){player={phase:'idle',point:null};G.hero.userData.coverCrouch=false;halo.visible=false}
+function begin(point){if(!permits()||!point)return false;player={phase:'approach',point:{...point},age:0};G.hero.userData.coverCrouch=false;G.resetMovement?.();return true}
+btn.onclick=()=>{if(player.phase!=='idle')stop();else begin(candidate(G.hero.position))};
+G.coverInput=({len})=>{if(!permits()){stop();return null}if(player.phase==='approach'){
+ const p=G.hero.position;if((len||0)>.16){stop();return null}const q=approachInput(p,player.point,false);if(q.arrived){player.phase='held';G.hero.userData.coverCrouch=true;return {amount:0,dx:0,dz:0,speedScale:.38}}return q;
+ }if(player.phase==='held'){if(distance(G.hero.position,player.point)>.95){stop();return null}return {speedScale:.37}}return null};
+let taps=[];const cv=G.renderer.domElement;cv.addEventListener('pointerdown',e=>{if(!permits())return;taps.push({x:e.clientX,y:e.clientY,id:e.pointerId,t:performance.now()});taps=taps.slice(-3)},{passive:true});
+cv.addEventListener('pointerup',e=>{if(!permits()||taps.length!==3)return;const a=taps.at(-1);if(e.pointerId!==a.id||performance.now()-taps[0].t>650||taps.some(q=>Math.hypot(q.x-a.x,q.y-a.y)>22)||Math.hypot(e.clientX-a.x,e.clientY-a.y)>12)return;const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),G.camera);const dest=new T.Vector3();if(ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-G.hero.position.y),dest)&&distance(dest,G.hero.position)<5){const q=candidate(G.hero.position,dest);if(q){taps=[];G.clearNPCSelection?.();begin(q)}}},{passive:true});
+function releaseNpc(n){const s=npcState.get(n);if(!s)return;n.g.userData.coverCrouch=false;if(n.activityOverride==='game-cover'){n.activityOverride=null;n.squat=false;n.replanPending=true}npcState.delete(n)}
+function npcStep(n,dt,t,allow){if(!allow||!n?.g||n.down||n.dead||n.vehicle||n.emergencyCase||n.g.parent!==G.scene){releaseNpc(n);return false}let s=npcState.get(n);if(s&&s.done){s.wait-=dt;if(s.wait<=0){npcState.delete(n);s=null}else return false}if(!s){if(n.activityOverride&&n.activityOverride!=='game-cover')return false;const point=candidate(n.g.position);if(!point){npcState.set(n,{done:true,wait:2.7});return false}s={phase:'approach',point,age:0};npcState.set(n,s);if(!n.cop){n.activityOverride='game-cover';n.squat=true}}
+ const p=n.g.position;s.age+=dt;if(s.phase==='approach'){const d=distance(p,s.point);if(d<.29)s.phase='held';else if(s.age<2.6){const v=Math.min(d,2.3*dt)/d;const x=p.x,z=p.z;n.g.rotation.y=Math.atan2(s.point.x-x,s.point.z-z);move(p,(s.point.x-x)*v,(s.point.z-z)*v,.43);walk(n.g,Math.hypot(p.x-x,p.z-z)>.004,t);return true}else{releaseNpc(n);npcState.set(n,{done:true,wait:3});return false}}
+ if(s.phase==='held'){n.g.userData.coverCrouch=true;walk(n.g,false,t);if(s.age<4.1)return true;releaseNpc(n);npcState.set(n,{done:true,wait:5})}return false}
+function ready(n,target,dt){if(!n?.g||!target)return {fire:false,hit:false};const g=n.g,p=g.position,turn=turnCharacter(g.rotation.y,p,target,dt);g.rotation.y=turn.yaw;walk(g,false,G.h7Time||0);if(turn.aligned){if(g.arms?.[1])g.arms[1].rotation.x=-1.20;G.poseH7?.(g,'game-aim',1,.2)}const state=beats.get(n)||{};beats.set(n,state);const moving=(G.heroMotion?.speed||0)>1.8||!!G.car;return actionBeat(state,turn.aligned,dt,{moving})}
+// Local game-state occlusion: standing/crouched characters behind a solid game object do not receive a direct game hit.
+function blockedByCover(from,to){if(player.phase!=='held')return false;const solid=solidNear(to),n=Math.ceil(distance(from,to)/.28);for(let i=1;i<n;i++){const f=i/n;if(solid(from.x+(to.x-from.x)*f,from.z+(to.z-from.z)*f,to.y,.05))return true}return false}
+G.cover={get phase(){return player.phase},get candidate(){return nearby},begin,stop,npcStep,ready,blockedByCover};
+G.hooks.push((dt,t)=>{if(world!==G.s){world=G.s;stop()}if(!permits()){stop();nearby=null;btn.hidden=true;return}if(player.phase==='approach'){player.age+=dt;if(player.age>3.7)stop()}
+ if((refresh-=dt)<=0){refresh=.34;nearby=candidate(G.hero.position);if(player.phase==='held'&&!candidate(G.hero.position))stop()}
+ btn.hidden=player.phase==='idle'&&!nearby;btn.textContent=player.phase==='approach'?'Cancel cover':player.phase==='held'?'Stand':'Take cover';halo.visible=player.phase==='approach';if(halo.visible){const q=player.point;halo.position.set(q.x,q.y+.07,q.z)}
+ // Unarmed residents may use the same ordinary short crouch reaction. No attack or reward is generated.
+ for(const n of G.people||[]){if(n.angry||n.armed||n.cop)continue;const danger=G.isViolent?.()&&!G.car&&!G.ride&&distance(n.g.position,G.hero.position)<13&&G.los?.(n.g.position,G.hero.position);npcStep(n,dt,t,danger)}
+});

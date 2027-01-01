@@ -1,7 +1,7 @@
 // Original rural public service interiors and county station destinations.
 import * as T from './vendor/three.module.js';
-import {SERVICE_HUBS,nearestServiceHub} from './city-county-towns-core.js?v=321';
-import {STATION_CELLS} from './city-station-core.js?v=321';
+import {SERVICE_HUBS,nearestServiceHub,TOWN_LOTS} from './city-county-towns-core.js?v=322';
+import {STATION_CELLS} from './city-station-core.js?v=322';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),geo=new T.BoxGeometry(1,1,1),materials=new Map();
 const mat=c=>{if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c,roughness:.82}));return materials.get(c)};
 function box(g,c,x,y,z,w,h,d){const o=new T.Mesh(geo,mat(c));o.position.set(x,y,z);o.scale.set(w,h,d);g.add(o);return o}
@@ -10,7 +10,20 @@ export function installRuralServices(G,{panel,say,save,rooms}){
  const lot=id=>G.countyTowns?.lots?.find(b=>b.id===id);
  const county=p=>G.countyTerrain?.countyAt(p.x,p.z)?.id;
  const hubFor=p=>['ashen','verdant'].includes(county(p))?nearestServiceHub(p,county(p)):null;
- function stationFor(record){const p=record?.position;return p&&Number.isFinite(p.x+p.z)?hubFor(p):null}
+ // A named room may use old internal staging coordinates in legacy saves.
+ // Resolve those to its real exterior address, never to an unrelated city.
+ function serviceOrigin(p){
+  if(p&&Number.isFinite(p.x+p.z)&&G.isOutside?.(p.x,p.z))return {x:p.x,z:p.z};
+  if(p&&Number.isFinite(p.x+p.z)){for(const e of G.cityLandmarks?.registry?.values?.()||[]){const old=e.old;if(old&&Math.abs(p.x-old.x)<old.w&&Math.abs(p.z-old.z)<old.d){const d=e.options?.building?.door||e.options?.place?.door;if(d&&Number.isFinite(d.x+d.z))return {x:d.x,z:d.z}}}}
+  const outside=G.s?.lastOutside;if(outside&&Number.isFinite(outside.x+outside.z)&&G.isOutside?.(outside.x,outside.z))return {x:outside.x,z:outside.z};
+  // Air/sea incidents have a real position even just outside the terrain.
+  if(p&&Number.isFinite(p.x+p.z)&&p.x<500&&Math.abs(p.x)<3000&&Math.abs(p.z)<3000)return {x:p.x,z:p.z};return null
+ }
+ function stationFor(record){const p=serviceOrigin(record?.position);if(!p)return null;const general=G.places?.station?.door||G.places?.station;
+  const best=SERVICE_HUBS.map(h=>({h,d:dist(lot(h.stationId)?.door||TOWN_LOTS.find(b=>b.id===h.stationId)?.door||h.station,p)})).sort((a,b)=>a.d-b.d)[0];return best&&(!general||best.d<dist(p,general))?best.h:null;
+ }
+ function clinicFor(position){const p=serviceOrigin(position);if(!p)return null;const hospital=G.places?.hospital?.door||G.places?.hospital,clinics=(G.countyTowns?.lots||TOWN_LOTS).filter(b=>b.businessType==='clinic'&&b.door);let best=null,d=hospital?dist(p,hospital):Infinity;for(const b of clinics){const gap=dist(p,b.door);if(gap<d){d=gap;best=b}}return best?{id:best.id,name:best.name,...best.door}:null;}
+
  function formRoom(b,i,holding){const x=3800+i*60,w=b.w/2,d=b.d/2,g=new T.Group();g.name=b.name+' · interior';const room={id:'named-'+b.id,kind:holding?'station':'emergency-depot',x,z:0,w,d,g,solids:[],spots:[]};
   const wall=(xx,zz,ww,dd,c='#708485')=>{box(g,c,xx,1.8,zz,ww,3.6,dd);room.solids.push({x:x+xx,z:zz,w:ww/2,d:dd/2})},spot=(xx,zz,label,run)=>room.spots.push({x:x+xx,z:zz,label,run});
   box(g,'#adb5ae',0,0,0,w*2,.08,d*2);wall(-w,0,.25,d*2);wall(w,0,.25,d*2);wall(0,-d,w*2,.25);
@@ -29,7 +42,7 @@ export function installRuralServices(G,{panel,say,save,rooms}){
  function init(){if(stationRooms.size||!G.countyTowns||!G.cityLandmarks)return;for(const [i,h] of SERVICE_HUBS.entries()){const a=lot(h.stationId),b=lot(h.depotId);if(a)stationRooms.set(h.stationId,formRoom(a,i*2,true));if(b)depotRooms.set(h.depotId,formRoom(b,i*2+1,false));}}
  function positionBooking(c){init();const s=stationRooms.get(c.stationId),cell=s?.cells.find(v=>v.id===c.cell);if(!s||!cell)return false;G.cityLandmarks.load(s.building.id);const p=G.cityLandmarks.pointIn(s.room,cell.x,cell.z);G.hero.position.set(p.x,G.landHeight?.(p.x,p.z)||0,p.z);G.hero.rotation.y=0;G.resetMovement?.();return true}
  function cellPoint(id,cellId){const s=stationRooms.get(id),c=s?.cells.find(q=>q.id===cellId);return c?G.cityLandmarks.pointIn(s.room,c.x,c.z):null}
- G.ruralServices={hubs:SERVICE_HUBS,stationRooms,depotRooms,hubFor,stationFor,positionBooking,cellPoint,clinicFor:p=>{const h=hubFor(p);if(!h)return null;const b=G.countyTowns?.lots?.filter(b=>b.county===h.county&&b.businessType==='clinic').sort((a,b)=>dist(a.door,p)-dist(b.door,p))[0]||lot(h.clinicId);return b?{id:b.id,name:b.name,...b.door}:null}};
+ G.ruralServices={hubs:SERVICE_HUBS,stationRooms,depotRooms,hubFor,stationFor,positionBooking,cellPoint,clinicFor,serviceOrigin};
  init();G.hooks.push(dt=>{G.ruralServiceAction=null;if(!G.playing)return;init();ensureHydrants();if(!stationRooms.size)return;const c=G.s.stationCustody,p=G.hero.position;for(const s of stationRooms.values()){if(!s.room.g.parent)continue;for(const d of s.doors){const q=G.cityLandmarks.pointIn(s.room,d.x,d.gateZ),released=c?.stationId===s.building.id&&c.cell===d.id&&c.state==='released';const want=released&&(Math.abs(p.x-q.x)<2.8&&Math.abs(p.z-q.z)<6);d.open=Math.max(0,Math.min(1,d.open+(want?1:-1)*dt*2.4));d.gate.position.x=d.x+d.open*1.75;d.collision.x=q.x+d.open*.875;d.collision.w=d.open>.97?-2:.85*(1-d.open);}}
   if(G.car||G.ride||G.cityLandmarks.busy||G.habitatFloors?.active)return;for(const s of [...stationRooms.values(),...depotRooms.values()]){if(dist(p,s.building)<Math.max(s.building.w,s.building.d)&&G.cityLandmarks.insideLandmark(s.building.id)){const q=s.room.spots.filter(q=>dist(p,q)<2.25).sort((a,b)=>dist(p,a)-dist(p,b))[0];if(q)G.ruralServiceAction=G.namedRoomAction=G.action={label:q.label,run:q.run};return}}for(const s of [...stationRooms.values(),...depotRooms.values()])if(dist(p,s.building.door)<4.2){G.ruralServiceAction=G.namedDoorAction=G.action={label:'Open '+s.building.name,run:()=>G.cityLandmarks.enterLandmark(s.building.id)};return}
  });

@@ -1,8 +1,8 @@
 // Offline simulation remains unchanged. Online optional local neighborhood
 // scenes are discovered in person; no unsolicited calls or dealer offers.
-import {G,move,walk,panel,say,save} from './city3d.js?v=321';
-import {onlineNeighborhood,neighborhoodLevel,chooseGroup,recordMeeting,beginGroup,groupArrived,finishGroup,cancelGroup,groupDistance as dist} from './city-online-encounter-core.js?v=321';
-import {rememberContact} from './city-hustle-book.js?v=321';
+import {G,move,walk,panel,say,save} from './city3d.js?v=322';
+import {onlineNeighborhood,neighborhoodLevel,chooseGroup,recordMeeting,beginGroup,groupArrived,finishGroup,cancelGroup,groupDistance as dist} from './city-online-encounter-core.js?v=322';
+import {rememberContact} from './city-hustle-book.js?v=322';
 if(G.onlineMode){
  let group=null,owner=null,scan=1,groupAge=0;
  const state=()=>onlineNeighborhood(G.s),hero=()=>G.hero.position,actor=id=>(G.residentAI?.active||G.people||[]).find(n=>n.rid===id);

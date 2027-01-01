@@ -1,8 +1,8 @@
 // Drivers and riders react to what happens to them: get up, check the damage, speak, get back on.
 // One small state machine per person, using the same driver mesh and resident identity throughout.
 import * as T from './vendor/three.module.js';
-import {G,move,walk,say,save} from './city3d.js?v=321';
-import {cars} from './city-cars.js?v=321';
+import {G,move,walk,say,save} from './city3d.js?v=322';
+import {cars} from './city-cars.js?v=322';
 const active=[],recent=new WeakMap(),photos=[];let saveState=G.s;
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const COLOURS={'#c4323f':'Red','#2f6fd0':'Blue','#e0b030':'Gold','#1f9b8b':'Teal','#7a3fa0':'Purple','#d8d8e0':'White','#222831':'Black','#d5d5d6':'Silver','#397479':'Green','#646b78':'Grey','#e4bd35':'Yellow'};
@@ -19,10 +19,10 @@ const usable=c=>!!c.g?.parent&&!c.dead&&!c.sinking&&!c.sunk&&(c.hp??100)>20;
 const heldByPlayer=c=>G.car===c;
 function add(a){if(active.length>=12||active.some(x=>x.c===a.c))return false;a.t=0;a.retained=a.c.trafficRetained;active.push(a);hold(a);return true}
 function ejected(c,g,record){if(!c||!g)return false;return add({c,g,record,bike:true,state:'down'})}
-function stepOut(c,why){if(!c?.driver||c.partnerDriver||c.kind?.bike||c===G.car||c===G.ride||!usable(c)||G.wanted>0&&why==='blocked')return false;
+function stepOut(c,why){if(!c?.driver||c.partnerDriver||c.kind?.bike||c===G.car||c===G.ride||!usable(c)||G.traffic?.isPanicked?.(c)||G.traffic?.crashed?.(c)&&why==='blocked'||G.wanted>0&&why==='blocked')return false;
  const g=c.driver,record=c.driverRecord;if(active.some(x=>x.c===c))return false;
  const yaw=c.g.rotation.y,p=c.g.position;let x=p.x+Math.cos(yaw)*-2.2,z=p.z-Math.sin(yaw)*-2.2;if(G.blocked(x,z,.5)){x=p.x+Math.cos(yaw)*2.2;z=p.z-Math.sin(yaw)*2.2;if(G.blocked(x,z,.5))return false}
- if(!add({c,g,record,bike:false,state:'inspect',why}))return false;
+ if(!add({c,g,record,bike:false,state:'inspect',why,cluster:c.collisionCluster}))return false;
  G.scene.add(g);g.position.set(x,p.y,z);g.rotation.set(0,yaw,0);g.legs.forEach(l=>l.rotation.x=0);g.arms.forEach(l=>l.rotation.x=0);
  c.driver=null;c.driverRecord=null;c.parked=true;c.v=c.roll=0;c.trafficPath=null;c.trafficRetained=true;G.everyone?.register?.();hold(active.find(a=>a.c===c));return true}
 function seat(a){const {c,g}=a;c.g.add(g);g.position.set(c.kind.bike?0:-.4,c.kind.bike?.25:(c.citySeatY??-.7),0);g.rotation.set(0,0,0);g.legs.forEach(l=>l.rotation.x=-1.4);g.arms.forEach(l=>l.rotation.x=-1.1);
@@ -41,17 +41,24 @@ function step(a,dt,t){const {c,g}=a;a.t+=dt;const n=resident(g);
  if(!usable(c)&&a.state!=='leave'){leave(a,a.bike?'It’s wrecked. I’m walking.':'That car is done. I need a tow.');return false}
  if(a.state==='walk'){if(toward(a,c.g.position,a.t>8?4.5:2.6,dt,t)<1.8){a.state='right';a.t=0}else if(a.t>25)leave(a,'Can’t even get to it.');return false}
  if(a.state==='right'){g.arms.forEach(l=>l.rotation.x=-1.2);c.g.rotation.z*=Math.max(0,1-dt*3);if(a.t<1.8)return false;seat(a);speak(a,'Watch yourself next time.');release(a);return true}
+ if(G.traffic?.isPanicked?.(c)&&!['down','hurt','leave'].includes(a.state)){const d=flat(g.position,c.g.position);if(!a.panicked){a.panicked=true;speak(a,'Get away from here!');a.t=0}
+  if(d<3.1&&usable(c)&&!c.driver){seat(a);release(a);return true}if(a.t>5||!usable(c)){leave(a,'I’m getting out of here.');return false}toward(a,c.g.position,4.3,dt,t);return false}
  if(a.state==='inspect'){const front={x:c.g.position.x+Math.sin(c.g.rotation.y)*3,z:c.g.position.z+Math.cos(c.g.rotation.y)*3};
   if(a.t<4&&a.why!=='blocked'){if(toward(a,front,2.2,dt,t)<1.6){walk(g,false,t);g.rotation.y=Math.atan2(c.g.position.x-g.position.x,c.g.position.z-g.position.z);g.arms[0].rotation.x=-.6}return false}
-  g.rotation.y=Math.atan2(me().x-g.position.x,me().z-g.position.z);walk(g,false,t);g.arms[1].rotation.x=careful(a.record)?-.3:-1.7+Math.sin(t*8)*.3;
+  const counterpart=active.find(q=>q!==a&&q.cluster&&q.cluster===a.cluster);
+  const focus=counterpart?.g.position||me();g.rotation.y=Math.atan2(focus.x-g.position.x,focus.z-g.position.z);walk(g,false,t);const talk=a.why!=='blocked'&&a.t>5&&a.t<11;g.arms[1].rotation.x=talk?(a.t%3<1.5?(careful(a.record)?-.5:-.9):-.08):-.08;
+  if(a.cluster&&a.t>=10&&!a.checked){a.checked=true;speak(a,careful(a.record)?'Are you hurt? We should wait for someone.':'This is a mess. I’m staying here.') }
+
   if(!a.spoke){a.spoke=true;speak(a,a.why==='blocked'?(careful(a.record)?'Could you move your car, please?':'MOVE! Some of us got places to be.'):careful(a.record)?'Let’s not make this worse. I’m noting the damage.':'You scratched my ride! Who taught you to drive?')}
-  if(a.t<(a.why==='blocked'?7:9))return false;a.state='return';a.t=0;return false}
+  if(a.t<(a.why==='blocked'?7:a.cluster?.resolved?10:18))return false;a.state='return';a.t=0;return false}
  if(a.state==='return'){const d=toward(a,c.g.position,2.6,dt,t);if(d<2.6){seat(a);release(a);return true}if(a.t>18)leave(a,'Can’t get back to the car.');return false}
  if(a.state==='leave'){toward(a,a.away,a.hurt?1.4:3,dt,t);if(a.t<14&&flat(g.position,a.away)>1.5)return false;release(a);if(!n){G.scene.remove(g);G.population?.release?.(g)}return true}
  return true}
-function onTraffic(e){if(e.kind!=='collision')return;const other=e.other;if(!other?.g||cars.indexOf(other)<0&&cars.indexOf(e.vehicle)<0)return;
- const speed=e.speed||0;for(const c of [other,e.vehicle]){if(!c?.driver||c===G.car||c===G.ride||c.kind?.bike)continue;if((recent.get(c)??0)>performance.now())continue;recent.set(c,performance.now()+25000);
-  if(speed<6){c.policeHold=Math.max(c.policeHold||0,1.5);if(flat(c.g.position,me())<18)say('Driver: “Hey, watch it!”',2)}else{c.policeHold=Math.max(c.policeHold||0,1.2);if(pending.length<12&&!pending.some(a=>a.c===c))pending.push({c,left:.8})}}}
+function onTraffic(e){if(!['collision','collision-cluster'].includes(e.kind))return;const other=e.other;if(!other?.g||cars.indexOf(other)<0&&cars.indexOf(e.vehicle)<0)return;
+ const speed=e.speed||0;for(const c of [other,e.vehicle]){if(!c?.driver||c===G.car||c===G.ride||c.kind?.bike||G.traffic?.isPanicked?.(c))continue;if((recent.get(c)??0)>performance.now())continue;recent.set(c,performance.now()+35000);
+  if(speed<6){c.policeHold=Math.max(c.policeHold||0,.6);if(flat(c.g.position,me())<18)say('Driver: “Hey, watch it!”',2)}
+  else if(e.kind==='collision-cluster'&&c.crashChoice?.action==='wait'){if(pending.length<8&&!pending.some(a=>a.c===c))pending.push({c,left:1.25})}
+ }}
 
 // Photographs are of fictional game characters, not a device camera. React only to a nearby
 // unobstructed subject in the rendered frame; tourists, cautious or irritated people behave differently.
@@ -101,9 +108,9 @@ function stepPhoto(a,dt,t){
 
 const pending=[];let bound=false,blockT=0,near=null;
 G.hooks.push((dt,t)=>{if(saveState!==G.s){for(const a of active)release(a);for(const a of photos)finishPhoto(a);active.length=photos.length=pending.length=0;near=null;saveState=G.s}if(!G.playing)return;if(!bound&&G.events?.on){bound=true;G.events.on('traffic-incident',onTraffic)}
- for(let i=pending.length-1;i>=0;i--)if((pending[i].left-=dt)<=0){stepOut(pending[i].c,'damage');pending.splice(i,1)}
+ for(let i=pending.length-1;i>=0;i--)if((pending[i].left-=dt)<=0){const c=pending[i].c;if(!G.traffic?.isPanicked?.(c)&&G.traffic?.crashed?.(c))stepOut(c,'damage');pending.splice(i,1)}
  // A driver stuck behind the player's stationary vehicle complains, then gets out to ask.
- if((blockT-=dt)<=0){blockT=1;const p=G.car&&Math.abs(G.car.v||0)<.5?G.car.g.position:null;for(const c of cars){if(!c.driver||c===G.car||!p){c.blockedByPlayer=0;continue}
+ if((blockT-=dt)<=0){blockT=1;const p=G.car&&Math.abs(G.car.v||0)<.5?G.car.g.position:null;for(const c of cars){if(!c.driver||c===G.car||!p||G.traffic?.isPanicked?.(c)||G.traffic?.crashed?.(c)||active.length||[...G.traffic?.clusters||[]].some(row=>flat(row.position,c.g.position)<24)){c.blockedByPlayer=0;continue}
    const dx=p.x-c.g.position.x,dz=p.z-c.g.position.z,yaw=c.g.rotation.y,ahead=dx*Math.sin(yaw)+dz*Math.cos(yaw),side=Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw));
    if(ahead>0&&ahead<9&&side<2.5&&Math.abs(c.roll||0)<.5){c.blockedByPlayer=(c.blockedByPlayer||0)+1;if(c.blockedByPlayer===4)say('🚗 HONK! HONK!',1.5);if(c.blockedByPlayer===10&&stepOut(c,'blocked'))c.blockedByPlayer=-20}else c.blockedByPlayer=Math.min(0,(c.blockedByPlayer||0)+1)}}
  for(let i=active.length-1;i>=0;i--)if(step(active[i],dt,t))active.splice(i,1);

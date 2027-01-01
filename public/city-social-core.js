@@ -1,3 +1,4 @@
+import {sceneSnapshot} from './console-cinematic-core.js?v=322';
 // A bounded per-save fictional social feed. Only event/observation producers
 // may create NPC posts; profile names/handles derive from persistent resident IDs.
 export const LIMITS=Object.freeze({posts:36,photos:10,photoBytes:26000,mediaBytes:145000,comments:5,seen:120,follows:100,clips:8,clipFrames:14,clipActors:4});
@@ -13,7 +14,7 @@ export function socialState(save){let s=save.citySocial;if(!s||s.v!==1||!Array.i
  return s
 }
 export function trim(save){const s=socialState(save);s.photos=s.photos.filter(validPhoto).slice(0,LIMITS.photos);while(s.photos.reduce((n,p)=>n+p.img.length,0)>LIMITS.mediaBytes)s.photos.pop();
- s.clips=s.clips.filter(c=>c&&typeof c.id==='string'&&actorId(c.author)&&Array.isArray(c.frames)&&c.origin&&Number.isFinite(c.origin.x+c.origin.z)).slice(0,LIMITS.clips);for(const c of s.clips)c.frames=c.frames.filter(f=>f&&Number.isFinite(f.t)&&Array.isArray(f.actors)).slice(0,LIMITS.clipFrames).map(f=>({t:Math.max(0,Math.min(12,f.t)),witness:clipPoint(f.witness),actors:f.actors.map(clipActor).filter(Boolean).slice(0,LIMITS.clipActors)})).filter(f=>f.witness&&f.actors.length);
+ s.clips=s.clips.filter(c=>c&&typeof c.id==='string'&&actorId(c.author)&&Array.isArray(c.frames)&&c.origin&&Number.isFinite(c.origin.x+c.origin.z)).slice(0,LIMITS.clips);for(const c of s.clips){c.scene=sceneSnapshot(c.scene);c.frames=c.frames.filter(f=>f&&Number.isFinite(f.t)&&Array.isArray(f.actors)).slice(0,LIMITS.clipFrames).map(f=>({t:Math.max(0,Math.min(12,f.t)),witness:clipPoint(f.witness),actors:f.actors.map(clipActor).filter(Boolean).slice(0,LIMITS.clipActors)})).filter(f=>f.witness&&f.actors.length)}
  const clips=new Set(s.clips.map(c=>c.id));const ids=new Set(s.photos.map(p=>p.id));s.posts=s.posts.filter(p=>p&&actorId(p.author)&&typeof p.id==='string').slice(0,LIMITS.posts);
  // Photos can age out; retain the event/post caption rather than a broken image.
  for(const p of s.posts){if(p.author==='player'&&p.key?.startsWith('player-photo:')){const photo=s.photos.find(x=>'player-photo:'+x.id===p.key);if(photo)photo.shared=true}if(p.photo&&!ids.has(p.photo)){p.photo=null;p.mediaExpired=true}if(p.clip&&!clips.has(p.clip)){p.clip=null;p.clipExpired=true}p.comments=Array.isArray(p.comments)?p.comments.filter(c=>actorId(c?.author)&&typeof c.text==='string').slice(0,LIMITS.comments):[]}
@@ -83,8 +84,8 @@ export function socialPlace(p,{county=null,island=null,points=[],districts={}}={
 }
 
 // Compact observations, not encoded video. Coordinates are relative to the actual incident origin.
-const clipPoint=p=>p&&Number.isFinite(p.x+p.z)&&Math.abs(p.x)<=64&&Math.abs(p.z)<=64?{x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10}:null;
+const clipPoint=p=>p&&Number.isFinite(p.x+p.z)&&Math.abs(p.x)<=64&&Math.abs(p.z)<=64?{x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10,y:Math.round(Math.max(-40,Math.min(40,Number(p.y)||0))*10)/10}:null;
 function clipActor(a){const p=clipPoint(a);return p&&actorId(a.id)?{...p,id:a.id,yaw:Math.round((Number(a.yaw)||0)*100)/100,action:['standing','walking','moving','hit','down','fighting','party','responding'].includes(a.action)?a.action:'standing'}:null}
-export function createClip(save,{author,kind,place,at,origin}={}){if(!actorId(author)||!origin||!Number.isFinite(origin.x+origin.z))return null;const s=socialState(save),c={id:'clip-'+(++s.seq),author,kind:text(kind,28),place:text(place,80),at:Number(at)||0,origin:{x:Math.round(origin.x*10)/10,z:Math.round(origin.z*10)/10},frames:[]};s.clips.unshift(c);trim(save);return c}
+export function createClip(save,{author,kind,place,at,origin,scene}={}){if(!actorId(author)||!origin||!Number.isFinite(origin.x+origin.z))return null;const s=socialState(save),c={id:'clip-'+(++s.seq),author,kind:text(kind,28),place:text(place,80),at:Number(at)||0,origin:{x:Math.round(origin.x*10)/10,z:Math.round(origin.z*10)/10,y:Math.round((Number(origin.y)||0)*10)/10},scene:sceneSnapshot(scene),frames:[]};s.clips.unshift(c);trim(save);return c}
 export function appendClipFrame(save,id,{t,witness,actors}={}){const c=socialState(save).clips.find(c=>c.id===id),w=clipPoint(witness),a=(Array.isArray(actors)?actors:[]).map(clipActor).filter(Boolean).slice(0,LIMITS.clipActors);if(!c||c.frames.length>=LIMITS.clipFrames||!Number.isFinite(t)||t<0||t>8||!w||!a.length||c.frames.length&&t<=c.frames.at(-1).t)return false;c.frames.push({t:Math.round(t*100)/100,witness:w,actors:a});return true}
 export const findClip=(save,id)=>socialState(save).clips.find(c=>c.id===id)||null;

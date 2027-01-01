@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {modeFlags,sceneSnapshot,sampleShot,createPlayback,SHOT_LIMITS} from '../public/console-cinematic-core.js';
+import {REGIONS,candidateSites,roadDistance,sampleCell,applyCoverage,coarseCaseObservation} from '../public/city-cellular-core.js';
+const shot=sceneSnapshot({v:1,biome:'desert',buildings:Array(40).fill({x:3,y:2,z:6,w:8,d:5,h:4}),roads:[{a:{x:4,z:1},b:{x:8,z:4}}],looks:{player:{name:'Player'}}});
+assert.equal(shot.buildings.length,SHOT_LIMITS.buildings);assert.equal(shot.biome,'desert');assert.equal(sceneSnapshot({v:9}),null);
+assert.deepEqual(modeFlags('full'),{locksInput:true,hideControls:true,phoneOnly:false});assert.equal(modeFlags('semi').locksInput,false);assert.equal(modeFlags('replay').phoneOnly,true);
+const frame=t=>({t,witness:{x:5,y:0,z:5},actors:[{id:'player',x:t*4,y:0,z:0,yaw:t,action:'walking'}]});const clip={frames:[frame(0),frame(2)],scene:shot};
+assert.equal(sampleShot(clip,1).actors[0].x,4);assert.equal(sampleShot(clip,1).actors[0].yaw,1);
+let alive=true,draws=0,pending,cancelled=false;const theater=createPlayback(clip,{alive:()=>alive,now:()=>100,schedule:f=>(pending=f,1),cancel:()=>{cancelled=true},draw:()=>draws++});
+theater.play();assert.ok(theater.playing);pending(200);assert.ok(draws>1);alive=false;pending(300);assert.equal(theater.playing,false);assert.equal(theater.play(),false);alive=true;theater.play();theater.stop();assert.ok(cancelled);
+assert.deepEqual(candidateSites(REGIONS[0]),candidateSites(REGIONS[0]));assert.equal(roadDistance({x:3,z:7},[[{x:0,z:0},{x:10,z:0}]]),7);
+const towers=[{x:0,z:0,id:'a',zone:'North'},{x:200,z:0,id:'b',zone:'South'}];assert.equal(sampleCell({x:10,z:0},towers).bars,4);assert.equal(sampleCell({x:100,z:0},towers,'b').cell,'b');assert.equal(sampleCell({x:190,z:0},towers,'a').cell,'b');assert.equal(sampleCell({x:1200,z:0},towers).bars,0);
+const plan={online:true,label:'4G',speed:100,delay:100};assert.equal(applyCoverage(plan,sampleCell({x:1200,z:0},towers)).online,false);assert.equal(applyCoverage({...plan,label:'Wi-Fi'},null).online,true);
+const ledger={files:[{id:'case',subject:null,evidence:[{known:true}],state:'investigating'}]},cell=sampleCell({x:10,z:0},towers);assert.equal(coarseCaseObservation(ledger,cell,200),null);ledger.files[0].subject='player';assert.deepEqual(coarseCaseObservation(ledger,cell,200),{caseId:'case',at:200,cell:'a',zone:'North',source:'fictional handset coverage · approximate service area'});assert.equal(coarseCaseObservation(ledger,cell,250),null);
+console.log('PASS bounded original scene snapshots, interpolated replay, full/semi/phone-only control states, fictional cellular handoff and evidence gates');

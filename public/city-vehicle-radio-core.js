@@ -32,7 +32,7 @@ activity:'Our community desk has received a report of street activity in the are
 });
 export const regionStation=county=>county==='ashen'?'night':county==='verdant'?'coast':'city';
 export function eventStory(type,event,place,time=Date.now()){
- let kind;if(type==='traffic-incident'){if(event.kind==='collision')kind='collision';else if(event.kind==='pedestrian-collision')kind='pedestrian'}
+ let kind;if(type==='traffic-incident'){if(['collision','collision-cluster'].includes(event.kind))kind='collision';else if(event.kind==='pedestrian-collision')kind='pedestrian'}
  else if(type==='emergency-call'&&event.state==='reported')kind=event.service==='Fire'?'fire':event.service==='EMS'?'medical':null;
  else if(type==='law-mission'&&event.state==='incident')kind='law';
  else if(type==='npc-police-custody'&&event.state==='detained-at-scene')kind='custody';

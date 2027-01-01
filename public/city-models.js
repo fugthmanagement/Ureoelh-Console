@@ -1,6 +1,6 @@
 // Offline-first GLB registry and shared neon-New-York material system for Maverick City.
 import * as T from './vendor/three.module.js';
-import {G} from './city3d.js?v=321';
+import {G} from './city3d.js?v=322';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {clone as cloneSkinned} from './vendor/SkeletonUtils.js';
 const loader=new GLTFLoader(),cache=new Map();
@@ -49,14 +49,15 @@ G.releaseCityProps=releaseCityProps;
 // An exterior cell may warm a model while parked invisible. Interior/local
 // props still require their genuine live parent, so this never streams rooms.
 function liveForWarm(q){let n=q.parent;while(n&&n!==G.scene){if(!n.visible&&!(n===q.cell&&n.userData.cityPrewarm&&n.parent===G.scene))return false;n=n.parent}return n===G.scene}
-const nearEnough=(q,cam,mode='display')=>{const outward=q.cell&&G.renderBudget?.exterior?.mode==='outdoor',warm=outward&&mode!=='display';if(q.dead||!(warm?liveForWarm(q):live(q.parent)))return Infinity;
- q.parent.localToWorld(at.fromArray(q.position));const origin=outward?G.renderBudget?.exterior?.focus||cam.position:cam.position;delta.set(at.x-origin.x,at.y-origin.y,at.z-origin.z);const d=Math.hypot(delta.x,delta.z),base=outward?(G.renderBudget?.exterior?.decor||G.renderBudget?.limits?.decor||28):(G.renderBudget?.limits?.decor||28),cap=base+(mode==='retain'?(outward?20:10):mode==='warm'&&outward?10:0);if(Math.abs(delta.y)>20||d>cap)return Infinity;
- const horizontal=Math.hypot(forward.x,forward.z)||1,cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*horizontal);if(!outward&&mode==='warm'&&d>14&&cos<-.35)return Infinity;if(!outward&&mode==='display'&&d>13&&cos<.20)return Infinity;return d};
-function applyDisplay(q,cam){if(!q.holder)return;const outdoor=q.cell&&G.renderBudget?.exterior?.mode==='outdoor',d=outdoor?nearEnough(q,cam):0,show=(outdoor?Number.isFinite(d):live(q.parent))&&!q.hide.some(m=>m?.userData?.liveRoomHidden);if(show===q.displayed)return;q.displayed=show;q.holder.visible=show;
+const nearEnough=(q,cam,mode='display')=>{const outward=G.renderBudget?.exterior?.mode==='outdoor',warm=!!q.cell&&outward&&mode!=='display';if(q.dead||!(warm?liveForWarm(q):live(q.parent)))return Infinity;
+ q.parent.localToWorld(at.fromArray(q.position));const origin=G.renderBudget?.exterior?.focus||(G.car?.g||G.ride?.g||G.hero)?.position||cam.position;delta.set(at.x-origin.x,at.y-origin.y,at.z-origin.z);const d=Math.hypot(delta.x,delta.z),base=outward?(G.renderBudget?.exterior?.decor||G.renderBudget?.limits?.decor||28):(G.renderBudget?.limits?.decor||28),cap=base+(mode==='retain'?(outward?20:10):mode==='warm'&&outward?10:0);if(Math.abs(delta.y)>20||d>cap)return Infinity;
+ const horizontal=Math.hypot(forward.x,forward.z)||1,cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*horizontal);// A live room and radial exterior are player-centric; renderer frustum handles GPU visibility.
+ return d};
+function applyDisplay(q,cam){if(!q.holder)return;const outdoor=G.renderBudget?.exterior?.mode==='outdoor',d=outdoor?nearEnough(q,cam):0,show=(outdoor?Number.isFinite(d):live(q.parent))&&!q.hide.some(m=>m?.userData?.liveRoomHidden);if(show===q.displayed)return;q.displayed=show;q.holder.visible=show;
  if(!show){restoreFallback(q);return}for(const m of q.hide){if(!m?.userData)continue;m.visible=false;m.userData.cityMeshReplaced=true;delete m.userData.cityMeshAwaiting}}
 function wantedProps(){const cam=G.camera;if(!cam)return[];cam.getWorldDirection(forward);const list=[],add=q=>{const d=nearEnough(q,cam),inside=Number.isFinite(d);if(!inside){const warm=nearEnough(q,cam,'warm');if(Number.isFinite(warm)&&q.cell&&G.renderBudget?.exterior?.mode==='outdoor')list.push([q,warm+45,false]);return}
  const cos=(delta.x*forward.x+delta.z*forward.z)/(Math.max(.01,d)*(Math.hypot(forward.x,forward.z)||1));list.push([q,d+(q.holder?-5:0),true])};
- for(const [cell,records] of cellBuckets){if((!cell.visible&&!cell.userData.cityPrewarm)||!cell.parent||Math.hypot(cell.cx-(G.renderBudget?.exterior?.focus?.x??cam.position.x),cell.cz-(G.renderBudget?.exterior?.focus?.z??cam.position.z))>125)continue;for(const q of records)add(q)}
+ for(const [cell,records] of cellBuckets){if((!cell.visible&&!cell.userData.cityPrewarm)||!cell.parent||Math.hypot(cell.cx-(G.renderBudget?.exterior?.focus?.x??cam.position.x),cell.cz-(G.renderBudget?.exterior?.focus?.z??cam.position.z))>154)continue;for(const q of records)add(q)}
  for(const q of localProps)add(q);return list.sort((a,b)=>a[1]-b[1]||a[0].serial-b[0].serial)}
 async function loadProp(q){pendingProps.add(q);try{const {id,parent,position,size,yaw,hide}=q;
  const path='./assets/models/'+id+'.glb';

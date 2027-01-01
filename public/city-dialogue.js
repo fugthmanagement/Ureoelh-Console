@@ -1,10 +1,10 @@
 // Resident conversation is an on-demand view of actual save-local identity,
 // observed event facts, completed tasks, relationships and authored Buzz posts.
-import {G,panel,say,save} from './city3d.js?v=321';
-import './city-voice.js?v=321';
-import {affiliationChoice} from './city-affiliations-core.js?v=321';
-import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=321';
-import {isSAEClerk,saeAnswer,dayAt,roleOf,memoryIntro,MEMORY_LIMITS} from './city-resident-facts-core.js?v=321';
+import {G,panel,say,save} from './city3d.js?v=322';
+import './city-voice.js?v=322';
+import {affiliationChoice} from './city-affiliations-core.js?v=322';
+import {get,render,knownIds,factTitle} from './city-resident-facts.js?v=322';
+import {isSAEClerk,saeAnswer,dayAt,roleOf,memoryIntro,MEMORY_LIMITS} from './city-resident-facts-core.js?v=322';
 const now=()=>Number(G.s.clock)||0,record=id=>G.population?.records?.[id],memory=n=>G.population.memory(n.rid),name=id=>record(id)?.name||'a resident';
 const personaOf=n=>n?.clerk?'employee':n?.persona||(/engineer|tech|math|repair/i.test(n?.job||'')?'geek':'resident');
 const phoneReady=()=>G.devices?.canUsePhone?.()??!!G.s.phone;

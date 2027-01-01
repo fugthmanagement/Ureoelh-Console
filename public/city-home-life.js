@@ -1,8 +1,8 @@
 // Maverick City residential schedule adapter. Street travel stays in resident AI;
 // indoor traversal uses the very same seeded floor paths/doors as the player.
-import {G,walk,say,panel,save} from './city3d.js?v=321';
-import {POP} from './city-population.js?v=321';
-import {assignHomes,residenceTarget,makeMeetup,validMeetup,availableForMeetup,friendCandidates,meetupDestination,hash,buyLighter,giftLighter,lighterCount,canAskLight,requestLight,hasLightRequest} from './city-home-life-core.js?v=321';
+import {G,walk,say,panel,save} from './city3d.js?v=322';
+import {POP} from './city-population.js?v=322';
+import {assignHomes,residenceTarget,makeMeetup,validMeetup,availableForMeetup,friendCandidates,meetupDestination,hash,buyLighter,giftLighter,lighterCount,canAskLight,requestLight,hasLightRequest} from './city-home-life-core.js?v=322';
 const visits=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),hour=c=>(16+c/40)%24,day=c=>Math.floor((c+640)/960),clock=()=>G.s.clock||0;
 const mem=n=>G.population.memory(typeof n==='number'?n:n.rid),remember=(n,key,delta=0)=>{const m=mem(n);if(!Array.isArray(m.events))m.events=[];return G.population.remember(n.rid,key,delta)},point=p=>({x:Math.round(p.x*100)/100,z:Math.round(p.z*100)/100,y:Math.round((p.y||0)*100)/100});
 const actor=n=>n&&Number.isInteger(n.rid)&&n.record?.role==='civilian'&&!n.cop&&!n.officer&&!n.crew&&!n.generic&&!n.wrapped;
@@ -272,7 +272,7 @@ G.homeLife={homeTarget,socialTarget,pendingMeetup,arrival,onSave,restore,release
  // apartment slab for a floor-bound occupant after those late hooks run.
  function settleFloorBodies(dt){
   for(const [n,v] of visits){if(!['upper','room','upper-exit'].includes(v.phase))continue;const floorY=v.target.floor*3.25;
-   if(n.down&&n.homeLifeHidden){n.down=Math.max(0,n.down-dt);if(!n.down){n.hp=100;n.g.rotation.x=n.g.rotation.z=0}}
+   if(n.down&&n.homeLifeHidden&&!n.dead&&n.hp>0&&!n.emergencyCase){n.down=Math.max(0,n.down-dt);if(!n.down){n.g.rotation.x=n.g.rotation.z=0}}
    if(n.g.position.y<floorY-.2||n.g.position.y>floorY+2.2)n.g.position.y=floorY+(n.down?.28:0);
    visibility(n,v)
   }

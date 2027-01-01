@@ -1,7 +1,7 @@
 // Public fictional reports are a separate save ledger, never legal evidence.
 // Templates tell only the observed/reported category, place/date and a generic
 // subject unless an explicitly public, verified identity is supplied.
-import {calendarAt} from './city-calendar.js?v=321';
+import {calendarAt} from './city-calendar.js?v=322';
 export const NEWS_TEMPLATES=Object.freeze({
 collision:[
 'A road collision involving {subject} was reported in {place} on {date}. The circumstances remain unclear.',
@@ -136,7 +136,7 @@ const defaults={collision:'a motorist',pedestrian:'a pedestrian',fire:'a local i
 const priority={rumor:5,correction:6,caseupdate:4,fire:3,medical:3,custody:3,law:2,collision:2,pedestrian:2,activity:1,mistaken:4,'mistaken-apparent':4};
 export function newsState(s){const q=s.publicNews??={v:1,serial:0,stories:[],seen:[],templates:{}};q.stories=Array.isArray(q.stories)?q.stories.slice(0,MAX_STORIES):[];q.seen=Array.isArray(q.seen)?q.seen.slice(-MAX_SEEN):[];q.templates=q.templates&&typeof q.templates==='object'?q.templates:{};return q}
 function qualify(type,e){
- if(type==='traffic-incident'&&e.kind==='collision')return 'collision';
+ if(type==='traffic-incident'&&['collision','collision-cluster'].includes(e.kind))return 'collision';
  if(type==='traffic-incident'&&e.kind==='pedestrian-collision')return 'pedestrian';
  if(type==='emergency-call'&&e.state==='reported')return e.service==='Fire'?'fire':e.service==='EMS'?'medical':null;
  if(type==='law-mission'&&e.state==='reported'&&!e.reason)return 'law';

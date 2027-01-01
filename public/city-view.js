@@ -1,12 +1,12 @@
-import './city-vehicle-fx.js?v=321';
-import {createUmbrella,sampleUmbrella} from './city-umbrella.js?v=321';
+import './city-vehicle-fx.js?v=322';
+import {createUmbrella,sampleUmbrella} from './city-umbrella.js?v=322';
 // H7 embodied first-person view: the same anatomical arm builder, two-bone
 // joints, actual gait/strike state, and camera grip anchors for game props.
 import * as T from './vendor/three.module.js';
-import {weaponProfile} from './city-weapon-catalog.js?v=321';
-import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=321';
-import {makeH7ViewArms,reachH7View} from './city-h7.js?v=321';
-import {G,save,say,panel} from './city3d.js?v=321';
+import {weaponProfile} from './city-weapon-catalog.js?v=322';
+import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=322';
+import {makeH7ViewArms,reachH7View} from './city-h7.js?v=322';
+import {G,save,say,panel} from './city3d.js?v=322';
 const button=document.createElement('button');button.id='cityViewToggle';button.textContent='1P';button.title='Toggle first-person / third-person view';
 button.style.cssText='position:fixed;right:12px;top:54px;z-index:7;min-width:58px;height:42px;border-radius:12px;background:#071a2bef;border:1px solid #39e8ff;color:#fff;font:800 13px system-ui';document.body.append(button);
 const mirrorButton=document.createElement('button');mirrorButton.id='cityVehicleMirror';mirrorButton.textContent='🪞 Car mirror';mirrorButton.hidden=true;mirrorButton.title='Use the vanity mirror while safely seated and stopped';document.body.append(mirrorButton);
@@ -31,14 +31,14 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>Math.max(a,Math.min(b
 const up=V(0,1,0),forward=V(0,0,-1);let active='',model=null,lastPose=-1,lastSwing=-1,strikeAt=-Infinity,strikeKind='melee',motion=0,bob=0,lastFoot=null,lastAnchor=null,hiddenHero=false;
 let cabin=null,inspectCar=null,inspectMirrorId=null;
 const currentVehicle=()=>G.car||G.ride||null,down=()=>!!G.heroDown||!!G.ragdoll?.bodies?.has(G.hero);
-function permitted(){return G.playing&&G.firstPerson&&!G.cinematicInputLocked?.()&&!G.storySceneActive&&!G.minigameActive&&!G.carjack?.active&&!down()&&!document.body.classList.contains('ks-scene')}
+function permitted(){return G.playing&&G.firstPerson&&!G.aircraft?.active&&!G.cinematicInputLocked?.()&&!G.storySceneActive&&!G.minigameActive&&!G.carjack?.active&&!down()&&!document.body.classList.contains('ks-scene')}
 function seated(){const c=currentVehicle();return c&&G.hero.parent===c.g&&!c.dead&&!c.sinking&&!c.sunk?c:null}
 function viewActive(){return permitted()&&(!currentVehicle()||!!seated())}
 function parked(c){return !!(viewActive()&&c&&c===seated()&&!c.kind?.bike&&!G.phoneOpen&&!G.wheelOpen&&Math.max(Math.abs(c.v||0),Math.abs(c.roll||0),Math.abs(c.impactV||0))<.35)}
 function inspection(){const p=document.getElementById('panel');return inspectCar&&p&&!p.hidden&&p.classList.contains('city-car-grooming')&&p.querySelector('h3')?.textContent==='Car · vanity mirror'}
 function clearInspect(close=false){const p=document.getElementById('panel');if(close&&inspection())p.hidden=true;p?.classList.remove('city-car-grooming');document.body.classList.remove('city-car-grooming-view');inspectCar=null;inspectMirrorId=null}
 function canShowHero(){return !viewActive()||G.swim&&down()||document.body.classList.contains('h7-grooming-view')||G.storySceneActive}
-function heroVisibility(){// Restore only visibility controlled by this view, never another gameplay system.
+function heroVisibility(){if(G.aircraft?.active){G.hero.visible=false;hiddenHero=false;return}// Restore only visibility controlled by this view, never another gameplay system.
  if(viewActive()&&!canShowHero()){G.hero.visible=false;hiddenHero=true}else if(hiddenHero){G.hero.visible=true;hiddenHero=false}
 }
 function refreshModel(){

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {gameFatal,settleEncounter,normalizeUnarmed} from '../public/city-interactions-core.js?v=322';
+import {resolveGameImpact} from '../public/city-injury-core.js?v=322';
+import {actionFor,gameMelee} from '../public/city-melee-core.js?v=322';
+assert.equal(gameFatal(0,{action:'shoot'}),true);
+assert.equal(gameFatal(0,{action:'punch'}),false);
+assert.equal(gameFatal(1,{action:'shoot'}),false);
+assert.equal(gameFatal(0,{fatal:true}),true);
+assert.equal(resolveGameImpact({hp:2,amount:7,nonlethal:true}).hp,1);
+assert.equal(resolveGameImpact({hp:1,amount:7,nonlethal:true}).hp,1);
+assert.equal(resolveGameImpact({hp:1,amount:7,nonlethal:false}).hp,0);
+assert.equal(normalizeUnarmed('unknown'),'Punch');
+assert.equal(actionFor({weapon:'Fists',unarmedStyle:'Slap'}),'Slap');
+assert.equal(actionFor({weapon:'Fists',grounded:true,unarmedStyle:'Slap'}),'Stomp');
+assert.equal(gameMelee.Backhand.nonlethal,true);
+const save={cash:100},mem={cash:42};assert.equal(settleEncounter(save,mem,{id:'1',eligible:true}),0);assert.equal(settleEncounter(save,mem,{id:'1',confirmed:true}),0);
+assert.equal(settleEncounter(save,mem,{id:'1',eligible:true,confirmed:true}),20);assert.equal(save.cash,120);assert.equal(mem.cash,22);assert.equal(settleEncounter(save,mem,{id:'1',eligible:true,confirmed:true}),0);assert.equal(settleEncounter(save,{cash:50,deceased:true},{id:'2',eligible:true,confirmed:true}),0);
+console.log('PASS fatal vs recoverable game states, nonlethal hand animation floor, explicit once-only abstract wallet settlement');

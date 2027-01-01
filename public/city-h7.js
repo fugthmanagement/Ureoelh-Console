@@ -1,10 +1,10 @@
 // H7 (Humanoid Seven): one authored, articulated block rig for every City resident.
 // All geometry is procedural primitive geometry; no imported character files or fallback avatars.
-import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=321';
+import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=322';
 import * as T from './vendor/three.module.js';
-import {isFirearm,twoHanded} from './city-weapon-catalog.js?v=321';
-import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=321';
-import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=321';
+import {isFirearm,twoHanded} from './city-weapon-catalog.js?v=322';
+import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=322';
+import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=322';
 export {H7_FACE_VARIANTS};
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),portraitMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.83});
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
@@ -90,6 +90,7 @@ export function walkH7(g,moving,t,rate=9,motion=null){
  const blend=motion?(r.gaitBlend??0)+((moving?Math.min(1,motion.speed/(motion.sprint?5.5:2.6)):0)-(r.gaitBlend??0))*(1-Math.exp(-motion.dt*11)):(moving?1:0);
  r.gaitBlend=blend;
  if(!motion){for(let i=0;i<2;i++){const phase=t*rate+i*Math.PI,s=moving?Math.sin(phase):0;g.legs[i].rotation.x=s*.64;g.arms[i].rotation.x=-s*.61;const l=r.legs[i],a=r.arms[i];l.knee.rotation.x=moving?Math.max(0,Math.sin(phase+.65))*.65:0;l.ankle.rotation.x=moving?(-s*.26-l.knee.rotation.x*.24):0;l.toe.rotation.x=moving?Math.max(0,-Math.sin(phase+.9))*.25:0;if(r.poseUntil<=t){a.elbow.rotation.x=moving?-.12-Math.max(0,-s)*.28:0;a.wrist.rotation.x=moving?s*.07:0}}return}
+ if(motion?.airborne){r.gaitBlend*=Math.exp(-motion.dt*8);for(let i=0;i<2;i++){const l=r.legs[i],a=r.arms[i];l.g.rotation.x=i?-.40:-.68;l.knee.rotation.x=i?.62:.98;l.ankle.rotation.x=-.24;l.toe.rotation.x=.08;a.g.rotation.x=i?-.55:-.9;a.g.rotation.z=(i?1:-1)*.16;a.elbow.rotation.x=-.67}return}
  const run=motion?.sprint?Math.min(1,motion.speed/6):0;
  for(let i=0;i<2;i++){
   const phase=r.phase+i*Math.PI,s=Math.sin(phase)*blend;
@@ -124,11 +125,12 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
   else if(seated){const bike=g.userData.cityVehicleSeat?.bike;l.g.rotation.x=bike?-1.03:-1.4;l.g.rotation.z=bike?(right?1:-1)*.44:0;l.knee.rotation.x=bike?1.68:1.42;l.ankle.rotation.x=bike?-.60:-.2;l.toe.rotation.x=0;a.elbow.rotation.x=-.46;if(bike&&!drive)r.head.rotation.x=-g.rotation.x*.82}
   else if(['hands-up','pointed-cower','pointed-challenge'].includes(explicit)){const cower=explicit==='pointed-cower',challenge=explicit==='pointed-challenge';a.g.rotation.x=challenge?-.55:cower?-2.15:-2.75;a.g.rotation.z=(right?1:-1)*(challenge?.22:cower?.18:.40);a.elbow.rotation.x=challenge?-.65:cower?-.95:-.34;a.wrist.rotation.x=0;l.g.rotation.x=cower?-.22:0;l.knee.rotation.x=cower?.38:.05}
   else if(explicit==='stomp'){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),lift=Math.sin(Math.PI*k);l.g.rotation.x=right?-.78*lift:.04;l.knee.rotation.x=right?1.05*lift:.10;l.ankle.rotation.x=right?-.25*lift:0;a.g.rotation.x=-.18*lift;a.elbow.rotation.x=-.25*lift}
+  else if(['slap','backhand'].includes(explicit)){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),arc=Math.sin(Math.PI*k);a.g.rotation.x=right?-.75-.8*arc:-.2;a.g.rotation.y=right?(explicit==='slap'?1:-1)*Math.cos(Math.PI*k)*1.15:0;a.g.rotation.z=right?-.55*arc:0;a.elbow.rotation.x=right?-.4:0;a.wrist.rotation.x=right?.15:0}
   else if(['melee-punch','melee-prop','knife-swing'].includes(explicit)){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),arc=Math.sin(Math.PI*k);a.g.rotation.x=right?-.38-1.25*arc:-.18;a.elbow.rotation.x=right?-.55*(1-arc):-.18;a.wrist.rotation.x=right?.14*arc:0}
   else if(door){a.elbow.rotation.x=i===doorSide?(forearm?-.54-force*.45:-.13-force*.21):0;a.wrist.rotation.x=i===doorSide?(forearm?.14:-.12-force*.20):0;}
   else if(hero&&grip){a.elbow.rotation.x=0;a.wrist.rotation.x=0}
   else if(hero&&strike>0){a.elbow.rotation.x=right?-.12:0}
-  const curl=groom?.24:door&&i===doorSide?(forearm?.48:0):grip?.96:hero&&strike>0?1:r.moving?.28:.12;
+  const curl=['slap','backhand'].includes(explicit)?.04:groom?.24:door&&i===doorSide?(forearm?.48:0):grip?.96:hero&&strike>0?1:r.moving?.28:.12;
   for(const [j,f] of a.fingers.entries()){
    // Index bends separately during the fictional firing animation; other fingers keep their grip.
    const bend=grip&&right&&j===0&&isFirearm(held)?.24+shot*.63:curl;
@@ -140,7 +142,7 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
  // Independent gaze plus restrained idle variations. Higher-priority
  // interaction, aiming and vehicle poses hold their existing control.
  if(hero){
-  const free=look&&motion&&!seated&&explicit==='idle'&&!strike&&!aiming,rest=free&&motion.idle>2.5,cycle=rest?(motion.idle-2.5)%19:0,
+  const free=look&&motion&&!motion.airborne&&!seated&&explicit==='idle'&&!strike&&!aiming,rest=free&&motion.idle>2.5,cycle=rest?(motion.idle-2.5)%19:0,
    stretch=rest&&!held&&cycle>6&&cycle<9?Math.sin((cycle-6)/3*Math.PI)**2:0,
    inspect=rest&&held&&cycle>2&&cycle<4.8?Math.sin((cycle-2)/2.8*Math.PI)**2:0,
    neck=rest&&cycle>13&&cycle<16?Math.sin((cycle-13)/3*Math.PI)**2:0,
@@ -152,13 +154,24 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
   if(free&&!held){for(const [i,a] of r.arms.entries()){a.g.rotation.z=(i?1:-1)*stretch*.55;a.g.rotation.x-=stretch*.42;a.elbow.rotation.x-=stretch*.45}}
   if(free&&held&&inspect){const a=r.arms[1];a.g.rotation.x-=inspect*.20;a.elbow.rotation.x-=inspect*.28}
  }
+ if(explicit==='slap-reaction'){r.slapReaction=true;const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1);r.head.rotation.y=.8*Math.sin(Math.PI*k);r.head.rotation.z=-.16*Math.sin(Math.PI*k)}else if(r.slapReaction){r.slapReaction=false;r.head.rotation.y=r.head.rotation.z=0}
+ if(explicit==='idle'&&r.slapStyle){r.slapStyle=false;for(const a of r.arms){a.g.rotation.y=a.g.rotation.z=0}}else if(['slap','backhand'].includes(explicit))r.slapStyle=true;
  if(drive)applyH7DrivePose(g,drive);
  if(!hero&&g.userData.worldActivityPose)applyActivityPose(g,t,seated);
+ applyCoverPosture(g,t,dt,seated);
  if(!near)return;
  // Smoothed head-local inertia: individual loc tips sway oppositely to a
  // turn, then settle. No per-strand meshes, extra physics bodies or rig changes.
  const loosen=r.profile.hairStyle==='Tied-back dreads'?.28:r.profile.hairStyle==='Half-up dreads'?.52:1;
  const morph=r.hair.mesh.morphTargetInfluences;if(morph){const alpha=1-Math.exp(-Math.max(0,dt)*9),speed=Math.min(1,r.velocity/5.5),bounce=(.04+speed*(.28+.20*Math.sin(t*(r.moving?9:6))))*loosen,turn=clamp(-r.turn*.12,-.82,.82)*loosen;const targets=[bounce,Math.max(0,turn),Math.max(0,-turn)];for(let i=0;i<morph.length;i++)morph[i]=clamp(morph[i]+((targets[i]||0)-morph[i])*alpha,0,1)}
+}
+// A crouch offsets the articulated body pieces without altering the game-world
+// position, collision radius or root scale. Restore only our own position offsets.
+function applyCoverPosture(g,t,dt,seated){
+ const r=g.h7;for(const row of r.coverOffsets||[]){if(Math.abs(row.part.position.y-row.applied)<1e-5)row.part.position.y=row.before}r.coverOffsets=[];
+ const active=!seated&&g.userData.coverCrouch===true&&!g.userData.fall&&!g.userData.swimming;r.coverAmount=(r.coverAmount||0)+((active?1:0)-(r.coverAmount||0))*(1-Math.exp(-Math.max(0,dt)*13));const a=r.coverAmount;if(a<.015){r.coverAmount=0;return}
+ const drop=.32*a,parts=[g.getObjectByName('H7 torso'),g.getObjectByName('H7 hips'),g.getObjectByName('H7 neck'),r.head,...g.arms,...g.legs];for(const part of parts){if(!part)continue;const before=part.position.y;part.position.y-=drop;r.coverOffsets.push({part,before,applied:part.position.y})}
+ for(let i=0;i<2;i++){const l=r.legs[i],step=r.moving?Math.sin(t*8+i*Math.PI)*.15:0;l.g.rotation.x=l.g.rotation.x*(1-a)+(-.83+step)*a;l.knee.rotation.x=l.knee.rotation.x*(1-a)+(1.65+step)*a;l.ankle.rotation.x=l.ankle.rotation.x*(1-a)-.82*a}
 }
 // Two-joint reach to the side/crown of the head with a gentle hand rub.
 const downAxis=new T.Vector3(0,-1,0),q1=new T.Quaternion(),q2=new T.Quaternion(),q0=new T.Quaternion();

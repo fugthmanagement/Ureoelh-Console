@@ -130,3 +130,13 @@ jobs:
       - run: node tests/city-road-policy.mjs
 
       - run: node tests/city-online-neighborhood.mjs
+
+      - run: node tests/city-road-surface.mjs
+
+      - run: node tests/city-aircraft-controls.mjs
+
+      - run: node tests/city-cover-core.mjs
+
+      - run: node tests/city-interactions-core.mjs
+
+      - run: node tests/console-cinematic-replay.mjs

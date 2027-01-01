@@ -1,10 +1,10 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=321';
-import {equipSiren,setSiren,activeSiren,audibleSignal,responseSiren} from './city-siren-core.js?v=321';
-import {roadProfile,junctionPolicy,legitimateWait,recoveryCandidates,ashenPoint} from './city-road-policy.js?v=321';
-import {driverMood,noteDriverFrustration} from './city-driver-mood-core.js?v=321';
+import {G} from './city3d.js?v=322';
+import {equipSiren,setSiren,activeSiren,audibleSignal,responseSiren} from './city-siren-core.js?v=322';
+import {roadProfile,junctionPolicy,legitimateWait,recoveryCandidates,ashenPoint} from './city-road-policy.js?v=322';
+import {driverMood,noteDriverFrustration} from './city-driver-mood-core.js?v=322';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);
@@ -162,7 +162,7 @@ function syncSiren(c){const police=(G.trafficPolice||[]).includes(c),service=!!c
  const m=police?G.dispatch?.missionFor?.(c):null,blocked=['vehicle','obstacle','waiting','intersection','pedestrian','siren-yield'].includes(c.trafficWaitReason),interview=police&&G.dispatch?.isInterview?.(c,m);
  const urgent=blocked&&(c.trafficWait||0)>.35&&c.trafficWaitReason!=='pedestrian';const mode=interview?'off':responseSiren(c,m,urgent);signal(c,mode,service?c.service+' response':m?'dispatch '+m.id:'',false)}
 G.sirens={equip:equipSiren,set:signal,active:activeSiren,heard:(p,range=52,except=null)=>audibleSignal(p,allVehicles(),range,except),toggle(c){if(!c?.siren)return false;return signal(c,c.siren.mode==='off'?'wail':c.siren.mode==='wail'?'urgent':'off','driver request',true)}};
-function update(dt,vehicles){clock+=dt;for(const c of vehicles)syncSiren(c);parkingMaintain();releaseReservations();for(const s of signals.values()){s.queues.ns=s.queues.ew=0}for(const c of vehicles){if(!liveVehicle(c)){if(c.controlStop)c.controlStop.s.requests.delete(c);c.controlStop=null;continue}const a=approach(c.g.position,c.g.rotation.y);if(a&&a.d<22)a.s.queues[a.axis]++;if(c.controlStop&&a&&c.controlStop.s===a.s&&a.axis!==c.controlStop.axis&&Math.abs(c.g.position[c.controlStop.axis==='ew'?'x':'z']-a.s[c.controlStop.axis==='ew'?'x':'z'])>stopHalf-.05)controlObservation(c,{s:a.s,axis:c.controlStop.axis},dt);else controlObservation(c,a,dt)}
+function update(dt,vehicles){clock+=dt;updateClusters(vehicles);for(const c of vehicles)syncSiren(c);parkingMaintain();releaseReservations();for(const s of signals.values()){s.queues.ns=s.queues.ew=0}for(const c of vehicles){if(!liveVehicle(c)){if(c.controlStop)c.controlStop.s.requests.delete(c);c.controlStop=null;continue}const a=approach(c.g.position,c.g.rotation.y);if(a&&a.d<22)a.s.queues[a.axis]++;if(c.controlStop&&a&&c.controlStop.s===a.s&&a.axis!==c.controlStop.axis&&Math.abs(c.g.position[c.controlStop.axis==='ew'?'x':'z']-a.s[c.controlStop.axis==='ew'?'x':'z'])>stopHalf-.05)controlObservation(c,{s:a.s,axis:c.controlStop.axis},dt);else controlObservation(c,a,dt)}
  const h=(G.car?.g||G.ride?.g||G.hero).position;for(const s of signals.values()){pruneWalk(s);if(s.kind==='merge')continue;if(s.kind!=='stop'){s.left-=dt;s.elapsed+=dt;if((s.phase==='ns'||s.phase==='ew')&&s.elapsed>=6){const q=s.queues[s.phase],other=s.queues[s.phase==='ns'?'ew':'ns'],waiting=[...s.walkQueue.values()].some(w=>w.axis!==s.phase);const walking=[...s.walkers.values()].some(w=>w.axis===s.phase);if(!q&&(other||waiting)&&!walking)s.left=Math.min(s.left,2)}if(s.left<=0){if(s.phase==='allred'&&(s.walkers.size||reservations.has(s))&&s.clearance<3.5){s.clearance+=.3;s.left=.3}else nextPhase(s)}}const d=dist(s,h),visible=d<125;if(visible&&!s.corners.length)mountSignal(s);else if(d>190&&s.corners.length)unmountSignal(s);for(const [index,c] of s.corners.entries()){c.group.visible=visible;if(visible)registerFixture(s,c,index);if(visible&&!c.stop){const sec=Math.max(0,Math.ceil(s.left)),tag=sec+':'+s.phase;if(c.timerTag!==tag){c.timerTag=tag;c.timer.material=timerMaterial(sec,c.dir===s.phase)}}}if(!visible||s.kind==='stop'||s.painted===s.phase)continue;s.painted=s.phase;for(const c of s.corners){const on=s.phase===c.dir?2:s.phase==='yellow'&&s.next!==c.dir?1:0;for(let i=0;i<c.lamps.length;i++){const palette=['#e72d32','#e9bb34','#46e06f'];c.lamps[i].material.color.set(palette[i]).multiplyScalar(on===i?1:.13)}}}}
 function shouldStop(p,yaw,{emergency=false}={}){const a=approach(p,yaw);if(!a||inside(a.s,p)||a.d>stopHalf+4)return false;return !emergency&&!isGreen(a.s,a.axis)}
 // Swept intersection entry: a diagonal turning waypoint must obey the signal on
@@ -176,19 +176,19 @@ function claimIntent(s,axis,p,points){const coord=axis==='ew'?'x':'z',side=axis=
  return{axis,dir,lane,straight}
 }
 const compatibleClaim=(a,b)=>a.straight&&b?.straight&&a.axis===b.axis&&a.dir!==b.dir&&Math.abs(a.lane-b.lane)>3.2;
-function gateStep(c,p,q,vehicles,{emergency=false,points=[],dt=0}={}){for(const s of nearSignals(p,stopHalf+dist(p,q)+1)){const e=entry(p,q,s);if(!e)continue;controlObservation(c,{s,axis:e.axis},dt);
+function gateStep(c,p,q,vehicles,{emergency=false,panic=false,points=[],dt=0}={}){for(const s of nearSignals(p,stopHalf+dist(p,q)+1)){const e=entry(p,q,s);if(!e)continue;controlObservation(c,{s,axis:e.axis},dt);
  const intent=claimIntent(s,e.axis,p,points),claims=s.vehicleClaims;
  // Opposing through traffic can use its separate lanes at the same time.
  // Unknown/turning claims remain exclusive; cars already inside always drain.
  const conflict=[...claims].some(([v,a])=>v!==c&&!compatibleClaim(intent,a));
  const occupied=vehicles.some(v=>v!==c&&liveVehicle(v)&&inside(s,v.g.position,6.6)&&(!parkedObstacle(v)||Math.abs(v.roll||v.v||0)>.4)&&!compatibleClaim(intent,claims.get(v)));
- const permitted=controlPermit(c,s,e.axis,p,points,vehicles,emergency);
+ const permitted=panic||controlPermit(c,s,e.axis,p,points,vehicles,emergency);
  const walkConflict=walkingConflicts(s,e.axis)||(!intent.straight&&s.walkers.size>0);
  if(!permitted||conflict||occupied||walkConflict){const t=Math.max(0,e.t-.03);return{x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,blocked:true,signal:s,axis:e.axis,reason:!permitted?(s.kind==='merge'?'merge-yield':s.kind==='stop'?'stop-sign':'signal'):walkConflict?'pedestrian-crossing':'intersection'}}
- claims.set(c,intent);if(!reservations.has(s))reservations.set(s,c);s.requests.delete(c);G.events?.emit?.('traffic-control-release',{controlId:s.id,kind:s.kind,vehicleId:c.trafficId,axis:e.axis,override:emergency});if(c.controlStop?.s===s){c.lastControlStop={...c.controlStop,passedAt:clock};c.controlStop=null}return {...q,blocked:false,signal:s,axis:e.axis}}
+ claims.set(c,intent);if(!reservations.has(s))reservations.set(s,c);s.requests.delete(c);G.events?.emit?.('traffic-control-release',{controlId:s.id,kind:s.kind,vehicleId:c.trafficId,axis:e.axis,override:emergency||panic});if(c.controlStop?.s===s){c.lastControlStop={...c.controlStop,passedAt:clock};c.controlStop=null}return {...q,blocked:false,signal:s,axis:e.axis}}
  return {...q,blocked:false}}
 
-const parkedObstacle=c=>c.driverDisabled||c.parked&&G.rideApp?.trip?.c!==c&&G.car!==c&&G.ride!==c&&!c.responding||(!c.driver&&G.car!==c&&G.ride!==c&&!c.responding);
+const parkedObstacle=c=>crashed(c)||c.driverDisabled||c.parked&&G.rideApp?.trip?.c!==c&&G.car!==c&&G.ride!==c&&!c.responding||(!c.driver&&G.car!==c&&G.ride!==c&&!c.responding);
 function aheadBlock(c,p,yaw,vehicles,range=8){const fx=Math.sin(yaw),fz=Math.cos(yaw);let hit=null;for(const o of vehicles){if(o===c||!liveVehicle(o))continue;const dx=o.g.position.x-p.x,dz=o.g.position.z-p.z,f=dx*fx+dz*fz;if(f>0&&f<Math.max(3.5,range)&&Math.abs(dx*fz-dz*fx)<2.4&&(!hit||f<hit.f))hit={vehicle:o,f,kind:parkedObstacle(o)?'obstacle':'waiting'}}
  if(hit)return hit;if(!free(p,{x:p.x+fx*range,z:p.z+fz*range},.8))return {kind:'blocked'};return null}
 function clearAhead(c,p,yaw,vehicles,range=8){return !aheadBlock(c,p,yaw,vehicles,range)}
@@ -211,9 +211,9 @@ function segmentClear(c,a,b,vehicles){if(!free(a,b,c.kind?.bike?.72:1.05))return
 }
 function bypass(c,p,to,block,vehicles){if(!block?.vehicle||Math.abs(block.vehicle.roll||block.vehicle.v||0)>1.05)return null;
  const d=dist(p,to),fx=(to.x-p.x)/d,fz=(to.z-p.z)/d,f=block.f;if(d<f+3.1||d<5||f<.15)return null;
- const first=Math.min(1.15,Math.max(.05,f-2.8)),past=Math.min(d-.25,f+3.4);
- for(const side of [1,-1]){const shift=side*3.7,ox=-fz*shift,oz=fx*shift,pts=[{x:p.x+fx*first+ox,z:p.z+fz*first+oz,y:p.y},{x:p.x+fx*past+ox,z:p.z+fz*past+oz,y:p.y},{x:p.x+fx*Math.min(d,past+2.9),z:p.z+fz*Math.min(d,past+2.9),y:p.y}];
-  if(pts.some(q=>!nearest(q)||dist(q,nearest(q).q)>5.3))continue;const nodes=[p,...pts];if(nodes.slice(1).every((q,i)=>segmentClear(c,nodes[i],q,vehicles)))return pts
+ const first=Math.min(1.65,Math.max(.05,f-2.8)),past=Math.min(d-.25,f+3.6);
+ for(const shift of [3.7,-3.7,5.4,-5.4]){const side=Math.sign(shift),ox=-fz*shift,oz=fx*shift,pts=[{x:p.x+fx*first+ox,z:p.z+fz*first+oz,y:p.y},{x:p.x+fx*past+ox,z:p.z+fz*past+oz,y:p.y},{x:p.x+fx*Math.min(d,past+2.9),z:p.z+fz*Math.min(d,past+2.9),y:p.y}];
+  if(pts.some(q=>!dry(q.x,q.z)||!nearest(q)||dist(q,nearest(q).q)>7.2))continue;const nodes=[p,...pts];if(nodes.slice(1).every((q,i)=>segmentClear(c,nodes[i],q,vehicles)))return pts
  }return null
 }
 function wait(c,reason,dt,result='waiting'){c.roll=0;c.trafficWaitReason=reason;c.trafficWait=(c.trafficWait||0)+dt;return result}
@@ -232,10 +232,78 @@ function driveSpeed(c,base=12){const m=modeOf(c),district=districtLimit(c.g.posi
 const envelope=c=>({w:c.kind?.bike?.49:1.04,l:c.kind?.bike?1.03:2.14});
 function overlapAt(a,p,b,q,ya=a.g.rotation.y,yb=b.g.rotation.y){const A=envelope(a),B=envelope(b),u={x:Math.cos(ya),z:-Math.sin(ya)},v={x:Math.sin(ya),z:Math.cos(ya)},r={x:Math.cos(yb),z:-Math.sin(yb)},t={x:Math.sin(yb),z:Math.cos(yb)},dot=(x,y)=>x.x*y.x+x.z*y.z,d={x:q.x-p.x,z:q.z-p.z};let depth=Infinity;for(const n of [u,v,r,t]){const h=A.w*Math.abs(dot(n,u))+A.l*Math.abs(dot(n,v))+B.w*Math.abs(dot(n,r))+B.l*Math.abs(dot(n,t))-Math.abs(dot(d,n));if(h<=0)return 0;depth=Math.min(depth,h)}return depth}
 function poseClear(c,p,yaw=c.g.rotation.y){const {w,l}=envelope(c),cs=Math.cos(yaw),sn=Math.sin(yaw);for(const z of [-l,0,l])for(const x of [-w,0,w])if(G.blocked?.(p.x+x*cs+z*sn,p.z-x*sn+z*cs,.12,p.y||0))return false;return true}
-const contacts=new WeakMap();
-function applyContact(c,o,speed){if(!o||speed<.8)return false;const prev=contacts.get(c);if(prev?.other===o&&clock-prev.time<.7)return false;contacts.set(c,{other:o,time:clock});contacts.set(o,{other:c,time:clock});const damage=Math.max(1,Math.min(35,speed*.6));c.hp=Math.max(0,(c.hp??100)-damage);o.hp=Math.max(0,(o.hp??100)-damage);c.damageSource=o.damageSource=G.car===c?'player':'npc';c.damageActorId=o.damageActorId=G.car===c?'player':c.driverRecord?.id;c.v=c.roll=o.v=o.roll=0;frustrate(c,Math.min(3,speed*.18));frustrate(o,Math.min(3,speed*.21));const a=c.g.position,b=o.g.position;G.events?.emit?.('game-audio-impact',{kind:'vehicle-collision',material:'metal',force:speed,contactKey:[c.trafficId||'vehicle',o.trafficId||'vehicle'].sort().join('|'),vehicleId:c.trafficId,position:{x:(a.x+b.x)/2,y:((a.y||0)+(b.y||0))/2,z:(a.z+b.z)/2}});incident('collision',c,o,{speed,physicalContact:true});if(speed>=8){G.vehiclePhysics?.ejectBike?.(c,speed,c.g.rotation.y);G.vehiclePhysics?.ejectBike?.(o,speed,c.g.rotation.y)}return true}
-function sweepVehicle(c,p,q,vehicles,{yaw=c.g.rotation.y,impact=0}={}){const n=Math.max(1,Math.ceil(dist(p,q)/.22)),near=vehicles.filter(o=>o!==c&&liveVehicle(o)&&dist(p,o.g.position)<dist(p,q)+6&&Math.abs((p.y||0)-(o.g.position.y||0))<1.6);let last={x:p.x,z:p.z,y:p.y},solid=poseClear(c,last,yaw);
- for(let i=1;i<=n;i++){const next={x:p.x+(q.x-p.x)*i/n,z:p.z+(q.z-p.z)*i/n,y:p.y};const railHit=G.groundRail?.vehicleContact(c,last,next,Math.abs(impact),yaw);if(railHit)return {...last,contact:railHit,blocked:true};let hit=null;for(const o of near){const old=overlapAt(c,last,o,o.g.position,yaw),nextDepth=overlapAt(c,next,o,o.g.position,yaw);if(nextDepth>0&&nextDepth>=old-.002){hit=o;break}}if(hit){applyContact(c,hit,Math.abs(impact)+Math.abs(hit.roll||hit.v||0)*.3);return {...last,contact:hit,blocked:true}}const clear=poseClear(c,next,yaw);if(!clear&&solid)return {...last,blocked:true};if(!clear&&!solid&&i===n)return {x:p.x,z:p.z,y:p.y,blocked:true};if(clear)solid=true;last=next}return {...last,blocked:false}}
+// Shared arcade crash scene, never a chain of duplicate police calls.
+const contacts=new WeakMap(),clusters=new Map();let clusterSeq=0,clusterWorld=G.s;
+const crashed=c=>c?.collisionCluster&&clusters.get(c.collisionCluster.id)===c.collisionCluster&&!c.collisionCluster.resolved;
+const idFor=c=>String(c?.trafficId??c?.driverRecord?.id??'vehicle');
+function finishCluster(row,reason){if(!row||row.resolved)return;row.resolved=true;for(const c of row.vehicles){if(c.collisionCluster===row){c.collisionCluster=null;c.crashChoice=null;c.crashHold=0}}
+ clusters.delete(row.id);G.events?.emit?.('traffic-cluster-closed',{eventId:row.id,position:row.position,reason,participantIds:[...row.vehicles].map(idFor)})}
+function clusterContact(c,o,speed){
+ let row=crashed(c)?c.collisionCluster:crashed(o)?o.collisionCluster:null;if(!row)row=[...clusters.values()].find(r=>!r.resolved&&clock-r.last<12&&dist(c.g.position,r.position)<12);
+ // Join a pre-existing scene instead of manufacturing parallel calls for a connected pile-up.
+ if(row&&crashed(c)&&crashed(o)&&c.collisionCluster!==o.collisionCluster){const other=c.collisionCluster===row?o.collisionCluster:c.collisionCluster;
+  for(const v of other.vehicles){row.vehicles.add(v);if(v.collisionCluster===other)v.collisionCluster=row}for(const v of other.left)row.left.add(v);other.resolved=true;clusters.delete(other.id);
+  G.events?.emit?.('traffic-cluster-merged',{eventId:row.id,mergedEventId:other.id,position:row.position})
+ }
+ const fresh=!row;if(!row){const a=c.g.position,b=o.g.position;row={id:'crash-'+Date.now().toString(36)+'-'+(++clusterSeq),position:{x:(a.x+b.x)/2,z:(a.z+b.z)/2},created:clock,last:clock,vehicles:new Set(),left:new Set(),resolved:false};clusters.set(row.id,row)}
+ row.last=clock;for(const v of [c,o])if(!row.vehicles.has(v)){row.vehicles.add(v);v.collisionCluster=row;const hash=[...idFor(v)].reduce((n,x)=>n+x.charCodeAt(0),clusterSeq);
+   v.crashChoice={action:v===G.car?'player':hash%5===0?'leave':'wait',at:clock+(hash%5===0?8+hash%4:27),reported:false};v.crashHold=clock+2.2;
+ }
+ const participantIds=[...row.vehicles].map(idFor);
+ if(fresh)incident('collision-cluster',c,o,{speed,physicalContact:true,eventId:row.id,position:row.position,participantIds,clusterId:row.id});else G.events?.emit?.('traffic-cluster-updated',{eventId:row.id,position:row.position,participantIds});
+ return row
+}
+function departCluster(c,row,reason='driver-choice'){
+ if(!row||row.left.has(c))return false;row.left.add(c);c.collisionCluster=null;c.crashHold=0;c.crashChoice=null;
+ const other=[...row.vehicles].find(v=>v!==c&&!row.left.has(v)&&liveVehicle(v));if(other&&reason!=='danger')incident('hit-and-run',c,other,{eventId:row.id+':leave:'+idFor(c),clusterId:row.id,participantIds:[...row.vehicles].map(idFor),position:{...row.position},physicalContact:true});
+ G.events?.emit?.('traffic-cluster-participant',{eventId:row.id,vehicleId:idFor(c),state:reason==='danger'?'danger-departure':'left'});return true
+}
+function updateClusters(vehicles){
+ if(clusterWorld!==G.s){for(const row of [...clusters.values()])finishCluster(row,'save-changed');clusterWorld=G.s}
+ for(const row of [...clusters.values()]){
+  if(clock-row.created>38){finishCluster(row,'timeout');continue}
+  for(const c of row.vehicles){if(row.left.has(c))continue;if(!liveVehicle(c)){row.left.add(c);continue}
+   if(c===G.car&&dist(c.g.position,row.position)>14)departCluster(c,row,c.panic?'danger':'player-left');
+   else if(c.crashChoice?.action==='leave'&&clock>c.crashChoice.at&&c.driver&&Math.abs(c.impactV||0)<.4)departCluster(c,row);
+  }
+ }
+}
+let clusterBound=false;G.hooks.push(()=>{if(!clusterBound&&G.events?.on){clusterBound=true;G.events.on('traffic-cluster-resolved',e=>finishCluster(clusters.get(e.eventId),e.outcome||'officer'))}});
+function impactVector(c,x,z){const v=Math.hypot(x,z);if(v<.05)return;c.impactV=Math.min(16,v);c.impactYaw=Math.atan2(x,z)}
+function applyContact(c,o,speed){if(!o||speed<.8)return false;const prev=contacts.get(c);if(prev?.other===o&&clock-prev.time<1.15)return false;contacts.set(c,{other:o,time:clock});contacts.set(o,{other:c,time:clock});
+ const a=c.g.position,b=o.g.position,len=dist(a,b)||1,nx=(b.x-a.x)/len,nz=(b.z-a.z)/len,first=Math.abs(c.kind?.bike?.62:1),second=Math.abs(o.kind?.bike?.62:1);
+ const damage=Math.max(1,Math.min(42,speed*.34+speed*speed*.047));c.hp=Math.max(0,(c.hp??100)-damage*second);o.hp=Math.max(0,(o.hp??100)-damage*first);c.damageSource=o.damageSource=G.car===c?'player':'npc';c.damageActorId=o.damageActorId=G.car===c?'player':c.driverRecord?.id;
+ const cy=c.g.rotation.y,oy=o.g.rotation.y,cv=c.v||c.roll||speed*.4,ov=o.v||o.roll||0,spread=Math.min(15,speed*.54);
+ // Exaggerated game-only separation impulse plus tangential slide; grounded collision sweep applies it later.
+ impactVector(c,-nx*spread*second+Math.sin(cy)*cv*.12,-nz*spread*second+Math.cos(cy)*cv*.12);
+ impactVector(o,nx*spread*first+Math.sin(oy)*ov*.16,nz*spread*first+Math.cos(oy)*ov*.16);
+ c.v=c.roll=o.v=o.roll=0;frustrate(c,Math.min(3,speed*.18));frustrate(o,Math.min(3,speed*.21));
+ G.events?.emit?.('game-audio-impact',{kind:'vehicle-collision',material:'metal',force:speed,contactKey:[idFor(c),idFor(o)].sort().join('|'),vehicleId:c.trafficId,position:{x:(a.x+b.x)/2,y:((a.y||0)+(b.y||0))/2,z:(a.z+b.z)/2}});
+ if(speed>=6||crashed(c)||crashed(o))clusterContact(c,o,speed);else incident('collision',c,o,{speed,physicalContact:true});
+ if(speed>=8){G.vehiclePhysics?.ejectBike?.(c,speed,c.g.rotation.y);G.vehiclePhysics?.ejectBike?.(o,speed,c.g.rotation.y)}return true
+}
+function stepImpact(c,dt,vehicles){if(!(c.impactV>.12)||!liveVehicle(c))return false;const p=c.g.position,d=c.impactV*dt,goal={x:p.x+Math.sin(c.impactYaw)*d,z:p.z+Math.cos(c.impactYaw)*d,y:p.y};
+ if(!dry(goal.x,goal.z)){c.impactV=0;return false}const q=sweepVehicle(c,p,goal,vehicles,{impact:0,coast:true});p.x=q.x;p.z=q.z;p.y=G.landHeight?.(p.x,p.z)??p.y;c.impactV=q.blocked?0:c.impactV*Math.exp(-dt*3.8);return true
+}
+// Fictional civilians hear a bounded danger pulse: a persistent, temporary
+// GTFO goal over the existing dry road graph, never a teleport or vehicle collision bypass.
+let dangerSerial=0;
+function noteDanger(position){if(!G.playing||G.range?.active||!Number.isFinite(position?.x+position?.z))return;const source={x:position.x,z:position.z};++dangerSerial;
+ for(const c of G.cars||[]){if(!liveVehicle(c)||c===G.car||c===G.ride||c.ks||c.partnerDriver||c.driverDisabled||(!c.driver&&!crashed(c))||dist(c.g.position,source)>64)continue;
+  if(crashed(c))departCluster(c,c.collisionCluster,'danger');
+  const p=c.panic;if(p&&clock-p.started<7){p.until=Math.min(clock+18,p.started+32);continue}
+  c.panic={source,started:clock,until:clock+18,route:null,retry:clock,attempt:0};c.trafficPath=null;c.roadRecovery=null;c.wait=0;c.blockedT=0;
+  G.events?.emit?.('traffic-panic',{vehicleId:idFor(c),state:'heard',position:{x:c.g.position.x,z:c.g.position.z}})
+ }}
+function isPanicked(c){if(!c?.panic)return false;if(clock>c.panic.until){c.panic=null;c.trafficPath=null;c.flowAnchor=null;return false}return true}
+function panicRoute(c){const r=c.panic;if(!isPanicked(c)||clock<r.retry)return null;const p=c.g.position,old=dist(p,r.source);
+ const choices=net().nodes.filter(q=>dry(q.x,q.z)&&dist(p,q)>38&&dist(p,q)<155&&dist(q,r.source)>old+24).sort((a,b)=>dist(b,r.source)-dist(a,r.source));
+ // Sample a few road-node goals only. The existing lane graph validates geometry along the route.
+ for(let i=0;i<Math.min(3,choices.length);i++){const n=choices[(r.attempt+i*3)%choices.length],path=laneRoute(p,n);if(path.length&&path.every(q=>dry(q.x,q.z))){r.route=path;r.retry=clock+2;r.attempt++;G.events?.emit?.('traffic-panic',{vehicleId:idFor(c),state:'escape-route',waypoint:n});return path}}
+ r.attempt++;r.retry=clock+2.2;return null
+}
+function sweepVehicle(c,p,q,vehicles,{yaw=c.g.rotation.y,impact=0,coast=false}={}){const n=Math.max(1,Math.ceil(dist(p,q)/.22)),near=vehicles.filter(o=>o!==c&&liveVehicle(o)&&dist(p,o.g.position)<dist(p,q)+6&&Math.abs((p.y||0)-(o.g.position.y||0))<1.6);let last={x:p.x,z:p.z,y:p.y},solid=poseClear(c,last,yaw);
+ for(let i=1;i<=n;i++){const next={x:p.x+(q.x-p.x)*i/n,z:p.z+(q.z-p.z)*i/n,y:p.y};const railHit=G.groundRail?.vehicleContact(c,last,next,Math.abs(impact),yaw);if(railHit)return {...last,contact:railHit,blocked:true};let hit=null;for(const o of near){const old=overlapAt(c,last,o,o.g.position,yaw),nextDepth=overlapAt(c,next,o,o.g.position,yaw);if(nextDepth>0&&nextDepth>=old-.002){hit=o;break}}if(hit){if(!coast){const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1,ov=hit.roll||hit.v||0,closing=Math.max(0,Math.abs(impact)-ov*(Math.sin(hit.g.rotation.y)*dx/d+Math.cos(hit.g.rotation.y)*dz/d));applyContact(c,hit,Math.max(Math.abs(impact)*.4,closing))}return {...last,contact:hit,blocked:true}}const clear=poseClear(c,next,yaw);if(!clear&&solid)return {...last,blocked:true};if(!clear&&!solid&&i===n)return {x:p.x,z:p.z,y:p.y,blocked:true};if(clear)solid=true;last=next}return {...last,blocked:false}}
 // Pull over only if the audible emitter could intersect this vehicle's path. Never
 // stop in an occupied intersection, teleport to a curb, or cross geometry/people.
 function yieldForSignal(c,to,dt,vehicles){if(activeSiren(c)||c.parked&&c!==G.ride&&c!==G.car&&G.rideApp?.trip?.c!==c)return null;
@@ -245,8 +313,8 @@ function yieldForSignal(c,to,dt,vehicles){if(activeSiren(c)||c.parked&&c!==G.rid
  const target={x:road.q.x+fz*sign*5.7+fx*2.5,z:road.q.z-fx*sign*5.7+fz*2.5,y:p.y};const travelYaw=Math.atan2(target.x-p.x,target.z-p.z);y=c.sirenYield={emitter:v,target,yaw:travelYaw};}
  if(dist(p,y.target)<.35)return wait(c,'siren-yield',dt);const forward=Math.atan2(y.target.x-p.x,y.target.z-p.z);if(!segmentClear(c,p,y.target,vehicles)||!poseClear(c,y.target,y.yaw))return wait(c,'siren-yield',dt);
  const n=Math.min(dist(p,y.target),dt*3.5),raw={x:p.x+Math.sin(forward)*n,z:p.z+Math.cos(forward)*n,y:p.y},step=sweepVehicle(c,p,raw,vehicles,{yaw:forward,impact:0});if(step.blocked)return wait(c,'siren-yield',dt);const actual=dist(p,step);p.x=step.x;p.z=step.z;p.y=G.landHeight?.(p.x,p.z)??p.y;c.g.rotation.y=forward;c.roll=actual/Math.max(dt,.001);c.trafficWaitReason='siren-yield';return 'waiting'}
-function stepVehicleCore(c,to,dt,speed=12,{emergency=false,points=[]}={}){G.vehicleLights?.route(c,to,points,speed);const p=c.g.position,vehicles=[...(G.cars||[]),...(G.trafficPolice||[]),...(G.emergencyServices?.vehicles||[])];
- if(c.sunk||c.sinking||!dry(p.x,p.z))return wait(c,'blocked',dt,'blocked');if(c.policeHold>0&&!emergency)return wait(c,'police',dt);const yielded=yieldForSignal(c,to,dt,vehicles);if(yielded)return yielded;
+function stepVehicleCore(c,to,dt,speed=12,{emergency=false,panic=false,points=[]}={}){G.vehicleLights?.route(c,to,points,speed);const p=c.g.position,vehicles=[...(G.cars||[]),...(G.trafficPolice||[]),...(G.emergencyServices?.vehicles||[])];
+ if(c.sunk||c.sinking||!dry(p.x,p.z))return wait(c,'blocked',dt,'blocked');if(c.policeHold>0&&!emergency&&!panic)return wait(c,'police',dt);const yielded=panic?null:yieldForSignal(c,to,dt,vehicles);if(yielded)return yielded;
  const id=key(to);if(c.localBypass?.id!==id)c.localBypass=null;let detour=c.localBypass,goal=detour?.pts[0]||to,d=dist(p,goal);
  if(d<.35){if(detour){detour.pts.shift();if(!detour.pts.length){c.localBypass=null;if(detour.skip)return 'arrived'}return 'moving'}c.trafficWaitReason=null;c.trafficWait=0;return 'arrived'}
  if(G.groundRail?.roadYield(p,goal,c))return wait(c,'rail-crossing',dt);let yaw=Math.atan2(goal.x-p.x,goal.z-p.z);const near=Math.min(Math.max(5,3+speed*.42),d+1);c.g.rotation.y=yaw;
@@ -260,9 +328,9 @@ function stepVehicleCore(c,to,dt,speed=12,{emergency=false,points=[]}={}){G.vehi
   if(block.kind!=='waiting'){if(detour)c.localBypass=null;return wait(c,block.kind,dt,block.kind)}
   speed=Math.min(speed,Math.max(0,(block.f-gap)*2));if(speed<.4)return wait(c,'vehicle',dt)
  }
- const a=approach(p,yaw);if(a&&!inside(a.s,p)&&(a.s.kind==='merge'||!emergency&&!isGreen(a.s,a.axis))&&!controlPermit(c,a.s,a.axis,p,points,vehicles,false))speed=Math.min(speed,Math.max(.65,Math.sqrt(Math.max(0,a.d-stopHalf)*14)));
+ const a=approach(p,yaw);if(!panic&&a&&!inside(a.s,p)&&(a.s.kind==='merge'||!emergency&&!isGreen(a.s,a.axis))&&!controlPermit(c,a.s,a.axis,p,points,vehicles,false))speed=Math.min(speed,Math.max(.65,Math.sqrt(Math.max(0,a.d-stopHalf)*14)));
  if(detour)speed=Math.min(speed,3.8);
- speed=Math.min(speed,Math.abs(c.roll||0)+Math.max(.45,9*dt));const n=Math.min(d,speed*dt),raw={x:p.x+Math.sin(yaw)*n,z:p.z+Math.cos(yaw)*n},q=gateStep(c,p,raw,vehicles,{emergency,points,dt});
+ speed=Math.min(speed,Math.abs(c.roll||0)+Math.max(.45,9*dt));const n=Math.min(d,speed*dt),raw={x:p.x+Math.sin(yaw)*n,z:p.z+Math.cos(yaw)*n},q=gateStep(c,p,raw,vehicles,{emergency,panic,points,dt});
  if(!free(p,q,c.kind?.bike?.72:.88))return wait(c,'blocked',dt,'blocked');
  const actualStep=sweepVehicle(c,p,q,vehicles,{yaw,impact:Math.abs(c.roll||0)}),actual=dist(p,actualStep);p.x=actualStep.x;p.z=actualStep.z;const ground=G.landHeight?.(p.x,p.z);if(Number.isFinite(ground)&&!G.isWater?.(p.x,p.z))p.y=ground;c.roll=actual/Math.max(dt,.001);if(actualStep.blocked)return wait(c,actualStep.contact?'vehicle':'geometry',dt,actualStep.contact?'obstacle':'blocked');if(q.blocked)return wait(c,q.reason||'signal',dt);
  c.trafficWait=0;c.trafficWaitReason=null;return 'moving'
@@ -276,7 +344,7 @@ function recoveryClear(c,a,b,yaw,vehicles){
  for(let i=1;i<=n;i++){const p={x:a.x+(b.x-a.x)*i/n,z:a.z+(b.z-a.z)*i/n,y:a.y};const ok=poseClear(c,p,yaw);if(!ok&&(clear||i===n))return false;if(ok)clear=true;
  for(const v of nearby){const old=overlapAt(c,last,v,v.g.position,yaw),depth=overlapAt(c,p,v,v.g.position,yaw);if(depth>0&&depth>=old-.002)return false}
  last=p}
- const road=nearest(b);return !!road&&dist(road.q,b)<(roadProfile(road.a,road.b,road.q).width*.5+.7)
+ const road=nearest(b);return !!road&&dist(road.q,b)<(roadProfile(road.a,road.b,road.q).width*.5+1.6)
 }
 function recoveryPlan(c,to,points,vehicles,r){const p=c.g.position,yaw=c.g.rotation.y,scan=recoveryCandidates(p,yaw,(a,b,h)=>recoveryClear(c,a,b,h,vehicles),{side:c.kind?.bike?2.65:3.5,back:3.8});r.scan=Object.fromEntries(Object.entries(scan).map(([k,v])=>[k,v.clear]));
  const side=[scan.left,scan.right].filter(v=>v.clear).sort((a,b)=>dist(a.point,to)-dist(b.point,to))[0];
@@ -291,13 +359,13 @@ function replanRecovery(c,to,points,r){if(!Array.isArray(points)||!points.length
 function recoveryMotion(c,to,dt,options,vehicles,r){const p=c.g.position,target=r.target,yaw=r.yaw;if(!target)return null;const d=dist(p,target);
  if(d<.28){r.phase=null;r.target=null;r.elapsed=0;r.cooldown=.7;c.roll=0;if(replanRecovery(c,to,options.points,r))c.roadRecovery=null;return 'moving'}
  if(!recoveryClear(c,p,target,yaw,vehicles)){r.phase=null;r.target=null;r.elapsed=0;r.cooldown=.9;return wait(c,'vehicle',dt)}
- const n=Math.min(d,dt*(r.phase==='reverse'?2.6:3.1)),raw={x:p.x+(target.x-p.x)/d*n,z:p.z+(target.z-p.z)/d*n,y:p.y},q=gateStep(c,p,raw,vehicles,{points:[target,...(options.points||[])],dt,emergency:false});if(q.blocked)return wait(c,q.reason||'intersection',dt);
+ const n=Math.min(d,dt*(r.phase==='reverse'?2.6:3.1)),raw={x:p.x+(target.x-p.x)/d*n,z:p.z+(target.z-p.z)/d*n,y:p.y},q=gateStep(c,p,raw,vehicles,{points:[target,...(options.points||[])],dt,emergency:false,panic:!!options.panic});if(q.blocked)return wait(c,q.reason||'intersection',dt);
  const step=sweepVehicle(c,p,q,vehicles,{yaw,impact:0}),actual=dist(p,step);if(step.blocked||actual<.002)return wait(c,'vehicle',dt);
  p.x=step.x;p.z=step.z;p.y=G.landHeight?.(p.x,p.z)??p.y;c.g.rotation.y=yaw;c.roll=r.phase==='reverse'?-actual/Math.max(.001,dt):actual/Math.max(.001,dt);c.trafficWait=0;c.trafficWaitReason='recovery-'+r.phase;return 'moving'
 }
 function stepVehicle(c,to,dt,speed=12,options={}){if(!c?.g||!to||!Number.isFinite(to.x+to.z)||!(dt>0))return 'blocked';const id=key(to),p=c.g.position,r=c.roadRecovery?.id===id?c.roadRecovery:(c.roadRecovery={id,elapsed:0,attempts:0,replans:0,maneuvers:0,cooldown:0,phase:null,target:null});r.cooldown=Math.max(0,r.cooldown-dt);
- if(c.dead||c.driverDisabled){r.phase=null;r.target=null;return wait(c,'blocked',dt,'blocked')}if(c.sunk||c.sinking||c.policeHold>0&&!options.emergency){r.phase=null;r.target=null;return stepVehicleCore(c,to,dt,speed,options)}
- let vehicles;if(r.phase){vehicles=allVehicles();const yielded=yieldForSignal(c,to,dt,vehicles);if(yielded)return yielded;return recoveryMotion(c,to,dt,options,vehicles,r)}
+ if(c.dead||c.driverDisabled){r.phase=null;r.target=null;return wait(c,'blocked',dt,'blocked')}if(c.sunk||c.sinking||c.policeHold>0&&!options.emergency&&!options.panic){r.phase=null;r.target=null;return stepVehicleCore(c,to,dt,speed,options)}
+ let vehicles;if(r.phase){vehicles=allVehicles();const yielded=options.panic?null:yieldForSignal(c,to,dt,vehicles);if(yielded)return yielded;return recoveryMotion(c,to,dt,options,vehicles,r)}
  const before={x:p.x,z:p.z},oldYaw=c.g.rotation.y,result=stepVehicleCore(c,to,dt,speed,options),moved=dist(before,p),reason=c.trafficWaitReason;
  if(result==='arrived'||moved>Math.max(.025,dt*.3)){r.elapsed=0;if(moved>dt*1.2)r.attempts=0;return result}
  if(legitimateWait(reason)){r.elapsed=0;return result}
@@ -336,5 +404,5 @@ function parkingRestore(c,id){parkingMaintain();parkingIndex();const slot=slots.
 const parking={request:parkingRequest,step:parkingStep,release:parkingRelease,restore:parkingRestore,nearby:parkingNearby,available:(s,c)=>parkValid(s,c||{kind:{}})&&!parkingOccupied(s,c),state:c=>parkingByCar.get(c),stats:()=>({slots:slots.length,reserved:reservationsBySlot.size,active:parkingByCar.size})};
 const recent=new Map();let seq=0;
 function incident(kind,c,other=null,details={}){if(recent.size>240)for(const [k,t] of recent)if(clock-t>60)recent.delete(k);const id=c.driverRecord?.id??c.trafficId??'unknown',victim=other?.driverRecord?.id??other?.trafficId??other?.rid??'none',k=kind+':'+(c.trafficId??id)+':'+victim+(details.signal?':'+details.signal.x+','+details.signal.z:'');if(clock-(recent.get(k)??-999)<10)return false;recent.set(k,clock);const p=c.g.position,playerResponsible=G.car===c;const data={kind,eventId:Date.now().toString(36)+'-'+(++seq),registeredOwnerId:c.reg!=null?'player':c.registeredOwnerId??(c.driverRecord?.id??null),driverId:playerResponsible?'player':id,playerResponsible,playerDriver:playerResponsible,x:p.x,z:p.z,position:{x:p.x,z:p.z},otherId:victim,vehicleId:c.trafficId,amount:kind==='red-light'?80:kind==='collision'?150:100,...details};G.events?.emit('trafficIncident',data);G.events?.emit('traffic-incident',{...data,vehicle:c,other});return data}
-G.traffic={parking,roadProfile,junctionPolicy,recoveryClear,driveModes,modeOf,frustrate,districtLimit,capOf,setCap,driveSpeed,overlapAt,poseClear,sweepVehicle,applyContact,signals,controls:signals,stopSigns,registerControl,net,route,laneRoute,nearest,free,dry,edgeClear,rebuild,update,approach,signalAt,isGreen,canCross,crossingFor:p=>walkState.has(p),shouldStop,clearAhead,parkedObstaclesNear,pedestrianAhead,pedestrianRisk,stepVehicle,gateStep,rightTurn,controlPermit,reservations,walkwayStats,incident,manualCrossing,get time(){return clock}};
+G.traffic={stepImpact,noteDanger,isPanicked,panicRoute,crashed,departCluster,get clusters(){return [...clusters.values()]},parking,roadProfile,junctionPolicy,recoveryClear,driveModes,modeOf,frustrate,districtLimit,capOf,setCap,driveSpeed,overlapAt,poseClear,sweepVehicle,applyContact,signals,controls:signals,stopSigns,registerControl,net,route,laneRoute,nearest,free,dry,edgeClear,rebuild,update,approach,signalAt,isGreen,canCross,crossingFor:p=>walkState.has(p),shouldStop,clearAhead,parkedObstaclesNear,pedestrianAhead,pedestrianRisk,stepVehicle,gateStep,rightTurn,controlPermit,reservations,walkwayStats,incident,manualCrossing,get time(){return clock}};
 let refresh=0;G.hooks.push(dt=>{if((refresh-=dt)<=0){refresh=3;rebuild()}}); 

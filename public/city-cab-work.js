@@ -1,7 +1,7 @@
 // Local fictional passenger jobs. Trips belong to actual resident identities and
 // end only after the rider boards and reaches a physical road-side destination.
-import {cabState,cabOffer,cabQuote,settleCab} from './city-cab-work-core.js?v=321';
-import {rememberContact} from './city-hustle-book.js?v=321';
+import {cabState,cabOffer,cabQuote,settleCab} from './city-cab-work-core.js?v=322';
+import {rememberContact} from './city-hustle-book.js?v=322';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const validCar=c=>c?.g?.parent&&c.g.visible!==false&&c.taxi&&!c.dead&&!c.hot&&!c.sinking&&!c.sunk&&!c.booking&&!c.rideService&&!c.partnerDriver&&!c.driver;
 export function installCabWork({G,PLACES,panel,say,save,spawnCar,claimCar,roadside,walk,move,sideAccess}){

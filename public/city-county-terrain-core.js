@@ -1,8 +1,8 @@
-import {nearRailPlan} from './city-ground-rail-core.js?v=321';
-import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=321';
-import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=321';
-import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=321';
-import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=321';
+import {nearRailPlan} from './city-ground-rail-core.js?v=322';
+import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=322';
+import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=322';
+import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=322';
+import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=322';
 // Deterministic non-rendered county geography. Existing city coordinates and
 // building IDs are untouched. The full northern region is continuous terrain,
 // including the former blank northwest; x>500 still hosts legacy rooms.
@@ -92,10 +92,23 @@ for(let i=0;i<segments.length;i++)for(let j=i+1;j<segments.length;j++){const a=s
 const edgeKeys=new Set(),pt=(s,t)=>[Math.round((s.a[0]+(s.b[0]-s.a[0])*t)*1000)/1000,Math.round((s.a[1]+(s.b[1]-s.a[1])*t)*1000)/1000];for(const s of segments){s.parts.sort((a,b)=>a-b);for(let i=1;i<s.parts.length;i++){const a=node(pt(s,s.parts[i-1])),b=node(pt(s,s.parts[i])),k=[key(a),key(b)].sort().join('|');if(key(a)!==key(b)&&!edgeKeys.has(k)){edgeKeys.add(k);edgeList.push(Object.freeze([a,b]))}}}
 export const COUNTY_ROADS=Object.freeze({nodes:Object.freeze([...nodeMap.values()]),edges:Object.freeze(edgeList)});
 const roadBuckets=new Map(),BUCKET=88;
-for(const [a,b] of COUNTY_ROADS.edges){const h1=airfieldAt(a.x,a.z)?0:Math.max(0,gradedHeight(a.x,a.z,naturalHeight(a.x,a.z))),h2=airfieldAt(b.x,b.z)?0:Math.max(0,gradedHeight(b.x,b.z,naturalHeight(b.x,b.z))),e={a,b,h1,h2};for(let x=Math.floor((Math.min(a.x,b.x)-26)/BUCKET);x<=Math.floor((Math.max(a.x,b.x)+26)/BUCKET);x++)for(let z=Math.floor((Math.min(a.z,b.z)-26)/BUCKET);z<=Math.floor((Math.max(a.z,b.z)+26)/BUCKET);z++){const k=x+','+z;if(!roadBuckets.has(k))roadBuckets.set(k,[]);roadBuckets.get(k).push(e)}}
-export function nearestCountyRoad(x,z){let best=null;for(const e of roadBuckets.get(Math.floor(x/BUCKET)+','+Math.floor(z/BUCKET))||[]){const dx=e.b.x-e.a.x,dz=e.b.z-e.a.z,t=clamp(((x-e.a.x)*dx+(z-e.a.z)*dz)/(dx*dx+dz*dz),0,1),qx=e.a.x+dx*t,qz=e.a.z+dz*t,d=Math.hypot(x-qx,z-qz);if(!best||d<best.distance)best={distance:d,x:qx,z:qz,height:mix(e.h1,e.h2,t),edge:e}}return best}
+const gradeAt=(x,z)=>airfieldAt(x,z)?0:Math.max(0,gradedHeight(x,z,naturalHeight(x,z)));
+const roadBlendDistance=48;
+// Smooth inland highway profiles follow the hills rather than carving one long
+// straight grade between distant junctions. Shared junction elevations and a
+// level approach preserve route continuity at intersections and old map seams.
+for(const [a,b] of COUNTY_ROADS.edges){
+ const h1=gradeAt(a.x,a.z),h2=gradeAt(b.x,b.z),dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(len/16)),grades=[];
+ const inland=countyAt((a.x+b.x)/2,(a.z+b.z)/2)===A;
+ for(let i=0;i<=n;i++){const t=i/n,x=a.x+dx*t,z=a.z+dz*t,base=mix(h1,h2,t);
+  let h=base;if(inland&&i>0&&i<n){const dt=Math.min(.12,12/len),before=Math.max(0,t-dt),after=Math.min(1,t+dt),native=(gradeAt(a.x+dx*before,a.z+dz*before)+2*gradeAt(x,z)+gradeAt(a.x+dx*after,a.z+dz*after))*.25;h=mix(base,native,.72*smooth(Math.min(t,1-t)*len/30))}
+  grades.push(Math.max(0,h));}
+ const e={a,b,h1,h2,grades,n};
+ for(let x=Math.floor((Math.min(a.x,b.x)-roadBlendDistance)/BUCKET);x<=Math.floor((Math.max(a.x,b.x)+roadBlendDistance)/BUCKET);x++)for(let z=Math.floor((Math.min(a.z,b.z)-roadBlendDistance)/BUCKET);z<=Math.floor((Math.max(a.z,b.z)+roadBlendDistance)/BUCKET);z++){const k=x+','+z;if(!roadBuckets.has(k))roadBuckets.set(k,[]);roadBuckets.get(k).push(e)}
+}
+export function nearestCountyRoad(x,z){let best=null;for(const e of roadBuckets.get(Math.floor(x/BUCKET)+','+Math.floor(z/BUCKET))||[]){const dx=e.b.x-e.a.x,dz=e.b.z-e.a.z,t=clamp(((x-e.a.x)*dx+(z-e.a.z)*dz)/(dx*dx+dz*dz),0,1),qx=e.a.x+dx*t,qz=e.a.z+dz*t,d=Math.hypot(x-qx,z-qz);if(!best||d<best.distance)best={distance:d,x:qx,z:qz,height:mix(e.grades[Math.min(e.n-1,Math.floor(t*e.n))],e.grades[Math.min(e.n,Math.floor(t*e.n)+1)],t===1?1:t*e.n%1),edge:e}}return best}
 function rawHeight(x,z){const c=countyAt(x,z),island=islandRegion(x,z);if(c!==A&&c!==V)return z>166?Math.max(-8,-(z-166)*.092):0;let h=naturalHeight(x,z,c);for(const f of NON_TOWN_FACILITIES){const d=Math.max(Math.abs(x-f.x)-f.w/2,Math.abs(z-f.z)-f.d/2,0);if(d<12)h=mix(f.padY,h,smooth(d/12))}for(const f of AIRFIELDS){const d=padDistance(f,x,z),grade=f.grade||22;if(d<grade)h=mix(f.elevation,h,smooth(d/grade))}
- const road=nearestCountyRoad(x,z);if(road&&road.distance<26&&(z<=166||island))h=mix(road.height,h,smooth((road.distance-6)/20));
+ const road=nearestCountyRoad(x,z);if(road&&(z<=166||island)){const flat=c===A?14:9.5,outer=c===A?roadBlendDistance:30;if(road.distance<outer)h=mix(road.height,h,smooth((road.distance-flat)/(outer-flat)))}
  // runway terminal pads remain exactly flat including under their road access.
  h=gradedHeight(x,z,h);
  if(airfieldAt(x,z))h=0;
@@ -122,6 +135,28 @@ export function horizonHeight(x,z){return rawHeight(x,z)}
 export function pruneHeightJobs(keep){for(const id of heightPending.keys())if(!keep.has(id))heightPending.delete(id)}
 // This triangular interpolation is exactly the mesh topology used by renderer.
 export function heightAt(x,z){const tile=tileAt(x,z);if(!tile)return 0;const q=heightTile(tile),u=clamp((x-q.minX)/q.dx,0,q.nx),v=clamp((z-q.minZ)/q.dz,0,q.nz),i=Math.min(q.nx-1,Math.floor(u)),j=Math.min(q.nz-1,Math.floor(v)),a=u-i,b=v-j,k=j*(q.nx+1)+i,h=q.h,h00=h[k],h10=h[k+1],h01=h[k+q.nx+1],h11=h[k+q.nx+2];return a+b<=1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}
+// Intersect a road/shoulder convex polygon with the exact triangular terrain
+// cells. Every emitted vertex is on that triangle plus a tiny clearance, so
+// no strip can cut into the terrain mid-span (even steep or angled merges).
+// The coarse horizon uses the same operation against its own coarse samples.
+export function terrainSurfacePolygon(q,polygon,raise,positions,indices){
+ if(!q||polygon.length<3)return 0;
+ const x0=q.minX,z0=q.minZ,dx=q.dx,dz=q.dz,nx=q.nx,nz=q.nz,h=q.h,bb=polygon.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[Infinity,Infinity,-Infinity,-Infinity]);
+ if(bb[2]<x0||bb[0]>x0+nx*dx||bb[3]<z0||bb[1]>z0+nz*dz)return 0;
+ const ix0=clamp(Math.floor((bb[0]-x0)/dx),0,nx-1),ix1=clamp(Math.floor((bb[2]-x0)/dx),0,nx-1),iz0=clamp(Math.floor((bb[1]-z0)/dz),0,nz-1),iz1=clamp(Math.floor((bb[3]-z0)/dz),0,nz-1);
+ const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+ function clip(poly,a,b){if(!poly.length)return poly;const out=[];let prev=poly[poly.length-1],dp=cross(a,b,prev);for(const now of poly){const dn=cross(a,b,now);if((dp>=-1e-8)!==(dn>=-1e-8)){const t=dp/(dp-dn);out.push([prev[0]+(now[0]-prev[0])*t,prev[1]+(now[1]-prev[1])*t])}if(dn>=-1e-8)out.push(now);prev=now;dp=dn}return out}
+ let count=0;
+ for(let j=iz0;j<=iz1;j++)for(let i=ix0;i<=ix1;i++){const x=x0+i*dx,z=z0+j*dz,a=[x,z],b=[x+dx,z],c=[x,z+dz],d=[x+dx,z+dz],k=j*(nx+1)+i,h00=h[k],h10=h[k+1],h01=h[k+nx+1],h11=h[k+nx+2];
+  for(let side=0;side<2;side++){const tri=side?[b,d,c]:[a,b,c];let poly=polygon;for(let j=0;j<3&&poly.length>=3;j++)poly=clip(poly,tri[j],tri[(j+1)%3]);if(poly.length<3)continue;let area=0;for(let j=0;j<poly.length;j++)area+=cross(poly[0],poly[j],poly[(j+1)%poly.length]);
+   if(Math.abs(area)<1e-7)continue;const start=positions.length/3;for(const [px,pz] of poly){const u=clamp((px-x)/dx,0,1),v=clamp((pz-z)/dz,0,1),yy=side?h11+(h01-h11)*(1-u)+(h10-h11)*(1-v):h00+(h10-h00)*u+(h01-h00)*v;positions.push(px,yy+raise,pz)}for(let j=1;j<poly.length-1;j++){if(Math.abs(cross(poly[0],poly[j],poly[j+1]))<1e-7)continue;if(area>0)indices.push(start,start+j+1,start+j);else indices.push(start,start+j,start+j+1);count++}
+  }
+ }return count
+}
+export function terrainRoadStrip(q,p,width,offset,raise,positions,indices){
+ const a=offset-width/2,b=offset+width/2,point=(x,z,u)=>[x-p.uz*u,z+p.ux*u];
+ return terrainSurfacePolygon(q,[point(p.x1,p.z1,a),point(p.x2,p.z2,a),point(p.x2,p.z2,b),point(p.x1,p.z1,b)],raise,positions,indices)
+}
 export function waterDepthAt(x,z){return inExpansion(x,z)?Math.max(0,WATER_LEVEL-heightAt(x,z)):0}
 export function biomeAt(x,z,approximate=false){const c=countyAt(x,z);if(!c)return null;if(c===COUNTIES[0])return z>166?'coast':'city';if(airfieldAt(x,z,5))return 'airport';if(islandRegion(x,z))return (approximate?WATER_LEVEL-rawHeight(x,z):waterDepthAt(x,z))>.12||isResortBeach(x,z)?'coast':'grassland';if(c===V&&z>145)return 'coast';if(c===V&&ell(x,z,LAKE)<1.07&&(approximate?WATER_LEVEL-rawHeight(x,z):waterDepthAt(x,z))>.12)return 'lake';if(c===V&&ell(x,z,WETLAND)<1.3)return 'wetland';if(townAt(x,z))return 'county-town';if(c===A)return naturalHeight(x,z,c)>26?'mountain':'desert';return naturalHeight(x,z,c)>12?'mountain':noise(x,z,160)>.50?'forest':'grassland'}
 export const BIOME_COLORS=Object.freeze({forest:'#355e3e',grassland:'#70814c',wetland:'#637c58',lake:'#537e8b',desert:'#c4a16d',mountain:'#867c70',coast:'#b7ae78','county-town':'#8c8a73',airport:'#898e86',city:'#536b68'});

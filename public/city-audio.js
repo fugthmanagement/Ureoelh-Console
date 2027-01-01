@@ -1,11 +1,11 @@
 // Separate explicit smartphone radio and locally bundled CC0 game sound effects.
-import {G,say,save} from './city3d.js?v=321';
-import './city-devices.js?v=321';
-import {installVehicleRadio} from './city-vehicle-radio.js?v=321';
-import {installWorldActivity} from './city-world-activity.js?v=321';
-import {createActivityAudio} from './city-world-activity-core.js?v=321';
-import {chooseSound,fixtureSound,groundSurface} from './city-audio-events.js?v=321';
-import {createWorldSfx,worldSoundPlan,distanceGain,spatialPan} from './city-sfx.js?v=321';
+import {G,say,save} from './city3d.js?v=322';
+import './city-devices.js?v=322';
+import {installVehicleRadio} from './city-vehicle-radio.js?v=322';
+import {installWorldActivity} from './city-world-activity.js?v=322';
+import {createActivityAudio} from './city-world-activity-core.js?v=322';
+import {chooseSound,fixtureSound,groundSurface} from './city-audio-events.js?v=322';
+import {createWorldSfx,worldSoundPlan,distanceGain,spatialPan} from './city-sfx.js?v=322';
 const BASE='./audio/maverick-city/',CACHE='maverick-city-radio-v1',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let sceneMode='menu',tracks=[],index=0,unlocked=false,musicRequested=false,ctx=null,master=null,sfxGain=null,loading=false,lastMaster=-1,lastSfx=-1;
 const audio=new Audio();audio.preload='none';audio.loop=false;audio.volume=.7;
@@ -57,6 +57,7 @@ root.querySelector('#mvroffline').onclick=async()=>{if(root.hidden||!G.devices?.
 audio.addEventListener('ended',()=>{if(!musicRequested||!allowed()){stop();return}if(shuffle&&tracks.length>1){let n=index;while(n===index)n=Math.floor(Math.random()*tracks.length);loadTrack(n,true)}else next()});
 audio.addEventListener('play',()=>{if(tracks[index]){title.textContent=tracks[index].title;artist.textContent=tracks[index].artist+' · '+tracks[index].mood}});
 G.cityAudio={open:openFromPhone,close,stop,resetForSave,isActive:()=>!audio.paused&&musicRequested,setScene(mode){resetForSave();sceneMode=mode;if(mode!=='game'){G.vehicleRadio?.stop?.({resume:false});worldSfx.stopAll();activityAudio.stop(true);G.worldActivity.clearActors();audio.pause();persist()}else if(musicRequested)tryPlay()},pause:stop,worldSfx,activityAudio,sfx(kind='ui',weapon='',position=null){
+ if((kind==='gun'||kind==='shot')&&position&&!G.range?.active)G.traffic?.noteDanger?.(position);
  if(!activeGame()||!unlocked||!sfxLevel()||!Number(settings().master??100))return false;
  const cue=chooseSound(G,kind,weapon,position),p=cue.position,pan=p?spatialPan(G,listener(),p):0;
  return worldSfx.oneShot(cue.file,{...cue,pan,tag:kind});
@@ -96,9 +97,27 @@ let registeredSfxEvents=false;G.hooks.push(()=>{if(registeredSfxEvents||!G.event
 });
 // Walking Foley accrues from measured displacement. It cannot run while idle,
 // seated, teleporting, swimming deeply or in an unrelated menu/save.
-let stepClock=0,steps=new WeakMap(),stepWorld=G.s;function stride(g,p,npc=false){let m=steps.get(g);if(!m){steps.set(g,{p:{...p},carry:0});return}const d=Math.hypot(p.x-m.p.x,p.z-m.p.z),dy=Math.abs((p.y||0)-(m.p.y||0));m.p={...p};if(d>2.8||dy>1.1){m.carry=0;return}if(d<.015)return;m.carry=Math.min(1.8,m.carry+d);const span=d>.65?1.06:.72;if(m.carry<span)return;m.carry-=span;G.cityAudio.sfx('step',groundSurface(G,p),p)}
-G.hooks.push(dt=>{if(stepWorld!==G.s){steps=new WeakMap();stepWorld=G.s}if((stepClock-=dt)>0)return;stepClock=.15;const hero=G.hero,p=hero.position;if(!activeGame()||G.cine||G.heroDown){steps.delete(hero);return}if(!G.car&&!G.ride&&!G.boats?.active&&G.swim!=='moving'&&G.swim!=='treading')stride(hero,p);else steps.delete(hero);
- const local=(G.people||[]).filter(n=>n.g?.parent===G.scene&&n.g.visible!==false&&!n.down&&!n.dead&&!n.vehicle&&Math.hypot(n.g.position.x-p.x,n.g.position.z-p.z)<11&&Math.abs((n.g.position.y||0)-(p.y||0))<1.65).sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z)).slice(0,2);for(const n of local)stride(n.g,n.g.position,true)
+// Contact cadence follows articulated gait phase. Displacement is a guard, not a metronome:
+// no step from camera turns, jumps, a stationary animation, or a recycled actor.
+let steps=new WeakMap(),stepWorld=G.s,npcScan=0,npcs=[];
+function stride(g,p,dt,npc=false){
+ const phase=Number(g.h7?.phase),m=steps.get(g),pos={x:p.x,y:p.y||0,z:p.z};
+ if(!m){steps.set(g,{p:pos,phase,travel:0,silent:0,elapsed:1,foot:0});return}
+ const d=Math.hypot(pos.x-m.p.x,pos.z-m.p.z),dy=Math.abs(pos.y-m.p.y),delta=Number.isFinite(phase)&&Number.isFinite(m.phase)?phase-m.phase:0,footCross=Number.isFinite(phase)&&Number.isFinite(m.phase)&&Math.floor((phase+.55)/Math.PI)>Math.floor((m.phase+.55)/Math.PI);
+ m.p=pos;m.phase=phase;m.elapsed+=dt;
+ const moving=g.h7?.moving!==false&&d>dt*.08,ground=G.landHeight?.(p.x,p.z);
+ if(!moving||d>Math.max(2.1,dt*13)||dy>.65||(!npc&&(G.heroJumping||G.heroMotion?.airborne||G.aircraft?.active))||delta<-.1||delta>Math.PI*1.4){m.travel=0;m.silent+=dt;return}
+ if(!G.interiorContext?.(p)&&Number.isFinite(ground)&&Math.abs(pos.y-ground)>.34){m.travel=0;return}
+ m.silent=0;m.travel+=d;const sprint=d/Math.max(dt,.016)>4.7;
+ if(m.elapsed<(sprint?.23:.34)||m.travel<(sprint?.55:.40))return;
+ if(!footCross&&Number.isFinite(phase)&&m.travel<(sprint?1.65:1.15))return;
+ m.foot^=1;m.elapsed=0;m.travel=0;G.cityAudio.sfx('step',{surface:groundSurface(G,p),foot:m.foot,npc,sprint},p)
+}
+G.hooks.push(dt=>{if(stepWorld!==G.s){steps=new WeakMap();stepWorld=G.s;npcs=[]}const hero=G.hero,p=hero.position;
+ if(!activeGame()||G.cine||G.heroDown||!(dt>0)){steps=new WeakMap();npcs=[];npcScan=0;return}
+ if(!G.car&&!G.ride&&!G.boats?.active&&!G.aircraft?.active&&!G.heroMotion?.airborne&&G.swim!=='moving'&&G.swim!=='treading'&&!G.heroDown&&!G.ragdoll?.bodies?.has?.(hero))stride(hero,p,dt);else steps.delete(hero);
+ if((npcScan-=dt)<=0){npcScan=.22;const q=listener()||p;npcs=(G.people||[]).filter(n=>n.g?.parent===G.scene&&n.g.visible!==false&&!n.down&&!n.dead&&!n.vehicle&&Math.hypot(n.g.position.x-q.x,n.g.position.z-q.z)<6.5&&Math.abs((n.g.position.y||0)-(q.y||0))<1.35).sort((a,b)=>Math.hypot(a.g.position.x-q.x,a.g.position.z-q.z)-Math.hypot(b.g.position.x-q.x,b.g.position.z-q.z)).slice(0,1)}
+ for(const n of npcs)if(n.g?.parent===G.scene&&!n.vehicle&&!n.down&&!n.dead)stride(n.g,n.g.position,dt,true)
 });
 
 G.vehicleRadio=installVehicleRadio(G,{activeGame,unlock,phoneSuspend:()=>{audio.pause();persist()},phoneResume:()=>{if(musicRequested&&allowed()&&activeGame())tryPlay()},worldSilence:()=>activityAudio.stop(true)});

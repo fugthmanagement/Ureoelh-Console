@@ -1,12 +1,13 @@
 // Punching, weapons and ammo, residents who bark and fight back.
 import * as T from './vendor/three.module.js';
-import {worldMaterial} from './city-audio-events.js?v=321';
-import {replaceCityWeaponArt} from './city-weapon-art.js?v=321';
-import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=321';
-import './city-injury.js?v=321';
-import {actionFor,gameMelee,canGroundContact} from './city-melee-core.js?v=321';
-import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear,vendorStatus,inventoryQuote,consumeInventory} from './city-carry-core.js?v=321';
-import {WEAPON_PROFILES,WEAPON_CATEGORIES,FIREARM_IDS,weaponProfile,twoHanded,categoryItems} from './city-weapon-catalog.js?v=321';
+import {worldMaterial} from './city-audio-events.js?v=322';
+import {replaceCityWeaponArt} from './city-weapon-art.js?v=322';
+import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=322';
+import './city-injury.js?v=322';
+import {normalizeUnarmed,unarmedStyles} from './city-interactions-core.js?v=322';
+import {actionFor,gameMelee,canGroundContact} from './city-melee-core.js?v=322';
+import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear,vendorStatus,inventoryQuote,consumeInventory} from './city-carry-core.js?v=322';
+import {WEAPON_PROFILES,WEAPON_CATEGORIES,FIREARM_IDS,weaponProfile,twoHanded,categoryItems} from './city-weapon-catalog.js?v=322';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
 const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Knife:{dmg:28,reach:2.25},Pistol:{dmg:60,reach:32,gun:true,rate:.42},Revolver:{dmg:72,reach:38,gun:true,rate:.62},Uzi:{dmg:35,reach:28,gun:true,rate:.14},SMG:{dmg:38,reach:30,gun:true,rate:.12},Shotgun:{dmg:82,reach:19,gun:true,rate:.82},Carbine:{dmg:58,reach:42,gun:true,rate:.22},Umbrella:{dmg:14,reach:2.6}};
 Object.assign(fists,WEAPON_PROFILES);
@@ -41,7 +42,7 @@ const box=(a,b)=>new T.Box3(new T.Vector3(...a),new T.Vector3(...b));
 const coreBox=box([-.51,.77,-.31],[.51,1.72,.31]),edgeBox=box([-.28,1.72,-.28],[.28,2.34,.31]),lowerBox=box([-.36,0,-.35],[.36,.79,.35]),legBox=box([-.17,-.9,-.17],[.17,.08,.23]);
 function boxContact(ray,g,b,max){if(!g)return null;g.updateWorldMatrix(true,false);const inv=g.matrixWorld.clone().invert(),local=ray.clone().applyMatrix4(inv),q=local.intersectBox(b,new T.Vector3());if(!q)return null;const p=g.localToWorld(q),d=p.distanceTo(ray.origin);return d<=max?{point:p,distance:d}:null}
 function actorHit(ray,n,max){const g=n.g,rig=g.h7;let best=null;const test=(node,b,region)=>{const x=boxContact(ray,node,b,max);if(x&&(!best||x.distance<best.distance))best={...x,type:'actor',target:n,region}};
- test(g,coreBox,'core');test(g,edgeBox,'edge');
+ const drop=(g.h7?.coverAmount||0)*.32,offset=drop?new T.Vector3(0,-drop,0):null;test(g,offset?coreBox.clone().translate(offset):coreBox,'core');test(g,offset?edgeBox.clone().translate(offset):edgeBox,'edge');
  // The motion proxy is attached to the game's articulated lower rig so it
  // follows seated/stepping poses. Fallback for the few older generic meshes.
  if(rig?.legs?.length)for(const l of rig.legs)test(l.g,legBox,'movement');else test(g,lowerBox,'movement');return best
@@ -83,27 +84,29 @@ function nearestContext(ground){
 }
 function context(){
  const weapon=G.s.weapon||'Fists',aim=!!G.manualAimActive?.(),passenger=!!G.ride,range=!!G.range?.active;
- const ground=!aim&&!passenger&&!range?nearestContext(true):null,close=!ground&&!aim&&!passenger&&!range&&FIREARMS.includes(weapon)?nearestContext(false):null;
- return {label:actionFor({weapon,aim,passenger,range,grounded:!!ground,close:!!close}),target:ground||close}
+ const unarmedStyle=normalizeUnarmed(G.s.unarmedStyle),ground=!aim&&!passenger&&!range?nearestContext(true):null,close=!ground&&!aim&&!passenger&&!range&&(FIREARMS.includes(weapon)||weapon==='Fists'&&unarmedStyle!=='Punch')?nearestContext(false):null;
+ return {label:actionFor({weapon,aim,passenger,range,grounded:!!ground,close:!!close,unarmedStyle}),target:ground||close}
 }
 function contextMelee(actor,target,label){
  const rule=gameMelee[label],isPlayer=actor===G.hero,g=isPlayer?actor:actor?.g;
  if(!rule||!gameNear(actor,target,label==='Stomp'?1.95:2.25)||label==='Stomp'&&!canGroundContact({down:target.down,dead:target.dead,carried:target.emergencyCarried,vehicle:target.vehicle})||label!=='Stomp'&&target.down)return false;
- const at=g.getWorldPosition(new T.Vector3()),p=G.combatPosition(target);g.rotation.y=Math.atan2(p.x-at.x,p.z-at.z);G.poseH7?.(g,rule.pose,1,label==='Stomp'?.52:.35);G.cityAudio?.sfx('punch','',at);
+ const at=g.getWorldPosition(new T.Vector3()),p=G.combatPosition(target);g.rotation.y=Math.atan2(p.x-at.x,p.z-at.z);G.poseH7?.(g,rule.pose,1,label==='Stomp'?.52:.35);G.cityAudio?.sfx('punch','',at);if(rule.nonlethal)G.poseH7?.(target.g,'slap-reaction',1,.42);
  if(isPlayer){G.h7SwingSerial=(G.h7SwingSerial||0)+1;G.h7AttackPose={startedAt:G.h7Time||0,kind:label.toLowerCase()};G.h7StrikeUntil=(G.h7Time||0)+.32}
  // A downed zero-HP actor is already awaiting the game's medical loop; play
  // the requested contact pose without a second injury, ragdoll or death.
- const detail={action:label.toLowerCase(),region:'core',actorId:isPlayer?'player':actor.rid,from:at};
+ const detail={action:label.toLowerCase(),region:'core',actorId:isPlayer?'player':actor.rid,from:at,nonlethal:!!rule.nonlethal};
  const result=(target.hp??100)>0&&!target.emergencyCase?(isPlayer?G.hurt(target,rule.damage,false,detail):G.worldDamage(target,rule.damage,'npc',detail)):null;
  G.events?.emit?.('melee-action',{action:detail.action,actorId:detail.actorId,targetId:target.rid??null,position:{x:p.x,y:p.y,z:p.z},damage:result?.damage||0});
  if(isPlayer)G.crime?.(1,'Assault.',false,at);
  return true
 }
 G.contextMelee={choose:context,perform:contextMelee};
+G.unarmedStyle={get selected(){return normalizeUnarmed(G.s.unarmedStyle)},select(style){if(!unarmedStyles.includes(style))return false;G.s.unarmedStyle=style;save();return true},menu(){if(G.s.weapon&&G.s.weapon!=='Fists'||G.car||G.ride||G.cinematicInputLocked?.())return false;panel('Unarmed game style','Choose your next hand animation. Slap and Backhand are nonlethal game actions.',unarmedStyles.map(style=>[style,()=>{G.unarmedStyle.select(style);say(style+' selected.',1)}]));return true}};
 function attack(){if(!G.playing||G.cinematicInputLocked?.()||G.cine||G.car||G.paused||G.pauseOverlayOpen||G.onlinePanelOpen||G.wheelOpen||G.phoneOpen||G.minigameActive||G.heroDown||G.carjack?.active||!document.getElementById('panel').hidden||cool>0)return;
  if(G.range?.active){if(G.range.shoot()){cool=.28;G.lastWeaponShot=(G.lastWeaponShot||0)+1;G.recoil=1;G.cityAudio?.sfx('gun','Pistol')}return}
  if(G.swim==='moving')return say('Tread still to shoot.',1);
- const contextual=context();if(contextual.target&&['Stomp','Melee'].includes(contextual.label)){if(contextMelee(G.hero,contextual.target,contextual.label)){cool=contextual.label==='Stomp'?.62:.48;return}}
+ const contextual=context();if(['Slap','Backhand'].includes(contextual.label)){const rule=gameMelee[contextual.label];if(!contextual.target||!contextMelee(G.hero,contextual.target,contextual.label)){G.poseH7?.(G.hero,rule.pose,1,.35);G.cityAudio?.sfx('punch')}cool=.48;return}
+ if(contextual.target&&['Stomp','Melee'].includes(contextual.label)){if(contextMelee(G.hero,contextual.target,contextual.label)){cool=contextual.label==='Stomp'?.62:.48;return}}
  const w=fists[G.s.weapon||'Fists']||fists.Fists;if(G.ride&&!w.gun)return;
  const manual=w.gun&&(G.manualAimActive?.()||!!G.ride),h=(G.ride?.g||G.hero).position,selected=manual?null:G.prepareAttack?.(w);
  if(!G.prepareAttack&&!G.aiming&&!manual)G.assist?.(w);const face=G.hero.rotation.y,fx=Math.sin(face),fz=Math.cos(face),base=floorBase(),source=new T.Vector3(h.x,base+(G.ride?1.55:w.gun?1.48:1.12),h.z);
@@ -159,10 +162,11 @@ G.hooks.push((dt,t)=>{cool-=dt;const h=(G.car?.g||G.ride?.g||G.hero).position;hi
  const held=G.car||G.ride||G.swim||G.heroDown?'':G.s.weapon;if(held&&weaponProfile(held)&&!models[held])attachHeldModel(held);for(const k in models)models[k].visible=k===held&&k!=='Umbrella';if(models[held]&&held!=='Umbrella'&&!G.swim&&!G.heroDown){const idle=Math.sin(t*1.35)*.035,two=twoHanded(held);G.hero.arms[1].rotation.x=(held==='Bat'?-.7:two?-1.05:-1.35)+idle;G.hero.arms[0].rotation.x=two?-.95+idle*.5:0;G.hero.arms[0].rotation.y=two?-.28:0;G.hero.arms[0].rotation.z=two?-.12:0;const art=models[held].userData.cityAsset;const a=G.hero.h7?.arms[1],arm=G.hero.arms[1];if(a){a.elbow.rotation.x=0;a.wrist.rotation.x=0;models[held].position.copy(arm.worldToLocal(a.grip.getWorldPosition(new T.Vector3())));}else models[held].position.set(0,-.71,0);models[held].rotation.x=art?-Math.PI/2-arm.rotation.x:0;models[held].rotation.z=Math.sin(t*1.35)*.008;G.recoil=Math.max(0,(G.recoil||0)-dt*5)}if(swing>0){swing-=dt;if(!fists[G.s.weapon]?.gun){G.hero.arms[1].rotation.x=-1.6;G.h7StrikeUntil=(G.h7Time||0)+.26}}if(shotT>0&&(shotT-=dt)<=0)tracer.visible=false;
  if(!G.car&&!G.ride){const d=PLACES.guns.door;if(Math.hypot(d.x-h.x,d.z-h.z)<4.5)G.action={label:'Shop',run:shop}}
  let near=null,nd=7;for(const n of G.people||[]){const p=n.g.position;
-  if(n.wrapped||n.generic||!n.g.parent||n.g.visible===false)continue;
-  if(n.down){if(n.emergencyCase||n.emergencyCarried)continue;if((n.down-=dt)<=0){n.down=0;if(n.hp<=0)n.hp=100;n.g.rotation.x=0;p.y=G.habitatFloors?.active?.y??G.landHeight?.(p.x,p.z)??0;n.tx=p.x;n.tz=p.z;if(n.hp>=100)G.injury?.clear(n);delete n.damageSource}continue}
+  if(n.dead||n.wrapped||n.generic||!n.g.parent||n.g.visible===false)continue;
+  if(n.down){if(n.emergencyCase||n.emergencyCarried||n.hp<=0)continue;if((n.down-=dt)<=0){n.down=0;n.g.rotation.x=0;p.y=G.habitatFloors?.active?.y??G.landHeight?.(p.x,p.z)??0;n.tx=p.x;n.tz=p.z;if(n.hp>=100)G.injury?.clear(n);delete n.damageSource}continue}
   const dx=h.x-p.x,dz=h.z-p.z,d=Math.hypot(dx,dz)||1;
-  if(n.angry&&n.armed&&d<16&&!G.car&&!G.ride&&G.los(p,h)){n.g.rotation.y=Math.atan2(dx,dz);n.g.arms[1].rotation.x=-1.55;walk(n.g,false,t);n.cool=(n.cool||1)-dt;if(n.cool<=0){n.cool=1.4;if(Math.random()<.55){G.injury.damagePlayer(9,{source:'npc',actorId:n.rid,region:'core',from:p,message:'You were injured.'});say('Shots! You are hit.',1)}else say('A shot flies past.',1)}continue}
+  if(n.angry&&n.armed&&G.cover?.npcStep(n,dt,t,d<16&&!G.car&&!G.ride&&!!G.isViolent?.()))continue;
+  if(n.angry&&n.armed&&d<16&&!G.car&&!G.ride&&G.los(p,h)){const beat=G.cover?.ready(n,h,dt);if(beat?.fire){G.traffic?.noteDanger?.(p);G.cityAudio?.sfx('gun','Pistol',p);if(beat.hit&&!G.cover.blockedByCover(p,h)){G.injury.damagePlayer(9,{source:'npc',actorId:n.rid,region:'core',from:p,message:'You were injured.'});say('Shots! You are hit.',1)}else say('A shot flies past.',1)}continue}if(n.angry&&n.armed)G.cover?.npcStep(n,0,t,false);
   if(n.angry){if(d>24||G.car||G.ride){n.angry=false;n.tx=p.x;n.tz=p.z;continue}n.g.rotation.y=Math.atan2(dx,dz);if(d>1.6)move(p,dx/d*5.5*dt*(G.injury?.moveScale(n)??1),dz/d*5.5*dt*(G.injury?.moveScale(n)??1));walk(n.g,d>1.6,t);n.cool=(n.cool||0)-dt;n.g.arms[1].rotation.x=n.cool>.7?-1.6:-.9;if(d<=1.9&&n.cool<=0&&G.los(p,h)){n.cool=1;G.injury.damagePlayer(5,{source:'npc',actorId:n.rid,region:'core',from:p,message:'You got knocked out.'});say('You got hit!',1);G.report?.('assault',n,n.g.position);G.events?.emit('crime',{stars:1,why:`${n.name||'An NPC'} assaulted the player.`,source:'npc-assault'});G.events?.emit('assault',{attacker:n,victim:'player',position:{x:h.x,z:h.z}});if(G.s.hp<=0){n.angry=false;G.hospital?.('You got knocked out.')}}}
   else if(d<nd){nd=d;near=n}}
  if((quiet-=dt)<0&&near){bark(near,pick(barks));quiet=5+Math.random()*6}

@@ -1,7 +1,7 @@
 // The city runs itself: GOAP, shared fictional affiliations, and local peer activity.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,panel,say,save} from './city3d.js?v=321';
-import {CREWS,affiliationOf,assignAffiliation,revealAffiliation,knownAffiliation,rememberPeer,relation,tension} from './city-affiliations-core.js?v=321';
+import {G,person,walk,move,panel,say,save} from './city3d.js?v=322';
+import {CREWS,affiliationOf,assignAffiliation,revealAffiliation,knownAffiliation,rememberPeer,relation,tension} from './city-affiliations-core.js?v=322';
 import {agent} from './goap.js?v=1';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],S=()=>G.s,HALF=166;
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,closed=()=>document.getElementById('panel').hidden;
@@ -72,7 +72,9 @@ function peerTick(e,dt){if(e.stage==='grounded'){
  }
  if(e.stage==='fight'){if(d>2.1){approachPeer(a,b,dt,2.8);approachPeer(b,a,dt,2.8)}e.hitClock-=dt;if(e.hitClock>0){const n=e.turn%2?a:b;n.g.arms[0].rotation.x=-1.2;n.g.arms[1].rotation.x=-1.2;return}
   if(distance(a.g.position,b.g.position)>2.8)return;const actor=e.turn%2?b:a,target=actor===a?b:a;e.turn++;e.hits++;e.hitClock=.85;actor.g.arms[1].rotation.x=-1.8;
-  G.worldDamage?.(target,16+(e.hits%2)*4,'npc',{actorId:actor.rid,from:actor.g.position,action:'punch'});G.poseH7?.(actor.g,'melee-punch',1,.35);G.cityAudio?.sfx('punch','',actor.g.position);event(e,'hit',{actorId:actor.rid,victimId:target.rid,hits:e.hits});
+  const style=e.hits%3===1?'Slap':e.hits%3===2?'Backhand':'Punch';
+  if(style!=='Punch'&&G.contextMelee?.perform(actor,target,style)){}else{G.worldDamage?.(target,16+(e.hits%2)*4,'npc',{actorId:actor.rid,from:actor.g.position,action:'punch'});G.poseH7?.(actor.g,'melee-punch',1,.35);G.cityAudio?.sfx('punch','',actor.g.position)}
+  event(e,'hit',{actorId:actor.rid,victimId:target.rid,hits:e.hits,style});
   if(e.hits===1)G.report('fight',actor,actor.g.position,{encounterId:e.id,victimId:target.rid,observedOnly:true});
   if(target.down&&!target.dead&&!target.emergencyCarried){e.groundActor=actor;e.groundTarget=target;e.hitClock=.52;turn(e,'grounded');return}
   if(e.hits>=4&&e.affiliationTension>0&&target.record?.traits?.caution>.45){const origin=target.g.position,options=[];for(let i=0;i<8;i++){const x=origin.x+Math.cos(i*Math.PI/4)*3,z=origin.z+Math.sin(i*Math.PI/4)*3;if(!G.blocked(x,z,.4,origin.y)&&G.los(origin,{x,y:origin.y,z}))options.push({x,z});}const away=options.sort((u,v)=>distance(v,actor.g.position)-distance(u,actor.g.position))[0];if(away){e.withdrawing=target;e.retreatPoint=away;turn(e,'withdraw');return}}if(e.hits>=7){finish(e,'separated-after-fight');return}

@@ -2,8 +2,8 @@
 // Uses public in-game POI markers, a timer, one-time inventory settlement and a
 // scripted city event branch. Existing dispatch remains evidence-driven.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,say,save,panel} from './city3d.js?v=321';
-import {ledger,recordContact} from './city-hustle-book.js?v=321';
+import {G,PLACES,say,save,panel} from './city3d.js?v=322';
+import {ledger,recordContact} from './city-hustle-book.js?v=322';
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z),now=()=>Number(G.s.clock)||0;
 const h=()=>ledger(G.s),hero=()=>G.hero.position,gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 let marker=null,scope=null;

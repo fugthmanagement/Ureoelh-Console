@@ -1,10 +1,10 @@
 // Cardinal's bounded fictional municipal services: incidents, actual street travel,
 // on-scene crews, non-graphic patient transport, fire suppression and water refill.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,walk,move,say,save} from './city3d.js?v=321';
-import {leave} from './city-cars.js?v=321';
-import {fitCityProp} from './city-models.js?v=321';
-import {recoveryStore,beginEpisode,finishEpisode,publicEpisode} from './city-apparent-death.js?v=321';
+import {G,PLACES,walk,move,say,save} from './city3d.js?v=322';
+import {leave} from './city-cars.js?v=322';
+import {fitCityProp} from './city-models.js?v=322';
+import {recoveryStore,beginEpisode,finishEpisode,publicEpisode} from './city-apparent-death.js?v=322';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),copy=p=>({x:p.x,y:p.y||0,z:p.z}),valid=p=>p&&Number.isFinite(p.x+p.z),closed=m=>['completed','expired','cancelled'].includes(m.state);
 const hospital=()=>PLACES.hospital.door||PLACES.hospital,localClinic=p=>G.ruralServices?.clinicFor?.(p)||null,destination=m=>m?.clinic||hospital(),destinationName=m=>m?.clinic?.name||'General Hospital',player=()=>G.hero.position,geo=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.24,10),fireGeo=new T.ConeGeometry(.5,1,6),mats=new Map();
 const material=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76}));return mats.get(c)};
@@ -145,19 +145,24 @@ function tickAdmission(m){
  const exit=ward.discharge();g.position.set(exit.x,0,exit.z);g.rotation.set(0,0,0);g.visible=true;clearPatient(m);
  if(mem){delete mem.emergencyCase;mem.location=copy(exit);}
  if(a.outcome==='fatal'){
-  n.dead=true;n.emergencyFatal=true;n.hp=0;n.down=5;knownTargets.delete(g);
+  G.injury?.markFatal?.(n);n.dead=true;n.emergencyFatal=true;n.hp=0;n.down=5;knownTargets.delete(g);
   const call=reportInjury(n,{severity:'fatal',source:'hospital-care'});if(call){a.coronerCase=call.id;record(m,'completed','hospital care ended; coroner called');}else{n.emergencyCase=m.id;n.emergencyCarried=true;n.activityOverride='emergency-patient';activeCases.set(m.id,{n});}
  }else{
   n.hp=100;n.down=0;n.emergencyCarried=false;n.activityOverride=null;n.pendingVenueExit=null;G.injury?.clear?.(n);n.replanPending=true;
   if(mem)G.population.remember(m.actorId,'hospital-discharge',0);record(m,'completed','patient recovered and discharged from '+a.ward+' ward');
  }
 }
-function assign(){let budget=1;for(const m of all()){if(budget<=0)break;if(closed(m)||!['reported','deferred'].includes(m.state)||m.retryAt>now)continue;const target=m.service==='Fire'?null:getTarget(m);if(m.service!=='Fire'&&!m.assessmentOnly&&!target){m.retryAt=now+8;continue}
-  const region=G.countyTerrain?.countyAt?.(m.position.x,m.position.z)?.id||'maverick',free=fleet.filter(v=>v.service===m.service&&v.state==='idle'),local=free.filter(v=>v.county===region),v=(local.length?local:free).sort((a,b)=>dist(a.g.position,m.position)-dist(b.g.position,m.position))[0];if(!v)continue;
-  v.case=m;v.wait=v.stuck=v.work=0;m.unit=v.g.name;m.homeDepot=v.siteId||'general-hospital';m.dispatchCounty=v.county||'maverick';m.clinic??=m.service==='Fire'?null:localClinic(m.position);
-  if(!plan(v,m.position)){m.unit=null;v.case=null;m.retryAt=now+6;record(m,'deferred','no reachable street');continue}v.state='travel';record(m,'travel');budget--
+function assign(){let budget=1;for(const m of [...all()].sort((a,b)=>Number(b.actorId==='player')-Number(a.actorId==='player')||Number(['critical','serious'].includes(b.severity))-Number(['critical','serious'].includes(a.severity))||a.id-b.id)){if(budget<=0)break;if(closed(m)||!['reported','deferred'].includes(m.state)||m.retryAt>now)continue;const target=m.service==='Fire'?null:getTarget(m);if(m.service!=='Fire'&&!m.assessmentOnly&&!target){m.retryAt=now+8;continue}
+  const region=G.countyTerrain?.countyAt?.(m.position.x,m.position.z)?.id||'maverick',available=fleet.filter(v=>v.service===m.service&&!v.case&&!v.carry&&v.g?.parent&&v.g.visible!==false&&(v.state==='idle'||v.state==='return')&&(v.service!=='Fire'||v.water>0.25*v.capacity));
+  // Retry a different reachable unit rather than repeatedly selecting one
+  // with a blocked route. Limit route attempts to two per assignment tick.
+  const failed=m.routeFailures??={};const candidates=available.filter(v=>(failed[v.g.name]||0)<=now).sort((a,b)=>(dist(a.g.position,m.position)+(a.county===region?0:10))-(dist(b.g.position,m.position)+(b.county===region?0:10)));
+  let v=null;for(const q of candidates.slice(0,2)){if(plan(q,m.position)){v=q;break}failed[q.g.name]=now+18;if(q.state==='return')plan(q,q.home);else{q.parked=true;q.responding=false;q.destination=null;q.path=[]}}
+  if(!v){if(candidates.length){m.retryAt=now+4;record(m,'deferred','no reachable street')}continue}
+  v.case=m;v.wait=v.stuck=v.work=0;m.unit=v.g.name;m.homeDepot=v.siteId||'general-hospital';m.dispatchCounty=v.county||'maverick';if(m.service!=='Fire'&&!Object.hasOwn(m,'clinic'))m.clinic=localClinic(m.position);
+  v.state='travel';record(m,'travel');budget--
  }}
-function defer(v,m,reason){m.retryAt=now+12;m.unit=null;record(m,'deferred',reason);if(v.carry){const p=v.g.position,target=getTarget(m);if(target){target.position.set(p.x,p.y,p.z);target.visible=true;if(m.actorId!=='player'){const n=activeCases.get(m.id)?.n;if(n)n.emergencyCarried=false}}m.position=copy(p)}reboard(v)}
+function defer(v,m,reason){m.retryAt=now+6;(m.routeFailures??={})[v.g.name]=now+30;m.unit=null;record(m,'deferred',reason);if(v.carry){const p=v.g.position,target=getTarget(m);if(target){target.position.set(p.x,p.y,p.z);target.visible=true;if(m.actorId!=='player'){const n=activeCases.get(m.id)?.n;if(n)n.emergencyCarried=false}}m.position=copy(p)}reboard(v)}
 function process(v,dt,t){nearModel(v);v.flare.visible=v.state!=='idle'&&v.state!=='return'&&Math.sin(t*14+v.index)>-.15;
  if(v.state==='idle')return;if(v.state==='return'){if(drive(v,dt)){v.state='idle';v.parked=true;v.responding=false;v.case=null;v.wait=v.stuck=0}else if((v.wait+=dt)>(v.siteId?v.travelLimit:45)){if(v.siteId){v.wait=0;plan(v,v.home)}else{v.state='idle';v.parked=true;v.responding=false;v.case=null;v.wait=v.stuck=0}}return}
  const m=v.case;if(!m||closed(m)){reboard(v);return}const target=getTarget(m);
@@ -197,10 +202,11 @@ function process(v,dt,t){nearModel(v);v.flare.visible=v.state!=='idle'&&v.state!
 const overlay=document.createElement('div');overlay.id='cityEmergencyOverlay';overlay.hidden=true;overlay.style.cssText='position:fixed;top:17%;left:50%;width:min(90vw,440px);transform:translateX(-50%);z-index:17;background:#080f18e6;border:1px solid #a83a4c;border-radius:12px;padding:10px 16px;color:#fff;text-align:center;pointer-events:none';document.body.append(overlay);
 const previousPlayer=()=>G.s.emergencyPlayer;
 function ensurePlayer(why){if(loaded!==store())sync();if(playerCase&&!closed(playerCase)&&all().includes(playerCase))return playerCase;
- const at=(G.car?.g||G.ride?.g||G.hero).position.clone();if(G.car)leave(true);if(G.ride)G.leaveRide?.();reportApparentDeath();
- // Existing hospital recovery remains a safe fallback for unreachable water or interiors.
- if(Math.abs(at.y-(G.landHeight?.(at.x,at.z)||0))>1.5||G.isWater?.(at.x,at.z)||G.interiorContext?.(at)){return restorePlayer(why,localClinic(at))}
- const m=makeCase('EMS',G.hero.position,'Unresponsive patient · identity unconfirmed',{actorId:'player',severity:'serious'});if(!m)return restorePlayer(why,localClinic(at));
+ const at=(G.car?.g||G.ride?.g||G.hero).position.clone(),wasAircraft=!!G.aircraft?.active,clinic=localClinic(at);if(G.aircraft?.active)G.aircraft.forceExit?.({silent:true});if(G.car)leave(true);if(G.ride)G.leaveRide?.();reportApparentDeath();
+ // Existing hospital recovery remains a safe fallback for unreachable water or interiors,
+ // but the destination is chosen using the actual incident position, even on a flight.
+ if(wasAircraft||Math.abs(at.y-(G.landHeight?.(at.x,at.z)||0))>1.5||G.isWater?.(at.x,at.z)||G.interiorContext?.(at)){return restorePlayer(why,clinic)}
+ const m=makeCase('EMS',G.hero.position,'Unresponsive patient · identity unconfirmed',{actorId:'player',severity:'serious'});if(!m)return restorePlayer(why,clinic);m.clinic=clinic;
  playerCase=m;G.s.emergencyPlayer={id:m.id,why,at:now};G.s.hp=0;G.heroDown=2;G.resetMovement?.();G.ragdoll?.launch?.(G.hero,{speed:2,seconds:2});G.hero.visible=true;overlay.hidden=false;overlay.textContent='WASTED · Emergency services called';save();return m
 }
 G.hospital=why=>ensurePlayer(why||'You were knocked out.');
@@ -209,11 +215,11 @@ G.worldDamage=(n,dmg,source,context)=>{const result=originals.worldDamage?.(n,dm
 function onExplosion(e){if(!valid(e.position))return;reportFire(e.position,145);for(const n of G.people||[]){if(!n.g?.parent||!n.down||n.g.visible===false||dist(n.g.position,e.position)>8||n.vehicle)continue;
  // City game rule: close-blast critical casualty can require coroner recovery;
  // ordinary knockouts elsewhere remain recoverable medical cases.
- if((n.hp??100)<=0&&dist(n.g.position,e.position)<2.5){n.emergencyFatal=true;if(n.emergencyCase){const prior=all().find(m=>m.id===n.emergencyCase);if(prior&&!closed(prior)){prior.severity='fatal';prior.service='Coroner';prior.label='Fatal casualty';for(const v of fleet)if(v.case===prior)reboard(v);prior.unit=null;prior.state='reviewed';record(prior,'reported','severity reviewed');continue}}}
+ if((n.hp??100)<=0&&dist(n.g.position,e.position)<2.5){G.injury?.markFatal?.(n);n.emergencyFatal=true;if(n.emergencyCase){const prior=all().find(m=>m.id===n.emergencyCase);if(prior&&!closed(prior)){prior.severity='fatal';prior.service='Coroner';prior.label='Fatal casualty';for(const v of fleet)if(v.case===prior)reboard(v);prior.unit=null;prior.state='reviewed';record(prior,'reported','severity reviewed');continue}}}
  reportInjury(n,{source:'explosion'})
  }}
 function sync(){const s=store();if(loaded===s)return;if(loaded){for(const v of fleet){clearCrew(v);v.case=null;v.stuck=v.wait=v.work=0;v.state='idle';v.water=v.capacity;v.parked=true;v.responding=false;v.g.position.set(v.home.x,G.landHeight?.(v.home.x,v.home.z)||0,v.home.z)}for(const fx of fireFX.values())fx.removeFromParent();fireFX.clear();activeCases.clear();playerCase=null}
- loaded=s;now=s.clock||0;for(const m of all())if(!closed(m)){if(m.state!=='admitted'||!m.admission){m.state='reported';m.unit=null;}if(m.actorId==='player'&&previousPlayer()?.id===m.id){playerCase=m;G.s.hp=0;G.heroDown=2}}
+ loaded=s;now=s.clock||0;for(const m of all())if(!closed(m)){if(m.state!=='admitted'||!m.admission){m.state='reported';m.unit=null;if(m.service!=='Fire')m.clinic=localClinic(m.position);}if(m.actorId==='player'&&previousPlayer()?.id===m.id){playerCase=m;G.s.hp=0;G.heroDown=2}}
 }
 function tick(dt,t){if(!G.playing||!G.traffic?.nearest)return;sync();now+=dt;store().clock=now;initFleet();
  if(!installed&&G.events?.on){installed=true;G.events.on('world-explosion',onExplosion)}
@@ -229,7 +235,7 @@ function tick(dt,t){if(!G.playing||!G.traffic?.nearest)return;sync();now+=dt;sto
  assign();for(const v of fleet)process(v,dt,t);
  if(playerCase&&!closed(playerCase)){G.s.hp=0;G.heroDown=Math.max(G.heroDown||0,1);G.resetMovement?.();const v=fleet.find(v=>v.case===playerCase);if(playerCase.state==='admitted'){G.hero.visible=true}else if(v?.carry){clearRagdoll(G.hero);G.hero.visible=false}else if(now-playerCase.createdAt>2.7){G.hero.rotation.x=-Math.PI/2;G.hero.position.y=(G.landHeight?.(G.hero.position.x,G.hero.position.z)||0)+.24}
   const text='WASTED · '+(playerCase.state==='admitted'?'Receiving care · '+destinationName(playerCase)+'':v?.state==='transport'?'Ambulance en route to hospital':v?.state==='carry'?'Crew loading you':v?.state==='treat'?'Medics are assisting':v?'Ambulance responding':'Waiting for EMS');if(overlay.textContent!==text)overlay.textContent=text;overlay.hidden=false;
-  if(playerCase.state!=='admitted'&&now-playerCase.createdAt>110){const m=playerCase;if(v)reboard(v);record(m,'expired','ambulance could not reach patient');playerCase=null;delete G.s.emergencyPlayer;G.hero.visible=true;G.hero.rotation.x=G.hero.rotation.z=0;G.heroDown=0;restorePlayer('Emergency recovery · ambulance route unavailable.',m.clinic);save()}
+  if(playerCase.state!=='admitted'&&now-playerCase.createdAt>110){const m=playerCase;if(v)reboard(v);record(m,'expired','ambulance could not reach patient');playerCase=null;delete G.s.emergencyPlayer;G.hero.visible=true;G.hero.rotation.x=G.hero.rotation.z=0;G.heroDown=0;restorePlayer('Emergency recovery · ambulance route unavailable.',m.clinic??localClinic(m.position));save()}
  }else overlay.hidden=true;
 }
 G.hooks.push(tick);

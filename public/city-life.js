@@ -1,15 +1,15 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=321';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=321';
-import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=321';
+import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=322';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=322';
+import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=322';
 import {taskFor,setTask,advanceTask,terminal,taskTarget} from './cardinal-actor-tasks.js?v=3';
-import './city-dialogue.js?v=321';
-import {weatherAt,sunlight} from './city-calendar.js?v=321';
-import {installLocalWeather} from './city-weather-local.js?v=321';
-import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=321';
-import {installVenueLife} from './city-venue-life.js?v=321';
-import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=321';
+import './city-dialogue.js?v=322';
+import {weatherAt,sunlight} from './city-calendar.js?v=322';
+import {installLocalWeather} from './city-weather-local.js?v=322';
+import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=322';
+import {installVenueLife} from './city-venue-life.js?v=322';
+import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=322';
 const rnd=(a,b)=>a+Math.random()*(b-a),ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
@@ -306,7 +306,7 @@ G.hooks.push((dt,t)=>{const w=weather(G.s.clock),h=hour(G.s.clock),wet=w==='rain
   recordLocation(n);walk(n.g,moving,t+n.speed);const q=Math.hypot(p.x-hero.x,p.z-hero.z);if(q<best){best=q;near=n}}
  if(near&&G.talk&&!G.car&&!G.ride){G.action={label:'Talk',run:()=>G.talk(near)}}});
 // All resident and generic street contacts use real identity-bound dialogue.
-G.talk=n=>{if(G.desertMystery?.isActor(n))return G.desertMystery.open();if(!n?.g?.parent)return;if(!Number.isInteger(n.rid)&&!G.population.bind(n))return;return G.dialogue?.openResident?.(n)};
+G.talk=n=>{if(n?.g?.parent&&!n.down&&!n.dead){const p=n.g.position,h=G.hero.position;n.g.rotation.y=Math.atan2(h.x-p.x,h.z-p.z);G.hero.rotation.y=Math.atan2(p.x-h.x,p.z-h.z)}if(G.desertMystery?.isActor(n))return G.desertMystery.open();if(!n?.g?.parent)return;if(!Number.isInteger(n.rid)&&!G.population.bind(n))return;return G.dialogue?.openResident?.(n)};
 if(window.__city)window.__city.npcs=npcs;
 G.people=[...npcs];
 // A real city event changes nearby residents' GOAP goals; distant residents keep their own schedule.

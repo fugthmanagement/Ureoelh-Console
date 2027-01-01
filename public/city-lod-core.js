@@ -1,8 +1,8 @@
 // Pure visual streaming policy. Never used for gameplay, collisions or actor planning.
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 export function exteriorVisualLimits(limits,pressure=0){
- const tier=clamp(Math.floor(pressure||0),0,3),near=[48,42,36,32][tier],mid=[115,102,90,78][tier],decor=[62,54,46,40][tier];
- return {near,mid,decor,drawMargin:[52,47,44,40][tier],warmMargin:[42,38,34,30][tier],detachMargin:[24,22,20,18][tier],holdMs:3600,extraChunks:[16,12,10,8][tier]};
+ const tier=clamp(Math.floor(pressure||0),0,3),near=[62,54,48,42][tier],mid=[138,122,108,92][tier],decor=[78,68,58,50][tier];
+ return {near,mid,decor,drawMargin:[64,56,50,46][tier],warmMargin:[46,42,38,34][tier],detachMargin:[24,22,20,18][tier],holdMs:3600,extraChunks:[16,12,10,8][tier]};
 }
 export function facadeVisualTier(distance,near,mid,previous){
  if(previous==='near'&&distance<=near+2.5)return 'near';
@@ -19,7 +19,7 @@ export function chunkVisualState({distance,view,cos,draw,prewarm,mode,attached,l
 }
 // Nearest contact tiles remain authoritative and mandatory; a small directional
 // bias and active tile grace prevent swapping / rebuilding at every boundary.
-export function rankVisualTiles(tiles,{focus,heading,active,radius,cap=20,contact=10,velocity=null}){
+export function rankVisualTiles(tiles,{focus,heading,active,radius,cap=20,contact=48,velocity=null}){
  const mandatory=[],candidates=[];
  for(const tile of tiles){const prior=active.has(tile.id),d=tile.d;if(d<contact){mandatory.push(tile);continue}if(d>radius&&(!prior||d>radius+16))continue;
   const cos=headingCos((tile.minX+tile.maxX)/2-focus.x,(tile.minZ+tile.maxZ)/2-focus.z,heading);

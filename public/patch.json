@@ -1,8 +1,14 @@
 {
-  "patch": "35.1",
-  "updated": "2026-12-31T14:42:25.712142Z",
+  "patch": "35.2",
+  "updated": "2027-01-01T14:02:13.476166Z",
   "branch": "main",
   "notes": [
+    "Maverick City 35.2: original quiet surface footstep pairs track actual gait and movement, not a repeating drumbeat; no idle/vehicle footsteps.",
+    "Velocity-based collision recoil/damage, shared pileup events and bounded driver waits, civilian safe fictional detours and danger reactions; nearby existing officers and regional EMS respond, local clinic and station recovery.",
+    "Player-centered nearby façade and actor detail, distant horizon scenery, exact heightfield highway surfaces/shoulders, bounded one-floor doorway warmup and incremental stairs/elevator destination loading.",
+    "Nine flyable game aircraft, runway acceleration, pitch controls, landing, hold-to-run, jump, eased character motion and contextual mobile control layout; stocking, cab and courier regression checks.",
+    "Contextual walk-to-cover and crouch, NPC reaction/facing cadence, persistent fatal deaths distinct from recoverable injuries, deliberate in-person game encounters and nonlethal hand pose options.",
+    "Shared bounded cinematic snapshot and replay primitives; phone-only reconstructed witness clips from local recorded event state, no world teleport or raw video. Simulated fenced cellular towers, coverage handoffs and evidence-limited approximate fictional case observations.",
     "Maverick City 35.1: wider player-centered 360-degree exterior LOD, velocity-based prewarming, bounded heightfield and prop loading, incremental terrain mesh and static batching, distant low-poly terrain and camera-facing tree cards.",
     "Online free roam: optional in-person local group encounters instead of automatic crew calls, live pause menu without pausing the shared world, level and player names above avatars. Online group encounters are locally simulated narrative activity.",
     "Maverick City 35.0: Ashen County now treats out-of-town arterials as faster highway roads with wider shoulders, route preference and smooth lane transitions; 11 remote junctions use unsignaled yield/merge reservations instead of traffic lights and crosswalks. Real town and city intersections retain stop signs and signals.",
@@ -413,9 +419,15 @@
       ]
     },
     "citybreakout": {
-      "version": 28,
-      "updated": "2026-12-31T14:42:25.712142Z",
+      "version": 29,
+      "updated": "2027-01-01T14:02:13.476166Z",
       "notes": [
+        "Maverick City 35.2: original quiet surface footstep pairs track actual gait and movement, not a repeating drumbeat; no idle/vehicle footsteps.",
+        "Velocity-based collision recoil/damage, shared pileup events and bounded driver waits, civilian safe fictional detours and danger reactions; nearby existing officers and regional EMS respond, local clinic and station recovery.",
+        "Player-centered nearby façade and actor detail, distant horizon scenery, exact heightfield highway surfaces/shoulders, bounded one-floor doorway warmup and incremental stairs/elevator destination loading.",
+        "Nine flyable game aircraft, runway acceleration, pitch controls, landing, hold-to-run, jump, eased character motion and contextual mobile control layout; stocking, cab and courier regression checks.",
+        "Contextual walk-to-cover and crouch, NPC reaction/facing cadence, persistent fatal deaths distinct from recoverable injuries, deliberate in-person game encounters and nonlethal hand pose options.",
+        "Shared bounded cinematic snapshot and replay primitives; phone-only reconstructed witness clips from local recorded event state, no world teleport or raw video. Simulated fenced cellular towers, coverage handoffs and evidence-limited approximate fictional case observations.",
         "Maverick City 35.1: wider player-centered 360-degree exterior LOD, velocity-based prewarming, bounded heightfield and prop loading, incremental terrain mesh and static batching, distant low-poly terrain and camera-facing tree cards.",
         "Online free roam: optional in-person local group encounters instead of automatic crew calls, live pause menu without pausing the shared world, level and player names above avatars. Online group encounters are locally simulated narrative activity.",
         "Maverick City 35.0: Ashen County now treats out-of-town arterials as faster highway roads with wider shoulders, route preference and smooth lane transitions; 11 remote junctions use unsignaled yield/merge reservations instead of traffic lights and crosswalks. Real town and city intersections retain stop signs and signals.",

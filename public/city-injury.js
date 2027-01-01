@@ -1,8 +1,9 @@
 // Unified, non-graphic fictional game hit/recovery state; all actual damage is
 // settled once through one balance rule. No real-world injury simulation.
 import * as T from './vendor/three.module.js';
-import {G,move,say} from './city3d.js?v=321';
-import {resolveGameImpact,normalizeRegion,cap} from './city-injury-core.js?v=321';
+import {G,move,say,save} from './city3d.js?v=322';
+import {resolveGameImpact,normalizeRegion,cap} from './city-injury-core.js?v=322';
+import {gameFatal} from './city-interactions-core.js?v=322';
 const active=new Map(),drivers=new Map(),glints=[];let saveRef=G.s,heroSerial=0,screenFlash=0;
 const flashHUD=document.createElement('div');flashHUD.id='cityHitFeedback';flashHUD.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;border:5px solid #f5bd73;opacity:0;box-shadow:inset 0 0 17px #edb06088';document.body.append(flashHUD);
 let impactTexture=null;function tex(){if(!impactTexture){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(32,32,15,0,Math.PI*2);x.stroke();for(let i=0;i<6;i++){const a=i*Math.PI/3;x.beginPath();x.moveTo(32+Math.cos(a)*20,32+Math.sin(a)*20);x.lineTo(32+Math.cos(a)*28,32+Math.sin(a)*28);x.stroke()}impactTexture=new T.CanvasTexture(c)}return impactTexture}
@@ -28,24 +29,30 @@ function event(n,ctx,result,down){const target=n===G.hero?'player':n.rid??n.reco
  if(n!==G.hero&&down)G.events?.emit?.('npc-injury',{...e,actorId:target,sourceActorId:actorId});
 }
 function damagePlayer(amount,ctx={}){if(G.s.settings?.mods?.godMode||G.emergencyServices?.playerWaiting||G.s.hp<=0)return false;
- const scale=cap(Number(G.gameBuffs?.damageScale?.()??1)||0,0,2),g=G.hero,old=state(g),result=resolveGameImpact({hp:G.s.hp??100,armor:G.s.armor??0,amount,scale,region:ctx.region,priorMovement:old?.movement,kinetic:!!ctx.kinetic,canFall:!G.car&&!G.ride&&!G.swim&&!G.cine});
+ const scale=cap(Number(G.gameBuffs?.damageScale?.()??1)||0,0,2),g=G.hero,old=state(g),result=resolveGameImpact({hp:G.s.hp??100,armor:G.s.armor??0,amount,scale,region:ctx.region,priorMovement:old?.movement,kinetic:!!ctx.kinetic,nonlethal:!!ctx.nonlethal,canFall:!G.car&&!G.ride&&!G.swim&&!G.cine});
  if(!result.accepted)return false;G.s.hp=result.hp;G.s.armor=result.armor;heroSerial++;
  react(g,result,ctx.from);event(g,ctx,result,result.down>0);
  if(result.hp<=0){G.hospital?.(ctx.message||'You were knocked out.');return result}
  if(result.down&&!G.car&&!G.ride&&!G.swim&&!G.cine){const at=ctx.from||posSource(),yaw=ctx.yaw??Math.atan2(g.position.x-at.x,g.position.z-at.z);G.ragdoll?.launch?.(g,{speed:result.force,yaw,seconds:result.down})}
  return result
 }
+function markFatal(n){
+ if(!n?.g)return false;n.dead=true;n.emergencyFatal=true;n.hp=0;n.angry=false;n.calling=false;n.down=Math.max(n.down||0,8);if(n.owner){n.owner.dead=true;n.owner.hp=0}
+ const id=n.rid??n.record?.id??n.g.userData?.residentId;if(Number.isInteger(id)&&G.population?.records?.[id]){const mem=G.population.memory(id);if(!mem.deceased){mem.deceased=true;mem.deceasedAt=Number(G.s.clock)||0;mem.location=point(n.g);save()}}
+ return true
+}
 function damageNPC(n,amount,ctx={}){const grounded=ctx.action==='stomp'&&n?.down>0&&n.hp>0&&!n.emergencyCase&&!n.vehicle;if(!validActor(n)||n.down>0&&!grounded||n.emergencyCase&&n.hp<=0)return false;
  const g=n.g,old=state(n),source=ctx.source||'world',armor=n.armor??g.userData.cityArmor??((n.cop||n.record?.role==='police')?30:0),owner=n.owner;
- const result=resolveGameImpact({hp:n.hp??100,armor,amount,region:ctx.region,priorMovement:old?.movement,kinetic:ctx.kinetic,canFall:!grounded&&!(owner&&typeof owner.down==='boolean')});
+ const result=resolveGameImpact({hp:n.hp??100,armor,amount,region:ctx.region,priorMovement:old?.movement,kinetic:ctx.kinetic,nonlethal:!!ctx.nonlethal,canFall:!grounded&&!(owner&&typeof owner.down==='boolean')});
  if(!result.accepted)return false;n.hp=result.hp;n.armor=g.userData.cityArmor=result.armor;n.damageSource=source;n.damageActorId=ctx.actorId??(source==='player'?'player':null);n.hitFlash=.23;n.callInterrupted=true;n.replanPending=true;
+ if(gameFatal(result.hp,ctx))markFatal(n);
  const from=ctx.from||posSource(),p=world(g),yaw=Math.atan2(p.x-from.x,p.z-from.z);
  if(grounded){n.down=Math.max(n.down||0,result.down||.75);event(n,ctx,result,true);return result}
  react(n,result,from);if(source==='player'&&Number.isInteger(n.rid))G.population?.remember?.(n.rid,'player-contact',-6);
  if(n.vehicle){const c=n.vehicle;if(c.kind?.bike&&result.down&&G.vehiclePhysics?.ejectBike?.(c,9,yaw,{damage:false})){
    // Reuse the existing living rider, not a duplicate spawned body. Health
    // belongs to the hit transaction; the visual ejection does not subtract it.
-   const rider=(G.people||[]).find(o=>o.g===g)||n;rider.vehicle=null;rider.hp=result.hp;rider.armor=n.armor;rider.damageSource=source;rider.damageActorId=n.damageActorId;rider.down=Math.max(rider.down||0,result.down);n.vehicle=null;n.down=rider.down;react(rider,result,from);event(rider,ctx,result,true);return result
+   const rider=(G.people||[]).find(o=>o.g===g)||n;rider.vehicle=null;rider.hp=result.hp;rider.armor=n.armor;rider.damageSource=source;rider.damageActorId=n.damageActorId;rider.down=Math.max(rider.down||0,result.down);if(n.dead)markFatal(rider);n.vehicle=null;n.down=rider.down;react(rider,result,from);event(rider,ctx,result,true);return result
   }
   n.angry=false;if(result.down){const prior=c.parked;n.down=result.down;c.v=c.roll=0;c.parked=true;c.driverDisabled=true;if(result.hp>0)drivers.set(c,{n,prior,left:result.down})}else c.policeHold=Math.max(c.policeHold||0,result.stagger);
   event(n,ctx,result,!!n.down);return result
@@ -67,5 +74,5 @@ function tick(dt){screenFlash=Math.max(0,screenFlash-dt);flashHUD.style.opacity=
   if(!s.movement&&!s.stagger&&!a.down&&!(g===G.hero&&G.heroDown))clear(g)
  }
 }
-G.injury={damagePlayer,damageNPC,moveScale,clear,react,flash,state:a=>{const s=state(a);return s?{region:s.region,movement:s.movement,stagger:s.stagger}:null},get heroSerial(){return heroSerial}};
+G.injury={damagePlayer,damageNPC,markFatal,moveScale,clear,react,flash,state:a=>{const s=state(a);return s?{region:s.region,movement:s.movement,stagger:s.stagger}:null},get heroSerial(){return heroSerial}};
 G.hooks.push(dt=>{if(G.playing)tick(dt)});

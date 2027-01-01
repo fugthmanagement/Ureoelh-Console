@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import {adjacentSpot,approachInput,turnCharacter,actionBeat} from '../public/city-cover-core.js';
+import {makeH7,tickH7} from '../public/city-h7.js';
+const p={x:0,z:0,y:0};const solid=(x,z)=>Math.abs(x-2)<.7&&Math.abs(z)<1.5;const clear=q=>!solid(q.x,q.z);
+const spot=adjacentSpot(p,solid,clear);assert.ok(spot);assert.ok(clear(spot));assert.equal(adjacentSpot(p,()=>false,()=>true),null);assert.equal(adjacentSpot(p,solid,()=>false),null);assert.equal(approachInput(p,spot,true),null);assert.equal(approachInput(spot,spot).arrived,true);
+let yaw=Math.PI,readyState={},result;for(let i=0;i<5;i++){const t=turnCharacter(yaw,p,{x:0,z:4},.1);yaw=t.yaw;result=actionBeat(readyState,t.aligned,.1,{random:()=>0});assert.equal(result.fire,false)}for(let i=0;i<18&&!result?.fire;i++){const t=turnCharacter(yaw,p,{x:0,z:4},.1);yaw=t.yaw;result=actionBeat(readyState,t.aligned,.1,{random:()=>0})}assert.equal(result.fire,true);assert.equal(actionBeat(readyState,true,.1,{random:()=>0}).fire,false);
+const hero=makeH7('#333',{hero:true}),headY=hero.h7.head.position.y;hero.userData.coverCrouch=true;for(let i=0;i<25;i++)tickH7(hero,i*.05,.05,{hero:true});assert.ok(hero.h7.head.position.y<headY-.27);assert.ok(hero.h7.legs[0].knee.rotation.x>1);assert.equal(hero.position.y,0);hero.userData.coverCrouch=false;for(let i=0;i<25;i++)tickH7(hero,2+i*.05,.05,{hero:true});assert.ok(Math.abs(hero.h7.head.position.y-headY)<.02);
+console.log('PASS contextual nearby geometry, bounded approach and cancellation, virtual action alignment/recovery, articulated crouch and restoration');
