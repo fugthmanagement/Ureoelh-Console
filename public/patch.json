@@ -1,8 +1,9 @@
 {
-  "patch": "36.0",
-  "updated": "2027-01-01T23:38:39.720470+00:00",
+  "patch": "36.1",
+  "updated": "2027-01-01T23:49:45.360413+00:00",
   "branch": "main",
   "notes": [
+    "36.1: Seven new genuine human recordings finish all 26 English alphabet example words and add trees, flowers, ducks and stars for story discoveries. 316 recordings now included offline.",
     "36.0: Micah’s Baby Console is a separate, rebuilt learning experience with a new Bounce Garden, ten redesigned discovery activities, twenty Micah & Friends mini-games, creative studio improvements, and bundled human-recorded A–Z, 0–100, shapes, colors and vocabulary. No browser speech synthesis.",
     "35.10: Vector Strike retains the original competitive operations interface; learning experiences belong to Micah’s separate children’s console.",
     "Vector Strike 35.8: clean touch HUD with large fire button, contextual interactions and compact KIT/SUPPORT drawers; actual loading progress and direct headquarters readiness.",
@@ -642,9 +643,10 @@
       ]
     },
     "kids": {
-      "version": 2,
-      "updated": "2027-01-01T23:29:00.555589+00:00",
+      "version": 3,
+      "updated": "2027-01-01T23:49:45.360413+00:00",
       "notes": [
+        "36.1: Seven new genuine human recordings finish all 26 English alphabet example words and add trees, flowers, ducks and stars for story discoveries. 316 recordings now included offline.",
         "Micah’s Baby Console: standalone three-dimensional Bounce Garden with camera-facing letters, counting to 100, eight shapes, bouncy and shy friends, calm mode and touch controls.",
         "Ten redesigned interactive learning activities and twenty rebuilt Micah & Friends mini-games, discovery areas, collectible stickers, story discoveries and finger painting.",
         "Human-recorded speech bundled for offline play; no Chrome speech or generated narration."

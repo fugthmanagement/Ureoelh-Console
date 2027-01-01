@@ -1,7 +1,7 @@
 {
- "version": "36.0+9e5dc8a637a4",
- "count": 2811,
- "bytes": 271835083,
+ "version": "36.1+d229f4b7750f",
+ "count": 2818,
+ "bytes": 271887901,
  "files": [
   {
    "path": "CREDITS.json",
@@ -11275,8 +11275,8 @@
   },
   {
    "path": "kid-audio/CREDITS.md",
-   "size": 69626,
-   "sha256": "b0f3b68a53ee8fa533cbf0a2cc886c73e75841ec4527815f43bb619f87330895"
+   "size": 70877,
+   "sha256": "c6aefefbb52510ab0a2a7a49c07e134c46872c44ee45ddaba82aaea9ff042375"
   },
   {
    "path": "kid-audio/README.md",
@@ -11285,8 +11285,8 @@
   },
   {
    "path": "kid-audio/credits.json",
-   "size": 379768,
-   "sha256": "0d4b9ad0ff7664da8d354e9ec95de0844187c46b63cb62c9ec48a42ef9bee0db"
+   "size": 387945,
+   "sha256": "03e8bf8e53299d97c3b4af10b465cf2c490238bcb915f612f401a4f95f1ba2e5"
   },
   {
    "path": "kid-audio/es-number-0.mp3",
@@ -11590,8 +11590,8 @@
   },
   {
    "path": "kid-audio/manifest.json",
-   "size": 20391,
-   "sha256": "2fa66e56fdb5985d396d4584fe63810af70efb67080d705ec75cb5614b146144"
+   "size": 20664,
+   "sha256": "ba69017b6c00dd24fab382c7ff5bf7b3ae587eee5125fd321535f085ea6d0ecd"
   },
   {
    "path": "kid-audio/number-0.mp3",
@@ -12324,6 +12324,11 @@
    "sha256": "aab8fd6089db8282947ee5e84e4a30eb5786564ea86bd85822205cee50fd452f"
   },
   {
+   "path": "kid-audio/word-ducks.mp3",
+   "size": 5244,
+   "sha256": "94f47e99c30d0357d58f9d68180b662dc1adb1c9542a399286996a12d048b0e3"
+  },
+  {
    "path": "kid-audio/word-ear.mp3",
    "size": 4299,
    "sha256": "b36714e6fc3f2e5994700b3688612663dd37a4fd59956e489b18985fbd6af056"
@@ -12377,6 +12382,11 @@
    "path": "kid-audio/word-flower.mp3",
    "size": 5915,
    "sha256": "b366d693273e4cca715e8340385e1c832e78ed1a5b604c6b18ff34b759e461de"
+  },
+  {
+   "path": "kid-audio/word-flowers.mp3",
+   "size": 6501,
+   "sha256": "c3223b7034407c9b4805f9823c08bf3813d8a9bf4b84fd85b47e27ce270508d2"
   },
   {
    "path": "kid-audio/word-foot.mp3",
@@ -12754,6 +12764,11 @@
    "sha256": "6ea50e715179b46e31d05911d23153d7e5b9d372cfe7368765ae8386f92e8a66"
   },
   {
+   "path": "kid-audio/word-stars.mp3",
+   "size": 5714,
+   "sha256": "75476cd02a34c5f8fbbc9d9e273e12036e760b347586aa3d7843ce6589d13d20"
+  },
+  {
    "path": "kid-audio/word-start.mp3",
    "size": 7175,
    "sha256": "61d080fb3afa43dfc589d8ed943bc8f716833661409cfdadff4c0d69903944e6"
@@ -12819,6 +12834,11 @@
    "sha256": "196e0c9121376371ca4ce5e7ad79c3816cc4dd3b8763170ef3ade55f13fd2f67"
   },
   {
+   "path": "kid-audio/word-trees.mp3",
+   "size": 6027,
+   "sha256": "920ea2dcd2c62e0ddc90498c8d4f98d76a7df1878866e5732e83b170b73363b6"
+  },
+  {
    "path": "kid-audio/word-triangle.mp3",
    "size": 6033,
    "sha256": "bd84a47bf19035f1e7d5836a4d659babb25df0c3c194c391c0283f0c3b4fe5a2"
@@ -12827,6 +12847,16 @@
    "path": "kid-audio/word-turn.mp3",
    "size": 5607,
    "sha256": "97e956e5f3dbb5d664a3c12ddf81ecbd5d134b76ea057e6e7fd09cbbfe91e5ee"
+  },
+  {
+   "path": "kid-audio/word-umbrella.mp3",
+   "size": 6033,
+   "sha256": "1afc37cf65d1126b2743dd715c0f000c97362f29716f7485ea0f385e72b58b12"
+  },
+  {
+   "path": "kid-audio/word-van.mp3",
+   "size": 6493,
+   "sha256": "0deef468e18e75758392368c50ebd97c4a0bde883c652186b4580cf1b8f7768c"
   },
   {
    "path": "kid-audio/word-walk.mp3",
@@ -12852,6 +12882,11 @@
    "path": "kid-audio/word-wonderful.mp3",
    "size": 7179,
    "sha256": "17d7066b33c032c61b244c16c16100811dee4869a2155ebb5f23800de25e334a"
+  },
+  {
+   "path": "kid-audio/word-xylophone.mp3",
+   "size": 6505,
+   "sha256": "2ba3a429c7356b40a3675705381d2c73c4581216a57bccbbd9c0bf325d95d33f"
   },
   {
    "path": "kid-audio/word-yellow.mp3",
@@ -13385,8 +13420,8 @@
   },
   {
    "path": "patch.json",
-   "size": 106506,
-   "sha256": "c9f6f553ba86dc0baa6400e3bbe145a556d9f78c2f1bbbe07dbb5d8d2e62f02c"
+   "size": 106896,
+   "sha256": "69d25ab066362a93100712c2107ddfc91443accd096b2f2d36603224f1e27df2"
   },
   {
    "path": "pc-controls.js",
@@ -13615,8 +13650,8 @@
   },
   {
    "path": "sw.js",
-   "size": 44090,
-   "sha256": "d25e7c145270ed8d3c05691ee9dce47a9aaeadf63d184885f4adaa87387b27fc"
+   "size": 44300,
+   "sha256": "b91a45e619c6cb6a2cdcf54651633bd30b7b074cc3fec950b46df58f582f9874"
   },
   {
    "path": "thumbs/blocks.svg",

@@ -625,6 +625,20 @@ Recorder: Vealhurl — [File:LL-Q1860 (eng)-Vealhurl-oval.wav](https://commons.w
 - Dvortygirl — [File:En-us-nest.ogg](https://commons.wikimedia.org/wiki/File:En-us-nest.ogg) — [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
 ## word-rainbow.mp3
 - Dvortygirl — [File:En-us-rainbow.ogg](https://commons.wikimedia.org/wiki/File:En-us-rainbow.ogg) — [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
+## word-umbrella.mp3
+- Dvortygirl — [File:En-us-umbrella.ogg](https://commons.wikimedia.org/wiki/File:En-us-umbrella.ogg) — [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
+## word-van.mp3
+- Dvortygirl — [File:En-us-van.ogg](https://commons.wikimedia.org/wiki/File:En-us-van.ogg) — [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
+## word-xylophone.mp3
+- Dvortygirl — [File:En-us-xylophone.ogg](https://commons.wikimedia.org/wiki/File:En-us-xylophone.ogg) — [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
+## word-trees.mp3
+- Dvortygirl — [File:En-us-trees.ogg](https://commons.wikimedia.org/wiki/File:En-us-trees.ogg) — [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
+## word-flowers.mp3
+- Dvortygirl — [File:En-us-flowers.ogg](https://commons.wikimedia.org/wiki/File:En-us-flowers.ogg) — [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
+## word-ducks.mp3
+- Dvortygirl — [File:En-us-ducks.ogg](https://commons.wikimedia.org/wiki/File:En-us-ducks.ogg) — [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
+## word-stars.mp3
+- Dvortygirl — [File:En-us-stars.ogg](https://commons.wikimedia.org/wiki/File:En-us-stars.ogg) — [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
 
 ## Coverage gaps
-en-US|umbrella, en-US|van, en-US|whale, en-US|xylophone, en-US|yo-yo, en-US|zebra
+en-US|whale, en-US|yo-yo, en-US|zebra

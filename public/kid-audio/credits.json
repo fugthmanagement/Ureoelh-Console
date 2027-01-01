@@ -7457,13 +7457,185 @@
       "peak_dbfs": -11.94,
       "sha256": "3d57c7029076c57b93621a14f76f1dec29334f92bbc9e274d419c6ba178478bf",
       "bytes": 5404
+    },
+    {
+      "file": "word-umbrella.mp3",
+      "symbol": "umbrella",
+      "creator": "Dvortygirl",
+      "source": "https://commons.wikimedia.org/wiki/File:En-us-umbrella.ogg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sources": [
+        {
+          "creator": "Dvortygirl",
+          "source": "https://commons.wikimedia.org/wiki/File:En-us-umbrella.ogg",
+          "source_audio": "https://upload.wikimedia.org/wikipedia/commons/8/8a/En-us-umbrella.ogg",
+          "license": "CC BY-SA 3.0",
+          "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "source_sha1": "a85516fcde5831950534eb03d722e45dc1334621",
+          "source_file": "File:En-us-umbrella.ogg",
+          "description": "Pronunciation of the term in US English"
+        }
+      ],
+      "changes": "Human speech trimmed, quiet padding, level normalized, mono MP3; multiword clips join distinct human recordings without synthesized speech.",
+      "duration_seconds": 0.873,
+      "peak_dbfs": -14.77,
+      "sha256": "1afc37cf65d1126b2743dd715c0f000c97362f29716f7485ea0f385e72b58b12",
+      "bytes": 6033
+    },
+    {
+      "file": "word-van.mp3",
+      "symbol": "van",
+      "creator": "Dvortygirl",
+      "source": "https://commons.wikimedia.org/wiki/File:En-us-van.ogg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sources": [
+        {
+          "creator": "Dvortygirl",
+          "source": "https://commons.wikimedia.org/wiki/File:En-us-van.ogg",
+          "source_audio": "https://upload.wikimedia.org/wikipedia/commons/0/0a/En-us-van.ogg",
+          "license": "CC BY-SA 3.0",
+          "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "source_sha1": "44699baeb1406435b026984d773bbc5a5d35e566",
+          "source_file": "File:En-us-van.ogg",
+          "description": "Audio pronunciation of the term 'van' in United States English."
+        }
+      ],
+      "changes": "Human speech trimmed, quiet padding, level normalized, mono MP3; multiword clips join distinct human recordings without synthesized speech.",
+      "duration_seconds": 0.943,
+      "peak_dbfs": -11.73,
+      "sha256": "0deef468e18e75758392368c50ebd97c4a0bde883c652186b4580cf1b8f7768c",
+      "bytes": 6493
+    },
+    {
+      "file": "word-xylophone.mp3",
+      "symbol": "xylophone",
+      "creator": "Dvortygirl",
+      "source": "https://commons.wikimedia.org/wiki/File:En-us-xylophone.ogg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sources": [
+        {
+          "creator": "Dvortygirl",
+          "source": "https://commons.wikimedia.org/wiki/File:En-us-xylophone.ogg",
+          "source_audio": "https://upload.wikimedia.org/wikipedia/commons/3/37/En-us-xylophone.ogg",
+          "license": "CC BY-SA 3.0",
+          "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "source_sha1": "38766e9ec44aec7117f7990c9e319f083aafcc4c",
+          "source_file": "File:En-us-xylophone.ogg",
+          "description": "Audio pronunciation of the term 'xylophone' in United States English."
+        }
+      ],
+      "changes": "Human speech trimmed, quiet padding, level normalized, mono MP3; multiword clips join distinct human recordings without synthesized speech.",
+      "duration_seconds": 0.943,
+      "peak_dbfs": -9.69,
+      "sha256": "2ba3a429c7356b40a3675705381d2c73c4581216a57bccbbd9c0bf325d95d33f",
+      "bytes": 6505
+    },
+    {
+      "file": "word-trees.mp3",
+      "symbol": "trees",
+      "creator": "Dvortygirl",
+      "source": "https://commons.wikimedia.org/wiki/File:En-us-trees.ogg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sources": [
+        {
+          "creator": "Dvortygirl",
+          "source": "https://commons.wikimedia.org/wiki/File:En-us-trees.ogg",
+          "source_audio": "https://upload.wikimedia.org/wikipedia/commons/2/23/En-us-trees.ogg",
+          "license": "CC BY-SA 3.0",
+          "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "source_sha1": "28b042301f1037c1abafca379740da8e155cbd82",
+          "source_file": "File:En-us-trees.ogg",
+          "description": "Pronunciation of the term in US English"
+        }
+      ],
+      "changes": "Human speech trimmed, quiet padding, level normalized, mono MP3; multiword clips join distinct human recordings without synthesized speech.",
+      "duration_seconds": 0.873,
+      "peak_dbfs": -15.3,
+      "sha256": "920ea2dcd2c62e0ddc90498c8d4f98d76a7df1878866e5732e83b170b73363b6",
+      "bytes": 6027
+    },
+    {
+      "file": "word-flowers.mp3",
+      "symbol": "flowers",
+      "creator": "Dvortygirl",
+      "source": "https://commons.wikimedia.org/wiki/File:En-us-flowers.ogg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sources": [
+        {
+          "creator": "Dvortygirl",
+          "source": "https://commons.wikimedia.org/wiki/File:En-us-flowers.ogg",
+          "source_audio": "https://upload.wikimedia.org/wikipedia/commons/c/ca/En-us-flowers.ogg",
+          "license": "CC BY-SA 3.0",
+          "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "source_sha1": "f19677f64f7e96a6182108a7a365c89fe1e84c07",
+          "source_file": "File:En-us-flowers.ogg",
+          "description": "Pronunciation of the term in US English"
+        }
+      ],
+      "changes": "Human speech trimmed, quiet padding, level normalized, mono MP3; multiword clips join distinct human recordings without synthesized speech.",
+      "duration_seconds": 0.953,
+      "peak_dbfs": -11.02,
+      "sha256": "c3223b7034407c9b4805f9823c08bf3813d8a9bf4b84fd85b47e27ce270508d2",
+      "bytes": 6501
+    },
+    {
+      "file": "word-ducks.mp3",
+      "symbol": "ducks",
+      "creator": "Dvortygirl",
+      "source": "https://commons.wikimedia.org/wiki/File:En-us-ducks.ogg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sources": [
+        {
+          "creator": "Dvortygirl",
+          "source": "https://commons.wikimedia.org/wiki/File:En-us-ducks.ogg",
+          "source_audio": "https://upload.wikimedia.org/wikipedia/commons/1/10/En-us-ducks.ogg",
+          "license": "CC BY-SA 3.0",
+          "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "source_sha1": "f3841524649b95d67b01a20573a21a7826c2bb8d",
+          "source_file": "File:En-us-ducks.ogg",
+          "description": "Pronunciation of the term in US English"
+        }
+      ],
+      "changes": "Human speech trimmed, quiet padding, level normalized, mono MP3; multiword clips join distinct human recordings without synthesized speech.",
+      "duration_seconds": 0.744,
+      "peak_dbfs": -11.57,
+      "sha256": "94f47e99c30d0357d58f9d68180b662dc1adb1c9542a399286996a12d048b0e3",
+      "bytes": 5244
+    },
+    {
+      "file": "word-stars.mp3",
+      "symbol": "stars",
+      "creator": "Dvortygirl",
+      "source": "https://commons.wikimedia.org/wiki/File:En-us-stars.ogg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sources": [
+        {
+          "creator": "Dvortygirl",
+          "source": "https://commons.wikimedia.org/wiki/File:En-us-stars.ogg",
+          "source_audio": "https://upload.wikimedia.org/wikipedia/commons/6/60/En-us-stars.ogg",
+          "license": "CC BY-SA 3.0",
+          "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "source_sha1": "38ac891e03e08620fa5401346defba6a4b5dbf9a",
+          "source_file": "File:En-us-stars.ogg",
+          "description": "Audio pronunciation of the term 'stars' in United States English."
+        }
+      ],
+      "changes": "Human speech trimmed, quiet padding, level normalized, mono MP3; multiword clips join distinct human recordings without synthesized speech.",
+      "duration_seconds": 0.833,
+      "peak_dbfs": -9.07,
+      "sha256": "75476cd02a34c5f8fbbc9d9e273e12036e760b347586aa3d7843ce6589d13d20",
+      "bytes": 5714
     }
   ],
   "missing": [
-    "en-US|umbrella",
-    "en-US|van",
     "en-US|whale",
-    "en-US|xylophone",
     "en-US|yo-yo",
     "en-US|zebra"
   ]
