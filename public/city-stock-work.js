@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
-import {G,save,say,panel} from './city3d.js?v=324';
-import {stockGroups,inventory,receive,beginStock,takeBox,returnBox,placeBox} from './city-stock-core.js?v=324';
+import {G,save,say,panel} from './city3d.js?v=325';
+import {stockGroups,inventory,receive,beginStock,takeBox,returnBox,placeBox} from './city-stock-core.js?v=325';
 const geo=new T.BoxGeometry(1,1,1),mats=new Map(),v=new T.Vector3(),blue='#77d9fd',colors=['#d5a052','#b16549','#4d938b'];
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.85}));return mats.get(c)};
 const box=(g,c,x,y,z,w,h,d)=>{const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m};

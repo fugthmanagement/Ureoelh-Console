@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {cabState,cabOffer,cabQuote,settleCab} from '../public/city-cab-work-core.js?v=324';
+import {cabState,cabOffer,cabQuote,settleCab} from '../public/city-cab-work-core.js?v=325';
 const s={cash:20,clock:10},m={cash:35},r={id:19,cash:12,traits:{social:.9}};
 assert(!cabOffer(s));assert(!cabOffer(s));assert(cabOffer(s));assert(!cabOffer(s));
 assert.equal(cabQuote(120),18);assert.equal(cabQuote(0),8);

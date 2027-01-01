@@ -1,8 +1,8 @@
 // Original coastal ferry and three streamed piers. No real transport data.
 import * as T from './vendor/three.module.js';
-import {G,panel,say,save,landHeight} from './city3d.js?v=324';
-import {travelRestricted} from './city-airport-core.js?v=324';
-import {DOCKS,getDock,ferryRoute,pathPosition,ferryPose,startFerry,advanceFerry} from './city-ferry-core.js?v=324';
+import {G,panel,say,save,landHeight} from './city3d.js?v=325';
+import {travelRestricted} from './city-airport-core.js?v=325';
+import {DOCKS,getDock,ferryRoute,pathPosition,ferryPose,startFerry,advanceFerry} from './city-ferry-core.js?v=325';
 const W=-.72,mat=new Map(),geo=new T.BoxGeometry(1,1,1);
 const box=(group,c,x,y,z,w,h,d)=>{if(!mat.has(c))mat.set(c,new T.MeshStandardMaterial({color:c,roughness:.82}));const m=new T.Mesh(geo,mat.get(c));m.scale.set(w,h,d);m.position.set(x,y,z);group.add(m);return m};
 function pier(d){const g=new T.Group(),a=d.land,b=d.moor,len=Math.abs(b.z-a.z),center=(a.z+b.z)/2;g.name=d.name;box(g,'#77604d',a.x,.18,center,3.8,.26,len+2);for(let i=0;i<=len;i+=5){const z=a.z+Math.sign(b.z-a.z)*i;for(const side of [-1,1]){box(g,'#534a40',a.x+side*1.75,-1.6,z,.19,3.4,.19);if(i<len)box(g,'#d1b18c',a.x+side*1.7,.7,z,.12,.8,.12)}}box(g,'#687b83',a.x+5,1.75,a.z-2,5,.24,4.8);for(const side of [-1,1])box(g,'#61747b',a.x+5+side*2.2,.89,a.z-2,.16,1.75,.16);box(g,'#ddd1bb',a.x+5,.54,a.z-2,3,.8,.6);return g}

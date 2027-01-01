@@ -1,13 +1,13 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=324';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=324';
-import {cars} from './city-cars.js?v=324';
-import {attachBathroom,attachMirror} from './city-fixtures.js?v=324';
-import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=324';
-import {installFittingPreview} from './city-fitting-preview.js?v=324';
-import {isPhone} from './city-device-core.js?v=324';
-import {installStoreRooms} from './city-store-rooms.js?v=324';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=325';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=325';
+import {cars} from './city-cars.js?v=325';
+import {attachBathroom,attachMirror} from './city-fixtures.js?v=325';
+import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=325';
+import {installFittingPreview} from './city-fitting-preview.js?v=325';
+import {isPhone} from './city-device-core.js?v=325';
+import {installStoreRooms} from './city-store-rooms.js?v=325';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];

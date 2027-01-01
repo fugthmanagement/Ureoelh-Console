@@ -1,5 +1,5 @@
 // Fictional custody simulation. All times are game-calendar units, not real legal sentencing.
-import {CLOCK_DAY,calendarAt} from './city-calendar.js?v=324';
+import {CLOCK_DAY,calendarAt} from './city-calendar.js?v=325';
 import {plan} from './goap.js';
 export function createPrisonBlueprint({id,name,x,z,road=[],access={x:x+62,z},floors=3,w=116,d=100,county='ashen',island=false}={}){if(!id||!name||!Number.isFinite(x+z))throw Error('Invalid prison site');floors=Math.max(2,Math.min(4,Math.round(floors)||3));return Object.freeze({id,name,x,z,w,d,county,island,scaleX:w/116,scaleZ:d/100,access:Object.freeze({...access}),road:Object.freeze(road.map(p=>Object.freeze([...p]))),blocks:Object.freeze([{id:'men',name:'Men’s residential block',x:-32,z:-7,w:28,d:60,floors},{id:'women',name:'Women’s residential block',x:32,z:-7,w:28,d:60,floors},{id:'services',name:'Cafeteria & services',x:0,z:34,w:46,d:22,floors:1}].map(Object.freeze))})}
 export const PRISON=createPrisonBlueprint({id:'ashen-correctional',name:'Ashen County Correctional Center',x:-700,z:-945,road:[[-550,-945],[-638,-945]]});

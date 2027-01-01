@@ -1,10 +1,10 @@
 // Per-intersection adaptive traffic and shared road routing. No global synchronized light.
 import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {G} from './city3d.js?v=324';
-import {equipSiren,setSiren,activeSiren,audibleSignal,responseSiren} from './city-siren-core.js?v=324';
-import {roadProfile,junctionPolicy,legitimateWait,recoveryCandidates,ashenPoint} from './city-road-policy.js?v=324';
-import {driverMood,noteDriverFrustration} from './city-driver-mood-core.js?v=324';
+import {G} from './city3d.js?v=325';
+import {equipSiren,setSiren,activeSiren,audibleSignal,responseSiren} from './city-siren-core.js?v=325';
+import {roadProfile,junctionPolicy,legitimateWait,recoveryCandidates,ashenPoint} from './city-road-policy.js?v=325';
+import {driverMood,noteDriverFrustration} from './city-driver-mood-core.js?v=325';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const key=p=>p.x+','+p.z;
 const CORE=Array.from({length:8},(_,i)=>-154+44*i);
@@ -19,11 +19,23 @@ function net(){const source=G.roadNetwork;if(cache?.source===source&&cache&&cach
  const dict=new Map(n.nodes.map(p=>[key(p),{x:p.x,z:p.z}])),links=new Map([...dict.keys()].map(k=>[k,[]]));
  const resolve=p=>typeof p==='string'||typeof p==='number'?n.nodes.find(q=>q.id===p||key(q)===p):p;
  const edges=[];for(const e of n.edges){const a=resolve(e.a??e.from??e[0]),b=resolve(e.b??e.to??e[1]);if(!a||!b||!links.has(key(a))||!links.has(key(b)))continue;edges.push([a,b]);links.get(key(a)).push(b);links.get(key(b)).push(a)}
- cache={source,nodes:[...dict.values()],dict,links,edges,edgeClear:new Map(),roadCosts:new Map(),geometryCount:G.buildings?.length||0};return cache}
+ // A plain spatial index stores road segments once, not one long traversal per vehicle.
+ const roadIndex=new Map(),edgeOrder=new Map();for(let i=0;i<edges.length;i++){const e=edges[i],[a,b]=e;edgeOrder.set(e,i);for(let x=Math.floor(Math.min(a.x,b.x)/48);x<=Math.floor(Math.max(a.x,b.x)/48);x++)for(let z=Math.floor(Math.min(a.z,b.z)/48);z<=Math.floor(Math.max(a.z,b.z)/48);z++){const k=x+','+z;if(!roadIndex.has(k))roadIndex.set(k,[]);roadIndex.get(k).push(e)}}
+ cache={source,nodes:[...dict.values()],dict,links,edges,roadIndex,edgeOrder,edgeClear:new Map(),roadCosts:new Map(),geometryCount:G.buildings?.length||0};return cache}
 function projection(p,a,b){const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz,t=l?clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/l,0,1):0;return{x:a.x+dx*t,z:a.z+dz*t}}
 function dry(x,z){return !G.isWater?.(x,z)}
 function free(a,b,r=.85){const n=Math.max(1,Math.ceil(dist(a,b)/2));for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;if(!dry(x,z)||G.blocked?.(x,z,r))return false}return true}
-function nearest(p,access=false){let hit=null,d=Infinity;for(const [a,b] of net().edges){const q=projection(p,a,b),gap=dist(p,q);if(gap<d&&dry(q.x,q.z)&&(!access||free(p,q))){d=gap;hit={a,b,q}}}return hit}
+function nearest(p,access=false){
+ const n=net(),tested=new Set();
+ // Check nearest candidates first. The old graph-order scan swept long
+ // paths across the county to arbitrary, progressively closer edges.
+ // Bounding-box buckets cannot omit a segment with projection within r.
+ function choose(edges,r){const candidates=[];for(const e of edges){if(tested.has(e))continue;const [a,b]=e,q=projection(p,a,b),dx=q.x-p.x,dz=q.z-p.z,gap=dx*dx+dz*dz;if(gap>r*r)continue;candidates.push({a,b,q,gap,e,order:n.edgeOrder.get(e)})}
+ candidates.sort((a,b)=>a.gap-b.gap||a.order-b.order);
+ for(const c of candidates){tested.add(c.e);if(dry(c.q.x,c.q.z)&&(!access||free(p,c.q)))return {a:c.a,b:c.b,q:c.q}}return null}
+ for(const r of [32,76,150]){const near=new Set();for(let x=Math.floor((p.x-r)/48);x<=Math.floor((p.x+r)/48);x++)for(let z=Math.floor((p.z-r)/48);z<=Math.floor((p.z+r)/48);z++)for(const e of n.roadIndex.get(x+','+z)||[])near.add(e);const hit=choose(near,r);if(hit)return hit}
+ return choose(n.edges,Infinity)
+}
 function avoidSafe(a,b,avoid){return !avoid?.some(v=>{const p=v.g?.position||v.position||v;return dist(projection(p,a,b),p)<(v.radius||4.4)})}
 function edgeClear(a,b){const n=net(),k=[key(a),key(b)].sort().join('|');if(!n.edgeClear.has(k))n.edgeClear.set(k,free(a,b));return n.edgeClear.get(k)}
 function roadCost(a,b){const n=net(),ak=key(a),bk=key(b),cacheable=n.dict.has(ak)&&n.dict.has(bk),k=cacheable?[ak,bk].sort().join('|'):null;if(cacheable&&n.roadCosts.has(k))return n.roadCosts.get(k);const r=roadProfile(a,b),v=dist(a,b)*(r.kind==='highway'?.74:r.kind==='connector'?.9:r.kind==='town'?1.12:1);if(cacheable)n.roadCosts.set(k,v);return v}
@@ -218,7 +230,7 @@ function bypass(c,p,to,block,vehicles){if(!block?.vehicle||Math.abs(block.vehicl
  const d=dist(p,to),fx=(to.x-p.x)/d,fz=(to.z-p.z)/d,f=block.f;if(d<f+3.1||d<5||f<.15)return null;
  const first=Math.min(1.65,Math.max(.05,f-2.8)),past=Math.min(d-.25,f+3.6);
  for(const shift of [3.7,-3.7,5.4,-5.4]){const side=Math.sign(shift),ox=-fz*shift,oz=fx*shift,pts=[{x:p.x+fx*first+ox,z:p.z+fz*first+oz,y:p.y},{x:p.x+fx*past+ox,z:p.z+fz*past+oz,y:p.y},{x:p.x+fx*Math.min(d,past+2.9),z:p.z+fz*Math.min(d,past+2.9),y:p.y}];
-  if(pts.some(q=>!dry(q.x,q.z)||!nearest(q)||dist(q,nearest(q).q)>7.2))continue;const nodes=[p,...pts];if(nodes.slice(1).every((q,i)=>segmentClear(c,nodes[i],q,vehicles)))return pts
+  if(pts.some(q=>{if(!dry(q.x,q.z))return true;const road=nearest(q);return !road||dist(q,road.q)>7.2}))continue;const nodes=[p,...pts];if(nodes.slice(1).every((q,i)=>segmentClear(c,nodes[i],q,vehicles)))return pts
  }return null
 }
 function wait(c,reason,dt,result='waiting'){c.roll=0;c.trafficWaitReason=reason;c.trafficWait=(c.trafficWait||0)+dt;return result}
@@ -329,7 +341,7 @@ function stepVehicleCore(c,to,dt,speed=12,{emergency=false,panic=false,points=[]
  const risk=pedestrianRisk(p,yaw,Math.max(4,Math.min(12,3+speed*.46)));if(risk){const late=!detour&&risk.f<1.65&&Math.abs(c.roll||0)>7;if(!late)return wait(c,'pedestrian',dt);speed=Math.max(0,Math.abs(c.roll)-18*dt);if(speed<5)return wait(c,'pedestrian',dt)}
  const block=aheadBlock(c,p,yaw,vehicles,Math.min(near,d));if(block){const other=block.vehicle,shape=other?envelope(other):null,angle=other?other.g.rotation.y-yaw:0,gap=envelope(c).l+(shape?shape.l*Math.abs(Math.cos(angle))+shape.w*Math.abs(Math.sin(angle)):1.1)+.65;
   const mayBypass=!detour&&(block.kind==='obstacle'||block.kind==='waiting'&&((c.trafficWait||0)>2.3&&!!signalAt(p)||(c.trafficWait||0)>3.5&&Math.abs(block.vehicle?.roll||block.vehicle?.v||0)<.75&&!['signal','stop-sign','pedestrian','pedestrian-crossing','police','siren-yield'].includes(block.vehicle?.trafficWaitReason)&&!approach(p,yaw)));
-  if(mayBypass){let target=to,skip=false;if(dist(p,to)<block.f+3.1&&Array.isArray(points)&&points.length>1){const ahead=points[1],len=dist(p,to)||1,far=dist(p,ahead),dx=to.x-p.x,dz=to.z-p.z;if(far>block.f+4&&((ahead.x-p.x)*dx+(ahead.z-p.z)*dz)/(far*len)>.95){target=ahead;skip=true}}const pts=bypass(c,p,target,block,vehicles);if(pts){c.localBypass={id,pts,skip};return wait(c,'detour',dt,'moving')}}
+  if(mayBypass&&(!(c.bypassRetryAt>clock)||c.bypassRetryVehicle!==other)){c.bypassRetryAt=clock+.75;c.bypassRetryVehicle=other;let target=to,skip=false;if(dist(p,to)<block.f+3.1&&Array.isArray(points)&&points.length>1){const ahead=points[1],len=dist(p,to)||1,far=dist(p,ahead),dx=to.x-p.x,dz=to.z-p.z;if(far>block.f+4&&((ahead.x-p.x)*dx+(ahead.z-p.z)*dz)/(far*len)>.95){target=ahead;skip=true}}const pts=bypass(c,p,target,block,vehicles);if(pts){c.localBypass={id,pts,skip};return wait(c,'detour',dt,'moving')}}
   if(block.kind!=='waiting'){if(detour)c.localBypass=null;return wait(c,block.kind,dt,block.kind)}
   speed=Math.min(speed,Math.max(0,(block.f-gap)*2));if(speed<.4)return wait(c,'vehicle',dt)
  }

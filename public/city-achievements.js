@@ -1,6 +1,6 @@
 // Local game facts, actual outcomes and original inspectable city mementos.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,panel,save} from './city3d.js?v=324';
+import {G,PLACES,panel,save} from './city3d.js?v=325';
 const A=window.UreoelhAchievements,ID='citybreakout',game=()=>G.s;
 const entries=x=>Array.isArray(x)?x:Object.keys(x||{}),count=x=>entries(x).length,inside=id=>!!G.cityLandmarks?.insideLandmark?.(id);
 const rentState=()=>{const s=game(),history=(s.storyArcHistory||[]).find(x=>x.n===1),live=s.storyArc?.n===1?s.storyArc:null;return {history,live}};

@@ -1,7 +1,7 @@
 // Craps-style dice and five-card draw poker, fictional cash only.
-import {G,say,save,rooms,move,walk,PLACES} from './city3d.js?v=324';
+import {G,say,save,rooms,move,walk,PLACES} from './city3d.js?v=325';
 import * as T from './vendor/three.module.js';
-import {sidewalkRoute,clearWalk} from './city-population-brain.js?v=324';
+import {sidewalkRoute,clearWalk} from './city-population-brain.js?v=325';
 const box=document.createElement('div');box.id='cityGameOverlay';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.style.cssText='position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#03060fdd';box.hidden=true;document.body.append(box);
 const overlayStyle=document.createElement('style');overlayStyle.textContent='#cityGameOverlay[hidden]{display:none!important}';document.head.append(overlayStyle);
 const ROULETTE_RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);

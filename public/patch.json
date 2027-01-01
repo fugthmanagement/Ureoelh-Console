@@ -1,8 +1,11 @@
 {
-  "patch": "35.4",
-  "updated": "2027-01-01T14:29:15.078501Z",
+  "patch": "35.5",
+  "updated": "2027-01-01T15:11:25.205183Z",
   "branch": "main",
   "notes": [
+    "Maverick City 35.5: low-overhead mobile solid-color instancing with preserved source meshes, conservative render-only chunk culling, reduced shader blocking and adaptive resolution/shadows. Recent performance report in Graphics settings.",
+    "More efficient nearby road and pedestrian lookup, bounded route work, sparse exact terrain collision and staggered distant routine traffic and residents; local simulation events preserved.",
+    "Grounded articulated walking/running, refined mobile touch controls, fatal NPCs collapse and stay down, contextual Stomp on grounded characters and saved fatality persistence.",
     "Maverick City 35.4: adaptive weighted render budget, optional live performance overlay, player-centered detail, instanced distant actor/vehicle/facade proxies and locally batched crosswalks; sealed interiors and inactive prison/court geometry detached.",
     "Recorded CC0 footsteps and police siren loops replace procedural effects; duplicate legacy footsteps removed. Separate surface and sprint recordings follow real movement cadence.",
     "Independent hold-to-run touch, responsive acceleration/turning, articulated walking and sprinting with distinct arm swing and torso lean; preserves contextual poses.",
@@ -426,9 +429,12 @@
       ]
     },
     "citybreakout": {
-      "version": 31,
-      "updated": "2027-01-01T14:29:15.078501Z",
+      "version": 32,
+      "updated": "2027-01-01T15:11:25.205183Z",
       "notes": [
+        "Maverick City 35.5: low-overhead mobile solid-color instancing with preserved source meshes, conservative render-only chunk culling, reduced shader blocking and adaptive resolution/shadows. Recent performance report in Graphics settings.",
+        "More efficient nearby road and pedestrian lookup, bounded route work, sparse exact terrain collision and staggered distant routine traffic and residents; local simulation events preserved.",
+        "Grounded articulated walking/running, refined mobile touch controls, fatal NPCs collapse and stay down, contextual Stomp on grounded characters and saved fatality persistence.",
         "Maverick City 35.4: adaptive weighted render budget, optional live performance overlay, player-centered detail, instanced distant actor/vehicle/facade proxies and locally batched crosswalks; sealed interiors and inactive prison/court geometry detached.",
         "Recorded CC0 footsteps and police siren loops replace procedural effects; duplicate legacy footsteps removed. Separate surface and sprint recordings follow real movement cadence.",
         "Independent hold-to-run touch, responsive acceleration/turning, articulated walking and sprinting with distinct arm swing and torso lean; preserves contextual poses.",

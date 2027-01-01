@@ -1,9 +1,9 @@
 // Original fictional correctional campus, streamed room geometry and calendar-governed NPC routines.
 import * as T from './vendor/three.module.js';
-import {G,rooms,solids,move,walk,say,panel,save} from './city3d.js?v=324';
-import {tickH7} from './city-h7.js?v=324';
-import {PRISON as DEFAULT_PRISON,PRISON_SITES,nearestPrison,siteById,prisonObjectId,admit,admitResident,sentenceFor,remaining,release,restUntil,SCHEDULE,scheduleAt,residents,scheduleResident,targetArea,planActivity} from './city-prison-core.js?v=324';
-import {calendarAt,CLOCK_DAY} from './city-calendar.js?v=324';
+import {G,rooms,solids,move,walk,say,panel,save} from './city3d.js?v=325';
+import {tickH7} from './city-h7.js?v=325';
+import {PRISON as DEFAULT_PRISON,PRISON_SITES,nearestPrison,siteById,prisonObjectId,admit,admitResident,sentenceFor,remaining,release,restUntil,SCHEDULE,scheduleAt,residents,scheduleResident,targetArea,planActivity} from './city-prison-core.js?v=325';
+import {calendarAt,CLOCK_DAY} from './city-calendar.js?v=325';
 export function createPrisonCampus(PRISON=DEFAULT_PRISON,{roomBase=6000}={}){
 const geo=new T.BoxGeometry(1,1,1),mats=new Map(),campus=new T.Group(),yard=new T.Group(),R=new Map(),actors=new Map(),offers=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 let active=null,world=null,scan=0,elapsed=0,exercise=null,stairs=null,rest=null,guard=null,advanceSave=0,registered=false;const sx=PRISON.scaleX||1,sz=PRISON.scaleZ||1,oid=s=>prisonObjectId(PRISON,s),obstacles=new Set();

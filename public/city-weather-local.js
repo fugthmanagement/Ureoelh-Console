@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {groundWetness,localPuddles,contactPuddle,sunlight} from './city-calendar.js?v=324';
+import {groundWetness,localPuddles,contactPuddle,sunlight} from './city-calendar.js?v=325';
 const MAX_POOL=32,SPLASH_POOL=16;
 export function installLocalWeather(G,sheltered){
  const puddleMat=new T.MeshStandardMaterial({color:'#354f61',roughness:.19,metalness:.24,transparent:true,opacity:.72,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
@@ -25,7 +25,7 @@ export function installLocalWeather(G,sheltered){
   // Local moving directional light, same vector as visible sun. Soft shadows
   // are recalculated at a modest cadence, not on every camera draw/mirror.
   const a=sunlight(h),p=pos(),sun=G.sun,target=sun.target,settings=G.s.settings||{},quality=settings.quality||'High',budget=G.renderBudget?.ratio??1,
-   enabled=settings.shadows!==false&&quality!=='Low'&&budget>.7&&a.daylight>.12&&w==='clear'&&!G.interiorContext?.(p)&&p.x<500;
+   enabled=settings.shadows!==false&&quality!=='Low'&&(!G.mobileRendering||quality==='Ultra')&&G.renderBudget?.pressure!==3&&budget>.7&&a.daylight>.12&&w==='clear'&&!G.interiorContext?.(p)&&p.x<500;
   if(!enabled){if(sun.castShadow){sun.castShadow=false;G.renderer.shadowMap.needsUpdate=true;for(const [m,was] of casters)m.castShadow=was;casters=[]}return}
   if((shadowTick-=dt)>0&&sun.castShadow)return;shadowTick=quality==='Ultra'?.55:.95;
   const map=quality==='Ultra'&&budget>=1?1024:512;target.position.set(p.x,0,p.z);target.updateMatrixWorld();sun.position.set(p.x+a.x*100,a.y*100,p.z+a.z*100);

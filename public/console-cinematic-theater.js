@@ -1,6 +1,6 @@
 // Perspective illustrated theater for saved event geometry. Canvas only: no
 // live actor/movement/camera mutation or second WebGL renderer / GPU readback.
-import {sceneSnapshot} from './console-cinematic-core.js?v=324';
+import {sceneSnapshot} from './console-cinematic-core.js?v=325';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),get=(x,d)=>Number.isFinite(x)?x:d;
 function tint(c,k){return '#'+[1,3,5].map(i=>Math.round(clamp(parseInt(c.slice(i,i+2),16)*k,0,255)).toString(16).padStart(2,'0')).join('')}
 export function drawTheater(canvas,clip,f){

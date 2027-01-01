@@ -1,7 +1,7 @@
 // One runtime speech owner for actual fictional NPC lines. Use only explicitly
 // local installed voices; captions remain the source of truth if unavailable.
-import {G} from './city3d.js?v=324';
-import {chooseLocalVoice,createVoiceDirector,voiceProfile,localVoices,voiceVolume} from './city-voice-core.js?v=324';
+import {G} from './city3d.js?v=325';
+import {chooseLocalVoice,createVoiceDirector,voiceProfile,localVoices,voiceVolume} from './city-voice-core.js?v=325';
 const engine=()=>globalThis.speechSynthesis,Speech=()=>globalThis.SpeechSynthesisUtterance,bridge=()=>globalThis.UreoelhCityVoice,pending=new Map();
 globalThis.__ureoelhCityVoiceResult=(id,status)=>{const done=pending.get(id);if(!done)return;pending.delete(id);done(['completed','unavailable','error','stopped'].includes(status)?status:'error')};
 const backend={

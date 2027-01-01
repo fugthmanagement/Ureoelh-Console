@@ -1,9 +1,9 @@
-import {PRISON_SITES,sitePadDistance,prisonPadDistance} from './city-prison-core.js?v=324';
-import {nearRailPlan} from './city-ground-rail-core.js?v=324';
-import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=324';
-import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=324';
-import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=324';
-import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=324';
+import {PRISON_SITES,sitePadDistance,prisonPadDistance} from './city-prison-core.js?v=325';
+import {nearRailPlan} from './city-ground-rail-core.js?v=325';
+import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=325';
+import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=325';
+import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=325';
+import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=325';
 // Deterministic non-rendered county geography. Existing city coordinates and
 // building IDs are untouched. The full northern region is continuous terrain,
 // including the former blank northwest; x>500 still hosts legacy rooms.
@@ -125,18 +125,24 @@ function rawHeight(x,z){const c=countyAt(x,z),island=islandRegion(x,z);if(c!==A&
  }return h}
 
 export function tileAt(x,z){const c=tileRegion(x,z);if(c!==V&&c!==A&&c!==ISLAND)return null;const maxZ=c===V?COAST_END:c.maxZ,ix=Math.min(Math.floor((c.maxX-c.minX-.001)/TILE_SIZE),Math.floor((x-c.minX)/TILE_SIZE)),iz=Math.min(Math.floor((maxZ-c.minZ-.001)/TILE_SIZE),Math.floor((z-c.minZ)/TILE_SIZE));if(ix<0||iz<0)return null;const minX=c.minX+ix*TILE_SIZE,minZ=c.minZ+iz*TILE_SIZE;return{id:c.id+':'+ix+','+iz,county:c===ISLAND?'verdant':c.id,ix,iz,minX,minZ,maxX:Math.min(c.maxX,minX+TILE_SIZE),maxZ:Math.min(maxZ,minZ+TILE_SIZE)}}
-const heightCache=new Map(),heightPending=new Map();
-function heightJob(tile){let job=heightPending.get(tile.id);if(job)return job;const nx=Math.ceil((tile.maxX-tile.minX)/4),nz=Math.ceil((tile.maxZ-tile.minZ)/4),dx=(tile.maxX-tile.minX)/nx,dz=(tile.maxZ-tile.minZ)/nz;job={q:{...tile,nx,nz,dx,dz,h:new Float32Array((nx+1)*(nz+1))},row:0};heightPending.set(tile.id,job);return job}
+const heightCache=new Map(),heightPending=new Map(),sparseHeights=new Map();
+const gridShape=tile=>{const nx=Math.ceil((tile.maxX-tile.minX)/4),nz=Math.ceil((tile.maxZ-tile.minZ)/4);return {nx,nz,dx:(tile.maxX-tile.minX)/nx,dz:(tile.maxZ-tile.minZ)/nz}};
+// Collision/traffic checks may query one point on a distant county road.
+// Generate only the same Float32 grid vertices needed for exact interpolation,
+// then reuse them if the visual streaming job later completes that tile.
+function sparseSample(tile,q,i,j){let points=sparseHeights.get(tile.id);if(!points){points=new Map();sparseHeights.set(tile.id,points);if(sparseHeights.size>96)sparseHeights.delete(sparseHeights.keys().next().value)}const k=j*(q.nx+1)+i;if(!points.has(k))points.set(k,Math.fround(rawHeight(tile.minX+i*q.dx,tile.minZ+j*q.dz)));return points.get(k)}
+function heightJob(tile){let job=heightPending.get(tile.id);if(job)return job;const {nx,nz,dx,dz}=gridShape(tile);job={q:{...tile,nx,nz,dx,dz,h:new Float32Array((nx+1)*(nz+1))},row:0};heightPending.set(tile.id,job);return job}
 // Speculative visual jobs build a few rows at a time; physics asks for the
 // exact same heightfield and synchronously finishes only the contact tile.
-export function warmHeightTile(tile,rows=3){if(heightCache.has(tile.id))return true;const job=heightJob(tile),q=job.q,limit=Math.min(q.nz+1,job.row+rows);while(job.row<limit){const j=job.row++;for(let i=0;i<=q.nx;i++)q.h[j*(q.nx+1)+i]=rawHeight(tile.minX+i*q.dx,tile.minZ+j*q.dz)}if(job.row>q.nz){heightCache.set(tile.id,q);heightPending.delete(tile.id);return true}return false}
+export function warmHeightTile(tile,rows=3){if(heightCache.has(tile.id))return true;const job=heightJob(tile),q=job.q,limit=Math.min(q.nz+1,job.row+rows);while(job.row<limit){const j=job.row++;for(let i=0;i<=q.nx;i++)q.h[j*(q.nx+1)+i]=sparseHeights.get(tile.id)?.get(j*(q.nx+1)+i)??rawHeight(tile.minX+i*q.dx,tile.minZ+j*q.dz)}if(job.row>q.nz){heightCache.set(tile.id,q);heightPending.delete(tile.id);sparseHeights.delete(tile.id);return true}return false}
 export function heightTile(tile){if(!heightCache.has(tile.id))warmHeightTile(tile,Infinity);return heightCache.get(tile.id)}
+export function heightFieldStats(){let points=0;for(const q of sparseHeights.values())points+=q.size;return {full:heightCache.size,pending:heightPending.size,sparseTiles:sparseHeights.size,sparsePoints:points}}
 // Only the visual horizon uses this lower resolution function. Collision,
 // navigation, roads and local ground always use the exact heightfield.
 export function horizonHeight(x,z){return rawHeight(x,z)}
 export function pruneHeightJobs(keep){for(const id of heightPending.keys())if(!keep.has(id))heightPending.delete(id)}
 // This triangular interpolation is exactly the mesh topology used by renderer.
-export function heightAt(x,z){const tile=tileAt(x,z);if(!tile)return 0;const q=heightTile(tile),u=clamp((x-q.minX)/q.dx,0,q.nx),v=clamp((z-q.minZ)/q.dz,0,q.nz),i=Math.min(q.nx-1,Math.floor(u)),j=Math.min(q.nz-1,Math.floor(v)),a=u-i,b=v-j,k=j*(q.nx+1)+i,h=q.h,h00=h[k],h10=h[k+1],h01=h[k+q.nx+1],h11=h[k+q.nx+2];return a+b<=1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}
+export function heightAt(x,z){const tile=tileAt(x,z);if(!tile)return 0;const cached=heightCache.get(tile.id),pending=heightPending.get(tile.id),q=cached||pending?.q||gridShape(tile),u=clamp((x-tile.minX)/q.dx,0,q.nx),v=clamp((z-tile.minZ)/q.dz,0,q.nz),i=Math.min(q.nx-1,Math.floor(u)),j=Math.min(q.nz-1,Math.floor(v)),a=u-i,b=v-j;const sample=(i,j)=>cached||pending&&j<pending.row?q.h[j*(q.nx+1)+i]:sparseSample(tile,q,i,j);if(a+b<=1){const h00=sample(i,j);return h00+(sample(i+1,j)-h00)*a+(sample(i,j+1)-h00)*b}const h11=sample(i+1,j+1);return h11+(sample(i,j+1)-h11)*(1-a)+(sample(i+1,j)-h11)*(1-b)}
 // Intersect a road/shoulder convex polygon with the exact triangular terrain
 // cells. Every emitted vertex is on that triangle plus a tiny clearance, so
 // no strip can cut into the terrain mid-span (even steep or angled merges).
@@ -174,7 +180,7 @@ export function features(tile,visualOnly=false){let old=featureCache.get(tile.id
  old=out;if(!visualOnly)featureCache.set(tile.id,old);return old
 }
 export function featureBlocked(x,z,r=.5){const tile=tileAt(x,z);if(!tile)return false;if(townLotAt(x,z,r)?.solid||NON_TOWN_FACILITIES.some(f=>f.solid&&Math.abs(x-f.x)<f.w/2+r&&Math.abs(z-f.z)<f.d/2+r))return true;// A slope is traversable ground, not an invisible wall. Real props/buildings below remain solid.
- const seen=new Set();for(const dx of [-1,0,1])for(const dz of [-1,0,1]){const t=tileAt(x+dx*(r+1),z+dz*(r+1));if(t&&!seen.has(t.id)){seen.add(t.id);if(features(t).some(f=>f.block&&Math.hypot(f.x-x,f.z-z)<f.block*f.scale+r))return true}}
+ const hasBlock=t=>features(t).some(f=>f.block&&Math.hypot(f.x-x,f.z-z)<f.block*f.scale+r);const margin=r+1;if(x-margin>tile.minX&&x+margin<tile.maxX&&z-margin>tile.minZ&&z+margin<tile.maxZ)return hasBlock(tile);const seen=new Set();for(const dx of [-1,0,1])for(const dz of [-1,0,1]){const t=tileAt(x+dx*margin,z+dz*margin);if(t&&!seen.has(t.id)){seen.add(t.id);if(hasBlock(t))return true}}
  return false
 }
 export function nearTiles(p,r=185,limit=20){const out=[];for(const c of [V,A,ISLAND]){const maxZ=c===V?COAST_END:c.maxZ,x0=Math.max(0,Math.floor((p.x-r-c.minX)/TILE_SIZE)),x1=Math.min(Math.ceil((c.maxX-c.minX)/TILE_SIZE)-1,Math.floor((p.x+r-c.minX)/TILE_SIZE)),z0=Math.max(0,Math.floor((p.z-r-c.minZ)/TILE_SIZE)),z1=Math.min(Math.ceil((maxZ-c.minZ)/TILE_SIZE)-1,Math.floor((p.z+r-c.minZ)/TILE_SIZE));for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const x=c.minX+i*TILE_SIZE,z=c.minZ+j*TILE_SIZE,tile=tileAt(x+.1,z+.1);if(!tile)continue;const d=Math.hypot(Math.max(tile.minX-p.x,0,p.x-tile.maxX),Math.max(tile.minZ-p.z,0,p.z-tile.maxZ));if(d<=r)out.push({...tile,d})}}

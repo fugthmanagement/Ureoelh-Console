@@ -10,9 +10,9 @@ const assert=require('node:assert/strict');
  await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());
  await p.goto('http://127.0.0.1:'+server.address().port+'/city.html',{waitUntil:'domcontentloaded'});
  await p.waitForSelector('#atkBtn',{state:'attached',timeout:60000});
- await p.waitForFunction(async()=>{const {G}=await import('/city3d.js?v=324');return G.hero.arms[1].children.filter(o=>o.userData.cityAsset).length===6},{},{timeout:60000});
+ await p.waitForFunction(async()=>{const {G}=await import('/city3d.js?v=325');return G.hero.arms[1].children.filter(o=>o.userData.cityAsset).length===6},{},{timeout:60000});
  const result=await p.evaluate(async()=>{
- const {G,person}=await import('/city3d.js?v=324'),{spawnCar}=await import('/city-cars.js?v=324');
+ const {G,person}=await import('/city3d.js?v=325'),{spawnCar}=await import('/city-cars.js?v=325');
  const model=G.hero.arms[1].children.filter(o=>o.userData.cityAsset).map(o=>o.userData.cityAsset);
  G.playing=true;G.cine=null;G.s.weapon='Pistol';G.s.ammoByWeapon.Pistol=5;G.s._ammoMigrated=true;document.querySelector('#panel').hidden=true;G.hero.position.set(22,0,22);G.hero.rotation.y=0;
  const c=spawnCar(0,'#eee',22,29);c.driver=person('#aaa');c.g.add(c.driver);c.driver.position.set(0,0,0);c.parked=false;

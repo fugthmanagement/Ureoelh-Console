@@ -1,4 +1,4 @@
-import {creditGameCash} from './city-campaign-money.js?v=324';
+import {creditGameCash} from './city-campaign-money.js?v=325';
 const money=n=>Math.max(0,Math.floor(Number(n)||0)),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function cabState(s){const q=s.cabWork??={version:1,unlocked:false,ridesSeen:0,seq:0,completed:0,earned:0,receipts:[],rating:5};q.receipts=Array.isArray(q.receipts)?q.receipts.slice(-60):[];return q}
 export function cabOffer(s){const q=cabState(s);if(q.unlocked)return false;q.ridesSeen=(q.ridesSeen||0)+1;if(q.ridesSeen%3!==0)return false;q.unlocked=true;return true}

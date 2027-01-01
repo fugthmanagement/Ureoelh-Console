@@ -1,5 +1,6 @@
 // Render-only adaptive proxies, never collision or entity registry data.
 import * as T from './vendor/three.module.js';
+import {installDrawBatching} from './city-draw-batching.js?v=325';
 export const RENDER_WEIGHTS=Object.freeze({actor:12,vehicle:8,facade:3,prop:4,interior:12,terrain:2});
 export function createFrameProfiler(){const intervals=[],cpu=[],gpu=[],limit=90;let prev=0,reportAt=0,cache={fps:0,p95:0,frameMs:0,renderMs:0,cpuMs:0};
  const add=(a,v)=>{if(Number.isFinite(v)&&v>=0){a.push(v);if(a.length>limit)a.shift()}};return {frame(now,active){if(active&&prev)add(intervals,now-prev);else if(!active){intervals.length=cpu.length=gpu.length=0}prev=active?now:0},sampleCPU(ms){add(cpu,ms)},sampleRender(ms){add(gpu,ms)},read(now=performance.now()){if(now-reportAt<700)return cache;reportAt=now;const mean=a=>a.reduce((s,n)=>s+n,0)/Math.max(1,a.length),a=[...intervals].sort((x,y)=>x-y),avg=mean(a);return cache={fps:avg?1000/avg:0,p95:a[Math.max(0,Math.ceil(a.length*.95)-1)]||0,frameMs:avg,renderMs:mean(gpu),cpuMs:mean(cpu),samples:a.length}}}}
@@ -11,6 +12,7 @@ function updateVisibleWorld(o,force=false){if(!o.visible)return;if(o.isSkinnedMe
 export function installVisualBudget(G,buildings){
  const unit=new T.BoxGeometry(1,1,1),mat=new T.MeshLambertMaterial({color:'#fff'}),batch=(name,max)=>{const m=new T.InstancedMesh(unit,mat,max);m.name=name;m.userData.cityVisualOnly=true;m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);G.scene.add(m);return m};
  const people=batch('Distant H7 silhouettes',1400),cars=batch('Distant vehicle silhouettes',1000),facades=batch('Distant facade silhouettes',2400),work=new T.Object3D(),color=new T.Color(),root=new T.Matrix4(),matrix=new T.Matrix4(),q=new T.Quaternion(),euler=new T.Euler(),v=new T.Vector3(),s=new T.Vector3(),center=new T.Vector3(),clip=new T.Matrix4(),frustum=new T.Frustum(),sphere=new T.Sphere(),masked=[],cachedColors=new Map();
+ const solidBatch=installDrawBatching(G);
  let stats={actors:0,vehicles:0,facades:0,hidden:0,fullActors:0,fullVehicles:0,proxyParts:0};
  const setColor=(m,i,c)=>{let x=c?.isColor?c:cachedColors.get(c);if(!x){x=new T.Color(c||'#59636c');cachedColors.set(c,x)}m.setColorAt(i,x)};
  function write(m,world,x,y,z,w,h,d,c,rx=0){if(m.count>=m.instanceMatrix.count)return;matrix.compose(v.set(x,y,z),q.setFromEuler(euler.set(rx,0,0)),s.set(w,h,d));matrix.premultiply(world);m.setMatrixAt(m.count,matrix);setColor(m,m.count,c);m.count++}
@@ -21,16 +23,20 @@ export function installVisualBudget(G,buildings){
  function begin({focus,pressure=0,interior=null,cinematic=false}){
   stats={actors:0,vehicles:0,facades:0,hidden:0,fullActors:0,fullVehicles:0,proxyParts:0};people.count=cars.count=facades.count=0;
   G.camera.updateMatrixWorld();frustum.setFromProjectionMatrix(clip.multiplyMatrices(G.camera.projectionMatrix,G.camera.matrixWorldInverse));
-  const actorNear=[31,26,22,19][pressure],vehicleNear=[44,36,30,25][pressure],sealed=interior&&!interior.roof,dist=p=>Math.hypot(p.x-focus.x,p.z-focus.z);
+  const critical=pressure===3&&(G.renderBudget?.averageFrameMs||0)>65,actorNear=critical?14:[31,26,22,19][pressure],vehicleNear=critical?20:[44,36,30,25][pressure],sealed=interior&&!interior.roof,dist=p=>Math.hypot(p.x-focus.x,p.z-focus.z);
   if(G.playing&&!cinematic){
+   // Chunks stay resident in the player-centered ring. Only skip their render
+   // traversal if a conservative envelope is outside this camera's frustum.
+   // The main world, route/physics data and other camera passes are untouched.
+   if(!sealed)for(const c of G.scene.children){if(!c.visible||!c.isGroup||!Number.isFinite(c.cx)||!Number.isFinite(c.cz))continue;sphere.center.set(c.cx,20,c.cz);sphere.radius=63;if(!frustum.intersectsSphere(sphere))hide(c)}
    const seen=new Set();for(const c of [...(G.cars||[]),...(G.trafficPolice||[]),...(G.emergencyServices?.vehicles||[])]){const g=c.g;if(!g||g.parent!==G.scene||!g.visible||seen.has(g)||c===G.car||c===G.ride)continue;seen.add(g);const d=dist(g.position);if(!inView(g.position,4.5)){hide(g);continue}if(!sealed&&d>vehicleNear&&d<110&&!c.carjack&&!c.tank&&!c.g.userData.airportVisual){vehicle(c);hide(g)}else if(!sealed&&d>110)hide(g);else stats.fullVehicles++}
-   for(const g of G.scene.children){if(!g.h7||g===G.hero||!g.visible||g.userData.cityVehicleSeat||G.ragdoll?.bodies?.has(g))continue;const d=dist(g.position);if(!inView(g.position,2.8)){hide(g);continue}if(!sealed&&d>actorNear&&d<100){actor(g);hide(g)}else if(!sealed&&d>=100)hide(g);else stats.fullActors++}
-   if(!sealed){for(const b of buildings){const d=dist(b);if(d<Math.max(58,G.renderBudget?.exterior.near||62)+7||d>G.renderBudget.exterior.draw+35||!b.parts?.length||b.specialId)continue;let n=0;for(const m of b.parts){if(!m.isMesh||m.geometry?.type!=='BoxGeometry'||m.children.length||!m.visible||!visiblePath(m)||m.userData.liveRoomHidden||m.userData.cityMeshReplaced||facades.count>=facades.instanceMatrix.count)continue;const p=m.position;if(!inView(p,Math.max(15,Math.hypot(b.w,b.d,b.h))))continue;m.updateWorldMatrix(true,false);facades.setMatrixAt(facades.count,m.matrixWorld);setColor(facades,facades.count,m.userData.cityFacadeLOD?.far?.color||m.material?.color||b.color);facades.count++;n++;hide(m)}if(n)stats.facades++}}
+   for(const g of G.scene.children){if(!g.h7||g===G.hero||!g.visible||g.userData.cityVehicleSeat)continue;const d=dist(g.position);if(G.ragdoll?.bodies?.has(g)){if(!sealed&&(d>45||!inView(g.position,3.5)))hide(g);continue}if(!inView(g.position,2.8)){hide(g);continue}if(!sealed&&d>actorNear&&d<100){actor(g);hide(g)}else if(!sealed&&d>=100)hide(g);else stats.fullActors++}
+   if(!sealed){for(const b of buildings){const d=dist(b);if(d<Math.max(critical?40:58,G.renderBudget?.exterior.near||62)+7||d>G.renderBudget.exterior.draw+35||!b.parts?.length||b.specialId)continue;let n=0;for(const m of b.parts){if(!m.isMesh||m.geometry?.type!=='BoxGeometry'||m.children.length||!m.visible||!visiblePath(m)||m.userData.liveRoomHidden||m.userData.cityMeshReplaced||facades.count>=facades.instanceMatrix.count)continue;const p=m.position;if(!inView(p,Math.max(15,Math.hypot(b.w,b.d,b.h))))continue;m.updateWorldMatrix(true,false);facades.setMatrixAt(facades.count,m.matrixWorld);setColor(facades,facades.count,m.userData.cityFacadeLOD?.far?.color||m.material?.color||b.color);facades.count++;n++;hide(m)}if(n)stats.facades++}}
   }
   for(const m of [people,cars,facades]){m.visible=m.count>0;if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
   stats.proxyParts=people.count+cars.count+facades.count;
-  const original=G.scene.updateMatrixWorld;G.scene.updateMatrixWorld=function(force){updateVisibleWorld(this,force)};return ()=>{G.scene.updateMatrixWorld=original;for(const o of masked)o.visible=true;masked.length=0};
+  const original=G.scene.updateMatrixWorld;let restoreBatch=null;const batchEnabled=G.playing&&!cinematic&&!G.sun?.castShadow&&(pressure>0||G.mobileRendering===true);if(batchEnabled){updateVisibleWorld(G.scene,true);restoreBatch=solidBatch.begin(G.camera);G.scene.updateMatrixWorld=()=>{};}else G.scene.updateMatrixWorld=function(force){updateVisibleWorld(this,force)};return ()=>{G.scene.updateMatrixWorld=original;restoreBatch?.();for(const o of masked)o.visible=true;masked.length=0};
  }
- return {begin,stats:()=>({...stats,weights:{...RENDER_WEIGHTS},weightedCost:stats.fullActors*RENDER_WEIGHTS.actor+stats.fullVehicles*RENDER_WEIGHTS.vehicle+stats.facades*RENDER_WEIGHTS.facade+stats.proxyParts*.08})}
+ return {begin,stats:()=>({...stats,...solidBatch.stats(),weights:{...RENDER_WEIGHTS},weightedCost:stats.fullActors*RENDER_WEIGHTS.actor+stats.fullVehicles*RENDER_WEIGHTS.vehicle+stats.facades*RENDER_WEIGHTS.facade+stats.proxyParts*.08})}
 
 }

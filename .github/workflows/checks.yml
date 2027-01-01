@@ -148,3 +148,9 @@ jobs:
       - run: node tests/city-basketball.mjs
 
       - run: node tests/city-render-performance.mjs
+
+      - run: node tests/city-draw-batching.mjs
+
+      - run: node tests/city-simulation-budget.mjs
+
+      - run: node tests/city-h7-gait.mjs

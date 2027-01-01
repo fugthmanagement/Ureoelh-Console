@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {makeArcadeFlight,stepArcadeFlight,planeKinds} from './city-aircraft-core.js?v=324';
+import {makeArcadeFlight,stepArcadeFlight,planeKinds} from './city-aircraft-core.js?v=325';
 export function installAircraft(G,{say,save}){
  if(G.aircraft)return G.aircraft;
  const rows=[],inputs={throttle:false,brake:false,pitchUp:false,pitchDown:false},view=new T.Vector3(),cameraTarget=new T.Vector3();let active=null,lastWorld=G.s;

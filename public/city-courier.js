@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.js';
-import {G,save,say,panel} from './city3d.js?v=324';
-import {creditGameCash} from './city-campaign-money.js?v=324';
-import {courierState,acceptDelivery,pickup,stow,retrieve,settleDelivery,freshness,cancelDelivery,PACKAGE_UNLOCK} from './city-courier-core.js?v=324';
+import {G,save,say,panel} from './city3d.js?v=325';
+import {creditGameCash} from './city-campaign-money.js?v=325';
+import {courierState,acceptDelivery,pickup,stow,retrieve,settleDelivery,freshness,cancelDelivery,PACKAGE_UNLOCK} from './city-courier-core.js?v=325';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),me=()=>G.hero.position,work=()=>courierState(G.s),active=()=>work().active,vehicleId=c=>c?.reg!=null?'garage:'+c.reg:c?.parkingId?'park:'+c.parkingId:c?.trafficId||null;
 const cars=()=>G.cars||[],validCar=c=>c?.g?.parent&&!c.dead&&!c.cab&&!c.taxi&&c.g.visible&&c.hp>0&&!c.kind?.bike&&!c.dealerStock,nearestCar=()=>cars().filter(c=>validCar(c)&&dist(me(),c.g.position)<4.5&&(c.mine||c===lastCar)).sort((a,b)=>dist(me(),a.g.position)-dist(me(),b.g.position))[0];
 const nBy=id=>(G.people||[]).find(n=>n.rid===id&&n.g?.parent===G.scene&&n.g.visible!==false&&!n.down&&!n.dead&&!n.vehicle&&!n.cop&&!n.crew);

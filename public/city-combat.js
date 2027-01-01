@@ -1,13 +1,13 @@
 // Punching, weapons and ammo, residents who bark and fight back.
 import * as T from './vendor/three.module.js';
-import {worldMaterial} from './city-audio-events.js?v=324';
-import {replaceCityWeaponArt} from './city-weapon-art.js?v=324';
-import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=324';
-import './city-injury.js?v=324';
-import {normalizeUnarmed,unarmedStyles} from './city-interactions-core.js?v=324';
-import {actionFor,gameMelee,canGroundContact} from './city-melee-core.js?v=324';
-import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear,vendorStatus,inventoryQuote,consumeInventory} from './city-carry-core.js?v=324';
-import {WEAPON_PROFILES,WEAPON_CATEGORIES,FIREARM_IDS,weaponProfile,twoHanded,categoryItems} from './city-weapon-catalog.js?v=324';
+import {worldMaterial} from './city-audio-events.js?v=325';
+import {replaceCityWeaponArt} from './city-weapon-art.js?v=325';
+import {G,PLACES,walk,move,say,panel,save} from './city3d.js?v=325';
+import './city-injury.js?v=325';
+import {normalizeUnarmed,unarmedStyles} from './city-interactions-core.js?v=325';
+import {actionFor,gameMelee,canGroundContact} from './city-melee-core.js?v=325';
+import {GAME_QUIZ,PERMIT_FEE,gearState,permitStatus,issueGamePermit,purchaseCheck,recordGamePurchase,carriedGameGear,vendorStatus,inventoryQuote,consumeInventory} from './city-carry-core.js?v=325';
+import {WEAPON_PROFILES,WEAPON_CATEGORIES,FIREARM_IDS,weaponProfile,twoHanded,categoryItems} from './city-weapon-catalog.js?v=325';
 const pick=a=>a[Math.random()*a.length|0],barks=['What you looking at?','You just got out, huh?','Nice fit.','Move around.','Heard the dice is hot tonight.','Watch the police on Main.','Long time, fam.','You got a light?'];
 const fists={Fists:{dmg:20,reach:2.4},Bat:{dmg:40,reach:3},Knife:{dmg:28,reach:2.25},Pistol:{dmg:60,reach:32,gun:true,rate:.42},Revolver:{dmg:72,reach:38,gun:true,rate:.62},Uzi:{dmg:35,reach:28,gun:true,rate:.14},SMG:{dmg:38,reach:30,gun:true,rate:.12},Shotgun:{dmg:82,reach:19,gun:true,rate:.82},Carbine:{dmg:58,reach:42,gun:true,rate:.22},Umbrella:{dmg:14,reach:2.6}};
 Object.assign(fists,WEAPON_PROFILES);
@@ -69,17 +69,22 @@ function damageVehicle(c,amount,{melee=false}={}){if(!c||c.dead||c.sinking||c.su
 }
 G.gameCombat={trace:traceGameImpact,damageVehicle,actorHit,vehicleHit};
 G.combatLOS=n=>{const base=floorBase();if(!n?.g?.parent||!sameFloor(n,base))return false;const h=(G.car?.g||G.ride?.g||G.hero).position,source=new T.Vector3(h.x,base+1.12,h.z),q=n.g.localToWorld(new T.Vector3(0,1.12,0)),d=q.distanceTo(source);if(d<.15)return true;const ray=new T.Ray(source,q.clone().sub(source).normalize());return !worldContact(ray,Math.max(.05,d-.20),base)};
-function gameNear(actor,target,reach=2.25){
- const a=actor===G.hero?actor:actor?.g,b=target?.g;if(!a?.parent||!b?.parent||a===b||target.dead||target.emergencyCarried||target.vehicle||b.visible===false)return false;
- const p=a.getWorldPosition(new T.Vector3()),q=b.getWorldPosition(new T.Vector3()),d=Math.hypot(q.x-p.x,q.z-p.z);
+// Grounded actors retain a separate context from normal standing combat. Their
+// visible laid-out mesh is eligible at its body position, not only its root.
+const groundEligible=n=>!!n?.g&&canGroundContact({down:n.down,dead:n.dead,settled:n.g.userData.cityGroundPose==='settled',carried:n.emergencyCarried,vehicle:n.vehicle});
+function* groundCandidates(){const seen=new Set();for(const list of [G.people||[],G.police?.squad||[]])for(const n of list)if(groundEligible(n)&&!seen.has(n.g)){seen.add(n.g);yield n}}
+function groundPoint(n,from){const g=n.g,p=G.combatPosition(n);if(Math.abs(g.rotation.x)>1){const q=g.localToWorld(new T.Vector3(0,.95,0));if(Math.hypot(q.x-from.x,q.z-from.z)<Math.hypot(p.x-from.x,p.z-from.z))return q}return p}
+function gameNear(actor,target,reach=2.25,ground=false){
+ const a=actor===G.hero?actor:actor?.g,b=target?.g;if(!a?.parent||!b?.parent||a===b||target.emergencyCarried||target.vehicle||b.visible===false||ground&&!groundEligible(target)||!ground&&target.dead)return false;
+ const p=a.getWorldPosition(new T.Vector3()),q=ground?groundPoint(target,p):b.getWorldPosition(new T.Vector3()),d=Math.hypot(q.x-p.x,q.z-p.z);
  return d<=reach&&Math.abs(p.y-q.y)<1.35&&G.los?.(p,q)!==false
 }
 function nearestContext(ground){
- const a=G.hero,p=a.position,selected=G.selectedTarget,valid=n=>!!n&&!!n.down===ground&&gameNear(a,n,ground?1.95:2.05);
+ const a=G.hero,p=a.position,selected=G.selectedTarget,valid=n=>!!n&&(ground?groundEligible(n):!n.down&&!n.dead)&&gameNear(a,n,ground?1.95:2.05,ground);
  if(valid(selected))return selected;
  let best=null,bd=Infinity;const fx=Math.sin(a.rotation.y),fz=Math.cos(a.rotation.y);
- for(const n of G.combatTargets()){if(!valid(n))continue;const q=G.combatPosition(n),dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);
-  if(d<bd&&(d<.5||(dx*fx+dz*fz)/(d||1)>.15)){best=n;bd=d}}
+ for(const n of ground?groundCandidates():G.combatTargets()){if(!valid(n))continue;const q=ground?groundPoint(n,p):G.combatPosition(n),dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);
+  if(d<bd&&(ground||d<.5||(dx*fx+dz*fz)/(d||1)>.15)){best=n;bd=d}}
  return best
 }
 function context(){
@@ -89,15 +94,15 @@ function context(){
 }
 function contextMelee(actor,target,label){
  const rule=gameMelee[label],isPlayer=actor===G.hero,g=isPlayer?actor:actor?.g;
- if(!rule||!gameNear(actor,target,label==='Stomp'?1.95:2.25)||label==='Stomp'&&!canGroundContact({down:target.down,dead:target.dead,carried:target.emergencyCarried,vehicle:target.vehicle})||label!=='Stomp'&&target.down)return false;
- const at=g.getWorldPosition(new T.Vector3()),p=G.combatPosition(target);g.rotation.y=Math.atan2(p.x-at.x,p.z-at.z);G.poseH7?.(g,rule.pose,1,label==='Stomp'?.52:.35);G.cityAudio?.sfx('punch','',at);if(rule.nonlethal)G.poseH7?.(target.g,'slap-reaction',1,.42);
+ const ground=label==='Stomp';if(!rule||!gameNear(actor,target,ground?1.95:2.25,ground)||!ground&&target.down)return false;
+ const at=g.getWorldPosition(new T.Vector3()),p=ground?groundPoint(target,at):G.combatPosition(target);g.rotation.y=Math.atan2(p.x-at.x,p.z-at.z);G.poseH7?.(g,rule.pose,1,label==='Stomp'?.52:.35);G.cityAudio?.sfx('punch','',at);if(rule.nonlethal)G.poseH7?.(target.g,'slap-reaction',1,.42);
  if(isPlayer){G.h7SwingSerial=(G.h7SwingSerial||0)+1;G.h7AttackPose={startedAt:G.h7Time||0,kind:label.toLowerCase()};G.h7StrikeUntil=(G.h7Time||0)+.32}
  // A downed zero-HP actor is already awaiting the game's medical loop; play
  // the requested contact pose without a second injury, ragdoll or death.
  const detail={action:label.toLowerCase(),region:'core',actorId:isPlayer?'player':actor.rid,from:at,nonlethal:!!rule.nonlethal};
- const result=(target.hp??100)>0&&!target.emergencyCase?(isPlayer?G.hurt(target,rule.damage,false,detail):G.worldDamage(target,rule.damage,'npc',detail)):null;
- G.events?.emit?.('melee-action',{action:detail.action,actorId:detail.actorId,targetId:target.rid??null,position:{x:p.x,y:p.y,z:p.z},damage:result?.damage||0});
- if(isPlayer)G.crime?.(1,'Assault.',false,at);
+ const result=!target.dead&&(target.hp??100)>0&&!target.emergencyCase?(isPlayer?G.hurt(target,rule.damage,false,detail):G.worldDamage(target,rule.damage,'npc',detail)):null;
+ G.events?.emit?.('melee-action',{action:detail.action,actorId:detail.actorId,targetId:target.rid??null,position:{x:p.x,y:p.y,z:p.z},damage:result?.damage||0,inert:!!target.dead});
+ if(isPlayer&&!target.dead)G.crime?.(1,'Assault.',false,at);
  return true
 }
 G.contextMelee={choose:context,perform:contextMelee};

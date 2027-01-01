@@ -1,5 +1,5 @@
 // Short fictional tap-to-release encounter; no real-world handling technique.
-import {newStruggle,struggleTap,struggleStep} from './city-wildlife-core.js?v=324';
+import {newStruggle,struggleTap,struggleStep} from './city-wildlife-core.js?v=325';
 const planar=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function installAnimalStruggle(G){
  const root=document.createElement('section'),button=document.createElement('button'),label=document.createElement('div');

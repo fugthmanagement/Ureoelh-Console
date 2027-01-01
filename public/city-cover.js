@@ -1,7 +1,7 @@
 // Contextual virtual cover interaction. All collision and animation are existing City world systems.
 import * as T from './vendor/three.module.js';
-import {G,move,walk} from './city3d.js?v=324';
-import {adjacentSpot,approachInput,turnCharacter,actionBeat} from './city-cover-core.js?v=324';
+import {G,move,walk} from './city3d.js?v=325';
+import {adjacentSpot,approachInput,turnCharacter,actionBeat} from './city-cover-core.js?v=325';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),carList=()=>[...(G.cars||[]),...(G.trafficPolice||[])].filter(c=>c?.g?.parent&&c.g.visible&&!c.dead&&!c.sunk&&!c.sinking&&!c.kind?.bike);
 function solidNear(p){const cars=carList().filter(c=>distance(c.g.position,p)<9&&Math.abs(c.g.position.y-p.y)<1.5&&Math.abs(c.v||c.roll||0)<.6);return (x,z,y,r=.10)=>G.blocked(x,z,r,y)||cars.some(c=>{const q=c.g.position,dx=x-q.x,dz=z-q.z,cs=Math.cos(c.g.rotation.y),sn=Math.sin(c.g.rotation.y);return Math.abs(dx*cs-dz*sn)<1.02+r&&Math.abs(dx*sn+dz*cs)<2.03+r})}
 function candidate(p,near=null){const solid=solidNear(p),clear=q=>!G.isWater?.(q.x,q.z)&&!solid(q.x,q.z,q.y,.44);return adjacentSpot(p,solid,clear,{near})}

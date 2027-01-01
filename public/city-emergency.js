@@ -1,10 +1,10 @@
 // Cardinal's bounded fictional municipal services: incidents, actual street travel,
 // on-scene crews, non-graphic patient transport, fire suppression and water refill.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,walk,move,say,save} from './city3d.js?v=324';
-import {leave} from './city-cars.js?v=324';
-import {fitCityProp} from './city-models.js?v=324';
-import {recoveryStore,beginEpisode,finishEpisode,publicEpisode} from './city-apparent-death.js?v=324';
+import {G,PLACES,walk,move,say,save} from './city3d.js?v=325';
+import {leave} from './city-cars.js?v=325';
+import {fitCityProp} from './city-models.js?v=325';
+import {recoveryStore,beginEpisode,finishEpisode,publicEpisode} from './city-apparent-death.js?v=325';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),copy=p=>({x:p.x,y:p.y||0,z:p.z}),valid=p=>p&&Number.isFinite(p.x+p.z),closed=m=>['completed','expired','cancelled'].includes(m.state);
 const hospital=()=>PLACES.hospital.door||PLACES.hospital,localClinic=p=>G.ruralServices?.clinicFor?.(p)||null,destination=m=>m?.clinic||hospital(),destinationName=m=>m?.clinic?.name||'General Hospital',player=()=>G.hero.position,geo=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.24,10),fireGeo=new T.ConeGeometry(.5,1,6),mats=new Map();
 const material=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76}));return mats.get(c)};
@@ -59,13 +59,13 @@ function getTarget(m){if(m.actorId==='player')return playerCase===m?G.hero:null;
 function clearPatient(m,{delivered=false}={}){
  const data=activeCases.get(m.id),n=data?.n;if(n){
   n.emergencyCase=null;n.emergencyCarried=false;n.angry=false;n.squat=!!data.oldSquat;n.activityOverride=data.oldActivity==='emergency-patient'?null:data.oldActivity;n.replanPending=true;
-  if(delivered&&m.severity==='fatal'){
+  if(delivered&&(m.severity==='fatal'||n.dead||n.emergencyFatal)){
    n.dead=true;n.g.visible=false;if(Number.isInteger(n.rid)){const mem=G.population?.memory?.(n.rid);if(mem){mem.deceased=true;mem.deceasedAt=G.s.clock||0;mem.location=copy(destination(m))}G.population?.release?.(n.g)}n.g.removeFromParent();
   }else {n.g.visible=true;n.down=delivered?0:Math.max(1,n.down||0);if(delivered){n.hp=100;G.injury?.clear?.(n);n.g.rotation.x=n.g.rotation.z=0;n.g.position.y=G.landHeight?.(n.g.position.x,n.g.position.z)||0;if(Number.isInteger(n.rid))G.population?.remember?.(n.rid,'medical-treatment',0)}}
  }
  activeCases.delete(m.id)
 }
-function clearRagdoll(g){const b=G.ragdoll?.bodies?.get(g);if(b){for(const l of b.limbs||[])l.j.rotation.set(0,0,0);G.ragdoll.bodies.delete(g)}}
+function clearRagdoll(g){G.ragdoll?.detach?.(g)}
 function crewMesh(service){const color=service==='Fire'?'#ceaf52':service==='Coroner'?'#446477':'#277d80',g=G.makeH7(color,{skin:'#ad7757',pants:service==='Fire'?'#69502a':'#233441',shoe:'#16181b',hairStyle:'Tied-back dreads'});g.name=service+' crew';g.userData.emergencyCrew=true;
  const head=g.h7.head;box(head,'#d7e8e6',0,-.065,.219,.27,.14,.04);box(head,service==='Fire'?'#e7b934':service==='EMS'?'#e3efec':'#2f455c',0,.21,0,.43,.11,.42);if(service==='Fire')box(head,'#544a35',0,.15,.07,.48,.04,.52);box(g,'#e0eed5',0,1.37,.201,.28,.07,.03);g.visible=false;emergencyActors.add(g);return {g}}
 function designVehicle(service,index,home){

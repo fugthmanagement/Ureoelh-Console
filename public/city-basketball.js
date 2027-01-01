@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
-import {G,move,walk,blocked,isWater,isOutside,landHeight,panel,say,save} from './city3d.js?v=324';
-import {BALL_LIMIT,BALL_PRICE,basketballInventory,isBasketball,deployBall,recoverBall,nearestLoose,distance,shotVelocity,stepBall} from './city-basketball-core.js?v=324';
+import {G,move,walk,blocked,isWater,isOutside,landHeight,panel,say,save} from './city3d.js?v=325';
+import {BALL_LIMIT,BALL_PRICE,basketballInventory,isBasketball,deployBall,recoverBall,nearestLoose,distance,shotVelocity,stepBall} from './city-basketball-core.js?v=325';
 const courts=new Map(),balls=new Map(),npcTasks=new Map();
 const mesh=(parent,geo,color,x,y,z)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.9}));m.position.set(x,y,z);parent.add(m);return m};
 const box=(p,c,x,y,z,w,h,d)=>mesh(p,new T.BoxGeometry(w,h,d),c,x,y,z);

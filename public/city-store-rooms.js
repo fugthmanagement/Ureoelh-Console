@@ -1,10 +1,10 @@
 // Physical, streamed interior areas and their shared fictional object actions.
-import {installStockWork} from './city-stock-work.js?v=324';
+import {installStockWork} from './city-stock-work.js?v=325';
 import * as T from './vendor/three.module.js';
-import {transform} from './city-entrances.js?v=324';
-import {G,say,panel,save} from './city3d.js?v=324';
-import {fitCityProp} from './city-models.js?v=324';
-import './city-store-plan.js?v=324';
+import {transform} from './city-entrances.js?v=325';
+import {G,say,panel,save} from './city3d.js?v=325';
+import {fitCityProp} from './city-models.js?v=325';
+import './city-store-plan.js?v=325';
 const P=globalThis.CityStorePlan,geo=new T.BoxGeometry(1,1,1),mats=new Map(),active=new Map();
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
 function box(g,c,x,y,z,w,h,d){if(w<=.015||d<=.015||h<=.015)return null;const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m}

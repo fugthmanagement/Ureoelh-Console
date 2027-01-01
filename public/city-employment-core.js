@@ -1,5 +1,5 @@
 // Offline fictional workforce simulation: no real employment or personnel records.
-import {creditGameCash} from './city-campaign-money.js?v=324';
+import {creditGameCash} from './city-campaign-money.js?v=325';
 export const WORK_HOUR=40,WORK_DAY=960;
 const int=n=>Math.max(0,Math.floor(Number(n)||0)),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const STOCK_KINDS=new Set(['grocery','market','liquor','hardware','pharmacy','bookstore','clothing']);

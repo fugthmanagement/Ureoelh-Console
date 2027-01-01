@@ -39,7 +39,10 @@ export function pedestrianGraph(xs,zs,blocked,network=null){
   // curb samples are anchors and do not invent crossings in the wilderness.
   for(const p of junctions)for(const q of near(p))if(gap(p,q)<=16)link(p,q);
  }
- Object.defineProperty(nodes,'roadAxes',{value:{xs:[...xs],zs:[...zs],bounds:bounds||null},enumerable:false});return nodes;
+ // Stable graph-node buckets reused by every anchor search rather than
+ // scanning the whole county for each NPC and each endpoint.
+ const buckets=new Map(),size=28;for(const n of nodes){const k=Math.floor(n.x/size)+','+Math.floor(n.z/size);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(n)}
+ Object.defineProperties(nodes,{roadAxes:{value:{xs:[...xs],zs:[...zs],bounds:bounds||null},enumerable:false},anchorBuckets:{value:{size,buckets},enumerable:false}});return nodes;
 
 }
 // A straight shortcut or anchor must not cut across a street between zebras.
@@ -61,7 +64,11 @@ export function offRoadRoute(start,end,blocked){
 export function sidewalkRoute(from,to,nodes,blocked){
  const start={x:from.x,z:from.z},end={x:to.x,z:to.z},axes=nodes.roadAxes;
  if(gap(start,end)<9&&crossingSafe(start,end,axes)&&clearWalk(start,end,blocked))return [end];
- const anchors=p=>nodes.filter(n=>Math.abs(n.x-p.x)<55&&Math.abs(n.z-p.z)<55).map(n=>({n,d:gap(p,n)})).filter(a=>a.d<55).sort((a,b)=>a.d-b.d).slice(0,24).filter(a=>crossingSafe(p,a.n,axes)&&clearWalk(p,a.n,blocked)).slice(0,4);
+ const anchors=p=>{const index=nodes.anchorBuckets,near=[];if(index){const {size,buckets}=index;for(let i=Math.floor((p.x-55)/size);i<=Math.floor((p.x+55)/size);i++)for(let j=Math.floor((p.z-55)/size);j<=Math.floor((p.z+55)/size);j++)near.push(...(buckets.get(i+','+j)||[]))}else near.push(...nodes);
+ const candidates=near.filter(n=>Math.abs(n.x-p.x)<55&&Math.abs(n.z-p.z)<55).map(n=>({n,d:gap(p,n)})).filter(a=>a.d<55).sort((a,b)=>a.d-b.d||a.n.id-b.n.id),out=[];
+ // Exactly the same first four legal anchors, but stop collision sweeps
+ // immediately instead of testing all 24 even when four are already found.
+ for(const a of candidates.slice(0,24)){if(crossingSafe(p,a.n,axes)&&clearWalk(p,a.n,blocked))out.push(a);if(out.length===4)break}return out};
  const starts=anchors(start),ends=anchors(end);
  if(!starts.length||!ends.length){const bb=axes?.bounds,rural=p=>bb&&(p.x<bb.minX||p.x>bb.maxX||p.z<bb.minZ||p.z>bb.maxZ);if(rural(start)&&rural(end)&&crossingSafe(start,end,axes))return offRoadRoute(start,end,blocked);return crossingSafe(start,end,axes)&&clearWalk(start,end,blocked)?[end]:[];}
  const terminals=new Map(ends.map(a=>[a.n.id,a.d])),open=[],costs=new Map(),parent=new Map();

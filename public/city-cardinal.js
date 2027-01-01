@@ -1,13 +1,22 @@
 // CARDINAL: the city director. State -> District -> Street (city-goap) -> Agent. Shared events, records, residents, police budget.
-import {G,person,panel,say,save} from './city3d.js?v=324';
+import {G,person,panel,say,save} from './city3d.js?v=325';
 import {agent} from './goap.js?v=1';
-import {POP,DISTRICTS as DIST} from './city-population.js?v=324';
+import {POP,DISTRICTS as DIST} from './city-population.js?v=325';
 export {POP};
 const S=()=>{const c=G.s.card||={};c.grudge||={};c.log||=[];c.fines||=[];return c};
 const log=t=>{const l=S().log;l.unshift(t);l.length=Math.min(l.length,12)};
 /* ---------- shared event network ---------- */
 const listeners={},systemFeed=(()=>{try{return new BroadcastChannel('ureoelh-systems')}catch{return null}})();
-const plain=d=>{try{return JSON.parse(JSON.stringify(d,(k,v)=>{if(k==='g'||k==='mesh'||k==='scene'||k==='camera')return undefined;if(v&&v.isVector3)return{x:v.x,y:v.y,z:v.z};if(v&&v.isObject3D)return undefined;return v}))}catch{return{summary:String(d?.why||d?.event||'City event')}}};
+// The synchronous event bus retains original simulation references for its
+// listeners. Only the cross-console BroadcastChannel needs a plain snapshot.
+// Serializing a live car used to traverse its driver, route, signal claims and
+// cyclic crash/parking records, causing collision-time stalls and lost events.
+const plain=d=>{const seen=new WeakSet();try{return JSON.parse(JSON.stringify(d,(k,v)=>{
+ if(k==='g'||k==='mesh'||k==='scene'||k==='camera')return undefined;
+ if(v?.isVector3)return{x:v.x,y:v.y,z:v.z};if(v?.isObject3D)return undefined;
+ if(v?.g?.isObject3D){const p=v.g.position;return{...('trafficId' in v?{trafficId:v.trafficId,kind:v.kind?.name,driverId:v.driverRecord?.id,registeredOwnerId:v.registeredOwnerId,speed:v.v??v.roll,waitReason:v.trafficWaitReason}:{rid:v.rid,name:v.name,goal:v.goal,role:v.record?.role}),hp:v.hp,dead:!!v.dead,down:v.down,damageSource:v.damageSource,position:{x:p.x,y:p.y,z:p.z}}}
+ if(v&&typeof v==='object'){if(seen.has(v))return undefined;seen.add(v)}return v
+ }))}catch{return{summary:String(d?.why||d?.event||'City event')}}};
 G.events={on:(k,f)=>(listeners[k]||=[]).push(f),emit:(k,d={})=>{for(const f of listeners[k]||[])f(d);systemFeed?.postMessage({type:'cardinal',game:'Maverick City',event:k,t:Date.now(),data:plain(d)})}};
 const me=()=>(G.car?.g||G.ride?.g||G.hero).position,district=()=>{const p=me();return G.police?.jurisdictionAt?.(p)?.precinct||(p.x<-220?(p.z<-22?'Maple Heights':'Foundry Quarter'):p.x<-154?'Westwood':p.x>166?(p.z<-10?'Projects':'Suburbs'):p.z<-66?'Yards':p.x>66?'Strip':p.x<-66?'Westgate':'Downtown')};
 /* ---------- State level: finite police ---------- */
