@@ -72,6 +72,4 @@
 @media(max-width:700px) and (orientation:portrait){#equipPick{bottom:auto;top:52px;left:auto;right:8px}}
 
 /* one button per action */
-#actions [data-act=slide],#actions [data-act=melee],#streakButton{display:none!important}
-#hud #squadToggle{top:86px!important;left:12px!important}
-#hud #squad{top:86px!important;left:96px!important;z-index:7}
+#streakButton{display:none!important}

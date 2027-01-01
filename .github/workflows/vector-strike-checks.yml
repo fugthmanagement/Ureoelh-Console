@@ -4,9 +4,9 @@ on:
   push:
     branches: [feature/vector-strike-tactical-upgrade, feature/vector-strike-codm-hud-loadout, feature/vector-strike-engine-depth-pass, vector-strike-air-support-revive, feature/vector-strike-biomes-surface-audio, fix/vector-strike-flash-view-slide-20261227, main]
     paths:
-      - 'public/vector3d.js'
-      - 'public/vector3d.html'
-      - 'public/vector3d.css'
+      - 'public/vector*.js'
+      - 'public/vector*.html'
+      - 'public/vector*.css'
       - 'public/vector3d-presentation.js'
       - 'public/vector3d-hud.js'
       - 'public/vector-pack.js'
@@ -28,7 +28,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,12 +48,29 @@ jobs:
           node --input-type=module --check < public/vector-pack.js
           node --check public/sw.js
       - name: Verify engine invariants
-        run: node tests/vector-strike-engine.cjs
+        run: |
+          node tests/vector-strike-engine.cjs
+          node tests/vector-ai-core.mjs
+          node tests/vector-weapon-feel.mjs
       - name: Verify HUD, flash, camera, and slide regressions
         run: node tests/vectorstrike-hud.cjs
       - name: Verify biome environment
         run: node tests/vector-environment.cjs
       - name: Verify offline manifest generation
-        run: node tools/make-offline-manifest.js
+        run: |
+          node tools/make-offline-manifest.js
+          node tests/vector-offline-assets.cjs
       - name: Run repository smoke suite
         run: node tests/smoke.cjs
+
+      - name: Verify real WebGL mobile play and NPC behavior
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          export CHROMIUM_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          node tests/vector-release-browser.cjs
+          node tests/vector36-responsive-ui-browser.cjs
+          node tests/vector-ai-browser.cjs
+          node tests/vector-weapon-feel-browser.cjs
+          node tests/vector-graphics-browser.cjs
+          node tests/vector-playable.cjs

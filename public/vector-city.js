@@ -19,8 +19,17 @@ function place(scene,build,key,{x,z,w,d,h,len,height,ry=0},standIn){load(key).th
 export function buildCity(name,c,limit){if(name==='Subway')return buildSubway(c,limit);const {scene,box,obstacle,addLoot,V}=c,S=STYLES[name],build=scene.userData.vectorBuildId,L=limit;let seed=S.seed*97;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;let n=S.seed;const next=()=>S.mix[n++%S.mix.length];
  const tag=(type,x,z,props)=>c.mapObject?.({type,x,z,...props});
  const flat=(x,z,w,d,col,y)=>box(scene,col,x,y,z,w,.04,d);
- flat(0,0,L*2+24,L*2+24,S.ground,.01);
+ const roadSurface=flat(0,0,L*2+24,L*2+24,S.ground,.01);c.styleSurface?.(roadSurface,'asphalt',L*2+24,L*2+24);
  const back=L*.56;
+ // Short, faded lane bars and continuous kerbs give the playable city blocks
+ // street-scale visual landmarks without extra lighting or collision.
+ for(const side of[-1,1])for(const z of[0,-back,back])for(const edge of[-1,1]){
+   const curbZ=z+edge*(z===0?6.5:3.4);
+   const stripe=flat(side*L*.53,curbZ,L*.82,.13,'#969b93',.062);stripe.userData.vectorLaneMark=true;
+   flat(side*L*.53,curbZ+edge*.26,L*.82,.25,'#343d40',.061);
+ }
+ for(const side of[-1,1])for(const p of[-L*.32,L*.32]){flat(side*L*.12,p,1.3,.17,'#b2b09c',.082);flat(side*L*.12,p+1.55,1.3,.16,'#b2b09c',.082);}
+
  /* lane paint and crossings */
  for(const z of[0,-back,back])for(let x=-L+3;x<L;x+=7)if(Math.abs(x)>9)flat(x,z,3,.18,'#e5c35a',.05);
  for(let z=-L+3;z<L;z+=7)if(Math.abs(z)>9&&Math.abs(Math.abs(z)-back)>6)flat(0,z,.18,3,'#e5c35a',.05);
@@ -29,10 +38,10 @@ export function buildCity(name,c,limit){if(name==='Subway')return buildSubway(c,
   const stand=new T.Mesh(new T.BoxGeometry(w-.2,h,d-.2),new T.MeshStandardMaterial({color:'#8b7f72'}));stand.position.set(x,h/2,z);stand.userData.keep=true;scene.add(tagStatic(stand));place(scene,build,key,{x,z,w,d,h,ry:door},stand)};
  /* four blocks between the avenue and the back streets, split by an alley each; a strip of shops behind */
  const hood=name==='Neighborhood',inner=7,outer=back-4.5,depth=outer-inner,mid=(inner+outer)/2,wide=(L-4-9-5)/2;
- for(const sx of[-1,1])for(const sz of[-1,1]){flat(sx*(L+9)/2-sx*.5,sz*mid,L-8,depth+2,hood?'#607d46':S.walk,.03);
+ for(const sx of[-1,1])for(const sz of[-1,1]){const plot=flat(sx*(L+9)/2-sx*.5,sz*mid,L-8,depth+2,hood?'#607d46':S.walk,.03);c.styleSurface?.(plot,hood?'grass':'concrete',L-8,depth+2);
   const a=9+wide/2,b=a+wide+5;building(sx*a,sz*mid,hood?wide*.74:wide,hood?depth*.62:depth*.82,sz>0?Math.PI:0);building(sx*b,sz*mid,hood?wide*.74:wide,hood?depth*.62:depth*.82,sz>0?Math.PI:0);
   if(hood){for(const px of[a,b]){flat(sx*px,sz*(inner+2.2),2.4,4.8,'#b6a98b',.075);flat(sx*px,sz*(outer-1),3.4,2.2,'#a39c83',.075)}}
-  const zb=sz*(back+4.5+(L-back-9)/2),db=Math.max(5,(L-back-11)*.8);flat(sx*(L+9)/2-sx*.5,zb,L-8,db+4,S.walk,.03);building(sx*(9+L*.22),zb,L*.3,db,sz>0?Math.PI:0);building(sx*(L*.74),zb,L*.24,db,sz>0?Math.PI:0);
+  const zb=sz*(back+4.5+(L-back-9)/2),db=Math.max(5,(L-back-11)*.8);const pad=flat(sx*(L+9)/2-sx*.5,zb,L-8,db+4,S.walk,.03);c.styleSurface?.(pad,'concrete',L-8,db+4);building(sx*(9+L*.22),zb,L*.3,db,sz>0?Math.PI:0);building(sx*(L*.74),zb,L*.24,db,sz>0?Math.PI:0);
   addLoot(V(sx*(a+wide/2+2.5),0,sz*mid),1,true)}
  /* Buildings outside the playable boundary are a front-facing silhouette atlas, not full live models.
     Four directional faces replace an entire ring of GLBs and never enter collision or update lists. */
@@ -73,15 +82,15 @@ function buildSubway(c,L){
  const B=(col,x,y,z,w,h,d)=>box(scene,col,x,y,z,w,h,d),solid=(col,x,z,w,d,h=3.3)=>{B(col,x,h/2,z,w,h,d);obstacle(x,z,w,d);tag('cover',x,z,{w,d,h})};
  const flat=(col,x,z,w,d,y=.035)=>B(col,x,y,z,w,.04,d);
  // Track and platform spaces remain at walking height; all vertical wall/vehicle cover is registered.
- flat('#40484b',0,0,L*2,L*2,.015);flat('#252c30',0,0,22,L*2,.05);
- for(const x of[-8,8]){flat('#8c9394',x,0,7,L*1.98,.14);flat('#d9b957',x>0?4.6:-4.6,0,.45,L*1.97,.177)}
+ const foundation=flat('#40484b',0,0,L*2,L*2,.015),rails=flat('#252c30',0,0,22,L*2,.05);c.styleSurface?.(foundation,'concrete',L*2,L*2);c.styleSurface?.(rails,'asphalt',22,L*2);
+ for(const x of[-8,8]){const platform=flat('#8c9394',x,0,7,L*1.98,.14);c.styleSurface?.(platform,'concrete',7,L*1.98);flat('#d9b957',x>0?4.6:-4.6,0,.45,L*1.97,.177)}
  for(const x of[-1.2,1.2,-2.7,2.7])B('#baa977',x,.11,0,.14,.12,L*1.98);
  for(let z=-L+2;z<L;z+=2.5)flat('#58514b',0,z,6,.18,.073);
  // Three central access gaps allow cross-platform movement and flanking.
  for(const s of[-1,1]){
   for(const z of[-L*.76,-L*.24,L*.24,L*.76]){solid('#4c595f',s*13,z,.6,15,5.3);B('#b2bbb9',s*12.62,2.3,z,.08,1.8,14)}
   for(const z of[-L*.59,-L*.12,L*.35,L*.82]){solid('#838a8b',s*8.1,z,1.1,1.25,5.2);B('#27383f',s*8.1,1.7,z,1.18,.34,1.3)}
-  for(const z of[-L*.77,-L*.25,L*.25,L*.77]){B('#334047',s*8,5.2,z,8,.3,12);B('#e9e1c1',s*8,4.98,z,.55,.18,8);
+  for(const z of[-L*.77,-L*.25,L*.25,L*.77]){B('#334047',s*8,5.2,z,8,.3,12);B('#e9e1c1',s*8,4.98,z,.55,.18,8);B('#3c5156',s*8,4.85,z-5.6,7.8,.12,.10);
    if(Math.abs(z)>L*.5){const x=s*10.8,bench=new T.Mesh(new T.BoxGeometry(2,1,1.5),new T.MeshStandardMaterial({color:'#596569'}));bench.position.set(x,.5,z);bench.userData.keep=true;scene.add(tagStatic(bench));place(scene,build,'bench',{x,z,height:1},bench);obstacle(x,z,2,1.5)}
   }
   // Station concourses: ticket offices, entries and cover between concourse lanes.

@@ -1,8 +1,12 @@
 {
-  "patch": "35.5",
-  "updated": "2027-01-01T15:11:25.205183Z",
+  "patch": "35.6",
+  "updated": "2027-01-01T21:57:40.771206Z",
   "branch": "main",
   "notes": [
+    "Vector Strike 35.6: revised headquarters, quick deploy, responsive gunsmith and HUD on portrait and landscape; round minimap, clear health/armor, score and equipment, contextual melee, heal, interact and optional left fire. Reward popups no longer block play.",
+    "Recruit, Regular and Veteran bot settings; target-specific reactions, bounded team memory, scheduled NPC decisions, navigation recovery and one teammate assigned to each rescue. Objectives respect recovery and squad orders.",
+    "33 playable fictional weapon designs (6 new), 3 new finishes and 4 attachment choices. Distinct arcade handling, visible custom models, gradual ADS, reload phases and finite magazine/reserve transfers.",
+    "Improved map lighting, atmospheric fog, textures, contact shadows, streets and stations, chunked visible-range scenery and surface sound; all 21 game gun-model variants included in offline Android updates.",
     "Maverick City 35.5: low-overhead mobile solid-color instancing with preserved source meshes, conservative render-only chunk culling, reduced shader blocking and adaptive resolution/shadows. Recent performance report in Graphics settings.",
     "More efficient nearby road and pedestrian lookup, bounded route work, sparse exact terrain collision and staggered distant routine traffic and residents; local simulation events preserved.",
     "Grounded articulated walking/running, refined mobile touch controls, fatal NPCs collapse and stay down, contextual Stomp on grounded characters and saved fatality persistence.",
@@ -303,9 +307,13 @@
       ]
     },
     "fps": {
-      "version": 85,
-      "updated": "2026-12-30T07:34:13.842714Z",
+      "version": 86,
+      "updated": "2027-01-01T21:57:40.771206Z",
       "notes": [
+        "Vector Strike 35.6: revised headquarters, quick deploy, responsive gunsmith and HUD on portrait and landscape; round minimap, clear health/armor, score and equipment, contextual melee, heal, interact and optional left fire. Reward popups no longer block play.",
+        "Recruit, Regular and Veteran bot settings; target-specific reactions, bounded team memory, scheduled NPC decisions, navigation recovery and one teammate assigned to each rescue. Objectives respect recovery and squad orders.",
+        "33 playable fictional weapon designs (6 new), 3 new finishes and 4 attachment choices. Distinct arcade handling, visible custom models, gradual ADS, reload phases and finite magazine/reserve transfers.",
+        "Improved map lighting, atmospheric fog, textures, contact shadows, streets and stations, chunked visible-range scenery and surface sound; all 21 game gun-model variants included in offline Android updates.",
         "33.2.1: Gray Mountain checkpoint resume and new deployment share the protected startup; failed launch restores saved camp/task data, clears transition UI and returns to lobby.",
         "Vector Strike: Gray Mountain camp restart persists the native checkpoint round, exact squad IDs and shared order/task state. Regular offline matches without a saved world explicitly record abandoned tasks on reload. Camp restarts are not exact transient wave snapshots.",
         "Cardinal companion and mission adapters in City, QI Cube, Starland Wuxia and Vector Strike: typed capability-aware commands, observed outcomes and real native mission progress; never claim NPC completion for player-only story steps.",

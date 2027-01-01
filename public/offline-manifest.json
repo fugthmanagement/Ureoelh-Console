@@ -1,7 +1,7 @@
 {
- "version": "35.5+ee97d07aafe2",
- "count": 2475,
- "bytes": 267845574,
+ "version": "35.6+2016b488edf0",
+ "count": 2491,
+ "bytes": 269044078,
  "files": [
   {
    "path": "CREDITS.json",
@@ -759,9 +759,39 @@
    "sha256": "537f857076886410c5e1897e1352edf85796f37870e76c689dca18764415d2c3"
   },
   {
+   "path": "assets/models/guns/assault-rifle-2.glb",
+   "size": 78616,
+   "sha256": "34f9ea1e664444b024e29c3ad5e910912716b570fe803ce965df19c8ce6907a1"
+  },
+  {
+   "path": "assets/models/guns/assault-rifle-3.glb",
+   "size": 74028,
+   "sha256": "5cdb78109f81e2f31cd657bbd133c2c63c3bc0d55a4e7ba4264f09456452a5d7"
+  },
+  {
    "path": "assets/models/guns/assault-rifle.glb",
    "size": 133980,
    "sha256": "a6b90047927c65d0026bb19b5d4625b5ed3270e4ea5e39619cc50f0770aa6259"
+  },
+  {
+   "path": "assets/models/guns/bullpup.glb",
+   "size": 141252,
+   "sha256": "55d2040d95e550f0debd9104d8e470ae430ecf5f1fec5334bef937ff03fb61f9"
+  },
+  {
+   "path": "assets/models/guns/pistol-2.glb",
+   "size": 53776,
+   "sha256": "4622ab2909aa0f4e88b74a13f52f9e28183a6ff5fca5896fc7e98d44008f2148"
+  },
+  {
+   "path": "assets/models/guns/pistol-3.glb",
+   "size": 79648,
+   "sha256": "6dc98cf2e44dc8cd052e402d72b5fe21af70afbfc48a70f3139e22008991fd47"
+  },
+  {
+   "path": "assets/models/guns/pistol-4.glb",
+   "size": 60144,
+   "sha256": "267c2dc0652798aeac335e89c739111ace0ba1090a361c1de16d7bf09ab1b472"
   },
   {
    "path": "assets/models/guns/pistol.glb",
@@ -774,9 +804,54 @@
    "sha256": "3d24e4743b9043e3d2f932b15e9bc558ffb491c04bc63b0384853bf13da02ee9"
   },
   {
+   "path": "assets/models/guns/revolver-3.glb",
+   "size": 58204,
+   "sha256": "d1260ba6e241d589f7a48d88b0350d4c3bb7000b0d81b8b3dadc45d790b7b141"
+  },
+  {
+   "path": "assets/models/guns/revolver.glb",
+   "size": 79988,
+   "sha256": "3e661102b0c277625559316b6d5b6762536e70ac2b071fb9ef0f5f96f4d22158"
+  },
+  {
+   "path": "assets/models/guns/shotgun-2.glb",
+   "size": 43684,
+   "sha256": "cc6e3dee173d845a032d6e12c9261caadaf47f7c56c34d4f780f472aa663f7f9"
+  },
+  {
+   "path": "assets/models/guns/shotgun-sawed-off.glb",
+   "size": 55864,
+   "sha256": "b5d9d6ef843eea412e6422cbed55ac5325e5bd1f8a688c702d51f5cd88dea190"
+  },
+  {
+   "path": "assets/models/guns/shotgun-short-stock.glb",
+   "size": 86348,
+   "sha256": "3392d33d4a4df0821f52a87b83659e057a13b12973a23deffc200bb396a3fcb4"
+  },
+  {
    "path": "assets/models/guns/shotgun.glb",
    "size": 55352,
    "sha256": "128a0075192f82582e2e2acc363108cabcb32335086f16b1fa2f5e1186b2ff43"
+  },
+  {
+   "path": "assets/models/guns/sniper-rifle-2.glb",
+   "size": 95356,
+   "sha256": "7cdce34dec9a9b1aae6c9e2ef554c88ecdc19554407decc239b159e13d295f3f"
+  },
+  {
+   "path": "assets/models/guns/sniper-rifle-3.glb",
+   "size": 95200,
+   "sha256": "095e918bd89823b1ca726eac0016d7c9daee15cc6f71010ab251fb0365819f02"
+  },
+  {
+   "path": "assets/models/guns/sniper-rifle-4.glb",
+   "size": 74692,
+   "sha256": "c69b8d4088176580819c20f44fc80d7742e6ad00ba1ca09cd064d8677b1c4be5"
+  },
+  {
+   "path": "assets/models/guns/sniper-rifle.glb",
+   "size": 76652,
+   "sha256": "a780e291a22babe8c3472ae9fd0c0f4b98f22382e25c7da3f5507a5761dffc5b"
   },
   {
    "path": "assets/models/guns/submachine-gun-2.glb",
@@ -11740,8 +11815,8 @@
   },
   {
    "path": "patch.json",
-   "size": 99850,
-   "sha256": "dec213a5e043bb8aec1e070edfaddc78ce608505606c80d18b618e502bcf1270"
+   "size": 101706,
+   "sha256": "b397d2579d801924a64e0422612add14ada66fadbd9d6c06174c517d1d1b1f29"
   },
   {
    "path": "pc-controls.js",
@@ -11970,8 +12045,8 @@
   },
   {
    "path": "sw.js",
-   "size": 34717,
-   "sha256": "654d1af4caba1f69ab3595c1ab5565b84ca2eb5d0c76ca77f091f2dcb2f9f948"
+   "size": 34777,
+   "sha256": "71fce7de93b2ad50d42f732c85cee38930403cb3a6531a99a1a0be17e35956a2"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -12115,13 +12190,13 @@
   },
   {
    "path": "vector-ai.js",
-   "size": 10267,
-   "sha256": "7952b08cc9fbee27cfc7031bfd31eb00ff111b9f8a5f136d4bb2281dc1a64337"
+   "size": 17815,
+   "sha256": "5d36afceea9a2caf4354952cbc8c3e72afc23734bc5c587dd92b16eca7d09cad"
   },
   {
    "path": "vector-arena.js",
-   "size": 43115,
-   "sha256": "b4eabc77eb5a99c435bb89f1dc8771ed73af747aba97a8d78bf520a6f84c5976"
+   "size": 46538,
+   "sha256": "41568982279cd49698fe490b7f6c053e0922213388cbb4f31b81ed00baf705f9"
   },
   {
    "path": "vector-beasts.js",
@@ -12140,8 +12215,8 @@
   },
   {
    "path": "vector-city.js",
-   "size": 12126,
-   "sha256": "6b360024bbfcd371d76c639a61a7750b4b4b82d7a0f4c84d6dc73ca8f9045e14"
+   "size": 13114,
+   "sha256": "4ca636da6827f3afe28dbe1cd6bfdbea2575a6ea9db6b0d13087f1ec173496cb"
   },
   {
    "path": "vector-dog.js",
@@ -12150,8 +12225,8 @@
   },
   {
    "path": "vector-environment.js",
-   "size": 14295,
-   "sha256": "89f807e2a483e30d1387cb32614d02a64e7bb0961e6874efbe2696317dbdddba"
+   "size": 24876,
+   "sha256": "c90738735a36a500cc6f220fc5283c41ef2c4c7e16fc2c841e0814d3203bbe54"
   },
   {
    "path": "vector-fx.js",
@@ -12160,18 +12235,18 @@
   },
   {
    "path": "vector-glb-weapons.js",
-   "size": 2397,
-   "sha256": "e71ad07d983339b3d348bf774beb97300060d1328b52969b2963b3edb5272d71"
+   "size": 2584,
+   "sha256": "71df431f926be4fcaed00413c3f7edaec72ff0b47e1e2d0dfb37c6445c9f7034"
   },
   {
    "path": "vector-guns.js",
-   "size": 5629,
-   "sha256": "95f9241185213eee56608815434209ae7994f8fc5a2bab80429c20a55d86a5d7"
+   "size": 7043,
+   "sha256": "e33d8b01251a8bc932e22a484da0be7f54867812daeb2714f5d216db162195ee"
   },
   {
    "path": "vector-liveops.js",
-   "size": 7624,
-   "sha256": "319eb78f44ee607f2734eed257ace03b6434319116b0005e9ba5a4983d89134a"
+   "size": 7632,
+   "sha256": "50949a149422a3a022c99e876ef5f508850760c99dbe87ea3165884f031621b2"
   },
   {
    "path": "vector-loading.svg",
@@ -12180,8 +12255,8 @@
   },
   {
    "path": "vector-maps.js",
-   "size": 5926,
-   "sha256": "e35829f5d8916853c6ec8dfb4f9ad9ce31a6aa44a5c939ae637b612c555e1297"
+   "size": 7205,
+   "sha256": "85df740323ccfe20be7894c20381cca77e4b688789f1a3c1aff7afacce7d4faa"
   },
   {
    "path": "vector-models/assault.json",
@@ -12270,8 +12345,8 @@
   },
   {
    "path": "vector-objectives.js",
-   "size": 16415,
-   "sha256": "d1066caaf3cb43e99024e39d2479f32ccff4df1e4a136ee26c452637e735cec8"
+   "size": 16614,
+   "sha256": "fdeaaae7c7539f29f4641e8e18556ea2161ab7efc48b24a726d4e84dba1367c2"
   },
   {
    "path": "vector-operations.js",
@@ -12280,8 +12355,8 @@
   },
   {
    "path": "vector-pack.js",
-   "size": 9799,
-   "sha256": "5db8bd63a9ca07b188da429e474fcad7b01c5af5499453e624987e180aae5207"
+   "size": 9803,
+   "sha256": "b529ff4e4e5f4953e04fc22ced578ff3b47e4b55fee9a9024e289e35029fa693"
   },
   {
    "path": "vector-plus.js",
@@ -12295,8 +12370,13 @@
   },
   {
    "path": "vector-ui.css",
-   "size": 5888,
-   "sha256": "c056aa8c0fc80b6d46d624157a0b73a887a3795ece038c1b64f9f02de315f386"
+   "size": 5716,
+   "sha256": "fe88977e2ecdc95a8ec51420c25e3e8cbd85092c5030779b679219f027e04f71"
+  },
+  {
+   "path": "vector-weapon-feel.js",
+   "size": 4600,
+   "sha256": "7e3498d5c82198285644a91bc492606e8224f87ea5f67407aeec366a647ab318"
   },
   {
    "path": "vector3d-cloud.js",
@@ -12310,28 +12390,28 @@
   },
   {
    "path": "vector3d-hud.js",
-   "size": 10490,
-   "sha256": "c9f0f556a1a5097a3abea1921dff505b5158679affe119600e11fb3d10332571"
+   "size": 8726,
+   "sha256": "41e65e1311a0bb32f10dd4e67ab28cfc3de727915f5ee688d75261164f7ccd9e"
   },
   {
    "path": "vector3d-layout.css",
-   "size": 22546,
-   "sha256": "ed3c6ac7d97222907169eba4547cff8cafd6796a12f4f42242a19b1620f91333"
+   "size": 20848,
+   "sha256": "4c2a6e2d097aa4e2b565d2fcd178d85875da1d70330b7407a7ddebdada5c34bf"
   },
   {
    "path": "vector3d-lobby.css",
-   "size": 11763,
-   "sha256": "74b2a253d5b11486ebc703ca9d8ab8b0df9e67d8896a78bc6f47ada0f742eb20"
+   "size": 25473,
+   "sha256": "fb32264c43c3b2039af94c5183636ae306f3a5803ce3cef5005ddcb2d21dfa68"
   },
   {
    "path": "vector3d-lobby.js",
-   "size": 16388,
-   "sha256": "7af15ce671c73567afac36846532a194726020be94bcec44bb513be52172472c"
+   "size": 18831,
+   "sha256": "1b199622f9e4a3ad44ac99432a2ac5ecf6b1f47291fe23cd618368f2d1ab948c"
   },
   {
    "path": "vector3d-presentation.js",
-   "size": 8985,
-   "sha256": "b1b35b24bf9488dfe970715b20181ab2c7ca85057b45dcf88622f2cee5fea877"
+   "size": 4850,
+   "sha256": "21299fe18fbc8aaef5279040d49cad3bb317384bee3d69511d153085ad90b84a"
   },
   {
    "path": "vector3d.css",
@@ -12340,13 +12420,13 @@
   },
   {
    "path": "vector3d.html",
-   "size": 14421,
-   "sha256": "5ffb1abc59003ffad74d6eebad8eff0054b20e3509af9e737fc4605f56430dc9"
+   "size": 14866,
+   "sha256": "5b2034d1b6daace93dd7e6322e3499ed9fd104323b7af79fd90df184413fa365"
   },
   {
    "path": "vector3d.js",
-   "size": 191676,
-   "sha256": "f93334a3927a3d396f03c6cbd69b35f6a2688b7fe7951223c3f3f335b5c71b2a"
+   "size": 195752,
+   "sha256": "89eb9b4753b7b4fdf81da14d251faf50eb135dedd944518559883eeeb5a1d660"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",

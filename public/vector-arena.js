@@ -2,8 +2,8 @@
 // Pure data + helpers; vector3d.js passes a context object `c` with the pieces it needs.
 import {attachCityProps} from './vector-city-glb.js?v=303';
 import {dress,usePack,sentrySkin,SENTRY_STATS} from './vector-pack.js?v=6';
-import {buildCity} from './vector-city.js?v=3';
-import {dressMap} from './vector-maps.js?v=5';
+import {buildCity} from './vector-city.js?v=326';
+import {dressMap} from './vector-maps.js?v=326';
 export const CUSTOM_MAPS={
   Nuketown:{limit:40,ground:'#b9a06a',sky:'#d8cfb6',flat:true},
   Crash:{limit:64,ground:'#c2a86e',sky:'#dcc9a0',flat:true},
@@ -62,11 +62,48 @@ export function buildMap(name,c){
     const sideX=(sgn,open)=>{if(!open)return slab(x+sgn*w/2,z,.4,d,h,col);const seg=(d-gap)/2;slab(x+sgn*w/2,z-(gap+seg)/2,.4,seg,h,col);slab(x+sgn*w/2,z+(gap+seg)/2,.4,seg,h,col)};
     const sideZ=(sgn,open)=>{if(!open)return slab(x,z+sgn*d/2,w,.4,h,col);const seg=(w-gap)/2;slab(x-(gap+seg)/2,z+sgn*d/2,seg,.4,h,col);slab(x+(gap+seg)/2,z+sgn*d/2,seg,.4,h,col)};
     sideX(-1,door==='w'||door==='all');sideX(1,door==='e'||door==='all');sideZ(-1,door==='n'||door==='all');sideZ(1,door==='s'||door==='all');
-    box(scene,roof,x,h+.12,z,w+.8,.25,d+.8);box(scene,'#3a3732',x,.1,z,w,.2,d);
+    box(scene,roof,x,h+.12,z,w+.8,.25,d+.8);box(scene,'#514f49',x,.1,z,w,.2,d);
+    // Exterior trims and dark inset shutters describe the shell without fake open
+    // windows or extra collision. Doors retain their original clear 2.6m opening.
+    for(const sg of[-1,1]){
+      const openZ=door==='all'||door===(sg<0?'n':'s'),openX=door==='all'||door===(sg<0?'w':'e');
+      box(scene,'#51504b',x,h-.14,z+sg*(d/2+.205),w,.20,.065);
+      box(scene,'#51504b',x+sg*(w/2+.205),h-.14,z,.065,.20,d);
+      if(!openZ)box(scene,'#635c50',x,.25,z+sg*(d/2+.205),w,.23,.055);
+      if(!openX)box(scene,'#635c50',x+sg*(w/2+.205),.25,z,.055,.23,d);
+      // Shutter panels are explicitly closed; players can see apertures vs solid cover.
+      for(const q of[-1,1]){
+        const wx=x+q*w*.32,wz=z+q*d*.31;
+        box(scene,'#756e61',wx,h*.55,z+sg*(d/2+.215),1.42,1.28,.055);
+        box(scene,'#40515a',wx,h*.55,z+sg*(d/2+.251),1.19,1.04,.025);
+        box(scene,'#5e655e',wx,h*.55,z+sg*(d/2+.27),.055,1.02,.02);
+        box(scene,'#756e61',x+sg*(w/2+.215),h*.55,wz,.055,1.28,1.42);
+        box(scene,'#40515a',x+sg*(w/2+.251),h*.55,wz,.025,1.04,1.19);
+      }
+      if(openZ){for(const q of[-1,1])box(scene,'#b1a08a',x+q*(gap/2+.075),h*.5,z+sg*d/2,.13,h,.47)}
+      if(openX){for(const q of[-1,1])box(scene,'#b1a08a',x+sg*w/2,h*.5,z+q*(gap/2+.075),.47,h,.13)}
+    }
+    // Low HVAC/mechanical detail is located on the inaccessible roof, not the walkable area.
+    box(scene,'#6e766f',x+w*.22,h+.46,z-d*.18,1.28,.52,.95);box(scene,'#4c5556',x+w*.22,h+.737,z-d*.18,1.16,.035,.82);
     addLoot(V(x,0,z),(Math.abs(x)+Math.abs(z))%5|0,true)};
-  const car=(x,z,col,along='x')=>{const w=along==='x'?4.2:2.3,d=along==='x'?2.3:4.2;tag('vehicle',x,z,{w,d});box(scene,col,x,.65,z,w,.9,d);box(scene,'#2f3f46',x,1.3,z,along==='x'?2.2:1.9,.6,along==='x'?1.9:2.2);obstacle(x,z,w,d)};
-  const crate=(x,z,s=1.6,col='#7d6a45')=>{tag('crate',x,z,{size:s});box(scene,col,x,s/2,z,s,s,s);obstacle(x,z,s,s)};
-  const barrier=(x,z,along='x',col='#a7a79b')=>{const w=along==='x'?4:1,d=along==='x'?1:4;tag('barrier',x,z,{w,d});box(scene,col,x,.65,z,w,1.3,d);obstacle(x,z,w,d)};
+  const car=(x,z,col,along='x')=>{const long=along==='x',w=long?4.2:2.3,d=long?2.3:4.2;tag('vehicle',x,z,{w,d,h:1.55});
+    const P=(c,l,y,t,len,h,width)=>box(scene,c,x+(long?l:t),y,z+(long?t:l),long?len:width,h,long?width:len);
+    P('#252e32',0,.35,0,3.92,.34,1.96);P(col,0,.72,0,4.12,.78,2.20);P(col,.12,1.04,0,3.88,.24,2.12);
+    P('#293c47',.38,1.34,0,2.05,.52,1.84);P(col,.38,1.64,0,1.96,.12,1.88);
+    for(const f of[-1,1]){P('#30373a',f*2.035,.49,0,.13,.20,2.19);for(const t of[-1,1]){P(f>0?'#dccf9d':'#9a4a38',f*2.06,.87,t*.74,.06,.18,.36);P('#22282a',f*1.30,.30,t*.96,.72,.58,.27);P('#7d8584',f*1.30,.30,t*1.105,.36,.35,.045)}}
+    for(const t of[-1,1]){P('#232d30',.38,1.32,t*.945,.09,.49,.05);P('#4b4945',.63,.96,t*1.105,.34,.06,.045)}
+    obstacle(x,z,w,d)};
+  const crate=(x,z,s=1.6,col='#7d6a45')=>{
+    tag('crate',x,z,{size:s});box(scene,col,x,s/2,z,s*.96,s*.96,s*.96);
+    for(const sg of[-1,1]){const n=sg*s*.46;box(scene,'#534f45',x,s*.15,z+n,s,.17,.08);box(scene,'#534f45',x,s*.86,z+n,s,.16,.08);box(scene,'#534f45',x+n,s*.15,z,.08,.17,s);box(scene,'#534f45',x+n,s*.86,z,.08,.16,s);
+      for(const a of[-1,1]){box(scene,'#645d48',x+a*s*.40,s*.50,z+n,.12,s,.085);box(scene,'#645d48',x+n,s*.50,z+a*s*.40,.085,s,.12)}
+    }
+    box(scene,'#a49d7b',x,s*.988,z,s*.74,.045,s*.70);box(scene,'#d0bd86',x,s*.52,z+s*.487,s*.30,s*.15,.024);obstacle(x,z,s,s)};
+  const barrier=(x,z,along='x',col='#a7a79b')=>{const long=along==='x',w=long?4:1,d=long?1:4;tag('barrier',x,z,{w,d,h:1.3});
+    // Jersey-style concrete silhouette is always within the same collision footprint.
+    box(scene,'#858984',x,.17,z,w,.34,d);box(scene,col,x,.65,z,long?w:.70,.68,long?.70:d);box(scene,'#92958f',x,1.12,z,long?w:.49,.36,long?.49:d);
+    for(const sg of[-1,1])for(const t of[-1.45,-.95,.95,1.45])box(scene,'#d0b56a',x+(long?t:sg*.355),.76,z+(long?sg*.355:t),long?.28:.018,.24,long?.018:.28);
+    obstacle(x,z,w,d)};
   const fence=(x0,x1,z,col='#8a7e66')=>{for(let x=x0;x<x1;x+=4){box(scene,col,x+2,.8,z,4,1.6,.2);obstacle(x+2,z,4,.2)}};
   if(name==='Nuketown'){
     house(-25,-9,14,10,4.4,'#6f9a62','e');house(25,9,14,10,4.4,'#d8c25a','w');
@@ -162,7 +199,7 @@ export function buildMap(name,c){
     for(const s of[-1,1]){slab(0,s*L,L*2,1,5,TH.wall);slab(s*L,0,1,L*2,5,TH.wall)}
     const both=f=>{f(1);f(-1)};
     const cont=(x,z,along,i)=>{const col=TH.cont[i%TH.cont.length],w=along==='x'?8:2.8,d=along==='x'?2.8:8;tag('container',x,z,{w,d});box(scene,col,x,1.5,z,w,3,d);
-      for(let k=-3;k<=3;k++)box(scene,'#2a2f31',along==='x'?x+k:x,1.5,along==='x'?z:z+k,along==='x'?.12:w+.06,2.7,along==='x'?d+.06:.12);obstacle(x,z,w,d)};
+      for(let k=-3;k<=3;k++)box(scene,'#3d4141',along==='x'?x+k:x,1.5,along==='x'?z:z+k,along==='x'?.085:w+.04,2.68,along==='x'?d+.04:.085);for(const y of[.15,2.85])box(scene,'#45484a',x,y,z,w+.035,.12,d+.035);obstacle(x,z,w,d)};
     house(0,0,13,10,4.6,TH.a,'all',TH.roof);crate(0,0,1.4,TH.box);
     both(m=>{
       house(-17*m,-22*m,11,9,4.2,TH.a,m>0?'s':'n',TH.roof);
@@ -181,9 +218,12 @@ export function buildMap(name,c){
     if(name==='Coastal Port'){box(scene,'#1f5d78',0,.06,50,96,.1,10);box(scene,'#1f5d78',0,.06,-50,96,.1,10)}
     if(name==='Green Valley')both(m=>{box(scene,'#d8d2c0',39*m,4,2*m,3,8,3);box(scene,'#8a4a3c',39*m,8.6,2*m,4,1.2,4);obstacle(39*m,2*m,3,3)});
     if(name==='Pinewood')both(m=>{for(const dx of[-1,1])for(const dz of[-1,1])box(scene,'#6f5838',-40*m+dx,3,38*m+dz,.3,6,.3);box(scene,'#4a4a3c',-40*m,6.3,38*m,3.4,1.6,3.4);obstacle(-40*m,38*m,2.4,2.4)});
-    if(name==='Neon District'){const glow=['#ff3df2','#2ef2ff','#ffe14a','#53ff8a'];let g=0;
-      both(m=>{for(const[x,z,w,d]of[[-17*m,-22*m,11.6,9.6],[17*m,-21*m,10.6,9.6],[0,0,13.6,10.6]]){const col=glow[g++%4];for(const s of[-1,1]){box(scene,col,x,3.6,z+s*d/2,w,.18,.18);box(scene,col,x+s*w/2,3.6,z,.18,.18,d)}}
-        for(const[x,z]of[[-40,-8],[-24,32],[9,-40],[40,24]]){box(scene,'#2a2d3c',x*m,2.6,z*m,.3,5.2,.3);box(scene,glow[g++%4],x*m,5.4,z*m,1.1,.5,1.1);obstacle(x*m,z*m,.4,.4)}
+    if(name==='Neon District'){const glow=['#ee5ecf','#49cde4','#e6c94d','#65cf8b'];let g=0;const lit=new Map();
+      const neon=(col,x,y,z,w,h,d)=>{const m=box(scene,col,x,y,z,w,h,d);if(!lit.has(col))lit.set(col,new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.58,roughness:.54}));m.material=lit.get(col);return m};
+      // Real emissive signs with no point-light or shadow render passes.
+      for(const [x,z] of[[0,0],[-17,-22],[17,21],[-17,21],[17,-21]]){neon('#68cbdf',x,3.12,z,3.2,.10,.13);neon('#d8e6db',x,3.14,z+.8,1.6,.075,.12)}
+      both(m=>{for(const[x,z,w,d]of[[-17*m,-22*m,11.6,9.6],[17*m,-21*m,10.6,9.6],[0,0,13.6,10.6]]){const col=glow[g++%4];for(const s of[-1,1]){neon(col,x,3.6,z+s*d/2,w,.065,.18);neon(col,x+s*w/2,3.6,z,.18,.065,d)}}
+        for(const[x,z]of[[-40,-8],[-24,32],[9,-40],[40,24]]){box(scene,'#2a2d3c',x*m,2.6,z*m,.3,5.2,.3);neon(glow[g++%4],x*m,5.4,z*m,1.1,.5,1.1);obstacle(x*m,z*m,.4,.4)}
         for(let k=-30;k<=30;k+=10)box(scene,'#c9cbe0',k,.08,12*m,4,.04,.25)})}
   }
 }

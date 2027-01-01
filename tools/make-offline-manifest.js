@@ -7,7 +7,9 @@ const path = require('path');
 const crypto = require('crypto');
 
 const root = path.resolve(process.argv[2] || path.join(__dirname, '..', 'public'));
-const CITY_WEAPONS = new Set(['pistol.glb','revolver-2.glb','submachine-gun-2.glb','submachine-gun.glb','shotgun.glb','assault-rifle.glb']);
+// Union of the City and Vector Strike committed game-art packs. Include
+// every playable Vector variant so the native content updater can load them offline.
+const GAME_WEAPONS = new Set(['pistol.glb','pistol-2.glb','pistol-3.glb','pistol-4.glb','revolver.glb','revolver-2.glb','revolver-3.glb','assault-rifle.glb','assault-rifle-2.glb','assault-rifle-3.glb','bullpup.glb','sniper-rifle.glb','sniper-rifle-2.glb','sniper-rifle-3.glb','sniper-rifle-4.glb','submachine-gun.glb','submachine-gun-2.glb','shotgun.glb','shotgun-2.glb','shotgun-sawed-off.glb','shotgun-short-stock.glb']);
 const SKIP_FILES = new Set(['offline-manifest.json', '.DS_Store', 'Thumbs.db']);
 
 function walk(dir, base, out) {
@@ -16,7 +18,7 @@ function walk(dir, base, out) {
     const abs = path.join(dir, ent.name);
     const rel = path.posix.join(base, ent.name);
     if (/^assets\/models\/(women|farm|fish|survival)$/.test(rel)) continue; // library only: not used in a game yet
-    if (rel.startsWith('assets/models/guns/') && !CITY_WEAPONS.has(ent.name)) continue; // shipped game art only
+    if (rel.startsWith('assets/models/guns/') && !GAME_WEAPONS.has(ent.name)) continue; // shipped game art only
     if (ent.isDirectory()) walk(abs, rel, out);
     else if (ent.isFile() && !SKIP_FILES.has(ent.name)) out.push({ abs, rel });
   }

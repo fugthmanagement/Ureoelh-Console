@@ -44,7 +44,7 @@ assert.ok(game.includes("slide>0?4+15*slide/1.3:")&&game.includes("const grab=Ma
 assert.ok(game.includes("slide>0?.75:stance===2?.38:" )&&game.includes("const sliding=b===p&&slide>0"),'slide lowers the camera and applies a third-person slide pose');
 assert.ok(hud.includes("radar.addEventListener('click'"),'tapping the minimap opens the full tactical map');
 assert.ok(css.includes("#vsAllBtn{display:none!important;")&&css.includes("#radar{pointer-events:auto!important;cursor:pointer}"),'minimap replaces the standalone MAP button');
-assert.ok(css.includes("#viewToggle{position:absolute!important;right:16px!important;top:calc(clamp(116px,16vw,168px) + 22px)!important;"),'camera toggle occupies the former MAP button position');
+assert.ok(css.includes("#hud #viewToggle{position:absolute!important;left:var(--pad)!important;")&&css.includes("#hud #radar{position:absolute;left:var(--pad)"),'camera toggle is aligned under the top-left minimap');
 assert.ok(game.includes('roundWins'),'round-win tally remains separate from per-round elimination counters');
 
 const editor=fs.readFileSync('public/vector3d-hud-editor.js','utf8');

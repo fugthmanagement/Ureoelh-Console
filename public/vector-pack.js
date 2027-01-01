@@ -1,7 +1,7 @@
 // Model packs (vehicles, turrets) with an on/off switch back to the original hand-made art, plus sentry skins.
 import * as T from './vendor/three.module.js';
-import {loadWeaponAsset} from './vector-glb-weapons.js?v=3';
-import {buildWeapon} from './vector-guns.js?v=1';
+import {loadWeaponAsset} from './vector-glb-weapons.js?v=326';
+import {buildWeapon} from './vector-guns.js?v=326';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 const loader=new GLTFLoader(),cache=new Map(),get=(k)=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 export const usePack=()=>get('vsModels')!=='art';

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {serve,root}=require('./vector-browser.cjs');
 (async()=>{const server=await serve(),port=server.address().port;
- const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  let failed=false;
  try{const modes=process.env.MODES?process.env.MODES.split(','):null;
   const probe=await browser.newPage();await route(probe);await probe.goto('http://127.0.0.1:'+port+'/vector3d.html?debug');await probe.waitForFunction(()=>window.__vs);
@@ -18,7 +18,7 @@ const {serve,root}=require('./vector-browser.cjs');
    if(await page.evaluate(()=>window.__vs.stage==='air'))for(let i=0;i<60;i++){await page.evaluate(()=>{window.__vs.action('jump');for(let k=0;k<20;k++)window.__vs.update(.05)});if(await page.evaluate(()=>window.__vs.stage==='match'))break}
    // Objective modes deliberately open with a skippable cinematic; movement begins
    // after this modal, not during the frozen site tour.
-   if(mode==='Search & Destroy'){await page.waitForSelector('#objectiveCut button',{state:'visible',timeout:10000}).catch(()=>{});if(await page.locator('#objectiveCut button').isVisible())await page.locator('#objectiveCut button').click();}
+   if(['Search & Destroy','Capture Territory'].includes(mode)){await page.waitForSelector('#objectiveCut button',{state:'visible',timeout:10000}).catch(()=>{});if(await page.locator('#objectiveCut button').isVisible())await page.locator('#objectiveCut button').click();}
    const read=()=>page.evaluate(()=>{const v=window.__vs;return {stage:v.stage,x:v.p.pos.x,z:v.p.pos.z,hp:v.p.hp,ammo:document.getElementById('ammo')?.textContent}});
    const a=await read();let b=a;
    // The real key handler drives each update. Fixed simulation steps and all four

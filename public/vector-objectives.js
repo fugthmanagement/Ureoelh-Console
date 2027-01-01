@@ -36,7 +36,7 @@ export function createObjectives(T,h){
   function start(){if(!action&&want){action={kind:want[0],at:p.pos.clone()};timers[action.kind]=0}}
   if(action){if(!want||p.pos.distanceTo(action.at)>1.2){action=null;timers={plant:0,defuse:0}}else{timers[action.kind]+=dt;if(action.kind==='plant'&&timers.plant>=3)plant(want[1]);else if(action.kind==='defuse'&&timers.defuse>=5)end(p.team,'BOMB DEFUSED · defenders take the round')}}}
  /* squad brains: attackers escort, decoy and push; defenders split up, rotate, camp when outnumbered */
- function orders(dt){const atk=attack(),p=h.player(),A=alive(atk),D=alive(1-atk),mates=b=>b!==p&&!b.order;
+ function orders(dt){const atk=attack(),p=h.player(),A=alive(atk),D=alive(1-atk),mates=b=>b!==p&&!b.order&&!b.remote&&!b.reviveTarget?.downed&&!['Retreat','Reload'].includes(b.state);
   const go=(b,x,z,force)=>{if(!mates(b))return;if(!force&&b.target?.alive&&b.pos.distanceTo(b.target.pos)<18)return;b.goal.set(x,0,z);b.state='Objective';if(b.pos.distanceTo(b.goal)>5)b.stance=0};
   if(!bomb.planted){const c=bomb.carrier;
    if(c){const seen=D.find(d=>d.pos.distanceTo(c.pos)<30&&h.sees(d,c));if(seen)intel={site:near(sites,c.pos),pos:c.pos.clone(),t:6}}
@@ -50,7 +50,7 @@ export function createObjectives(T,h){
     else if(intel&&!(camp&&i<3)){go(b,intel.site.pos.x+Math.cos(a)*6,intel.site.pos.z+Math.sin(a)*6)}
     else if(camp){go(b,home.pos.x+Math.cos(a)*5,home.pos.z+Math.sin(a)*5)}
     else{const beat=sites[(i+Math.floor(h.elapsed()/14))%3];go(b,beat.pos.x+Math.cos(a)*7,beat.pos.z+Math.sin(a)*7)}})}
-  else{const defuser=near(D.filter(mates),bomb.pos);
+  else{const defuser=near(D.filter(mates),bomb.pos);for(const d of D)if(d!==defuser)d.defusing=0;
    D.forEach((b,i)=>{const a=i*1.7;if(b===defuser){go(b,bomb.pos.x,bomb.pos.z,true)}else go(b,bomb.pos.x+Math.cos(a)*7,bomb.pos.z+Math.sin(a)*7,b.pos.distanceTo(bomb.pos)>22)});
    A.forEach((b,i)=>{const a=(b.phase||i)+i;go(b,bomb.pos.x+Math.cos(a)*9,bomb.pos.z+Math.sin(a)*9,b.pos.distanceTo(bomb.pos)>20)});
    if(defuser){if(defuser.pos.distanceTo(bomb.pos)<2.5){defuser.goal.copy(defuser.pos);if((defuser.defusing=(defuser.defusing||0)+dt)>=5){defuser.defusing=0;end(defuser.team,`BOMB DEFUSED by ${defuser.name}`)}}else defuser.defusing=0}}}
@@ -65,7 +65,7 @@ export function createObjectives(T,h){
   for(const t of [0,1]){sweep[t]=zones.every(z=>z.owner===t)?sweep[t]+dt:0;if(sweep[t]>0){const n=Math.max(0,Math.ceil(30-sweep[t]));capHud.innerHTML+=`<b style="color:${COL[t===p.team?0:1]}">${t===p.team?'WE HOLD ALL':'THEY HOLD ALL'} · ${n}s</b>`}if(sweep[t]>=30){const result=t===p.team?'VICTORY':'DEFEAT';play([{at:zones[1].pos,text:`${result} · all flags held`,len:3}],()=>h.finish(result));return}}
   zoneOrders(zones,p);
   if(score[0]>=250||score[1]>=250||h.elapsed()>=300){const result=score[p.team]>score[1-p.team]?'VICTORY':score[p.team]<score[1-p.team]?'DEFEAT':'DRAW';play([{at:zones[1].pos,text:`${result} · ${Math.floor(score[p.team])} to ${Math.floor(score[1-p.team])}`,len:3}],()=>h.finish(result))}}
- function zoneOrders(zones,p){for(const team of [0,1]){const squad=alive(team).filter(b=>b!==p&&!b.order),foes=alive(1-team);
+ function zoneOrders(zones,p){for(const team of [0,1]){const squad=alive(team).filter(b=>b!==p&&!b.order&&!b.remote&&!b.reviveTarget?.downed&&!['Retreat','Reload'].includes(b.state)),foes=alive(1-team);
    const threatened=zones.filter(z=>z.owner===team&&foes.some(f=>f.pos.distanceTo(z.pos)<14));
    squad.forEach((b,i)=>{const open=zones.filter(z=>z.owner!==team),mine=zones.filter(z=>z.owner===team);
     let z=i%2===0&&threatened.length?near(threatened,b.pos):i%4===3&&mine.length?mine[(i>>2)%mine.length]:open.length?open[i%open.length]:mine[i%mine.length];

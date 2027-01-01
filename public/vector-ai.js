@@ -3,24 +3,87 @@
 export const ROLES=['assault','defender','flanker','support','recon','survivalist'];
 const RANGE={assault:10,defender:24,flanker:14,support:20,recon:42,survivalist:28};
 const CELL=.5,SIZE=128,INFLATE=.57,NODE_LIMIT=5000;
+const SENSE_CELL=32,MAX_INTEL=24;
+export const DIFFICULTIES=Object.freeze({
+  recruit:{skill:.70,react:1.37,aim:.76,awareness:.82},
+  regular:{skill:1,react:1,aim:1,awareness:1},
+  veteran:{skill:1.20,react:.76,aim:1.14,awareness:1.12}
+});
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const distSq=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 
 export function createAI(c){
   const {V,rand}=c;
   const intel=[new Map(),new Map()];
   const blocked=new Uint8Array(SIZE*SIZE),cost=new Float32Array(SIZE*SIZE),from=new Int32Array(SIZE*SIZE),done=new Uint8Array(SIZE*SIZE);
-  let budget=0;
+  let budget=0,frameActors=null,navCache=null,clock=0,reviveAt=-Infinity;
+  const buckets=new Map(),rescues=new Map();
+  const counters={thoughts:0,visibilityChecks:0,paths:0};
+  const difficulty=()=>DIFFICULTIES[c.difficulty?.()]||DIFFICULTIES.regular;
+  const cellKey=(x,z)=>Math.floor(x/SENSE_CELL)+':'+Math.floor(z/SENSE_CELL);
+  function nearby(b,r,all){
+    if(all!==frameActors)return all.filter(a=>a&&distSq(a.pos,b.pos)<=r*r);
+    const out=[],minX=Math.floor((b.pos.x-r)/SENSE_CELL),maxX=Math.floor((b.pos.x+r)/SENSE_CELL),minZ=Math.floor((b.pos.z-r)/SENSE_CELL),maxZ=Math.floor((b.pos.z+r)/SENSE_CELL);
+    for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++)for(const a of buckets.get(x+':'+z)||[])if(distSq(a.pos,b.pos)<=r*r)out.push(a);
+    return out;
+  }
+  function makeRescueAssignments(all,now){
+    rescues.clear();
+    const player=c.player(),used=new Set();
+    for(const down of all.filter(a=>a.alive&&a.downed&&!a.isZombie)){
+      let best=null,bestScore=Infinity;
+      for(const a of all){
+        if(a===player||a===down||a.remote||a.isZombie||!a.alive||a.downed||a.team!==down.team||a.hp<25||used.has(a))continue;
+        const d=dist(a.pos,down.pos);
+        if(d>=26)continue;
+        const priority=d+(a.role==='support'?-4:0)+(a.target?.alive?9:0)+(a.hp<45?5:0);
+        if(priority<bestScore){bestScore=priority;best=a}
+      }
+      if(best){rescues.set(best,down);used.add(best)}
+    }
+    reviveAt=now;
+  }
+  function frame(all){
+    budget=3;navCache=null;clock=c.now();frameActors=Array.isArray(all)?all:null;
+    counters.thoughts=0;counters.visibilityChecks=0;counters.paths=0;buckets.clear();
+    if(frameActors){
+      for(const a of all){if(!a?.alive||a.downed)continue;const key=cellKey(a.pos.x,a.pos.z);let list=buckets.get(key);if(!list)buckets.set(key,list=[]);list.push(a)}
+      if(clock-reviveAt>=.16||clock<reviveAt)makeRescueAssignments(all,clock);
+    }
+  }
+  function shouldThink(b){
+    const now=c.now();
+    if((b.nextDecision??-Infinity)>now)return false;
+    const d=c.player()?dist(b.pos,c.player().pos):0,fast=b.target?.alive||b.alert>0||b.reviveTarget?.downed;
+    const interval=fast?.10:d<70?.18:d<180?.31:.55;
+    // Stagger each decision; near actors are evaluated more often than distant ones.
+    b.nextDecision=now+interval+rand(0,.035);
+    return true;
+  }
+  function validPoint(b,x,z){
+    if(c.walkable(x,z))return {x,z};
+    for(const r of [1,2,4])for(let i=0;i<8;i++){
+      const a=i*Math.PI/4+(b.phase||0);
+      const q={x:x+Math.cos(a)*r,z:z+Math.sin(a)*r};
+      if(c.walkable(q.x,q.z))return q;
+    }
+    return null;
+  }
 
   // ---- navigation ----
   function straight(a,x,z){
     const dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz);
-    if(d>24)return false;
-    for(let t=.5;t<d;t+=.5)if(!c.walkable(a.x+dx*t/d,a.z+dz*t/d))return false;
-    return true;
+    if(d<.01)return true;
+    const n=Math.min(d,26);
+    for(let t=.6;t<n;t+=.6)if(!c.walkable(a.x+dx*t/d,a.z+dz*t/d))return false;
+    return c.walkable(a.x+dx*n/d,a.z+dz*n/d);
   }
   function astar(start,gx,gz){
     const ox=start.x-SIZE*CELL/2,oz=start.z-SIZE*CELL/2;
     blocked.fill(0);done.fill(0);cost.fill(1e9);
-    for(const w of c.navWalls()){
+    counters.paths++;
+    for(const w of (navCache??=c.navWalls())){
       const x0=Math.max(0,Math.ceil((w.x-w.w/2-INFLATE-ox)/CELL)),x1=Math.min(SIZE-1,Math.floor((w.x+w.w/2+INFLATE-ox)/CELL));
       const z0=Math.max(0,Math.ceil((w.z-w.d/2-INFLATE-oz)/CELL)),z1=Math.min(SIZE-1,Math.floor((w.z+w.d/2+INFLATE-oz)/CELL));
       for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)blocked[z*SIZE+x]=1;
@@ -62,10 +125,17 @@ export function createAI(c){
   /* Point the bot should walk toward right now to reach b.goal. */
   function waypoint(b,now){
     const g=b.goal;
-    const stale=!b.path||Math.hypot(g.x-b.pathX,g.z-b.pathZ)>2.5||now>b.pathUntil;
+    const stale=!b.path||Math.hypot(g.x-b.pathX,g.z-b.pathZ)>3.5||now>b.pathUntil;
     if(stale){
-      if(straight(b.pos,g.x,g.z)){b.path=[];b.pathX=g.x;b.pathZ=g.z;b.pathUntil=now+.6}
-      else if(budget>0){budget--;b.path=astar(b.pos,g.x,g.z);b.pathX=g.x;b.pathZ=g.z;b.pathUntil=now+rand(1.8,2.8)}
+      if(straight(b.pos,g.x,g.z)){b.path=[];b.pathX=g.x;b.pathZ=g.z;b.pathUntil=now+.55}
+      else if(budget>0){
+        budget--;b.path=astar(b.pos,g.x,g.z);b.pathX=g.x;b.pathZ=g.z;b.pathUntil=now+(b.path.length?rand(1.8,2.8):.45);
+      }else if(!b.path?.length){
+        // Three nav jobs per render tick: while waiting, avoid pushing into a wall.
+        const d=dist(b.pos,g)||1,dx=(g.x-b.pos.x)/d,dz=(g.z-b.pos.z)/d;
+        for(const angle of [.65,-.65,1.35,-1.35]){const x=b.pos.x+(dx*Math.cos(angle)-dz*Math.sin(angle))*2,z=b.pos.z+(dx*Math.sin(angle)+dz*Math.cos(angle))*2;if(straight(b.pos,x,z))return {x,z}}
+        return b.pos;
+      }
     }
     const path=b.path;
     if(path){while(path.length&&Math.hypot(path[0].x-b.pos.x,path[0].z-b.pos.z)<.45)path.shift();if(path.length)return path[0]}
@@ -99,100 +169,158 @@ export function createAI(c){
     return best;
   }
 
-  // ---- squad knowledge ----
-  function report(b,enemy){if(b.team<2)intel[b.team].set(enemy,{x:enemy.pos.x,z:enemy.pos.z,t:c.now()})}
+  // ---- squad knowledge: observations rather than live enemy coordinates ----
+  function prune(team,now){
+    const m=intel[team];
+    for(const [k,i] of m)if(now-i.t>i.ttl||(i.enemy&&(!i.enemy.alive||i.enemy.downed)))m.delete(k);
+    while(m.size>MAX_INTEL)m.delete(m.keys().next().value);
+  }
+  function report(b,enemy,source='sight'){
+    if(b.team<0||b.team>1||!enemy?.pos)return;
+    const now=c.now(),m=intel[b.team],heard=source==='sound';
+    const key=heard?'sound:'+cellKey(enemy.pos.x,enemy.pos.z):enemy;
+    // Repeated sound updates share a grid cell instead of leaking temporary objects.
+    m.delete(key);m.set(key,{x:enemy.pos.x,z:enemy.pos.z,t:now,ttl:heard?4.5:9,source,enemy:heard?null:enemy});
+    prune(b.team,now);
+  }
   function known(b){
-    if(b.team>1)return null;
-    let best=null,bd=1e9;
-    for(const [enemy,i] of intel[b.team]){
-      if(!enemy.alive||enemy.downed||c.now()-i.t>9){intel[b.team].delete(enemy);continue}
-      const d=Math.hypot(i.x-b.pos.x,i.z-b.pos.z);if(d<bd){bd=d;best=i}
+    if(b.team<0||b.team>1)return null;
+    const now=c.now();prune(b.team,now);let best=null,score=Infinity;
+    for(const i of intel[b.team].values()){
+      const d=dist(b.pos,i),age=now-i.t;
+      if(d>150||b.ignoredTip===i)continue;
+      const n=d+age*5+(i.source==='sound'?12:0);
+      if(n<score){score=n;best=i}
     }
     return best;
   }
-  const goto=(b,x,z)=>b.goal.set(x,0,z);
+  const goto=(b,x,z)=>{
+    const safe=validPoint(b,x,z);b.goal.set(safe?.x??b.pos.x,0,safe?.z??b.pos.z);
+  };
+  function investigate(b,tip,all,now){
+    const d=dist(b.pos,tip),dx=(tip.x-b.pos.x)/(d||1),dz=(tip.z-b.pos.z)/(d||1);
+    b.face={x:tip.x,z:tip.z};
+    if(d<3||b.searchTip===tip){
+      if(b.searchTip!==tip){b.searchTip=tip;b.searchUntil=now+rand(1.5,3);b.searchAngle=b.phase||0}
+      if(now<b.searchUntil){b.state='Search';b.stance=0;b.hold=false;const a=b.searchAngle+(now-b.searchUntil)*.85;goto(b,tip.x+Math.cos(a)*3,tip.z+Math.sin(a)*3);return true}
+      b.lastKnown=null;b.ignoredTip=tip;b.searchTip=null;return false;
+    }
+    if(b.searchTip===tip&&now>b.searchUntil){b.lastKnown=null;b.ignoredTip=tip;b.searchTip=null;return false}
+    b.searchTip=null;
+    if(b.role==='flanker'&&d>14){const side=b.phase>3?1:-1;goto(b,tip.x-dz*side*12,tip.z+dx*side*12);b.state='Flank';return true}
+    if((b.role==='defender'||b.role==='recon')&&d<(b.role==='defender'?23:34)&&d>10){
+      // Short watch windows, not indefinite camping on old intel.
+      if(b.watchTip!==tip){b.watchTip=tip;b.watchUntil=now+rand(1.5,3.5)}
+      if(now<b.watchUntil){goto(b,b.pos.x,b.pos.z);b.state=b.role==='defender'?'Hold':'Watch';b.hold=true;b.stance=1;return true}
+    }
+    if(b.role==='support'){
+      let mate=null,best=30*30;
+      for(const a of nearby(b,30,all)){const n=distSq(a.pos,b.pos);if(a!==b&&a.alive&&!a.downed&&a.team===b.team&&a.role==='assault'&&n<best){mate=a;best=n}}
+      if(mate&&dist(mate.pos,tip)>4){goto(b,mate.pos.x-dx*4,mate.pos.z-dz*4);b.state='Support';return true}
+    }
+    goto(b,tip.x,tip.z);b.state='Investigate';return true;
+  }
 
   function think(b,all){
-    const now=c.now(),dt=Math.min(.6,Math.max(.02,now-(b.lt??now)));b.lt=now;
-    b.role??=ROLES[0];b.hold=false;
-    const br=c.mode()==='Battle Royale',zone=c.zone();
-    if(b.downed)return;
-    if(c.revive(b,all,dt))return;
-    const blind=(b.blindUntil||0)>performance.now();
-    if(br&&Math.hypot(b.pos.x-zone.x,b.pos.z-zone.z)>zone.r*.83){b.state='Zone';goto(b,zone.x,zone.z);b.target=null;return}
-    if(b.hp<35&&b.med){b.hp=Math.min(100,b.hp+40);b.med--;b.state='Recover'}
+    const now=c.now(),dt=Math.min(.6,Math.max(.02,now-(b.lt??now)));b.lt=now;counters.thoughts++;
+    const profile=difficulty();b.skillBase??=b.skill||.65;b.skill=clamp(b.skillBase*profile.skill,.3,1.25);
+    b.aiAimFactor=profile.aim;b.role??=ROLES[0];b.hold=false;
+    if(b.downed||!b.alive)return;
+    const br=c.mode()==='Battle Royale',zone=c.zone(),blind=(b.blindUntil||0)>performance.now();
+    if(br&&zone&&dist(b.pos,zone)>zone.r*.83){b.state='Zone';goto(b,zone.x,zone.z);b.target=null;b.seen=0;b.seenTarget=null;b.stance=0;return}
+    if(b.hp<35&&b.med&&(b.medAt||0)<=now){b.hp=Math.min(b.maxHp||100,b.hp+40);b.med--;b.medAt=now+4}
 
-    // threat evaluation: distance, who is shooting me, weak targets, stickiness
-    let near=null,score=0,dist=Infinity;
-    const reach=Math.min(c.sightSq(b)*(b.role==='recon'?1.3:1),Math.max(2500,c.range(b)**2));
-    for(const a of all){
-      if(blind||a===b||!a.alive||a.downed||a.team===b.team)continue;
-      const d=b.pos.distanceToSquared(a.pos);if(d>=reach)continue;
-      const m=Math.sqrt(d),s=40/(m+8)+(a.target===b?1.2:0)+(b.hitBy===a&&now-b.hitTime<3?1.6:0)+(a.hp<45?.5:0)+(b.target===a?.6:0);
-      if(s>score&&c.canSee(b,a)){score=s;near=a;dist=d}
+    // Evaluate visible targets in the existing rendered world. Only the nearest
+    // credible candidates require line-of-sight tests; blind bots cannot acquire.
+    let near=null,dist2=Infinity;
+    const reach=Math.min(c.sightSq(b)*(b.role==='recon'?1.3:1)*profile.awareness**2,Math.max(2500,c.range(b)**2));
+    if(!blind){
+      const candidates=[];
+      for(const a of nearby(b,Math.sqrt(reach),all)){
+        if(a===b||!a.alive||a.downed||a.team===b.team)continue;
+        const d=b.pos.distanceToSquared(a.pos);if(d>=reach)continue;
+        const m=Math.sqrt(d),score=40/(m+8)+(a.target===b?1.2:0)+(b.hitBy===a&&now-b.hitTime<3?1.6:0)+(a.hp<45?.5:0)+(b.target===a?.85:0);
+        candidates.push({a,d,score});
+      }
+      candidates.sort((a,z)=>z.score-a.score);
+      for(const item of candidates.slice(0,8)){counters.visibilityChecks++;if(c.canSee(b,item.a)){near=item.a;dist2=item.d;break}}
     }
+
+    // One support/nearby bot responds to each downed ally. An immediate visual
+    // threat takes precedence; a different eligible teammate can assist next.
+    if(all!==frameActors||now-reviveAt>=.16)makeRescueAssignments(all,now);
+    const casualty=rescues.get(b);
+    if(casualty?.alive&&casualty.downed&&(!near||dist2>24*24||dist(b.pos,casualty.pos)<2.35&&b.hp>60)){
+      b.seen=0;b.seenTarget=null;
+      if(c.revive(b,[casualty],dt))return;
+    }
+    b.reviveTarget=null;
     if(near){
+      if(b.seenTarget!==near){b.seenTarget=near;b.seen=0;b.aim=0;b.target=null}
       b.seen=(b.seen||0)+dt;
-      const react=.22+(1.2-(b.skill||.65))*.4+Math.sqrt(dist)/150-(b.hitBy===near?.2:0);
-      if(b.seen<react){b.state='Spotted';goto(b,b.pos.x,b.pos.z);return}
-    }else b.seen=0;
+      const react=clamp((.22+(1.2-b.skill)*.4+Math.sqrt(dist2)/150-(b.hitBy===near?.15:0))*profile.react,.13,1.5);
+      if(b.seen<react){b.state='Spotted';b.face={x:near.pos.x,z:near.pos.z};goto(b,b.pos.x,b.pos.z);return}
+    }else{b.seen=0;b.seenTarget=null}
 
     if(near){
-      const d=Math.sqrt(dist),want=Math.min(RANGE[b.role],c.range(b)*.7);
+      const d=Math.sqrt(dist2),want=Math.min(RANGE[b.role]||14,c.range(b)*.7);
       b.target=near;b.lastKnown={x:near.pos.x,z:near.pos.z,t:now};report(b,near);
-      const hurt=b.hp<40,dry=b.ammo<=0;
-      if(!b.cover||b.coverFor!==near||now>b.coverUntil){b.cover=findCover(b,near,want);b.coverFor=near;b.coverUntil=now+rand(2.5,4.5)}
+      const hurt=b.hp<40,dry=b.ammo<=0||b.reloadBusy;
+      if(!b.cover||b.coverFor!==near||now>b.coverUntil){
+        // Negative cover searches also get cached, so open terrain is cheap.
+        if(b.coverFor!==near||now>(b.coverUntil||0)){
+          b.cover=findCover(b,near,want);b.coverFor=near;b.coverUntil=now+rand(2.5,4.5);
+          b.peekUntil=0;b.peeking=false;
+        }
+      }
       const useCover=b.cover&&(hurt||dry||b.role==='defender'||b.role==='recon'||b.role==='survivalist'||d>14);
       if(useCover){
-        if(now>(b.peekUntil||0)){b.peeking=!b.peeking;b.peekUntil=now+(b.peeking?rand(1.4,2.4):rand(.5,1.1))}
-        const p=b.peeking&&!hurt&&!dry&&b.cover.peek||b.cover.hide;
-        goto(b,p.x,p.z);
-        b.state=hurt?'Retreat':b.peeking?'Peek':'Cover';
+        const atHide=dist(b.pos,b.cover.hide)<1.6;
+        if(hurt||dry){b.peeking=false;b.peekUntil=now+.65}
+        else if(atHide&&now>(b.peekUntil||0)){b.peeking=true;b.peekUntil=now+rand(.65,1.25)}
+        else if(b.peeking&&now>b.peekUntil){b.peeking=false;b.peekUntil=now+rand(.6,1.1)}
+        const point=b.peeking&&!hurt&&!dry&&b.cover.peek||b.cover.hide;
+        goto(b,point.x,point.z);
+        b.state=hurt?'Retreat':dry?'Reload':b.peeking?'Peek':'Cover';
         b.stance=b.state==='Peek'?0:1;
       }else if(hurt||dry){
         const dx=b.pos.x-near.pos.x,dz=b.pos.z-near.pos.z,l=Math.hypot(dx,dz)||1;
-        goto(b,b.pos.x+dx/l*12,b.pos.z+dz/l*12);b.state='Retreat';b.stance=0;
+        goto(b,b.pos.x+dx/l*7,b.pos.z+dz/l*7);b.state=hurt?'Retreat':'Reload';b.stance=0;
       }else{
-        // open ground: keep moving, close or open the distance to suit the role
         if(now>(b.moveUntil||0)){
-          b.moveUntil=now+rand(.7,1.5);
-          const dx=near.pos.x-b.pos.x,dz=near.pos.z-b.pos.z,l=Math.hypot(dx,dz)||1,push=d>want+3?7:d<want-4?-6:0;
-          const side=(Math.random()<.5?-1:1)*(b.role==='flanker'?7:4);
+          b.moveUntil=now+rand(.9,1.6);
+          const dx=near.pos.x-b.pos.x,dz=near.pos.z-b.pos.z,l=Math.hypot(dx,dz)||1,push=d>want+3?7:d<want-4?-5:0;
+          const side=(b.phase>3?1:-1)*(b.role==='flanker'?6:3.5);
           goto(b,b.pos.x+dx/l*push-dz/l*side,b.pos.z+dz/l*push+dx/l*side);
         }
-        b.state=b.role==='assault'?'Push':b.role==='flanker'?'Flank':'Combat';
-        b.stance=b.role==='recon'?1:0;
+        b.state=b.role==='assault'?'Push':b.role==='flanker'?'Flank':'Combat';b.stance=b.role==='recon'?1:0;
       }
       return;
     }
 
-    b.target=null;b.stance=0;b.cover=null;
-    if(b.order&&b.order.until>now){b.state=b.order.kind;const p=b.order.kind==='assist'?c.player().pos:b.order.point;goto(b,p.x,p.z);return}
-    if(b.alert>0&&b.heard){report(b,{pos:b.heard,alive:true});b.lastKnown={x:b.heard.x,z:b.heard.z,t:now}}
-    const tip=b.lastKnown&&now-b.lastKnown.t<8?b.lastKnown:known(b);
-    if(tip){
-      const dx=tip.x-b.pos.x,dz=tip.z-b.pos.z,d=Math.hypot(dx,dz)||1;
-      b.face={x:tip.x,z:tip.z};
-      if(d<3&&tip===b.lastKnown){b.lastKnown=null}
-      else if(b.role==='flanker'&&d>14){const s=b.phase>3?1:-1;goto(b,tip.x-dz/d*s*16,tip.z+dx/d*s*16);b.state='Flank';return}
-      else if(b.role==='defender'&&d<35){goto(b,b.pos.x,b.pos.z);b.state='Hold';b.hold=true;b.stance=1;return}
-      else if(b.role==='recon'&&d<45){goto(b,b.pos.x,b.pos.z);b.state='Watch';b.hold=true;b.stance=1;return}
-      else if(b.role==='support'){
-        const mate=all.filter(a=>a!==b&&a.alive&&a.team===b.team&&a.role==='assault').sort((a,z)=>a.pos.distanceToSquared(b.pos)-z.pos.distanceToSquared(b.pos))[0];
-        const p=mate?mate.pos:tip;goto(b,p.x-dx/d*3,p.z-dz/d*3);b.state='Support';return
-      }else{goto(b,tip.x,tip.z);b.state='Investigate';return}
+    b.target=null;b.stance=0;b.cover=null;b.coverUntil=0;
+    if(b.reserve>0&&b.ammo<=3&&!b.reloadBusy)b.wantReload=true;
+    if(b.order&&b.order.until>now){b.state=b.order.kind;const point=b.order.kind==='assist'?c.player()?.pos:b.order.point;if(point)goto(b,point.x,point.z);return}
+    if(blind){b.state='Disoriented';goto(b,b.pos.x,b.pos.z);return}
+    if(b.alert>0&&b.heard&&b.heard!==b.lastHeard){
+      b.lastHeard=b.heard;report(b,{pos:b.heard},'sound');b.lastKnown={x:b.heard.x,z:b.heard.z,t:now};
     }
+    const tip=b.lastKnown&&now-b.lastKnown.t<8?b.lastKnown:known(b);
+    if(tip&&investigate(b,tip,all,now))return;
     b.face=null;
+    if(b.reloadBusy){b.state='Reload';return}
+    if(['Retreat','Reload','Cover','Peek','Disoriented','Spotted','Search','Revive teammate','Hold','Watch','Investigate'].includes(b.state))b.state='Regroup';
     c.objective(b);
   }
 
   return {
-    think,waypoint,
-    frame(){budget=3},
-    reset(){intel[0].clear();intel[1].clear()},
-    assign(bots){const n=[0,0,0];for(const b of bots){const t=Math.min(2,b.team);b.role=ROLES[n[t]++%ROLES.length]}},
+    think,waypoint,frame,shouldThink,
+    diagnostics(){return {...counters,intel:intel.map(m=>m.size),rescuers:rescues.size}},
+    reset(){intel[0].clear();intel[1].clear();buckets.clear();rescues.clear();frameActors=null;navCache=null;reviveAt=-Infinity},
+    assign(bots){const n=[0,0,0];for(const b of bots){const t=Math.min(2,b.team);b.role=c.mode()==='Battle Royale'?ROLES[(n[2]++ +5)%ROLES.length]:ROLES[n[t]++%ROLES.length];b.skillBase=b.skill||.65;b.nextDecision=rand(0,.15)}},
+
     /* Being shot tells a bot where the shooter is. */
-    hurt(a,by){a.hitBy=by;a.hitTime=c.now();a.alert=4;a.heard=by.pos.clone();a.lastKnown={x:by.pos.x,z:by.pos.z,t:c.now()};report(a,by)},
-    clear(b){b.path=null;b.cover=null;b.lastKnown=null;b.face=null;b.target=null;b.hitBy=null;b.seen=0;b.lt=undefined}
+    hurt(a,by){if(!by?.pos||by===a||by.team===a.team)return;a.hitBy=by;a.hitTime=c.now();a.alert=4;a.heard=by.pos.clone();a.lastKnown={x:by.pos.x,z:by.pos.z,t:c.now()};a.nextDecision=0;report(a,by,'hit')},
+    clear(b){b.path=null;b.cover=null;b.coverFor=null;b.coverUntil=0;b.lastKnown=null;b.lastHeard=null;b.heard=null;b.ignoredTip=null;b.searchTip=null;b.watchTip=null;b.reviveTarget=null;b.face=null;b.target=null;b.hitBy=null;b.seen=0;b.seenTarget=null;b.nextDecision=0;b.lt=undefined;b.alert=0;b.peeking=false;b.peekUntil=0;b.moveUntil=0;b.medAt=0;b.wantReload=false;b.aim=0;b.burstLeft=0;b.slideT=0;b.jy=b.jv=0}
   };
 }

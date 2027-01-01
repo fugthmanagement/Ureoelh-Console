@@ -17,7 +17,9 @@ const VARIANT={
  smg5:0,mp:1,p90:0,vector:1,uzi:0,pump:0,auto:1,double:2,slug:3
 };
 export function weaponAssetPath(index,variant){
- const list=FILES[index]||FILES[1];if(!list.length)return null;const pick=Number.isInteger(VARIANT[variant])?VARIANT[variant]:0;
+ const list=FILES[index]||FILES[1];if(!list.length)return null;
+ // New fictional designs and every unavailable matching pack model keep their distinct procedural shape.
+ if(variant&&!Object.prototype.hasOwnProperty.call(VARIANT,variant))return null;const pick=Number.isInteger(VARIANT[variant])?VARIANT[variant]:0;
  return './assets/models/guns/'+list[pick%list.length];
 }
 export async function loadWeaponAsset(index,variant){

@@ -121,3 +121,118 @@ body:has(#lobby:not([hidden])) #ureoelh-offline-pill,body:has(#lobby:not([hidden
 @media(max-width:600px){.vsRewardPanel,.vsMarketPanel{padding:10px}.vsDailyCard{grid-template-columns:1fr}.vsDailyCard button{grid-column:1;grid-row:auto}.vsRewardGrid,.vsMarketGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #vsx .vsxMeleePick{margin:6px 0}#vsx .vsxMeleePick button{width:100%;padding:8px 12px;text-align:left;background:#273b45;border:1px solid #9daea7;color:#f4d86a;font-size:11px;letter-spacing:.05em}
+
+/* HQ 3.6: fluid command center, scrollable loadout, and independently tappable
+   operation controls instead of a scaled 1280x590 canvas. */
+body #lobby{overflow:hidden!important;background:linear-gradient(100deg,#08121bd9 0%,#13243064 42%,#09131cda 100%)!important}
+body #lobby #preview{left:15%!important;top:11%!important;width:48%!important;height:80%!important;pointer-events:auto}
+#vsx{inset:0;padding:clamp(10px,1.8vw,24px);display:grid;grid-template-columns:clamp(132px,15vw,222px) minmax(0,1fr) minmax(320px,43vw);grid-template-rows:48px minmax(0,1fr) auto;grid-template-areas:"head head head" "menu space loadout" "play play loadout";gap:10px;letter-spacing:.025em;overflow:hidden}
+#vsx .vsxHead,#vsx .vsxMenu,#vsx .vsxPlay,#vsx .vsxPanel{position:relative;inset:auto;transform:none;transform-origin:initial;min-width:0;width:auto;z-index:auto}
+#vsx .vsxHead{grid-area:head;display:flex;align-items:center;gap:12px;padding:0 145px 0 0;min-width:0;border-bottom:1px solid #c4d8e540;white-space:nowrap;overflow:hidden}
+#vsx .vsxHead>div{min-width:0}
+#vsx .vsxHead small{font:750 9px system-ui;letter-spacing:.18em;color:#c8b56b;display:block}
+#vsx .vsxHead h1{font:950 clamp(18px,3.1vw,34px)/1 system-ui;letter-spacing:-.065em;padding:0;border:0;color:#f1f5f4;text-overflow:ellipsis;overflow:hidden;margin:2px 0}
+#vsx .vsxHead h1 em{color:#e8c768;font-style:normal}
+#vsx .vsxBack{height:36px;min-width:36px;display:grid;place-items:center;color:#ebcd79;background:#162939dd;border:1px solid #e8dba650;border-radius:5px;font-size:16px;text-decoration:none;padding:0;flex-shrink:0}
+#vsx .vsxTip{font:850 10px system-ui;letter-spacing:.08em;color:#f9df95;background:#66582b93;border:1px solid #dbbc6a65;padding:6px 8px;border-radius:4px;white-space:nowrap;margin-left:4px}
+body #mpOpen{top:clamp(15px,2.3vw,26px)!important;right:clamp(10px,1.8vw,24px)!important;left:auto!important;bottom:auto!important;transform:none!important;padding:6px 8px!important;min-height:34px!important;font-size:10px!important;max-width:138px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:6!important;border-radius:5px!important}
+body:has(#vsxSheet) #mpOpen,body:has(#vsRewards:not([hidden])) #mpOpen,body:has(#controlSettings:not([hidden])) #mpOpen,body:has(#lobby.vsx-setup) #mpOpen{display:none!important}
+#vsx .vsxMenu{grid-area:menu;display:flex;flex-direction:column;gap:5px;justify-content:flex-start;min-height:0;overflow-y:auto;touch-action:pan-y;pointer-events:auto;scrollbar-width:thin}
+#vsx .vsxMenu button{height:auto;min-height:42px;padding:8px 10px;text-align:left;border:1px solid #8aafc74f!important;border-left:3px solid #8296a6!important;border-radius:4px!important;background:linear-gradient(110deg,#172a39ed,#14212ce6)!important;color:#e8edf0;font:850 clamp(10px,1.3vw,14px)/1.15 system-ui;white-space:normal;letter-spacing:.025em;flex-shrink:0}
+#vsx .vsxMenu button.on{border-color:#ead17c83!important;border-left-color:#e9ca6e!important;background:linear-gradient(110deg,#b99b48,#e2c66d)!important;color:#14212a!important;transform:none!important}
+#vsx .vsxPlay{grid-area:play;align-self:end;display:flex;gap:7px;flex-direction:column;min-width:0;pointer-events:auto}
+#vsx .vsxBrief{display:grid;gap:2px;padding:8px 10px;border-left:3px solid #d6b95f;background:linear-gradient(90deg,#112333e8,#13243260);font:650 12px system-ui;text-align:left}
+#vsx .vsxBrief small{color:#d9bd66;font-size:9px;letter-spacing:.15em}#vsx .vsxBrief strong{font-size:clamp(16px,2.7vw,25px);font-weight:900;line-height:1.1;color:#ecf2f4}#vsx .vsxBrief span{color:#c7d5dc;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vsx .vsxModes{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+#vsx .vsxModes button,#vsx .vsxModes span{padding:7px 8px;min-height:34px;font:800 10px/1.15 system-ui;border:1px solid #b2c6d36b;border-radius:4px;background:#162838e6;color:#e7eff3;white-space:normal;flex:1 1 auto}
+#vsx .vsxModes button.on{color:#15212a;background:#e5c76e;border-color:#f1d890}
+#vsx .vsxModes .vsxMapPick{border-color:#e0c36d!important;background:#293c4a!important;min-width:90px;padding:6px 8px!important}
+#vsx .vsxGo{width:100%;height:auto;min-height:55px;clip-path:none!important;border:1px solid #ffe28d;border-radius:5px!important;background:linear-gradient(120deg,#f2d67c,#c7a345)!important;color:#15212a;font:950 23px/1 system-ui;letter-spacing:.06em;box-shadow:0 5px 20px #0008}
+#vsx .vsxGo small{font:700 11px/1.15 system-ui;margin-top:3px;letter-spacing:.015em;color:#26312c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vsx .vsxGo[data-a=resume-camp]{background:#285348!important;color:#e7f2d9!important;border-color:#80be97!important}
+#vsx .vsxGo[data-a=resume-camp] small{color:#d4e9d8}
+#vsx .vsxPanel{grid-area:loadout;min-height:0;max-height:none;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;display:flex;align-self:stretch;gap:7px;padding:9px;border:1px solid #a8c6d44a;border-radius:7px;background:linear-gradient(160deg,#13222fec,#0b1722dd);box-shadow:0 6px 20px #0008}
+#vsx .vsxPanel>*{flex-shrink:0;min-width:0}
+#vsx .vsxTitle{padding:5px 8px;background:transparent;border-bottom:1px solid #aec1d04a;align-items:center;gap:5px}
+#vsx .vsxTitle>div{display:grid;gap:2px;min-width:0}#vsx .vsxTitle small{font-size:9px;color:#dabc6e;letter-spacing:.12em}#vsx .vsxTitle b{font:900 18px/1.2 system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vsx .vsxTitle span{font:700 10px/1.35 system-ui;color:#b7d0dd;text-align:right;flex-shrink:0}
+#vsx .vsxGuns{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#vsx .vsxCard{border:1px solid #a3c2d05e;border-radius:5px!important;background:linear-gradient(150deg,#536978e5,#243e4ee8)!important;box-shadow:inset 0 1px 0 #ffffff15;text-align:left;color:#f0f5f7}
+#vsx .vsxCard em{font:800 11px/1.1 system-ui;padding:6px 7px;text-shadow:0 1px 3px #000;white-space:normal}
+#vsx .vsxCard.gun{height:100px}
+#vsx .vsxCard.gun img{height:52px;width:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #0005)}
+#vsx .vsxCard.gun>span{font-size:9px;padding:5px 6px;gap:3px;flex-wrap:wrap;line-height:1.2;background:#122131ee}
+#vsx .vsxCard.gun.selected{outline:none!important;border:2px solid #ebc96d!important;background:#384a48!important}
+#vsx .vsxCard.gun u{font-size:9px;color:#f4d88a}
+#vsx .vsxSelectedWeapon{margin:0;padding:7px;background:#101d28;border:1px solid #a3b9c345;border-radius:4px;display:grid;grid-template-columns:1fr;gap:4px}
+#vsx .vsxSelectedWeapon>b{color:#e2c66e}#vsx .vsxSelectedWeapon>strong{font:850 13px system-ui}
+#vsx .vsxSelectedWeapon .vsxStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+.vsxStats i{display:flex;align-items:center;gap:5px;min-width:0;font:750 9px system-ui;font-style:normal;color:#c7dce7}
+.vsxStats i b{display:block;height:4px;width:var(--v);max-width:70%;background:linear-gradient(90deg,#9cac72,#f1cf70);border-radius:2px;box-shadow:0 0 3px #ffe69c66}
+#vsx .vsxRow{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#vsx .vsxCard.op,#vsx .vsxCard.att{height:68px}
+#vsx .vsxCard.op i{margin:0 auto;width:30px}
+#vsx .vsxCard.att strong{font-size:9px;overflow-wrap:anywhere;text-align:center;padding:2px}
+#vsx .vsxCard.att.on strong{color:#ffe29a}
+#vsx .vsxEquip{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#vsx .vsxEquip button{display:grid;gap:3px;text-align:left;padding:7px 8px;min-height:43px;background:#283e4d;color:#ebf3f5;border:1px solid #aabfca69;border-radius:4px}
+#vsx .vsxEquip small{color:#e5ca75;font:750 9px system-ui;letter-spacing:.08em}#vsx .vsxEquip b{font-size:11px}
+#vsx .vsxMeleePick{margin:0}#vsx .vsxMeleePick button{min-height:40px;border-radius:4px;background:#253846}
+#vsx .vsxBlocks{gap:5px}
+#vsx .vsxBlocks h4{font:850 10px system-ui;letter-spacing:.08em;padding:5px 3px;color:#d4dee4;background:transparent}
+#vsx .vsxBlocks button,#vsx .vsxBlocks section span{height:60px;min-width:0;padding:3px 1px;border-radius:5px;background:linear-gradient(170deg,#3d596a,#253947)}
+#vsx .vsxBlocks svg{width:26px;height:26px}
+#vsx .vsxBlocks small{font:750 8px/1.1 system-ui;color:#edf3f4;overflow-wrap:anywhere}
+#vsx .vsxSlots{gap:3px;padding:2px;background:transparent;margin:0}#vsx .vsxSlots button{min-height:38px;height:auto;min-width:0;background:#233947;border:1px solid #b7c8d444;border-radius:4px;font:800 14px system-ui}#vsx .vsxSlots button.on{background:#dfc56d;color:#1b2932}
+#vsx .vsxName{gap:4px}#vsx .vsxName b{font:850 12px system-ui;padding:10px 5px;flex:1;background:#233847;border-radius:4px}#vsx .vsxName button{width:auto;min-width:35px;min-height:38px;font-size:15px;padding:0 7px!important;border-radius:4px;color:#f2f5f4;background:#3c5261}
+#vsx .vsxName .hint{background:#e8cc70}
+#vsxSheet{padding:10px;background:#07111be3;backdrop-filter:blur(4px);z-index:30;pointer-events:auto}
+#vsxSheet>div{max-height:100%;border:1px solid #adcad65d;border-top:3px solid #e8c96c;background:#132431}
+#vsxSheet header{min-height:46px;border-bottom:1px solid #9cb5c34f;gap:10px;font:850 14px system-ui}
+#vsxSheet header button{min-width:42px;min-height:38px;border-radius:4px}
+#vsxSheet .list button{min-height:42px;border-radius:4px;color:#e8f2f5;font-size:12px;touch-action:manipulation}
+#vsxSheet .list button.on{outline:none;border:2px solid #e2c266;background:#495044;color:#fff8de}
+#vsxSheet .list .vsxTabs{position:sticky;top:0;z-index:1;padding:4px;background:#131f2bed}
+#vsxSheet .list .vsxTabs button{min-height:36px;padding:6px 10px}
+#vsxSheet .vsxGun{border:1px solid #869dad66;border-radius:5px}
+#vsxSheet .vsxBig .vsxStats{max-width:420px;margin:4px auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;text-align:left}
+#vsxSheet .vsGearDescription{color:#9ec3d4;font-size:10px;line-height:1.35}
+body #lobby.vsx-setup .settings{z-index:20!important;top:52px!important;bottom:12px;max-height:none!important;gap:8px;padding:14px!important;border:1px solid #a8c4d27a;border-top:3px solid #e8c66d;border-radius:6px;background:#142633f5!important;touch-action:pan-y}
+body #lobby.vsx-setup .settings label{min-height:38px;font:750 12px/1.2 system-ui}
+body #lobby.vsx-setup .settings select{min-height:36px}
+body #lobby.vsx-setup .settings details{padding:10px;background:#233746}
+body #lobby.vsx-setup #vsxSetupClose{z-index:21;min-height:38px;top:8px}
+#equipPick{display:none!important} /* all actual choices visible in loadout and Match Setup; no duplicate overlay */
+#vsx button:focus-visible,#vsxSheet button:focus-visible,#vsx a:focus-visible{outline:2px solid #f4d779;outline-offset:2px}
+@media(max-height:480px) and (orientation:landscape){
+ #vsx{grid-template-rows:41px minmax(0,1fr) auto;grid-template-columns:minmax(113px,18%) minmax(0,1fr) minmax(286px,43vw);gap:6px;padding:8px}
+ #vsx .vsxHead{gap:8px}#vsx .vsxHead h1{font-size:20px}#vsx .vsxMenu button{min-height:33px;font-size:10px;padding:4px 7px}
+ #vsx .vsxBrief{padding:5px}#vsx .vsxBrief strong{font-size:15px}#vsx .vsxBrief span{font-size:10px}
+ #vsx .vsxPlay{gap:4px}#vsx .vsxModes button{min-height:28px;font-size:9px;padding:5px 6px}#vsx .vsxGo{min-height:44px;font-size:18px}
+ #vsx .vsxPanel{padding:7px;gap:5px}#vsx .vsxCard.gun{height:87px}#vsx .vsxCard.gun img{height:43px}
+}
+@media(orientation:portrait){
+ body #lobby #preview{left:0!important;top:18%!important;width:100%!important;height:80%!important}
+ #vsx{grid-template-columns:minmax(0,1fr);grid-template-rows:45px auto auto minmax(0,1fr);grid-template-areas:"head" "menu" "play" "loadout";padding:8px;gap:7px}
+ #vsx .vsxHead{padding-right:125px;gap:6px}#vsx .vsxHead h1{font-size:21px}#vsx .vsxHead small{font-size:7px;letter-spacing:.12em}#vsx .vsxHead .vsxTip{display:none}
+ #vsx .vsxBack{min-width:31px;height:33px;font-size:14px}
+ body #mpOpen{right:8px!important;top:12px!important;max-width:118px!important;font-size:9px!important}
+ #vsx .vsxMenu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible}
+ #vsx .vsxMenu button{min-height:37px;padding:4px;text-align:center;font-size:9px;line-height:1.1;border-left-width:1px!important;border-bottom:2px solid #8296a6!important}#vsx .vsxMenu button.on{border-bottom-color:#f5d983!important}
+ #vsx .vsxPlay{gap:4px}
+ #vsx .vsxBrief{padding:5px 8px;grid-template-columns:1fr 1fr;gap:1px 5px}#vsx .vsxBrief small{grid-column:1/-1}#vsx .vsxBrief strong{font-size:14px}#vsx .vsxBrief span{font-size:9px;align-self:center;text-align:right}
+ #vsx .vsxModes{gap:3px}#vsx .vsxModes button{min-height:33px;padding:5px;font-size:9px}
+ #vsx .vsxGo{min-height:44px;font-size:18px}
+ #vsx .vsxPanel{padding:7px}
+ #vsx .vsxCard.gun{height:90px}#vsx .vsxCard.gun img{height:44px}
+ #vsxSheet .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:portrait) and (max-width:350px){#vsx .vsxMenu{grid-template-columns:repeat(4,minmax(0,1fr))}#vsx .vsxMenu button{font-size:8px}#vsx .vsxHead h1{font-size:17px}#vsx .vsxBrief span{font-size:8px}}
+#vsx .vsxCard.gun.selected{color:#f6f2e0!important}
+#vsx .vsxCard.gun.selected em{color:#f6f2e0!important}
+.vsRewardToast{pointer-events:none;font-size:12px}
+body:has(#hud:not([hidden])) .vsRewardToast{display:none}
+@media(max-height:480px) and (orientation:landscape){
+ #vsx{grid-template-columns:minmax(0,1fr) minmax(286px,43vw);grid-template-rows:41px auto minmax(0,1fr) auto;grid-template-areas:"head head" "menu menu" "space loadout" "play loadout"}
+ #vsx .vsxMenu{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;overflow:visible}
+ #vsx .vsxMenu button{min-height:34px;padding:4px 3px;text-align:center;font-size:9px;border-left-width:1px!important;border-bottom-width:2px!important}
+}
