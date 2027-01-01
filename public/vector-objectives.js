@@ -21,7 +21,7 @@ export function createObjectives(T,h){
   const carriers=alive(attack()),me=carriers.find(a=>a===h.player()),carrier=me||carriers[Math.floor(Math.random()*carriers.length)];
   const g=bombModel();scene.add(g);bomb={g,carrier,pos:carrier?carrier.pos.clone():h.spot(-L*.6,0,5),planted:false,site:null,fuse:FUSE,done:false};
   plan={site:sites[Math.floor(Math.random()*3)],decoy:null,lost:alive(attack()).length};plan.decoy=sites.find(s=>s!==plan.site);
-  const atk=attack()===h.player().team;play(tour(sites.map(s=>({pos:s.pos,text:`SITE ${s.id}`})),`ROUND ${round} · ${atk?'YOU ATTACK · plant the bomb':'YOU DEFEND · stop the bomb'}`));
+  const atk=attack()===h.player().team;if(!h.deploymentCinematic?.())play(tour(sites.map(s=>({pos:s.pos,text:`SITE ${s.id}`})),`ROUND ${round} · ${atk?'YOU ATTACK · plant the bomb':'YOU DEFEND · stop the bomb'}`));
   h.msg(attack()===h.player().team?(me?'ATTACK · you have the bomb · plant at A, B or C':'ATTACK · protect the bomb carrier'):'DEFEND · guard A, B and C')}
  function clear(){const scene=h.scene();for(const s of sites)scene.remove(s.g);if(bomb)scene.remove(bomb.g);sites=[];bomb=null;button?.remove();hud?.remove();button=hud=null}
  function plant(site){bomb.planted=true;bomb.site=site;bomb.carrier=null;bomb.pos.copy(site.pos);bomb.fuse=FUSE;action=null;h.noise(.3,.5,900);h.msg(`BOMB PLANTED AT ${site.id} · ${FUSE}s`);h.radio(`Bomb planted at ${site.id}.`);play([{at:site.pos,text:`BOMB PLANTED AT ${site.id}`,len:3,dist:5,up:3,run:t=>{bomb.g.visible=true;bomb.g.position.set(site.pos.x,site.pos.y+.25,site.pos.z);bomb.g.userData.led.visible=Math.sin(t*14)>0}}])}

@@ -2,6 +2,15 @@
 // vector3d.js passes a context object; nothing here touches the renderer.
 export const ROLES=['assault','defender','flanker','support','recon','survivalist'];
 const RANGE={assault:10,defender:24,flanker:14,support:20,recon:42,survivalist:28};
+const ROLE_LOADOUTS={assault:[1,4,5],defender:[2,1,0],flanker:[4,5,1],support:[2,1,4],recon:[3,1,0],survivalist:[5,4,0]};
+export function arcadeLoadout(role,rank=1,life=0,slot=0,count=6){
+  const favorites=ROLE_LOADOUTS[role]||ROLE_LOADOUTS.assault;
+  // Give each NPC a distinct, rotating game class; higher ranked characters have a wider pool.
+  const pool=(rank>=3?[...favorites,...[0,1,2,3,4,5].filter(x=>!favorites.includes(x))]:rank>=2?favorites:favorites.slice(0,2)).filter(x=>x<count);
+  const classes=pool.length?pool:[0],index=Math.abs((life|0)+Math.floor((slot|0)/ROLES.length))%classes.length;
+  const primary=classes[index],secondary=[0,4,5].find(id=>id!==primary&&id<count)??primary;
+  return {primary,secondary,rank};
+}
 const CELL=.5,SIZE=128,INFLATE=.57,NODE_LIMIT=5000;
 const SENSE_CELL=32,MAX_INTEL=24;
 export const DIFFICULTIES=Object.freeze({
@@ -17,15 +26,15 @@ export function createAI(c){
   const {V,rand}=c;
   const intel=[new Map(),new Map()];
   const blocked=new Uint8Array(SIZE*SIZE),cost=new Float32Array(SIZE*SIZE),from=new Int32Array(SIZE*SIZE),done=new Uint8Array(SIZE*SIZE);
-  let budget=0,frameActors=null,navCache=null,clock=0,reviveAt=-Infinity;
-  const buckets=new Map(),rescues=new Map();
+  let budget=0,frameActors=null,navCache=null,clock=0,reviveAt=-Infinity,bucketAt=-Infinity,bucketSize=-1;
+  const buckets=new Map(),rescues=new Map(),coverClaims=new Map();
   const counters={thoughts:0,visibilityChecks:0,paths:0};
   const difficulty=()=>DIFFICULTIES[c.difficulty?.()]||DIFFICULTIES.regular;
   const cellKey=(x,z)=>Math.floor(x/SENSE_CELL)+':'+Math.floor(z/SENSE_CELL);
   function nearby(b,r,all){
     if(all!==frameActors)return all.filter(a=>a&&distSq(a.pos,b.pos)<=r*r);
-    const out=[],minX=Math.floor((b.pos.x-r)/SENSE_CELL),maxX=Math.floor((b.pos.x+r)/SENSE_CELL),minZ=Math.floor((b.pos.z-r)/SENSE_CELL),maxZ=Math.floor((b.pos.z+r)/SENSE_CELL);
-    for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++)for(const a of buckets.get(x+':'+z)||[])if(distSq(a.pos,b.pos)<=r*r)out.push(a);
+    const out=[],pad=2,minX=Math.floor((b.pos.x-r-pad)/SENSE_CELL),maxX=Math.floor((b.pos.x+r+pad)/SENSE_CELL),minZ=Math.floor((b.pos.z-r-pad)/SENSE_CELL),maxZ=Math.floor((b.pos.z+r+pad)/SENSE_CELL);
+    for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++)for(const a of buckets.get(x+':'+z)||[])if(a.alive&&!a.downed&&distSq(a.pos,b.pos)<=r*r)out.push(a);
     return out;
   }
   function makeRescueAssignments(all,now){
@@ -46,9 +55,13 @@ export function createAI(c){
   }
   function frame(all){
     budget=3;navCache=null;clock=c.now();frameActors=Array.isArray(all)?all:null;
-    counters.thoughts=0;counters.visibilityChecks=0;counters.paths=0;buckets.clear();
+    counters.thoughts=0;counters.visibilityChecks=0;counters.paths=0;
     if(frameActors){
-      for(const a of all){if(!a?.alive||a.downed)continue;const key=cellKey(a.pos.x,a.pos.z);let list=buckets.get(key);if(!list)buckets.set(key,list=[]);list.push(a)}
+      // Spatial membership changes on a separate clock; movement remains every frame.
+      if(clock-bucketAt>=.075||clock<bucketAt||bucketSize!==all.length){buckets.clear();bucketAt=clock;bucketSize=all.length;
+        for(const a of all){if(!a?.alive||a.downed)continue;const key=cellKey(a.pos.x,a.pos.z);let list=buckets.get(key);if(!list)buckets.set(key,list=[]);list.push(a)}
+        for(const [wall,claim] of coverClaims)if(claim.until<=clock||!claim.bot.alive||claim.bot.downed)coverClaims.delete(wall);
+      }
       if(clock-reviveAt>=.16||clock<reviveAt)makeRescueAssignments(all,clock);
     }
   }
@@ -56,7 +69,7 @@ export function createAI(c){
     const now=c.now();
     if((b.nextDecision??-Infinity)>now)return false;
     const d=c.player()?dist(b.pos,c.player().pos):0,fast=b.target?.alive||b.alert>0||b.reviveTarget?.downed;
-    const interval=fast?.10:d<70?.18:d<180?.31:.55;
+    const interval=fast?.13:d<70?.21:d<180?.37:.65;
     // Stagger each decision; near actors are evaluated more often than distant ones.
     b.nextDecision=now+interval+rand(0,.035);
     return true;
@@ -145,13 +158,23 @@ export function createAI(c){
   // ---- cover ----
   const eye=(p,h)=>V(p.x,c.height(p.x,p.z)+h,p.z);
   /* Scores spots behind nearby walls: hidden when crouched, can lean out to shoot, close, near the wanted range. */
-  function findCover(b,threat,want){
-    const te=c.eyePt(threat);
+  function releaseCover(b,now,cooldown=true){
+    const old=b.cover;
+    if(old?.wall&&coverClaims.get(old.wall)?.bot===b)coverClaims.delete(old.wall);
+    if(old?.wall){b.lastCoverWall=old.wall;b.lastCoverAt=now}
+    b.cover=null;b.coverUntil=0;b.peeking=false;
+    if(cooldown)b.coverCooldown=now+rand(4,6);
+  }
+  function findCover(b,threat,want,emergency=false){
+    const te=c.eyePt(threat),now=c.now();
     const near=[];
     for(const w of c.walls()){const d=Math.abs(w.x-b.pos.x)+Math.abs(w.z-b.pos.z);if(d<20)near.push([d,w])}
     near.sort((a,z)=>a[0]-z[0]);
     let best=null,bestScore=-1e9;
     for(const [,w] of near.slice(0,8)){
+      const claim=coverClaims.get(w);
+      if(claim&&claim.bot!==b&&claim.until>now)continue;
+      if(w===b.lastCoverWall&&now-(b.lastCoverAt||0)<12)continue;
       let ax=w.x-threat.pos.x,az=w.z-threat.pos.z;const len=Math.hypot(ax,az)||1;ax/=len;az/=len;
       const alongX=w.w>=w.d;
       for(const s of [-.7,0,.7]){
@@ -161,11 +184,15 @@ export function createAI(c){
         if(c.clearLine(te,eye(spot,.9)))continue;
         let peek=null;
         for(const side of [1,-1]){const q={x:px-az*side*1.8,z:pz+ax*side*1.8};if(c.walkable(q.x,q.z)&&c.clearLine(eye(q,1.5),te)){peek=q;break}}
+        if(!peek&&!emergency)continue; // a blind corner is not a standing position
         const reach=Math.hypot(px-b.pos.x,pz-b.pos.z),range=Math.hypot(px-threat.pos.x,pz-threat.pos.z);
-        const score=(peek?6:0)-reach*.35-Math.abs(range-want)*.08;
-        if(score>bestScore){bestScore=score;best={hide:spot,peek}}
+        const crowd=nearby(b,18,frameActors||[]).filter(a=>a!==b&&a.alive&&a.team===b.team&&dist(a.pos,spot)<3).length;
+        if(crowd&&!emergency)continue;
+        const score=(peek?6:-5)-reach*.35-Math.abs(range-want)*.08-crowd*4;
+        if(score>bestScore){bestScore=score;best={hide:spot,peek,wall:w}}
       }
     }
+    if(best){coverClaims.set(best.wall,{bot:b,until:now+4});b.coverStarted=now}
     return best;
   }
 
@@ -188,7 +215,7 @@ export function createAI(c){
     const now=c.now();prune(b.team,now);let best=null,score=Infinity;
     for(const i of intel[b.team].values()){
       const d=dist(b.pos,i),age=now-i.t;
-      if(d>150||b.ignoredTip===i)continue;
+      if(d>150||b.ignoredTip===i||(b.ignoredCell===cellKey(i.x,i.z)&&now<(b.ignoredUntil||0)))continue;
       const n=d+age*5+(i.source==='sound'?12:0);
       if(n<score){score=n;best=i}
     }
@@ -200,17 +227,22 @@ export function createAI(c){
   function investigate(b,tip,all,now){
     const d=dist(b.pos,tip),dx=(tip.x-b.pos.x)/(d||1),dz=(tip.z-b.pos.z)/(d||1);
     b.face={x:tip.x,z:tip.z};
-    if(d<3||b.searchTip===tip){
-      if(b.searchTip!==tip){b.searchTip=tip;b.searchUntil=now+rand(1.5,3);b.searchAngle=b.phase||0}
+    const cell=cellKey(tip.x,tip.z);
+    if(b.ignoredCell===cell&&now<(b.ignoredUntil||0))return false;
+    if(d<3||b.searchCell===cell&&b.searchUntil>0){
+      if(b.searchCell!==cell){b.searchTip=tip;b.searchCell=cell;b.searchUntil=now+rand(1.5,3);b.searchAngle=b.phase||0}
       if(now<b.searchUntil){b.state='Search';b.stance=0;b.hold=false;const a=b.searchAngle+(now-b.searchUntil)*.85;goto(b,tip.x+Math.cos(a)*3,tip.z+Math.sin(a)*3);return true}
-      b.lastKnown=null;b.ignoredTip=tip;b.searchTip=null;return false;
+      b.lastKnown=null;b.ignoredTip=tip;b.ignoredCell=cell;b.ignoredUntil=now+5;b.searchTip=null;b.searchCell=null;return false;
     }
     if(b.searchTip===tip&&now>b.searchUntil){b.lastKnown=null;b.ignoredTip=tip;b.searchTip=null;return false}
     b.searchTip=null;
-    if(b.role==='flanker'&&d>14){const side=b.phase>3?1:-1;goto(b,tip.x-dz*side*12,tip.z+dx*side*12);b.state='Flank';return true}
+    if(b.role==='flanker'&&d>14){
+      if((b.flankUntil||0)<=now){b.flankUntil=now+5;b.flankSide=-(b.flankSide||(b.phase>3?1:-1))}
+      const side=b.flankSide;goto(b,tip.x-dz*side*12,tip.z+dx*side*12);b.state='Flank';return true
+    }
     if((b.role==='defender'||b.role==='recon')&&d<(b.role==='defender'?23:34)&&d>10){
       // Short watch windows, not indefinite camping on old intel.
-      if(b.watchTip!==tip){b.watchTip=tip;b.watchUntil=now+rand(1.5,3.5)}
+      if(b.watchCell!==cell){b.watchCell=cell;b.watchTip=tip;b.watchUntil=now+rand(1.2,2)}
       if(now<b.watchUntil){goto(b,b.pos.x,b.pos.z);b.state=b.role==='defender'?'Hold':'Watch';b.hold=true;b.stance=1;return true}
     }
     if(b.role==='support'){
@@ -266,19 +298,18 @@ export function createAI(c){
       const d=Math.sqrt(dist2),want=Math.min(RANGE[b.role]||14,c.range(b)*.7);
       b.target=near;b.lastKnown={x:near.pos.x,z:near.pos.z,t:now};report(b,near);
       const hurt=b.hp<40,dry=b.ammo<=0||b.reloadBusy;
-      if(!b.cover||b.coverFor!==near||now>b.coverUntil){
-        // Negative cover searches also get cached, so open terrain is cheap.
-        if(b.coverFor!==near||now>(b.coverUntil||0)){
-          b.cover=findCover(b,near,want);b.coverFor=near;b.coverUntil=now+rand(2.5,4.5);
-          b.peekUntil=0;b.peeking=false;
-        }
+      const allowCover=hurt||dry||b.role==='defender'||b.role==='recon'||b.role==='survivalist';
+      if(b.cover&&(now>b.coverUntil||b.coverFor!==near||!allowCover))releaseCover(b,now);
+      if(!b.cover&&allowCover&&now>(b.coverCooldown||0)&&now>(b.coverProbeAt||0)){
+        b.cover=findCover(b,near,want,hurt||dry);b.coverFor=near;
+        b.coverProbeAt=now+rand(2,3);b.coverUntil=now+rand(2.5,3.8);b.peekUntil=0;b.peeking=false;
       }
-      const useCover=b.cover&&(hurt||dry||b.role==='defender'||b.role==='recon'||b.role==='survivalist'||d>14);
+      const useCover=b.cover&&allowCover;
       if(useCover){
         const atHide=dist(b.pos,b.cover.hide)<1.6;
         if(hurt||dry){b.peeking=false;b.peekUntil=now+.65}
-        else if(atHide&&now>(b.peekUntil||0)){b.peeking=true;b.peekUntil=now+rand(.65,1.25)}
-        else if(b.peeking&&now>b.peekUntil){b.peeking=false;b.peekUntil=now+rand(.6,1.1)}
+        else if(b.peeking&&now>b.peekUntil){b.peeking=false;b.peekUntil=now+rand(.18,.4)}
+        else if(atHide&&!b.peeking&&now>(b.peekUntil||0)){b.peeking=true;b.peekUntil=now+rand(.85,1.3)}
         const point=b.peeking&&!hurt&&!dry&&b.cover.peek||b.cover.hide;
         goto(b,point.x,point.z);
         b.state=hurt?'Retreat':dry?'Reload':b.peeking?'Peek':'Cover';
@@ -289,8 +320,8 @@ export function createAI(c){
       }else{
         if(now>(b.moveUntil||0)){
           b.moveUntil=now+rand(.9,1.6);
-          const dx=near.pos.x-b.pos.x,dz=near.pos.z-b.pos.z,l=Math.hypot(dx,dz)||1,push=d>want+3?7:d<want-4?-5:0;
-          const side=(b.phase>3?1:-1)*(b.role==='flanker'?6:3.5);
+          const dx=near.pos.x-b.pos.x,dz=near.pos.z-b.pos.z,l=Math.hypot(dx,dz)||1,push=d>want+3?8:d<want-4?-4:2;
+          b.moveSide=-(b.moveSide||(b.phase>3?1:-1));const side=b.moveSide*(b.role==='flanker'?7:4);
           goto(b,b.pos.x+dx/l*push-dz/l*side,b.pos.z+dz/l*push+dx/l*side);
         }
         b.state=b.role==='assault'?'Push':b.role==='flanker'?'Flank':'Combat';b.stance=b.role==='recon'?1:0;
@@ -298,7 +329,12 @@ export function createAI(c){
       return;
     }
 
-    b.target=null;b.stance=0;b.cover=null;b.coverUntil=0;
+    b.target=null;b.stance=0;
+    // Finish an already-leased peek window even when briefly obscured, then leave.
+    if(b.cover&&now<b.coverUntil&&!blind&&b.cover.peek&&b.lastKnown&&now-b.lastKnown.t<4&&!b.reloadBusy&&b.hp>=40){
+      b.state='Peek';b.face={x:b.lastKnown.x,z:b.lastKnown.z};goto(b,b.cover.peek.x,b.cover.peek.z);return;
+    }
+    if(b.cover)releaseCover(b,now);
     if(b.reserve>0&&b.ammo<=3&&!b.reloadBusy)b.wantReload=true;
     if(b.order&&b.order.until>now){b.state=b.order.kind;const point=b.order.kind==='assist'?c.player()?.pos:b.order.point;if(point)goto(b,point.x,point.z);return}
     if(blind){b.state='Disoriented';goto(b,b.pos.x,b.pos.z);return}
@@ -313,14 +349,39 @@ export function createAI(c){
     c.objective(b);
   }
 
+  function patrol(b,radius){
+    const now=c.now(),size=Math.max(14,radius*.67);
+    // Each bot rotates through a distinct permutation of nine zones, not a single midpoint.
+    if(b.patrolPoint&&now<(b.patrolUntil||0)&&dist(b.pos,b.patrolPoint)>4){
+      if(!b.patrolSample||now-b.patrolSample.t>3){
+        if(b.patrolSample&&dist(b.pos,b.patrolSample)<1)b.patrolUntil=0;
+        b.patrolSample={x:b.pos.x,z:b.pos.z,t:now};
+      }
+      if(now<b.patrolUntil){goto(b,b.patrolPoint.x,b.patrolPoint.z);b.state='Patrol';return true}
+    }
+    const phase=b.patrolIndex??Math.floor((b.phase||0)*9/6),seed=(b.aiSlot||0)+b.team*3;
+    for(let k=0;k<9;k++){
+      const n=(phase+k*5+seed*2)%9,x=(n%3-1)*size,z=((n/3|0)-1)*size;
+      const jitter=rand(-radius*.13,radius*.13),q=validPoint(b,x+jitter,z-jitter*.8);
+      if(!q||dist(q,b.pos)<7)continue;
+      b.patrolIndex=(phase+k*5+5)%9;b.patrolPoint=q;b.patrolUntil=now+Math.max(14,dist(q,b.pos)/2.8);b.patrolSample={x:b.pos.x,z:b.pos.z,t:now};
+      goto(b,q.x,q.z);b.state='Patrol';return true;
+    }
+    return false;
+  }
+  function loadout(b,count,initial=false){
+    if(initial)b.loadoutLife=0;else b.loadoutLife=(b.loadoutLife||0)+1;
+    const d=c.difficulty?.()||'regular',rank=clamp((d==='veteran'?3:d==='regular'?2:1)+(b.skillBase>.95?1:0),1,3);
+    const chosen=arcadeLoadout(b.role,rank,b.loadoutLife,b.aiSlot,count);b.arcadeLoadout=chosen;return chosen;
+  }
   return {
-    think,waypoint,frame,shouldThink,
-    diagnostics(){return {...counters,intel:intel.map(m=>m.size),rescuers:rescues.size}},
-    reset(){intel[0].clear();intel[1].clear();buckets.clear();rescues.clear();frameActors=null;navCache=null;reviveAt=-Infinity},
-    assign(bots){const n=[0,0,0];for(const b of bots){const t=Math.min(2,b.team);b.role=c.mode()==='Battle Royale'?ROLES[(n[2]++ +5)%ROLES.length]:ROLES[n[t]++%ROLES.length];b.skillBase=b.skill||.65;b.nextDecision=rand(0,.15)}},
+    think,waypoint,frame,shouldThink,patrol,loadout,
+    diagnostics(){return {...counters,intel:intel.map(m=>m.size),rescuers:rescues.size,coverClaims:coverClaims.size}},
+    reset(){intel[0].clear();intel[1].clear();buckets.clear();rescues.clear();coverClaims.clear();frameActors=null;navCache=null;reviveAt=-Infinity;bucketAt=-Infinity;bucketSize=-1},
+    assign(bots){const n=[0,0,0];for(const b of bots){const t=Math.min(2,b.team);b.aiSlot=n[t];b.role=c.mode()==='Battle Royale'?ROLES[(n[2]++ +5)%ROLES.length]:ROLES[n[t]++%ROLES.length];b.skillBase=b.skill||.65;b.nextDecision=rand(0,.15)}},
 
     /* Being shot tells a bot where the shooter is. */
     hurt(a,by){if(!by?.pos||by===a||by.team===a.team)return;a.hitBy=by;a.hitTime=c.now();a.alert=4;a.heard=by.pos.clone();a.lastKnown={x:by.pos.x,z:by.pos.z,t:c.now()};a.nextDecision=0;report(a,by,'hit')},
-    clear(b){b.path=null;b.cover=null;b.coverFor=null;b.coverUntil=0;b.lastKnown=null;b.lastHeard=null;b.heard=null;b.ignoredTip=null;b.searchTip=null;b.watchTip=null;b.reviveTarget=null;b.face=null;b.target=null;b.hitBy=null;b.seen=0;b.seenTarget=null;b.nextDecision=0;b.lt=undefined;b.alert=0;b.peeking=false;b.peekUntil=0;b.moveUntil=0;b.medAt=0;b.wantReload=false;b.aim=0;b.burstLeft=0;b.slideT=0;b.jy=b.jv=0}
+    clear(b){releaseCover(b,c.now(),false);b.coverCooldown=0;b.coverProbeAt=0;b.lastCoverWall=null;b.patrolPoint=null;b.patrolUntil=0;b.patrolSample=null;b.searchCell=null;b.watchCell=null;b.ignoredCell=null;b.ignoredUntil=0;b.flankUntil=0;b.path=null;b.cover=null;b.coverFor=null;b.coverUntil=0;b.lastKnown=null;b.lastHeard=null;b.heard=null;b.ignoredTip=null;b.searchTip=null;b.watchTip=null;b.reviveTarget=null;b.face=null;b.target=null;b.hitBy=null;b.seen=0;b.seenTarget=null;b.nextDecision=0;b.lt=undefined;b.alert=0;b.peeking=false;b.peekUntil=0;b.moveUntil=0;b.medAt=0;b.wantReload=false;b.aim=0;b.burstLeft=0;b.slideT=0;b.jy=b.jv=0}
   };
 }

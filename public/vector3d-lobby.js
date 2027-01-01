@@ -23,6 +23,7 @@ ready(()=>{
  const q=()=>career.presets[career.activePreset];
  const msgCopy=s=>{const el=document.createElement('div');el.className='vsxToast';el.textContent=s;root.append(el);setTimeout(()=>el.remove(),1200)};
  const streaks=()=>{const s=q();return Array.isArray(s.streaks)&&s.streaks.length===3?s.streaks.slice():['uav','heli',s.ability||'dog']};
+ const sentryName=()=>window.VSPack?.SENTRIES.find(r=>r[0]===window.VSPack.sentrySkin())?.[1]||'Gun Cannon';
  const fire=(el,v)=>{if(v!==undefined)el.value=String(v);el.dispatchEvent(new Event('change'))};
  const perk=s=>{const l=X.PERKS[s],id=X.loadout().find(i=>l.some(p=>p[0]===i));return l.find(p=>p[0]===id)||l[0]};
  const art={};
@@ -52,19 +53,21 @@ ready(()=>{
    <div class="vsxModes">${br?'':MODES.map(m=>`<button type="button" data-a="mode" data-v="${m}" class="${m===mode?'on':''}">${m==='Capture Territory'?'CAPTURE':m.toUpperCase()}</button>`).join('')}<button type="button" data-a="maps" class="vsxMapPick">MAP · ${$('map').value.toUpperCase()} ▾</button></div>
    <button type="button" class="vsxGo" data-a="play">PLAY NOW<small>${mode} · ${$('map').value}</small></button>${window.VS.resumeCampInfo?.()?`<button type="button" class="vsxGo" data-a="resume-camp" style="background:#254c3c;color:#d5f5e8;margin-top:4px;padding:8px 14px;font-size:17px">RESUME CAMP ${window.VS.resumeCampInfo().round}<small>Gray Mountain · saved squad orders</small></button>`:''}
   </div>
+  <div class="vsxStage" aria-hidden="true"></div>
   <aside class="vsxPanel">
    <div class="vsxTitle"><div><small>ACTIVE LOADOUT</small><b>${s.name||'DEFAULT'}</b></div><span>${OPS[s.skin]||OPS[0]}<br>LV ${career.level||1} · $ ${career.cash||0}</span></div>
    <div class="vsxGuns">
-    ${[['primary',a,s.primary],['secondary',b,s.secondary]].map(([k,w,i])=>`<button type="button" class="vsxCard gun ${selectedWeaponSlot===k?'selected':''}" data-a="pick" data-v="${k}"><em>◆ ${w.name}</em><img data-gun="${i}:${career.variants?.[i]||''}" src="${gunArt(i)}" alt="${w.name}"><span>${k==='primary'?'●'.repeat(Math.min(5,up+1))+'○'.repeat(Math.max(0,4-up)):k.toUpperCase()}<u data-a="custom">GUNSMITH ▶</u></span></button>`).join('')}
+    ${[['primary',a,s.primary],['secondary',b,s.secondary]].map(([k,w,i])=>`<button type="button" class="vsxCard gun ${selectedWeaponSlot===k?'selected':''}" data-a="focus" data-v="${k}" aria-pressed="${selectedWeaponSlot===k}"><em>◆ ${w.name}</em><img data-gun="${i}:${career.variants?.[i]||''}" src="${gunArt(i)}" alt="${w.name}"><span>${k.toUpperCase()}<u data-a="armory" aria-label="Change ${k} weapon">CHANGE ▶</u></span></button>`).join('')}
    </div>
-   <div class="vsxSelectedWeapon"><b>ACTIVE WEAPON · ${selectedWeaponSlot.toUpperCase()}</b><strong>${selectedGun.name}</strong>${stats(selectedGun,selected)}<small>Damage ${Math.round(selectedGun.damage)} · Range ${Math.round(selectedGun.range)} · Magazine ${window.VS.capacity?.(selected)||selectedGun.mag} · Upgrade ${up}/5</small></div>
+   <div class="vsxSelectedWeapon"><b>ACTIVE WEAPON · ${selectedWeaponSlot.toUpperCase()}</b><strong>${selectedGun.name}</strong>${stats(selectedGun,selected)}<small>Damage ${Math.round(selectedGun.damage)} · Range ${Math.round(selectedGun.range)} · Magazine ${window.VS.capacity?.(selected)||selectedGun.mag} · Upgrade ${up}/5</small><button type="button" data-a="custom">EDIT IN GUNSMITH ▶</button></div>
    <div class="vsxRow">
     <button type="button" class="vsxCard op" data-a="pick" data-v="skin"><em>◆ ${OPN(s.skin)}</em><i style="--c:${OPC[s.skin]||OPC[0]}"></i></button>
     ${att.map(([n,v])=>`<button type="button" class="vsxCard att${v?' on':''}" data-a="custom"><em>◆ ${n}</em><strong>${v?v.replace(/ (magazine|optic|sight)$/i,''):'EMPTY'}</strong></button>`).join('')}
    </div>
    <div class="vsxEquip"><button type="button" data-a="pick" data-v="lethal"><small>LETHAL</small><b>${$('lethalType').selectedOptions[0]?.textContent}</b></button><button type="button" data-a="pick" data-v="tactical"><small>TACTICAL</small><b>${$('tacticalType').selectedOptions[0]?.textContent}</b></button></div><div class="vsxMeleePick"><button type="button" data-a="pick" data-v="melee">◆ MELEE STYLE · ${$('meleeStyle').selectedOptions[0]?.textContent||'Gun butt'} ▾</button></div>
+   <div class="vsxMeleePick"><button type="button" data-a="pick" data-v="aircounter">◆ AIR COUNTER · ${X.AIR_COUNTERS?.[s.airCounter??'pulse']?.label||'NONE'} ▾</button></div>
    <div class="vsxBlocks">
-    <section><h4>SCORESTREAKS</h4><div>${streaks().map((k,n)=>`<button type="button" data-a="pick" data-v="streak${n}" title="Tap to change">${ICON[k]||ICON.perk}<small>${X.STREAKS[k].name} ${X.STREAKS[k].cost}</small></button>`).join('')}</div></section>
+    <section><h4>SCORESTREAKS</h4><div>${streaks().map((k,n)=>`<button type="button" data-a="pick" data-v="streak${n}" title="Tap to change">${ICON[k]||ICON.perk}<small>${k==='sentry'?sentryName():X.STREAKS[k].name} ${X.STREAKS[k].cost}</small></button>`).join('')}</div></section>
     <section><h4>PERKS</h4><div>${[1,2,3].map(n=>`<button type="button" class="p${n}" data-a="pick" data-v="perk${n}">${ICON.perk}<small>${perk(n)[1]}</small></button>`).join('')}</div></section>
    </div>
    <div class="vsxSlots">${career.presets.map((_,i)=>`<button type="button" data-a="slot" data-v="${i}" class="${i===career.activePreset?'on':''}">${i+1}</button>`).join('')}</div>
@@ -86,15 +89,26 @@ ready(()=>{
   if(k==='skin')sheet('OPERATOR',OPS.map((n,i)=>opt(k,i,s.skin===i,n,i<3?'Uniform (looks only)':'Character skin (looks only)')).join(''));
   else if(k==='map'){const opts=[...$('map').options];sheet('SELECT BATTLEFIELD',opts.map(o=>opt('map',o.value,o.value===$('map').value,o.text,'Map layout')).join(''))}
   else if(k==='lethal'||k==='tactical'){const el=$(k+'Type');sheet('SELECT '+k.toUpperCase()+' EQUIPMENT',[...el.options].map(o=>opt(k,o.value,o.value===el.value,o.text,'Equip for next operation')).join(''))}
+  else if(k==='aircounter')sheet('AIR COUNTER · OPTIONAL SUPPORT',opt(k,'none',s.airCounter==='none','None','No air counter item')+Object.entries(X.AIR_COUNTERS||{}).map(([id,item])=>opt(k,id,(s.airCounter??'pulse')===id,item.label,(career.level||1)<item.level?'LOCKED · LEVEL '+item.level:'UNLOCKED · 3 charges per life')).join(''));
   else if(k==='melee'){const opts=[...$('meleeStyle').options];sheet('MELEE / CLOSE QUARTERS',opts.map(o=>opt('melee',o.value,o.value===$('meleeStyle').value,o.text,'Combat animation and damage profile')).join(''))}
-  else if(k.startsWith('streak')){const n=+k.slice(6),cur=streaks();sheet('SCORESTREAK '+(n+1),Object.entries(X.STREAKS).map(([id,v])=>opt(k,id,cur[n]===id,v.name,v.cost+' points'+(cur.includes(id)&&cur[n]!==id?' · swaps slot':''))).join(''))}
+  else if(k.startsWith('streak')){const n=+k.slice(6),cur=streaks();sheet('SCORESTREAK '+(n+1),Object.entries(X.STREAKS).map(([id,v])=>opt(k,id,cur[n]===id,v.name,v.cost+' points'+(id==='sentry'?' · Choose model':'')+(cur.includes(id)&&cur[n]!==id?' · swaps slot':''))).join(''))}
   else{const n=+k.slice(4);sheet('PERK SLOT '+n,X.PERKS[n].map(([id,name,desc])=>opt(k,id,perk(n)[0]===id,name,desc)).join(''))}
  }
+ function pickSentry(n){
+  const pack=window.VSPack;if(!pack)return msgCopy('Sentry models are loading');
+  sheet('SELECT SENTRY PLATFORM',pack.SENTRIES.map(([id,name,level,cost])=>{
+   const lock={key:'sentry:'+id,level,cost},unlocked=pack.isOpen(lock),selected=pack.sentrySkin()===id,st=pack.SENTRY_STATS[id];
+   return `<button type="button" data-a="sentry-model" data-v="${id}" data-slot="${n}" class="${selected?'on':''}"><img data-sentry="${id}" alt="${name} model" style="width:94px;height:52px;object-fit:contain"><b>${name}</b><small>${unlocked?'Unlocked · Select':'Locked · Lv '+level+' or unlock for $'+cost}</small><small>${st.role} · ${st.damage} DMG · ${st.range} RANGE · ${st.hp} HP · ${st.ammo} CAP</small></button>`
+  }).join(''));
+  $('vsxSheet').querySelectorAll('[data-sentry]').forEach(img=>pack.sentryPicture(img.dataset.sentry).then(src=>{if(img.isConnected)img.src=src}).catch(()=>{}));
+ }
+ function equipStreak(n,v){const active=q(),choices=streaks(),at=choices.indexOf(v);if(at>=0)choices[at]=choices[n];choices[n]=v;active.streaks=choices;active.ability=choices.includes('flame')&&!choices.includes('dog')?'flame':'dog';save()}
  /* ---- armory: class tabs -> designs -> edit ---- */
  const CLASS=['Sidearm','Assault','LMG','Sniper','SMG','Shotgun'];
- let slot='primary',cls=1,selectedWeaponSlot='primary',loadoutClipboard=null;
+ let selectedWeaponSlot=window.VS.getLobbyWeaponSlot?.()||'primary',slot=selectedWeaponSlot,cls=q()[selectedWeaponSlot],loadoutClipboard=null;
+ function focusSlot(k){selectedWeaponSlot=slot=k==='secondary'?'secondary':'primary';window.VS.focusLobbyWeapon?.(selectedWeaponSlot)}
  const stats=(w,id)=>{const actual=id===undefined?null:window.VS.weaponBars?.(id);const items=Array.isArray(actual)?actual.map(([k,v])=>[({Power:'DMG',Tempo:'RATE',Reach:'RANGE',Capacity:'MAG',Control:'CTRL',Agility:'MOVE',Reload:'RELOAD'})[k]||k.toUpperCase(),Number(v)/100]):[['DMG',w.damage/150],['RATE',.08/w.rate],['RANGE',w.range/210],['MAG',w.mag/110]];return `<span class="vsxStats">${items.map(([n,v])=>`<i>${n}<b style="--v:${Math.min(100,Math.max(4,Math.round(v*100)||4))}%"></b></i>`).join('')}</span>`}
- function armory(k){slot=k;cls=q()[k];showArmory()}
+ function armory(k){focusSlot(k);cls=q()[k];showArmory()}
  function showArmory(){
   const cur=q()[slot];
   sheet((slot==='primary'?'PRIMARY':'SECONDARY')+' · CHOOSE WEAPON',
@@ -120,14 +134,16 @@ ready(()=>{
   else if(owned[name]||career.cash>=cost){if(!owned[name])career.cash-=cost;owned[name]=true;const group=window.VS.gearGroup?.(name)||['magazine','optic','grip','stock'].find(t=>name.toLowerCase().includes(t));if(group)for(const k of Object.keys(gear))if((window.VS.gearGroup?.(k)||['magazine','optic','grip','stock'].find(t=>k.toLowerCase().includes(t)))===group)delete gear[k];gear[name]=true}
   refresh();save();
  }
- function customize(){armory(selectedWeaponSlot)}
+ function customize(){focusSlot(selectedWeaponSlot);cls=q()[selectedWeaponSlot];editor()}
  function onClick(e){
   const t=e.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a,v=t.dataset.v,s=q();
-  if(a==='close'){close();return}
+  if(a==='close'){close();focusSlot(selectedWeaponSlot);draw();return}
   if(a==='play'){close();$('deploy').click();return}
   if(a==='resume-camp'){close();window.VS.resumeCamp?.();return}
-  if(a==='custom'){e.stopPropagation();const k=t.closest('[data-v="secondary"]')?'secondary':t.closest('[data-v="primary"]')?'primary':selectedWeaponSlot;selectedWeaponSlot=slot=k;cls=s[k];editor();return}
+  if(a==='focus'){focusSlot(v);draw();return}
+  if(a==='armory'){const k=t.closest('[data-v="secondary"]')?'secondary':'primary';focusSlot(k);draw();return armory(k)}
+  if(a==='custom'){e.stopPropagation();focusSlot(selectedWeaponSlot);cls=s[selectedWeaponSlot];editor();return}
   if(a==='cls'){cls=+v;showArmory();return}
   if(a==='equip'){equipDesign(v);if(career.variants[cls]!==v)return;showArmory();draw();return}
   if(a==='edit'){equipDesign(v);if(career.variants[cls]!==v)return;draw();editor();return}
@@ -143,17 +159,19 @@ ready(()=>{
    document.querySelector(`[data-mode="${v==='br'?'Battle Royale':v==='zombie'?'Zombie Survival':'Frontline'}"]`).click();
   }
   if(a==='mode')document.querySelector(`[data-mode="${v.replace('&','\\&')}"]`)?.click();
-  if(a==='slot'){career.activePreset=+v;const n=q();selectedWeaponSlot='primary';$('weapon').value=n.primary;$('skin').selectedIndex=n.skin;fire($('skin'));save()}
+  if(a==='slot'){career.activePreset=+v;const n=q();$('weapon').value=n.primary;$('skin').selectedIndex=n.skin;fire($('skin'));focusSlot(selectedWeaponSlot);save()}
   if(a==='maps')return pick('map');
-  if(a==='pick'){if(v==='primary'||v==='secondary'){selectedWeaponSlot=v;return armory(v)}return pick(v)}
+  if(a==='pick'){if(v==='primary'||v==='secondary'){focusSlot(v);draw();return armory(v)}return pick(v)}
+  if(a==='sentry-model'){if(!window.VSPack?.selectSentry(v)){msgCopy('Not enough cash to unlock this model');return}equipStreak(+t.dataset.slot,'sentry');close();draw();return}
   if(a==='set'){const k=t.dataset.k;
    if(k==='primary')fire($('weapon'),+v);
    else if(k==='map')fire($('map'),v);
+   else if(k==='aircounter'){const item=X.AIR_COUNTERS?.[v];if(v!=='none'&&(!item||(career.level||1)<item.level)){msgCopy('COUNTER LOCKED · LEVEL '+(item?.level||1));return}s.airCounter=v;save()}
    else if(k==='melee')fire($('meleeStyle'),v);
    else if(k==='lethal'||k==='tactical'){fire($(k+'Type'),v);try{localStorage.setItem('vector-'+k+'Type',v)}catch{}}
    else if(k==='skin'){$('skin').selectedIndex=+v;fire($('skin'))}
    else if(k==='secondary'){s.secondary=+v;save()}
-   else if(k.startsWith('streak')){const n=+k.slice(6),q=streaks(),at=q.indexOf(v);if(at>=0)q[at]=q[n];q[n]=v;s.streaks=q;s.ability=q.includes('flame')&&!q.includes('dog')?'flame':'dog';save()}
+   else if(k.startsWith('streak')){const n=+k.slice(6);if(v==='sentry')return pickSentry(n);equipStreak(n,v)}
    else{const n=+k.slice(4);X.setLoadout([1,2,3].map(i=>i===n?v:perk(i)[0]))}
    close()}
   if(a==='rename'){const n=window.prompt('Loadout name',s.name||'DEFAULT');if(n!==null){s.name=n.trim().slice(0,18).replace(/[<>&"]/g,'')||undefined;save()}}
@@ -167,7 +185,7 @@ ready(()=>{
  for(const id of ['weapon','skin','mode','map','size','lethalType','tacticalType','meleeStyle'])$(id)?.addEventListener('change',draw);
  const fit=()=>{const w=innerWidth,h=innerHeight;lobby.style.setProperty('--k',Math.min(w/1280,h/590,1.6).toFixed(3))};
  addEventListener('resize',fit);fit();
- new MutationObserver(()=>{if(!lobby.hidden){fit();draw()}else close()}).observe(lobby,{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(()=>{if(!lobby.hidden){fit();focusSlot(selectedWeaponSlot);draw()}else close()}).observe(lobby,{attributes:true,attributeFilter:['hidden']});
  draw();
 });
 })();

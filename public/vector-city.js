@@ -11,11 +11,11 @@ const load=k=>{if(!cache.has(k))cache.set(k,loader.loadAsync('./assets/models/ci
 const STYLES={'Mid-City':{seed:1,ground:'#3b4045',walk:'#9a9d9b',mix:['red','brown','green','big','pizza','corner']},Downtown:{seed:2,ground:'#34393f',walk:'#a7a9ab',mix:['big','brown','big','red','corner','pizza']},
  Subway:{seed:3,ground:'#2f3438',walk:'#84898a',mix:['brown','big','corner','red','green']},Neighborhood:{seed:4,ground:'#43484a',walk:'#a39e92',mix:['green','red','pizza','glass','corner','brown']}};
 /* place a model so its footprint is exactly w×d (buildings) or its longest side is `len` (props) */
-function place(scene,build,key,{x,z,w,d,h,len,height,ry=0},standIn){load(key).then(src=>{if(scene.userData.vectorBuildId!==build)return;const m=src.clone(true);m.updateMatrixWorld(true);
+function place(scene,build,key,{x,z,w,d,h,len,height,ry=0},standIn,destructible){load(key).then(src=>{if(scene.userData.vectorBuildId!==build)return;const m=src.clone(true);m.updateMatrixWorld(true);
   const b=new T.Box3().setFromObject(m),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),inner=new T.Group(),g=new T.Group();m.position.x-=c.x;m.position.y-=b.min.y;m.position.z-=c.z;inner.add(m);g.add(inner);
   if(w){const turn=(s.x>s.z)!==(w>d),sx=(turn?d:w)/s.x,sz=(turn?w:d)/s.z;inner.scale.set(sx,h?h/s.y:(sx+sz)/2,sz);if(turn)ry+=Math.PI/2}
   else if(len){inner.scale.setScalar(len/Math.max(s.x,s.z));if(s.z>s.x)ry+=Math.PI/2}else inner.scale.setScalar(height/Math.max(.001,s.y));
-  g.position.set(x,0,z);g.rotation.y=ry;g.traverse(o=>{if(o.isMesh)for(const mat of[].concat(o.material)){mat.side=T.FrontSide;if(mat.metalness>.3)mat.metalness=.3}});scene.add(tagStatic(g));if(standIn){scene.remove(standIn);standIn.geometry?.dispose();standIn.material?.dispose()}}).catch(()=>{})}
+  g.position.set(x,0,z);g.rotation.y=ry;g.traverse(o=>{if(o.isMesh)for(const mat of[].concat(o.material)){mat.side=T.FrontSide;if(mat.metalness>.3)mat.metalness=.3}});if(destructible&&!destructible.setVisual(g))return;scene.add(tagStatic(g));if(standIn){scene.remove(standIn);standIn.geometry?.dispose();standIn.material?.dispose()}}).catch(()=>{})}
 export function buildCity(name,c,limit){if(name==='Subway')return buildSubway(c,limit);const {scene,box,obstacle,addLoot,V}=c,S=STYLES[name],build=scene.userData.vectorBuildId,L=limit;let seed=S.seed*97;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;let n=S.seed;const next=()=>S.mix[n++%S.mix.length];
  const tag=(type,x,z,props)=>c.mapObject?.({type,x,z,...props});
  const flat=(x,z,w,d,col,y)=>box(scene,col,x,y,z,w,.04,d);
@@ -34,8 +34,8 @@ export function buildCity(name,c,limit){if(name==='Subway')return buildSubway(c,
  for(const z of[0,-back,back])for(let x=-L+3;x<L;x+=7)if(Math.abs(x)>9)flat(x,z,3,.18,'#e5c35a',.05);
  for(let z=-L+3;z<L;z+=7)if(Math.abs(z)>9&&Math.abs(Math.abs(z)-back)>6)flat(0,z,.18,3,'#e5c35a',.05);
  for(let k=-4.5;k<=4.5;k+=1.5)for(const s of[-1,1]){flat(k,s*8.6,.8,3,'#e9e9e4',.055);flat(s*8.6,k,3,.8,'#e9e9e4',.055)}
- const building=(x,z,w,d,door)=>{const key=next(),h=key==='glass'?4.5:key==='pizza'?7:name==='Downtown'?18+rnd()*14:name==='Neighborhood'?5+rnd()*3:8+rnd()*5;obstacle(x,z,w,d);tag('building',x,z,{w,d,h,style:0});
-  const stand=new T.Mesh(new T.BoxGeometry(w-.2,h,d-.2),new T.MeshStandardMaterial({color:'#8b7f72'}));stand.position.set(x,h/2,z);stand.userData.keep=true;scene.add(tagStatic(stand));place(scene,build,key,{x,z,w,d,h,ry:door},stand)};
+ const building=(x,z,w,d,door)=>{const key=next(),h=key==='glass'?4.5:key==='pizza'?7:name==='Downtown'?18+rnd()*14:name==='Neighborhood'?5+rnd()*3:8+rnd()*5,collision=obstacle(x,z,w,d),mapTag={type:'building',x,z,w,d,h,style:0};c.mapObject?.(mapTag);
+  const stand=new T.Mesh(new T.BoxGeometry(w-.2,h,d-.2),new T.MeshStandardMaterial({color:'#8b7f72'}));stand.position.set(x,h/2,z);stand.userData.keep=true;scene.add(tagStatic(stand));const destructible=c.registerBuilding?.({x,z,w,d,h,visual:stand,walls:[collision],mapTag});place(scene,build,key,{x,z,w,d,h,ry:door},stand,destructible)};
  /* four blocks between the avenue and the back streets, split by an alley each; a strip of shops behind */
  const hood=name==='Neighborhood',inner=7,outer=back-4.5,depth=outer-inner,mid=(inner+outer)/2,wide=(L-4-9-5)/2;
  for(const sx of[-1,1])for(const sz of[-1,1]){const plot=flat(sx*(L+9)/2-sx*.5,sz*mid,L-8,depth+2,hood?'#607d46':S.walk,.03);c.styleSurface?.(plot,hood?'grass':'concrete',L-8,depth+2);
@@ -95,8 +95,9 @@ function buildSubway(c,L){
   }
   // Station concourses: ticket offices, entries and cover between concourse lanes.
   for(const z of[-L*.75,-L*.28,L*.28,L*.75]){
-   const x=s*(L*.65),w=13,d=12,h=5.8;solid('#7d8688',x,z,w,d,h);B('#35434a',x,h+.14,z,w+.6,.28,d+.6);
-   B('#3e7281',x-s*(w/2+.035),2.7,z,.06,2,6);B('#c1c7c4',x-s*(w/2+.075),4.2,z,.1,.35,6);tag('building',x,z,{w,d,h,style:2});
+   const x=s*(L*.65),w=13,d=12,h=5.8,g=new T.Group(),collision=obstacle(x,z,w,d),mapTag={type:'building',x,z,w,d,h,style:2};
+   box(g,'#7d8688',x,h/2,z,w,h,d);box(g,'#35434a',x,h+.14,z,w+.6,.28,d+.6);
+   box(g,'#3e7281',x-s*(w/2+.035),2.7,z,.06,2,6);box(g,'#c1c7c4',x-s*(w/2+.075),4.2,z,.1,.35,6);scene.add(tagStatic(g));c.mapObject?.(mapTag);c.registerBuilding?.({x,z,w,d,h,visual:g,walls:[collision],mapTag});
    addLoot(V(s*(L*.42),0,z),1,true);
   }
   for(const z of[-L*.45,0,L*.45]){flat('#a1a5a4',s*(L*.63),z,L*.68,5,.085);solid('#6f7779',s*(L*.67),z+5,3,2,1.4)}

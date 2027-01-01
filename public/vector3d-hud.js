@@ -9,13 +9,14 @@ ready(()=>{
  const old=$('streakButton');if(old)old.hidden=true;
  /* Scorestreaks stay above the primary weapon; equipment stays above the secondary. */
  const wd=$('weaponDock'),eq=$('equipControls');if(wd){wd.append(dock);if(eq)wd.append(eq)}
+ const counter=document.createElement('button');counter.type='button';counter.id='airCounterAction';counter.hidden=true;counter.style.cssText='position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);width:max-content!important;max-width:100%;min-height:34px!important;padding:4px 10px!important;z-index:10;pointer-events:auto;border:1px solid #eabf65!important;background:#253f4b!important';counter.onclick=e=>{e.preventDefault();e.stopPropagation();window.VS.X?.playerUseCounter();render()};if(wd)wd.append(counter);
  const labels={uav:'UAV',heli:'HELI',sentry:'SENTRY',grenade:'BARRAGE',mortar:'MORTAR',armor:'ARMOR',dog:'K9',flame:'FLAME'};
- const entries=Array.from({length:3},(_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=e=>{e.preventDefault();e.stopPropagation();const id=b.dataset.streak;if(id==='heli'&&window.VS.mapState?.()?.mode!=='Battle Royale'&&window.VS.chooseHeli)window.VS.chooseHeli();else if(id==='sentry')openSentryPicker();else if(id)window.VS.useStreak(id);else if(window.VS.mapState?.()?.mode==='Battle Royale')document.dispatchEvent(new Event('vector-market-open'))};return b});
+ const entries=Array.from({length:3},(_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=e=>{e.preventDefault();e.stopPropagation();const id=b.dataset.streak;if(id==='heli'&&window.VS.mapState?.()?.mode!=='Battle Royale'&&window.VS.chooseHeli)window.VS.chooseHeli();else if(id)window.VS.useStreak(id);else if(window.VS.mapState?.()?.mode==='Battle Royale')document.dispatchEvent(new Event('vector-market-open'))};return b});
  dock.replaceChildren(...entries);
- const render=()=>{if(!window.VS?.equipped)return;const state=window.VS.uiState?.()||{},active=state.stage==='match'&&!state.paused&&!state.briefing;document.body.classList.toggle('vs-briefing',!!state.briefing);const mapButton=$('vsAllBtn');if(mapButton)mapButton.hidden=!active;dock.hidden=!active;if(!active)return;
+ const render=()=>{if(!window.VS?.equipped)return;const state=window.VS.uiState?.()||{},active=state.stage==='match'&&!state.paused&&!state.briefing;document.body.classList.toggle('vs-briefing',!!state.briefing);const mapButton=$('vsAllBtn');if(mapButton)mapButton.hidden=!active;dock.hidden=!active;const air=active?window.VS.X?.playerCounterStatus?.():null;counter.hidden=!air?.available||!air.charges;if(!counter.hidden){counter.disabled=air.cooldown>.05;const text=air.label.toUpperCase()+' ×'+air.charges+(counter.disabled?' · '+Math.ceil(air.cooldown)+'s':'');if(counter.textContent!==text)counter.textContent=text;counter.setAttribute('aria-label',text)}if(!active)return;
   const br=window.VS.mapState?.()?.mode==='Battle Royale',st=br?(window.VS.brInventory?.()?.active||[]):(window.VS.equipped()||[]);
   entries.forEach((b,i)=>{const id=st[i]||'',q=id&&!br?window.VS.streakInfo?.(id):null,status=q?(q.have>=q.cost?' ✓':' '+q.have+'/'+q.cost):'',name=id?(labels[id]||String(id).toUpperCase())+(status):'EMPTY';
-   b.dataset.streak=id;b.title=id?'Use '+id:'Empty scorestreak slot';b.setAttribute('aria-label',name);if(b.textContent!==name)b.textContent=name;b.classList.toggle('empty',!id);b.classList.toggle('ready',!!(q&&q.have>=q.cost));});
+   b.dataset.streak=id;b.title=id==='sentry'?'Deploy '+(window.VSPack?.SENTRIES.find(r=>r[0]===window.VSPack.sentrySkin())?.[1]||'sentry'):id?'Use '+id:'Empty scorestreak slot';b.setAttribute('aria-label',name);if(b.textContent!==name)b.textContent=name;b.classList.toggle('empty',!id);b.classList.toggle('ready',!!(q&&q.have>=q.cost));});
  };
  render();setInterval(render,400);
  /* Keep aim assist in the actual settings panel instead of across the health bar.
@@ -28,29 +29,6 @@ ready(()=>{
  const squadCheck=()=>{const ui=window.VS?.uiState?.()||{},st=window.VS?.mapState?.(),has=ui.stage==='match'&&!ui.paused&&!ui.briefing&&st?.mode!=='Battle Royale'&&!!st?.bots?.some(b=>b.alive&&b.team===st?.p?.team);if(squad){squad.hidden=!has;if(has)squad.textContent='SQUAD ▾'}if(menu&&!has)menu.hidden=true};
  squadCheck();setInterval(squadCheck,700);
 });
-async function openSentryPicker(){
- let pack=window.VSPack,vs=window.VS;for(let i=0;i<30&&(!pack||!vs);i++){await new Promise(r=>setTimeout(r,100));pack=window.VSPack;vs=window.VS}
- if(!pack||!Array.isArray(pack.SENTRIES)||!vs){const note=document.createElement('div');note.textContent='Sentry models are still loading. Try again in a moment.';note.style.cssText='position:fixed;z-index:1600;top:18%;left:50%;transform:translateX(-50%);padding:14px;background:#182633;color:#fff;border:1px solid #d8c46b';document.body.append(note);setTimeout(()=>note.remove(),2400);return}
- document.getElementById('vsSentryPicker')?.remove();
- const modal=document.createElement('section');modal.id='vsSentryPicker';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Choose sentry gun');
- modal.style.cssText='position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:14px;background:#050a10ed;color:#fff;font:700 13px system-ui';
- const card=document.createElement('div');card.style.cssText='width:min(680px,96vw);max-height:88vh;overflow:auto;padding:14px;background:#111d26;border:1px solid #d8c46b;box-shadow:0 18px 60px #000c';
- const head=document.createElement('header');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#f3d56a;font-size:16px';head.textContent='SELECT SENTRY PLATFORM';
- const close=document.createElement('button');close.textContent='CLOSE';close.style.cssText='padding:8px 12px;background:#283a43;color:#fff;border:1px solid #ffffff55';close.onclick=()=>modal.remove();head.append(close);
- const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px';
- const note=document.createElement('p');note.style.cssText='min-height:18px;color:#ffcf87;font-size:11px;margin:10px 0 0';
- for(const row of pack.SENTRIES){
-  const id=row[0],name=row[1],level=row[2],cost=row[3],lock={key:'sentry:'+id,level,cost},unlocked=pack.isOpen(lock),selected=pack.sentrySkin()===id,stats=pack.SENTRY_STATS?.[id];
-  const b=document.createElement('button');b.type='button';b.style.cssText='position:relative;min-height:126px;padding:8px;background:#1a2b35;color:#fff;border:1px solid '+(selected?'#f4d15c':'#ffffff44')+';text-align:left';b.setAttribute('aria-pressed',String(selected));
-  const title=document.createElement('strong');title.textContent=name;b.append(title);
-  const meta=document.createElement('small');meta.style.cssText='display:block;margin-top:5px;color:#c4d0cf';meta.textContent=(unlocked?'UNLOCKED · READY':'LOCKED · LEVEL '+level+' / COST '+cost)+(stats?' · '+stats.damage+' DMG · '+stats.range+'M RANGE':'');b.append(meta);if(stats){const detail=document.createElement('small');detail.style.cssText='display:block;margin-top:4px;color:#8fd7df';detail.textContent=stats.role+' · '+stats.hp+' HP · '+stats.ammo+' rounds+';b.append(detail)}
-  if(selected){const tag=document.createElement('small');tag.style.cssText='display:block;color:#f4d15c;margin-top:4px';tag.textContent='CURRENT MODEL';b.append(tag)}
-  if(pack.sentryPicture){const img=document.createElement('img');img.alt=name+' 3D model';img.style.cssText='display:block;width:100%;height:72px;object-fit:contain;margin-top:4px;background:linear-gradient(135deg,#202e38,#0b1218)';b.append(img);pack.sentryPicture(id).then(src=>{img.src=src}).catch(()=>{img.alt=name+' preview unavailable'})}
-  b.onclick=()=>{if(!pack.selectSentry(id)){note.textContent='Not enough cash to unlock '+name+'.';return}modal.remove();vs.useStreak('sentry')};
-  grid.append(b);
- }
- card.append(head,grid,note);modal.append(card);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.append(modal);
-}
 function spaceOut(){
  const h=$('hud');if(!h)return;
  // Geometry is CSS-owned; avoid translating children and breaking the saved HUD.

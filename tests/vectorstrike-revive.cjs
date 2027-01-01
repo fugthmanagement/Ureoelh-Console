@@ -14,7 +14,7 @@ assert.match(game, /a\.downedTimer=22/, 'lethal hits enter a shared downed windo
 assert.match(game, /if\(a\.hp<=0&&!a\.downed&&!a\.forceDeath/, 'downed/revive works in Battle Royale as well as other modes');
 assert.match(game, /reviveProgress>=5/, 'revives require a five-second assist channel');
 assert.match(game, /setReviveHeld:v=>\{reviveHeld=!!v\}/, 'hold input is connected to the game simulation');
-assert.match(game, /a\.weapon=0;a\.ammo=Math\.max\(8,a\.ammo\|\|0\)/, 'downed NPCs switch to a pistol');
+assert.match(game, /a\.weapon=0;a\.ammo=Math\.min\(W\[0\]\.mag,Math\.max\(0,a\.secondaryWeapon===0\?a\.secondaryAmmo:8\)\)/, 'downed NPCs switch to a pistol');
 assert.match(game, /a\.pos\.distanceTo\(b\.pos\)<11/, 'downed NPC pistol defense is close range only');
 assert.match(fs.readFileSync('public/vector-ai.js','utf8'), /a\.downed\|\|a\.team===b\.team/, 'AI does not select downed allies as enemy targets');
 assert.match(game, /REVIVED BY /, 'NPCs can revive downed player teammates');
@@ -36,7 +36,7 @@ assert.match(css, /#tacticalMap/, 'expanded terrain map has a full-screen presen
 assert.match(arena, /tag\('container'/, 'container symbols are supported on the tactical map');
 assert.match(arena, /type:'sentry'/, 'deployed sentries are registered on the tactical map');
 assert.match(game, /visible=dist<68/, 'enemy map visibility is constrained by proximity and line of sight');
-assert.match(arena, /e\.pos\.distanceTo\(q\.g\.position\)<\(q\.range\|\|58\)/, 'sentry scans a useful local radius');
+assert.match(arena, /e\.pos\.distanceToSquared\(q\.g\.position\)<st\.range\*st\.range/, 'sentry scans a useful local radius');
 assert.match(arena, /streakDamage\(tgt,st\.damage\*api\.flak\(tgt\),q\.owner,'sentry'\)/, 'sentry damage and kill attribution use the selected platform profile');
 assert.match(html, /id="reviveButton"/, 'touch HUD exposes the revive hold control');
 assert.match(html, /data-streak="sentry"/, 'auto sentry is selectable from the in-match scorestreak picker');

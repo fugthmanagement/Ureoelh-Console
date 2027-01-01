@@ -51,6 +51,7 @@ jobs:
         run: |
           node tests/vector-strike-engine.cjs
           node tests/vector-ai-core.mjs
+          node tests/vector-npc-zone-core.mjs
           node tests/vector-weapon-feel.mjs
       - name: Verify HUD, flash, camera, and slide regressions
         run: node tests/vectorstrike-hud.cjs
@@ -68,6 +69,12 @@ jobs:
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
           export CHROMIUM_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          node tests/vector-insertion-browser.cjs
+          node tests/vector-sentry-browser.cjs
+          node tests/vector-lobby-preview-browser.cjs
+          node tests/vector-air-arcade-browser.cjs
+          node tests/vector-player-counter-browser.cjs
+          node tests/vector-destruction-browser.cjs
           node tests/vector-release-browser.cjs
           node tests/vector36-responsive-ui-browser.cjs
           node tests/vector-ai-browser.cjs

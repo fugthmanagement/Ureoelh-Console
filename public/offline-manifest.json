@@ -1,7 +1,7 @@
 {
- "version": "35.6+2016b488edf0",
- "count": 2491,
- "bytes": 269044078,
+ "version": "35.7+406fa5fbbc86",
+ "count": 2493,
+ "bytes": 269086726,
  "files": [
   {
    "path": "CREDITS.json",
@@ -11815,8 +11815,8 @@
   },
   {
    "path": "patch.json",
-   "size": 101706,
-   "sha256": "b397d2579d801924a64e0422612add14ada66fadbd9d6c06174c517d1d1b1f29"
+   "size": 103556,
+   "sha256": "84f014687b999a6da11ab5b7a3a5caa3685256694517421a279764fbe0851b41"
   },
   {
    "path": "pc-controls.js",
@@ -12045,8 +12045,8 @@
   },
   {
    "path": "sw.js",
-   "size": 34777,
-   "sha256": "71fce7de93b2ad50d42f732c85cee38930403cb3a6531a99a1a0be17e35956a2"
+   "size": 34840,
+   "sha256": "8c65d067665ae33642c02e34a703d21ff0947b5b0a151d8f65782b0525393285"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -12190,13 +12190,13 @@
   },
   {
    "path": "vector-ai.js",
-   "size": 17815,
-   "sha256": "5d36afceea9a2caf4354952cbc8c3e72afc23734bc5c587dd92b16eca7d09cad"
+   "size": 22372,
+   "sha256": "1391e28df2f0c035e303affb2def568098cf043773be4d9449389fe42dfb689d"
   },
   {
    "path": "vector-arena.js",
-   "size": 46538,
-   "sha256": "41568982279cd49698fe490b7f6c053e0922213388cbb4f31b81ed00baf705f9"
+   "size": 52155,
+   "sha256": "4b0828d0906c03cddf2b693956feac1ebfb1b03c92d77b1154cbe9ca45781e6a"
   },
   {
    "path": "vector-beasts.js",
@@ -12215,8 +12215,13 @@
   },
   {
    "path": "vector-city.js",
-   "size": 13114,
-   "sha256": "4ca636da6827f3afe28dbe1cd6bfdbea2575a6ea9db6b0d13087f1ec173496cb"
+   "size": 13506,
+   "sha256": "1f57c2aae42b0e1f14163b182ef53c81da273704ed0fdb9e200174249faf09af"
+  },
+  {
+   "path": "vector-destruction.js",
+   "size": 5632,
+   "sha256": "11460ad2148a76c118389e38639f68ebecfd7cf3006216235d8d60fa6af55dbd"
   },
   {
    "path": "vector-dog.js",
@@ -12242,6 +12247,11 @@
    "path": "vector-guns.js",
    "size": 7043,
    "sha256": "e33d8b01251a8bc932e22a484da0be7f54867812daeb2714f5d216db162195ee"
+  },
+  {
+   "path": "vector-insertion.js",
+   "size": 12666,
+   "sha256": "7f7468deb4e092e871a95a2ea374a4cb253721d74b5080421e30dbe462600b93"
   },
   {
    "path": "vector-liveops.js",
@@ -12345,8 +12355,8 @@
   },
   {
    "path": "vector-objectives.js",
-   "size": 16614,
-   "sha256": "fdeaaae7c7539f29f4641e8e18556ea2161ab7efc48b24a726d4e84dba1367c2"
+   "size": 16644,
+   "sha256": "4959037252e06c5c7bc88221cacee2f1eedb38a48454edf5bef7fb660a711984"
   },
   {
    "path": "vector-operations.js",
@@ -12355,8 +12365,8 @@
   },
   {
    "path": "vector-pack.js",
-   "size": 9803,
-   "sha256": "b529ff4e4e5f4953e04fc22ced578ff3b47e4b55fee9a9024e289e35029fa693"
+   "size": 11263,
+   "sha256": "d42661a0b06e59c28d43baa9c86b3125a2537582dbd6b919b6b4fb90793fa3cc"
   },
   {
    "path": "vector-plus.js",
@@ -12390,8 +12400,8 @@
   },
   {
    "path": "vector3d-hud.js",
-   "size": 8726,
-   "sha256": "41e65e1311a0bb32f10dd4e67ab28cfc3de727915f5ee688d75261164f7ccd9e"
+   "size": 5908,
+   "sha256": "9bbb177a6ba7c6e41b5d078d358ebc2f53a2c91fe8d3489cadadc4771a05f082"
   },
   {
    "path": "vector3d-layout.css",
@@ -12400,13 +12410,13 @@
   },
   {
    "path": "vector3d-lobby.css",
-   "size": 25473,
-   "sha256": "fb32264c43c3b2039af94c5183636ae306f3a5803ce3cef5005ddcb2d21dfa68"
+   "size": 31485,
+   "sha256": "75410d37c061429fd529bf81ebd9951d7a586e864eea380005a341bb03080fb2"
   },
   {
    "path": "vector3d-lobby.js",
-   "size": 18831,
-   "sha256": "1b199622f9e4a3ad44ac99432a2ac5ecf6b1f47291fe23cd618368f2d1ab948c"
+   "size": 21473,
+   "sha256": "1be589f2fca4d063c3de49dcbdd3e796d7dbc5b8b0c545a35f5f9c4fa2ab44e2"
   },
   {
    "path": "vector3d-presentation.js",
@@ -12415,18 +12425,18 @@
   },
   {
    "path": "vector3d.css",
-   "size": 22051,
-   "sha256": "3997296e8697a13d9cb593008e5dc1cbe0d0628b6847aed843fd60c0e3c33900"
+   "size": 22302,
+   "sha256": "189f0093d396635b1c682da7e3c62e25e3aec9baff057fd65992f152edef5c21"
   },
   {
    "path": "vector3d.html",
-   "size": 14866,
-   "sha256": "5b2034d1b6daace93dd7e6322e3499ed9fd104323b7af79fd90df184413fa365"
+   "size": 14867,
+   "sha256": "bde1f24d600c3009881ec515d725f96e919785f7bc2427db479a194a31f862b6"
   },
   {
    "path": "vector3d.js",
-   "size": 195752,
-   "sha256": "89eb9b4753b7b4fdf81da14d251faf50eb135dedd944518559883eeeb5a1d660"
+   "size": 200045,
+   "sha256": "d98ea336e469f88f1a63f4095b163f09aa9a8a64b61adaa4a66e8aa9ac658644"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",

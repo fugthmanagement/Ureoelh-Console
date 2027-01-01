@@ -236,3 +236,93 @@ body:has(#hud:not([hidden])) .vsRewardToast{display:none}
  #vsx .vsxMenu{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;overflow:visible}
  #vsx .vsxMenu button{min-height:34px;padding:4px 3px;text-align:center;font-size:9px;border-left-width:1px!important;border-bottom-width:2px!important}
 }
+
+/* Character-first HQ: the centre remains a dedicated three-dimensional operator
+   stage. Only the compact edge panels intercept input; every loadout feature
+   stays available in the scrollable panel, instead of covering the operator. */
+html body #lobby:not([hidden]){
+ padding:0!important;overflow:hidden!important;
+ background:linear-gradient(90deg,#061019ab 0%,#06111a22 29%,transparent 40%,transparent 60%,#08121a22 71%,#061019ac 100%)!important;
+}
+html body #lobby:not([hidden]) #preview{
+ left:22%!important;top:16%!important;width:56%!important;height:82%!important;
+ pointer-events:auto;touch-action:none;
+}
+#vsx{grid-template-columns:clamp(128px,17vw,225px) minmax(0,1fr) clamp(188px,23vw,295px);
+ grid-template-rows:43px minmax(0,1fr) auto;grid-template-areas:"head head head" "menu stage loadout" "play stage loadout";
+ gap:8px;padding:clamp(7px,1.15vw,16px)}
+#vsx .vsxStage{grid-area:stage;pointer-events:none;min-height:0;min-width:0}
+#vsx .vsxMenu{padding:0 2px}
+#vsx .vsxMenu button{min-height:32px;padding:6px 8px;text-align:left}
+#vsx .vsxPlay{align-self:end}
+#vsx .vsxBrief{padding:6px 8px;background:linear-gradient(90deg,#101f2ae8,#101f2a44)}
+#vsx .vsxBrief strong{font-size:clamp(14px,1.8vw,21px)}
+#vsx .vsxBrief span{font-size:9px}
+#vsx .vsxModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+#vsx .vsxModes button{font-size:8px;min-height:26px;padding:4px;text-align:center}
+#vsx .vsxModes .vsxMapPick{grid-column:1/-1;min-width:0;font-size:9px}
+#vsx .vsxGo{min-height:44px;font-size:clamp(17px,2vw,24px)}
+#vsx .vsxPanel{padding:6px;gap:5px;border-color:#c0dce054;background:linear-gradient(135deg,#13232bba,#0a1723d9);box-shadow:0 3px 12px #0006}
+#vsx .vsxTitle{padding:4px 3px}
+#vsx .vsxTitle b{font-size:13px}
+#vsx .vsxTitle span{font-size:9px}
+#vsx .vsxGuns{grid-template-columns:1fr}
+#vsx .vsxCard.gun{display:grid;grid-template-columns:minmax(0,1fr) 58%;grid-template-rows:1fr auto;height:61px}
+#vsx .vsxCard.gun em{font-size:10px;padding:4px 4px;align-self:center;overflow-wrap:anywhere}
+#vsx .vsxCard.gun img{height:38px;align-self:center}
+#vsx .vsxCard.gun>span{grid-column:1/-1;padding:3px 5px;font-size:8px;line-height:1}
+#vsx .vsxCard.gun u{font-size:9px;padding:4px 0 3px;text-decoration:underline;text-underline-offset:2px}
+#vsx .vsxSelectedWeapon{padding:5px;gap:3px}
+#vsx .vsxSelectedWeapon>b{font-size:8px}
+#vsx .vsxSelectedWeapon>strong{font-size:11px}
+#vsx .vsxSelectedWeapon>small{font-size:9px}
+#vsx .vsxSelectedWeapon .vsxStats{gap:3px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#vsx .vsxSelectedWeapon .vsxStats i{min-width:0;font-size:8px}
+#vsx .vsxSelectedWeapon .vsxStats i b{max-width:50%}
+#vsx .vsxSelectedWeapon>button{min-height:30px;border:1px solid #d7ba64;border-radius:4px;color:#f2d983;background:#32414a;font:850 9px system-ui}
+#vsx .vsxRow{grid-template-columns:1fr 1fr}
+#vsx .vsxCard.op,#vsx .vsxCard.att{height:54px}
+#vsx .vsxBlocks{grid-template-columns:1fr}
+#vsx .vsxBlocks button,#vsx .vsxBlocks section span{height:50px}
+#vsx .vsxSlots button{min-height:26px;font-size:12px}
+#vsx .vsxName{flex-wrap:wrap}#vsx .vsxName b{flex-basis:100%;padding:4px}
+#vsx .vsxName button{flex:1;min-height:29px;min-width:0}
+body:has(#introCaption) .vsRewardToast{display:none!important}
+@media(orientation:landscape) and (max-height:560px){
+ #vsx{grid-template-columns:minmax(144px,25%) minmax(0,1fr) minmax(188px,25%);grid-template-rows:35px auto minmax(0,1fr);
+ grid-template-areas:"head head head" "menu menu menu" "play stage loadout";gap:5px;padding:6px}
+ #vsx .vsxHead h1{font-size:19px}
+ #vsx .vsxHead .vsxBack{height:30px;min-width:30px}
+ #vsx .vsxMenu{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:0;gap:3px;overflow:visible}
+ #vsx .vsxMenu button{min-height:31px;font-size:9px;padding:3px 2px;text-align:center}
+ #vsx .vsxBrief{padding:4px 6px}
+ #vsx .vsxBrief strong{font-size:14px}
+ #vsx .vsxGo{min-height:38px;font-size:17px}
+ #vsx .vsxGo small{font-size:9px}
+ html body #lobby:not([hidden]) #preview{left:26%!important;top:22%!important;width:48%!important;height:76%!important}
+}
+@media(orientation:portrait){
+ html body #lobby:not([hidden]){background:linear-gradient(0deg,#07121bcc 0%,#07121b22 35%,transparent 46%,transparent 69%,#07121b44 78%,#07121bc9 100%)!important}
+ html body #lobby:not([hidden]) #preview{left:5%!important;top:15%!important;width:90%!important;height:49%!important}
+ #vsx{grid-template-columns:minmax(0,1fr);grid-template-rows:38px auto minmax(115px,1fr) auto minmax(122px,25vh);grid-template-areas:"head" "menu" "stage" "play" "loadout";padding:6px;gap:5px}
+ #vsx .vsxMenu{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:0}
+ #vsx .vsxMenu button{min-height:29px;padding:3px 2px;text-align:center;font-size:8px}
+ #vsx .vsxPlay{gap:3px}
+ #vsx .vsxBrief{grid-template-columns:1fr auto;padding:3px 5px}
+ #vsx .vsxBrief small{display:none}#vsx .vsxBrief strong{font-size:12px}
+ #vsx .vsxModes{display:flex;gap:3px;flex-wrap:nowrap}
+ #vsx .vsxModes button{min-height:25px;flex:1 1 0;padding:3px 1px;white-space:normal;font-size:8px}
+ #vsx .vsxModes .vsxMapPick{flex:1.3 1 0;min-width:0;padding:3px!important;font-size:8px!important}
+ #vsx .vsxGo{min-height:36px;font-size:16px}#vsx .vsxGo small{font-size:9px}
+ #vsx .vsxPanel{padding:5px;gap:4px}
+ #vsx .vsxGuns{grid-template-columns:1fr 1fr}
+ #vsx .vsxCard.gun{height:52px;grid-template-columns:1fr 50%}
+ #vsx .vsxCard.gun img{height:30px}
+ #vsx .vsxSelectedWeapon{grid-template-columns:1fr 1fr}
+ #vsx .vsxSelectedWeapon>b{grid-column:1/-1}
+ #vsx .vsxSelectedWeapon>button{grid-column:1/-1}
+ #vsx .vsxRow{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #vsx .vsxBlocks{grid-template-columns:1fr 1fr}
+}
+@media(orientation:landscape){body:has(#lobby:not([hidden])) .vsRewardToast{left:10px;top:84px;bottom:auto;max-width:185px;transform:none;font-size:10px;padding:5px 7px}}
+@media(orientation:portrait){body:has(#lobby:not([hidden])) .vsRewardToast{top:7px;left:50%;max-width:60%;font-size:9px;padding:4px 6px}}

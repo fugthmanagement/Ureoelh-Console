@@ -7,26 +7,27 @@ const loader=new GLTFLoader(),cache=new Map(),get=(k)=>{try{return localStorage.
 export const usePack=()=>get('vsModels')!=='art';
 const load=u=>{if(!cache.has(u))cache.set(u,loader.loadAsync('./assets/models/'+u+'.glb').then(g=>g.scene).catch(e=>{cache.delete(u);throw e}));return cache.get(u)};
 /* hide the hand-made parts of `host` (except what keep() picks) and stand a pack model in their place */
-export function dress(host,url,{len,height,max,yaw=0,y=0,tint,keep,hide}={}){if(!usePack())return;load(url).then(src=>{const m=src.clone(true);m.updateMatrixWorld(true);
- const b=new T.Box3().setFromObject(m),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),inner=new T.Group(),g=new T.Group();let muzzlePoint=null;m.traverse(o=>{if(muzzlePoint||!o.isMesh||!/(muzzle|barrel|cannon|launcher|nozzle|weapon.?tube)/i.test(o.name))return;const mb=new T.Box3().setFromObject(o),mc=mb.getCenter(new T.Vector3());muzzlePoint=new T.Vector3(s.x>s.z?mb.max.x:mc.x,mc.y,s.x>s.z?mc.z:mb.min.z)});if(muzzlePoint){muzzlePoint.x-=c.x;muzzlePoint.y-=b.min.y;muzzlePoint.z-=c.z}m.position.x-=c.x;m.position.y-=b.min.y;m.position.z-=c.z;inner.add(m);g.add(inner);
- inner.scale.setScalar(len?len/Math.max(s.x,s.z):Math.min(height/Math.max(.001,s.y),max?max/Math.max(s.x,s.z):1e9));if(len&&s.x>s.z)inner.rotation.y=Math.PI/2;g.rotation.y=yaw;g.position.y=y;
+export function dress(host,url,{len,height,max,yaw=0,y=0,tint,keep,hide,turret}={}){if(!usePack())return;load(url).then(src=>{const m=src.clone(true);m.updateMatrixWorld(true);
+ const b=new T.Box3().setFromObject(m),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),inner=new T.Group(),g=new T.Group();let muzzlePoint=null;if(turret){let basePart=null,emitter=null;m.traverse(o=>{if(!o.isMesh)return;if(!basePart&&/^base/i.test(o.name))basePart=o;if(!emitter&&/^(gun|guns|head|ball|ring3)/i.test(o.name))emitter=o});if(basePart){const center=new T.Box3().setFromObject(basePart).getCenter(new T.Vector3());c.x=center.x;c.z=center.z}if(emitter){const eb=new T.Box3().setFromObject(emitter),mid=eb.getCenter(new T.Vector3());muzzlePoint=/^(lighting|emp|hive)$/.test(turret)?new T.Vector3(mid.x,eb.max.y,mid.z):new T.Vector3(mid.x,mid.y,eb.max.z)}}m.traverse(o=>{if(muzzlePoint||!o.isMesh||!/(muzzle|barrel|cannon|launcher|nozzle|weapon.?tube)/i.test(o.name))return;const mb=new T.Box3().setFromObject(o),mc=mb.getCenter(new T.Vector3());muzzlePoint=new T.Vector3(s.x>s.z?mb.max.x:mc.x,mc.y,s.x>s.z?mc.z:mb.min.z)});if(muzzlePoint){muzzlePoint.x-=c.x;muzzlePoint.y-=b.min.y;muzzlePoint.z-=c.z}m.position.x-=c.x;m.position.y-=b.min.y;m.position.z-=c.z;inner.add(m);g.add(inner);
+ inner.scale.setScalar(len?len/Math.max(s.x,s.z):Math.min(height/Math.max(.001,s.y),max?max/Math.max(s.x,s.z):1e9));if(len&&s.x>s.z)inner.rotation.y=Math.PI/2;g.rotation.y=yaw+(turret?Math.PI:0);g.position.y=y;
  const muzzle=new T.Object3D();muzzle.name='packMuzzleAnchor';muzzle.position.copy(muzzlePoint||new T.Vector3(s.x>s.z?s.x*.5:0,s.y*.56,s.x>s.z?0:-s.z*.5));inner.add(muzzle);host.userData.packMuzzleAnchor=muzzle;host.userData.packModelGroup=g;
- g.traverse(o=>{if(!o.isMesh)return;const mats=[].concat(o.material).map(mat=>{const n=mat.clone();n.side=T.DoubleSide;if(n.metalness>.3)n.metalness=.3;if(tint){n.map=null;n.color=new T.Color(tint);n.emissive=new T.Color(0);n.metalness=.55;n.roughness=.4}return n});o.material=Array.isArray(o.material)?mats:mats[0]});
+ g.traverse(o=>{if(!o.isMesh)return;const mats=[].concat(o.material).map(mat=>{const n=mat.clone();n.side=T.DoubleSide;if(n.metalness>.3)n.metalness=.3;if(turret&&/laser.?sight/i.test(o.name)){n.color=new T.Color('#fd5858');n.emissive=new T.Color('#ff3030');n.emissiveIntensity=1.2}else if(tint){n.map=null;n.color=new T.Color(tint);n.emissive=new T.Color(0);n.metalness=.55;n.roughness=.4}return n});o.material=Array.isArray(o.material)?mats:mats[0]});
  for(const child of host.children)if(child!==hide&&!keep?.(child))child.visible=false;if(hide)hide.visible=false;host.add(g)}).catch(()=>{})}
 export const SENTRIES=[['gun-cannon','Gun Cannon',1,0],['gatelng-gun','Gatling',3,600],['rail-gun','Rail Gun',5,900],['missile','Missile',8,1400],['plasma','Plasma',11,1800],['flamethrower','Flamethrower',14,2200],['lighting','Lightning',17,2600],['emp','EMP',20,3000],['shield','Shield',24,3500],['hive','Hive',30,5000]];
 export const SENTRY_STATS={
- 'gun-cannon':{damage:15,rate:.22,range:64,hp:300,ammo:180,role:'Balanced cannon'},
- 'gatelng-gun':{damage:7,rate:.075,range:50,hp:280,ammo:480,role:'Rapid-fire Gatling'},
- 'rail-gun':{damage:86,rate:1.15,range:90,hp:250,ammo:38,pierce:2,role:'Long-range piercing rail'},
- missile:{damage:48,rate:1.15,range:70,hp:360,ammo:34,splash:5,role:'Explosive area damage'},
- plasma:{damage:24,rate:.32,range:58,hp:320,ammo:150,splash:2.4,role:'Plasma burst'},
- flamethrower:{damage:6,rate:.075,range:14,hp:420,ammo:520,burn:2.4,splash:2.2,role:'Close-range burn'},
- lighting:{damage:19,rate:.48,range:46,hp:310,ammo:125,chain:3,role:'Chain lightning'},
- emp:{damage:10,rate:.58,range:42,hp:340,ammo:105,splash:3.2,stun:1.8,role:'EMP disruption'},
- shield:{damage:9,rate:.34,range:40,hp:680,ammo:160,armor:5,role:'Armored support platform'},
- hive:{damage:12,rate:.27,range:62,hp:440,ammo:300,chain:5,role:'Multi-target drone hive'}
+ 'gun-cannon':{effect:"cannon",color:0xffdc8d,linger:.14,damage:15,rate:.22,range:64,hp:300,ammo:180,role:'Balanced cannon'},
+ 'gatelng-gun':{effect:"rapid",color:0xffa13d,linger:.12,damage:7,rate:.075,range:50,hp:280,ammo:480,role:'Rapid-fire Gatling'},
+ 'rail-gun':{effect:"beam",color:0x39d9ff,linger:.32,damage:86,rate:1.15,range:90,hp:250,ammo:38,pierce:2,role:'Long-range piercing rail'},
+ missile:{effect:"orb",color:0xff6042,linger:.35,damage:48,rate:1.15,range:70,hp:360,ammo:34,splash:5,role:'Explosive area damage'},
+ plasma:{effect:"plasma",color:0xc37bff,linger:.28,damage:24,rate:.32,range:58,hp:320,ammo:150,splash:2.4,role:'Plasma burst'},
+ flamethrower:{effect:"flame",color:0xff882a,linger:.25,damage:6,rate:.075,range:14,hp:420,ammo:520,burn:2.4,splash:2.2,role:'Close-range burn'},
+ lighting:{effect:"arc",color:0xffed81,linger:.26,damage:19,rate:.48,range:46,hp:310,ammo:125,chain:3,role:'Chain lightning'},
+ emp:{effect:"pulse",color:0x4f8bff,linger:.4,damage:10,rate:.58,range:42,hp:340,ammo:105,splash:3.2,stun:1.8,role:'EMP disruption'},
+ shield:{effect:"guard",color:0x48f3c4,linger:.35,damage:9,rate:.34,range:40,hp:680,ammo:160,armor:5,role:'Armored support platform'},
+ hive:{effect:"swarm",color:0xffca54,linger:.26,damage:12,rate:.27,range:62,hp:440,ammo:300,chain:5,role:'Multi-target drone hive'}
 };
-export const sentrySkin=()=>SENTRIES.some(s=>s[0]===get('vsSentry'))?get('vsSentry'):'gun-cannon';
+const sentryLock=row=>({key:'sentry:'+row[0],level:row[2],cost:row[3]});
+export const sentrySkin=()=>{const preset=career?.presets?.[career.activePreset],requested=preset?.sentry||get('vsSentry'),row=SENTRIES.find(s=>s[0]===requested);return row&&isOpen(sentryLock(row))?row[0]:'gun-cannon'};
 /* weapon designs: the first in each class opens with the class, later ones need more levels or cash */
 const CLASS_LV=[1,1,6,8,1,3];
 export const lockFor=(cls,index,id)=>({key:'gun:'+cls+':'+id,level:CLASS_LV[cls]+index*3,cost:index||CLASS_LV[cls]>1?300+index*400+CLASS_LV[cls]*50:0});
@@ -37,9 +38,9 @@ function panel(){document.getElementById('vsPack')?.remove();const o=document.cr
  const b=(t,f,on)=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.style.cssText=`margin:4px;padding:12px;border-radius:8px;border:2px solid ${on?'#ffd34d':'#56707f'};background:#16252f;color:#fff;font:700 13px system-ui;min-width:150px`;e.onclick=f;o.append(e);return e},h=t=>{const e=document.createElement('p');e.textContent=t;o.append(e)};
  b('✕ CLOSE',()=>o.remove());b(usePack()?'3D MODEL PACKS: ON':'3D MODEL PACKS: OFF (original art)',()=>{set('vsModels',usePack()?'art':'pack');location.reload()},usePack());
  h(`SENTRY GUN · Level ${career?.level||1} · $${career?.cash||0}`);
- for(const[id,name,level,cost]of SENTRIES){const l={key:'sentry:'+id,level,cost},open=isOpen(l),on=sentrySkin()===id;b(on?`✓ ${name}`:open?name:`🔒 ${name} · Lv ${level} or $${cost}`,()=>{if(!buy(l)){h('Not enough cash yet.');return}set('vsSentry',id);panel()},on);if(usePack()){const tile=o.lastChild,i=new Image();i.style.cssText='display:block;width:140px;height:70px;pointer-events:none';tile.prepend(i);sentryPicture(id).then(u=>i.src=u).catch(()=>{})}}
+ for(const[id,name,level,cost]of SENTRIES){const l={key:'sentry:'+id,level,cost},open=isOpen(l),on=sentrySkin()===id;b(on?`✓ ${name}`:open?name:`🔒 ${name} · Lv ${level} or $${cost}`,()=>{if(!buy(l)){h('Not enough cash yet.');return}window.VSPack.selectSentry(id);panel()},on);if(usePack()){const tile=o.lastChild,i=new Image();i.style.cssText='display:block;width:140px;height:70px;pointer-events:none';tile.prepend(i);sentryPicture(id).then(u=>i.src=u).catch(()=>{})}}
  document.body.append(o)}
-export function bind(c,s){career=c;save=s;window.VSPack={lockFor,isOpen,buy,panel,SENTRIES,SENTRY_STATS,sentrySkin,sentryPicture,selectSentry(id){const row=SENTRIES.find(x=>x[0]===id);if(!row)return false;if(!buy({key:'sentry:'+id,level:row[2],cost:row[3]}))return false;set('vsSentry',id);return true}}}
+export function bind(c,s){career=c;save=s;const initial=sentrySkin();for(const preset of career?.presets||[])if(!preset.sentry)preset.sentry=initial;window.VSPack={lockFor,isOpen,buy,panel,SENTRIES,SENTRY_STATS,sentrySkin,sentryPicture,selectSentry(id){const row=SENTRIES.find(x=>x[0]===id);if(!row)return false;if(!buy(sentryLock(row)))return false;const preset=career?.presets?.[career.activePreset];if(preset)preset.sentry=id;set('vsSentry',id);save();return true}}}
 
 /* menu pictures taken from the real pack models */
 let shot=null;const pics=new Map();
