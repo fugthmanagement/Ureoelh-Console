@@ -62,6 +62,7 @@ jobs:
         run: |
           node tools/make-offline-manifest.js
           node tests/vector-offline-assets.cjs
+          node tests/kid-learning-assets.cjs
       - name: Run repository smoke suite
         run: node tests/smoke.cjs
 
@@ -71,6 +72,8 @@ jobs:
           npx playwright install --with-deps chromium
           export CHROMIUM_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
           node tests/vector-loading-browser.cjs
+          node tests/vector-kid-play-browser.cjs
+          node tests/kid-learning-audio-browser.cjs
           node tests/vector-mp-browser.cjs
           node tests/vector-npc-motion-objective-browser.cjs
           node tests/vector-ragdoll-browser.cjs
