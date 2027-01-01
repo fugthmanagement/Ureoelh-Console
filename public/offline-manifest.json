@@ -1,7 +1,7 @@
 {
- "version": "35.10+d12cdaaa72f5",
- "count": 2545,
- "bytes": 269544555,
+ "version": "36.0+9e5dc8a637a4",
+ "count": 2811,
+ "bytes": 271835083,
  "files": [
   {
    "path": "CREDITS.json",
@@ -11260,8 +11260,8 @@
   },
   {
    "path": "index.html",
-   "size": 10549,
-   "sha256": "42c60379aa643a45bc03b75be27a8c4ddfd3add5f9a3d1c68aa33f94cecb6443"
+   "size": 10561,
+   "sha256": "c6bf3f234cc6a853bfeee9fd87e999ad9e7f711987eb26d8e05ba18b8594a985"
   },
   {
    "path": "ios-install.html",
@@ -11270,23 +11270,193 @@
   },
   {
    "path": "kid-audio.js",
-   "size": 4674,
-   "sha256": "f6ab69946fe592daa9766192f46143c5e12d002548b9dac47a739531f9c8cf34"
+   "size": 6204,
+   "sha256": "e550e268699ead5070e8389294f59ca9be9a11c3c43c703f88def12d92327e0b"
   },
   {
    "path": "kid-audio/CREDITS.md",
-   "size": 1217,
-   "sha256": "09a54fd3ed30a61d62fc79690dc1d378381cafaf860a7856f75172c477823037"
+   "size": 69626,
+   "sha256": "b0f3b68a53ee8fa533cbf0a2cc886c73e75841ec4527815f43bb619f87330895"
   },
   {
    "path": "kid-audio/README.md",
-   "size": 702,
-   "sha256": "c3378f1f942d7ca5e9afeead8daa73c1adf4cc24c27b93147721c003efc3e534"
+   "size": 738,
+   "sha256": "068a959d1279cb58cac405f946f469bce70a226f92aab2003424bf4d7fafad2a"
   },
   {
    "path": "kid-audio/credits.json",
-   "size": 57409,
-   "sha256": "863602f7ca19ee7d10481ecca64372b29713252a3941b90e50667d265ed2e052"
+   "size": 379768,
+   "sha256": "0d4b9ad0ff7664da8d354e9ec95de0844187c46b63cb62c9ec48a42ef9bee0db"
+  },
+  {
+   "path": "kid-audio/es-number-0.mp3",
+   "size": 5467,
+   "sha256": "73867b86a5329bb64df571fa74c06de29c1d38bdfedf4f449b16644d2f772d67"
+  },
+  {
+   "path": "kid-audio/es-number-10.mp3",
+   "size": 5624,
+   "sha256": "a59ed36e748b0694500d6939e459f24003b218449c1a83bc9bd52f97ed042996"
+  },
+  {
+   "path": "kid-audio/es-number-100.mp3",
+   "size": 5154,
+   "sha256": "fc8e89ff5f868097849b0b1cea146d1081ecd22baf8029a91b9c950f68cd5c6c"
+  },
+  {
+   "path": "kid-audio/es-number-12.mp3",
+   "size": 4527,
+   "sha256": "c0d3c459aed45fc0ef50324095b747b9955b4e14e8f0100431037d3a798a71d2"
+  },
+  {
+   "path": "kid-audio/es-number-14.mp3",
+   "size": 5784,
+   "sha256": "bdc489f04f55969f3c4e55fe1ced4dc202cea7890f4444660b9c5df62249c39e"
+  },
+  {
+   "path": "kid-audio/es-number-16.mp3",
+   "size": 6884,
+   "sha256": "1f9f1244ddd0b837a1309b47f5f23241ebeb5a1e2c5fd410e77572b177e2b4b9"
+  },
+  {
+   "path": "kid-audio/es-number-17.mp3",
+   "size": 7041,
+   "sha256": "1a2af0d4551c8cc601280d4f8b937bcbfd219fad22538117e20a0b0f2270b12b"
+  },
+  {
+   "path": "kid-audio/es-number-18.mp3",
+   "size": 6413,
+   "sha256": "058307d403ca97a925edab4293d114e6c9321a6f7cb93db1ecbcae1e3e8d37a5"
+  },
+  {
+   "path": "kid-audio/es-number-19.mp3",
+   "size": 6727,
+   "sha256": "14b8498c83ea3f8462a0c9273168b42c6463e1d3e0879d46a946e66e3e3f4e87"
+  },
+  {
+   "path": "kid-audio/es-number-2.mp3",
+   "size": 7034,
+   "sha256": "124b3ab3a67d9f4b1d30c1d4c5e5cb151ca45c5513dde6dad9f7ed06444db3c3"
+  },
+  {
+   "path": "kid-audio/es-number-4.mp3",
+   "size": 4842,
+   "sha256": "e0e4b230f22e90956bc823260859657ad63441b08123d00a61ada43799a01416"
+  },
+  {
+   "path": "kid-audio/es-number-40.mp3",
+   "size": 5471,
+   "sha256": "8361223d5ca0e8585f521c81e3f0f9b4d0ce632db71a495a9c63e1b4ceef0aeb"
+  },
+  {
+   "path": "kid-audio/es-number-5.mp3",
+   "size": 5625,
+   "sha256": "fbdf364c18a951a4a99dd02c0233e5a8084f57afb7b6905bfb373ad27bed9d78"
+  },
+  {
+   "path": "kid-audio/es-number-50.mp3",
+   "size": 6099,
+   "sha256": "11158c15185ec7fa958905b022b629edf67b51bfa85b29c3d35e2e14c3992eda"
+  },
+  {
+   "path": "kid-audio/es-word-abajo.mp3",
+   "size": 5312,
+   "sha256": "0eb882ed4793139e3b24d23f4b76379baede206099f7944e661e9be38f9d0651"
+  },
+  {
+   "path": "kid-audio/es-word-adelante.mp3",
+   "size": 6568,
+   "sha256": "c471535f22dac6a7cf2a9cf72e69f40f74f27f20edeb96ba5c3d5ae12a7a1a9f"
+  },
+  {
+   "path": "kid-audio/es-word-amarillo.mp3",
+   "size": 6412,
+   "sha256": "69fb500243bf1aa8f42daaaa69c494889f591672e070a81a10a678965ff5de1c"
+  },
+  {
+   "path": "kid-audio/es-word-arriba.mp3",
+   "size": 5313,
+   "sha256": "ef002ea53bd94283c9369bb0e826ce73a033ddcd2fc5a3c311e834dbe6d0053b"
+  },
+  {
+   "path": "kid-audio/es-word-auto.mp3",
+   "size": 6721,
+   "sha256": "3346000a808936979a40bdccdf310a901341153d4b7541c0399a0f1e9905deac"
+  },
+  {
+   "path": "kid-audio/es-word-avion.mp3",
+   "size": 5313,
+   "sha256": "3e4e0308276efaac890ff4a3b685fe77ba7c2a52acda0c5036eaa0870cf4ed7a"
+  },
+  {
+   "path": "kid-audio/es-word-azul.mp3",
+   "size": 5624,
+   "sha256": "56b28a0c55a16e6f25cf05c731d1c8d9eea0a4507518682827c1db4b969a2d12"
+  },
+  {
+   "path": "kid-audio/es-word-barco.mp3",
+   "size": 4528,
+   "sha256": "e1519dad557a71f5ef8972022990d6ba62a2b30bf104f692d9a1cba382703b71"
+  },
+  {
+   "path": "kid-audio/es-word-bicicleta.mp3",
+   "size": 7353,
+   "sha256": "48bdd8a776fc677106273815e6b5d814aa4205c9504b2654b9b74df297a9b95f"
+  },
+  {
+   "path": "kid-audio/es-word-bien.mp3",
+   "size": 4997,
+   "sha256": "0b5135c16ca91c45f0b3f1f352cc8cc62a939b7f8fa682426e774cdd797997b5"
+  },
+  {
+   "path": "kid-audio/es-word-boca.mp3",
+   "size": 4840,
+   "sha256": "f38668a913ed736d8c41fb24213b7d0b1cfd7c1b3d6aae440569adb91c022e24"
+  },
+  {
+   "path": "kid-audio/es-word-casa.mp3",
+   "size": 4213,
+   "sha256": "40abe5032a94a47d8e54de1959da0a48ac570fa387e8a68ba092440ffb973094"
+  },
+  {
+   "path": "kid-audio/es-word-cerdo.mp3",
+   "size": 5468,
+   "sha256": "fcd10c3aaf083fda8ff5f9b4e5e502257d4cf812e191f606308dd350b5a14295"
+  },
+  {
+   "path": "kid-audio/es-word-circulo.mp3",
+   "size": 5158,
+   "sha256": "36f5b93cd63e89826bb8c863ae9334630d7ca1da7af9a4cf6657856255c02f03"
+  },
+  {
+   "path": "kid-audio/es-word-corazon.mp3",
+   "size": 6098,
+   "sha256": "84e3b8345e62ba3beb19310e6276620bda952ff00c7dd82600b25c49c85671ef"
+  },
+  {
+   "path": "kid-audio/es-word-cuadrado.mp3",
+   "size": 5628,
+   "sha256": "9fa2c88c86e53cb53b0885ea9b1766250109b2bec6c33b7cb481b8979c402cc6"
+  },
+  {
+   "path": "kid-audio/es-word-estrella.mp3",
+   "size": 6255,
+   "sha256": "1a7f6107fec1f9b795396d579524c72e2a6471dc94273612405f9a8f656bc870"
+  },
+  {
+   "path": "kid-audio/es-word-feliz.mp3",
+   "size": 6095,
+   "sha256": "a726cd73a89b2ef829219315cf638958fb8a62626890f4822d828b5fd379ff7f"
+  },
+  {
+   "path": "kid-audio/es-word-flor.mp3",
+   "size": 5781,
+   "sha256": "57e3a62864e213d4597a70f68b90acfc8b607e151582812e8e253616bd1a02cc"
+  },
+  {
+   "path": "kid-audio/es-word-gato.mp3",
+   "size": 5937,
+   "sha256": "710273f8cf26bf2ff1ad18f2eeb46e056195c0394d73a4c7bff6b28bed87dabb"
   },
   {
    "path": "kid-audio/letter-a.mp3",
@@ -11420,8 +11590,13 @@
   },
   {
    "path": "kid-audio/manifest.json",
-   "size": 2296,
-   "sha256": "fdacdc526b2a470b5ff06151a2f98527432034e6f85cda97f1b9adb155fee0e8"
+   "size": 20391,
+   "sha256": "2fa66e56fdb5985d396d4584fe63810af70efb67080d705ec75cb5614b146144"
+  },
+  {
+   "path": "kid-audio/number-0.mp3",
+   "size": 6414,
+   "sha256": "b14db4a9726b3f4a27e3fe3d33d4660435a5894258783ec064eaac2986fe123b"
   },
   {
    "path": "kid-audio/number-1.mp3",
@@ -11432,6 +11607,11 @@
    "path": "kid-audio/number-10.mp3",
    "size": 6387,
    "sha256": "cbf75f17a6ec7fc29ea028fcd47cb8a3477ff9f687dd5b52ea0dd23ee846e6a3"
+  },
+  {
+   "path": "kid-audio/number-100.mp3",
+   "size": 6558,
+   "sha256": "b112bdb2fe1244506a0a2993199d47bc2857d6fa6bb9bdb4cc1c36e19db3fe19"
   },
   {
    "path": "kid-audio/number-11.mp3",
@@ -11489,9 +11669,104 @@
    "sha256": "2a2ea445a4d46683b58ddbe3f57b4ad2739ec4d246d2f7a66f5a58a58ac188d2"
   },
   {
+   "path": "kid-audio/number-21.mp3",
+   "size": 7498,
+   "sha256": "128efd78fa258e34399c30356089cadad831e86e0e3bf06522bad340382040e5"
+  },
+  {
+   "path": "kid-audio/number-22.mp3",
+   "size": 7498,
+   "sha256": "f132cfc796d96e09d2bbb3aebf5bcdd8468a2eed8e709eeb739261185e227093"
+  },
+  {
+   "path": "kid-audio/number-23.mp3",
+   "size": 7970,
+   "sha256": "a390e515cdb30624bc309421aadd339c5b581dc54dad67c1245a7ea209557329"
+  },
+  {
+   "path": "kid-audio/number-24.mp3",
+   "size": 7969,
+   "sha256": "4e9a9301df4a42af2ace452ef05d12c9344cb6d6054c6b12d5f1e0ee56de2af8"
+  },
+  {
+   "path": "kid-audio/number-25.mp3",
+   "size": 9850,
+   "sha256": "0bd8811f5c2b8febdd835bfc7d2cd85e189f9532221d8eb071afdf73d1fececb"
+  },
+  {
+   "path": "kid-audio/number-26.mp3",
+   "size": 8908,
+   "sha256": "2ee890186efc0bec79b8f79c003874e2bd3b4d83c1dc1031b2e9cd8641ae3aad"
+  },
+  {
+   "path": "kid-audio/number-27.mp3",
+   "size": 8127,
+   "sha256": "a24f4a59180fa524c8c0dc595c678784d9ab8332435a26b87272dea5e62c10a4"
+  },
+  {
+   "path": "kid-audio/number-28.mp3",
+   "size": 6403,
+   "sha256": "450e71e8ac6815b3ab3e8f90211d5f8bd334b681175098678e780d9da1841781"
+  },
+  {
+   "path": "kid-audio/number-29.mp3",
+   "size": 7812,
+   "sha256": "ad53ad379b53fd573b9f576fc311d54dc0ee527f202146e9e28b91ffa990c1f5"
+  },
+  {
    "path": "kid-audio/number-3.mp3",
    "size": 6389,
    "sha256": "af472dba9a066be65aedcfa962170cf274ab5d2d99257f1f9c080d82001b6c1d"
+  },
+  {
+   "path": "kid-audio/number-30.mp3",
+   "size": 7180,
+   "sha256": "f11d0ae8e82c6288857cc1a8c2f24c4284575a5ce22ee0fb7d7e10ffc175f58b"
+  },
+  {
+   "path": "kid-audio/number-31.mp3",
+   "size": 7498,
+   "sha256": "69d076e29abb2559bee104156068550ac877dcb00ed84ed6c9a805e070c331fd"
+  },
+  {
+   "path": "kid-audio/number-32.mp3",
+   "size": 7184,
+   "sha256": "4983d3cd0bcb33f3f213b348bac40b0cb4ba6fc17fd7efe89b77d62a231e167b"
+  },
+  {
+   "path": "kid-audio/number-33.mp3",
+   "size": 7970,
+   "sha256": "5bc72b6fa9fdc5564dbec85718dc73e8a5370e9a418f4f044619cf5cb5eb6e8f"
+  },
+  {
+   "path": "kid-audio/number-34.mp3",
+   "size": 7812,
+   "sha256": "aec97da407da18441fa73fb3fe0c06a43c1aff70f931130b76c55adf41b5aa34"
+  },
+  {
+   "path": "kid-audio/number-35.mp3",
+   "size": 8439,
+   "sha256": "faf40a6df338e0b6fb82f6c501cbf805b73778061bd0e17f9238b89ce4c349ca"
+  },
+  {
+   "path": "kid-audio/number-36.mp3",
+   "size": 8595,
+   "sha256": "cc45d5474b4564423fe678eb087a3e7b0da203400247dab619af9d77c91ad455"
+  },
+  {
+   "path": "kid-audio/number-37.mp3",
+   "size": 8127,
+   "sha256": "95d3e9760bf179111547b76d1e18ae5d4699dd424ecc0d1d9a26ddff09224800"
+  },
+  {
+   "path": "kid-audio/number-38.mp3",
+   "size": 6246,
+   "sha256": "08a016e280b765fdc21b1add2b83282dd2305dfbd526eb5c762417de894fe3e0"
+  },
+  {
+   "path": "kid-audio/number-39.mp3",
+   "size": 7499,
+   "sha256": "cf9dad4dbd2f61161497ba9a72946fec5c600f576a5dfc57b529fc8d8b731618"
   },
   {
    "path": "kid-audio/number-4.mp3",
@@ -11499,9 +11774,109 @@
    "sha256": "670b538e8f91768fb2fd465b65561d98fa4bd79e58b598db9414b6b543f7bdec"
   },
   {
+   "path": "kid-audio/number-40.mp3",
+   "size": 5769,
+   "sha256": "893a44966b5fb0ea4f6980df1ef93dcf7041bdd923b730b216cdae082a55bc00"
+  },
+  {
+   "path": "kid-audio/number-41.mp3",
+   "size": 7497,
+   "sha256": "7651daf535d02226d34741f1dcbc2ec42b0cae97e12f35da84c803241639c914"
+  },
+  {
+   "path": "kid-audio/number-42.mp3",
+   "size": 7340,
+   "sha256": "94c5700ae1c85c10872bccf32610fd52c0a8f8d80043e1bb7ed5edeae0adae79"
+  },
+  {
+   "path": "kid-audio/number-43.mp3",
+   "size": 7812,
+   "sha256": "07640014aaea08cc3d400e07747e01aa32b4efb4188facc8fdbae5712d9410f0"
+  },
+  {
+   "path": "kid-audio/number-44.mp3",
+   "size": 7811,
+   "sha256": "7a004ecf7c2f001b758fbba78d069d5f9ad46c05a62188eebdc109a24f2a32c7"
+  },
+  {
+   "path": "kid-audio/number-45.mp3",
+   "size": 7655,
+   "sha256": "df58ca48bfb83eb222f6396811d1e9f1887e3857a2036ad47fa6f3a4b8bcbdab"
+  },
+  {
+   "path": "kid-audio/number-46.mp3",
+   "size": 8280,
+   "sha256": "77a451f2e90e9a26ff4ce658e86eca1c1aee457050740e1b92889bb0f8eedc9a"
+  },
+  {
+   "path": "kid-audio/number-47.mp3",
+   "size": 11104,
+   "sha256": "616de5c8b855dee6c51cee81fa4d8118e932d91acd52e46affabc54a711b162e"
+  },
+  {
+   "path": "kid-audio/number-48.mp3",
+   "size": 7029,
+   "sha256": "4554b173150433fe09636dc262d69b8fe758306eb957a4a9b232e596572ea3cc"
+  },
+  {
+   "path": "kid-audio/number-49.mp3",
+   "size": 7184,
+   "sha256": "691d4d15ef6570b79937113f454a9343f9747dc5b836a5a63a4a20df033cc1f5"
+  },
+  {
    "path": "kid-audio/number-5.mp3",
    "size": 6074,
    "sha256": "a2d02829da29c88ae5b58cc17a605e5d34daa8f3d98147dd9afce96b9bfe3f0c"
+  },
+  {
+   "path": "kid-audio/number-50.mp3",
+   "size": 6082,
+   "sha256": "6ae730e9fefc125228e22d159344aef4d7b7356b191b24270b076de7fddb4d44"
+  },
+  {
+   "path": "kid-audio/number-51.mp3",
+   "size": 7810,
+   "sha256": "06ef3caa3570d23076921ec5a3d5a386f17048579dc5b3c2faf748752673527b"
+  },
+  {
+   "path": "kid-audio/number-52.mp3",
+   "size": 8280,
+   "sha256": "a658d27c935339643e739eec6a55c9093ba80336cd498cc7240280cf5468f8cd"
+  },
+  {
+   "path": "kid-audio/number-53.mp3",
+   "size": 8439,
+   "sha256": "0355c8a39fbeda67c4fdd4eaf71a7853681cba7cd7bb200fdd3c00062be290fd"
+  },
+  {
+   "path": "kid-audio/number-54.mp3",
+   "size": 8908,
+   "sha256": "877f8ace380f4556ddf4b0cb97819ad207f8488dfce8a464b51ece31c27c427a"
+  },
+  {
+   "path": "kid-audio/number-55.mp3",
+   "size": 8125,
+   "sha256": "61d0f96afb4e8aa16c3c0ace7a6dfab3a0d8aee7ac990df31f8bb6f0bc931df7"
+  },
+  {
+   "path": "kid-audio/number-56.mp3",
+   "size": 8594,
+   "sha256": "7001cac54139a9d876f6e0220ea205b03a4799b1a247cc0cec472091bc1ae448"
+  },
+  {
+   "path": "kid-audio/number-57.mp3",
+   "size": 8753,
+   "sha256": "a910236c6a7151bcaac6386925661733aa18d0ea5e02ef4d5f39118060e456b7"
+  },
+  {
+   "path": "kid-audio/number-58.mp3",
+   "size": 8282,
+   "sha256": "47e192a5ef391d41bb5c0534d106065a1ada520102a7f23baf1ef44596244d76"
+  },
+  {
+   "path": "kid-audio/number-59.mp3",
+   "size": 8281,
+   "sha256": "48a730d826e8df470eafaf283e68379119f8c73ae73e94a261a720a90782fbec"
   },
   {
    "path": "kid-audio/number-6.mp3",
@@ -11509,9 +11884,109 @@
    "sha256": "5c415b61fb2921bc25686ff6402456f4c64b36862b39415d1b040ac16e3d531f"
   },
   {
+   "path": "kid-audio/number-60.mp3",
+   "size": 7179,
+   "sha256": "cf960ff2c18bf14ece158ccf29e7b823845f6aa857f331a83181492b25a78faa"
+  },
+  {
+   "path": "kid-audio/number-61.mp3",
+   "size": 8751,
+   "sha256": "f7d790568c857ad0e22133bf90f1aaac9b988ad15ddf948196771d20de0517cf"
+  },
+  {
+   "path": "kid-audio/number-62.mp3",
+   "size": 8280,
+   "sha256": "a643c68965a851c32a129612906da9801584739c8972aab13f9b658e3871e654"
+  },
+  {
+   "path": "kid-audio/number-63.mp3",
+   "size": 8909,
+   "sha256": "fdbf629acaa6199657285e81efd5d2f05e79e1fb120ca76883c9b435fe79f87c"
+  },
+  {
+   "path": "kid-audio/number-64.mp3",
+   "size": 8908,
+   "sha256": "08afc27cbc74d5c0b88cde643d5f3a93584a3f77bd8878d29124acbca7e4f353"
+  },
+  {
+   "path": "kid-audio/number-65.mp3",
+   "size": 11103,
+   "sha256": "013d75df0ec60f9f9443eb39ff0c653ba0bc7f56c9c669c14f3b18bb4c51713e"
+  },
+  {
+   "path": "kid-audio/number-66.mp3",
+   "size": 10788,
+   "sha256": "049cf35372aba887ab477d840166774f0b6755e5a4443cc6370928334fdd6bd3"
+  },
+  {
+   "path": "kid-audio/number-67.mp3",
+   "size": 10790,
+   "sha256": "7d06e3309bb2cb82147b03cd1ea6d2546d39456c0559d85f379b36e63ea18cbe"
+  },
+  {
+   "path": "kid-audio/number-68.mp3",
+   "size": 8596,
+   "sha256": "d7dc4a4f6d53b27037c689891e8b76c036586aa1528049ebbdc5c413128121d3"
+  },
+  {
+   "path": "kid-audio/number-69.mp3",
+   "size": 9065,
+   "sha256": "cb0731ffcdb5cdb56ee84d023c97fbcaecbec7189977ff2c24ce968a98b2d456"
+  },
+  {
    "path": "kid-audio/number-7.mp3",
    "size": 6545,
    "sha256": "5b727e777949a07391985405f37838d59257fd4b86e4149093a1c27cc5a650f1"
+  },
+  {
+   "path": "kid-audio/number-70.mp3",
+   "size": 6868,
+   "sha256": "c8840995c76c9ffa69176b3fd4856d7db002bd4462dc7f066c319c53d3882a31"
+  },
+  {
+   "path": "kid-audio/number-71.mp3",
+   "size": 8753,
+   "sha256": "de8db0aefce02e88ef79c2f5c6baef6c10a45d2e5ffa4e8ddab10d010a0d3e67"
+  },
+  {
+   "path": "kid-audio/number-72.mp3",
+   "size": 8753,
+   "sha256": "f4be8fc6013d17ef4f1953f57c38e530b8880e8da4d47dc1ad6ccec70dcda620"
+  },
+  {
+   "path": "kid-audio/number-73.mp3",
+   "size": 9225,
+   "sha256": "76e03d416c3736425b662fc41409c67e83edebcdb53380f1673c23b76bc546ac"
+  },
+  {
+   "path": "kid-audio/number-74.mp3",
+   "size": 8910,
+   "sha256": "d827f95e41f3671e1a8328e3ed64404464b6cebf9627e62c80017502a8b1e4de"
+  },
+  {
+   "path": "kid-audio/number-75.mp3",
+   "size": 8910,
+   "sha256": "b736a1973494f46b962c95fc557145867b47cc9b5396e4e223d8c0d6f25da7b3"
+  },
+  {
+   "path": "kid-audio/number-76.mp3",
+   "size": 9850,
+   "sha256": "d6fe9ca43a2d9947f67189d4c0fb305f6864c6e535f1ca13ba9c2b29f5f60cc8"
+  },
+  {
+   "path": "kid-audio/number-77.mp3",
+   "size": 9225,
+   "sha256": "d2d9e2f4102f4f5b1c69ed09d594580b1f168032d3a38e45d2dad072e7137f76"
+  },
+  {
+   "path": "kid-audio/number-78.mp3",
+   "size": 9225,
+   "sha256": "1b7aa440a6cab34eb30f9e48acc2d98f964777b11480c99ca48b35af38887035"
+  },
+  {
+   "path": "kid-audio/number-79.mp3",
+   "size": 9381,
+   "sha256": "b3f91ae9925e2ff2b0539befcc6844dca731520c97701c54784319514820b2ac"
   },
   {
    "path": "kid-audio/number-8.mp3",
@@ -11519,9 +11994,124 @@
    "sha256": "4b9bf36aa097ff8613ca07662a59972dc5562debcb910e002432083d792ac0a8"
   },
   {
+   "path": "kid-audio/number-80.mp3",
+   "size": 6083,
+   "sha256": "0143543440b57b71d021226c841601bafa05a0eb8c3da26cd520c3922b23fb48"
+  },
+  {
+   "path": "kid-audio/number-81.mp3",
+   "size": 9849,
+   "sha256": "107d3b47b898cb1ba040781e677e490c377dbaab4e47432058008b5131f82abc"
+  },
+  {
+   "path": "kid-audio/number-82.mp3",
+   "size": 7811,
+   "sha256": "5362d05ea67092a5be742018d4dc6b8131f49a0e8f066fda4788578378fe010d"
+  },
+  {
+   "path": "kid-audio/number-83.mp3",
+   "size": 8127,
+   "sha256": "4832cac08e98c0a754e5de5e9db813deccc3988af8e90daaf1c6390dad971887"
+  },
+  {
+   "path": "kid-audio/number-84.mp3",
+   "size": 7969,
+   "sha256": "0bd7504ef83231b5c6d074a7e2a6f4432485498fe33c526f45dff0a13b469314"
+  },
+  {
+   "path": "kid-audio/number-85.mp3",
+   "size": 8126,
+   "sha256": "a1bf253f0d97b29457d0582c1c4e70af3c5e1e570bb7e6e794f612632758e399"
+  },
+  {
+   "path": "kid-audio/number-86.mp3",
+   "size": 8908,
+   "sha256": "31624f160d29a617bdb4630f097d4b6fb756bb4cbdf435e9a58d019c400ebebf"
+  },
+  {
+   "path": "kid-audio/number-87.mp3",
+   "size": 8283,
+   "sha256": "c003885650498334c6b0f2db96c4693e7e20b7a723903eae54388d9ff4c93331"
+  },
+  {
+   "path": "kid-audio/number-88.mp3",
+   "size": 7186,
+   "sha256": "5ccf5fdbac0729b7eecf5aecddd5c984d09f0e025df68fc4611c80a6d9589bd2"
+  },
+  {
+   "path": "kid-audio/number-89.mp3",
+   "size": 8126,
+   "sha256": "320946e402fa3f392b30d51cc08a544677056628a8befd6227ca9a214eb1f090"
+  },
+  {
    "path": "kid-audio/number-9.mp3",
    "size": 6858,
    "sha256": "2b1330480ea6e1822da1e20fb2538b42213b62bbacb53b426acd8a373c55a189"
+  },
+  {
+   "path": "kid-audio/number-90.mp3",
+   "size": 7024,
+   "sha256": "f76238af364c1cf754f28272b0ad0078d5a66b630ec2b29e80222c8223892c2f"
+  },
+  {
+   "path": "kid-audio/number-91.mp3",
+   "size": 8752,
+   "sha256": "479dc28959334fc41af0594985ae738083818161ed96889298a0d8ace74e85d3"
+  },
+  {
+   "path": "kid-audio/number-92.mp3",
+   "size": 8752,
+   "sha256": "370298bfc8b99bc919e07bd7cb76139efb5ee4b7715a2ee190ce757f5e0d00c6"
+  },
+  {
+   "path": "kid-audio/number-93.mp3",
+   "size": 8910,
+   "sha256": "b2b815d728d6d14d410cfb92caebbec54ae9ac7ee94f3160ea5618a382e92d0d"
+  },
+  {
+   "path": "kid-audio/number-94.mp3",
+   "size": 8596,
+   "sha256": "ebec83772cae74c614ad73d51e2790c398a26accf2b283a652e917a397e98c4d"
+  },
+  {
+   "path": "kid-audio/number-95.mp3",
+   "size": 8439,
+   "sha256": "be8f60d1e59bab83dcc2ff8248f631a0e6e8e5b509da95c6eafb1b3c9c920be0"
+  },
+  {
+   "path": "kid-audio/number-96.mp3",
+   "size": 9379,
+   "sha256": "dc27240448fa2fd18e01902abb4057c1dfc301f19569052de55fdb54ecc97dd2"
+  },
+  {
+   "path": "kid-audio/number-97.mp3",
+   "size": 8754,
+   "sha256": "536a2e6c244d3b85d3a958acfd26fbf8de8635a89368aa6fe970df86c6aa4c9d"
+  },
+  {
+   "path": "kid-audio/number-98.mp3",
+   "size": 8440,
+   "sha256": "d41632e9685d3b219e61d08822d378e36e8033bb10f38ca500f9c6e8d6ba10d3"
+  },
+  {
+   "path": "kid-audio/number-99.mp3",
+   "size": 8596,
+   "sha256": "7ba0bebc82c15b4b58631aa797ef5b7107a6576c764be288dd35f97607008d58"
+  },
+  {
+   "path": "kid-audio/phrase-good-job.mp3",
+   "size": 10203,
+   "sha256": "68dd58988f3fa2763b9f5b10bd7504da8c478013ad1336c5d5a158977472afdd"
+  },
+  {
+   "path": "kid-audio/phrase-hello-friend.mp3",
+   "size": 8899,
+   "sha256": "2cd01cd7fecff5423cf2a10742ec63cf23f1b17c28c5b3d71e935903b406529e"
+  },
+  {
+   "path": "kid-audio/phrase-well-done.mp3",
+   "size": 9413,
+   "sha256": "b25a82625856e92cefcd347a22cd0c4cc469de1dd3a20e6231917acb14159453"
   },
   {
    "path": "kid-audio/starter/README.md",
@@ -11549,6 +12139,731 @@
    "sha256": "b068f7473c2900016479f719bf903c3e40e14a9face94f468005aa9504b076a0"
   },
   {
+   "path": "kid-audio/word-adventure.mp3",
+   "size": 7179,
+   "sha256": "4246f08c86c197c351b6ac963d973d60d48ea691e9d1afe2a7f6c2b5926823f7"
+  },
+  {
+   "path": "kid-audio/word-again.mp3",
+   "size": 5444,
+   "sha256": "fa8d058c573a6259ae91d4f8728d9282bd2d94980e57330d3658ce9e7e26ea58"
+  },
+  {
+   "path": "kid-audio/word-airplane.mp3",
+   "size": 5563,
+   "sha256": "74acd73660a28ea51f1af17ea92f652372bdef539dc2006f068c12060366780e"
+  },
+  {
+   "path": "kid-audio/word-angry.mp3",
+   "size": 7124,
+   "sha256": "31db290c6f32c6975cd1869920e4dba14e00eb08f313a714c9998831564e257d"
+  },
+  {
+   "path": "kid-audio/word-appear.mp3",
+   "size": 6706,
+   "sha256": "29d814166eedd4f060892b5e29d2a06d31d065d29e404467b92df74b93d1156c"
+  },
+  {
+   "path": "kid-audio/word-apple.mp3",
+   "size": 5288,
+   "sha256": "c1b45f702d7580123f66e0285161a0f7684f2c2fa34540be168802b87266a8de"
+  },
+  {
+   "path": "kid-audio/word-art.mp3",
+   "size": 5756,
+   "sha256": "df83670c504c718eff246818d07b0e8f9e80cc35dea2b2350e382438506082b6"
+  },
+  {
+   "path": "kid-audio/word-ball.mp3",
+   "size": 4615,
+   "sha256": "6b63c40dd45cdb8d5c9f291904fbe9f43bd952713d2f6e138bf4150b9fc16581"
+  },
+  {
+   "path": "kid-audio/word-banana.mp3",
+   "size": 5089,
+   "sha256": "349c45569f1398758ebbefffb630af417045633e0d3ae7db3c78a8b3ff8ad6a7"
+  },
+  {
+   "path": "kid-audio/word-bear.mp3",
+   "size": 6547,
+   "sha256": "a8ee53556947af1fc199c4d431674684d0967638841ae0b36cb8789638d52781"
+  },
+  {
+   "path": "kid-audio/word-below.mp3",
+   "size": 5775,
+   "sha256": "98883e01eb281f74cb756ec84c0b0222fdd370a4d56bad4d450d849bdc4bf2e5"
+  },
+  {
+   "path": "kid-audio/word-bicycle.mp3",
+   "size": 6864,
+   "sha256": "1b2341fa7ebe3f3d83486a23148db14b4164db9b6d8fd0c41254011caf3d57c9"
+  },
+  {
+   "path": "kid-audio/word-big.mp3",
+   "size": 4502,
+   "sha256": "fae9476419e41d922fccb0b970d969519798c3291ec25663af3ed8ae40fbb8fe"
+  },
+  {
+   "path": "kid-audio/word-blue.mp3",
+   "size": 6697,
+   "sha256": "cff0c8187f0eba9a1d4b17f282ef523f175974877e4dd396e68489c7791c8f81"
+  },
+  {
+   "path": "kid-audio/word-boat.mp3",
+   "size": 4615,
+   "sha256": "60910c3780be425518074351f233d5ea7a445a694381dfb5fe260e6b7d1268c0"
+  },
+  {
+   "path": "kid-audio/word-body.mp3",
+   "size": 5130,
+   "sha256": "d625cca28cb38d8547aa720ece0729d3ce422789be36db2e87b4597092edb39b"
+  },
+  {
+   "path": "kid-audio/word-book.mp3",
+   "size": 6070,
+   "sha256": "5fa5d4e81c020eab46bfbab66ac43e8a9343283b7df84391ab4fd7bd2d82c0ab"
+  },
+  {
+   "path": "kid-audio/word-bright.mp3",
+   "size": 6549,
+   "sha256": "f63a760e24ec2ad18be1a4a2534d2498522a64f6f9c68d0c7cd7a86730de102f"
+  },
+  {
+   "path": "kid-audio/word-bus.mp3",
+   "size": 6807,
+   "sha256": "364d908544cf5afd8b7d42105141c374955d5730f9054ca904611b56249b5139"
+  },
+  {
+   "path": "kid-audio/word-bye.mp3",
+   "size": 6539,
+   "sha256": "eac0cd8aa491fcecab3aebc8fb10f0a183bacc2445127d327ecff79096cc31c8"
+  },
+  {
+   "path": "kid-audio/word-calm.mp3",
+   "size": 6077,
+   "sha256": "f545b4895f1dd1cd02110fa7478dc1148d9f88dee35b92d2cfd70d0ac089f823"
+  },
+  {
+   "path": "kid-audio/word-car.mp3",
+   "size": 4926,
+   "sha256": "b7f7afcdd7f4a9d3662a395ea0594636000effb6db744677162b25fbb17d4671"
+  },
+  {
+   "path": "kid-audio/word-cat.mp3",
+   "size": 4769,
+   "sha256": "eb0db87867d76339f9ec4458a022cd68e0817592e83eb2aa78f2a7bf2ca8d5ab"
+  },
+  {
+   "path": "kid-audio/word-chick.mp3",
+   "size": 4773,
+   "sha256": "aae40919538ec84b97b569ec947d5fe460a52959b957e898189342d8aded7055"
+  },
+  {
+   "path": "kid-audio/word-circle.mp3",
+   "size": 5559,
+   "sha256": "ff6d7b8f7cf4ac3edb0f4e0f5499163cf0f4b6117456c994ea6bbad0ee81be5e"
+  },
+  {
+   "path": "kid-audio/word-climb.mp3",
+   "size": 6548,
+   "sha256": "ad185c537ad8ac2f6506cc1179ec14ef4415ea503a87cc8a959efbd70d51e1b7"
+  },
+  {
+   "path": "kid-audio/word-close.mp3",
+   "size": 6228,
+   "sha256": "fa887e2b26fd5c1f2f143c06ae77c87a51b5f15e7ba1b677fcd5b6657c6b9a65"
+  },
+  {
+   "path": "kid-audio/word-cloud.mp3",
+   "size": 5914,
+   "sha256": "4d690ea8180e9ecb5d63ac6215e22f151ad12270ab7cada61228f87714b64f02"
+  },
+  {
+   "path": "kid-audio/word-congratulations.mp3",
+   "size": 10331,
+   "sha256": "fc5fc5e0147d605cb33fd14937f867d83f45d16cebf17a6455e4cef8fdf3700a"
+  },
+  {
+   "path": "kid-audio/word-correct.mp3",
+   "size": 6237,
+   "sha256": "f103db7024ac899458e37629a8597ac97dd701e03999dd06bcdfcb4600435d3e"
+  },
+  {
+   "path": "kid-audio/word-count.mp3",
+   "size": 5295,
+   "sha256": "2bceff61eb2a46fcacb250ba01b26cc5f8df431534ea830f24afd38e59ea457a"
+  },
+  {
+   "path": "kid-audio/word-cow.mp3",
+   "size": 4926,
+   "sha256": "71584add5e03a65e3b639fb2e0af2ab7aa6442c38ccbce2141873a0b27dc8b25"
+  },
+  {
+   "path": "kid-audio/word-dance.mp3",
+   "size": 6385,
+   "sha256": "33e09eb3feba9b9692df03bc815a7a96c34d6de17ffd14f44e000efc732caf99"
+  },
+  {
+   "path": "kid-audio/word-dark.mp3",
+   "size": 6234,
+   "sha256": "2c3cf16042b39b185b02ab0f84760805b571640e5e6c5d46ef99405d01a63dc7"
+  },
+  {
+   "path": "kid-audio/word-diamond.mp3",
+   "size": 6658,
+   "sha256": "31da7e30d6d92eeb60a443d95a68f9ae8cfa330849e85c7f36f3e652666569d5"
+  },
+  {
+   "path": "kid-audio/word-dog.mp3",
+   "size": 4926,
+   "sha256": "3880c6a32d30e8b52815b32109b06000e51b84adfcceffc911a1a2e25677f4bb"
+  },
+  {
+   "path": "kid-audio/word-done.mp3",
+   "size": 5920,
+   "sha256": "aab8fd6089db8282947ee5e84e4a30eb5786564ea86bd85822205cee50fd452f"
+  },
+  {
+   "path": "kid-audio/word-ear.mp3",
+   "size": 4299,
+   "sha256": "b36714e6fc3f2e5994700b3688612663dd37a4fd59956e489b18985fbd6af056"
+  },
+  {
+   "path": "kid-audio/word-ears.mp3",
+   "size": 6697,
+   "sha256": "9fc0663a45c1596ec5d9475b35479ef48b299e6a819e251294b0d00c4b95ab0f"
+  },
+  {
+   "path": "kid-audio/word-elephant.mp3",
+   "size": 7445,
+   "sha256": "96316fac50ac73a2e92379f8b59f8814d2083bbdcfea4197dd499722500aba6f"
+  },
+  {
+   "path": "kid-audio/word-excellent.mp3",
+   "size": 7336,
+   "sha256": "60aae78420a20f4be92bd5f698a19a53374af696ff481c509c763532af999714"
+  },
+  {
+   "path": "kid-audio/word-eyes.mp3",
+   "size": 6227,
+   "sha256": "a4f3a7a006edb87b5ddb84b5e6e6f50948eceb63b33feef63b2227d778132de7"
+  },
+  {
+   "path": "kid-audio/word-face.mp3",
+   "size": 6547,
+   "sha256": "8a8cd5779c3ef8232c4a68eaf6f2dafeb956226fcbdac234d514fa30cb8bfcfa"
+  },
+  {
+   "path": "kid-audio/word-fast.mp3",
+   "size": 4833,
+   "sha256": "3bd3919fd880b263b5713305ef3229c362660a5d3b11e9bb6646e9eff6ff5422"
+  },
+  {
+   "path": "kid-audio/word-find.mp3",
+   "size": 6547,
+   "sha256": "1172461df2b955621e8eff103fedd9d3eb7be83765178dbfb82b8f1163779b16"
+  },
+  {
+   "path": "kid-audio/word-first.mp3",
+   "size": 6862,
+   "sha256": "5234c1895a742c81ad0ba1487146867b7a339d1cd6fe98f48d4ec64ecd51db70"
+  },
+  {
+   "path": "kid-audio/word-fish.mp3",
+   "size": 4973,
+   "sha256": "2bf3097c09e7e284544ef2953151dd20a9a67ef02ff2274c994f77ac193163af"
+  },
+  {
+   "path": "kid-audio/word-flower.mp3",
+   "size": 5915,
+   "sha256": "b366d693273e4cca715e8340385e1c832e78ed1a5b604c6b18ff34b759e461de"
+  },
+  {
+   "path": "kid-audio/word-foot.mp3",
+   "size": 5443,
+   "sha256": "0251aed2fe1bef4692f69609837470e6a5304dfb1ef69faf8266bddcbb4c9f64"
+  },
+  {
+   "path": "kid-audio/word-friend.mp3",
+   "size": 5759,
+   "sha256": "e4153068197cf02d4c78a5d20f8f9997430f6ad660874ccb0163a150b72f9d27"
+  },
+  {
+   "path": "kid-audio/word-fruit.mp3",
+   "size": 5758,
+   "sha256": "8c833cd453c22a3ad17e4742d5928b1bc4f9efabb42fd42656af4450403718a7"
+  },
+  {
+   "path": "kid-audio/word-garden.mp3",
+   "size": 5619,
+   "sha256": "929fe2b5ee9b7724480e9db9d72013ca5164c3fcad48a9f02a9a2abc04b16836"
+  },
+  {
+   "path": "kid-audio/word-good-bye.mp3",
+   "size": 5934,
+   "sha256": "afe3137a1d891169bc57bd46f2aae5b35ce2a3c09d49fd1a8d1d10fd7f43fe70"
+  },
+  {
+   "path": "kid-audio/word-good-luck.mp3",
+   "size": 5936,
+   "sha256": "5fa00d81672457392f6c6d2cc85237b89565ff5261225ef2c0d1fd79a2d2383b"
+  },
+  {
+   "path": "kid-audio/word-good-morning.mp3",
+   "size": 9370,
+   "sha256": "c4ad828d09f5b91263ca50b8749d729a227501436746ef1985e7d7cb3baa9979"
+  },
+  {
+   "path": "kid-audio/word-good-night.mp3",
+   "size": 6546,
+   "sha256": "dab07e68c79ba1e934166fd6c089f4b4611648fa29fce1fc488cad524ee43d76"
+  },
+  {
+   "path": "kid-audio/word-good.mp3",
+   "size": 4520,
+   "sha256": "851f47b75130d6dab87014b00e158798230036088ac333ef8e5a908a238d5243"
+  },
+  {
+   "path": "kid-audio/word-goodnight.mp3",
+   "size": 6249,
+   "sha256": "0eae29f0d8e6d8d5ec8e0cefe7258ff3e9016149e180ac2c47bbe23ae896ff9b"
+  },
+  {
+   "path": "kid-audio/word-grapes.mp3",
+   "size": 5609,
+   "sha256": "ce896b30dfe6419a654bbf435f96d685b45893c002ed0bfe20e8d7ab28851734"
+  },
+  {
+   "path": "kid-audio/word-great.mp3",
+   "size": 6078,
+   "sha256": "f37208408889646db4a5b7a31073a617bcf830c0ab94b25eeac87e492e1b7740"
+  },
+  {
+   "path": "kid-audio/word-green.mp3",
+   "size": 5288,
+   "sha256": "43f8a9df337b81f83905d79e238f185441a7d7f70f2720a926fbe9a767f979e4"
+  },
+  {
+   "path": "kid-audio/word-hair.mp3",
+   "size": 5287,
+   "sha256": "7a75ffd05468dbbaaad57c2b53090b363a16020979cc3e329fa41e5f7f1edc1a"
+  },
+  {
+   "path": "kid-audio/word-hand.mp3",
+   "size": 6227,
+   "sha256": "2293ebf6e1ce5eb26330162ab76f52cc459760d1b882ac39285c047a78d8a3b9"
+  },
+  {
+   "path": "kid-audio/word-happy.mp3",
+   "size": 9049,
+   "sha256": "07d35c8797ff8366e7f496686c67f26afaf9c40ece7e50fb42fc92111d59b032"
+  },
+  {
+   "path": "kid-audio/word-hat.mp3",
+   "size": 5286,
+   "sha256": "ffd63039106279d88eae28cc0be7e14273a3cc3a9dd89dc5c560c5a68e09f6e4"
+  },
+  {
+   "path": "kid-audio/word-head.mp3",
+   "size": 4816,
+   "sha256": "8c0f0c83d0b3776b7747b833c99c4630d718a7748f70b58b46b912421f5a2d0b"
+  },
+  {
+   "path": "kid-audio/word-heart.mp3",
+   "size": 5775,
+   "sha256": "e21e622b1f5a87b4e07438f1d607e315546824265c64a9875274b83fd2143cc0"
+  },
+  {
+   "path": "kid-audio/word-hello.mp3",
+   "size": 4817,
+   "sha256": "186b3e754b968ce22a36ba6a1b21a582659b2efb243b9571ef8803612533f8c6"
+  },
+  {
+   "path": "kid-audio/word-hi.mp3",
+   "size": 6852,
+   "sha256": "c81bd43e4dfd2a351318fb7b71b4417eeeec778046f7075a2c21948d1fd84123"
+  },
+  {
+   "path": "kid-audio/word-home.mp3",
+   "size": 6234,
+   "sha256": "07a126288e8b00bc4a8ca82952c5729c0a967ca536ca2eec3979163e64f1e0b3"
+  },
+  {
+   "path": "kid-audio/word-hundred.mp3",
+   "size": 7517,
+   "sha256": "e2338d72c9de317b565596b93223bbe1b4e0ca859fb5bcaf7109177c98cf79d3"
+  },
+  {
+   "path": "kid-audio/word-ice-cream.mp3",
+   "size": 5878,
+   "sha256": "70d6c29dbf511a42d1971d73b4bb5cd45ab640f24b3f80fd7a7004b8cdafde88"
+  },
+  {
+   "path": "kid-audio/word-im-sorry.mp3",
+   "size": 9070,
+   "sha256": "ee872353dfd611d52f509e2698a9a6de259602c285c94d111efe59379ab765c3"
+  },
+  {
+   "path": "kid-audio/word-job.mp3",
+   "size": 7166,
+   "sha256": "49f4924799c5f35b2a4200d037cb1edc4a16550bb68c866149f1181944fe33dc"
+  },
+  {
+   "path": "kid-audio/word-juice.mp3",
+   "size": 6245,
+   "sha256": "0c0f6269671293a036b8a547bda022d77fb85f6b2c762c9f68cf432b54b00130"
+  },
+  {
+   "path": "kid-audio/word-jump.mp3",
+   "size": 5304,
+   "sha256": "9c4f7a2489d9a66a633ae612d62f05d40d8af2f6c0c559e7dd57350b38aa3411"
+  },
+  {
+   "path": "kid-audio/word-kite.mp3",
+   "size": 5704,
+   "sha256": "2e70e4f7995feaae935979041325c9908670665c0969cdc6677a0584cb771627"
+  },
+  {
+   "path": "kid-audio/word-last.mp3",
+   "size": 6547,
+   "sha256": "6c91d25a4e4caa6293abfc6d5b2dcf67993694a158d03d24cc71582491c6e91e"
+  },
+  {
+   "path": "kid-audio/word-left.mp3",
+   "size": 7638,
+   "sha256": "450431bc5212189e261efc4c97770b7446cfa7b6d35508d80d2ac8f4f018aea9"
+  },
+  {
+   "path": "kid-audio/word-letter.mp3",
+   "size": 7640,
+   "sha256": "a5deb4f9ee75515b8a2339e27a0c67d136087378832e4982ab87fc755495c1c5"
+  },
+  {
+   "path": "kid-audio/word-lion.mp3",
+   "size": 6339,
+   "sha256": "3c41fca00af6c20b4e92ca357ac0458af63045ded09dfac4259ba0f0d67c48e5"
+  },
+  {
+   "path": "kid-audio/word-listen.mp3",
+   "size": 6863,
+   "sha256": "fdf425486ce04f44ede1ef794a0b57a1aed1878068d29ac91c2d64fe40c0e6fa"
+  },
+  {
+   "path": "kid-audio/word-little.mp3",
+   "size": 4818,
+   "sha256": "c88c9894d00f17938e1c7196b1ce00147883af132ea9d4393a0a29467a8e9595"
+  },
+  {
+   "path": "kid-audio/word-look.mp3",
+   "size": 4677,
+   "sha256": "5f68edf476500ca3aa17e9b93348943f8e2f9dc37d90e6cafd3d0009de38220f"
+  },
+  {
+   "path": "kid-audio/word-lovely.mp3",
+   "size": 6549,
+   "sha256": "7f7dee1b317c8fad8e0f0d9a64489c58fd67024610890f53fab014cba813519c"
+  },
+  {
+   "path": "kid-audio/word-match.mp3",
+   "size": 6071,
+   "sha256": "45d5721c23950685fa3f5c18eba36257b6154fdac8109a5b72ef937ea463e1cd"
+  },
+  {
+   "path": "kid-audio/word-moon.mp3",
+   "size": 5287,
+   "sha256": "e7d04d597a98d120b6f6e848820ec63a7ce23d0beaec8d655be845668e318353"
+  },
+  {
+   "path": "kid-audio/word-morning.mp3",
+   "size": 5603,
+   "sha256": "116b926de3fed671d8c4ede04601fa81269620ccdca68958abf0008194d7da89"
+  },
+  {
+   "path": "kid-audio/word-mouth.mp3",
+   "size": 5775,
+   "sha256": "75a55ff0317c9779816fe759d7c8a13d42349c68fa2e18e7db1752f7736d5770"
+  },
+  {
+   "path": "kid-audio/word-music.mp3",
+   "size": 5758,
+   "sha256": "1e96bf28b12874a6c3b8b79f0c92a8e587476fc058a70b0e949fb4a035b4b41e"
+  },
+  {
+   "path": "kid-audio/word-nest.mp3",
+   "size": 8219,
+   "sha256": "209516a5ed66176836ed1bf46e10763ccf40ef2b1575c495a23599139ea9a07b"
+  },
+  {
+   "path": "kid-audio/word-nice.mp3",
+   "size": 6547,
+   "sha256": "c60891cea291304e259869a62a526673b40dc399a3d7d8cce77f58456893f1de"
+  },
+  {
+   "path": "kid-audio/word-night.mp3",
+   "size": 5608,
+   "sha256": "13f38b61ebb6e9555af54ac6f47b563dfea7d3d21952e8340e62480c3a06f7cb"
+  },
+  {
+   "path": "kid-audio/word-no.mp3",
+   "size": 7165,
+   "sha256": "c0c9755082ad9e2d40d792af8dbec7259b4d3c8b4576438f0c577bf05297e31e"
+  },
+  {
+   "path": "kid-audio/word-nose.mp3",
+   "size": 7011,
+   "sha256": "bcc12f55f3c5941e26c21223a56ec1c9c9ae35729e076036ce8631c6bced8e3b"
+  },
+  {
+   "path": "kid-audio/word-number.mp3",
+   "size": 6079,
+   "sha256": "6f8cbad1352fec9435e3d8b82359373afe882b0b4ec512871b62fb8d4c158f51"
+  },
+  {
+   "path": "kid-audio/word-open.mp3",
+   "size": 5617,
+   "sha256": "13aaad955cc281e9947a1c1e1564e87675a69bbb41538d837a8d064e656916fd"
+  },
+  {
+   "path": "kid-audio/word-orange.mp3",
+   "size": 6089,
+   "sha256": "83fad392117b25104e2da1750137cf33b4b6b5802c375a3d1995f32e8b292301"
+  },
+  {
+   "path": "kid-audio/word-oval.mp3",
+   "size": 5442,
+   "sha256": "dd2a02bf42e246fdf1572f547ec4c89e93ff744cebdcd7647b5fcb6e5b993fcb"
+  },
+  {
+   "path": "kid-audio/word-picnic.mp3",
+   "size": 5619,
+   "sha256": "96f7418f0894d7f520f041b6fc8b486834640530869f3c228353e6e361ef3668"
+  },
+  {
+   "path": "kid-audio/word-pig.mp3",
+   "size": 4926,
+   "sha256": "b1808d858f41a609a6ee485e5ec1167c4d563fa71e31ed7785dab2b39f09cfda"
+  },
+  {
+   "path": "kid-audio/word-pink.mp3",
+   "size": 5304,
+   "sha256": "8b104002ad065fcea1da27203fddbb3b8b5d7d986ab2bb4dfeb271ccc7bc4377"
+  },
+  {
+   "path": "kid-audio/word-play.mp3",
+   "size": 5294,
+   "sha256": "fa1545745518e4702c6fcf9b94bcc42a114b81448082d534d89374eb48c4f5ab"
+  },
+  {
+   "path": "kid-audio/word-purple.mp3",
+   "size": 5619,
+   "sha256": "5672c8aeefa1ebe4220f766ef5517b2475fb61d142d50bc7de2d95bd6bb7b680"
+  },
+  {
+   "path": "kid-audio/word-queen.mp3",
+   "size": 6392,
+   "sha256": "2ddcfcb9e79a55abd1affd2f9a945a56702b4fbede6616305be7eb9f1a08ee29"
+  },
+  {
+   "path": "kid-audio/word-rainbow.mp3",
+   "size": 5404,
+   "sha256": "3d57c7029076c57b93621a14f76f1dec29334f92bbc9e274d419c6ba178478bf"
+  },
+  {
+   "path": "kid-audio/word-read.mp3",
+   "size": 6391,
+   "sha256": "29d034f1a43a1d50126a3060e88d40f0ca2810e8cf89a7f05a70e60c57a0ea0e"
+  },
+  {
+   "path": "kid-audio/word-ready.mp3",
+   "size": 5444,
+   "sha256": "9cde2abe0364dbb4e4e7544050fbafb8f78a9c68988f81632146af633895d3fb"
+  },
+  {
+   "path": "kid-audio/word-rectangle.mp3",
+   "size": 6505,
+   "sha256": "d05d7e63e442cc9ffe62b5ba0d37bc644612738a65e00c182df1349c0c06903c"
+  },
+  {
+   "path": "kid-audio/word-red.mp3",
+   "size": 5599,
+   "sha256": "e8653a407a1410c8d34536045787c7382d58137e179b709c783abd77ef485601"
+  },
+  {
+   "path": "kid-audio/word-right.mp3",
+   "size": 5758,
+   "sha256": "a3c25ab8d8fcd843c30a1d08e31ad84043ad8d03123ac9df8d98cc4b9f8f6cac"
+  },
+  {
+   "path": "kid-audio/word-river.mp3",
+   "size": 4817,
+   "sha256": "43b8679caa124089c8187e719c896e06d68945d6d8db13b408ad0af77db62e06"
+  },
+  {
+   "path": "kid-audio/word-run.mp3",
+   "size": 6076,
+   "sha256": "edc63925d001a54ca03ce236333b460890871d3c9214a5bd557135695197807f"
+  },
+  {
+   "path": "kid-audio/word-sad.mp3",
+   "size": 6233,
+   "sha256": "6168b5bef5193d1061d75452fb293052f33a3ac9692bd9e8666a2fdd564942db"
+  },
+  {
+   "path": "kid-audio/word-sail.mp3",
+   "size": 6234,
+   "sha256": "fd8d206b84357b93c2d4c95f398644cba302928125b75b37cb57f6139c569679"
+  },
+  {
+   "path": "kid-audio/word-shape.mp3",
+   "size": 7332,
+   "sha256": "7b7e82c2aaca695d5b37aebb4822c4703844d739cf3385efb027a6ef7320af8f"
+  },
+  {
+   "path": "kid-audio/word-sheep.mp3",
+   "size": 4824,
+   "sha256": "e9511f5280236e6632d9e4973b3da00e677c36d195d266e4f25e1215557aa48c"
+  },
+  {
+   "path": "kid-audio/word-sky.mp3",
+   "size": 6069,
+   "sha256": "e378a41e20dd8ee4df66ad67eb2d2393cd4014741bc6d86361a5740acdeb3b5a"
+  },
+  {
+   "path": "kid-audio/word-sleepy.mp3",
+   "size": 6499,
+   "sha256": "0b9c437d03955814b2976ca78106fa56784b32dd48230298ed6b5fe6d2881515"
+  },
+  {
+   "path": "kid-audio/word-slow.mp3",
+   "size": 8578,
+   "sha256": "41a15d1b182ac534f11731c03b9960d1e1292654a3d0475b816f86e30d509608"
+  },
+  {
+   "path": "kid-audio/word-small.mp3",
+   "size": 5914,
+   "sha256": "0d15ddad6d0712e75f3ed96f86e0d7a009533749c1cd4910a4b4b26348e30885"
+  },
+  {
+   "path": "kid-audio/word-square.mp3",
+   "size": 6029,
+   "sha256": "bce4da9e9965fd59128d2109c2d5a44104e50edfca7fd69aac1ed660abc8b765"
+  },
+  {
+   "path": "kid-audio/word-star.mp3",
+   "size": 6070,
+   "sha256": "6ea50e715179b46e31d05911d23153d7e5b9d372cfe7368765ae8386f92e8a66"
+  },
+  {
+   "path": "kid-audio/word-start.mp3",
+   "size": 7175,
+   "sha256": "61d080fb3afa43dfc589d8ed943bc8f716833661409cfdadff4c0d69903944e6"
+  },
+  {
+   "path": "kid-audio/word-stop.mp3",
+   "size": 6861,
+   "sha256": "891ad8dc58aa3b544c6563e91d599f5813950ce935ef7366827305db5e2c5ab9"
+  },
+  {
+   "path": "kid-audio/word-strawberry.mp3",
+   "size": 6351,
+   "sha256": "051514780ec4c0058038ef95f9000942013c0f4ed55fe987b4093d26b3f03ccd"
+  },
+  {
+   "path": "kid-audio/word-sun.mp3",
+   "size": 5599,
+   "sha256": "fddb6242413bb109de1f099ae703ab87f6fd52cc45b241d083adcdee220f143c"
+  },
+  {
+   "path": "kid-audio/word-sunny.mp3",
+   "size": 6078,
+   "sha256": "c14d7cc612da3d45f3eddfc164d507addcc7aee8741a211b41941f83b24ad6c6"
+  },
+  {
+   "path": "kid-audio/word-surprised.mp3",
+   "size": 7446,
+   "sha256": "8d6606ad05e595ad8169d9460e40398322d2a7485ffe007cc99b1ddf5c30e78d"
+  },
+  {
+   "path": "kid-audio/word-swim.mp3",
+   "size": 6861,
+   "sha256": "76dac2c9286a0812f96429fc35aecc080eaa3d4b83e9dec2f6b9b82371c1695f"
+  },
+  {
+   "path": "kid-audio/word-thank-you.mp3",
+   "size": 5448,
+   "sha256": "1534a61ded992be422859eec1a841533ca424c86fd6451126430971f5ede070e"
+  },
+  {
+   "path": "kid-audio/word-thank.mp3",
+   "size": 5921,
+   "sha256": "72f56ff6a97586f19edfc6185c9347e36415589d034691bd4550de5c4fb7dad3"
+  },
+  {
+   "path": "kid-audio/word-they.mp3",
+   "size": 5130,
+   "sha256": "977b3bcd8acf1cba1ab8c70310173248659ad2844f178f0b1b759ecbf1ec3f1f"
+  },
+  {
+   "path": "kid-audio/word-together.mp3",
+   "size": 5447,
+   "sha256": "c36612a715b5f8f63903c283e127e007cddc884c5494ff5493bb3780a0708707"
+  },
+  {
+   "path": "kid-audio/word-train.mp3",
+   "size": 6392,
+   "sha256": "a749b44502dadc6ef3f07565499884675415705bf7c3f267a65667f50ab6b262"
+  },
+  {
+   "path": "kid-audio/word-tree.mp3",
+   "size": 5130,
+   "sha256": "196e0c9121376371ca4ce5e7ad79c3816cc4dd3b8763170ef3ade55f13fd2f67"
+  },
+  {
+   "path": "kid-audio/word-triangle.mp3",
+   "size": 6033,
+   "sha256": "bd84a47bf19035f1e7d5836a4d659babb25df0c3c194c391c0283f0c3b4fe5a2"
+  },
+  {
+   "path": "kid-audio/word-turn.mp3",
+   "size": 5607,
+   "sha256": "97e956e5f3dbb5d664a3c12ddf81ecbd5d134b76ea057e6e7fd09cbbfe91e5ee"
+  },
+  {
+   "path": "kid-audio/word-walk.mp3",
+   "size": 6077,
+   "sha256": "06e17cdaf45d0bed20558ae7820b5bbfb5f1852e41c49b236fc8fa1437ce6678"
+  },
+  {
+   "path": "kid-audio/word-watermelon.mp3",
+   "size": 5724,
+   "sha256": "18e19d86f275aefbff19fa3f4a6d1ba703eff3c24ab07234c3c01d1d0d643b71"
+  },
+  {
+   "path": "kid-audio/word-well.mp3",
+   "size": 4973,
+   "sha256": "21b2dcc56833de962dcb927bd75cf64c4281d7669f48ef7a96b4d0538298743c"
+  },
+  {
+   "path": "kid-audio/word-window.mp3",
+   "size": 5445,
+   "sha256": "7126270adbf5f8a9d039d0c5f4f82d16748b0f454dccf14a02083b9f67178cc0"
+  },
+  {
+   "path": "kid-audio/word-wonderful.mp3",
+   "size": 7179,
+   "sha256": "17d7066b33c032c61b244c16c16100811dee4869a2155ebb5f23800de25e334a"
+  },
+  {
+   "path": "kid-audio/word-yellow.mp3",
+   "size": 5289,
+   "sha256": "27228f110ae8bdff2967d896e1caa76732bf1f6e0f2cf4e45834ccd5f61e5c35"
+  },
+  {
+   "path": "kid-audio/word-yes.mp3",
+   "size": 8577,
+   "sha256": "e20525eaa977bae0cf231a3f2da22a2ae78aa4ed315f998765631188f1c40142"
+  },
+  {
    "path": "kids-cloud.js",
    "size": 1673,
    "sha256": "974e98d0d154a2f9947d940367874e430248a6e5e95d2773aa0fc9de101a6749"
@@ -11560,23 +12875,23 @@
   },
   {
    "path": "kids.css",
-   "size": 5345,
-   "sha256": "7bee4bcfc80980d4b14183ff12e40febdd034eabe03308db20ff5e8597ad8da4"
+   "size": 26464,
+   "sha256": "3767490395097e42865b273d4fdb26c748624241a2f6a2bb917dd5be320f4d63"
   },
   {
    "path": "kids.html",
-   "size": 4373,
-   "sha256": "fec7b0660ba1ee22b9934a3f774425cc38cdd86f51c2a2a9c19f96933d667d47"
+   "size": 4397,
+   "sha256": "78cb10cce6256f74c0bad720cbbcbc05ca7c59604864f2546b839a1683fc2986"
   },
   {
    "path": "kids.js",
-   "size": 23214,
-   "sha256": "dbc0f475b0f284454a162f61f868099592ce6709f2e2056f46731f581ea31353"
+   "size": 49484,
+   "sha256": "544f825d9ecdd4639330f9272f179b0373b77be6871652a4a4be31a156161d29"
   },
   {
    "path": "kids.webmanifest",
-   "size": 335,
-   "sha256": "cff3f436faa005710af234034e3772369b96ae710a944a5ec37b08a5244f95ea"
+   "size": 328,
+   "sha256": "56403a43c50612b9adf53d65125eb18171f762b6932d96121ac44d9600229574"
   },
   {
    "path": "launcher-info.json",
@@ -11724,19 +13039,34 @@
    "sha256": "51213b79cc70228ae68dfaad0e499cb785ec6799b9570560d4e6af93cffa8b85"
   },
   {
+   "path": "micah-bounce.css",
+   "size": 7527,
+   "sha256": "cab5d4a91912e9ec5a002b39d3514f02a14c826ae143d113c8101f4f2fe7deda"
+  },
+  {
+   "path": "micah-bounce.html",
+   "size": 2513,
+   "sha256": "1c523910a36afffe102f4829123204f958e0eec3890286eda7557b7b447b827a"
+  },
+  {
+   "path": "micah-bounce.js",
+   "size": 19975,
+   "sha256": "2e0d422f5424207c099af02082defda46f0107eeef1a5f2020c2aeb4179ea76a"
+  },
+  {
    "path": "micah-mechanics.js",
-   "size": 8150,
-   "sha256": "1c545dac596e77f68ad284b30f50e9619a08ce8358c78c302c81a11691ab4aad"
+   "size": 12758,
+   "sha256": "2b8360f1f4004e35eda8bec80391070264d2690483eceb6fc0e503fb8e08b1d6"
   },
   {
    "path": "micah-world.css",
-   "size": 9117,
-   "sha256": "97909cb9f8b36783fa3be50f8ebcdb995085eaaf1c41bea15d1756b316130be1"
+   "size": 21624,
+   "sha256": "9e9928605b0c491f1e59342fd98316d377c029f86b433a7c54c2e80bf19342c6"
   },
   {
    "path": "micah-world.js",
-   "size": 8779,
-   "sha256": "9811c0aa62ea4df34bb86c1eec5d95e68b688e054a11c858eafeb6d45dac71d3"
+   "size": 10290,
+   "sha256": "e93217334a869ff2ad94a96b8e4e5cf44dcc7c7b8374411935daf2fdf393dedb"
   },
   {
    "path": "model-kit.js",
@@ -12055,8 +13385,8 @@
   },
   {
    "path": "patch.json",
-   "size": 105835,
-   "sha256": "6f2f4b459ec5e59055fb16dae0ace432dc35a2057ffbd0de324e8d1049a25b84"
+   "size": 106506,
+   "sha256": "c9f6f553ba86dc0baa6400e3bbe145a556d9f78c2f1bbbe07dbb5d8d2e62f02c"
   },
   {
    "path": "pc-controls.js",
@@ -12285,8 +13615,8 @@
   },
   {
    "path": "sw.js",
-   "size": 36310,
-   "sha256": "1e110c7eaf0ce32335b87327d8125af1219114fbc7a19cad38db1ebb2b2ae291"
+   "size": 44090,
+   "sha256": "d25e7c145270ed8d3c05691ee9dce47a9aaeadf63d184885f4adaa87387b27fc"
   },
   {
    "path": "thumbs/blocks.svg",

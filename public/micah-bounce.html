@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9f7e8">
+<title>Micah's Bounce Garden | Baby Console</title>
+<link rel="stylesheet" href="micah-bounce.css?v=331">
+</head>
+<body>
+<header class="garden-head">
+  <a href="kids.html" class="back" aria-label="Back to Baby Console">⌂ <span>Baby Console</span></a>
+  <div class="garden-title"><strong>Micah’s Bounce Garden</strong><small>Tap any little friend!</small></div>
+  <button id="sound" title="Sound" aria-pressed="true" aria-label="Sound on">🔊</button>
+</header>
+<nav class="modes" aria-label="Choose what to practice">
+  <button data-mode="abc" aria-pressed="true"><b>ABC</b><small>Letters</small></button>
+  <button data-mode="count" aria-pressed="false"><b>123</b><small>Numbers</small></button>
+  <button data-mode="shapes" aria-pressed="false"><b>● ▲ ★</b><small>Shapes</small></button>
+  <button data-mode="mixed" aria-pressed="false"><b>🌈</b><small>Mixed</small></button>
+</nav>
+<main id="garden" aria-label="A cheerful garden of bouncing learning friends"></main>
+<div id="loading" role="status">Opening the garden…</div>
+<div id="hint" aria-hidden="true">Tap a friend, or tap the grass to stroll.</div>
+<div id="heard" class="heard" aria-live="polite" hidden>
+  <span id="heardSign"></span><div><small>HELLO, FRIEND!</small><strong id="heardWord"></strong></div>
+  <button id="repeat" aria-label="Hear the last friend again">🔊</button>
+</div>
+<section class="move" aria-label="Stroll around the garden">
+  <button class="up" data-dir="up" aria-label="Move forward">▲</button>
+  <button class="left" data-dir="left" aria-label="Move left">◀︎</button>
+  <button class="down" data-dir="down" aria-label="Move backward">▼</button>
+  <button class="right" data-dir="right" aria-label="Move right">▶︎</button>
+</section>
+<footer class="garden-foot">
+  <button id="prev" aria-label="Previous friends">‹</button>
+  <div><strong id="pageLabel">Letters A – H</strong><small>Tap a friend or stroll on the grass.</small></div>
+  <button id="next" aria-label="More friends">More <b>›</b></button>
+</footer>
+<button id="calm" class="calm" aria-pressed="false" title="Gentle motion">🌼 <span>Calm</span></button>
+<noscript>This garden needs JavaScript. <a href="kids.html">Return to Baby Console.</a></noscript>
+<script type="module" src="micah-bounce.js?v=331"></script>
+</body>
+</html>

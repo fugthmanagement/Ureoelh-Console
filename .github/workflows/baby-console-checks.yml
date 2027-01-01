@@ -1,0 +1,43 @@
+name: Baby Console validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/kids*'
+      - 'public/kid-audio/**'
+      - 'public/kid-audio.js'
+      - 'public/micah*'
+      - 'public/sw.js'
+      - 'tests/kid*'
+      - 'tests/micah-*'
+      - '.github/workflows/baby-console-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate bundled human recordings
+        run: |
+          node tools/make-offline-manifest.js
+          node tests/kid-learning-assets.cjs
+          node --check public/kids.js
+          node --check public/kid-audio.js
+          node --check public/micah-world.js
+          node --check public/micah-mechanics.js
+      - name: Real touch and WebGL browser tests
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          export CHROMIUM_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          node tests/kid-learning-audio-browser.cjs
+          node tests/kids-learning-play-browser.cjs
+          node tests/kids-creative-browser.cjs
+          node tests/micah-world-browser.cjs
+          node tests/micah-bounce-browser.cjs
