@@ -1,3 +1,4 @@
+import {createSeason} from './vector-season.js?v=328';
 // Vector Strike III biome dressing, wet-surface interaction, and procedural footstep audio.
 // Visual-only environment layer: does not alter combat, collision, map IDs, or saved game data.
 // The palette/texture choices are art-only. Gameplay treats all ground and scenery
@@ -25,6 +26,7 @@ export function createEnvironment({ T, scene, rand: rng = Math.random }) {
   // The engine passes a zero-argument Math.random source, not a ranged random.
   // Convert ranges explicitly, including tree height, stone size and wet patches.
   const rand=(a=0,b=1)=>a+(b-a)*source();
+  const season=createSeason(T,scene,{audioContext:()=>audioContext()});
   const root = new T.Group();
   root.name = 'vector-biome-environment';
   scene.add(root);
@@ -34,7 +36,7 @@ export function createEnvironment({ T, scene, rand: rng = Math.random }) {
   function masterTexture(kind) {
     if(textureCache.has(kind))return textureCache.get(kind);
     const cv=document.createElement('canvas');cv.width=cv.height=256;const ctx=cv.getContext('2d'),rnd=seedRand(67+kind.length*71);
-    const tint=kind==='asphalt'?219:kind==='concrete'?219:kind==='sand'?219:kind==='forest'?190:204;
+    const tint=kind==='snow'?245:kind==='asphalt'?219:kind==='concrete'?219:kind==='sand'?219:kind==='forest'?190:204;
     ctx.fillStyle='rgb('+tint+','+tint+','+tint+')';ctx.fillRect(0,0,256,256);
     // Multiscale grain and broad colour variation are baked into one mipmapped atlas.
     for(let i=0;i<90;i++){const px=rnd()*256,py=rnd()*256,r=8+rnd()*38,shade=rnd()>.5?0:255;const halo=ctx.createRadialGradient(px,py,0,px,py,r);halo.addColorStop(0,'rgba('+shade+','+shade+','+shade+','+(.025+rnd()*.12)+')');halo.addColorStop(1,'rgba('+shade+','+shade+','+shade+',0)');ctx.fillStyle=halo;ctx.fillRect(px-r,py-r,r*2,r*2)}
@@ -52,12 +54,13 @@ export function createEnvironment({ T, scene, rand: rng = Math.random }) {
   }
   function groundTexture(map,mode,w,d=w,kind=null){
     if(mode==='Battle Royale')map=map==='River Valley'?'River Valley':'Highlands';
+    if(season.winter)kind='snow';
     kind||=(MAP_ATMOSPHERES[map]||MAP_ATMOSPHERES['Green Valley']).kind;
     const tex=masterTexture(kind).clone();tex.repeat.set(Math.max(1,w/9),Math.max(1,d/9));tex.needsUpdate=true;surfaceTextures.add(tex);return tex;
   }
   function styleSurface(mesh,kind,w,d){
     if(!mesh?.material)return mesh;
-    const m=mesh.material.clone();m.map=groundTexture(activeMap,null,w,d,kind);m.roughness=.91;m.color.multiplyScalar(1.10);m.needsUpdate=true;surfaceMaterials.add(m);mesh.material=m;return mesh;
+    const m=mesh.material.clone();m.map=groundTexture(activeMap,null,w,d,kind);m.roughness=.91;m.color.multiplyScalar(1.10);season.surfaceColor(m.color,kind);m.needsUpdate=true;surfaceMaterials.add(m);mesh.material=m;return mesh;
   }
   function styleLighting(map,mode){
     if(mode==='Battle Royale')map=map==='River Valley'?'River Valley':'Highlands';
@@ -67,6 +70,7 @@ export function createEnvironment({ T, scene, rand: rng = Math.random }) {
       if(light.isHemisphereLight){light.color.setHex(style.hemi);light.groundColor.setHex(style.bounce);light.intensity=style.night?2.12:1.50;}
       else if(light.isDirectionalLight){light.color.setHex(style.sun);light.intensity=style.night?1.58:2.05;light.position.set(-65,82,40);}
     }
+    season.setLighting(style);
   }
   function releaseSurfaces(){for(const t of surfaceTextures)t.dispose();surfaceTextures.clear();for(const m of surfaceMaterials)m.dispose();surfaceMaterials.clear()}
   function shadowTexture(){
@@ -103,6 +107,7 @@ export function createEnvironment({ T, scene, rand: rng = Math.random }) {
     source.connect(filter).connect(amp).connect(ctx.destination); source.start(when);
   }
   function footstep(surface, speed) {
+    if(surface==='snow'){season.snowStep(speed);return}
     const ctx = audioContext(); if (!ctx) return;
     const t = ctx.currentTime, scale = Math.min(1.25, .65 + speed / 10);
     const spec = {
@@ -123,6 +128,7 @@ export function createEnvironment({ T, scene, rand: rng = Math.random }) {
     }
   }
   function clearEnvironment() {
+    season.clear();
     const geometries = new Set(), materials = new Set();
     root.traverse(node => {
       if (node.geometry) geometries.add(node.geometry);
@@ -135,8 +141,8 @@ export function createEnvironment({ T, scene, rand: rng = Math.random }) {
     chunks=[];ripples=[];puddles=[];waterMaterial=null;decorationCount=0;
   }
   function build({ map, mode, limit, height, isBlocked = () => false, objects=[] }) {
-    if (root.parent !== scene) scene.add(root); clearEnvironment(); lastPos = null; stepDistance = 0; lastSurface = null; stepSide = 0; activeMap = mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map; activeLimit = limit;
-    const city=urbanMap(activeMap),br=mode==='Battle Royale',profile = profiles[activeMap] || profiles['Green Valley'];
+    if (root.parent !== scene) scene.add(root); clearEnvironment(); styleLighting(map,mode); lastPos = null; stepDistance = 0; lastSurface = null; stepSide = 0; activeMap = mode === 'Battle Royale' ? (map === 'River Valley' ? 'River Valley' : 'Highlands') : map; activeLimit = limit;
+    const city=urbanMap(activeMap),br=mode==='Battle Royale',baseProfile = profiles[activeMap] || profiles['Green Valley'],profile=season.winter?{...baseProfile,puddles:0,rock:'#c3d0d6',grass:'#91afa9',logs:Math.floor(baseProfile.logs*.75)}:baseProfile;
     // Rebuilding a particular map uses the same environmental detail layout. Cover is checked
     // against this round's collision grid, but decoration never participates in collision.
     source=seedRand(Array.from(activeMap+mode).reduce((n,ch)=>Math.imul(n,31)+ch.charCodeAt(0)|0,149));
@@ -222,7 +228,7 @@ export function createEnvironment({ T, scene, rand: rng = Math.random }) {
     const used=new Set([...bins.values()].flatMap(b=>[b.geo,b.material]));
     for(const asset of[wetMat,waterMat,stainGeo,waterGeo,rockGeo,rockMat,shrubGeo,shrubMat,trunkGeo,trunkMat,canopyGeo,canopyMat,roundGeo,logMat,logGeo,fleckGeo,fleckMat,shadowGeo,shadowMat])if(!used.has(asset))asset.dispose();
     if(!used.has(waterMat))waterMaterial=null;
-    source=rng;chunkTick=0;
+    source=rng;chunkTick=0;season.startMap({map:activeMap,mode,limit,height,isBlocked,objects});
   }
   function rippleAt(pos, strength = 1) {
     const ring = new T.Mesh(new T.RingGeometry(.12,.2,18), new T.MeshBasicMaterial({ color:'#c4e5e8', transparent:true, opacity:.62, side:T.DoubleSide, depthWrite:false }));
@@ -240,6 +246,7 @@ export function createEnvironment({ T, scene, rand: rng = Math.random }) {
     rippleAt(pos, .85 + intensity * .18);
   }
   function surfaceAt(pos) {
+    if(season.winter)return 'snow';
     const puddle = puddles.find(p => distance2(p, pos) < p.r * p.r * .72);
     if (puddle) return 'water';
     // Distinct map-specific surface acoustics; nearby puddles take precedence.
@@ -288,7 +295,7 @@ export function createEnvironment({ T, scene, rand: rng = Math.random }) {
       if (surface === 'water') rippleAt(player.pos, .72 + Math.min(.35, speed / 30));
     }
   }
-  return { build, update, profiles, groundTexture,styleSurface,styleLighting,releaseSurfaces,root,
+  return { build, update, season, profiles, groundTexture,styleSurface,styleLighting,releaseSurfaces,root,
     surfaceAt,clearEnvironment,getPuddles: () => puddles.length,
     stats:()=>({instances:decorationCount,chunks:chunks.length,visible:chunks.filter(q=>q.mesh.visible).length,puddles:puddles.length}) };
 }

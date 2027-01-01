@@ -4,7 +4,7 @@ const ITEMS=[
  ['#stick','Movement stick'],['#hip','Hip-fire button'],['#posture','Stance button'],
  ['#actions','Action buttons'],['#actions [data-act="scope"]','ADS button'],['#actions [data-act="reload"]','Reload button'],['#actions [data-act="use"]','Use button'],['#actions [data-act="heal"]','Heal button'],['#actions [data-act="slide"]','Slide button'],['#actions [data-act="melee"]','Melee button'],['#actions [data-act="jump"]','Jump button'],['#actions #fire','Fire button'],
  ['#weaponDock','Weapon dock'],['#weaponDock #primarySlot','Primary weapon slot'],['#weaponDock #secondarySlot','Secondary weapon slot'],['#weaponDock #healthDock','Health and armor display'],['#equipControls','Equipment buttons'],['#equipControls [data-act="lethal"]','Lethal equipment'],['#equipControls [data-act="tactical"]','Tactical equipment'],['#equipControls [data-act="slide"]','Equipment slide button'],['#equipControls [data-act="melee"]','Equipment melee button'],
- ['#streakDock','Scorestreak dock'],['#radar','Minimap'],['#feed','Kill feed'],
+ ['#vsKitQuick','Kit button'],['#vsSupportQuick','Support button'],['#vsKitTray','Field kit drawer'],['#vsSupportTray','Support drawer'],['#streakDock','Scorestreak dock'],['#radar','Minimap'],['#feed','Kill feed'],
  ['#pause','Pause button'],['#vsAllBtn','Tactical map button'],['#topBar','Match information bar']
 ];
 const uid=()=> 'VS-HUD-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();

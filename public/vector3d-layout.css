@@ -142,3 +142,64 @@ body:has(#briefing:not([hidden])) #hud{display:none!important}
 @media(max-height:500px) and (orientation:landscape){#hud #ammo{bottom:calc(var(--pad) + 115px)!important}}
 #hud[data-left-fire="true"] #hip{display:flex!important}
 #hud[data-left-fire="false"] #hip{display:none!important}
+
+/* Compact battle layout 3.8. Movement and firing own the thumb zones.
+   Contextual actions and two drawers replace permanently displayed utilities. */
+#hud[data-compact-hud="true"]{--fire-size:clamp(78px,10vw,104px);--touch:clamp(42px,5.3vw,57px);--dock:min(33vw,360px);--vs-play-bottom:calc(var(--pad) + env(safe-area-inset-bottom,0px))}
+#hud[data-compact-hud="true"] #actions{width:calc(var(--fire-size) + var(--touch) + var(--gap))!important;height:calc(var(--fire-size) + 2*(var(--touch) + var(--gap)))!important;bottom:var(--vs-play-bottom)!important}
+#hud[data-compact-hud="true"] #actions #fire{border-width:2px!important;background:radial-gradient(circle at 38% 28%,#b97956dc,#713b33e5)!important}
+#hud[data-compact-hud="true"] #actions #fire svg{width:48%!important;height:48%!important}
+#hud[data-compact-hud="true"] #actions #fire span{font-size:clamp(10px,1.25vw,14px)}
+#hud[data-compact-hud="true"] #actions [data-act=scope]{right:calc(var(--fire-size) + var(--gap))!important;bottom:calc(var(--touch) + var(--gap))!important}
+#hud[data-compact-hud="true"] #actions [data-act=slide]{right:calc(var(--fire-size) + var(--gap))!important;bottom:0!important}
+#hud[data-compact-hud="true"] #actions [data-act=jump]{right:0!important;bottom:calc(var(--fire-size) + var(--gap))!important}
+#hud[data-compact-hud="true"] #actions>.vsContext{right:0!important;bottom:calc(var(--fire-size) + var(--touch) + 2*var(--gap))!important;text-align:center;background:#2a4652dd!important;border-color:#bce3d7!important}
+#hud[data-compact-hud="true"] #actions>.vsContext[data-act=heal]{background:#326b4fdc!important}
+#hud[data-compact-hud="true"] #actions>.vsContext span{font-size:8px;letter-spacing:0;white-space:normal}
+#hud[data-compact-hud="true"] #actions>button[hidden],#hud[data-compact-hud="true"] #vsKitQuick[hidden],#hud[data-compact-hud="true"] #vsSupportQuick[hidden],#hud[data-compact-hud="true"] #vsKitTray[hidden],#hud[data-compact-hud="true"] #vsSupportTray[hidden],#hud[data-compact-hud="true"] #airCounterAction[hidden]{display:none!important}
+#hud[data-compact-hud="true"] #stick{bottom:var(--vs-play-bottom)!important}
+#hud[data-compact-hud="true"] #posture{bottom:var(--vs-play-bottom)!important}
+#hud[data-compact-hud="true"] #hip{bottom:calc(var(--vs-play-bottom) + var(--touch) + 8px)!important}
+#hud[data-compact-hud="true"] #weaponDock{grid-template-columns:1fr 1fr!important;gap:3px 4px!important}
+#hud[data-compact-hud="true"] #weaponDock>#vsSupportQuick{grid-column:1;grid-row:1}
+#hud[data-compact-hud="true"] #weaponDock>#vsKitQuick{grid-column:2;grid-row:1}
+#hud[data-compact-hud="true"] #weaponDock>#vsKitQuick,#hud[data-compact-hud="true"] #weaponDock>#vsSupportQuick{min-height:30px!important;padding:4px!important;font-size:9px!important;background:#263e4bd9!important;white-space:nowrap}
+#hud[data-compact-hud="true"] #weaponDock>#vsKitQuick[aria-expanded=true],#hud[data-compact-hud="true"] #weaponDock>#vsSupportQuick[aria-expanded=true]{border-color:#f4ce70!important;color:#f8df98!important}
+#hud[data-compact-hud="true"] #weaponDock>#vsSupportQuick.ready{border-color:#8bd6a4!important;color:#bcf1af!important}
+#hud[data-compact-hud="true"] #weaponDock>#primarySlot,#hud[data-compact-hud="true"] #weaponDock>#secondarySlot{min-height:34px!important;font-size:10px!important}
+#hud[data-compact-hud="true"] #healthDock{padding:3px 5px!important}
+#hud[data-compact-hud="true"] #vsKitTray,#hud[data-compact-hud="true"] #vsSupportTray{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);min-width:100%;width:max-content;max-width:calc(100vw - 30px);z-index:11;padding:5px;border:1px solid #a9c5c7aa;border-radius:6px;background:#0c1923f2;box-shadow:0 5px 20px #0009;pointer-events:auto}
+#hud[data-compact-hud="true"] #vsKitTray header,#hud[data-compact-hud="true"] #vsSupportTray header{display:flex;align-items:center;justify-content:space-between;padding:1px 3px 4px;color:#edd38b;font-size:10px;letter-spacing:.08em;font-weight:850}
+#hud[data-compact-hud="true"] #vsKitTray header button,#hud[data-compact-hud="true"] #vsSupportTray header button{width:32px!important;height:28px!important;padding:0!important;background:#263949;line-height:1}
+#hud[data-compact-hud="true"] #vsKitTray>#equipControls,#hud[data-compact-hud="true"] #vsKitManual,#hud[data-compact-hud="true"] #vsSupportTray>#streakDock{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;display:grid!important;width:100%!important;max-width:none!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px!important;pointer-events:auto}
+#hud[data-compact-hud="true"] #vsKitManual{margin-top:4px}
+#hud[data-compact-hud="true"] #vsSupportTray>#streakDock{grid-template-columns:repeat(3,minmax(0,1fr))}
+#hud[data-compact-hud="true"] #vsKitManual button,#hud[data-compact-hud="true"] #vsKitTray #equipControls button,#hud[data-compact-hud="true"] #vsSupportTray #streakDock button{display:block;min-width:0!important;min-height:35px!important;max-width:100%;font-size:9px!important;text-align:center;padding:4px 6px!important;background:#263e4b;border:1px solid #9fc4ce99;border-radius:4px}
+#hud[data-compact-hud="true"] #equipControls [data-act=slide],#hud[data-compact-hud="true"] #equipControls [data-act=melee]{display:none!important}
+#hud[data-compact-hud="true"] #ammo{bottom:calc(var(--pad) + 100px + env(safe-area-inset-bottom,0px))!important}
+#hud[data-compact-hud="true"]:has(#airCounterAction:not([hidden])) #ammo{bottom:calc(var(--pad) + 133px + env(safe-area-inset-bottom,0px))!important}
+#hud[data-compact-hud="true"][data-vs-tray=kit] #ammo,#hud[data-compact-hud="true"][data-vs-tray=support] #ammo,#hud[data-compact-hud="true"][data-vs-tray=kit] #airCounterAction,#hud[data-compact-hud="true"][data-vs-tray=support] #airCounterAction{visibility:hidden!important;pointer-events:none!important}
+body:has(#hud[data-compact-hud="true"]) #lootHint{display:none!important} /* context button supplies this action without a duplicate */
+#hud[data-compact-hud="true"][data-vs-air=true] #actions>button:not([data-act=jump]),#hud[data-compact-hud="true"][data-vs-air=true] #posture,#hud[data-compact-hud="true"][data-vs-air=true] #hip,#hud[data-compact-hud="true"][data-vs-air=true] #weaponDock{display:none!important}
+#hud[data-compact-hud="true"][data-vs-air=true] #actions>[data-act=jump]{width:var(--fire-size)!important;height:var(--fire-size)!important;bottom:0!important}
+@media(orientation:landscape) and (max-height:500px){
+ #hud[data-compact-hud="true"]{--touch:44px;--fire-size:clamp(76px,10vw,90px);--dock:min(33vw,285px)}
+}
+@media(orientation:landscape) and (max-width:680px){
+ #hud[data-compact-hud="true"]{--touch:39px;--fire-size:74px;--dock:min(34vw,230px)}
+ #hud[data-compact-hud="true"] #vsKitQuick,#hud[data-compact-hud="true"] #vsSupportQuick{font-size:8px!important}
+ #hud[data-compact-hud="true"] #actions>.vsContext span{font-size:7px}
+}
+@media(orientation:portrait){
+ #hud[data-compact-hud="true"]{--touch:44px;--fire-size:clamp(74px,21vw,92px);--dock:calc(100vw - 2*var(--pad));--vs-play-bottom:calc(125px + env(safe-area-inset-bottom,0px))}
+ #hud[data-compact-hud="true"] #posture,#hud[data-compact-hud="true"] #hip{left:calc(var(--pad) + var(--stick-size) + 7px)!important}
+ #hud[data-compact-hud="true"] #hip{bottom:calc(var(--vs-play-bottom) + var(--touch) + 7px)!important}
+ #hud[data-compact-hud="true"] #vsKitTray,#hud[data-compact-hud="true"] #vsSupportTray{bottom:calc(var(--fire-size) + 2*var(--touch) + var(--vs-play-bottom) + 10px);min-width:100%;max-width:100%}
+ #hud[data-compact-hud="true"] #vsKitTray>#equipControls,#hud[data-compact-hud="true"] #vsKitManual{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hud[data-compact-hud="true"] #reviveButton{bottom:calc(var(--fire-size) + 2*var(--touch) + var(--vs-play-bottom) + 14px)!important}
+}
+@media(orientation:portrait) and (max-width:350px){#hud[data-compact-hud="true"]{--touch:40px;--fire-size:70px;--vs-play-bottom:calc(119px + env(safe-area-inset-bottom,0px))}}
+/* Editing a hidden utility deliberately reveals it inside the existing editor. */
+body.vs-hud-edit #hud[data-compact-hud="true"] #actions>.vsContext.vs-hud-edit-target,body.vs-hud-edit #hud[data-compact-hud="true"] #vsKitQuick,body.vs-hud-edit #hud[data-compact-hud="true"] #vsSupportQuick{display:flex!important;visibility:visible!important}
+body.vs-hud-edit #hud[data-compact-hud="true"] #vsKitTray.vs-hud-edit-target,body.vs-hud-edit #hud[data-compact-hud="true"] #vsSupportTray.vs-hud-edit-target,body.vs-hud-edit #hud[data-compact-hud="true"] #vsKitTray:has(.vs-hud-edit-target),body.vs-hud-edit #hud[data-compact-hud="true"] #vsSupportTray:has(.vs-hud-edit-target){display:block!important}
+body.vs-hud-edit #hud[data-compact-hud="true"] #streakDock{display:grid!important}

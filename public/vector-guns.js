@@ -10,10 +10,21 @@ export const DESIGNS=[
   [['pump','Breacher Pump',{},{}],['auto','Rattler Auto',{dmg:.62,rate:.5,mag:1.5},{mag:'drum',add:['foregrip']}],['double','Twin Barrel',{dmg:1.35,mag:.34,rate:.6,range:.85},{barrel:.75,add:['twin']}],['slug','Slug Hunter',{dmg:.95,range:1.7,rate:1.15},{barrel:1.3,add:['scope']}],['breakwater','Breakwater Guard',{dmg:1.15,rate:1.1,mag:1.33,range:.9},{body:1.15,barrel:1.1,stock:'heavy',mag:'long',add:['shroud'],color:'#49626b'}]]
 ];
 export const FINISHES={stock:['Factory',null],black:['Matte black','#15181a'],steel:['Worn steel','#6f777b'],tan:['Desert tan','#b59a6a'],woodland:['Woodland green','#4d6135'],silver:['Brushed silver','#c3c9cc'],redline:['Redline','#8f1f1f'],rust:['Rusted industrial','#7a4a2b'],arctic:['Arctic slate','#a9b7c5'],night:['Midnight graphite','#252d42'],copper:['Copper dusk','#966347']};
+// Original, earned cosmetic finishes. They never change gameplay statistics.
+export const EARNED_FINISHES={
+ 'ops-ember':['Ember Signal','#4a2933','#f09272','#a54354'],
+ 'ops-verdant':['Verdant Circuit','#184b47','#83c7a0','#276f62'],
+ 'ops-lunar':['Lunar Drift','#353552','#bfb2de','#716a9b'],
+ 'ops-sunrise':['Sunrise Relay','#514133','#ffcf83','#b36645'],
+ 'winter-evergreen':['Evergreen Ribbon','#1d483d','#db9d77','#943b42'],
+ 'winter-glacier':['Glacier Circuit','#406078','#c9ecf1','#91bfdb'],
+ 'winter-aurora':['Aurora Veil','#243c58','#82ddc2','#9e80cb'],
+ 'winter-midnight':['Midnight Countdown','#211d36','#f5d27b','#765baa']
+};
 const BODY=['receiver','frame','slide','guard','stock','wood'];
 export function buildWeapon(base,i,designId,finishId){
   const list=DESIGNS[i]||[],d=list.find(x=>x[0]===designId)||list[0];if(!d)return base;
-  const [id,name,stat,look]=d,tint=FINISHES[finishId]?.[1]||null;
+  const [id,name,stat,look]=d,rewardFinish=EARNED_FINISHES[finishId],tint=(rewardFinish||FINISHES[finishId])?.[1]||null;
   let parts=base.parts.map(p=>p.slice());
   if(i===0&&!parts.some(p=>p[0]==='magazine')&&id!=='judge')parts.push(['magazine',0,-.235,-.028,.071,.065,.095,'#353c42']);
   if(i===5&&['auto','breakwater'].includes(id)&&!parts.some(p=>p[0]==='magazine'))parts.push(['magazine',0,-.18,-.24,.13,.19,.12,'#39464a']);
@@ -44,6 +55,10 @@ export function buildWeapon(base,i,designId,finishId){
     if(a==='drum-cyl')parts.push(['cylinder',0,0,-.13,.13,.12,.11,'#a7adb1']);
   }
   if(tint)for(const p of parts)if(BODY.includes(p[0])||p[0]==='cylinder'||p[0]==='shroud')p[7]=tint;
+  if(rewardFinish){const [,baseColor,accent,detail]=rewardFinish;for(const p of parts){if(['magazine','grip','foregrip','pad'].includes(p[0]))p[7]=detail;else if(p[0]==='muzzle'||p[0]==='carry')p[7]=accent}
+    const shell=parts.find(p=>['receiver','frame','slide','guard'].includes(p[0]));
+    if(shell){for(const side of [-1,1])for(let j=0;j<3;j++){const dz=(j-1)*shell[6]*.13;parts.push(['finish-panel',shell[1]+side*(shell[4]/2+.002),shell[2],shell[3]+dz,.006,shell[5]*.73,shell[6]*.055,j===1?accent:detail])}}
+  }
   const m=(v,k)=>v*(stat[k]??1);
   return {...base,design:id,name,parts,mag:Math.max(2,Math.round(m(base.mag,'mag'))),damage:Math.round(m(base.damage,'dmg')),rate:+m(base.rate,'rate').toFixed(3),range:Math.round(m(base.range,'range'))};
 }

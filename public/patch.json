@@ -1,8 +1,13 @@
 {
-  "patch": "35.7",
-  "updated": "2027-01-01T22:37:12.490863Z",
+  "patch": "35.8",
+  "updated": "2027-01-01T22:47:47.025927Z",
   "branch": "main",
   "notes": [
+    "Vector Strike 35.8: clean touch HUD with large fire button, contextual interactions and compact KIT/SUPPORT drawers; actual loading progress and direct headquarters readiness.",
+    "Incremental NPC facing, jump/slide visuals, map-zone mission goals, Search & Destroy delegation and Capture Territory assignments; articulated ragdolls, bounded hand poses, elimination camera and scope-warning effects.",
+    "Optional Winter / Christmas setting, original snow-contact audio, seasonal props, accelerated daylight cycle with moonlight, player and NPC game night optics.",
+    "Earned card packs, original cosmetic finishes and a free winter/New Year reward pass from completed matches; migration and repeat-claim protection.",
+    "Frontline online matchmaking: opt-in slider, bots preference, map warmup without progression, staggered bot fill and majority vote, shared host bot roster. Two browser clients verified against mock room transport; online services remain client-hosted.",
     "Vector Strike 35.7: collision-aware cinematic helicopter insertion, fixed animated ropes and character descent; Search & Destroy starts with randomized defenders on the ground, attackers inserting and a scripted crash.",
     "Character-first lobby with compact edge panels, remembered primary/secondary selection, synchronized weapon preview and gunsmith, stock SMG meshes and rounded customized model fallback.",
     "Ten sentry platforms selected and unlocked in lobby loadouts, immediate in-match deployment, unique game effects and throttled scans. Urban destructible buildings show cut seams and collapse into rubble with collision and minimap updates.",
@@ -311,9 +316,14 @@
       ]
     },
     "fps": {
-      "version": 87,
-      "updated": "2027-01-01T22:37:12.490863Z",
+      "version": 88,
+      "updated": "2027-01-01T22:47:47.025927Z",
       "notes": [
+        "Vector Strike 35.8: clean touch HUD with large fire button, contextual interactions and compact KIT/SUPPORT drawers; actual loading progress and direct headquarters readiness.",
+        "Incremental NPC facing, jump/slide visuals, map-zone mission goals, Search & Destroy delegation and Capture Territory assignments; articulated ragdolls, bounded hand poses, elimination camera and scope-warning effects.",
+        "Optional Winter / Christmas setting, original snow-contact audio, seasonal props, accelerated daylight cycle with moonlight, player and NPC game night optics.",
+        "Earned card packs, original cosmetic finishes and a free winter/New Year reward pass from completed matches; migration and repeat-claim protection.",
+        "Frontline online matchmaking: opt-in slider, bots preference, map warmup without progression, staggered bot fill and majority vote, shared host bot roster. Two browser clients verified against mock room transport; online services remain client-hosted.",
         "Vector Strike 35.7: collision-aware cinematic helicopter insertion, fixed animated ropes and character descent; Search & Destroy starts with randomized defenders on the ground, attackers inserting and a scripted crash.",
         "Character-first lobby with compact edge panels, remembered primary/secondary selection, synchronized weapon preview and gunsmith, stock SMG meshes and rounded customized model fallback.",
         "Ten sentry platforms selected and unlocked in lobby loadouts, immediate in-match deployment, unique game effects and throttled scans. Urban destructible buildings show cut seams and collapse into rubble with collision and minimap updates.",

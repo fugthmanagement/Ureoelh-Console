@@ -19,7 +19,7 @@ const {serve,root}=require('./vector-browser.cjs');
  await page.waitForFunction(()=>!window.__vsRuntime.state.paused);
  await page.evaluate(()=>{const v=window.__vs;v.X.setLoadout(['hardline','stopping','vengeance']);v.p.perks=['hardline','stopping','vengeance'];v.X.spawn(v.p);v.p.alive=true;v.p.hp=100;const foe=v.bots.find(b=>b.team!==v.p.team&&b.alive);v.damage(foe,999,v.p);});
  // HUD must never invoke a picker, regardless of current streak points.
- await page.waitForFunction(()=>document.querySelector('#streakDock [data-streak=sentry]'));await page.locator('#streakDock [data-streak=sentry]').click();assert.equal(await page.locator('#vsSentryPicker').count(),0);
+ await page.waitForFunction(()=>document.querySelector('#streakDock [data-streak=sentry]'));await page.locator('#vsSupportQuick').click();await page.locator('#streakDock [data-streak=sentry]').click();assert.equal(await page.locator('#vsSentryPicker').count(),0);
  // A successful direct arena call sees the exact saved rail model (not a second module's default).
  const result=await page.evaluate(()=>{const v=window.__vs,p=v.p;const q=v.X.support.sentries.find(s=>s.owner===p);return {variant:q?.variant,damage:q?.stats.damage,profile:q?.stats.effect,profiles:Object.values(window.VSPack.SENTRY_STATS).map(s=>s.effect)}});
  assert.equal(result.variant,'rail-gun');assert.equal(result.profile,'beam');assert.equal(new Set(result.profiles).size,10);assert.deepEqual(errors,[]);

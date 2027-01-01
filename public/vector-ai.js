@@ -22,6 +22,30 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const distSq=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 
+// Shared arcade character animation: smooth orientation and a visual-only gait accent.
+export function turnToward(current,want,dt,rate=4){
+  const delta=Math.atan2(Math.sin(want-current),Math.cos(want-current)),yaw=current+clamp(delta,-rate*dt,rate*dt);
+  return {yaw,error:Math.abs(Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw)))};
+}
+export function advanceFacing(b,target,dt,rate=4){
+  if(!target?.alive){b.aim=0;b.err=9;b.aimActor=null;return false}
+  const want=Math.atan2(-(target.pos.x-b.pos.x),-(target.pos.z-b.pos.z)),turn=turnToward(b.g.rotation.y,want,dt,rate);
+  b.g.rotation.y=turn.yaw;b.err=turn.error;
+  if(b.aimActor!==target||turn.error>.16){b.aim=0;b.aimActor=target}
+  if(turn.error<=.16)b.aim=(b.aim||0)+dt;
+  return turn.error<=.16;
+}
+export function advanceMotion(b,dt,rand,active){
+  if(!b.alive||b.downed){b.jy=b.jv=b.slideT=0;b.accentPose='idle';return}
+  // Ground position remains owned by the existing collision and movement integrator.
+  b.slideT=Math.max(0,(b.slideT||0)-dt);
+  if((b.jy||0)>0||b.jv>0){b.jv=(b.jv||0)-11*dt;b.jy=Math.max(0,(b.jy||0)+b.jv*dt);if(b.jy<=0)b.jv=0}
+  if(active&&(!b.jy&&!b.slideT)){
+    b.flairT=(b.flairT??rand(2.3,4.8))-dt;
+    if(b.flairT<=0){b.flairT=rand(5,8);b.flairNext=b.flairNext==='hop'?'slide':'hop';if(b.flairNext==='hop')b.jv=3.1;else b.slideT=.42}
+  }else if(!active)b.slideT=0;
+  b.accentPose=b.slideT>0?'slide':b.jy>0||b.jv>0?'hop':active?'run':'idle';
+}
 export function createAI(c){
   const {V,rand}=c;
   const intel=[new Map(),new Map()];
@@ -349,8 +373,9 @@ export function createAI(c){
     c.objective(b);
   }
 
-  function patrol(b,radius){
-    const now=c.now(),size=Math.max(14,radius*.67);
+  function patrol(b,radius,cx=0,cz=0){
+    const now=c.now(),size=Math.max(2,radius*.58);
+    if(b.patrolPoint&&Math.hypot(b.patrolPoint.x-cx,b.patrolPoint.z-cz)>radius*.93)b.patrolUntil=0;
     // Each bot rotates through a distinct permutation of nine zones, not a single midpoint.
     if(b.patrolPoint&&now<(b.patrolUntil||0)&&dist(b.pos,b.patrolPoint)>4){
       if(!b.patrolSample||now-b.patrolSample.t>3){
@@ -362,7 +387,7 @@ export function createAI(c){
     const phase=b.patrolIndex??Math.floor((b.phase||0)*9/6),seed=(b.aiSlot||0)+b.team*3;
     for(let k=0;k<9;k++){
       const n=(phase+k*5+seed*2)%9,x=(n%3-1)*size,z=((n/3|0)-1)*size;
-      const jitter=rand(-radius*.13,radius*.13),q=validPoint(b,x+jitter,z-jitter*.8);
+      const jitter=rand(-radius*.12,radius*.12),q=validPoint(b,cx+x+jitter,cz+z-jitter*.8);
       if(!q||dist(q,b.pos)<7)continue;
       b.patrolIndex=(phase+k*5+5)%9;b.patrolPoint=q;b.patrolUntil=now+Math.max(14,dist(q,b.pos)/2.8);b.patrolSample={x:b.pos.x,z:b.pos.z,t:now};
       goto(b,q.x,q.z);b.state='Patrol';return true;
@@ -382,6 +407,6 @@ export function createAI(c){
 
     /* Being shot tells a bot where the shooter is. */
     hurt(a,by){if(!by?.pos||by===a||by.team===a.team)return;a.hitBy=by;a.hitTime=c.now();a.alert=4;a.heard=by.pos.clone();a.lastKnown={x:by.pos.x,z:by.pos.z,t:c.now()};a.nextDecision=0;report(a,by,'hit')},
-    clear(b){releaseCover(b,c.now(),false);b.coverCooldown=0;b.coverProbeAt=0;b.lastCoverWall=null;b.patrolPoint=null;b.patrolUntil=0;b.patrolSample=null;b.searchCell=null;b.watchCell=null;b.ignoredCell=null;b.ignoredUntil=0;b.flankUntil=0;b.path=null;b.cover=null;b.coverFor=null;b.coverUntil=0;b.lastKnown=null;b.lastHeard=null;b.heard=null;b.ignoredTip=null;b.searchTip=null;b.watchTip=null;b.reviveTarget=null;b.face=null;b.target=null;b.hitBy=null;b.seen=0;b.seenTarget=null;b.nextDecision=0;b.lt=undefined;b.alert=0;b.peeking=false;b.peekUntil=0;b.moveUntil=0;b.medAt=0;b.wantReload=false;b.aim=0;b.burstLeft=0;b.slideT=0;b.jy=b.jv=0}
+    clear(b){b.aimActor=null;b.gameObjective=null;b.zombieTargetAt=0;b.flairT=undefined;b.flairNext=null;b.accentPose='idle';releaseCover(b,c.now(),false);b.coverCooldown=0;b.coverProbeAt=0;b.lastCoverWall=null;b.patrolPoint=null;b.patrolUntil=0;b.patrolSample=null;b.searchCell=null;b.watchCell=null;b.ignoredCell=null;b.ignoredUntil=0;b.flankUntil=0;b.path=null;b.cover=null;b.coverFor=null;b.coverUntil=0;b.lastKnown=null;b.lastHeard=null;b.heard=null;b.ignoredTip=null;b.searchTip=null;b.watchTip=null;b.reviveTarget=null;b.face=null;b.target=null;b.hitBy=null;b.seen=0;b.seenTarget=null;b.nextDecision=0;b.lt=undefined;b.alert=0;b.peeking=false;b.peekUntil=0;b.moveUntil=0;b.medAt=0;b.wantReload=false;b.aim=0;b.burstLeft=0;b.slideT=0;b.jy=b.jv=0}
   };
 }

@@ -28,7 +28,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,6 +52,7 @@ jobs:
           node tests/vector-strike-engine.cjs
           node tests/vector-ai-core.mjs
           node tests/vector-npc-zone-core.mjs
+          node tests/vector-mp-core.mjs
           node tests/vector-weapon-feel.mjs
       - name: Verify HUD, flash, camera, and slide regressions
         run: node tests/vectorstrike-hud.cjs
@@ -69,6 +70,12 @@ jobs:
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
           export CHROMIUM_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          node tests/vector-loading-browser.cjs
+          node tests/vector-mp-browser.cjs
+          node tests/vector-npc-motion-objective-browser.cjs
+          node tests/vector-ragdoll-browser.cjs
+          node tests/vector-season-browser.cjs
+          node tests/vector-rewards-browser.cjs
           node tests/vector-insertion-browser.cjs
           node tests/vector-sentry-browser.cjs
           node tests/vector-lobby-preview-browser.cjs

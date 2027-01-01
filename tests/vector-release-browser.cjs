@@ -50,7 +50,7 @@ const {serve,root}=require(path.join(process.env.VECTOR_TEST_ROOT||__dirname,'ve
  await p.evaluate(()=>{for(let i=0;i<12;i++)window.__vs.update(.05)});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  const ammo1=(await state()).ammo;assert(ammo1<ammo0,'visible fire button consumes ammunition');
- const reload=p.locator('[data-act=reload]').first();await reload.click();
+ const reload=p.locator('#actions [data-act=reload]');await p.waitForTimeout(250);if(await reload.isVisible())await reload.click();else{await p.locator('#vsKitQuick').click();await p.locator('#vsKitManual [data-manual=reload]').click()}
  await p.evaluate(()=>{for(let i=0;i<100;i++)window.__vs.update(.05)});
  const ammo2=(await state()).ammo;assert(ammo2>ammo1,'reload restores magazine');
  await p.screenshot({path:'/tmp/vector36-mobile-match.png'});

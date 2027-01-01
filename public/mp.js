@@ -42,7 +42,8 @@ export function createRoomPresence({game='city',validate,localState,onPeers=()=>
 const cityPresencePage=/(^|\/)city\.html$/.test(location.pathname);
 for(let i=0;!cityPresencePage&&i<600&&!window.UreoelhMPAdapter;i++)await new Promise(r=>setTimeout(r,100));
 const A=window.UreoelhMPAdapter,STALE=25000;
-if(A&&!cityPresencePage){
+if(A&&!cityPresencePage&&A.game==='vector'){const {mountVectorMatchmaker}=await import('./vector-mp.js?v=328');mountVectorMatchmaker({SDK,config,A})}
+else if(A&&!cityPresencePage){
 let api,uid,offset=0,code='',room=null,others={},stops=[],listStop=null,sendClock=0,beat=0,live=false;
 const read=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let on=read('mp-on','0')==='1',name=read('mp-name','Player'+Math.floor(100+Math.random()*900));
