@@ -44,7 +44,8 @@ assert.match(game, /useStreak\(b\.dataset\.streak\)/, 'scorestreak picker invoke
 assert.match(css, /conic-gradient\(#ffe07a var\(--revive-progress,0%\)/, 'revive button shows circular progress');
 assert.match(sw, /ureoelh-v\d+/, 'offline cache is invalidated for this release');
 assert.ok(/vector3d\.js\?v=\d+/.test(sw), 'offline manifest precaches the new engine');
-assert.ok(sw.includes('vector-arena.js?v=36'), 'offline manifest precaches the new sentry module');
+const arenaVersion=game.match(/vector-arena\.js\?v=\d+/)?.[0];
+assert.ok(arenaVersion&&sw.includes(arenaVersion), 'service worker precaches the exact arena module imported by the game');
 
 console.log('PASS Vector Strike downed/revive, close-range pistol defense, sentry ammo/targeting, and cache invariants');
 
@@ -60,8 +61,9 @@ assert.match(game,/throwEquipment\(b\)/,'enemy NPCs use lethal equipment during 
 assert.match(arena,/ring<=3/,'sentry deployment searches nearby clear ground when the forward spot is blocked');
 assert.match(game,/brBackpack\.shift\(\)/,'using a Battle Royale streak auto-loads the next backpack streak');
 assert.match(game,/brActive\.length>=3/,'Battle Royale limits active scorestreak slots to three');
-assert.match(layout,/#actions \[data-act=slide\]\{display:flex!important/,'slide remains visible in the mobile action cluster');
-assert.match(layout,/#equipControls \[data-act=slide\]/,'duplicate slide control is removed from the weapon quickbar');
+assert.match(layout,/#actions>button\{[^}]*display:flex!important/,'mobile action buttons remain visible');
+assert.match(layout,/#actions \[data-act=slide\]\{[^}]*bottom:0!important/,'slide has a dedicated mobile action position');
+assert.match(layout,/#equipControls \[data-act=slide\][^{]*\{display:none!important/,'duplicate slide control is hidden from the weapon quickbar');
 assert.match(lobby,/SELECT BATTLEFIELD/,'both multiplayer and Battle Royale expose a non-starting map picker');
 assert.match(lobby,/vsxSelectedWeapon/,'selected primary or secondary weapon drives its displayed weapon stats');
 assert.match(lobby,/data-a=.?paste/,'loadout clipboard exposes a paste action');
