@@ -1,7 +1,7 @@
 {
- "version": "35.9+13a376b2ed8e",
- "count": 2546,
- "bytes": 269557377,
+ "version": "35.10+d12cdaaa72f5",
+ "count": 2545,
+ "bytes": 269544555,
  "files": [
   {
    "path": "CREDITS.json",
@@ -12055,8 +12055,8 @@
   },
   {
    "path": "patch.json",
-   "size": 106476,
-   "sha256": "bd3e9e706161c4e9b627abe68910195a739cbcd14cc3af9b99dcb9351a2ddc82"
+   "size": 105835,
+   "sha256": "6f2f4b459ec5e59055fb16dae0ace432dc35a2057ffbd0de324e8d1049a25b84"
   },
   {
    "path": "pc-controls.js",
@@ -12285,8 +12285,8 @@
   },
   {
    "path": "sw.js",
-   "size": 36339,
-   "sha256": "ba3cdfed446c97c78e7e5813b5bd1ac5cc6faca24268bd4901479a6d9b49e51a"
+   "size": 36310,
+   "sha256": "1e110c7eaf0ce32335b87327d8125af1219114fbc7a19cad38db1ebb2b2ae291"
   },
   {
    "path": "thumbs/blocks.svg",
@@ -12499,11 +12499,6 @@
    "sha256": "7f7468deb4e092e871a95a2ea374a4cb253721d74b5080421e30dbe462600b93"
   },
   {
-   "path": "vector-kid-play.js",
-   "size": 7828,
-   "sha256": "483037122fbe23b4263ed3a91cd3fb4b42db56f6c055f8776367cc663afb54a0"
-  },
-  {
    "path": "vector-liveops.js",
    "size": 26796,
    "sha256": "e0497f978862b015f71c5580c1e8119f5e87d37358d5b5fa28cc4484a68236c4"
@@ -12690,18 +12685,18 @@
   },
   {
    "path": "vector3d.css",
-   "size": 23948,
-   "sha256": "ae9ab636042eb7a4d0c86efdaa7a570e85bb84257a8ed142ba6e04361265bfd9"
+   "size": 22302,
+   "sha256": "189f0093d396635b1c682da7e3c62e25e3aec9baff057fd65992f152edef5c21"
   },
   {
    "path": "vector3d.html",
-   "size": 15682,
-   "sha256": "058fc931eb6c3acd73557af051540815f0aaa7d79f5903bbfda72f45472e4f48"
+   "size": 15422,
+   "sha256": "08c65b98f547cd356a25d539d86883da1c0ce4a181e962b8d686616d927fdce1"
   },
   {
    "path": "vector3d.js",
-   "size": 213228,
-   "sha256": "45716654ac32ee66b917b7a125b380ef25840a81384dafaf11efb40698e0d7b3"
+   "size": 210810,
+   "sha256": "0ddbf0407d2000ba361da4126c459fc00286d49507acd1410435944b0231e5bf"
   },
   {
    "path": "vendor/BufferGeometryUtils.js",

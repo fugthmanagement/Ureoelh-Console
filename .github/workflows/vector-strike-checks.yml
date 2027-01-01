@@ -72,7 +72,6 @@ jobs:
           npx playwright install --with-deps chromium
           export CHROMIUM_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
           node tests/vector-loading-browser.cjs
-          node tests/vector-kid-play-browser.cjs
           node tests/kid-learning-audio-browser.cjs
           node tests/vector-mp-browser.cjs
           node tests/vector-npc-motion-objective-browser.cjs

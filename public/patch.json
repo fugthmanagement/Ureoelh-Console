@@ -1,9 +1,9 @@
 {
-  "patch": "35.9",
-  "updated": "2027-01-01T23:06:27.734137Z",
+  "patch": "35.10",
+  "updated": "2027-01-01T23:21:27.708479Z",
   "branch": "main",
   "notes": [
-    "Vector Strike 35.9: optional offline Kid Play from Pause, with colorful harmless approaching practice targets, guided camera, gentle idle movement, A–Z and 1–20 billboards, 46 bundled human-spoken learning audio clips, and no combat/effects or match rewards while enabled. Toggle off to resume the unchanged match. Micah ABC Friends and Count with Me use the same offline human recordings instead of browser speech for English letters and numbers.",
+    "35.10: Vector Strike retains the original competitive operations interface; learning experiences belong to Micah’s separate children’s console.",
     "Vector Strike 35.8: clean touch HUD with large fire button, contextual interactions and compact KIT/SUPPORT drawers; actual loading progress and direct headquarters readiness.",
     "Incremental NPC facing, jump/slide visuals, map-zone mission goals, Search & Destroy delegation and Capture Territory assignments; articulated ragdolls, bounded hand poses, elimination camera and scope-warning effects.",
     "Optional Winter / Christmas setting, original snow-contact audio, seasonal props, accelerated daylight cycle with moonlight, player and NPC game night optics.",
@@ -317,10 +317,10 @@
       ]
     },
     "fps": {
-      "version": 89,
-      "updated": "2027-01-01T23:06:27.734137Z",
+      "version": 90,
+      "updated": "2027-01-01T23:21:27.708479Z",
       "notes": [
-        "Vector Strike 35.9: optional offline Kid Play from Pause, with colorful harmless approaching practice targets, guided camera, gentle idle movement, A–Z and 1–20 billboards, 46 bundled human-spoken learning audio clips, and no combat/effects or match rewards while enabled. Toggle off to resume the unchanged match. Micah ABC Friends and Count with Me use the same offline human recordings instead of browser speech for English letters and numbers.",
+        "Vector Strike 35.10: standard operations interface restored, no learning controls or learning assets in gameplay.",
         "Vector Strike 35.8: clean touch HUD with large fire button, contextual interactions and compact KIT/SUPPORT drawers; actual loading progress and direct headquarters readiness.",
         "Incremental NPC facing, jump/slide visuals, map-zone mission goals, Search & Destroy delegation and Capture Territory assignments; articulated ragdolls, bounded hand poses, elimination camera and scope-warning effects.",
         "Optional Winter / Christmas setting, original snow-contact audio, seasonal props, accelerated daylight cycle with moonlight, player and NPC game night optics.",
