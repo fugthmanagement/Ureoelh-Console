@@ -1,11 +1,11 @@
 // Cars and motorcycles you can take, police, wanted stars, busted -> County, and the chop shop.
 import * as T from './vendor/three.module.js';
-import {SERVICE_HUBS} from './city-county-towns-core.js?v=322';
-import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=322';
-import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=322';
-import './city-traffic.js?v=322';
-import {installCabWork} from './city-cab-work.js?v=322';
-import {installVehicleLights} from './city-vehicle-lights.js?v=322';
+import {SERVICE_HUBS} from './city-county-towns-core.js?v=323';
+import {PATROL_LIMIT,curbPlan,canSchedule} from './city-patrol-core.js?v=323';
+import {G,PLACES,person,walk,move,say,panel,save} from './city3d.js?v=323';
+import './city-traffic.js?v=323';
+import {installCabWork} from './city-cab-work.js?v=323';
+import {installVehicleLights} from './city-vehicle-lights.js?v=323';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],unit=new T.BoxGeometry(1,1,1),wheel=new T.CylinderGeometry(.42,.42,.3,10);
 const mesh=(p,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const KINDS=[{name:'Sedan',price:60,max:22},{name:'Lowrider',price:90,max:21},{name:'Sports car',price:160,max:32,auto:true},{name:'Motorcycle',price:70,max:30,bike:true}];
@@ -89,11 +89,11 @@ G.busted=(why='BUSTED.',detail={})=>{
  if(type==='warrant'||/warrant/i.test(charge)){const c=G.court?.cases.find(c=>(!detail.caseId||c.id===detail.caseId)&&c.actorId==='player'&&c.status==='warrant');if(c&&c.status==='warrant'){c.status='scheduled';c.warrant=false;c.hearingAt=(G.s.clock||0)+80;}}
  const record={type,charge,offense,department:detail.department||j.department,precinct:detail.precinct||j.precinct,at:G.s.clock||0,position:{x:loc.x,z:loc.z}};const a=G.s.arrests??=[];a.push(record);if(a.length>30)a.shift();const booked=G.station?.begin(record,{offense});if(!booked)G.hero.position.set(PLACES.prison.door.x,0,PLACES.prison.door.z+2);G.events?.emit('player-arrested',record);
  const scripts={surrender:['Officer: Hands where I can see them. Thank you for cooperating.','You surrendered peacefully · '+charge],vehicle:['Officer: Step out of the vehicle and keep your hands visible.','Roadside detention · '+charge],warrant:['Officer: A court warrant is on record.','Court intake · hearing rescheduled'],violent:['Officer: You are being detained for a serious offence.','County intake · '+charge],pursuit:['Officer: Stop! You are under arrest.','Street apprehension · '+charge]};
- const lines=[...(scripts[type]||scripts.pursuit),j.name+' · '+record.precinct+' booking',booked?`${record.station||'Central Police'} · Holding ${record.cell}. Game bail: $${record.bail?.amount||0} or wait for game release.`:'Released from County. Your mission continues.'];
+ const lines=[...(scripts[type]||scripts.pursuit),j.name+' · '+record.precinct+' booking',booked?(record.prisonId?`${record.station} · Game sentence: ${record.sentenceDays} days. Check your cell schedule.`:`${record.station||'Central Police'} · Holding ${record.cell}. Game bail: $${record.bail?.amount||0} or wait for game release.`):'Released from County. Your mission continues.'];
  say(why+(booked?' Taken to '+(record.station||'Central Police')+'.':' Booked and processed.'),4);save();G.cutscene?.(lines,loc.x,loc.z);
  if(G.cine){G.cine.focusHero=false;const cine=G.cine;const timer=setInterval(()=>{if(G.cine!==cine){clearArrestScene();return}if(cine.t>=6.1){cine.focusHero=true;clearInterval(timer);G.scene.remove(actor)}},80);G.arrestScene={actor,timer,type}}else G.scene.remove(actor);
 };
-G.hospital=(why,local=null)=>{if(G.aircraft?.active)G.aircraft.forceExit?.({silent:true});if(G.ride)leaveRide();leave(true);G.habitatFloors?.resetForRecovery?.();clearSearch();const bill=Math.min(G.s.cash,25);G.s.cash-=bill;G.s.hp=100;const d=local||PLACES.hospital.door,offset=local?1.8:12;G.hero.position.set(d.x,G.landHeight?.(d.x,d.z+offset)||0,d.z+offset);G.ragdoll?.reset?.(G.hero);G.injury?.clear?.(G.hero);let reflection='Back on your feet.';if(!G.onlineMode){const gift=G.s.prisonGift??={v:1,witness:'Joël',revealed:!!G.s.ks?.giftKnown,recoveries:0};gift.recoveries=(Number(gift.recoveries)||0)+1;reflection=gift.revealed?(gift.recoveries===1?'Mael: Joël’s gift. I really did find my way back.':'Mael: Still here. Joël never said it wouldn’t hurt.'):'Mael: I keep finding my way back. I wonder what that old man meant.'}save();G.cutscene?.([why,`${local?.name||'Doctors'} patched you up. Bill: $${bill}.`,reflection],d.x,d.z+(local?1.8:10))};
+G.hospital=(why,local=null)=>{if(G.aircraft?.active)G.aircraft.forceExit?.({silent:true});if(G.ride)leaveRide();leave(true);G.habitatFloors?.resetForRecovery?.();clearSearch();const bill=Math.min(G.s.cash,25);G.s.cash-=bill;G.s.hp=100;if(G.prison?.inCustody&&G.prison.medicalRecovery?.())return;const d=local||PLACES.hospital.door,offset=local?1.8:12;G.hero.position.set(d.x,G.landHeight?.(d.x,d.z+offset)||0,d.z+offset);G.ragdoll?.reset?.(G.hero);G.injury?.clear?.(G.hero);let reflection='Back on your feet.';if(!G.onlineMode){const gift=G.s.prisonGift??={v:1,witness:'Joël',revealed:!!G.s.ks?.giftKnown,recoveries:0};gift.recoveries=(Number(gift.recoveries)||0)+1;reflection=gift.revealed?(gift.recoveries===1?'Mael: Joël’s gift. I really did find my way back.':'Mael: Still here. Joël never said it wouldn’t hurt.'):'Mael: I keep finding my way back. I wonder what that old man meant.'}save();G.cutscene?.([why,`${local?.name||'Doctors'} patched you up. Bill: $${bill}.`,reflection],d.x,d.z+(local?1.8:10))};
 /* ---------- getting in and out ---------- */
 const drive=document.getElementById('drive'),stick=document.getElementById('stick'),run=document.getElementById('run'),act=document.getElementById('act');
 const exitBtn=document.createElement('button');exitBtn.id='exitBtn';exitBtn.textContent='Get out';exitBtn.hidden=true;document.getElementById('acts').prepend(exitBtn);

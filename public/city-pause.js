@@ -1,5 +1,5 @@
 // Maverick City pause menu: GTA-style shell with persistent, working settings.
-import {G,save,say,panel,PLACES} from './city3d.js?v=322';
+import {G,save,say,panel,PLACES} from './city3d.js?v=323';
 const $=id=>document.getElementById(id),KEY='maverick-city-settings';
 const defaults={mods:{godMode:false,infiniteAmmo:false,noWanted:false,superSpeed:false,vehicleGodMode:false,infiniteCash:false,allWeapons:false,fastClock:false,noReload:false},lookSensitivity:1,aimSensitivity:1,aimAssist:true,autoAim:true,trafficDensity:55,rightOnRed:true,autoMissionNav:true,targeting:'Assisted',cameraShake:true,hud:true,quality:'High',shadows:true,effects:true,frameRate:'Auto',master:100,music:70,worldMusicEnabled:false,worldMusicVolume:65,sfx:85,sfxEnabled:true,vehicleSfx:80,ambientSfx:55,actionSfx:85,dialogue:90,voiceEnabled:false,pauseOnFocus:true,language:'English',subtitles:true,subtitleSize:100,subtitleBackground:false,helpTextSize:100,colorBlind:'Off',invertY:false,controlScheme:'Touch'};
 const settings=()=>G.s.settings??=( {...defaults,...(G.s.settings||{})} );

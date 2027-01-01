@@ -1,10 +1,10 @@
 // Maverick City: finite patrol roster. Officers move from their existing posts, not from thin air.
 import * as T from './vendor/three.module.js';
-import {G,person,walk,move,say,panel} from './city3d.js?v=322';
-import {cops} from './city-cars.js?v=322';
-import {SERVICE_HUBS} from './city-county-towns-core.js?v=322';
-import {countyAt,COUNTY_POINTS} from './city-county-terrain-core.js?v=322';
-import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=322';
+import {G,person,walk,move,say,panel} from './city3d.js?v=323';
+import {cops} from './city-cars.js?v=323';
+import {SERVICE_HUBS} from './city-county-towns-core.js?v=323';
+import {countyAt,COUNTY_POINTS} from './city-county-terrain-core.js?v=323';
+import {pedestrianGraph,sidewalkRoute,clearWalk} from './city-population-brain.js?v=323';
 const unit=new T.BoxGeometry(1,1,1),cap=new T.MeshStandardMaterial({color:'#10162e'});
 const officers=[],patrols=[],squad=[];let warrantNotice=-Infinity;
 const departments=Object.freeze([{id:'west',name:'Maverick West District Police',precincts:['Maple Heights','Foundry Quarter','Westwood','Cypress Park','Sunset Acres','Westhaven','Pinewood Reserve','Seabreeze Beach']},{id:'central',name:'Maverick Central District Police',precincts:['Yards','Westgate','Downtown','Strip','Northgate Commons','Grand Market']},{id:'east',name:'East District Police',precincts:['Projects','Suburbs','Northeast Lakeside','North Ridge','Marina Beach']},{id:'verdant',name:'Verdant County Sheriff',precincts:['Birch Crossing','Mossvale','Lake Aster Overlook','Reedmere Landing','Lantern Key']},{id:'ashen',name:'Ashen County Sheriff',precincts:['Ironmesa','Sunvault Outpost','Redridge Pass']}]);

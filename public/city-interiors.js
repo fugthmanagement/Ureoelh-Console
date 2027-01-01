@@ -1,13 +1,13 @@
 // Walk-in safehouse and stores: sleep to save, try things on, carts, shoplifting, bags, trunk.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=322';
-import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=322';
-import {cars} from './city-cars.js?v=322';
-import {attachBathroom,attachMirror} from './city-fixtures.js?v=322';
-import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=322';
-import {installFittingPreview} from './city-fitting-preview.js?v=322';
-import {isPhone} from './city-device-core.js?v=322';
-import {installStoreRooms} from './city-store-rooms.js?v=322';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=323';
+import {registerLandmark,enterLandmark,exitLandmark,insideLandmark,pointIn} from './city-landmarks.js?v=323';
+import {cars} from './city-cars.js?v=323';
+import {attachBathroom,attachMirror} from './city-fixtures.js?v=323';
+import {installWardrobe,SLOTS,normalizeLook} from './city-wardrobe.js?v=323';
+import {installFittingPreview} from './city-fitting-preview.js?v=323';
+import {isPhone} from './city-device-core.js?v=323';
+import {installStoreRooms} from './city-store-rooms.js?v=323';
 const unit=new T.BoxGeometry(1,1,1),mats={};
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 const S=()=>G.s,inv=()=>S().items||=[],trunk=()=>S().trunk||=[];
@@ -146,7 +146,7 @@ function store(id,i,title,goods,walls){const m=room(id,i,10,8,'#c9c3b6',walls);
   spot(m,-.7,2.8,'Browse pants, shoes and accessories',()=>panel('Complete your outfit','Choose an item to try on and put in your cart.',WARDROBE_EXTRAS.map(it=>[`${it.name} · $${it.price}`,()=>look(m,it)])));
  }
  bx(m.g,'#9aa2ad',-8.2,.7,4.5,1.4,1,2);spot(m,-7,4.5,'Cart',()=>{cart=cart?null:[];say(cart?'You grabbed a cart. Carry as much as you want.':'Cart returned.')});
- solid(m,'#5b3b27',6.5,3.6,4,1.2,1.1);spot(m,6.5,5.2,'Pay',pay);
+ solid(m,'#5b3b27',6.5,3.6,4,1.2,1.1);spot(m,6.5,5.2,'Pay',pay);if(id==='store')spot(m,3.1,5.2,'Basketballs · $15',()=>G.basketball?.purchase(id));
  const stock=G.cityStoreRooms.plan({id:m.id,kind:id==='clothes'?'clothing':'grocery',seed:'named-store-v1',w:m.w,d:m.d,width:22,depth:16,named:true});if(stock)installStoreRooms(m,stock,{authored:true,stockProps:false});return m}
 store('clothes',1,'Threads',THREADS,'#5b3a63');store('store',2,'Corner Store',GOODS,'#3f6150');
 /* shopping */

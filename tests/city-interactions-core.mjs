@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {gameFatal,settleEncounter,normalizeUnarmed} from '../public/city-interactions-core.js?v=322';
-import {resolveGameImpact} from '../public/city-injury-core.js?v=322';
-import {actionFor,gameMelee} from '../public/city-melee-core.js?v=322';
+import {gameFatal,settleEncounter,normalizeUnarmed} from '../public/city-interactions-core.js?v=323';
+import {resolveGameImpact} from '../public/city-injury-core.js?v=323';
+import {actionFor,gameMelee} from '../public/city-melee-core.js?v=323';
 assert.equal(gameFatal(0,{action:'shoot'}),true);
 assert.equal(gameFatal(0,{action:'punch'}),false);
 assert.equal(gameFatal(1,{action:'shoot'}),false);

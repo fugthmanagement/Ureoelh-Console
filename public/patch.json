@@ -1,8 +1,12 @@
 {
-  "patch": "35.2",
-  "updated": "2027-01-01T14:02:13.476166Z",
+  "patch": "35.3",
+  "updated": "2027-01-01T14:19:27.600252Z",
   "branch": "main",
   "notes": [
+    "Maverick City 35.3: four reusable generated correctional campuses (Maverick, Verdant, Ashen and Lantern Key), separate residential wings and divided yards, cafeteria services, region-aware intake, short local booking and 1–14 in-game-day serious custody.",
+    "Persistent inmate identities and scheduled meals/showers/exercise, visible bed rest and time passing, tagged GOAP workout objects, guards, staged iron stair transitions and one active streamed interior. Saved sentence, release and medical recovery remain regional.",
+    "Persistent faction identities, colored territory map toggle, local pressure and observation-gated disputes, bounded nonlethal scuffles and guard interventions across the same fictional custody membership; authored story remains intact.",
+    "Reusable basketball hoops in public and prison sites, actual loose ball and timing/physics, NPC activity and challenges, $15 store purchase, backpack transfer without duplication and persistent score.",
     "Maverick City 35.2: original quiet surface footstep pairs track actual gait and movement, not a repeating drumbeat; no idle/vehicle footsteps.",
     "Velocity-based collision recoil/damage, shared pileup events and bounded driver waits, civilian safe fictional detours and danger reactions; nearby existing officers and regional EMS respond, local clinic and station recovery.",
     "Player-centered nearby façade and actor detail, distant horizon scenery, exact heightfield highway surfaces/shoulders, bounded one-floor doorway warmup and incremental stairs/elevator destination loading.",
@@ -419,9 +423,13 @@
       ]
     },
     "citybreakout": {
-      "version": 29,
-      "updated": "2027-01-01T14:02:13.476166Z",
+      "version": 30,
+      "updated": "2027-01-01T14:19:27.600252Z",
       "notes": [
+        "Maverick City 35.3: four reusable generated correctional campuses (Maverick, Verdant, Ashen and Lantern Key), separate residential wings and divided yards, cafeteria services, region-aware intake, short local booking and 1–14 in-game-day serious custody.",
+        "Persistent inmate identities and scheduled meals/showers/exercise, visible bed rest and time passing, tagged GOAP workout objects, guards, staged iron stair transitions and one active streamed interior. Saved sentence, release and medical recovery remain regional.",
+        "Persistent faction identities, colored territory map toggle, local pressure and observation-gated disputes, bounded nonlethal scuffles and guard interventions across the same fictional custody membership; authored story remains intact.",
+        "Reusable basketball hoops in public and prison sites, actual loose ball and timing/physics, NPC activity and challenges, $15 store purchase, backpack transfer without duplication and persistent score.",
         "Maverick City 35.2: original quiet surface footstep pairs track actual gait and movement, not a repeating drumbeat; no idle/vehicle footsteps.",
         "Velocity-based collision recoil/damage, shared pileup events and bounded driver waits, civilian safe fictional detours and danger reactions; nearby existing officers and regional EMS respond, local clinic and station recovery.",
         "Player-centered nearby façade and actor detail, distant horizon scenery, exact heightfield highway surfaces/shoulders, bounded one-floor doorway warmup and incremental stairs/elevator destination loading.",

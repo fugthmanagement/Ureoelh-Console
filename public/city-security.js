@@ -1,9 +1,9 @@
 // Local decorative game-world street cameras. Existing law/witness and traffic
 // camera systems are not modified: these props provide no evidence or actor tracking.
 import * as T from './vendor/three.module.js';
-import {G} from './city3d.js?v=322';
-import {DISTRICT_CENTERS} from './city-population.js?v=322';
-import {PROP_CAP,cameraArtTier,nearestDistrict,localCameraArt} from './city-security-core.js?v=322';
+import {G} from './city3d.js?v=323';
+import {DISTRICT_CENTERS} from './city-population.js?v=323';
+import {PROP_CAP,cameraArtTier,nearestDistrict,localCameraArt} from './city-security-core.js?v=323';
 const unit=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(1,1,1,8);
 const make=(geometry,color,name)=>{const m=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({color,roughness:.6}),PROP_CAP);m.name='Street security art '+name;m.count=0;m.visible=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);G.scene.add(m);return m};
 const pole=make(cylinder,'#626e77','mount'),arm=make(unit,'#9cabb5','bracket'),body=make(unit,'#e1e6e8','housing'),lens=make(unit,'#273b47','front'),all=[pole,arm,body,lens],dummy=new T.Object3D();

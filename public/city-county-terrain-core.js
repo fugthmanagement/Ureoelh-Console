@@ -1,8 +1,9 @@
-import {nearRailPlan} from './city-ground-rail-core.js?v=322';
-import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=322';
-import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=322';
-import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=322';
-import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=322';
+import {PRISON_SITES,sitePadDistance,prisonPadDistance} from './city-prison-core.js?v=323';
+import {nearRailPlan} from './city-ground-rail-core.js?v=323';
+import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=323';
+import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=323';
+import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=323';
+import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=323';
 // Deterministic non-rendered county geography. Existing city coordinates and
 // building IDs are untouched. The full northern region is continuous terrain,
 // including the former blank northwest; x>500 still hosts legacy rooms.
@@ -38,6 +39,7 @@ const bump=(x,z,cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2)*2);
 export const LAKE=Object.freeze({x:-1130,z:-333,rx:174,rz:133,name:'Lake Aster'});
 export const WETLAND=Object.freeze({x:-1390,z:95,rx:130,rz:73,name:'Reedmere Wetlands'});
 export const COUNTY_POINTS=Object.freeze([...TOWNS,
+ ...PRISON_SITES.map(s=>({id:s.id,name:s.name,county:s.county,x:s.x,z:s.z,type:'prison'})),
  {id:ASHEN_AIRSTRIP.id,name:ASHEN_AIRSTRIP.name,county:'ashen',x:ASHEN_AIRSTRIP.access.x,z:ASHEN_AIRSTRIP.access.z,type:'airstrip'},
  {id:'lake-aster',name:'Lake Aster Overlook',county:'verdant',x:-1060,z:-110,type:'lake-overlook'},
  {id:'reedmere',name:'Reedmere Landing',county:'verdant',x:-1450,z:66,type:'wetland'}
@@ -58,11 +60,11 @@ function naturalHeight(x,z,c=countyAt(x,z)){
  return 0
 }
 // Small original roadside facilities, data only until their tiles stream.
-export const NON_TOWN_FACILITIES=Object.freeze(COUNTY_POINTS.filter(p=>!p.type.includes('town')&&p.type!=='airstrip').map((p,i)=>Object.freeze({id:p.id+':shelter',name:p.name+' shelter',x:p.x+16,z:p.z+17,w:8,d:8,h:2.8,kind:'shelter',solid:false,color:'#b5ad8e',padY:Math.max(0,naturalHeight(p.x,p.z))})));
+export const NON_TOWN_FACILITIES=Object.freeze(COUNTY_POINTS.filter(p=>!p.type.includes('town')&&p.type!=='airstrip'&&p.type!=='prison').map((p,i)=>Object.freeze({id:p.id+':shelter',name:p.name+' shelter',x:p.x+16,z:p.z+17,w:8,d:8,h:2.8,kind:'shelter',solid:false,color:'#b5ad8e',padY:Math.max(0,naturalHeight(p.x,p.z))})));
 export const COUNTY_FACILITIES=Object.freeze([...TOWN_LOTS,...NON_TOWN_FACILITIES]);
 // Flat street and interior pads follow the original physical heightfield; a broad
 // graded apron transitions to native mountains/desert without invisible elevation jumps.
-function gradedHeight(x,z,h){const d=Math.min(townPadDistance(x,z),dealerPadDistance(x,z));return d<64?mix(0,h,smooth(d/64)):h}
+function gradedHeight(x,z,h){const d=Math.min(townPadDistance(x,z),dealerPadDistance(x,z));h=d<64?mix(0,h,smooth(d/64)):h;for(const s of PRISON_SITES){const gap=sitePadDistance(s,x,z),grade=s.island?16:64;if(gap<grade)h=mix(0,h,smooth(gap/grade))}return h}
 // Sparse connected roads. Old grid endpoints are exact, so existing routes
 // remain unchanged. Junctions are split at every road crossing.
 const lines=[
@@ -75,7 +77,7 @@ const lines=[
  [[-374,-550],[-374,-616],[-374,-660],[-374,-742],[-374,-825],[-374,-1060],[-374,-1240],[-374,-1420],[-374,-1580]],
  [[-550,-825],[-374,-825],[-110,-825],[154,-825],[330,-825]],
  [[-550,-1060],[-374,-1060],[-110,-1060],[154,-1060],[330,-1060]],
- AIRSTRIP_ROAD,
+ AIRSTRIP_ROAD,...PRISON_SITES.map(s=>s.road),
  ...DEALER_ROADS,
  [[-374,-1420],[-110,-1420],[154,-1420],[245,-1420],[330,-1420]],
  [[-374,-1580],[-110,-1580],[154,-1580],[330,-1580]],
@@ -165,7 +167,7 @@ export function overviewColorAt(x,z){const c=countyAt(x,z);if(c!==V&&c!==A)retur
 const featureCache=new Map();
 export function features(tile,visualOnly=false){let old=featureCache.get(tile.id);if(old)return old;const out=[],w=tile.maxX-tile.minX,d=tile.maxZ-tile.minZ;
  for(let i=0;i<36;i++){const x=tile.minX+2+hash(tile.ix,tile.iz,i+19)*Math.max(0,w-4),z=tile.minZ+2+hash(tile.iz,tile.ix,i+87)*Math.max(0,d-4),biome=biomeAt(x,z,visualOnly),h=visualOnly?rawHeight(x,z):heightAt(x,z),r=hash(tile.ix+40,tile.iz-20,i+7),road=nearestCountyRoad(x,z);
-  if(h<WATER_LEVEL+.18||nearRailPlan(x,z,5.2)||islandRegion(x,z)&&(resortPadDistance(x,z)<8||isResortBeach(x,z))||road?.distance<11||airfieldAt(x,z,9)||dealerPadDistance(x,z)<7||townAt(x,z,3)||COUNTY_POINTS.some(p=>gap({x,z},p)<37))continue;
+  if(h<WATER_LEVEL+.18||prisonPadDistance(x,z)<8||nearRailPlan(x,z,5.2)||islandRegion(x,z)&&(resortPadDistance(x,z)<8||isResortBeach(x,z))||road?.distance<11||airfieldAt(x,z,9)||dealerPadDistance(x,z)<7||townAt(x,z,3)||COUNTY_POINTS.some(p=>gap({x,z},p)<37))continue;
   let type;if(biome==='forest')type=r<.55?'tree':r<.82?'grass':'rock';else if(biome==='grassland'||biome==='county-town')type=r<.78?'grass':r<.91?'tree':'rock';else if(biome==='wetland'||biome==='coast')type=r<.84?'reeds':'tree';else type=r<.38?'cactus':r<.65?'rock':r<.79?'scrub':null;
   if(type)out.push({id:tile.id+'-'+i,type,x,z,y:h,scale:.65+hash(tile.iz,tile.ix,i+199)*1.15,block:type==='tree'?.36:type==='rock'?.64:type==='cactus'?.27:0})
  }

@@ -1,15 +1,15 @@
 // Residents with daily routines, traffic, sun/rain weather and day/night.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=322';
-import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=322';
-import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=322';
+import {G,PLACES,person,walk,move,say,panel,rooms} from './city3d.js?v=323';
+import {POP,DISTRICT_CENTERS,createRegistry} from './city-population.js?v=323';
+import {intent,reward,pedestrianGraph,sidewalkRoute} from './city-population-brain.js?v=323';
 import {taskFor,setTask,advanceTask,terminal,taskTarget} from './cardinal-actor-tasks.js?v=3';
-import './city-dialogue.js?v=322';
-import {weatherAt,sunlight} from './city-calendar.js?v=322';
-import {installLocalWeather} from './city-weather-local.js?v=322';
-import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=322';
-import {installVenueLife} from './city-venue-life.js?v=322';
-import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=322';
+import './city-dialogue.js?v=323';
+import {weatherAt,sunlight} from './city-calendar.js?v=323';
+import {installLocalWeather} from './city-weather-local.js?v=323';
+import {createUmbrella,carryUmbrella} from './city-umbrella.js?v=323';
+import {installVenueLife} from './city-venue-life.js?v=323';
+import {populationFocus,focusDistance,priority,chooseMaterialization,roofField,rainContact,validPoint,gap} from './city-local-population.js?v=323';
 const rnd=(a,b)=>a+Math.random()*(b-a),ball=new T.SphereGeometry(1,10,8);
 G.population=createRegistry(()=>G.s);
 const initial=POP.slice(0,38);
@@ -20,7 +20,7 @@ function umbrella(g,color){const um=createUmbrella(color);g.add(um);return um}
 function ownership(r,m){return m.umbrellaOwned??=(r.role==='civilian'&&r.id%3!==0)}
 // sidewalk lines run along both edges of every block, so routes never cross a building
 const lanes=[];for(let b=-3;b<=3;b++){lanes.push(b*44-15,b*44+15)}
-function makeResident(r,i=r.id){const name=r.name,m=G.population.memory(r.id),idx=r.id;if(m.deceased)return null;const g=person(shirts[idx%shirts.length],{skin:skins[(idx*7)%skins.length],pants:pants[(idx*3+1)%pants.length],hairColor:hair[(idx*5+2)%hair.length],shoe:shoes[(idx*11+3)%shoes.length],hairStyle:G.H7HairStyles?.[idx%4]});const p=homeFor(r),loc=m.location,spot=validPoint(loc)&&loc.x<500&&!G.blocked(loc.x,loc.z,.4)&&!G.isWater?.(loc.x,loc.z)?loc:safePoint(p.x+(idx%3-1)*1.3,p.z+(idx%2)*1.7);g.position.set(spot.x,G.landHeight?.(spot.x,spot.z)||0,spot.z);const record=G.population.claim(g,{preferredId:r.id,strictPreferred:true,role:'civilian',key:'resident-'+r.id});if(record?.id!==r.id){G.population.release(g);G.scene.remove(g);return null}
+function makeResident(r,i=r.id){const name=r.name,m=G.population.memory(r.id),idx=r.id;if(m.deceased||m.prison?.releaseAt>G.s.clock)return null;const g=person(shirts[idx%shirts.length],{skin:skins[(idx*7)%skins.length],pants:pants[(idx*3+1)%pants.length],hairColor:hair[(idx*5+2)%hair.length],shoe:shoes[(idx*11+3)%shoes.length],hairStyle:G.H7HairStyles?.[idx%4]});const p=homeFor(r),loc=m.location,spot=validPoint(loc)&&loc.x<500&&!G.blocked(loc.x,loc.z,.4)&&!G.isWater?.(loc.x,loc.z)?loc:safePoint(p.x+(idx%3-1)*1.3,p.z+(idx%2)*1.7);g.position.set(spot.x,G.landHeight?.(spot.x,spot.z)||0,spot.z);const record=G.population.claim(g,{preferredId:r.id,strictPreferred:true,role:'civilian',key:'resident-'+r.id});if(record?.id!==r.id){G.population.release(g);G.scene.remove(g);return null}
  const hasUm=ownership(r,m),um=hasUm?umbrella(g,colors[idx%colors.length]):null;
  return {id:'resident-'+r.id,rid:r.id,record:r,name,job:r.job,g,um,hasUm,persona:idx%7===0?'geek':idx%5===0?'employee':'resident',speed:2+(idx%17)*.1,tx:g.position.x,tz:g.position.z,axis:idx%2,wait:0,met:(m.encounters||0)>0,dialogueHistory:{},replanPending:true,visit:m.visitCount||0,hazard:m.hazard||null}}
 export const npcs=initial.map((r,i)=>makeResident(r,i)).filter(Boolean);
@@ -319,7 +319,7 @@ function reactToIncident(e){if(!e.position||e.state!=='incident'||!['crime','npc
   n.hazard={target,until:G.s.clock+30};m.hazard={...n.hazard};n.wait=0;n.replanPending=true;m.lastResponse='seeking-safety';G.population.remember(n.rid,'witnessed-'+e.kind);G.events?.emit('npc-witness',{actorId:n.rid,kind:e.kind,response:'seek-safety',position:{x:p.x,z:p.z}});
  }}
 G.hooks.push(()=>{if(!eventsBound&&G.events?.on){eventsBound=true;G.events.on('law-mission',reactToIncident)}});
-G.residentAI={get active(){return npcs},adoptDriver(g,r){if(!g?.parent||!r||G.population.forMesh(g)?.id!==r.id)return null;const existing=npcs.find(n=>n.rid===r.id);if(existing)return existing.g===g?existing:null;const m=G.population.memory(r.id),p=g.position,n={id:'resident-'+r.id,rid:r.id,record:r,name:r.name,job:r.job,g,persona:'resident',speed:2.3+(r.id%7)*.12,tx:p.x,tz:p.z,axis:r.id%2,wait:0,met:(m.encounters||0)>0,dialogueHistory:{},replanPending:true,visit:m.visitCount||0,hasUm:false,vehicle:null};m.location={x:p.x,z:p.z};npcs.push(n);if(!G.people.some(a=>a.g===g))G.people.push(n);return n},reactToIncident,beginShopping,finishShopping,completeVenue,cancelVenue,courtProgress,homeProgress(id,taskId,phase,outcome){const n=npcs.find(a=>a.rid===id),m=G.population.memory(id),task=taskFor(m,id);if(!n||!task||task.id!==taskId||terminal(task))return false;return ['completed','failed','cancelled'].includes(phase)?settle(n,task,phase,outcome):advanceTask(m,id,taskId,phase,G.s.clock)},getTask:id=>taskFor(G.population.memory(id),id),ensureExact(id){
+G.residentAI={get active(){return npcs},suspendForPrison(id){const n=npcs.find(n=>n.rid===id);if(!n)return false;dropResidentMesh(n);return true},adoptDriver(g,r){if(!g?.parent||!r||G.population.forMesh(g)?.id!==r.id)return null;const existing=npcs.find(n=>n.rid===r.id);if(existing)return existing.g===g?existing:null;const m=G.population.memory(r.id),p=g.position,n={id:'resident-'+r.id,rid:r.id,record:r,name:r.name,job:r.job,g,persona:'resident',speed:2.3+(r.id%7)*.12,tx:p.x,tz:p.z,axis:r.id%2,wait:0,met:(m.encounters||0)>0,dialogueHistory:{},replanPending:true,visit:m.visitCount||0,hasUm:false,vehicle:null};m.location={x:p.x,z:p.z};npcs.push(n);if(!G.people.some(a=>a.g===g))G.people.push(n);return n},reactToIncident,beginShopping,finishShopping,completeVenue,cancelVenue,courtProgress,homeProgress(id,taskId,phase,outcome){const n=npcs.find(a=>a.rid===id),m=G.population.memory(id),task=taskFor(m,id);if(!n||!task||task.id!==taskId||terminal(task))return false;return ['completed','failed','cancelled'].includes(phase)?settle(n,task,phase,outcome):advanceTask(m,id,taskId,phase,G.s.clock)},getTask:id=>taskFor(G.population.memory(id),id),ensureExact(id){
  if(!Number.isInteger(id)||POP[id]?.role!=='civilian'||G.population.memory(id).deceased)return null;
  const existing=(G.people||[]).find(n=>n.rid===id&&n.g?.parent);
  if(existing)return existing;
@@ -335,7 +335,7 @@ let populationHour=-1,populationSave=null,populationCursor=0;
 G.hooks.push(dt=>{if(!G.playing)return;const h=Math.floor(hour(G.s.clock)),stamp=scheduleAt(G.s.clock);if(stamp!==populationHour||populationSave!==G.s){populationHour=stamp;populationSave=G.s;populationCursor=0;for(const r of POP)G.population.memory(r.id)}
  const end=Math.min(POP.length,populationCursor+(dt===undefined?POP.length:16));
  for(;populationCursor<end;populationCursor++){const r=POP[populationCursor];const m=G.population.memory(r.id),active=G.population.active.has(r.id);
-  if(!active&&r.role==='civilian'&&r.job!=='judge'&&!m.deceased){
+  if(!active&&r.role==='civilian'&&r.job!=='judge'&&!m.deceased&&!(m.prison?.releaseAt>G.s.clock)){
    const proxy={rid:r.id,record:r,hazard:m.hazard};if(!outdoor(m.location)){const home=homeFor(r);m.location=point(home)}
    const t=taskDecision(proxy,h,weather(G.s.clock)==='rain',true);
    if(t&&!terminal(t)){advanceTask(m,r.id,t.id,'deferred',G.s.clock);m.activity=t.kind;m.engine=t.engine}
@@ -348,7 +348,7 @@ G.hooks.push(dt=>{if(!G.playing)return;const h=Math.floor(hour(G.s.clock)),stamp
 const MAX_WALKERS=48;
 let materializeClock=0,focusAreas=[],focusSave=null,focusAge=0,previousPlayer=null;
 function activateResident(r){
- if(!r||G.population.active.has(r.id)||G.population.memory(r.id).deceased)return null;
+ if(!r||G.population.active.has(r.id)||(G.population.memory(r.id).deceased||G.population.memory(r.id).prison?.releaseAt>G.s.clock))return null;
  const n=makeResident(r);if(!n)return null;
  const m=G.population.memory(r.id);npcs.push(n);G.people.push(n);G.homeLife?.restore(n,m);return n
 }

@@ -1,12 +1,12 @@
-import './city-vehicle-fx.js?v=322';
-import {createUmbrella,sampleUmbrella} from './city-umbrella.js?v=322';
+import './city-vehicle-fx.js?v=323';
+import {createUmbrella,sampleUmbrella} from './city-umbrella.js?v=323';
 // H7 embodied first-person view: the same anatomical arm builder, two-bone
 // joints, actual gait/strike state, and camera grip anchors for game props.
 import * as T from './vendor/three.module.js';
-import {weaponProfile} from './city-weapon-catalog.js?v=322';
-import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=322';
-import {makeH7ViewArms,reachH7View} from './city-h7.js?v=322';
-import {G,save,say,panel} from './city3d.js?v=322';
+import {weaponProfile} from './city-weapon-catalog.js?v=323';
+import {replaceCityWeaponArt,CITY_WEAPON_ART} from './city-weapon-art.js?v=323';
+import {makeH7ViewArms,reachH7View} from './city-h7.js?v=323';
+import {G,save,say,panel} from './city3d.js?v=323';
 const button=document.createElement('button');button.id='cityViewToggle';button.textContent='1P';button.title='Toggle first-person / third-person view';
 button.style.cssText='position:fixed;right:12px;top:54px;z-index:7;min-width:58px;height:42px;border-radius:12px;background:#071a2bef;border:1px solid #39e8ff;color:#fff;font:800 13px system-ui';document.body.append(button);
 const mirrorButton=document.createElement('button');mirrorButton.id='cityVehicleMirror';mirrorButton.textContent='🪞 Car mirror';mirrorButton.hidden=true;mirrorButton.title='Use the vanity mirror while safely seated and stopped';document.body.append(mirrorButton);

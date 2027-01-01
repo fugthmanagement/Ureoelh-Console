@@ -1,6 +1,6 @@
 // Bounded fictional local callouts with persistent resident IDs and quest objects.
 import * as T from './vendor/three.module.js';
-import {G,say,save,panel,walk} from './city3d.js?v=322';
+import {G,say,save,panel,walk} from './city3d.js?v=323';
 const TYPES={bag:{title:'Missing bag',item:'Shoulder bag',line:'Somebody took my bag. Can you help recover it?',reward:48},wallet:{title:'Lost wallet',item:'Wallet',line:'I dropped my wallet; somebody nearby may have picked it up.',reward:28},parcel:{title:'Misdelivered parcel',item:'Parcel',line:'My parcel got handed to the wrong resident. Can you help get it back?',reward:36}};
 const live=new Map(),V=p=>({x:p.x,y:p.y||0,z:p.z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),mem=id=>G.population?.memory(id),people=()=>G.people||[],current=()=>G.side?.list()?.find(h=>h.type==='callout'),me=()=>G.hero.position;
 let owner=null,last=0,nextCall=90;const geometry=new T.BoxGeometry(1,1,1),material=new T.MeshStandardMaterial({color:'#987747',roughness:.9});

@@ -140,3 +140,9 @@ jobs:
       - run: node tests/city-interactions-core.mjs
 
       - run: node tests/console-cinematic-replay.mjs
+
+      - run: node tests/city-prison-core.cjs
+
+      - run: node tests/city-factions.mjs
+
+      - run: node tests/city-basketball.mjs

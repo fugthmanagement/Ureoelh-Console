@@ -1,4 +1,4 @@
-import {MAIN,MISC,SEASON} from './city-season-data.js?v=322';
+import {MAIN,MISC,SEASON} from './city-season-data.js?v=323';
 const own=(o,k)=>Object.hasOwn(o,k),rec=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const goodClock=s=>Math.max(0,Number(s.clock)||0);
 export function seasonState(s){

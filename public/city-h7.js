@@ -1,10 +1,10 @@
 // H7 (Humanoid Seven): one authored, articulated block rig for every City resident.
 // All geometry is procedural primitive geometry; no imported character files or fallback avatars.
-import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=322';
+import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=323';
 import * as T from './vendor/three.module.js';
-import {isFirearm,twoHanded} from './city-weapon-catalog.js?v=322';
-import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=322';
-import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=322';
+import {isFirearm,twoHanded} from './city-weapon-catalog.js?v=323';
+import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=323';
+import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=323';
 export {H7_FACE_VARIANTS};
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),portraitMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.83});
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
@@ -124,6 +124,8 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
   else if(restroom){const sitting=explicit==='restroom-seated';l.g.rotation.x=sitting?-.66:0;l.knee.rotation.x=sitting?1.3:.08;l.ankle.rotation.x=sitting?-.35:0;a.g.rotation.x=sitting?-.34:(right?-.20:0);a.elbow.rotation.x=-.40;a.wrist.rotation.x=0}
   else if(seated){const bike=g.userData.cityVehicleSeat?.bike;l.g.rotation.x=bike?-1.03:-1.4;l.g.rotation.z=bike?(right?1:-1)*.44:0;l.knee.rotation.x=bike?1.68:1.42;l.ankle.rotation.x=bike?-.60:-.2;l.toe.rotation.x=0;a.elbow.rotation.x=-.46;if(bike&&!drive)r.head.rotation.x=-g.rotation.x*.82}
   else if(['hands-up','pointed-cower','pointed-challenge'].includes(explicit)){const cower=explicit==='pointed-cower',challenge=explicit==='pointed-challenge';a.g.rotation.x=challenge?-.55:cower?-2.15:-2.75;a.g.rotation.z=(right?1:-1)*(challenge?.22:cower?.18:.40);a.elbow.rotation.x=challenge?-.65:cower?-.95:-.34;a.wrist.rotation.x=0;l.g.rotation.x=cower?-.22:0;l.knee.rotation.x=cower?.38:.05}
+  else if(explicit.startsWith('prison-')){const k=explicit.slice(7),v=(1-Math.cos(t*5))/2;if(k==='dumbbell'){a.g.rotation.x=-.2-v*.8;a.elbow.rotation.x=-.2-v*1.6;l.g.rotation.x=0;l.knee.rotation.x=0}else if(k==='squat'){l.g.rotation.x=-.2-v*.8;l.knee.rotation.x=.2+v*1.5;a.g.rotation.x=-.9;a.elbow.rotation.x=-.18}else if(k==='pushup'){a.g.rotation.x=-1.2;a.elbow.rotation.x=-.4-v*.95;l.g.rotation.x=-.15;l.knee.rotation.x=.15}}
+  else if(explicit==='basketball-shot'){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),raise=Math.sin(Math.PI*Math.min(1,k*.9));a.g.rotation.x=-1.0-1.55*raise;a.g.rotation.z=(right?1:-1)*.13;a.elbow.rotation.x=-.85*(1-k);a.wrist.rotation.x=.48*k;l.g.rotation.x=-.3*Math.sin(Math.PI*k);l.knee.rotation.x=.62*Math.sin(Math.PI*k)}
   else if(explicit==='stomp'){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),lift=Math.sin(Math.PI*k);l.g.rotation.x=right?-.78*lift:.04;l.knee.rotation.x=right?1.05*lift:.10;l.ankle.rotation.x=right?-.25*lift:0;a.g.rotation.x=-.18*lift;a.elbow.rotation.x=-.25*lift}
   else if(['slap','backhand'].includes(explicit)){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),arc=Math.sin(Math.PI*k);a.g.rotation.x=right?-.75-.8*arc:-.2;a.g.rotation.y=right?(explicit==='slap'?1:-1)*Math.cos(Math.PI*k)*1.15:0;a.g.rotation.z=right?-.55*arc:0;a.elbow.rotation.x=right?-.4:0;a.wrist.rotation.x=right?.15:0}
   else if(['melee-punch','melee-prop','knife-swing'].includes(explicit)){const k=clamp((t-r.poseStart)/Math.max(.1,r.poseUntil-r.poseStart),0,1),arc=Math.sin(Math.PI*k);a.g.rotation.x=right?-.38-1.25*arc:-.18;a.elbow.rotation.x=right?-.55*(1-arc):-.18;a.wrist.rotation.x=right?.14*arc:0}

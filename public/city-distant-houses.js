@@ -2,7 +2,7 @@
 // which have not yet attached their real facade. No actors, collision, paths,
 // room loading or model requests. Never draw on top of the detailed house.
 import * as T from './vendor/three.module.js';
-import {headingCos} from './city-lod-core.js?v=322';
+import {headingCos} from './city-lod-core.js?v=323';
 const CAP=96,roofGeo=(()=>{const g=new T.BufferGeometry(),v=new Float32Array([-.5,0,-.5,.5,0,-.5,0,1,-.5,-.5,0,.5,.5,0,.5,0,1,.5]);g.setAttribute('position',new T.BufferAttribute(v,3));g.setIndex([0,2,1,3,4,5,0,3,5,0,5,2,1,2,5,1,5,4,0,1,4,0,4,3]);g.computeVertexNormals();return g})();
 export function installDistantHouses(G){
  const root=new T.Group();root.name='Distant residential silhouettes';root.userData.cityVisualOnly=true;const material=new T.MeshLambertMaterial({color:'#fff'}),body=new T.InstancedMesh(new T.BoxGeometry(1,1,1),material,CAP),roof=new T.InstancedMesh(roofGeo,material,CAP),dummy=new T.Object3D(),col=new T.Color();root.add(body,roof);

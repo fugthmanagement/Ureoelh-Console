@@ -1,9 +1,9 @@
 // Original fictional cellular sites, visually fenced, with a bounded placement
 // job and radial visibility. Never queries actual networks/device location.
 import * as T from './vendor/three.module.js';
-import {G,solids,save} from './city3d.js?v=322';
-import {REGIONS,candidateSites,roadDistance,sampleCell,coarseCaseObservation} from './city-cellular-core.js?v=322';
-import {AIRFIELDS} from './city-county-terrain-core.js?v=322';
+import {G,solids,save} from './city3d.js?v=323';
+import {REGIONS,candidateSites,roadDistance,sampleCell,coarseCaseObservation} from './city-cellular-core.js?v=323';
+import {AIRFIELDS} from './city-county-terrain-core.js?v=323';
 const towers=[],jobs=REGIONS.map(r=>({candidates:candidateSites(r),i:0})),valid=p=>p&&Number.isFinite(p.x+p.z),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const cube=new T.BoxGeometry(1,1,1),steel=new T.MeshStandardMaterial({color:'#81909b',roughness:.8}),cable=new T.MeshStandardMaterial({color:'#242c32'}),concrete=new T.MeshStandardMaterial({color:'#8b8b80'}),dish=new T.MeshStandardMaterial({color:'#d0d5cf'}),beacon=new T.MeshBasicMaterial({color:'#ff1728'}),darkBeacon=new T.MeshBasicMaterial({color:'#603039'});
 function mesh(g,mat,x,y,z,w,h,d,rot=0){const m=new T.Mesh(cube,mat);m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.y=rot;g.add(m);return m}

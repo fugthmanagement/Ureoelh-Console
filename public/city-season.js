@@ -1,10 +1,10 @@
 // Physical, save-safe mission runtime shared by the later story and 33
 // independent favors. Existing opening scripts and save numbers untouched.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,panel,question,say,save,person,walk,move} from './city3d.js?v=322';
-import {MAIN,MISC,SEASON,CHAPTER_COUNTS} from './city-season-data.js?v=322';
-import {seasonState,nextEpisode,seasonCounts,eligible,beginSeason,briefSeason,collectSeason,verifySeason,travelStep,freshReceipt,priorContext,finishSeason,dropSeason} from './city-season-core.js?v=322';
-import {creditGameCash} from './city-campaign-money.js?v=322';
+import {G,PLACES,panel,question,say,save,person,walk,move} from './city3d.js?v=323';
+import {MAIN,MISC,SEASON,CHAPTER_COUNTS} from './city-season-data.js?v=323';
+import {seasonState,nextEpisode,seasonCounts,eligible,beginSeason,briefSeason,collectSeason,verifySeason,travelStep,freshReceipt,priorContext,finishSeason,dropSeason} from './city-season-core.js?v=323';
+import {creditGameCash} from './city-campaign-money.js?v=323';
 const S=()=>G.s,state=()=>seasonState(S()),distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const near=(p,r=3.3)=>p&&distance(G.hero.position,p)<r&&!G.car&&!G.ride;
 const holder=new T.Group();holder.name='Maverick cinematic campaign';G.scene.add(holder);

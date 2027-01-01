@@ -1,12 +1,12 @@
 // Persistent procedural building interiors. A building's seed and generated layout are saved per save slot.
 import * as T from './vendor/three.module.js';
-import {chooseEntrance,transform,at,styleFor} from './city-entrances.js?v=322';
-import {PHONE_MODELS} from './city-device-core.js?v=322';
+import {chooseEntrance,transform,at,styleFor} from './city-entrances.js?v=323';
+import {PHONE_MODELS} from './city-device-core.js?v=323';
 import './cardinal-habitat.js?v=2';
-import './city-habitat-floors.js?v=322';
-import {G,buildings,rooms,say,panel,save,person,walk,move} from './city3d.js?v=322';
-import {fitCityProp} from './city-models.js?v=322';
-import {installStoreRooms} from './city-store-rooms.js?v=322';
+import './city-habitat-floors.js?v=323';
+import {G,buildings,rooms,say,panel,save,person,walk,move} from './city3d.js?v=323';
+import {fitCityProp} from './city-models.js?v=323';
+import {installStoreRooms} from './city-store-rooms.js?v=323';
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),S=()=>G.s;
 function mat(c,glow=false){const k=c+glow;if(!mats.has(k))mats.set(k,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.78}));return mats.get(k)}
 function box(g,c,x,y,z,sx,sy,sz,glow=false){const m=new T.Mesh(unit,mat(c,glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
@@ -40,7 +40,7 @@ function payService(b,price,fn){if(S().cash<price)return say('You need $'+price+
 function businessInfo(b){const r=b.business;return r?r.ownershipLabel+' · Owner/operator: '+r.ownerName+' · '+r.address:'Independent local business'}
 function buyLocal(b,item){const [name,price,hp,color,category]=item,s=S(),items=s.items??=[],limit=({none:4,backpack:14,duffel:30})[s.bag||'none']||4;if(s.cash<price)return say('You need $'+price+'.');if(!color&&items.length>=limit)return say('Your bag is full.');s.cash-=price;if(color){(s.wardrobe||=[]).push({name,price,type:'shirt',c:color});(s.look||={}).shirt=color}else items.push({name,price,type:hp?'food':'item',hp,category,c:'#e0b06e'});sale(b,price);say(name+' purchased.');save()}
 function localShop(b,kind){const title=b.name||labels[kind],catalog=catalogs[kind]||catalogs.market,choices=catalog.map(item=>[item[0]+' · $'+item[1],()=>buyLocal(b,item)]);if(['cafe','restaurant'].includes(kind))choices.unshift(['Eat a meal here · $8',()=>{if(!G.cityFixtures?.request(G.hero,b.id+':meal-counter','meal'))say('Move closer to the available counter or check your game cash.') }]);if(b.resort&&kind==='clothing')choices.unshift(['Browse resort outfits',()=>G.resort?.outfitMenu()]);if(kind==='hotel')choices.unshift(['Reserve a guest room',()=>G.homeRentals?.open('hotel',b.id)]);
- if(G.devices?.catalog?.(b.business)?.length&&['grocery','market','hardware'].includes(kind))choices.push(['Electronics and accessories',()=>electronics(b)]);
+ if(['market','grocery','hardware'].includes(kind))choices.push(['Basketball · $15',()=>G.basketball?.purchase(b.id)]);if(G.devices?.catalog?.(b.business)?.length&&['grocery','market','hardware'].includes(kind))choices.push(['Electronics and accessories',()=>electronics(b)]);
  if(b.business?.brandId==='fuel')choices.push(['Lighter · $3',()=>G.lighter?.buy(b.id)]);
  if(b.business?.brandId==='corner'&&!S().umbrella)choices.push(['Umbrella · $12',()=>payService(b,12,()=>{S().umbrella=true;say('Umbrella ready.')})]);
  if(b.business?.brandId==='burger'&&!['cafe','restaurant'].includes(kind))choices.unshift(['Burger combo · $8',()=>payService(b,8,()=>{S().hp=Math.min(100,(S().hp??100)+35);say('Burger combo eaten · +35 health')})]);

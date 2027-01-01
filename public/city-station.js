@@ -1,10 +1,10 @@
 // Original authored Central Police station. Public desk, interview and staff
 // rooms, booking desk and four physical holding cells. No copied game assets/layout.
 import * as T from './vendor/three.module.js';
-import {G,say,panel,save,walk,move} from './city3d.js?v=322';
-import {pointIn} from './city-landmarks.js?v=322';
-import {recordPrecinctChoice,tayPending} from './city-precinct-dialogue.js?v=322';
-import {startBooking,advanceBooking,STATION_CELLS,settleBailPayment,eligibleCollateral,pledgeGameCollateral,eligibleSupport,requestGameSupport,repayGameBailDebt,collectGameCollateral} from './city-station-core.js?v=322';
+import {G,say,panel,save,walk,move} from './city3d.js?v=323';
+import {pointIn} from './city-landmarks.js?v=323';
+import {recordPrecinctChoice,tayPending} from './city-precinct-dialogue.js?v=323';
+import {startBooking,advanceBooking,STATION_CELLS,settleBailPayment,eligibleCollateral,pledgeGameCollateral,eligibleSupport,requestGameSupport,repayGameBailDebt,collectGameCollateral} from './city-station-core.js?v=323';
 export function authorStation(room,{mesh,fixture,placard}){
  const {g,x,z}=room,doors=[],cells=[];
  const wall=(lx,lz,w,d,h=3.4,color='#98a8b0')=>{mesh(g,color,lx,h/2,lz,w,h,d);room.solids.push({x:x+lx,z:z+lz,w:w/2,d:d/2})};
@@ -168,7 +168,7 @@ export function authorStation(room,{mesh,fixture,placard}){
  }
  let activeWorld=null,saveClock=0;
  function positionBooking(c){if(c.stationId&&G.ruralServices?.positionBooking?.(c))return true;const q=cells.find(q=>q.id===c.cell);if(!q)return false;G.cityLandmarks.load('station');const p=point(q);G.hero.position.set(p.x,0,p.z);G.hero.rotation.y=0;G.resetMovement?.();return true}
- function begin(record,options){const hub=G.ruralServices?.stationFor?.(record);if(hub)options={...(options&&typeof options==='object'?options:{}),station:{id:hub.stationId,name:hub.stationName}};const c=startBooking(G.s,record,options);if(!c)return false;G.ragdoll?.reset?.(G.hero);G.injury?.clear?.(G.hero);G.heroDown=0;activeWorld=G.s;positionBooking(c);return true}
+ function begin(record,options){if(G.prison?.begin(record))return true;options={...(options&&typeof options==='object'?options:{}),waitSeconds:180+Math.min(420,Math.max(0,(Number(options?.offense?.stars)||0)-1)*120)};const hub=G.ruralServices?.stationFor?.(record);if(hub)options={...(options&&typeof options==='object'?options:{}),station:{id:hub.stationId,name:hub.stationName}};const c=startBooking(G.s,record,options);if(!c)return false;G.ragdoll?.reset?.(G.hero);G.injury?.clear?.(G.hero);G.heroDown=0;activeWorld=G.s;positionBooking(c);return true}
  function tick(dt){
   if(!G.playing)return;const callback=tayPending(G.s);if(callback&&!G.cine&&!G.cityLandmarks?.insideLandmark?.('station')&&G.inbox?.receive){if(G.inbox.receive(callback)||G.inbox.messages.some(m=>m.id===callback.id)){delete G.s.tayPrecinctFollowup;save()}}const c=G.s.stationCustody;
   if(activeWorld!==G.s){for(const [n,v] of visitors)clearVisit(n,v,{interrupted:true});activeWorld=G.s;if(c?.state==='held')positionBooking(c)}
@@ -183,6 +183,6 @@ export function authorStation(room,{mesh,fixture,placard}){
    else{d.doorGroup.position.z=d.z+d.open*d.length;d.collision.z=q.z+d.open*d.length*(room.scaleZ||1)/2;d.collision.d=d.open>.97?-2:d.length*(room.scaleZ||1)*(1-d.open)/2}
   }
  }
- G.station={room,cells,doors,begin,tick,bailPanel,debtPanel,get inCustody(){return G.s.stationCustody?.state==='held'},cellPoint:id=>{const current=G.s.stationCustody;if(current?.stationId){const p=G.ruralServices?.cellPoint?.(current.stationId,id);if(p)return p}const q=cells.find(q=>q.id===id);return q?point(q):null},clerkSpot:()=>point({x:-8.1,z:4.25}),get visitors(){return [...visitors].map(([n,v])=>({id:n.rid,actor:n,role:v.role.id,phase:v.phase}))},visitCap};
+ G.station={room,cells,doors,begin,tick,bailPanel,debtPanel,get inCustody(){return G.s.stationCustody?.state==='held'||!!G.prison?.inCustody},cellPoint:id=>{const current=G.s.stationCustody;if(current?.stationId){const p=G.ruralServices?.cellPoint?.(current.stationId,id);if(p)return p}const q=cells.find(q=>q.id===id);return q?point(q):null},clerkSpot:()=>point({x:-8.1,z:4.25}),get visitors(){return [...visitors].map(([n,v])=>({id:n.rid,actor:n,role:v.role.id,phase:v.phase}))},visitCap};
  G.hooks.push(tick);
 }

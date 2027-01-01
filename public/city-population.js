@@ -77,7 +77,7 @@ export function createRegistry(getSave){
  function sweep(){for(const [id,mesh] of active)if(!inScene(mesh))release(mesh)}
  function claim(mesh,{role='civilian',preferredId,name,job,key,strictPreferred=false}={}){
   if(!mesh||!inScene(mesh))return null;const bound=byMesh.get(mesh);key??=mesh.userData?.populationKey;if(bound!==undefined){if(POP[bound].role!==role)return null;if(key)keys()[key]=bound;return POP[bound]}
-  sweep();const bindings=keys(),saved=state(),available=p=>p&&p.role===role&&!active.has(p.id)&&!saved[p.id]?.deceased&&(bindings['desert-mystery']!==p.id||key==='desert-mystery')&&(bindings['resident-'+p.id]!==p.id||key==='resident-'+p.id);const requested=Number.isInteger(preferredId)?preferredId:key===undefined?undefined:bindings[key];let r=POP[requested];
+  sweep();const bindings=keys(),saved=state(),available=p=>p&&p.role===role&&!active.has(p.id)&&!saved[p.id]?.deceased&&!(saved[p.id]?.prison?.releaseAt>(Number(getSave().clock)||0))&&(bindings['desert-mystery']!==p.id||key==='desert-mystery')&&(bindings['resident-'+p.id]!==p.id||key==='resident-'+p.id);const requested=Number.isInteger(preferredId)?preferredId:key===undefined?undefined:bindings[key];let r=POP[requested];
   if(!available(r)){
    if(strictPreferred)return null;
    r=POP.find(p=>available(p)&&(p.job!=='judge'||job==='judge')&&name&&(p.name===name||p.first.toLowerCase()===String(name).toLowerCase()))

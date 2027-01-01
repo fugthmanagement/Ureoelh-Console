@@ -1,4 +1,4 @@
-import {sceneSnapshot} from './console-cinematic-core.js?v=322';
+import {sceneSnapshot} from './console-cinematic-core.js?v=323';
 // A bounded per-save fictional social feed. Only event/observation producers
 // may create NPC posts; profile names/handles derive from persistent resident IDs.
 export const LIMITS=Object.freeze({posts:36,photos:10,photoBytes:26000,mediaBytes:145000,comments:5,seen:120,follows:100,clips:8,clipFrames:14,clipActors:4});

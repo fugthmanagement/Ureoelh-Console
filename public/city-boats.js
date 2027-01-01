@@ -1,9 +1,9 @@
 // Bounded public recreational marina fleet, independent of road NPCs.
 import * as T from './vendor/three.module.js';
-import {G,panel,say,save,landHeight} from './city3d.js?v=322';
-import {createRecreationBoats} from './city-recreation-boats.js?v=322';
-import {travelRestricted} from './city-airport-core.js?v=322';
-import {BOAT_DOCKS,boatDock,boatState,waterDomain,hullClear,stepBoat,beginBoat,finishBoat} from './city-boat-core.js?v=322';
+import {G,panel,say,save,landHeight} from './city3d.js?v=323';
+import {createRecreationBoats} from './city-recreation-boats.js?v=323';
+import {travelRestricted} from './city-airport-core.js?v=323';
+import {BOAT_DOCKS,boatDock,boatState,waterDomain,hullClear,stepBoat,beginBoat,finishBoat} from './city-boat-core.js?v=323';
 const W=-.72,geometry=new T.BoxGeometry(1,1,1),materials=new Map();
 function box(g,color,x,y,z,w,h,d){if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.78}));const m=new T.Mesh(geometry,materials.get(color));m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m}
 function launch(d){const g=new T.Group(),a=d.land,b=d.berth,len=Math.abs(a.z-b.z);g.name=d.name+' dock';const sign=d.id==='aster-marina'?-1:Math.sign(b.z-a.z);

@@ -1,9 +1,9 @@
 // Persistent follow-up story missions. One real objective/carry state per
 // save. Story HUD text is independent from a player-set manual GPS waypoint.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,panel,say,save,person} from './city3d.js?v=322';
-import {CHAPTERS,SIDE,campaignState,unlocked,beginCampaign,collectCampaign,finishCampaign,chaptersFor} from './city-campaign-core.js?v=322';
-import {creditGameCash,rentTone,markModUse,noteCheatGrant} from './city-campaign-money.js?v=322';
+import {G,PLACES,panel,say,save,person} from './city3d.js?v=323';
+import {CHAPTERS,SIDE,campaignState,unlocked,beginCampaign,collectCampaign,finishCampaign,chaptersFor} from './city-campaign-core.js?v=323';
+import {creditGameCash,rentTone,markModUse,noteCheatGrant} from './city-campaign-money.js?v=323';
 const S=()=>G.s,near=(p,r=2.1)=>p&&Math.hypot(p.x-G.hero.position.x,p.z-G.hero.position.z)<r,distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const ROOM_LABELS={store:/checkout|counter|pay/i,phone:/electronic|phone|counter/i,hospital:/reception/i,courthouse:/court clerk|clerk/i};
 const areaNames={home:'the projects',courthouse:'the civic district'};

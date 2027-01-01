@@ -1,6 +1,6 @@
 // One fixed control layout: every button has its own slot, so nothing can sit on top of anything else.
-import {isFirearm} from './city-weapon-catalog.js?v=322';
-import {G} from './city3d.js?v=322';
+import {isFirearm} from './city-weapon-catalog.js?v=323';
+import {G} from './city3d.js?v=323';
 const $=id=>document.getElementById(id),acts=$('acts'),act=$('act'),run=$('run'),stick=$('stick'),drive=$('drive');
 const make=(id,text,parent)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;parent.append(b);return b};
 const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),manualAim=make('freeAimBtn','Aim',acts),jump=make('jumpBtn','Jump',acts),pitchUp=make('planeUpBtn','Nose up',acts),pitchDown=make('planeDownBtn','Nose down',acts),more=make('moreBtn','',document.body);
@@ -69,7 +69,7 @@ G.hooks.push(()=>{const on=G.playing&&!G.paused&&!G.pauseOverlayOpen&&!G.onlineP
  if((fighting&&G.action&&SOCIAL.test(G.action.label||''))||ride)G.action=null;
  side.hidden=!on||!G.sideAction||!(car||ride);side.textContent=G.sideAction?.label||'Pickup';
  const urgentPolice=G.policeAction&&(G.wanted>0||G.held||G.court?.cases.some(c=>c.actorId==='player'&&c.status==='warrant'));
- if(!car&&!ride)G.action=G.aircraftAction||G.storyAction||G.seasonAction||G.journalAction||G.campaignAction||G.contractAction||G.pickupAction||G.airportAction||G.ferryAction||G.boatAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.fixtureAction||G.floorAction||G.habitatAction||G.namedRoomAction||G.personalRoomAction||G.worldObjectAction||G.namedDoorAction||G.personalDoorAction||G.action||G.policeAction;
+ if(!car&&!ride)G.action=G.aircraftAction||G.storyAction||G.seasonAction||G.journalAction||G.campaignAction||G.contractAction||G.pickupAction||G.airportAction||G.ferryAction||G.boatAction||G.sideAction||(urgentPolice?G.policeAction:null)||G.jobBoardAction||G.fixtureAction||G.floorAction||G.habitatAction||G.namedRoomAction||G.personalRoomAction||G.basketballAction||G.worldObjectAction||G.namedDoorAction||G.personalDoorAction||G.action||G.policeAction;
  if(car&&!riding)G.action={label:'Gas',run(){}};
  if(!on||!fireAllowed()||!$('panel').hidden){held=null;clearStyle()}else if(held!==null&&!styleHeld)swing();
  atk.hidden=!on||!fireAllowed();atk.textContent=G.ride||G.range?.active?'Shoot':G.combatLabel||'Punch';

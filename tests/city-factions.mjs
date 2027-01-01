@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {assignAffiliation,factionState,factionTerritories,factionProfile,factionRelation,observeFaction,factionOpportunity,beginFactionIncident,resolveFactionIncident,advanceFactions} from '../public/city-affiliations-core.js';
+const save={},a=101,b=102;assignAffiliation(save,a,'lantern');assignAffiliation(save,b,'foundry');
+const x={a,b,factionA:'lantern',factionB:'foundry',scope:'city',zone:'eastside'};
+assert.equal(factionProfile(save,a).factionId,'lantern');
+assert.equal(factionProfile(save,a,{factionId:'maple'}).factionId,'maple');
+assert.equal(factionProfile(save,a,{},'police').factionId,null);
+assert.equal(factionTerritories(save).find(z=>z.id==='eastside').owner,'lantern');
+assert(!factionOpportunity(save,x));assert.equal(beginFactionIncident(save,x),null);
+assert(observeFaction(save,{...x,id:'a',kind:'friction'}));assert.equal(observeFaction(save,{...x,id:'a',kind:'friction'}),null);
+assert(!factionOpportunity(save,x));assert(observeFaction(save,{...x,id:'b',kind:'friction'}));assert(factionOpportunity(save,x));
+assert(!factionOpportunity(save,{...x,b:103}));assert(!factionOpportunity(save,{...x,scope:'custody:1'}));
+const event=beginFactionIncident(save,x);assert(event);assert(!beginFactionIncident(save,x));assert.equal(factionState(save).events.length,1);
+const clone=JSON.parse(JSON.stringify(save));assert.deepEqual(factionTerritories(clone),factionTerritories(save));assert.deepEqual(factionState(clone),factionState(save));
+assert(resolveFactionIncident(clone,event.id,'guard-separated'));assert.equal(resolveFactionIncident(clone,event.id),null);assert(!factionOpportunity(clone,x));assert(factionRelation(clone,'lantern','foundry').pressure<4);
+advanceFactions(clone,60);advanceFactions(clone,60);advanceFactions(clone,60);advanceFactions(clone,60);assert(!factionOpportunity(clone,x));
+const custody={...x,scope:'custody:unit:yard'};observeFaction(clone,{...custody,id:'c',kind:'friction'});observeFaction(clone,{...custody,id:'d',kind:'friction'});assert.equal(beginFactionIncident(clone,custody).kind,'custody-disturbance');
+console.log('PASS faction identity, seeded/dynamic territories, cross-scope evidence, unique interactions, persistent incident cooldown, custody disturbance');

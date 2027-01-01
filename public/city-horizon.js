@@ -1,6 +1,6 @@
 // Visual-only coarse county geometry. No additional colliders, AI or actors.
 import * as T from './vendor/three.module.js';
-import {horizonHeight,biomeAt,BIOME_COLORS,features,terrainRoadStrip,terrainSurfacePolygon} from './city-county-terrain-core.js?v=322';
+import {horizonHeight,biomeAt,BIOME_COLORS,features,terrainRoadStrip,terrainSurfacePolygon} from './city-county-terrain-core.js?v=323';
 const colors=new Map(Object.entries(BIOME_COLORS).map(([k,v])=>[k,new T.Color(v)]));
 const groundMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),roadMat=new T.MeshLambertMaterial({color:'#626968',side:T.DoubleSide}),plane=new T.PlaneGeometry(1,1);
 let treeMat=null;

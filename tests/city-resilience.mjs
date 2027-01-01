@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {performanceGovernor,QUALITY_TIERS,shouldShowAvatar} from '../public/city-resilience-core.js?v=322';
+import {performanceGovernor,QUALITY_TIERS,shouldShowAvatar} from '../public/city-resilience-core.js?v=323';
 const g=performanceGovernor();
 for(let i=0;i<32;i++)g.sample(80);assert.equal(g.level,3);assert.ok(g.limits.props<QUALITY_TIERS[0].props&&g.limits.outdoor>75);
 for(let i=0;i<250;i++)g.sample(90,{active:false});assert.equal(g.level,3);

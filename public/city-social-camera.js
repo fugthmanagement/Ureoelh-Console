@@ -1,7 +1,7 @@
 // Local, bounded render-target camera. No native camera, network upload,
 // remote scene rebuild, or manipulation of the player's actual gameplay camera.
 import * as T from './vendor/three.module.js';
-import {LIMITS} from './city-social-core.js?v=322';
+import {LIMITS} from './city-social-core.js?v=323';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),WIDTH=320,HEIGHT=180;
 export function createSocialCamera(G){const cam=new T.PerspectiveCamera(65,WIDTH/HEIGHT,.055,105),pixels=new Uint8Array(WIDTH*HEIGHT*4),target=new T.WebGLRenderTarget(WIDTH,HEIGHT,{depthBuffer:true,stencilBuffer:false});target.texture.colorSpace=T.SRGBColorSpace;let busy=false;
  const cv=document.createElement('canvas');cv.width=WIDTH;cv.height=HEIGHT;const ctx=cv.getContext('2d',{alpha:false}),image=ctx.createImageData(WIDTH,HEIGHT);

@@ -1,9 +1,9 @@
 // Cardinal law queue: observation -> report -> finite available patrol -> travel -> arrival -> outcome.
 // Persistent plain records; the live meshes are resolved by stable roster/vehicle IDs, never saved.
-import {G,say,save} from './city3d.js?v=322';
-import {cops} from './city-cars.js?v=322';
-import './city-police-evidence.js?v=322';
-import {caseStore,caseSync,reviewCases,attachPublicRumor} from './city-law-cases.js?v=322';
+import {G,say,save} from './city3d.js?v=323';
+import {cops} from './city-cars.js?v=323';
+import './city-police-evidence.js?v=323';
+import {caseStore,caseSync,reviewCases,attachPublicRumor} from './city-law-cases.js?v=323';
 const E=globalThis.CityPoliceEvidence;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=()=>(G.car?.g||G.ride?.g||G.hero).position;
 const active=n=>!!n?.g?.parent&&n.g.visible!==false&&!n.down&&!(n.out&&n.footAgent?.down>0);
