@@ -1,7 +1,7 @@
 // Fictional road classes for the existing Ashen County graph, with no new
 // coordinates or save-key changes. Out-of-town highway intersections are
 // yield/merge reservations, not signal-controlled pedestrian streets.
-import {townAt} from './city-county-towns-core.js?v=323';
+import {townAt} from './city-county-towns-core.js?v=324';
 export const ashenPoint=p=>!!p&&Number.isFinite(p.x+p.z)&&p.x>=-1558&&p.x<=418&&p.z<-742&&p.z>=-1650;
 const close=(v,refs)=>refs.some(n=>Math.abs(v-n)<.12);
 const mainX=[-374,-110,154,330],mainZ=[-825,-1060,-1420,-1580];

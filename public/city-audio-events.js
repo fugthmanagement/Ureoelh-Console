@@ -1,6 +1,6 @@
 // Shared fictional game Foley router. Material tags are cosmetic sound categories,
 // not real-world weapon behavior, physics, penetration or damage rules.
-import {tileAt,features} from './city-county-terrain-core.js?v=323';
+import {tileAt,features} from './city-county-terrain-core.js?v=324';
 export const SHOT_SOUNDS=Object.freeze({Pistol:'shot-pistol',Revolver:'shot-revolver',Uzi:'shot-compact',SMG:'shot-smg',Shotgun:'shot-shotgun',Carbine:'shot-carbine',Sniper:'shot-precision',LMG:'shot-support'});
 export const IMPACT_SOUNDS=Object.freeze({metal:'impact-metal',wood:'impact-wood',stone:'impact-stone',glass:'impact-glass',earth:'impact-earth',soft:'impact-soft',plastic:'impact-plastic'});
 const valid=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.z),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -20,7 +20,7 @@ export function chooseSound(G,kind='ui',detail='',position=null){const p=valid(p
  else if(kind==='impact'){const material=typeof detail==='string'?detail:detail?.material;file=IMPACT_SOUNDS[material]||IMPACT_SOUNDS[worldMaterial(G,p)]||'impact-stone';range=42;level=clamp(.10+(Number(detail?.force)||0)*.005,.11,.20)}
  else if(kind==='collision'){const force=Number(detail?.force)||0,material=detail?.material||'metal';file=material==='earth'?'collision-earth':material==='stone'?'collision-stone':force<4.5?'collision-light':'collision-crunch';range=70;level=clamp(.08+force*.009,.10,.25);fallback='tyre'}
  else if(kind==='door'){const m=typeof detail==='string'&&detail?materialTag(detail):worldMaterial(G,p);file=m==='metal'?'door-metal':'door-wood';fallback='door';range=26;level=.12}
- else if(kind==='step'){const options=typeof detail==='object'&&detail?detail:{surface:detail},surface=options.surface||groundSurface(G,p),stem=['grass','gravel','wood','water','sand','stone'].includes(surface)?'step-'+surface:'footstep';file=stem+(options.foot===1?'-alt':'');fallback=stem;range=options.npc?7.5:12;level=options.npc?.027:options.sprint?.071:.048;rate=.96+Math.random()*.085}
+ else if(kind==='step'){const options=typeof detail==='object'&&detail?detail:{surface:detail},surface=options.surface||groundSurface(G,p),stem=['grass','gravel','wood','water','sand','stone'].includes(surface)?'step-'+surface:'footstep',run=options.sprint&&['stone','sand'].includes(surface)?stem+'-run':stem;file=run+(options.foot===1?'-alt':'');fallback=stem;range=options.npc?7.5:12;level=options.npc?.022:options.sprint?.065:.040;rate=.95+Math.random()*.10}
  else if(kind==='punch'||kind==='conversation'){range=12;level=kind==='conversation'?.055:.09}
  else if(kind==='burst'){range=115;level=.25}
  else if(kind==='horn'){range=60;level=.15}

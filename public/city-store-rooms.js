@@ -1,10 +1,10 @@
 // Physical, streamed interior areas and their shared fictional object actions.
-import {installStockWork} from './city-stock-work.js?v=323';
+import {installStockWork} from './city-stock-work.js?v=324';
 import * as T from './vendor/three.module.js';
-import {transform} from './city-entrances.js?v=323';
-import {G,say,panel,save} from './city3d.js?v=323';
-import {fitCityProp} from './city-models.js?v=323';
-import './city-store-plan.js?v=323';
+import {transform} from './city-entrances.js?v=324';
+import {G,say,panel,save} from './city3d.js?v=324';
+import {fitCityProp} from './city-models.js?v=324';
+import './city-store-plan.js?v=324';
 const P=globalThis.CityStorePlan,geo=new T.BoxGeometry(1,1,1),mats=new Map(),active=new Map();
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
 function box(g,c,x,y,z,w,h,d){if(w<=.015||d<=.015||h<=.015)return null;const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m}
@@ -15,7 +15,7 @@ function worldDoor(room,d){if(!d)return null;const p=room.g.position,sx=room.g.s
 export function doorsFor(room){return (room.shopDoors||[]).map(d=>worldDoor(room,d))}
 export function doorBlocks(room,x,z,r){return doorsFor(room).some(d=>!d.open&&(d.axis==='z'?Math.abs(z-d.z)<d.w/2+r&&Math.abs(x-d.x)<.12+r:Math.abs(x-d.x)<d.w/2+r&&Math.abs(z-d.z)<.12+r))}
 export function rearDoor(room){return worldDoor(room,(room.shopDoors||[]).find(d=>d.rear))}
-function openDoor(room,d,actor=G.hero){if(!d||!room.g.parent||!actor?.position)return false;d.open=true;d.hold=3.8;active.set(d,{room,actor,t:d.angle||0});G.poseH7?.(actor,'push-right',.75,.38);G.cityAudio?.sfx('door','',actor.position);G.events?.emit?.('habitat-door',{buildingId:room.id,doorId:d.id,actorId:actor.userData?.residentId??actor.id,variant:'shop-room'});return true}
+function openDoor(room,d,actor=G.hero){if(!d||(!room.g.parent&&!room.g.userData.cityDormantRoom)||!actor?.position)return false;d.open=true;d.hold=3.8;active.set(d,{room,actor,t:d.angle||0});G.poseH7?.(actor,'push-right',.75,.38);G.cityAudio?.sfx('door','',actor.position);G.events?.emit?.('habitat-door',{buildingId:room.id,doorId:d.id,actorId:actor.userData?.residentId??actor.id,variant:'shop-room'});return true}
 export function detach(room){for(const d of room?.shopDoors||[])active.delete(d)}
 function makeDoor(room,d,rear=false){const g=room.g,hinge=new T.Group();hinge.position.set(d.x-d.width/2+.045,0,d.z+.018);g.add(hinge);
  box(hinge,rear?'#526773':'#887a69',d.width/2-.045,1.13,0,d.width-.08,2.26,.13);box(hinge,'#cdb681',d.width-.19,1.08,.09,.12,.08,.06);box(hinge,'#cdb681',d.width-.19,1.08,-.09,.12,.08,.06);

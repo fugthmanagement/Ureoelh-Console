@@ -1,6 +1,6 @@
 // One fixed control layout: every button has its own slot, so nothing can sit on top of anything else.
-import {isFirearm} from './city-weapon-catalog.js?v=323';
-import {G} from './city3d.js?v=323';
+import {isFirearm} from './city-weapon-catalog.js?v=324';
+import {G} from './city3d.js?v=324';
 const $=id=>document.getElementById(id),acts=$('acts'),act=$('act'),run=$('run'),stick=$('stick'),drive=$('drive');
 const make=(id,text,parent)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;parent.append(b);return b};
 const atk=make('atkBtn','Punch',acts),auto=make('autoBtn','Auto',acts),side=make('sideActionBtn','Pickup',acts),manualAim=make('freeAimBtn','Aim',acts),jump=make('jumpBtn','Jump',acts),pitchUp=make('planeUpBtn','Nose up',acts),pitchDown=make('planeDownBtn','Nose down',acts),more=make('moreBtn','',document.body);
@@ -26,8 +26,9 @@ body{--city-ctl:clamp(40px,min(12.7vw,14vh),60px);--city-gap:5px}#acts{grid-temp
 #say{top:56px!important;max-width:38vw;pointer-events:none}
 @media(max-width:560px) and (orientation:portrait){#say{top:205px!important;width:min(300px,76vw);max-width:76vw}}
 #stick[hidden],#drive[hidden],#acts>button[hidden],#tray[hidden]{display:none!important}
-#stick{width:clamp(84px,29vw,120px);height:clamp(84px,29vw,120px);left:10px;bottom:14px} #stick i{left:calc(50% - 20px);top:calc(50% - 20px)}
+#stick{touch-action:none;overscroll-behavior:none;width:clamp(84px,29vw,120px);height:clamp(84px,29vw,120px);left:10px;bottom:14px} #stick i{left:calc(50% - 20px);top:calc(50% - 20px)}
 #drive{gap:6px;left:10px}#drive button{width:var(--city-ctl);height:var(--city-ctl);touch-action:none}
+#run.run-held{background:#1b705bea!important;border-color:#c1ffe1!important;box-shadow:0 0 0 2px #87e4b577 inset}#run.run-held:active{transform:none!important}
 #planeHud{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#142333ed;border:1px solid #9be9ff;border-radius:8px;padding:7px 10px;text-align:center;font-weight:800;font-size:12px;color:#e5faff;z-index:4;pointer-events:none;max-width:38vw}#planeHud[hidden]{display:none!important}@media(orientation:portrait){#planeHud{top:178px;max-width:85vw}}`;
 document.head.append(css);
 /* utility buttons live in one tray instead of floating over the game */
@@ -61,7 +62,7 @@ const SOCIAL=/^(Talk|Holler|Rob \/ hostage|Take hostage|Neighbor|Pet |Ride$|Taxi
 let lastHp=100;
 G.hooks.push(()=>{const on=G.playing&&!G.paused&&!G.pauseOverlayOpen&&!G.onlinePanelOpen&&!G.minigameActive&&$('panel').hidden&&!G.airport?.tripActive&&!G.ferry?.tripActive&&!G.boats?.active&&!G.cinematicInputLocked?.()&&!G.wheelOpen&&!G.phoneOpen&&!G.heroDown&&!G.carjack?.active,h=G.hero.position,car=G.car,ride=G.ride,trip=G.rideApp?.trip,riding=!!ride||!!car&&trip?.c===car;
  if(stick.style.right&&stick.style.right!=='auto'){drive.style.left='auto';drive.style.right='10px'}else{drive.style.right='auto';drive.style.left='10px'}
- const pilot=G.aircraft?.active;flightHud.hidden=!pilot||!G.playing||G.paused||G.pauseOverlayOpen||G.onlinePanelOpen||G.cinematicInputLocked?.();pitchUp.hidden=pitchDown.hidden=true;jump.hidden=true;
+ const pilot=G.aircraft?.active,runLit=on&&!car&&!ride&&!pilot&&G.isRunning?.();run.classList.toggle('run-held',!!runLit);run.setAttribute('aria-pressed',String(!!runLit));flightHud.hidden=!pilot||!G.playing||G.paused||G.pauseOverlayOpen||G.onlinePanelOpen||G.cinematicInputLocked?.();pitchUp.hidden=pitchDown.hidden=true;jump.hidden=true;
  if(pilot){held=null;clearStyle();const allowed=on&&!G.heroDown;G.action=null;G.sideAction=null;stick.hidden=true;drive.hidden=!allowed;act.hidden=run.hidden=pitchUp.hidden=pitchDown.hidden=!allowed;act.textContent='Throttle';run.textContent='Brake';$('exitBtn').hidden=!allowed;$('exitBtn').textContent='Land / exit';atk.hidden=manualAim.hidden=auto.hidden=side.hidden=more.hidden=true;tray.hidden=true;for(const id of ['itemsWheelBtn','sellBtn','diveBtn','cannonBtn','weaponBtn','robBtn','aimBtn','citySirenBtn','cityCoverBtn'])if($(id))$(id).hidden=true;const q=pilot.state;flightHud.textContent=(q.airborne?'AIRBORNE':'GROUND')+' · '+Math.round(q.speed*3.6)+' km/h · '+Math.max(0,Math.round(q.y-(G.landHeight?.(q.x,q.z)||0)))+' m'+(!q.airborne?' · Hold Nose up to lift off':'');if(!allowed)G.aircraft.reset();return}
  if(G.boats?.active){G.action={label:'Throttle',run(){}};const onBoat=G.playing&&!G.paused&&!G.pauseOverlayOpen&&!G.onlinePanelOpen&&$('panel').hidden&&!G.cinematicInputLocked?.()&&!G.phoneOpen&&!G.wheelOpen&&!G.heroDown;act.hidden=!onBoat;run.hidden=!onBoat;act.textContent='Throttle';run.textContent='Brake / reverse';drive.hidden=!onBoat;stick.hidden=true;atk.hidden=manualAim.hidden=auto.hidden=side.hidden=more.hidden=true;tray.hidden=true;$('exitBtn').hidden=!onBoat;$('exitBtn').textContent='Dock / exit';for(const id of ['itemsWheelBtn','sellBtn','diveBtn','cannonBtn','weaponBtn','robBtn','aimBtn','cityCoverBtn'])if($(id))$(id).hidden=true;return}run.textContent=car?'Brake':G.isRunning?.()?'Running':'Run';const hp=G.s.hp??100;if(hp<lastHp)G.combatUntil=performance.now()+5000;lastHp=hp;
  const fighting=performance.now()<(G.combatUntil||0)||(G.people||[]).some(n=>n.angry&&!n.down&&n.g.position.distanceTo(h)<14);

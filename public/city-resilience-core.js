@@ -9,10 +9,10 @@ export const QUALITY_TIERS=Object.freeze([
 ]);
 export function performanceGovernor(){
  let level=0,poor=0,good=0,average=0;
- return {sample(ms,{active=true,cap=60}={}){if(!active||!Number.isFinite(ms)||ms<=0||ms>1000){poor=good=0;return level}
- const target=1000/Math.max(15,Math.min(60,cap));average=average?average*.87+Math.min(250,ms)*.13:ms;
- if(average>target*1.65){poor++;good=0}else if(average<target*1.12){good++;poor=Math.max(0,poor-1)}else{good=Math.max(0,good-1);poor=Math.max(0,poor-1)}
- if(poor>=8&&level<QUALITY_TIERS.length-1){level++;poor=good=0}
+ return {sample(ms,{active=true,cap=60}={}){if(!active||!Number.isFinite(ms)||ms<=0){poor=good=0;return level}
+ const target=1000/Math.max(15,Math.min(60,cap));average=average?average*.87+Math.min(250,ms)*.13:Math.min(250,ms);
+ if(average>target*1.45){poor+=ms>target*4?3:1;good=0}else if(average<target*1.12){good++;poor=Math.max(0,poor-1)}else{good=Math.max(0,good-1);poor=Math.max(0,poor-1)}
+ if(poor>=6&&level<QUALITY_TIERS.length-1){level++;poor=good=0}
  else if(good>=120&&level>0){level--;poor=good=0}
  return level},
  reset(){level=poor=good=average=0},get level(){return level},get average(){return average},get limits(){return QUALITY_TIERS[level]}}

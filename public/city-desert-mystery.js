@@ -1,7 +1,7 @@
 // Original fictional roadside character. His theories are opinions, never
 // evidence or factual claims about the real world. Public news is read-only.
 import * as T from './vendor/three.module.js';
-import {STORY_RELEASE_DATE} from './city-calendar.js?v=323';
+import {STORY_RELEASE_DATE} from './city-calendar.js?v=324';
 const SITE=Object.freeze({x:-562,z:-880,county:'ashen',name:'Weather Listener’s roadside camp'}),KEY='desert-mystery',near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function installDesertMystery({G,solids,person,walk,move,say,panel,save}){
  let actor=null,art=null,journalMesh=null,lastSave=null,scan=0,journalTick=0;const cube=new T.BoxGeometry(1,1,1),mats=new Map(),ground=(x,z)=>G.landHeight?.(x,z)||0;

@@ -2,8 +2,8 @@
 // terrain tree, twenty-four-millimetre flying bees, and a shared positional
 // sound source. Draws are instanced and all geometry is shared across updates.
 import * as T from './vendor/three.module.js';
-import {features,tileAt} from './city-county-terrain-core.js?v=323';
-import {BEE_COUNT,BEE_LENGTH} from './city-wildlife-core.js?v=323';
+import {features,tileAt} from './city-county-terrain-core.js?v=324';
+import {BEE_COUNT,BEE_LENGTH} from './city-wildlife-core.js?v=324';
 const bulb=new T.SphereGeometry(1,8,6),wing=new T.SphereGeometry(1,5,3),entry=new T.SphereGeometry(1,8,5);
 const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.9}),wax=mat('#c99b46'),ridge=mat('#ac8134'),dark=mat('#34250c'),yellow=mat('#d8ac2e'),air=new T.MeshStandardMaterial({color:'#bfced2',roughness:.45,transparent:true,opacity:.72,depthWrite:false});
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

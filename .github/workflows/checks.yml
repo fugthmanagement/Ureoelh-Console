@@ -146,3 +146,5 @@ jobs:
       - run: node tests/city-factions.mjs
 
       - run: node tests/city-basketball.mjs
+
+      - run: node tests/city-render-performance.mjs

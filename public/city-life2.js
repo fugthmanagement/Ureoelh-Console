@@ -1,17 +1,17 @@
-import './city-ground-rail.js?v=323';
+import './city-ground-rail.js?v=324';
 // Dogs with owners, the pet shop and your own pets, the elevated train, and real swimming and diving.
 import * as T from './vendor/three.module.js';
-import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=323';
+import {G,solids,rooms,move,say,save,panel} from './city3d.js?v=324';
 import * as MK from './model-kit.js?v=4';
 import {createCrew} from './crew.js?v=3';
-import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=323';
-import {mountAnimalArt} from './city-animal-art.js?v=323';
-import {installWildlife} from './city-wildlife.js?v=323';
-import {installAnimalStruggle} from './city-animal-struggle.js?v=323';
+import {idleDefense,observeDefense,advanceDefense,stopDefense} from './city-pet-defense.js?v=324';
+import {mountAnimalArt} from './city-animal-art.js?v=324';
+import {installWildlife} from './city-wildlife.js?v=324';
+import {installAnimalStruggle} from './city-animal-struggle.js?v=324';
 const HALF=166,S=()=>G.s,mats={},unit=new T.BoxGeometry(1,1,1);
 const bx=(p,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(unit,mats[c]||=new T.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m};
 /* ---- animals ---- */
-const KIND={shepherd:{name:'German Shepherd',model:'animals/guardian-dog-lite',h:.85,price:150,dog:1,c:'#8a5a2a'},pug:{name:'Pug',model:'post/characters-pug',h:.43,price:90,dog:1,c:'#d9b98a'},snake:{name:'Snake',model:'enemies/snake',h:.85,price:60,c:'#3f7a3a'},frog:{name:'Frog',model:'enemies/frog',h:.13,price:25,c:'#4caf50'}};
+const KIND={shepherd:{name:'German Shepherd',model:'animals/guardian-dog-world',h:.85,price:150,dog:1,c:'#8a5a2a'},pug:{name:'Pug',model:'post/characters-pug',h:.43,price:90,dog:1,c:'#d9b98a'},snake:{name:'Snake',model:'enemies/snake',h:.85,price:60,c:'#3f7a3a'},frog:{name:'Frog',model:'enemies/frog',h:.13,price:25,c:'#4caf50'}};
 function animal(k,parent=G.scene){const a=KIND[k],g=new T.Group();parent.add(g);g.name=a.name;mountAnimalArt(g,{model:a.model,size:a.h,axis:a.dog?'height':'length',color:a.c});g.userData.kind=k;if(a.dog)g.userData.petDefense=idleDefense();return g}
 const tickAnim=(g,dt)=>g.userData.skin?.update(dt);
 let strays=null,mine=null;

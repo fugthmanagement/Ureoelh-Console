@@ -1,7 +1,7 @@
 // GTA-style full screen map: pauses the game, drag to pan, pinch or +/- to zoom, tap to set or remove waypoints.
-import {COUNTY_MAP_COLORS} from './city-county-towns-core.js?v=323';
-import {BIOME_COLORS} from './city-county-terrain-core.js?v=323';
-import {G,PLACES,say,save} from './city3d.js?v=323';
+import {COUNTY_MAP_COLORS} from './city-county-towns-core.js?v=324';
+import {BIOME_COLORS} from './city-county-terrain-core.js?v=324';
+import {G,PLACES,say,save} from './city3d.js?v=324';
 const HALF=166,ICON={prison:'▣',phone:'▯',clothes:'♧',store:'▤',dice:'◆',cards:'♠',court:'§',home:'⌂',guns:'A',hospital:'✚',chop:'⚒',diner:'●'};
 const TYPES={grocery:['Groceries','G','#7cde93'],market:['Market','M','#6cdbbb'],convenience:['Convenience','C','#86e4ba'],liquor:['Liquor','L','#f2b778'],restaurant:['Food','F','#ffc27c'],cafe:['Coffee','☕','#ddaa80'],clothing:['Clothing','T','#f4a4df'],electronics:['Electronics','E','#82ddeb'],bank:['Bank','$','#f6d986'],repair:['Auto service','R','#b8dc91'],guns:['Equipment','A','#f89c77'],gun:['Equipment','A','#f89c77'],clinic:['Health','+','#ff9aa9'],pharmacy:['Pharmacy','✚','#a9dfe8'],office:['Office','O','#a6b5cb'],bookstore:['Books','B','#a3adff'],hardware:['Hardware','H','#e0c393'],hotel:['Hotel','H','#c8b5ff'],gym:['Fitness','I','#faba89'],gallery:['Gallery','◇','#c4bcfb'],beach:['Beach','≈','#8cd9db'],pawn:['Pawn shop','P','#ffc38e'],salon:['Hair salon','S','#f2b3d8']};
 const styleFor=b=>{const shared=G.cityMapMarkers?.styleFor?.(b);if(shared)return shared;const type=b.businessType||b.mapCategory,v=TYPES[type]||[b.category||'Local business',b.icon&&b.icon!=='·'?b.icon:'•',b.color||'#c7d5d9'];return{key:type||'place',label:v[0],icon:v[1],color:v[2]}};

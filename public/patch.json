@@ -1,8 +1,11 @@
 {
-  "patch": "35.3",
-  "updated": "2027-01-01T14:19:27.600252Z",
+  "patch": "35.4",
+  "updated": "2027-01-01T14:29:15.078501Z",
   "branch": "main",
   "notes": [
+    "Maverick City 35.4: adaptive weighted render budget, optional live performance overlay, player-centered detail, instanced distant actor/vehicle/facade proxies and locally batched crosswalks; sealed interiors and inactive prison/court geometry detached.",
+    "Recorded CC0 footsteps and police siren loops replace procedural effects; duplicate legacy footsteps removed. Separate surface and sprint recordings follow real movement cadence.",
+    "Independent hold-to-run touch, responsive acceleration/turning, articulated walking and sprinting with distinct arm swing and torso lean; preserves contextual poses.",
     "Maverick City 35.3: four reusable generated correctional campuses (Maverick, Verdant, Ashen and Lantern Key), separate residential wings and divided yards, cafeteria services, region-aware intake, short local booking and 1–14 in-game-day serious custody.",
     "Persistent inmate identities and scheduled meals/showers/exercise, visible bed rest and time passing, tagged GOAP workout objects, guards, staged iron stair transitions and one active streamed interior. Saved sentence, release and medical recovery remain regional.",
     "Persistent faction identities, colored territory map toggle, local pressure and observation-gated disputes, bounded nonlethal scuffles and guard interventions across the same fictional custody membership; authored story remains intact.",
@@ -423,9 +426,12 @@
       ]
     },
     "citybreakout": {
-      "version": 30,
-      "updated": "2027-01-01T14:19:27.600252Z",
+      "version": 31,
+      "updated": "2027-01-01T14:29:15.078501Z",
       "notes": [
+        "Maverick City 35.4: adaptive weighted render budget, optional live performance overlay, player-centered detail, instanced distant actor/vehicle/facade proxies and locally batched crosswalks; sealed interiors and inactive prison/court geometry detached.",
+        "Recorded CC0 footsteps and police siren loops replace procedural effects; duplicate legacy footsteps removed. Separate surface and sprint recordings follow real movement cadence.",
+        "Independent hold-to-run touch, responsive acceleration/turning, articulated walking and sprinting with distinct arm swing and torso lean; preserves contextual poses.",
         "Maverick City 35.3: four reusable generated correctional campuses (Maverick, Verdant, Ashen and Lantern Key), separate residential wings and divided yards, cafeteria services, region-aware intake, short local booking and 1–14 in-game-day serious custody.",
         "Persistent inmate identities and scheduled meals/showers/exercise, visible bed rest and time passing, tagged GOAP workout objects, guards, staged iron stair transitions and one active streamed interior. Saved sentence, release and medical recovery remain regional.",
         "Persistent faction identities, colored territory map toggle, local pressure and observation-gated disputes, bounded nonlethal scuffles and guard interventions across the same fictional custody membership; authored story remains intact.",

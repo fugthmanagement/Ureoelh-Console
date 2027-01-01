@@ -1,11 +1,11 @@
 // Separate explicit smartphone radio and locally bundled CC0 game sound effects.
-import {G,say,save} from './city3d.js?v=323';
-import './city-devices.js?v=323';
-import {installVehicleRadio} from './city-vehicle-radio.js?v=323';
-import {installWorldActivity} from './city-world-activity.js?v=323';
-import {createActivityAudio} from './city-world-activity-core.js?v=323';
-import {chooseSound,fixtureSound,groundSurface} from './city-audio-events.js?v=323';
-import {createWorldSfx,worldSoundPlan,distanceGain,spatialPan} from './city-sfx.js?v=323';
+import {G,say,save} from './city3d.js?v=324';
+import './city-devices.js?v=324';
+import {installVehicleRadio} from './city-vehicle-radio.js?v=324';
+import {installWorldActivity} from './city-world-activity.js?v=324';
+import {createActivityAudio} from './city-world-activity-core.js?v=324';
+import {chooseSound,fixtureSound,groundSurface} from './city-audio-events.js?v=324';
+import {createWorldSfx,worldSoundPlan,distanceGain,spatialPan} from './city-sfx.js?v=324';
 const BASE='./audio/maverick-city/',CACHE='maverick-city-radio-v1',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let sceneMode='menu',tracks=[],index=0,unlocked=false,musicRequested=false,ctx=null,master=null,sfxGain=null,loading=false,lastMaster=-1,lastSfx=-1;
 const audio=new Audio();audio.preload='none';audio.loop=false;audio.volume=.7;
@@ -108,8 +108,8 @@ function stride(g,p,dt,npc=false){
  const moving=g.h7?.moving!==false&&d>dt*.08,ground=G.landHeight?.(p.x,p.z);
  if(!moving||d>Math.max(2.1,dt*13)||dy>.65||(!npc&&(G.heroJumping||G.heroMotion?.airborne||G.aircraft?.active))||delta<-.1||delta>Math.PI*1.4){m.travel=0;m.silent+=dt;return}
  if(!G.interiorContext?.(p)&&Number.isFinite(ground)&&Math.abs(pos.y-ground)>.34){m.travel=0;return}
- m.silent=0;m.travel+=d;const sprint=d/Math.max(dt,.016)>4.7;
- if(m.elapsed<(sprint?.23:.34)||m.travel<(sprint?.55:.40))return;
+ m.silent=0;m.travel+=d;const sprint=npc?d/Math.max(dt,.016)>4.7:(G.heroMotion?.speed??0)>4.7&&!!G.isRunning?.();
+ if(m.elapsed<(sprint?.27:.42)||m.travel<(sprint?.55:.40))return;
  if(!footCross&&Number.isFinite(phase)&&m.travel<(sprint?1.65:1.15))return;
  m.foot^=1;m.elapsed=0;m.travel=0;G.cityAudio.sfx('step',{surface:groundSurface(G,p),foot:m.foot,npc,sprint},p)
 }

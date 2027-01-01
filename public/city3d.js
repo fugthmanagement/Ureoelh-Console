@@ -1,17 +1,18 @@
-import {createHeartbeatWatchdog,makeSafeCheckpoint,createRecoveryStore} from './city-watchdog-core.js?v=323';
-import {createFrameHealth,orphanedSimulation,createWorldTimers} from './city-frame-health.js?v=323';
+import {createHeartbeatWatchdog,makeSafeCheckpoint,createRecoveryStore} from './city-watchdog-core.js?v=324';
+import {createFrameHealth,orphanedSimulation,createWorldTimers} from './city-frame-health.js?v=324';
 import * as T from './vendor/three.module.js';
-import {inExpansion,inWorld,heightAt,shoreAt,MAP_BOUNDS} from './city-county-terrain-core.js?v=323';
-import {createCountyTerrain} from './city-county-terrain.js?v=323';
-import {createCityPanels} from './city-question-ui.js?v=323';
-import {chooseShot,transitionShot,segmentClear} from './city-cinematic-core.js?v=323';
-import {performanceGovernor,shouldShowAvatar} from './city-resilience-core.js?v=323';
-import {chunkVisualState,exteriorVisualLimits,facadeVisualTier,headingCos} from './city-lod-core.js?v=323';
-import {installDistantHouses} from './city-distant-houses.js?v=323';
-import {createCalendar,advanceClock,migrateCalendarState} from './city-calendar.js?v=323';
-import {createCitySlots} from './city-save.js?v=323';
+import {inExpansion,inWorld,heightAt,shoreAt,MAP_BOUNDS} from './city-county-terrain-core.js?v=324';
+import {createCountyTerrain} from './city-county-terrain.js?v=324';
+import {createCityPanels} from './city-question-ui.js?v=324';
+import {chooseShot,transitionShot,segmentClear} from './city-cinematic-core.js?v=324';
+import {installVisualBudget,createFrameProfiler} from './city-render-performance.js?v=324';
+import {performanceGovernor,shouldShowAvatar} from './city-resilience-core.js?v=324';
+import {chunkVisualState,exteriorVisualLimits,facadeVisualTier,headingCos} from './city-lod-core.js?v=324';
+import {installDistantHouses} from './city-distant-houses.js?v=324';
+import {createCalendar,advanceClock,migrateCalendarState} from './city-calendar.js?v=324';
+import {createCitySlots} from './city-save.js?v=324';
 import {startScreen} from './game-start.js?v=6';
-import {makeH7,walkH7,tickH7,styleH7,poseH7,H7_HAIR_STYLES} from './city-h7.js?v=323';
+import {makeH7,walkH7,tickH7,styleH7,poseH7,H7_HAIR_STYLES} from './city-h7.js?v=324';
 await window.MaverickLoading?.beforeWorld?.();
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const ONLINE_PAGE=new URLSearchParams(location.search).get('online')==='1',KEY=ONLINE_PAGE?'ureoelh-citybreakout3d-online':'ureoelh-citybreakout3d',renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.prepend(renderer.domElement);
@@ -175,11 +176,20 @@ export function panel(title,text,choices){return cityPanels.panel(title,text,cho
 export function question(title,text,choices,options={}){return cityPanels.question(title,text,choices,options)}
 G.question=question;
 
-let yaw=0,run=false,runPointer=null;const heroMotion={vx:0,vz:0,speed:0,phase:0,lastX:null,lastZ:null,lastY:null,idle:0,jumpV:0,jumpOffset:0,groundY:0,airborne:false};G.heroMotion=heroMotion;const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));function clearHeroMotion(){if(heroMotion.airborne&&Math.abs(hero.position.y-(heroMotion.groundY+heroMotion.jumpOffset))<.6)hero.position.y=heroMotion.groundY;Object.assign(heroMotion,{vx:0,vz:0,speed:0,lastX:null,lastZ:null,lastY:null,idle:0,jumpV:0,jumpOffset:0,airborne:false});if(hero.h7){hero.h7.moving=false;hero.h7.gaitBlend=0}}const joy={x:0,y:0},keys={};G.joy=joy;G.keys=keys;G.blocked=blocked;let stickId=null,look=null;
+let yaw=0,run=false,runPointer=null;const runTouches=new Set();const heroMotion={vx:0,vz:0,speed:0,phase:0,lastX:null,lastZ:null,lastY:null,idle:0,jumpV:0,jumpOffset:0,groundY:0,airborne:false,sprintBlend:0,turnRate:0,heading:null,lastHeading:null,travel:0,simTime:0};G.heroMotion=heroMotion;const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));function clearHeroMotion(){if(heroMotion.airborne&&Math.abs(hero.position.y-(heroMotion.groundY+heroMotion.jumpOffset))<.6)hero.position.y=heroMotion.groundY;Object.assign(heroMotion,{vx:0,vz:0,speed:0,lastX:null,lastZ:null,lastY:null,idle:0,jumpV:0,jumpOffset:0,airborne:false,sprintBlend:0,turnRate:0,heading:null,lastHeading:null});if(hero.h7){hero.h7.moving=false;hero.h7.gaitBlend=0}}const joy={x:0,y:0},keys={};G.joy=joy;G.keys=keys;G.blocked=blocked;let stickId=null,stickTouch=null,look=null;
 const stick=$('stick'),knob=stick.firstElementChild,drag=e=>{const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width*.42),y=(e.clientY-r.top-r.height/2)/(r.height*.42);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;knob.style.transform=`translate(${x*40}px,${y*40}px)`};
-function resetStick(){const id=stickId;stickId=null;if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id);joy.x=joy.y=0;knob.style.transform=''}
-G.resetMovement=()=>{resetStick();run=false;runPointer=null;G.aircraft?.reset?.();for(const k of Object.keys(keys))keys[k]=0;clearHeroMotion();G.resetLookInput?.();G.resetVehicleInput?.()};
-stick.onpointerdown=e=>{if(stick.hidden||G.aircraft?.active||G.car||G.ride||G.pauseOverlayOpen||G.onlinePanelOpen||G.cinematicInputLocked()||G.wheelOpen||G.phoneOpen||!G.playing)return;e.preventDefault();stickId=e.pointerId;drag(e);stick.setPointerCapture(e.pointerId)};stick.onpointermove=e=>{if(e.pointerId===stickId)drag(e)};stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===stickId)resetStick()};
+function resetStick(){const id=stickId;stickId=stickTouch=null;if(id!==null&&stick.hasPointerCapture(id))try{stick.releasePointerCapture(id)}catch{}joy.x=joy.y=0;knob.style.transform=''}
+function clearRun(){run=false;runPointer=null;runTouches.clear()}
+G.resetMovement=()=>{resetStick();clearRun();G.aircraft?.reset?.();for(const k of Object.keys(keys))keys[k]=0;clearHeroMotion();G.resetLookInput?.();G.resetVehicleInput?.()};
+const footInputAllowed=()=>!stick.hidden&&!G.aircraft?.active&&!G.car&&!G.ride&&!G.boats?.active&&!G.paused&&!G.pauseOverlayOpen&&!G.onlinePanelOpen&&!G.cinematicInputLocked()&&!G.wheelOpen&&!G.phoneOpen&&!G.heroDown&&G.playing;
+stick.onpointerdown=e=>{if(!footInputAllowed()||stickId!==null)return;e.preventDefault();stickId=e.pointerId;drag(e);try{stick.setPointerCapture(e.pointerId)}catch{}};
+stick.onpointermove=e=>{if(e.pointerId===stickId)drag(e)};
+stick.onpointerup=stick.onpointercancel=e=>{if(e.pointerId===stickId&&stickTouch===null)resetStick()};
+stick.onlostpointercapture=e=>{if(e.pointerId===stickId&&stickTouch===null)resetStick()};
+ // Independent finger identity for Android WebView/browser touch fallback. A second finger on Run never owns the stick.
+stick.addEventListener('touchstart',e=>{if(!footInputAllowed()||stickTouch!==null)return;const q=e.changedTouches[0];if(!q)return;e.preventDefault();stickTouch=q.identifier;drag(q)},{passive:false});
+addEventListener('touchmove',e=>{if(stickTouch===null)return;const q=Array.from(e.touches).find(q=>q.identifier===stickTouch);if(q)drag(q)},{passive:true});
+for(const event of ['touchend','touchcancel'])addEventListener(event,e=>{if(stickTouch!==null&&Array.from(e.changedTouches).some(q=>q.identifier===stickTouch))resetStick()},{passive:true});
 addEventListener('blur',()=>G.resetMovement());document.addEventListener('visibilitychange',()=>{if(document.hidden)G.resetMovement()});
 // one finger on the world looks around (up/down too), two fingers zoom
 let pitch=.25,zoom=9.2,pinch=0,looked=0;G.setCameraLook=(y,p)=>{if(Number.isFinite(y))yaw=y;if(Number.isFinite(p))pitch=clamp(p,-.55,1.35);G.cameraYaw=yaw;G.cameraPitch=pitch;looked=2.5};const touches=new Map(),cv=renderer.domElement,gap=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -189,8 +199,15 @@ addEventListener('pointermove',e=>{const p=touches.get(e.pointerId);if(!p)return
 for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>{const p=touches.get(e.pointerId);touches.delete(e.pointerId);if(n==='pointerup'&&p&&!p.moved&&performance.now()-p.t<450&&G.playing&&!G.cine&&$('panel').hidden&&!G.car&&!G.ride&&!G.aircraft?.active)G.selectAt?.(e.clientX,e.clientY)});
 addEventListener('wheel',e=>{if(G.pauseOverlayOpen||G.onlinePanelOpen||G.cinematicInputLocked()||G.phoneOpen||G.wheelOpen||!$('panel').hidden)return;zoom=clamp(zoom+e.deltaY*.02,4,34)},{passive:true});
 addEventListener('keydown',e=>{if(!G.playing||G.pauseOverlayOpen||G.onlinePanelOpen||G.cinematicInputLocked()||G.wheelOpen||G.phoneOpen||G.minigameActive||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||'')){G.resetMovement?.();return}keys[e.key.toLowerCase()]=1;if(e.code==='Space'&&!e.repeat&&!G.car&&!G.ride&&!G.aircraft?.active){e.preventDefault();G.jump?.()}if(e.key==='e'&&!$('act').hidden)$('act').click()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-const runButton=$('run');runButton.addEventListener('pointerdown',e=>{if(runButton.hidden||G.car||G.ride||G.aircraft?.active||G.boats?.active||G.cinematicInputLocked()||G.pauseOverlayOpen||G.phoneOpen||G.wheelOpen)return;e.preventDefault();runPointer=e.pointerId;run=true;try{runButton.setPointerCapture(e.pointerId)}catch{}});for(const type of ['pointerup','pointercancel','lostpointercapture'])runButton.addEventListener(type,e=>{if(e.pointerId===runPointer){runPointer=null;run=false}});addEventListener('pointerup',e=>{if(e.pointerId===runPointer){runPointer=null;run=false}});
-G.isRunning=()=>run||!!keys.shift;
+const runButton=$('run');
+const runAllowed=()=>footInputAllowed()&&!runButton.hidden&&!G.doorBusy&&!G.fixtureBusy&&!G.swim&&!G.carjack?.active&&!G.range?.active&&!G.minigameActive&&$('panel').hidden;
+runButton.addEventListener('pointerdown',e=>{if(!runAllowed()||runPointer!==null)return;e.preventDefault();runPointer=e.pointerId;run=true;try{runButton.setPointerCapture(e.pointerId)}catch{}});
+const releaseRun=e=>{if(e.pointerId===runPointer){runPointer=null;run=runTouches.size>0}};
+for(const event of ['pointerup','pointercancel','lostpointercapture'])runButton.addEventListener(event,releaseRun);
+for(const event of ['pointerup','pointercancel'])addEventListener(event,releaseRun);
+runButton.addEventListener('touchstart',e=>{if(!runAllowed())return;e.preventDefault();for(const q of e.changedTouches)runTouches.add(q.identifier);run=runTouches.size>0||runPointer!==null},{passive:false});
+for(const event of ['touchend','touchcancel'])addEventListener(event,e=>{let changed=false;for(const q of e.changedTouches)changed=runTouches.delete(q.identifier)||changed;if(changed&&!runTouches.size){run=false;runPointer=null}},{passive:true});
+G.isRunning=()=>run||runTouches.size>0||!!keys.shift;
 G.jump=()=>{if(!G.playing||G.paused||G.pauseOverlayOpen||G.onlinePanelOpen||G.cinematicInputLocked()||G.heroDown||G.car||G.ride||G.aircraft?.active||G.boats?.active||G.ferry?.tripActive||G.airport?.tripActive||G.doorBusy||G.fixtureBusy||G.wheelOpen||G.phoneOpen||G.carjack?.active||G.minigameActive||!$('panel').hidden||G.swim||isWater(hero.position.x,hero.position.z)||heroMotion.airborne)return false;heroMotion.airborne=true;heroMotion.groundY=hero.position.y;heroMotion.jumpV=4.45;heroMotion.jumpOffset=0;return true};
 $('act').onclick=()=>{if(G.playing&&!G.pauseOverlayOpen&&!G.onlinePanelOpen&&!G.cinematicInputLocked()&&!G.wheelOpen&&!G.phoneOpen&&!$('act').hidden&&$('panel').hidden){if(G.ride)G.leaveRide?.();else if(G.action)G.action.run()}};
 G.startNewGame=()=>{if(ONLINE_PAGE){G.cityOnline?.open();return false}const s=fresh();if(!citySlots.startNew(s))return false;if(G.started)reloadWorld();else begin(s);return true};
@@ -295,21 +312,28 @@ function recoverOrphan(now){
 function executeFrame(now){recoverOrphan(now);const offlinePaused=!G.onlineMode&&G.paused&&!G.minigameActive&&(!G.playing||$('mvpause')?.hidden===false||$('bigmap')?.hidden===false),elapsed=offlinePaused?0:Math.max(0,(now-last)/1000),dt=Math.min(.1,elapsed),clockDt=elapsed<=1?elapsed:dt;last=now;t+=dt;
 
 G.syncCinematic();const canWalk=G.playing&&!G.aircraft?.active&&!G.pauseOverlayOpen&&!G.onlinePanelOpen&&!G.cinematicInputLocked()&&!G.minigameActive&&!G.paused&&!G.heroDown&&!G.ragdoll?.bodies?.has(hero)&&$('panel').hidden&&!G.car&&!G.ride&&!G.ferry?.tripActive&&!G.boats?.active&&!G.doorBusy&&!G.fixtureBusy&&!G.wheelOpen&&!G.phoneOpen&&!G.carjack?.active;
- if(!canWalk)clearHeroMotion();
+ heroMotion.controlled=canWalk; if(!canWalk){clearHeroMotion();clearRun()}
  if(G.playing&&!offlinePaused&&!G.cine&&!G.minigameActive){const x=joy.x+(keys.d?1:0)-(keys.a?1:0),y=joy.y+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(x,y),cover=canWalk?G.coverInput?.({x,y,len,hero,yaw}):null,moving=canWalk&&(Number.isFinite(cover?.amount)?cover.amount>.02:len>.15);
   if(canWalk){
    const h=hero.position,q=heroMotion,fp=!!G.firstPerson,sign=fp?-1:1,boost=clamp(Number(G.gameBuffs?.speedScale?.())||1,.35,3),injuryValue=Number(G.injury?.moveScale?.(hero)??1),injury=clamp(Number.isFinite(injuryValue)?injuryValue:1,.12,1);
    if(q.lastX!==null&&(Math.hypot(h.x-q.lastX,h.z-q.lastZ)>2.5||Math.abs(h.y-q.lastY)>1.4))clearHeroMotion();
-   const sprint=run||keys.shift,water=isWater(h.x,h.z),sensitivity=clamp(Number(G.s.settings?.moveSensitivity)||1,.5,1.8),cap=(water?2.7:sprint?7.0:3.4)*sensitivity*(G.s.settings?.mods?.superSpeed?1.8:1)*boost*injury*clamp(Number(cover?.speedScale)||1,.1,1.5),amount=moving?Math.min(1,Number.isFinite(cover?.amount)?Math.max(0,cover.amount):len):0;
-   const dx=Number.isFinite(cover?.dx)?clamp(cover.dx,-1,1):len>.15?sign*(x*Math.cos(yaw)+y*Math.sin(yaw))/len:0,dz=Number.isFinite(cover?.dz)?clamp(cover.dz,-1,1):len>.15?sign*(y*Math.cos(yaw)-x*Math.sin(yaw))/len:0,tx=dx*cap*amount,tz=dz*cap*amount;
-   const reversing=moving&&q.speed>.5&&(q.vx*dx+q.vz*dz)<0,accel=q.airborne?2.4:moving?(reversing?8.0:sprint?4.6:5.2):7.5,alpha=1-Math.exp(-dt*accel);q.vx+=(tx-q.vx)*alpha;q.vz+=(tz-q.vz)*alpha;if(!moving&&Math.hypot(q.vx,q.vz)<.08)q.vx=q.vz=0;
-   const ox=h.x,oz=h.z;if(q.airborne)h.y=q.groundY;if(dt>0&&Math.hypot(q.vx,q.vz)>.001)move(h,q.vx*dt,q.vz*dt);if(inExpansion(h.x,h.z)&&!isWater(h.x,h.z)&&!G.countyUpperHero?.())h.y=landHeight(h.x,h.z);if(q.airborne){q.groundY=h.y;q.jumpV-=12.4*dt;q.jumpOffset=Math.max(0,q.jumpOffset+q.jumpV*dt);if(q.jumpOffset<=0&&q.jumpV<=0){q.airborne=false;q.jumpV=0}if(isWater(h.x,h.z)){q.airborne=false;q.jumpV=q.jumpOffset=0}h.y=q.groundY+q.jumpOffset;}
-   const actual=dt>0?Math.hypot(h.x-ox,h.z-oz)/dt:0;q.speed+=(actual-q.speed)*(1-Math.exp(-dt*10));if(actual<.04&&!moving&&q.speed<.09)q.speed=0;
-   if(dt>0){if(Math.abs(h.x-ox)<.0001)q.vx=0;if(Math.abs(h.z-oz)<.0001)q.vz=0}
-   const gaze=fp?yaw:yaw+Math.PI,looking=angleDiff(gaze,hero.rotation.y),turnTarget=moving?(fp||G.aiming?gaze:Math.atan2(dx,dz)):G.aiming?gaze:fp&&Math.abs(looking)>1.05?gaze-Math.sign(looking)*.72:null;
-   if(turnTarget!==null){const diff=angleDiff(turnTarget,hero.rotation.y);hero.rotation.y+=clamp(diff*(1-Math.exp(-dt*(moving?6.8:4.5))),-dt*6.4,dt*6.4)}
-   q.lastX=h.x;q.lastZ=h.z;q.lastY=h.y;q.phase+=actual*dt*(sprint?1.8:2.4);q.idle=q.speed<.12?q.idle+dt:0;
-   walkH7(hero,q.speed>.09,t,9,{speed:q.speed,phase:q.phase,dt,sprint:sprint&&!water,airborne:q.airborne,jumpV:q.jumpV});
+   const water=isWater(h.x,h.z),crouched=!!hero.userData.coverCrouch||Number(cover?.speedScale)<.65,sprint=G.isRunning()&&!water&&!crouched,sensitivity=clamp(Number(G.s.settings?.moveSensitivity)||1,.5,1.8),cap=(water?2.7:sprint?6.8:2.9)*sensitivity*(G.s.settings?.mods?.superSpeed?1.8:1)*boost*injury*clamp(Number(cover?.speedScale)||1,.1,1.5),amount=moving?Math.min(1,Number.isFinite(cover?.amount)?Math.max(0,cover.amount):Math.max(.14,(len-.12)/.88)):0;
+   const dx=Number.isFinite(cover?.dx)?clamp(cover.dx,-1,1):len>.15?sign*(x*Math.cos(yaw)+y*Math.sin(yaw))/len:0,dz=Number.isFinite(cover?.dz)?clamp(cover.dz,-1,1):len>.15?sign*(y*Math.cos(yaw)-x*Math.sin(yaw))/len:0;
+   // Foot movement follows a smoothly changing heading and brakes into sharp reversals.
+   // Aiming, first-person and cover approach can still strafe independently.
+   const motionDt=Math.min(.18,elapsed),freeHeading=!fp&&!G.aiming&&!cover&&!water;
+   let tx=dx*cap*amount,tz=dz*cap*amount;
+   if(freeHeading&&moving){const want=Math.atan2(dx,dz);if(q.heading===null||q.speed<.15)q.heading=want;let turn=angleDiff(want,q.heading);const rate=sprint?5.2:8.5;q.heading+=clamp(turn,-motionDt*rate,motionDt*rate);const turnBrake=.34+.66*Math.max(0,Math.cos(turn));tx=Math.sin(q.heading)*cap*amount*turnBrake;tz=Math.cos(q.heading)*cap*amount*turnBrake;}else if(moving)q.heading=Math.atan2(dx,dz);
+   const reversing=moving&&q.speed>.5&&(q.vx*dx+q.vz*dz)<0,accel=q.airborne?2.4:moving?(reversing?9.5:sprint?5.2:6.8):9.0,alpha=1-Math.exp(-motionDt*accel);q.vx+=(tx-q.vx)*alpha;q.vz+=(tz-q.vz)*alpha;if(!moving&&Math.hypot(q.vx,q.vz)<.06){q.vx=q.vz=0;q.heading=null}
+   const ox=h.x,oz=h.z;if(q.airborne)h.y=q.groundY;if(motionDt>0&&Math.hypot(q.vx,q.vz)>.001)move(h,q.vx*motionDt,q.vz*motionDt);if(inExpansion(h.x,h.z)&&!isWater(h.x,h.z)&&!G.countyUpperHero?.())h.y=landHeight(h.x,h.z);if(q.airborne){q.groundY=h.y;q.jumpV-=12.4*motionDt;q.jumpOffset=Math.max(0,q.jumpOffset+q.jumpV*motionDt);if(q.jumpOffset<=0&&q.jumpV<=0){q.airborne=false;q.jumpV=0}if(isWater(h.x,h.z)){q.airborne=false;q.jumpV=q.jumpOffset=0}h.y=q.groundY+q.jumpOffset;}
+   const distance=Math.hypot(h.x-ox,h.z-oz),actual=motionDt>0?distance/motionDt:0;q.speed+=(actual-q.speed)*(1-Math.exp(-motionDt*12));if(actual<.04&&!moving&&q.speed<.09)q.speed=0;
+   if(motionDt>0){if(Math.abs(h.x-ox)<.0001)q.vx=0;if(Math.abs(h.z-oz)<.0001)q.vz=0}
+   const gaze=fp?yaw:yaw+Math.PI,looking=angleDiff(gaze,hero.rotation.y),turnTarget=moving?(fp||G.aiming?gaze:freeHeading?q.heading:Math.atan2(dx,dz)):G.aiming?gaze:fp&&Math.abs(looking)>1.05?gaze-Math.sign(looking)*.72:null;
+   let turnStep=0;if(turnTarget!==null){const diff=angleDiff(turnTarget,hero.rotation.y);turnStep=clamp(diff*(1-Math.exp(-motionDt*(moving?10:4.5))),-motionDt*8.2,motionDt*8.2);hero.rotation.y+=turnStep}
+   q.turnRate+=(turnStep/Math.max(.016,motionDt)-q.turnRate)*(1-Math.exp(-motionDt*9));
+   q.sprintBlend+=((sprint?clamp((q.speed-2.6)/2.5,0,1):0)-q.sprintBlend)*(1-Math.exp(-motionDt*9));
+   q.lastX=h.x;q.lastZ=h.z;q.lastY=h.y;q.travel+=distance;q.simTime+=motionDt;if(!q.airborne)q.phase+=distance*Math.PI*2/(1.32+q.sprintBlend*1.02);q.idle=q.speed<.12?q.idle+motionDt:0;
+   walkH7(hero,q.speed>.09,t,9,{speed:q.speed,phase:q.phase,dt:motionDt,sprint:sprint&&!water,sprintBlend:q.sprintBlend,turnRate:q.turnRate,airborne:q.airborne,jumpV:q.jumpV});
   }else if(!G.cinematicInputLocked()&&!G.car&&!G.ride&&!G.heroDown&&!G.ragdoll?.bodies?.has(hero)&&!G.doorBusy&&!G.fixtureBusy)walk(hero,false,t);
   G.cameraYaw=yaw;G.cameraPitch=pitch;G.s.clock=advanceClock(G.s.clock,clockDt,G.s.settings?.mods?.fastClock);G.action=null;worldTimers.tick(G.s,dt,(fn,id)=>frameHealth.hook(fn,'timer-'+id,[],now));for(let i=0;i<G.hooks.length;i++)frameHealth.hook(G.hooks[i],i,[dt,t],now);
   const side=G.side?.blips?.()[0],main=G.objective.at&&PLACES[G.objective.at],goal=side||main?.door||(Number.isFinite(G.objective.x)&&Number.isFinite(G.objective.z)?G.objective:null);beacon.visible=false;
@@ -349,7 +373,7 @@ function restartFrame(){
  frameGeneration++;if(frameTimer!==null){clearTimeout(frameTimer);frameTimer=null}if(frameRaf){cancelAnimationFrame(frameRaf);frameRaf=0}
  G.resetMovement?.();G.resetVehicleInput?.();last=performance.now();scheduleFrame()
 }
-function frame(now){frameHealth.frameStart(now);let delay=0;try{executeFrame(now);frameHealth.frameComplete(now);if(++frameSweep%180===0)frameHealth.clean(G.hooks)}catch(error){delay=frameHealth.frameFailed(error,now)}finally{if(!G.switchingWorld)scheduleFrame(delay)}}
+function frame(now){frameHealth.frameStart(now);let delay=0;const begin=performance.now();frameProfiler.frame(now,G.playing&&!G.paused&&!G.phoneOpen&&!document.hidden);try{executeFrame(now);frameProfiler.sampleCPU(performance.now()-begin);frameHealth.frameComplete(now);if(++frameSweep%180===0)frameHealth.clean(G.hooks)}catch(error){delay=frameHealth.frameFailed(error,now)}finally{if(!G.switchingWorld)scheduleFrame(delay)}}
 const recoveryNote=(message,stage='watchdog')=>{console.warn('Maverick City recovery:',message);window.UreoelhGameErrors?.record({stage,message})};
 function stableRecoveryPoint(){
  if(!G.started||!G.playing||G.onlineMode||G.paused||G.switchingWorld||G.cinematicActive()||G.minigameActive||G.missionResultOpen||G.phoneOpen||G.wheelOpen||!$('panel').hidden||G.heroDown||G.s.hp<=0||G.ride||G.swim||G.carjack?.active||G.doorBusy||G.fixtureBusy||G.airport?.tripActive||G.ferry?.tripActive||G.boats?.active||G.metroRideActive?.()||G.emergencyServices?.playerWaiting||G.station?.inCustody||G.cityLandmarks?.inside||G.habitat?.inside||G.habitatFloors?.active||G.car?.dead||G.car?.sinking||G.car?.ks)return null;
@@ -377,17 +401,19 @@ G.recovery={stats:()=>({...watchdog.stats(),checkpoint:lastRecoveryCheckpoint?{.
 };
 
 /* ---------- performance: a phone cannot draw thousands of separate boxes ---------- */
-const governor=performanceGovernor();
+const governor=performanceGovernor(),frameProfiler=createFrameProfiler(),visualBudget=installVisualBudget(G,buildings);
+let profileHUD=null;G.togglePerformanceHUD=(enabled=true)=>{if(!profileHUD){profileHUD=document.createElement('pre');profileHUD.id='cityPerformanceHud';profileHUD.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:999;background:#07101ee8;color:#a9f5c0;font:11px monospace;padding:8px;line-height:1.4;border-radius:7px;margin:0;white-space:pre';document.body.append(profileHUD)}profileHUD.hidden=!enabled;return enabled};if(new URLSearchParams(location.search).has('performance'))G.togglePerformanceHUD();
+let hudProfileAt=0;
 let batched=false,playT=0,drawAt=performance.now(),lastRender=-Infinity,slow=0,fast=0,ratio=Math.min(devicePixelRatio,1.1),qualityTarget=ratio;
 renderer.setPixelRatio(ratio);
 // Settings express a user-chosen upper resolution bound; adaptive rendering may only move below it.
 G.setRenderQuality=value=>{const target=Math.max(.5,Math.min(1.75,Number(value)||1));if(Math.abs(target-qualityTarget)<.001)return;qualityTarget=target;ratio=target;slow=fast=0;renderer.setPixelRatio(ratio)};
-G.renderBudget={get pressure(){return governor.level},get limits(){return governor.limits},get averageFrameMs(){return governor.average},get avatarRecoveries(){return avatarRecoveries},get ratio(){return ratio},get target(){return qualityTarget},get framePreference(){return G.s.settings?.frameRate||'Auto'},get chunks(){return {...cullCounts}},get exterior(){return {...exteriorBudget}},get streaming(){return {scans:cullScanCount,lastMs:cullCost,maxMs:cullMaxCost,staticBatchPending:batchWork?.remaining.length||0}},get draws(){return renderer.info.render.calls},get triangles(){return renderer.info.render.triangles}};
+G.renderBudget={get pressure(){return governor.level},get limits(){return governor.limits},get averageFrameMs(){return governor.average},get avatarRecoveries(){return avatarRecoveries},get ratio(){return ratio},get target(){return qualityTarget},get framePreference(){return G.s.settings?.frameRate||'Auto'},get chunks(){return {...cullCounts}},get exterior(){return {...exteriorBudget}},get streaming(){return {scans:cullScanCount,lastMs:cullCost,maxMs:cullMaxCost,staticBatchPending:batchWork?.remaining.length||0}},get draws(){return renderer.info.render.calls},get triangles(){return renderer.info.render.triangles},get profile(){const memory=renderer.info.memory,props=G.cityPropStreaming?.stats,vb=visualBudget.stats(),interiors=rooms.filter(r=>r.g?.parent===scene&&r.g.visible).length,terrain=G.countyTerrain?.stats().active||0,weights=vb.weights,categoryCost={actors:vb.fullActors*weights.actor+vb.actors,vehicles:vb.fullVehicles*weights.vehicle+vb.vehicles,facades:vb.facades*weights.facade,props:(props?.attached||0)*weights.prop,interiors:interiors*weights.interior,terrain:terrain*weights.terrain};return {...frameProfiler.read(),...vb,categoryCost,weightedCost:Object.values(categoryCost).reduce((a,b)=>a+b,0),draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:memory.geometries,textures:memory.textures,heapMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,interiors,detachedInteriors:rooms.filter(r=>!r.g?.parent).length,streams:{props:props?.attached||0,pending:props?.pending||0,terrain,chunks:cullCounts.visible}}}};
 
 /* merge the parts of the city that never move into one draw call per material */
 let batchWork=null;function batch(){if(!batchWork){const keep=new Set([...towers,...buildings.flatMap(b=>b.parts||[]),...Object.values(PLACES).flatMap(p=>p.shellParts||[]),...roofs.map(r=>r.roof)]),roomGroups=new Set(rooms.map(r=>r.g));
  const statics=[...chunks.values(),...scene.children.filter(c=>c.isGroup&&!roomGroups.has(c)&&!c.position.x&&!c.position.z&&c.children.length>40)];
- batchWork={keep,remaining:[...new Set(statics)]};}const {keep,remaining}=batchWork,beg=performance.now();let count=0;while(remaining.length&&count++<2&&performance.now()-beg<2.5){const g=remaining.shift(),by=new Map();for(const m of g.children){if(!m.isMesh||m.isInstancedMesh||m.children.length||!m.visible||Array.isArray(m.material)||!m.material.isMeshStandardMaterial||m.material.transparent||m.userData.cityProp||m.userData.cityMeshAwaiting||keep.has(m))continue;const k=m.geometry.uuid+m.material.uuid;(by.get(k)||by.set(k,[]).get(k)).push(m)}
+ const f=exteriorBudget.focus||hero.position;batchWork={keep,remaining:[...new Set(statics)].sort((a,b)=>Number(!!b.parent&&b.visible)-Number(!!a.parent&&a.visible)||Math.hypot((a.cx??a.position.x)-f.x,(a.cz??a.position.z)-f.z)-Math.hypot((b.cx??b.position.x)-f.x,(b.cz??b.position.z)-f.z))};}const {keep,remaining}=batchWork,beg=performance.now();let count=0;while(remaining.length&&count++<6&&performance.now()-beg<3.0){const g=remaining.shift(),by=new Map();for(const m of g.children){if(!m.isMesh||m.isInstancedMesh||m.children.length||!m.visible||Array.isArray(m.material)||!m.material.isMeshStandardMaterial||m.material.transparent||m.userData.cityProp||m.userData.cityMeshAwaiting||keep.has(m))continue;const k=m.geometry.uuid+m.material.uuid;(by.get(k)||by.set(k,[]).get(k)).push(m)}
   for(const list of by.values()){if(list.length<3)continue;const inst=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);list.forEach((m,i)=>{m.updateMatrix();inst.setMatrixAt(i,m.matrix);g.remove(m)});inst.computeBoundingSphere();g.add(inst)}}if(!remaining.length){batchWork=null;batched=true}}
 /* people and cars far from the camera are skipped for this frame only, so game logic is untouched */
 const skipped=[],savedSky=new T.Color(),savedFog=new T.Color();function draw(){const now=performance.now(),preference=G.s.settings?.frameRate||'Auto',interval=G.paused&&!G.onlineMode?1000/10:G.phoneOpen?1000/15:preference==='30 FPS'?1000/30:preference==='60 FPS'?1000/60:0;
@@ -397,10 +423,10 @@ const skipped=[],savedSky=new T.Color(),savedFog=new T.Color();function draw(){c
  // Faster reaction to sustained slow frames, and recovery when performance returns.
  // Preserve Low/Medium/High/Ultra + manual resolution scale as the ceiling.
  if(G.playing&&!G.phoneOpen){const floor=Math.min(qualityTarget,.6);slow=ms>45?slow+1:Math.max(0,slow-2);fast=ms<=(preference==='30 FPS'?36:20)?fast+1:0;
-  if(slow>=8&&ratio>floor){ratio=Math.max(floor,ratio-(ms>100?.20:.15));renderer.setPixelRatio(ratio);slow=fast=0}
+  if(slow>=8&&ratio>floor){ratio=Math.max(floor,ratio-(ms>100?.22:.15));renderer.setPixelRatio(ratio);slow=fast=0}
   else if(fast>=150&&ratio<qualityTarget){ratio=Math.min(qualityTarget,ratio+.1);renderer.setPixelRatio(ratio);slow=fast=0}}
  const cx=camera.position.x,cz=camera.position.z,interior=interiorContext(G.cinematicFocus?.()||hero.position),sealed=!!interior&&!interior.roof&&exteriorBudget.draw===0;for(const o of scene.children){if(!o.visible)continue;if(sealed&&[land,asphalt,seabed,sea,shoreMesh,foam].includes(o)){o.visible=false;skipped.push(o);continue}if(!o.isGroup||!(o.position.x||o.position.z)||o.children.length>40)continue;const dx=o.position.x-cx,dz=o.position.z-cz,notOccupant=sealed&&o!==hero&&(Math.abs(o.position.x-interior.x)>interior.w+.5||Math.abs(o.position.z-interior.z)>interior.d+.5||Math.abs(o.position.y-interior.y)>1.65);if(notOccupant||dx*dx+dz*dz>(o.userData.airportVisual?30625:8100)){o.visible=false;skipped.push(o)}}
- const under=G.waterMotion?.depth>.8&&camera.position.y<WATER_Y;let fogNear=0,fogFar=0;if(under){savedSky.copy(scene.background);savedFog.copy(scene.fog.color);fogNear=scene.fog.near;fogFar=scene.fog.far;scene.background.set('#1c5261');scene.fog.color.set('#1c5261');scene.fog.near=4;scene.fog.far=32}try{renderer.render(scene,camera)}finally{if(under){scene.background.copy(savedSky);scene.fog.color.copy(savedFog);scene.fog.near=fogNear;scene.fog.far=fogFar}for(const o of skipped)o.visible=true;skipped.length=0}}
+ const under=G.waterMotion?.depth>.8&&camera.position.y<WATER_Y;let fogNear=0,fogFar=0;if(under){savedSky.copy(scene.background);savedFog.copy(scene.fog.color);fogNear=scene.fog.near;fogFar=scene.fog.far;scene.background.set('#1c5261');scene.fog.color.set('#1c5261');scene.fog.near=4;scene.fog.far=32}const restoreVisual=visualBudget.begin({focus:exteriorBudget.focus||hero.position,pressure:governor.level,interior,cinematic:G.cinematicActive?.()}),renderStart=performance.now();try{renderer.render(scene,camera)}finally{frameProfiler.sampleRender(performance.now()-renderStart);restoreVisual();if(profileHUD&&!profileHUD.hidden&&now-hudProfileAt>850){hudProfileAt=now;const p=G.renderBudget.profile;profileHUD.textContent=`FPS ${p.fps.toFixed(1)} · p95 ${p.p95.toFixed(1)}ms · render ${p.renderMs.toFixed(1)}ms\nDraw ${p.draws} · triangles ${p.triangles} · pressure ${governor.level}\nRooms ${p.interiors} · streams ${p.streams.props}/${p.streams.terrain} · geo ${p.geometries} / tex ${p.textures}\nHeap ${p.heapMB??'n/a'} MB · chunks ${p.streams.chunks}\nProxy actor ${p.actors} · vehicle ${p.vehicles} · facade ${p.facades} · weight ${Math.round(p.weightedCost)}`;}if(under){scene.background.copy(savedSky);scene.fog.color.copy(savedFog);scene.fog.near=fogNear;scene.fog.far=fogFar}for(const o of skipped)o.visible=true;skipped.length=0}}
 /* ---------- short cutscenes ---------- */
 renderer.domElement.classList.add('city-render-canvas');
 const cineStyle=document.createElement('style');cineStyle.textContent=`

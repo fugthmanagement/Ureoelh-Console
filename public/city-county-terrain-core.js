@@ -1,9 +1,9 @@
-import {PRISON_SITES,sitePadDistance,prisonPadDistance} from './city-prison-core.js?v=323';
-import {nearRailPlan} from './city-ground-rail-core.js?v=323';
-import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=323';
-import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=323';
-import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=323';
-import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=323';
+import {PRISON_SITES,sitePadDistance,prisonPadDistance} from './city-prison-core.js?v=324';
+import {nearRailPlan} from './city-ground-rail-core.js?v=324';
+import {DEALER_ROADS,dealerPadDistance} from './city-dealership-core.js?v=324';
+import {ASHEN_AIRSTRIP,AIRSTRIP_ROAD} from './city-ashen-airstrip-core.js?v=324';
+import {TOWNS,TOWN_LOTS,TOWN_STREETS,townAt,townPadDistance,townLotAt} from './city-county-towns-core.js?v=324';
+import {resortPadDistance,isResortBeach} from './city-resort-core.js?v=324';
 // Deterministic non-rendered county geography. Existing city coordinates and
 // building IDs are untouched. The full northern region is continuous terrain,
 // including the former blank northwest; x>500 still hosts legacy rooms.

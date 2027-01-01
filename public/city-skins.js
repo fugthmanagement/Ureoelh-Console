@@ -1,9 +1,9 @@
 // Maverick City: procedural architecture, shared habitat shells, and detailed car meshes.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,buildings} from './city3d.js?v=323';
-import {cars,cops} from './city-cars.js?v=323';
+import {G,PLACES,buildings} from './city3d.js?v=324';
+import {cars,cops} from './city-cars.js?v=324';
 import * as MK from './model-kit.js?v=4';
-import {fitCityProp} from './city-models.js?v=323';
+import {fitCityProp} from './city-models.js?v=324';
 const on=()=>true; // vehicle meshes only; buildings remain generated block geometry
 const btn=document.createElement('button');btn.style.cssText='position:fixed;left:8px;top:96px;z-index:6;font:700 11px system-ui;padding:5px 8px;border-radius:8px;border:1px solid #fff5;background:#000a;color:#fff';
 btn.hidden=true; // preserve user control slot without re-enabling primitive-only mode
@@ -31,9 +31,9 @@ function facadeDetail(b,d){const parent=b.parts[0]?.parent;if(!parent)return;con
  if(d<=20)buildingSign(b,g);parent.add(g);details.set(b.id,{b,g,sign:d<=20});
 }
 let facadeT=0;
-G.hooks.push(dt=>{if((facadeT-=dt)>0||!G.playing)return;facadeT=.36;const c=G.camera,p=G.hero.position,fr=new T.Vector3();c.getWorldDirection(fr);const indoor=G.interiorContext?.(p),candidates=buildings.map(b=>{const d=Math.hypot(b.x-c.position.x,b.z-c.position.z),dot=(b.x-c.position.x)*fr.x+(b.z-c.position.z)*fr.z;return[b,d,dot]}).filter(([b,d,dot])=>!b.countyResidential&&(!indoor||indoor.roof||G.renderBudget?.exterior?.mode==='exit')&&d<42&&(d<16||dot>0)&&!G.buildingInteriors?.rooms.has(b.id)&&!b.parts[0]?.userData.liveRoomHidden).sort((a,b)=>a[1]-b[1]).slice(0,G.renderBudget?.limits?.facades||24),desired=new Map(candidates.map(([b,d])=>[b.id,d]));
+G.hooks.push(dt=>{if((facadeT-=dt)>0||!G.playing)return;facadeT=.36;const c=G.camera,p=(G.car?.g||G.ride?.g||G.hero).position;const indoor=G.interiorContext?.(p),candidates=buildings.map(b=>{const d=Math.hypot(b.x-p.x,b.z-p.z);return[b,d]}).filter(([b,d,dot])=>!b.countyResidential&&(!indoor||indoor.roof||G.renderBudget?.exterior?.mode==='exit')&&d<42&&!G.buildingInteriors?.rooms.has(b.id)&&!b.parts[0]?.userData.liveRoomHidden).sort((a,b)=>a[1]-b[1]).slice(0,G.renderBudget?.limits?.facades||24),desired=new Map(candidates.map(([b,d])=>[b.id,d]));
  for(const [id,q] of details)if(!desired.has(id)){q.g.traverse(o=>{if(o.userData.cityOwnedSign){o.geometry.dispose();o.material.map.dispose();o.material.dispose()}});q.g.removeFromParent();if(q.b.entryMesh===q.g)delete q.b.entryMesh;details.delete(id)}
- for(const [id,d] of desired){const q=details.get(id);if(q){if(d<=20&&!q.sign){buildingSign(q.b,q.g);q.sign=true}else if(d>23&&q.sign){for(const o of [...q.g.children])if(o.userData.cityOwnedSign){o.removeFromParent();o.geometry.dispose();o.material.map.dispose();o.material.dispose()}q.sign=false}continue}const b=buildings.find(b=>b.id===id);if(b)facadeDetail(b,d)}
+ let additions=0;for(const [id,d] of desired){const q=details.get(id);if(q){if(d<=20&&!q.sign&&additions<2){buildingSign(q.b,q.g);q.sign=true;additions++}else if(d>23&&q.sign){for(const o of [...q.g.children])if(o.userData.cityOwnedSign){o.removeFromParent();o.geometry.dispose();o.material.map.dispose();o.material.dispose()}q.sign=false}continue}const b=buildings.find(b=>b.id===id);if(b&&additions<2){facadeDetail(b,d);additions++}}
 });G.facadeLOD={get details(){return details.size},get materials(){return facadeMats.size}};
 // Road surface tiles from the actual local pack. Segments stop at intersections to leave crosswalks visible.
 const net=G.roadNetwork;

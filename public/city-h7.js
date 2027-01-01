@@ -1,10 +1,10 @@
 // H7 (Humanoid Seven): one authored, articulated block rig for every City resident.
 // All geometry is procedural primitive geometry; no imported character files or fallback avatars.
-import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=323';
+import {applyActivityPose,clearActivityPose} from './city-world-activity-pose.js?v=324';
 import * as T from './vendor/three.module.js';
-import {isFirearm,twoHanded} from './city-weapon-catalog.js?v=323';
-import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=323';
-import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=323';
+import {isFirearm,twoHanded} from './city-weapon-catalog.js?v=324';
+import {hairGeometry,hairMaterial} from './city-h7-hair.js?v=324';
+import {faceGeometry,faceAccents,faceIndex,H7_FACE_VARIANTS,torsoGeometry,limbGeometry,hipGeometry} from './city-h7-face.js?v=324';
 export {H7_FACE_VARIANTS};
 const unit=new T.BoxGeometry(1,1,1),mats=new Map(),portraitMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.83});
 const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
@@ -87,26 +87,29 @@ export function makeH7(shirt,opts={}){
 export function walkH7(g,moving,t,rate=9,motion=null){
  if(!g?.h7)return;
  const r=g.h7;r.moving=!!moving;r.phase=motion?.phase??t*rate;
- const blend=motion?(r.gaitBlend??0)+((moving?Math.min(1,motion.speed/(motion.sprint?5.5:2.6)):0)-(r.gaitBlend??0))*(1-Math.exp(-motion.dt*11)):(moving?1:0);
+ const blend=motion?(r.gaitBlend??0)+((moving?Math.min(1,motion.speed/1.8):0)-(r.gaitBlend??0))*(1-Math.exp(-motion.dt*11)):(moving?1:0);
  r.gaitBlend=blend;
- if(!motion){for(let i=0;i<2;i++){const phase=t*rate+i*Math.PI,s=moving?Math.sin(phase):0;g.legs[i].rotation.x=s*.64;g.arms[i].rotation.x=-s*.61;const l=r.legs[i],a=r.arms[i];l.knee.rotation.x=moving?Math.max(0,Math.sin(phase+.65))*.65:0;l.ankle.rotation.x=moving?(-s*.26-l.knee.rotation.x*.24):0;l.toe.rotation.x=moving?Math.max(0,-Math.sin(phase+.9))*.25:0;if(r.poseUntil<=t){a.elbow.rotation.x=moving?-.12-Math.max(0,-s)*.28:0;a.wrist.rotation.x=moving?s*.07:0}}return}
- if(motion?.airborne){r.gaitBlend*=Math.exp(-motion.dt*8);for(let i=0;i<2;i++){const l=r.legs[i],a=r.arms[i];l.g.rotation.x=i?-.40:-.68;l.knee.rotation.x=i?.62:.98;l.ankle.rotation.x=-.24;l.toe.rotation.x=.08;a.g.rotation.x=i?-.55:-.9;a.g.rotation.z=(i?1:-1)*.16;a.elbow.rotation.x=-.67}return}
- const run=motion?.sprint?Math.min(1,motion.speed/6):0;
+ if(!motion){r.gaitVisual=null;r.gaitMode=moving?'walk':'idle';for(let i=0;i<2;i++){const phase=t*rate+i*Math.PI,s=moving?Math.sin(phase):0;g.legs[i].rotation.x=s*.64;g.arms[i].rotation.x=-s*.61;const l=r.legs[i],a=r.arms[i];l.knee.rotation.x=moving?Math.max(0,Math.sin(phase+.65))*.65:0;l.ankle.rotation.x=moving?(-s*.26-l.knee.rotation.x*.24):0;l.toe.rotation.x=moving?Math.max(0,-Math.sin(phase+.9))*.25:0;if(r.poseUntil<=t){a.elbow.rotation.x=moving?-.12-Math.max(0,-s)*.28:0;a.wrist.rotation.x=moving?s*.07:0}}return}
+ if(motion?.airborne){r.gaitVisual=null;r.gaitMode='jump';r.gaitBlend*=Math.exp(-motion.dt*8);for(let i=0;i<2;i++){const l=r.legs[i],a=r.arms[i];l.g.rotation.x=i?-.40:-.68;l.knee.rotation.x=i?.62:.98;l.ankle.rotation.x=-.24;l.toe.rotation.x=.08;a.g.rotation.x=i?-.55:-.9;a.g.rotation.z=(i?1:-1)*.16;a.elbow.rotation.x=-.67}return}
+ const run=clamp(motion.sprintBlend??(motion.sprint?motion.speed/6:0),0,1),duty=.59-.17*run,stride=1.32+run*1.02,span=duty*stride*.5,phase=r.phase/(2*Math.PI);
+ // Ground-contact stride: stance travels straight back at the measured speed; the swing lifts,
+ // bends, and returns forward. Two-bone leg solve keeps shoes aligned rather than skating.
+ const bob=(.035+.07*run)*Math.cos(r.phase*2),hipDrop=blend*(.095+run*.08-bob),hipY=.89-hipDrop,ankleY=.155,lean=blend*(.055+.16*run),bank=clamp(-(motion.turnRate||0)*.024,-.19,.19)*blend;
+ r.gaitVisual={drop:hipDrop,lean,bank,blend,run};r.gaitMode=blend<.08?'idle':run>.55?'sprint':run>.22?'jog':'walk';
  for(let i=0;i<2;i++){
-  const phase=r.phase+i*Math.PI,s=Math.sin(phase)*blend;
-  g.legs[i].rotation.x=s*(.48+.22*run);g.arms[i].rotation.x=-s*(.40+.22*run);
-  const l=r.legs[i],a=r.arms[i];
-  l.knee.rotation.x=Math.max(0,Math.sin(phase+.65))*(.45+.36*run)*blend;
-  l.ankle.rotation.x=-s*.26-l.knee.rotation.x*.24;
-  l.toe.rotation.x=Math.max(0,-Math.sin(phase+.9))*.25*blend;
-  if(r.poseUntil<=t){a.g.rotation.z=0;a.elbow.rotation.x=-.12*blend-Math.max(0,-s)*(.24+run*.18);a.wrist.rotation.x=s*.07}
+  const l=r.legs[i],a=r.arms[i],u=((phase+i*.5)%1+1)%1,stance=u<duty,v=stance?u/duty:(u-duty)/(1-duty),swing=stance?0:Math.sin(v*Math.PI),z=(stance?span*(1-2*v):-span+2*span*(v*v*(3-2*v)))*blend,lift=swing*(.14+.19*run)*blend,dy=Math.max(.21,hipY-ankleY-lift),d=Math.min(.730,Math.max(.15,Math.hypot(dy,z))),upper=.37,lower=.361,
+   knee=Math.PI-Math.acos(clamp((upper*upper+lower*lower-d*d)/(2*upper*lower),-1,1)),thigh=Math.atan2(-z,dy)-Math.acos(clamp((upper*upper+d*d-lower*lower)/(2*upper*d),-1,1)),toe=stance?Math.max(0,v-.72)*.55:swing*.18;
+  l.g.rotation.x=thigh*blend;l.g.rotation.z=(i?1:-1)*.025*blend;l.knee.rotation.x=knee*blend;l.ankle.rotation.x=-(thigh+knee)*blend+toe;l.toe.rotation.x=-toe*.65;
+  if(r.poseUntil<=t){const arm=Math.sin((u-.15)*Math.PI*2)*blend;a.g.rotation.x=arm*(.45+.4*run)-.05*run;a.g.rotation.z=(i?1:-1)*(.035+.065*run)*blend;a.g.rotation.y=0;a.elbow.rotation.x=-(.15+run*1.05)*blend-Math.max(0,-arm)*(.18+.15*run);a.wrist.rotation.x=arm*.06;}
  }
+
 }
 export function poseH7(g,pose,t=0,strength=1,duration=.24){
  if(!g?.h7)return false;g.h7.pose=pose;g.h7.poseStrength=clamp(Number(strength)||0,0,1);g.h7.poseStart=t;g.h7.poseUntil=t+duration;return true;
 }
 export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seated=false,look=null,motion=null,aiming=false}={}){
  const r=g?.h7;if(!r)return;
+ restoreGaitVisual(r);
  if(!hero)clearActivityPose(g);
  const drive=seated&&g.userData.cityVehicleSeat?.role==='driver'?g.userData.cityDrivePose:null;if(!drive&&r.driveActive){r.driveActive=false;for(const [i,a] of r.arms.entries()){a.g.position.set(i?.40:-.40,1.65,0);a.g.rotation.set(0,0,0);a.elbow.rotation.set(0,0,0);a.wrist.rotation.set(0,0,0)}r.head.rotation.set(0,0,0)}
  const world=g.getWorldPosition(_v),m=clamp(Math.hypot(world.x-r.lastX,world.z-r.lastZ)/Math.max(dt,.016),0,15);
@@ -161,11 +164,22 @@ export function tickH7(g,t,dt,{near=true,hero=false,held='',strike=0,shot=0,seat
  if(drive)applyH7DrivePose(g,drive);
  if(!hero&&g.userData.worldActivityPose)applyActivityPose(g,t,seated);
  applyCoverPosture(g,t,dt,seated);
+ if(hero&&motion&&look&&!motion.airborne&&!seated&&explicit==='idle'&&!strike&&!aiming&&!g.userData.coverCrouch&&!(r.coverAmount>.015)&&!g.userData.swimming)applyGaitVisual(g,r);
  if(!near)return;
  // Smoothed head-local inertia: individual loc tips sway oppositely to a
  // turn, then settle. No per-strand meshes, extra physics bodies or rig changes.
  const loosen=r.profile.hairStyle==='Tied-back dreads'?.28:r.profile.hairStyle==='Half-up dreads'?.52:1;
  const morph=r.hair.mesh.morphTargetInfluences;if(morph){const alpha=1-Math.exp(-Math.max(0,dt)*9),speed=Math.min(1,r.velocity/5.5),bounce=(.04+speed*(.28+.20*Math.sin(t*(r.moving?9:6))))*loosen,turn=clamp(-r.turn*.12,-.82,.82)*loosen;const targets=[bounce,Math.max(0,turn),Math.max(0,-turn)];for(let i=0;i<morph.length;i++)morph[i]=clamp(morph[i]+((targets[i]||0)-morph[i])*alpha,0,1)}
+}
+function restoreGaitVisual(r){
+ for(const q of r.gaitOffsets||[]){const {part,key,axis,before,after}=q;if(Math.abs(part[key][axis]-after)<1e-6)part[key][axis]=before;}r.gaitOffsets=[];
+}
+function applyGaitVisual(g,r){const v=r.gaitVisual;if(!v||v.blend<.015)return;
+ const torso=g.getObjectByName('H7 torso'),hips=g.getObjectByName('H7 hips'),neck=g.getObjectByName('H7 neck');
+ const change=(part,key,axis,delta)=>{if(!part)return;const before=part[key][axis],after=before+delta;part[key][axis]=after;r.gaitOffsets.push({part,key,axis,before,after})};
+ for(const part of [torso,hips,neck,r.head,...g.arms,...g.legs])change(part,'position','y',-v.drop);
+ for(const part of [torso,neck,r.head,...g.arms]){const height=part.position.y-.9;change(part,'position','z',height*v.lean);change(part,'position','x',height*v.bank*.45)}
+ change(torso,'rotation','x',v.lean);change(torso,'rotation','z',v.bank);change(hips,'rotation','z',v.bank*.40);change(neck,'rotation','x',v.lean*.45);change(r.head,'rotation','z',v.bank*.35);
 }
 // A crouch offsets the articulated body pieces without altering the game-world
 // position, collision radius or root scale. Restore only our own position offsets.

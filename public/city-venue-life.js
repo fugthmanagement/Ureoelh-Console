@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {venueKind,publicVenue,near,venueHours,venueScore,venueCapacity} from './city-venue-core.js?v=323';
+import {venueKind,publicVenue,near,venueHours,venueScore,venueCapacity} from './city-venue-core.js?v=324';
 const localPoint=new T.Vector3();
 export function installVenueLife(G,move,walk){
  const sessions=new Map(),cooldown=new Map(),MAX=6;let saved=null,scan=0,active=null;
@@ -115,7 +115,7 @@ export function installVenueLife(G,move,walk){
  function tick(dt,t=G.h7Time||0){if(!G.playing)return;
   if(saved!==G.s){for(const s of sessions.values()){if(s.v.m.clerk===s.n)s.v.m.clerk=null;if(s.n.activityOverride==='public-venue')s.n.activityOverride=null}sessions.clear();cooldown.clear();saved=G.s;active=null;scan=0}
   if((scan-=dt)<=0){scan=.85;active=findActive();if(active)start(active)}
-  for(const s of [...sessions.values()])if(s.v.m.g?.parent)tickSession(s,dt,t);else if(!inside(s.v.m,s.n.g.position)||!s.n.g.parent)finish(s);
+  for(const s of [...sessions.values()])if(s.v.m.g?.parent||s.v.m.g?.userData.cityDormantRoom)tickSession(s,dt,t);else if(!inside(s.v.m,s.n.g.position)||!s.n.g.parent)finish(s);
  }
  return {tick,supportsNamed:id=>!!venueKind(id),supportsRoom:(m,b)=>publicVenue(m?.kind)&&!!b?.business,expects:b=>active?.branch?.id===b?.id,holds:m=>[...sessions.values()].some(s=>s.v.m===m),holdsDoor:m=>[...sessions.values()].some(s=>s.v.m===m&&['cross','exit-cross'].includes(s.phase)),clerk:id=>[...sessions.values()].find(s=>s.v.branch.id===id&&s.staff&&s.phase==='dwell')?.n||null,stats:()=>({active:active?.branch?.id||null,count:sessions.size,cap:MAX,actors:[...sessions.values()].map(s=>({id:s.n.rid,buildingId:s.v.id,phase:s.phase,staff:s.staff}))})};
 }

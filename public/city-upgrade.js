@@ -1,7 +1,7 @@
 // Sound and radio, the weapon button, movement and hit animations, shadows, smooth characters,
 // police citations, the diner and walk-in counters, and a planned (GOAP) mission line.
 import * as T from './vendor/three.module.js';
-import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=323';
+import {G,PLACES,rooms,person,walk,move,say,save,panel} from './city3d.js?v=324';
 const S=()=>G.s,cfg=()=>G.s.settings||{},h=()=>G.hero.position;
 const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;document.body.append(e);return e};
 
@@ -27,7 +27,7 @@ let dressTick=0;function dressUp(){for(const g of everyone())if(!g.userData.blob
 // Compatibility entry point for callers that used to request a different physical model.
 G.useHeroPhysicsModel=()=>{G.hero.userData.citySkinActive=false;G.hero.userData.citySkinModel='H7'};
 /* ---------- movement: sprint lean (water animation is handled by the water physics system) ---------- */
-function animate(t,speed){const g=G.hero;if(G.swim||g.userData.swimming||G.ragdoll?.bodies.has(g)||G.heroDown>0||g.userData.fall)return;if(speed>10&&!G.aiming){g.rotation.x=.18;walk(g,true,t*1.5);for(const j of [...g.legs,...g.arms])j.rotation.x*=1.32}else if(!G.aiming)g.rotation.x=0}
+function animate(t,speed){const g=G.hero;if(G.heroMotion?.controlled||G.swim||g.userData.swimming||G.ragdoll?.bodies.has(g)||G.heroDown>0||g.userData.fall)return;if(speed>10&&!G.aiming){g.rotation.x=.18;walk(g,true,t*1.5);for(const j of [...g.legs,...g.arms])j.rotation.x*=1.32}else if(!G.aiming)g.rotation.x=0}
 
 /* ---------- compatibility: game injury state owns hit presentations ---------- */
 const impact=(n,force,from)=>G.injury?.react?.(n,{region:'core',force,stagger:.32},from);
@@ -71,6 +71,7 @@ function missions(){const s=S();if(s.chapter<2||G.manual)return;s.atHome=current
 
 G.hooks.push((dt,t)=>{if(!G.playing)return;const p=h(),speed=Math.min(30,p.distanceTo(last)/Math.max(dt,.001));last.copy(p);
  wbtn.hidden=!!G.car;wbtn.textContent=ICONS[S().weapon||'Fists']||'👊';
- if(!G.car&&!G.ride&&speed>1&&(stride-=dt)<0){stride=speed>10?.25:.45;sfx(G.swim?'splash':'step')}
+ // Normal ground contacts are owned exclusively by city-audio's gait tracker.
+ if(!G.car&&!G.ride&&(G.swim==='moving'||G.swim===true)&&speed>1&&(stride-=dt)<0){stride=.65;G.cityAudio?.sfx('splash','',G.hero.position)}
  if(!G.car)animate(t,speed);if((dressTick-=dt)<0){dressTick=1;dressUp()}police(dt,t);doors();missions()});
 G.upgrade={plan,sfx,impact,meals};
