@@ -3,6 +3,7 @@
 import * as T from './vendor/three.module.js';
 const unit=new T.BoxGeometry(1,1,1,1,1,1),MAX=4096;
 const frustum=new T.Frustum(),projection=new T.Matrix4(),matrix=new T.Matrix4(),size=new T.Vector3(),center=new T.Vector3(),sphere=new T.Sphere(),shapeCache=new WeakMap();
+function articulated(m){for(let o=m;o;o=o.parent){if(o.h7||o.userData?.h7ViewArms)return true}return false}
 function eligible(m){
  const a=m.material,g=m.geometry;
  return m.isMesh&&!m.isInstancedMesh&&!m.isSkinnedMesh&&!m.children.length&&g?.attributes?.position&&!g.morphAttributes?.position?.length&&!Array.isArray(a)&&a?.color&&!a.transparent&&a.opacity===1&&!a.alphaTest&&!a.alphaHash&&!a.vertexColors&&!a.wireframe&&!a.map&&!a.lightMap&&!a.aoMap&&!a.normalMap&&!a.bumpMap&&!a.displacementMap&&!a.roughnessMap&&!a.metalnessMap&&!a.emissiveMap&&!a.envMap&&!a.alphaMap&&!a.clippingPlanes?.length&&!a.polygonOffset&&a.depthTest&&a.depthWrite&&a.side===T.FrontSide&&a.blending===T.NormalBlending&&a.colorWrite&&a.visible&&a.toneMapped&&(!a.emissive||a.emissive.getHex()===0)&&(a.isMeshStandardMaterial||a.isMeshLambertMaterial||a.isMeshBasicMaterial)&&m.renderOrder===0&&m.layers.mask===1&&m.onBeforeRender===T.Object3D.prototype.onBeforeRender;
@@ -23,7 +24,9 @@ export function installDrawBatching(G){
   stats={batched:0,batches:0,culled:0};frame++;if(frame%120===0)for(const [key,q] of groups){if(frame-q.last>240){for(const b of q.meshes)b?.dispose();groups.delete(key)}}lists.clear();active.length=0;masked.length=0;
   frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   G.scene.traverseVisible(m=>{
-   if(!eligible(m))return;
+   // Never flatten a live articulated rig into transient color batches. Its authored
+   // materials, per-part visibility and pose hierarchy must survive every camera pass.
+   if(!eligible(m)||articulated(m))return;
    const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
    sphere.copy(g.boundingSphere).applyMatrix4(m.matrixWorld);
    if(m.frustumCulled&&!frustum.intersectsSphere(sphere)){m.visible=false;masked.push(m);stats.culled++;return}

@@ -1,8 +1,9 @@
 {
-  "patch": "36.1",
-  "updated": "2027-01-01T23:49:45.360413+00:00",
+  "patch": "36.2",
+  "updated": "2027-01-02T16:08:49.824596+00:00",
   "branch": "main",
   "notes": [
+    "Maverick City 36.2: restored complete articulated character meshes at close range, clearer adaptive mobile resolution, room-aware camera with shoulder clearance, warm interior light and more readable night ambience. Distant actor and scenery instancing remain enabled.",
     "36.1: Seven new genuine human recordings finish all 26 English alphabet example words and add trees, flowers, ducks and stars for story discoveries. 316 recordings now included offline.",
     "36.0: Micah’s Baby Console is a separate, rebuilt learning experience with a new Bounce Garden, ten redesigned discovery activities, twenty Micah & Friends mini-games, creative studio improvements, and bundled human-recorded A–Z, 0–100, shapes, colors and vocabulary. No browser speech synthesis.",
     "35.10: Vector Strike retains the original competitive operations interface; learning experiences belong to Micah’s separate children’s console.",

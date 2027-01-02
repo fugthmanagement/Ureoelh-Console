@@ -1,7 +1,7 @@
 {
- "version": "36.1+d229f4b7750f",
+ "version": "36.2+9c62fba152af",
  "count": 2818,
- "bytes": 271887901,
+ "bytes": 271889412,
  "files": [
   {
    "path": "CREDITS.json",
@@ -10290,8 +10290,8 @@
   },
   {
    "path": "city-draw-batching.js",
-   "size": 4635,
-   "sha256": "027de5cf3f94f3615ef31476a28e6b374a738200a6e7658c98a987e5a9f3c820"
+   "size": 4933,
+   "sha256": "4bdbaaa087feb1bccde3a4c749594d382e37b170fcd77622e68a287d2627e4fd"
   },
   {
    "path": "city-driver-mood-core.js",
@@ -10520,8 +10520,8 @@
   },
   {
    "path": "city-life.js",
-   "size": 42039,
-   "sha256": "5e43def5cb72728915b371914d8050b80c63d4aecfdd7e3ca709dd4dcfcd3b81"
+   "size": 42041,
+   "sha256": "94c6931ed891012fe6c6f1bbcbad95e2812abdfd9642b324e65fb9584d280d23"
   },
   {
    "path": "city-life2.js",
@@ -11115,8 +11115,8 @@
   },
   {
    "path": "city3d.js",
-   "size": 86611,
-   "sha256": "96b3eb9e686a59fe9869ea7418208fb708286399d3f30ac615fbc4ffca571523"
+   "size": 87546,
+   "sha256": "ca11cfbae2ed5da55b8f18347038399d9217ddcef59590c0ed2a7a3670553cc5"
   },
   {
    "path": "cloud.js",
@@ -13420,8 +13420,8 @@
   },
   {
    "path": "patch.json",
-   "size": 106896,
-   "sha256": "69d25ab066362a93100712c2107ddfc91443accd096b2f2d36603224f1e27df2"
+   "size": 107172,
+   "sha256": "d5f035dcdbbb914db354f59bbbf54b209678e3b81851d1ef38f7467e9a2622be"
   },
   {
    "path": "pc-controls.js",
@@ -13651,7 +13651,7 @@
   {
    "path": "sw.js",
    "size": 44300,
-   "sha256": "b91a45e619c6cb6a2cdcf54651633bd30b7b074cc3fec950b46df58f582f9874"
+   "sha256": "1921e0d77f96dd2610d7992728b1303357c703f7172d9e64047cdd1ddf98103d"
   },
   {
    "path": "thumbs/blocks.svg",
